@@ -516,7 +516,12 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   handler always needs approval, including for package-declared actions regardless of their flags. An action
   that moves money needs approval from owner; other approvals follow `access.edit_shared`. An effect
   step names a catalogued action, its ports are the action's, and it can't lower `moves_money` or
-  `needs_approval`. A package declares its own actions, starting with its name, on the same handlers. The core
+  `needs_approval`. An action may declare a `rate_limit` (from core 25, BRN-0130 J5): at most `count` of it are
+  handed to the host in any `per_ms` of the run's recorded time, across every run in a session; one more fails its
+  step with `rate_limited` (a catch exit can take it) and isn't handed on, and a run with no recorded time fails
+  closed. `notify` allows 5 in 10 seconds. [secret-uses.json](examples/valid/secret-uses.json) declares one on a
+  package action; [effect-rate-limit-zero.json](examples/invalid/effect-rate-limit-zero.json) is refused for a count
+  of 0. A package declares its own actions, starting with its name, on the same handlers. The core
   seeds only what the shell plainly needs:
   - `notify` (notice): shows a person a notice, so a script can say what it did or why it stopped, such as a
     finished layout switch or a refused change;
@@ -1563,7 +1568,12 @@ The renderers:
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
   `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
   `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
-  focus stops or pressed, more rows than a page still paged. Pressing
+  focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
+  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, named by the row's first and key columns
+  and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
+  field that turns a row's box off. A table with checks has no pressed rows. `headings_row` true takes the first
+  record as the headings (a file save's preview, `cas.file_save.rows`, whose columns are the file's own): each column is
+  headed by that record's value in it, a column whose heading is blank isn't drawn, and the rest are the rows. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
   row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
   `from` can react.
@@ -1728,6 +1738,47 @@ A guarded `gesture.press` returns it to `docked`. The same fixture expresses dra
 release deltas, a bar's hidden/visible modes and compact/full layout switching.
 Drag events arrive once on release; pointer tracking remains the renderer's job.
 
+### Nested states, regions, history, waits and the state variable (BRN-0130, core 27)
+
+A state may name a `parent`, so states nest, at most 8 deep. A state with children is compound and names the
+`initial` child it starts in, unless it is `parallel`: then each child is a region, active at once (at most 8), and
+each region is a compound state with its own `initial`. A state with `history` (`shallow` or `deep`) sits in a
+compound state and has no children, actions or transitions of its own; a transition to it re-enters its parent with
+the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the
+first time. Entering a state enters its ancestors and default descendants, outermost first, running their entry
+actions; a transition leaves the active states inside its domain (the nearest compound state holding both its ends,
+its source excluded), deepest first, running their exit actions. An event takes at most one transition per active
+region: each active simple state, in path order, offers its highest-priority eligible transition for the event, or
+else its nearest ancestor's, and one that would leave a state an earlier one leaves is passed over.
+
+A transition names `after_ms` instead of an event to wait: the host wakes the machine (`Session::machine_wake`, the
+wasm ABI's `machine_wake`) on its recorded time, never the wall clock, and the wait fires once its source has been
+active that long; leaving the source cancels it. Each run reports `due`, when the next wait falls due, and every run of
+a machine that waits needs a recorded time. Waits stay out of the unguarded-cycle check, since each needs a later wake.
+
+`state_variable` names a plain text variable the machine owns. Every run that succeeds sets it to the current state:
+each active simple state's dotted path (`working.task.review`), sorted and joined by `, `, which is just the state's
+name for a flat machine. A shared one is read through a variable binding like any shared variable, so other logic and
+the renderer show it; no set step may write it. capc refuses a state variable that isn't the machine's own plain text
+variable or is too short for every simple state's path.
+
+A machine that lives in an app (by home, in its `logic` host) and that no capsule's machine setting names is the
+app's own: the app starts it with the session, sends it each press on a control and each event the host raises (with
+`event.capsule` the capsule the event came from), and wakes its waits when they fall due. The Gallery's State machine
+panel (`cas.pages.showcase.machine`) is one.
+
+capc's budget bound for a nested machine counts one transition per simple state and every state's exit and entry
+actions once.
+
+| Example | What it checks |
+|---|---|
+| `casmachines.work` in [state-machines.json](examples/valid/state-machines.json) | Nesting, a parallel state, shallow and deep history, waits and a state variable a program reads |
+| [machine-after.json](examples/invalid/machine-after.json) | A transition both waits and names an event (`L_MACHINE_AFTER`) |
+| [machine-nesting.json](examples/invalid/machine-nesting.json) | A state nested inside itself (`L_MACHINE_PARENT`; deeper than 8 is `L_MACHINE_DEPTH`) |
+| [machine-region.json](examples/invalid/machine-region.json) | A parallel region with no initial state (`L_MACHINE_REGION`) |
+| [machine-history.json](examples/invalid/machine-history.json) | A history state outside a compound state (`L_MACHINE_HISTORY`) |
+| [machine-state-variable.json](examples/invalid/machine-state-variable.json) | A state variable that isn't the machine's own variable (`L_MACHINE_STATE_VARIABLE`) |
+
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0024 ARC-0011 IMP-0009 -->
 ## App image
 
@@ -1743,7 +1794,7 @@ against it before the compiler emits one. An image holds:
 | `capsules.*.capabilities` | The capability list (ARC-0022), empty until IMP-0026. |
 | `programs` | Each program's nodes in evaluation order (every node after the nodes that feed it, ties broken by capsule id), its wires and its verdict. |
 | `scripts` | Each script's steps; its flow graph as edges (step, exit, step), a catch edge keeping the error `codes` it handles; its data wires between steps; and its `finally` entry, when it has one. |
-| `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules; its transitions (from, to, event, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; the capsules it owns; and its wires. |
+| `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules and, as declared, its parent, initial child, parallel flag and history kind; its transitions (from, to, an event or an `after_ms` wait, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; its pinned state variable, when it has one; the capsules it owns; and its wires. |
 | `text` | Per locale, every world text entry (from text documents and packages) that the image names. Catalogue text comes with the catalogue version. |
 | `effects` | Each package effect action the image's effect steps take, keyed by id: its handler, `moves_money` and `needs_approval` as its package declares them, and its source. Core actions come with the core version and are never listed; the runtime refuses an image that lists one. |
 | `zone_rules` | The tzdata release (`tzdata`) and, keyed by the name as written, the rules of each zone a typed value of the image names (a setting value, a state-field default or an op value of zone type, walked as for `schema_index`), copied from `tzdata/zones.json`; a link carries its target's rules. Each zone has its initial offset, its transitions as `[UTC second, offset]` pairs through 2037 (or a year past its last dated rule), and its ongoing yearly `rule` after them, or null. Offsets and savings are less than a day either way, change times within a day before to two days after midnight, and instants within the years 0000 to 9999; the runtime refuses an image outside them when it loads, so reading the rules can't overflow. UTC and the fixed Etc/GMT offsets are never listed. An image that names no other zone has no `zone_rules`. |

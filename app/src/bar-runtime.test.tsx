@@ -15,6 +15,7 @@ import { revisedType } from './fixtures/compiled'
 import type { FoldStore } from './fold'
 import { loadLasting, loadPersonState, withStoredValues, type StoreAddress, type StoredValue } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
+import { said } from './words'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const BOTTOM = 'cas.bar.bottom', NOTES = 'cas.dock.notes'
@@ -72,6 +73,18 @@ test('stored values that change no machine input keep the machines on screen', a
   hook.rerender({ image: refreshed([stored(BOTTOM, 'behaviour.show', 'shared', 'always')]), from: compiled })
   await waitFor(() => expect(fetches).toHaveBeenCalledTimes(2))
   hook.unmount()
+})
+
+test('a trace shows each step\'s time in UK time and a log step\'s message in words', async () => {
+  const { MachineTrace } = await import('./machine-trace')
+  const at = Date.UTC(2026, 10, 15, 9, 30, 5)
+  const trace = { schema: 'capsuleer/trace@1', run_id: 'qa.run', target: { capsule: 'qa.s', revision: 1 }, steps: [
+    { capsule: 'qa.s.note', op: 'log', exit: 'next', error_code: null, inputs: {}, outputs: {}, at, log: { level: 'info', message_key: 'qa.note' } }] }
+  const view = render(<MachineTrace trace={trace}
+    word={(key, values) => key === 'qa.note' ? 'Checking the stock' : said(key, values)} />)
+  act(() => { view.getByRole('button').click() })
+  expect(view.getByRole('list').textContent).toContain('09:30:05 · qa.s.note · log · next')
+  expect(view.getByRole('list').textContent).toContain('logged info: Checking the stock')
 })
 
 // Goal 27d (TST-0020): the store re-emits its image after every save, so a refresh brings a new compiled image with the
@@ -220,6 +233,54 @@ test('a refresh whose runtime fails to load keeps the machines on screen, and th
   expect(fetches).toHaveBeenCalledTimes(3)
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
   expect(hook.result.current.floating(NOTES)).toBe(false)
+  hook.unmount()
+})
+
+// BRN-0130 (PR 777 review, #793): a timed machine named in a capsule's machine setting runs at a recorded time and is
+// woken when its wait falls due. Here the pop-out machine docks again a second after it floats.
+test('a timed machine a capsule names runs and is woken when its wait falls due', async () => {
+  const image = structuredClone(compiled) as unknown as { machines: Record<string, { transitions: object[] }> }
+  for (const id of ['machines.pop_out', 'casmachines.popout'])
+    image.machines[id].transitions.push({ from: 'floating', to: 'docked', after_ms: 1000, priority: 0,
+      source: { capsule: id, path: '/machine/transitions/2' } })
+  vi.stubGlobal('fetch', fetches)
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true })
+  try {
+    const given = image as unknown as AppImage
+    const hook = renderHook(() => useBarRuntime(given, 'en-GB', given))
+    await vi.waitFor(() => expect(hook.result.current.ready).toBe(true))
+    act(() => { hook.result.current.draw(NOTES) })
+    act(() => { hook.result.current.menuEntry(NOTES, 'pop_out') })
+    expect(hook.result.current.errorFor(NOTES)).toBeUndefined()
+    expect(hook.result.current.floating(NOTES)).toBe(true)
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(hook.result.current.floating(NOTES)).toBe(false)
+    hook.unmount()
+  } finally { vi.useRealTimers() }
+})
+
+// BRN-0130 J5 (PR 769 review): notify has a rate_limit, which a run with no recorded time fails closed on, so a machine
+// run is recorded at the time it ran, as a script run is. Here the pop-out machine's action takes notify: the notes dock
+// still pops out, with no error.
+test('a machine whose action takes a rate-limited effect still runs', async () => {
+  const image = structuredClone(compiled) as unknown as { capsules: Record<string, Record<string, any>> }
+  const notify = image.capsules['cas.pages.showcase.alerts.raise.tell_urgent'].ports
+  for (const id of ['machines.pop_out.open', 'casmachines.popout.open']) {
+    const step = image.capsules[id]
+    step.execution.op.action = step.declaration.logic.op.action = 'notify'
+    // Both ports read the capsule's id, the one context value that is text, so to takes message's dotted-key type.
+    step.ports = structuredClone(notify)
+    step.ports.find((p: { name: string }) => p.name === 'to').value_type = notify.find((p: { name: string }) => p.name === 'message').value_type
+    step.declaration.bindings = ['to', 'message'].map(port => ({ port, source: { kind: 'context', ref: 'event.capsule' } }))
+  }
+  vi.stubGlobal('fetch', fetches)
+  const given = image as unknown as AppImage
+  const hook = renderHook(() => useBarRuntime(given, 'en-GB', given))
+  await waitFor(() => expect(hook.result.current.ready).toBe(true))
+  act(() => { hook.result.current.draw(NOTES) })
+  act(() => { hook.result.current.menuEntry(NOTES, 'pop_out') })
+  expect(hook.result.current.errorFor(NOTES)).toBeUndefined()
+  expect(hook.result.current.floating(NOTES)).toBe(true)
   hook.unmount()
 })
 
@@ -511,4 +572,25 @@ test('the runtime runs an image whose machines, rules and script steps are kept 
   expect(hook.result.current.leftOut ?? {}).toEqual({})
   act(() => { hook.result.current.draw(BOTTOM); hook.result.current.setOpen(BOTTOM, true) })
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+})
+
+// BRN-0130 O1: a script run that fails shows its failure on the capsule that started it, with the run's trace: the Trace
+// panel's Order more logs a note, finds no stock and fails, and its trace lists each step it took, the log step's
+// message, the values read and the recorded time.
+test('a failed script run keeps its trace beside its failure on the capsule that started it', async () => {
+  vi.stubGlobal('fetch', fetches)
+  const ORDER = 'cas.pages.showcase.trace.order'
+  const hook = renderHook(({ image, from }) => useBarRuntime(image, 'en-GB', from), { initialProps: { image: compiled, from: compiled } })
+  await waitFor(() => expect(hook.result.current.ready).toBe(true))
+  expect(hook.result.current.traceFor?.(ORDER)).toBeUndefined()
+  act(() => { hook.result.current.press?.(ORDER) })
+  expect(hook.result.current.errorFor(ORDER)).toContain('There is no stock left, so nothing was ordered')
+  const trace = hook.result.current.traceFor?.(ORDER)
+  expect(trace?.target.capsule).toBe('cas.pages.showcase.trace.run')
+  expect(trace?.steps.map(step => [step.capsule.split('.').pop(), step.exit, step.error_code])).toEqual([
+    ['pressed', 'next', null], ['note', 'next', null], ['enough', 'else', null], ['refuse', null, 'refused']])
+  expect(trace?.steps[1].log).toEqual({ level: 'info', message_key: 'cas.pages.showcase.trace.run.note.message' })
+  expect(trace?.steps[2].inputs.when).toMatchObject({ secret: false, value: false })
+  expect(trace?.steps.every(step => typeof step.at === 'number')).toBe(true)
+  hook.unmount()
 })

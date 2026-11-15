@@ -427,6 +427,12 @@ fn machine(w: &World, c: &Value) -> Result<Value, Diagnostic> {
     let mut states = json!({});
     for (i, state) in list(&m["states"]).iter().enumerate() {
         let mut out = json!({"source":source("capsule",id,&format!("/machine/states/{i}"))});
+        // BRN-0130: nesting, regions and history, as declared.
+        for key in ["parent", "initial", "parallel", "history"] {
+            if let Some(v) = state.get(key) {
+                out[key] = v.clone();
+            }
+        }
         for phase in ["entry", "exit"] {
             out[phase] = json!(list(&state[phase])
                 .iter()
@@ -468,9 +474,11 @@ fn machine(w: &World, c: &Value) -> Result<Value, Diagnostic> {
         .map(|(id, _)| id.clone())
         .collect::<Vec<_>>();
     nodes.sort_by(|a, b| text_order(a, b));
-    Ok(
-        json!({"revision":c["revision"],"initial":m["initial"],"max_steps_per_event":m["max_steps_per_event"],"states":states,"transitions":transitions,"nodes":nodes.iter().map(|n|node(w,n,source("capsule",n,""))).collect::<Result<Vec<_>,_>>()?,"wires":wires(w,c)?,"source":source("capsule",id,"/machine")}),
-    )
+    let mut out = json!({"revision":c["revision"],"initial":m["initial"],"max_steps_per_event":m["max_steps_per_event"],"states":states,"transitions":transitions,"nodes":nodes.iter().map(|n|node(w,n,source("capsule",n,""))).collect::<Result<Vec<_>,_>>()?,"wires":wires(w,c)?,"source":source("capsule",id,"/machine")});
+    if let Some(variable) = m["state_variable"].as_str() {
+        out["state_variable"] = node(w, variable, source("capsule", id, "/machine/state_variable"))?;
+    }
+    Ok(out)
 }
 fn default_layers(definition: &Value, source: &Value) -> Value {
     let scopes = below(source, "/scopes");
@@ -857,8 +865,9 @@ fn build_inner(
             "state_machine" => image["machines"][id] = machine(w, c)?,
             _ => {}
         }
-        // Everything a run started here could reach, which a trace of it names as its access (policy's A_ACCESS_*).
-        let table = match s(&w.op(c)["name"]) { "script" => "scripts", "state_machine" => "machines", _ => "" };
+        // Everything a run or evaluation started here could reach, which a trace of it names as its access (policy's
+        // A_ACCESS_*).
+        let table = match s(&w.op(c)["name"]) { "script" => "scripts", "state_machine" => "machines", "program" => "programs", _ => "" };
         if !table.is_empty() {
             let mut reach: Vec<String> = access::access(w, id).into_iter().collect();
             reach.sort_by(|a, b| text_order(a, b));

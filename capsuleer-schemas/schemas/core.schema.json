@@ -691,6 +691,16 @@
           "description": "How long an approval request stays open; 3600000 (one hour) when absent.",
           "type": "integer",
           "minimum": 1
+        },
+        "rate_limit": {
+          "description": "At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "per_ms"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 1, "maximum": 10000 },
+            "per_ms": { "type": "integer", "minimum": 1, "maximum": 86400000 }
+          }
         }
       }
     }

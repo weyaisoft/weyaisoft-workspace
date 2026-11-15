@@ -41,7 +41,7 @@ function setUp(signals?: SignalControls) {
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } } } as unknown as BarRuntime
   const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
   function Host() {
-    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', signals)
+    const { notices } = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', signals)
     return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
   }
   const view = render(<Host />)
@@ -65,7 +65,7 @@ test('an alert shows at the attention level of its capsule: urgent first and ann
   notify('app.disk', 'app.fire')
   notify('app.saved', 'app.alarm')
   // Urgent before normal, and urgent alerts in capsule id order (app.alarm before app.fire), whatever came first.
-  expect(screen.getAllByRole('alert').map(alert => alert.textContent)).toEqual(['UrgentYour report was saved×', 'UrgentDisk almost full×'])
+  expect(screen.getAllByRole('alert').map(alert => alert.textContent)).toEqual(['UrgentYour report was saved', 'UrgentDisk almost full'])
   expect(screen.getAllByRole('alert')[1].compareDocumentPosition(screen.getByRole('status')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   expect(screen.getByRole('status')).toHaveTextContent('Your report was saved')
   expect(screen.getByRole('status')).not.toHaveTextContent('Urgent')

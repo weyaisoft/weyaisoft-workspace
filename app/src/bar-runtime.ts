@@ -5,10 +5,11 @@ import type { FoldStore } from './fold'
 import { type AppImage } from './image'
 import type { Refusal } from './entries'
 import { LastingHost } from './lasting'
-import { loadRuntime, type Effect, type Trace } from './runtime'
+import { loadRuntime, type Effect, type LiveRunInfo, type Trace } from './runtime'
 import { storedRows, type StoredValueError } from './store'
 import { compiledSource, isFloating, isShown, kinds, machineBindings, machineInputs, startCapsuleMachines, type CapsuleMachines, type CapsuleStates, type MachineKind,
   type ProgramClock } from './capsule-machines'
+import { said } from './words'
 
 // The page's device storage; none where the browser refuses it, so device values last as long as the page.
 function deviceStorage(): Storage | undefined {
@@ -61,6 +62,10 @@ export interface BarRuntime {
   token?(capsule: string): string | undefined
   // The trace of a capsule's failed machine run, which its alert offers to show (goal 13).
   traceFor?(id: string): Trace | undefined
+  // BRN-0130: the capsule's script runs under way, its triggers dropped since it was idle, and cancelling a run.
+  runsFor?(id: string): LiveRunInfo[]
+  droppedFor?(id: string): number
+  cancelRun?(run: number): void
   popOut(id: string): string | undefined
   floating(id: string): boolean
   hasPopOut(id: string): boolean
@@ -153,7 +158,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
         opened?.close(); opened = undefined
         if (!cancelled) opening.current = undefined
         // A failure keeps the machines on screen, if any, and their states for the next image, with its error beside them.
-        if (!cancelled) setLoaded({ machines: installed.current, error: `Cannot run capsule logic: ${(cause as Error).message}` })
+        if (!cancelled) setLoaded({ machines: installed.current, error: said('cas.logic.failed', { reason: (cause as Error).message }) })
       }
     })()
     return () => { cancelled = true; controller.abort(); opened?.close() }
@@ -186,7 +191,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     try { return machines.enter(id, value) } finally { redraw(previous => previous + 1) }
   }, [machines])
   const setVariable = useCallback((id: string, value: unknown) => {
-    if (!machines) return 'No logic session is open yet.'
+    if (!machines) return said('cas.logic.not_open')
     try { machines.setVariable(id, value); return undefined } catch (cause) { return (cause as Error).message }
     finally { redraw(previous => previous + 1) }
   }, [machines])
@@ -228,7 +233,11 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     enter,
     setVariable,
     token,
-    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean),
+    traceFor: id => kinds.map(kind => machines?.failures[id]?.[kind]?.trace).find(Boolean)
+      ?? Object.values(machines?.scriptTraces[id] ?? {})[0],
+    runsFor: id => machines?.runs(id) ?? [],
+    droppedFor: id => machines?.dropped(id) ?? 0,
+    cancelRun: id => run(current => current.cancel(id)),
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
     hasPopOut: id => !!machines && Object.hasOwn(bound.popOut, id),

@@ -27,6 +27,10 @@ export namespace trace {
 
   export interface TraceStepsItem {
     capsule: value_types.DottedId;
+    /**
+     * The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+     */
+    at?: number;
     op: capsule.OpName;
     inputs: Record<string, TraceStepsItemInputsValue>;
     outputs: Record<string, TraceStepsItemOutputsValue>;
@@ -745,6 +749,7 @@ export namespace app_image {
      */
     wires: Array<Wire>;
     verdict?: ProgramVerdict;
+    access?: Access;
     source: Source;
   }
 
@@ -772,6 +777,11 @@ export namespace app_image {
     port: value_types.Token;
     source: Source;
   }
+
+  /**
+   * Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+   */
+  export type Access = Array<CapsuleId>;
 
   export interface Script {
     revision: number;
@@ -822,12 +832,7 @@ export namespace app_image {
   }
 
   /**
-   * Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-   */
-  export type Access = Array<CapsuleId>;
-
-  /**
-   * A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
+   * A state machine as declared: on run start the initial state is entered with its ancestors and default descendants, outermost first, running their entry actions; on an event, each active region takes at most one transition, the highest priority eligible one from its simple state or else the nearest ancestor that has one, leaving the states inside the transition's domain (exit actions, deepest first) and entering its target (entry actions, outermost first), each list in order. A wake takes the after_ms transitions due by its recorded time the same way. A state_variable is set to the current state after every run that succeeds.
    */
   export interface Machine {
     revision: number;
@@ -849,6 +854,10 @@ export namespace app_image {
      * Sorted by target capsule, then target port.
      */
     wires: Array<Wire>;
+    /**
+     * The owned text variable each successful run sets to the current state, pinned.
+     */
+    state_variable?: Action;
     access?: Access;
     source: Source;
   }
@@ -862,6 +871,22 @@ export namespace app_image {
      * In run order.
      */
     exit: Array<Action>;
+    /**
+     * As declared: the state it sits in.
+     */
+    parent?: value_types.Token;
+    /**
+     * As declared: a compound state's default child.
+     */
+    initial?: value_types.Token;
+    /**
+     * As declared: its children are regions, active at once.
+     */
+    parallel?: boolean;
+    /**
+     * As declared: a shallow or deep history state.
+     */
+    history?: MachineStatesValueHistory;
     source: Source;
   }
 
@@ -874,13 +899,22 @@ export namespace app_image {
     source: Source;
   }
 
+  /**
+   * As declared: a shallow or deep history state.
+   */
+  export type MachineStatesValueHistory = "shallow" | "deep";
+
   export interface MachineTransitionsItem {
     from: value_types.Token;
     to: value_types.Token;
     /**
-     * The catalogued event id.
+     * The catalogued event id; absent on a wait.
      */
-    event: value_types.DottedId;
+    event?: value_types.DottedId;
+    /**
+     * A wait instead of an event: how long its source is active, on the recorded time, before a wake takes it.
+     */
+    after_ms?: number;
     priority: number;
     /**
      * The owned boolean output port that must read true.
@@ -1150,7 +1184,7 @@ export namespace app_image {
      */
     layout?: unknown;
     /**
-     * As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.
+     * As declared; compiled to machines, with pinned actions, guards and state variable and sourced states and transitions.
      */
     machine?: unknown;
     /**
@@ -1568,7 +1602,7 @@ export namespace capsule {
      */
     layout?: CapsuleLayout;
     /**
-     * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+     * State-machine declaration. States nest by parent (at most 8 deep); a parallel state keeps each child region active at once (at most 8 regions); a history state returns its compound parent to the child (shallow) or descendants (deep) it had when last left. An event takes at most one transition per active region: each active simple state offers the highest-priority eligible transition for the event from itself, else from its nearest ancestor that has one, and one that would leave a state an earlier one leaves is passed over. A transition leaves the active states inside its domain (the nearest compound state holding both ends, the source excluded), deepest first, running their exit actions, then enters its target, its ancestors inside the domain and each compound state's initial child and each parallel state's regions below, outermost first, running their entry actions, in array order; the same event is not re-checked from the new states. An after_ms transition waits instead of naming an event: the host wakes the machine on its recorded time, never the wall clock, and the transition fires once its source has been active that long; leaving the source cancels it. A state_variable, a text variable the machine owns, is set to the current state after every run that succeeds, so other logic and the renderer can read it. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
      */
     machine?: CapsuleMachine;
     /**
@@ -2026,8 +2060,12 @@ export namespace capsule {
    */
   export interface OpWait {
     name: OpWaitName;
-    event: value_types.DottedId;
+    event?: value_types.DottedId;
     timeout_ms?: number;
+    /**
+     * Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+     */
+    duration_ms?: number;
   }
 
   export type OpWaitName = "wait";
@@ -2071,10 +2109,23 @@ export namespace capsule {
   export interface OpScript {
     name: OpScriptName;
     max_effects: number;
+    /**
+     * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+     */
+    on_retrigger?: OpScriptOnRetrigger;
+    /**
+     * Core 26: the most runs of a parallel script at once; only with on_retrigger parallel, which needs it.
+     */
+    max_parallel?: number;
     files?: Array<OpScriptFilesItem>;
   }
 
   export type OpScriptName = "script";
+
+  /**
+   * Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+   */
+  export type OpScriptOnRetrigger = "queue" | "drop" | "restart" | "parallel";
 
   export type OpScriptFilesItem = "open" | "save" | "folder" | "read" | "write";
 
@@ -2400,15 +2451,19 @@ export namespace capsule {
   }
 
   /**
-   * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
+   * State-machine declaration. States nest by parent (at most 8 deep); a parallel state keeps each child region active at once (at most 8 regions); a history state returns its compound parent to the child (shallow) or descendants (deep) it had when last left. An event takes at most one transition per active region: each active simple state offers the highest-priority eligible transition for the event from itself, else from its nearest ancestor that has one, and one that would leave a state an earlier one leaves is passed over. A transition leaves the active states inside its domain (the nearest compound state holding both ends, the source excluded), deepest first, running their exit actions, then enters its target, its ancestors inside the domain and each compound state's initial child and each parallel state's regions below, outermost first, running their entry actions, in array order; the same event is not re-checked from the new states. An after_ms transition waits instead of naming an event: the host wakes the machine on its recorded time, never the wall clock, and the transition fires once its source has been active that long; leaving the source cancels it. A state_variable, a text variable the machine owns, is set to the current state after every run that succeeds, so other logic and the renderer can read it. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that the compiler applies against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
    */
   export interface CapsuleMachine {
     /**
-     * At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded.
+     * At most 64 states, each with at most 32 entry and 32 exit actions, so checking a machine stays bounded. Names are unique across the machine, nested ones included.
      */
     states: Array<CapsuleMachineStatesItem>;
     initial: value_types.Token;
     max_steps_per_event: number;
+    /**
+     * A variable the machine owns, of text value type with format plain, long enough for every simple state's dotted path joined by ", ". Every run that succeeds sets it to the current state; no set step may.
+     */
+    state_variable?: value_types.DottedId;
     /**
      * At most 256 transitions.
      */
@@ -2419,12 +2474,40 @@ export namespace capsule {
     name: value_types.Token;
     entry: Array<value_types.DottedId>;
     exit: Array<value_types.DottedId>;
+    /**
+     * The compound or parallel state this one sits in; a state without one is top-level. The chain of parents is at most 8 deep and never loops.
+     */
+    parent?: value_types.Token;
+    /**
+     * A compound state's child entered when the state is entered without a target inside it. Required on a state with children, unless it is parallel; refused anywhere else.
+     */
+    initial?: value_types.Token;
+    /**
+     * True: every child is a region, active at once, each a compound state with its own initial. At most 8 regions.
+     */
+    parallel?: boolean;
+    /**
+     * A history state: a transition to it re-enters its parent with the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the first time. It sits in a compound, not parallel, state, has no children, actions or outgoing transitions, and is never active itself.
+     */
+    history?: CapsuleMachineStatesItemHistory;
   }
+
+  /**
+   * A history state: a transition to it re-enters its parent with the child (shallow) or every descendant (deep) the parent had when it was last left, or the parent's initial child the first time. It sits in a compound, not parallel, state, has no children, actions or outgoing transitions, and is never active itself.
+   */
+  export type CapsuleMachineStatesItemHistory = "shallow" | "deep";
 
   export interface CapsuleMachineTransitionsItem {
     from: value_types.Token;
     to: value_types.Token;
-    event: value_types.DottedId;
+    /**
+     * The catalogued event it takes. A transition names exactly one of event and after_ms.
+     */
+    event?: value_types.DottedId;
+    /**
+     * Instead of an event: how long its source must have been active, on the run's recorded time, before a wake takes it. At most 2147483647 ms, about 24.8 days.
+     */
+    after_ms?: number;
     priority: number;
     guard?: PortRef;
   }
@@ -2709,6 +2792,10 @@ export namespace core_schema {
      * How long an approval request stays open; 3600000 (one hour) when absent.
      */
     request_lifetime_ms?: number;
+    /**
+     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+     */
+    rate_limit?: EffectActionRateLimit;
   }
 
   /**
@@ -2718,6 +2805,14 @@ export namespace core_schema {
     name: value_types.Token;
     value_type: value_types.PortType;
     purpose?: string;
+  }
+
+  /**
+   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+   */
+  export interface EffectActionRateLimit {
+    count: number;
+    per_ms: number;
   }
 
   /**
@@ -3716,6 +3811,48 @@ export namespace renderer_contracts {
           };
           plain: {
             purpose: "True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
+          checks: {
+            purpose: "A true/false record field: a check box at the start of each row shows it, named by the row's first and key columns; pressing the box sends the row's key as selecting a row does, and rows are not selected by a press.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          checks_off: {
+            purpose: "A true/false record field that turns a row's check box off, for a row that can't be chosen; the row's other columns say why.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 64;
+                format: "token";
+              };
+            };
+            required: false;
+            default: null;
+            field_of: "rows";
+            field_kinds: [
+              "bool"
+            ];
+          };
+          headings_row: {
+            purpose: "True takes the first record as the headings, as a file's preview does: each column is headed by that record's value in it and a column whose heading is blank is not drawn; the rest are the rows.";
             value_type: {
               kind: "bool";
             };

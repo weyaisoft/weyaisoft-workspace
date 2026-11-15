@@ -38,7 +38,10 @@
 //! boundary's integer rule: 3 and 3.0 alike, never 3.5. A local variable starts at its
 //! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
 //! without an error. An effect step
-//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
+//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them, an emit
+//! counting as one in its script's budget and its callers' (and in each program's own max_effects as it is evaluated,
+//! zero when it declares none); an action with a rate_limit is handed on at most count times in any per_ms of recorded
+//! time across the Session's runs, compensations excepted, else the step fails with rate_limited (J5). The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
@@ -88,8 +91,10 @@
 //! records by its key field's value as text, as a table's key is (goal 28c).
 //! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
 //! host with its fixed handler, and an action in neither ends the run refused.
-//! Left for later stages: the store write of shared variables, a program's
-//! max_effects and traces; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
+//! A program evaluation the host asks to trace gives a capsuleer/trace@1 document of its own nodes
+//! ([`Evaluation::trace`]). Lasting values (session, device, person, world) are handed to the host to keep
+//! ([`Session::lasting`]); the app saves person and world ones in the store. Left for later stages: waking a program
+//! (rather than a script's timer trigger) when a timer or cycle comes due,
 //! which the host does by evaluating it again. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -101,6 +106,7 @@
 pub mod command;
 mod digest;
 mod files;
+mod live;
 mod machine;
 mod ops;
 mod queue;
@@ -114,6 +120,7 @@ use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use command::{CommandRefusal, Step};
+pub use live::{LiveReport, LiveRun, LiveState};
 pub use machine::MachineRun;
 pub use script::{Effect, Recording, ScriptRun};
 pub use queue::{Chain, QueueBatch};
@@ -195,6 +202,8 @@ pub struct Image {
     /// The effect actions an effect step can take, the core's and the image's: id to (handler, moves_money,
     /// needs_approval).
     actions: BTreeMap<String, (String, bool, bool)>,
+    /// The actions that declare a rate_limit (J5): id to (count, per_ms).
+    rate_limits: BTreeMap<String, (u64, i64)>,
     /// Core units and the image's package units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// The zone rules the image pins, by zone name.
@@ -632,6 +641,9 @@ impl Image {
         let flags = |a: &Json| (s(&a["handler"]).to_string(), a["moves_money"] == true, a["needs_approval"] == true);
         let mut actions: BTreeMap<String, (String, bool, bool)> = list(&core["effects"]).iter()
             .map(|a| (s(&a["id"]).to_string(), flags(a))).collect();
+        let rate = |a: &Json| Some((natural(&a["rate_limit"]["count"])?, i64::try_from(natural(&a["rate_limit"]["per_ms"])?).ok()?));
+        let mut rate_limits: BTreeMap<String, (u64, i64)> = list(&core["effects"]).iter()
+            .filter_map(|a| Some((s(&a["id"]).to_string(), rate(a)?))).collect();
         // The package effect actions the image's steps take, which the schema has checked; core actions only come
         // with the core.
         for (id, a) in entries(&json["effects"]) {
@@ -639,10 +651,11 @@ impl Image {
                 return Err(Refusal::new("R_CATALOGUE", format!("image effect {id} is a core action, which only the shipped core catalogue defines")));
             }
             actions.insert(id.clone(), flags(a));
+            if let Some(limit) = rate(a) { rate_limits.insert(id.clone(), limit); }
         }
         static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, rate_limits, units, zones, settings: settings.clone(), left_out, loaded })
     }
 
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry
@@ -853,6 +866,9 @@ pub struct Inputs {
     stored: BTreeMap<(String, String, String), Json>,
     /// The content of each file the person picked that the run may read, by the SHA-256 of its bytes (goal 28e).
     files: BTreeMap<String, String>,
+    /// How far the host's recording reaches (BRN-0130): a live run's host time, so a wait reads no event before it as
+    /// missing and times out only once it has passed.
+    until: Option<i64>,
     trace: bool,
 }
 impl Inputs {
@@ -887,6 +903,12 @@ impl Inputs {
     /// executions of a step consume separate completions, in timestamp order.
     pub fn effect_completed(mut self, step: &str, at: i64, outputs: Json) -> Self {
         self.completions.push((step.into(), at, outputs));
+        self
+    }
+    /// The host's time the recording reaches (BRN-0130): every event and completion up to it is recorded, so a wait
+    /// with nothing by then has none, and one whose deadline is before it has timed out.
+    pub fn recorded_until(mut self, ms: i64) -> Self {
+        self.until = Some(ms);
         self
     }
     /// A value for a bound port, an input op's out, a variable's value or a program's interface input.
@@ -964,6 +986,11 @@ fn recorded_time(inputs: &Inputs) -> Result<(), Refusal> {
         }
         last = Some(*t);
     }
+    if let Some(until) = inputs.until {
+        if inputs.at.is_none_or(|at| until < at) || !matches!(admit(&json!({"kind":"timestamp"}), &Input::Json(json!(until))), Runtime::Known(_)) {
+            return Err(Refusal::new("R_TIME", "the recording's end (until) must be a timestamp at or after the run's start"));
+        }
+    }
     for records in [&inputs.events, &inputs.completions] {
         let mut last = inputs.at.ok_or_else(|| Refusal::new("R_TIME", "timed host inputs need the run's start time (at)"));
         for (_, at, _) in records {
@@ -1010,8 +1037,25 @@ pub struct Evaluation {
     /// Nodes evaluated and wires read, components included.
     pub nodes: usize,
     pub wires: usize,
+    /// Each of the program's own nodes as it was worked out, when the host asked for a trace (O1).
+    traced: Option<Vec<trace::Traced>>,
 }
 impl Evaluation {
+    /// The evaluation as a capsuleer/trace@1 document named `run_id`, redacted as the image's confidentiality labels
+    /// say: the program's own nodes in evaluation order, each with the values wired into it, the values it gave, the
+    /// code it failed with and the recorded time. A component's inner nodes are its own; the use that called it is
+    /// recorded. Refused when the host didn't ask to trace ([`Inputs::traced`]) or the run id is malformed.
+    pub fn trace(&self, image: &Image, run_id: &str) -> Result<Json, Refusal> {
+        let Some(steps) = &self.traced else {
+            return Err(Refusal::new("R_TRACE", "the evaluation wasn't traced: ask for it with Inputs::traced"));
+        };
+        trace::document(image, &self.program, steps, run_id)
+    }
+    /// Whether a secret could decide or reach any of the program's own nodes, by the image's labels: then its failure
+    /// may say what its trace withholds, and a host shows neither.
+    pub fn reached_secret(&self, image: &Image) -> bool {
+        image.programs.get(&self.program).is_some_and(|p| p.order.iter().any(|id| trace::secret(image, id)))
+    }
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
         self.values.get(&(capsule.to_string(), port.to_string()))
     }
@@ -1042,6 +1086,9 @@ struct Run {
 struct Stats {
     nodes: usize,
     wires: usize,
+    /// The program meter (BRN-0130, src/live.rs): the most nodes, and for a program the host evaluates, the most
+    /// recorded time, an evaluation may take.
+    meter: Option<live::Meter>,
 }
 
 /// The same argument expansion for a value use and a use in a script's flow.
@@ -1324,6 +1371,8 @@ pub struct Session<'a> {
     /// Each started (machine, instance) pair's state and locals; None is the default instance.
     machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
+    /// Each rate-limited action's recorded times in this Session, oldest first, within its last per_ms (J5).
+    rate_windows: BTreeMap<String, Vec<i64>>,
     test: Option<Box<test::Test>>,
     /// The shared variables and machine instances that script and machine runs a secret decided left behind or could
     /// have written (REQ-0037), by taint_key. A run that reads one is decided by it too. (Op state, earlier values and
@@ -1339,11 +1388,18 @@ pub struct Session<'a> {
     crossed: std::cell::Cell<bool>,
     /// Content csv_write made in the run under way, by hash (goal 28e); the run hands it on in ScriptRun::files.
     made_files: BTreeMap<String, String>,
+    /// The max_effects budgets an emit worked out now counts against: each script frame around it (its own and its
+    /// callers') and each program being evaluated, outermost first. An emit over any of them is refused.
+    emit_budgets: Vec<std::rc::Rc<script::EffectBudget>>,
+    /// The traced program evaluation's nodes so far, while one is under way (O1).
+    traced: Option<Vec<trace::Traced>>,
+    /// Live runs and how the run under way waits or is cancelled (BRN-0130, src/live.rs).
+    live: live::Live,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new() }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), rate_windows: BTreeMap::new(), test: None,
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new(), emit_budgets: vec![], traced: None, live: live::Live::default() }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
@@ -1590,8 +1646,9 @@ impl<'a> Session<'a> {
         recorded_time(inputs)?;
         self.bytes = Some(ByteBudget::new(image,program,inputs)?);
         let interface = interface(image, program, inputs);
-        let mut stats = Stats::default();
+        let mut stats = Stats { meter: Some(live::Meter::new(self, program, inputs, true)?), ..Stats::default() };
         let path = format!("{program}/");
+        self.traced = inputs.trace.then(Vec::new);
         let run = match self.byte_owned(&interface,ByteOwners::new()) {
             Ok(mut owners) => self.program(program, &path, &interface, &mut owners, inputs, &mut vec![program.to_string()], &mut stats),
             Err(error) => Run { failure: Some(error), ..Run::default() },
@@ -1601,12 +1658,23 @@ impl<'a> Session<'a> {
         let verdict = p.verdict.as_ref().map(|key| {
             failure.clone().or_else(|| run.ports.get(key).or_else(|| (key.0 == program).then(|| run.outputs.get(&key.1)).flatten()).cloned()).unwrap_or_else(|| Runtime::unknown("the verdict port has no value"))
         });
-        Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires })
+        let traced = self.traced.take();
+        Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires, traced })
     }
 
     fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
         let image = self.image;
         let p = &image.programs[program];
+        // A program's own max_effects (none declared is zero) bounds its emits, its components' included.
+        self.emit_budgets.push(std::rc::Rc::new(script::EffectBudget::new(program, natural(&image.capsules[program].op["max_effects"]).unwrap_or(0))));
+        let run = self.program_nodes(program, p, path, interface, interface_bytes, inputs, stack, stats);
+        self.emit_budgets.pop();
+        run
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn program_nodes(&mut self, program: &str, p: &Program, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
+        let image = self.image;
         let mut run = Run::default();
         if self.chain_exhausted() {
             run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
@@ -1629,6 +1697,11 @@ impl<'a> Session<'a> {
             if !self.chain_step() {
                 run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
                 self.test_producer_outcome(id,Some(queue::CHAIN_BUDGET));
+                break;
+            }
+            if let Some((code, reason)) = stats.meter.as_ref().and_then(|meter| meter.over(stats.nodes, inputs)) {
+                self.test_producer_outcome(id,Some(code));
+                run.failure = Some((code.into(), reason));
                 break;
             }
             let c = &image.capsules[id];
@@ -1672,6 +1745,12 @@ impl<'a> Session<'a> {
                 failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
             }
             self.test_producer_outcome(id,failure.as_ref().map(|(code,_)| code.as_str()));
+            // The traced program's own nodes only: a component's are inside the use that called it.
+            if stack.len() == 1 {
+                if let Some(traced) = &mut self.traced {
+                    traced.push(trace::Traced::node(id, p, &admitted.values, &outs, failure.as_ref().map(|(code,_)| code.as_str()), inputs.at));
+                }
+            }
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {
@@ -1770,6 +1849,15 @@ impl<'a> Session<'a> {
             }
             let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
             return (outs,Some(error));
+        }
+        if fx.emit.is_some() {
+            if let Err(reason) = script::EffectBudget::charge(&self.emit_budgets) {
+                let emit = fx.emit.take().unwrap();
+                if let Some(budget) = &mut self.bytes {
+                    for port in emit.payload.keys() { budget.slots.remove(&format!("{path}@emit{id}:{}#{port}",emits.len())); }
+                }
+                return (outs, Some((value::REFUSED.into(), reason)));
+            }
         }
         if fx.emit.is_some() && self.test.is_some() {
             let emit = fx.emit.take().unwrap();

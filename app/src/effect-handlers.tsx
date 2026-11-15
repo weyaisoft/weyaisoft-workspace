@@ -1,10 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0044 REQ-0045 REQ-0046 ARC-0013 ARC-0021 IMP-0011 IMP-0025
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
-import { useFileEffects } from './file-effects'
+import { useFileEffects, type FileEffects } from './file-effects'
 import { placement, setting, type AppImage } from './image'
 import type { SignalControls } from './signals'
 import type { StoreAddress } from './store'
+import { said as catalogue } from './words'
 
 // Carries out what a live machine run asks the app to do, through its action's fixed handler (goal 13, decision
 // effect_handlers_in_cas). navigate shows the page the capsule is, or else focuses the capsule; notice shows its message's
@@ -19,8 +20,8 @@ import type { StoreAddress } from './store'
 // colour and announced at once (role alert); normal shows as before (role status, announced when the reader is free);
 // quiet is listed muted, below the rest, and never announced. Same level, capsule id order; same capsule, oldest first.
 // files opens a file the person picks and keeps a file save waiting for their approval of its preview, in the store at
-// address when there is one (goal 28e, src/file-effects.tsx); the saves waiting show above the notices, and
-// requestsChanged is told when one settles.
+// address when there is one (goal 28e, src/file-effects.tsx); save is the one the cas.file_save dialog shows while any
+// waits (issue 752), and requestsChanged is told when one settles.
 // The page a capsule sits in: the first of the pages up its placement (its target's parent, else its home).
 function pageOf(image: AppImage, pages: readonly string[], id: string): string | undefined {
   const seen = new Set<string>()
@@ -35,7 +36,7 @@ function pageOf(image: AppImage, pages: readonly string[], id: string): string |
 }
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
-  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): ReactNode {
+  signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): { notices: ReactNode; save: FileEffects['save'] } {
   const [notices, setNotices] = useState<Notice[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
@@ -44,7 +45,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
   const word = (key: string) => now.current.image.text[now.current.locale]?.[key]?.text ?? key
   const said = (text: string, capsule = '') => setNotices(previous => [...previous,
     { key: ++keys.current, text, capsule, level: levelOf(now.current.image, capsule) }])
-  const files = useFileEffects(runtime, address, (key, fallback) => now.current.image.text[now.current.locale]?.[key]?.text ?? fallback, text => said(text), requestsChanged)
+  const files = useFileEffects(runtime, address, key => now.current.image.text[now.current.locale]?.[key]?.text ?? catalogue(key), text => said(text), requestsChanged)
   const filesNow = useRef(files)
   filesNow.current = files
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {
@@ -86,7 +87,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     <span className="effect-notice-text">{text}</span>
     <button type="button" className="effect-notice-dismiss" aria-label={dismiss} title={dismiss}
       ref={element => { if (element) buttons.current.set(key, element); else buttons.current.delete(key) }}
-      onClick={() => close(key)}>×</button>
+      onClick={() => close(key)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
   </>
   const loud = ordered.filter(notice => notice.level !== 'quiet'), quiet = ordered.filter(notice => notice.level === 'quiet')
   const shown = notices.length ? <>
@@ -96,7 +97,7 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
       {quiet.map(notice => <li key={notice.key} className="effect-notice effect-notice-quiet" data-attention="quiet">{row(notice)}</li>)}
     </ul>}
   </> : undefined
-  return files.panel || shown ? <>{files.panel}{shown}</> : undefined
+  return { notices: shown, save: files.save }
 }
 
 // BRN-0139: how strongly a notice asks for attention, from the attention.level of the capsule it is about; a notice

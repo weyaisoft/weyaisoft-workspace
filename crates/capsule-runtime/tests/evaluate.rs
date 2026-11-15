@@ -110,6 +110,11 @@ impl Build {
         self.0["programs"][id] = p;
         self
     }
+    /// Declares a program's or script's max_effects, as its declaration and compiled op both carry it.
+    fn max_effects(&mut self, id: &str, most: i64) {
+        self.0["capsules"][id]["declaration"]["logic"]["op"]["max_effects"] = json!(most);
+        self.0["capsules"][id]["execution"]["op"]["max_effects"] = json!(most);
+    }
     fn text(mut self, key: &str, text: &str) -> Self {
         self.0["text"]["en-GB"][key] = json!({"text": text, "source": {"text": "en-GB", "path": format!("/entries/{key}")}});
         self
@@ -914,9 +919,11 @@ fn data_variables_state_secrets_and_emits() {
         .rule("t.emit", json!({"name": "emit", "event": "t.ready", "needs_approval": false}), &[many("when", boolean())])
         .rule("t.holder", json!({"name": "const", "value_type": dec(), "value": "0"}), &[output("out", dec())]);
     build.0["capsules"]["t.holder"]["declaration"]["state_fields"] = json!({"level": {"value_type": dec(), "default": "1", "lifetime": "session", "audience": "local"}});
-    let image = build
-        .program("t.p", &[], &["t.clock", "t.emit", "t.given", "t.key", "t.level", "t.off", "t.read", "t.peek"], &[("t.key", "out", "t.peek", "a"), ("t.key", "out", "t.peek", "b")], None)
-        .image();
+    let mut build = build
+        .program("t.p", &[], &["t.clock", "t.emit", "t.given", "t.key", "t.level", "t.off", "t.read", "t.peek"], &[("t.key", "out", "t.peek", "a"), ("t.key", "out", "t.peek", "b")], None);
+    // It emits, so it declares max_effects, as capc requires (L_EFFECT_BUDGET).
+    build.max_effects("t.p", 1);
+    let image = build.image();
     let mut session = Session::new(&image, "en-GB");
     let e = session.evaluate("t.p", &Inputs::new().at(1_000).json("t.given", "out", json!("3")).json("t.emit", "when", json!(true))).unwrap();
     let out = |e: &capsule_runtime::Evaluation, id: &str, port: &str| e.value(id, port).unwrap().to_json();
@@ -934,6 +941,30 @@ fn data_variables_state_secrets_and_emits() {
     assert_eq!(out(&later, "t.level", "value"), known(json!("6")));
     assert_eq!(out(&later, "t.read", "out"), known(json!("2")));
     assert!(later.emits.is_empty());
+}
+
+/// J5 (BRN-0130): a program's max_effects bounds its emits at run time too, its components' included, not only in capc. An
+/// image whose program emits more than it declares (here a hand-changed one) ends the evaluation refused at that emit,
+/// and the event is never raised.
+#[test]
+fn a_program_over_its_max_effects_is_refused_at_the_emit_that_passes_it() {
+    let build = |budget: Option<i64>| {
+        let mut build = Build::new()
+            .rule("t.first", json!({"name": "emit", "event": "t.ready", "needs_approval": false}), &[many("when", boolean())])
+            .rule("t.second", json!({"name": "emit", "event": "t.ready", "needs_approval": false}), &[many("when", boolean())])
+            .program("t.p", &[], &["t.first", "t.second"], &[], None);
+        if let Some(budget) = budget { build.max_effects("t.p", budget); }
+        build.image()
+    };
+    let inputs = Inputs::new().json("t.first", "when", json!(true)).json("t.second", "when", json!(true));
+    let both = Session::new(build(Some(2)), "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!((both.emits.len(), &both.failure), (2, &None));
+    let over = Session::new(build(Some(1)), "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!(over.emits.len(), 1, "the emit over the budget is never raised");
+    assert_eq!(over.failure, Some(Runtime::error("refused", "t.p took more than its max_effects of 1")));
+    // A program that declares none may emit nothing.
+    let none = Session::new(build(None), "en-GB").evaluate("t.p", &inputs).unwrap();
+    assert_eq!((none.emits.len(), none.failure), (0, Some(Runtime::error("refused", "t.p took more than its max_effects of 0"))));
 }
 
 #[test]
@@ -1523,7 +1554,7 @@ fn every_host_value_crosses_one_boundary() {
 
 // ---- Compute ops (BRN-0130, core 28): each at the runtime, with its bounds and its empty and out-of-range inputs. ----
 
-/// FAIL-0090: record_with copies a record with the named fields replaced and keeps the rest.
+/// FAIL-0095: record_with copies a record with the named fields replaced and keeps the rest.
 #[test]
 fn record_with_replaces_only_the_named_fields() {
     let token = json!({"kind": "text", "max_bytes": 64, "format": "token"});
@@ -1536,7 +1567,7 @@ fn record_with_replaces_only_the_named_fields() {
     assert_eq!(unknown["out"]["state"], "unknown", "a replacement with no writer leaves the copy unknown");
 }
 
-/// FAIL-0090: the ten list functions, with an empty list, an index past the end and a result past max_items.
+/// FAIL-0095: the ten list functions, with an empty list, an index past the end and a result past max_items.
 #[test]
 fn list_functions_stay_inside_their_bounds() {
     let items = list_of(dec());
@@ -1581,7 +1612,7 @@ fn list_functions_stay_inside_their_bounds() {
     assert_eq!(one("max", dec(), &[("items", json!([]))])["state"], "unknown");
 }
 
-/// FAIL-0090: sort by a record field is stable; count and find_first run their program per item, find_first stopping.
+/// FAIL-0095: sort by a record field is stable; count and find_first run their program per item, find_first stopping.
 #[test]
 fn sort_by_count_and_find_first() {
     let token = json!({"kind": "text", "max_bytes": 64, "format": "token"});
@@ -1607,7 +1638,7 @@ fn sort_by_count_and_find_first() {
     assert_eq!(run(json!([])), [known(json!(0)), known(json!(false)), known(Json::Null)]);
 }
 
-/// FAIL-0090: map_get, map_put past max_entries, and map_keys in key order.
+/// FAIL-0095: map_get, map_put past max_entries, and map_keys in key order.
 #[test]
 fn maps_get_put_and_list_their_keys() {
     let board = json!({"kind": "map", "value": dec(), "max_entries": 2});
@@ -1624,7 +1655,7 @@ fn maps_get_put_and_list_their_keys() {
     assert_eq!(out["out"], known(json!(["basil", "fern"])));
 }
 
-/// FAIL-0091: join puts tokens together with a catalogued separator; a result past the out port's bytes is refused.
+/// FAIL-0096: join puts tokens together with a catalogued separator; a result past the out port's bytes is refused.
 #[test]
 fn join_puts_tokens_together() {
     let tags = list_of(json!({"kind": "text", "max_bytes": 64, "format": "token"}));
@@ -1635,7 +1666,7 @@ fn join_puts_tokens_together() {
     assert_eq!(code(&join("dash", json!({"kind": "text", "max_bytes": 4, "format": "plain"}), json!(["fern", "basil"]))), "refused");
 }
 
-/// FAIL-0091: interval_overlaps, intersect, width and interval_clamp, with open ends, exclusive bounds and no overlap.
+/// FAIL-0096: interval_overlaps, intersect, width and interval_clamp, with open ends, exclusive bounds and no overlap.
 #[test]
 fn intervals_overlap_intersect_measure_and_clamp() {
     let span = json!({"kind": "interval", "of": dec()});
@@ -1660,7 +1691,7 @@ fn intervals_overlap_intersect_measure_and_clamp() {
     assert_eq!(code(&clamp(json!({"lo": "0", "hi": "10", "hi_inclusive": false}), "40")), "refused", "past an exclusive bound there is no nearest value");
 }
 
-/// FAIL-0092: is_known reads unknown and error as false; ne; abs, neg and mod with their edges.
+/// FAIL-0097: is_known reads unknown and error as false; ne; abs, neg and mod with their edges.
 #[test]
 fn is_known_ne_abs_neg_and_mod() {
     let is_known = |given: &[(&str, Json)]| rule(json!({"name": "is_known"}), &[input("value", dec()), output("out", boolean())], given)["out"].clone();
@@ -1682,7 +1713,7 @@ fn is_known_ne_abs_neg_and_mod() {
     assert_eq!(code(&math("mod", int(), json!(7), json!(0))), "div_by_zero");
 }
 
-/// FAIL-0092: mul and div follow the scale rule (V8): a none or ratio side, the result in the other side's unit.
+/// FAIL-0097: mul and div follow the scale rule (V8): a none or ratio side, the result in the other side's unit.
 #[test]
 fn mul_and_div_follow_the_scale_rule() {
     let px = json!({"kind": "decimal", "unit": "px"});

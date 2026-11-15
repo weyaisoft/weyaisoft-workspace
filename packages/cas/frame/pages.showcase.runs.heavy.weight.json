@@ -1,0 +1,144 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.runs.heavy.weight",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.runs.heavy.weight.title",
+    "help_key": "cas.pages.showcase.runs.heavy.weight.help",
+    "intent": "Work out five values.",
+    "description": "A program of five constants, each an output."
+  },
+  "logic": {
+    "op": {
+      "name": "program"
+    }
+  },
+  "ports": [
+    {
+      "name": "o0",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "o1",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "o2",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "o3",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "o4",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 200,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight.n0",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight",
+        "port": "o0"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight.n1",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight",
+        "port": "o1"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight.n2",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight",
+        "port": "o2"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight.n3",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight",
+        "port": "o3"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight.n4",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.runs.heavy.weight",
+        "port": "o4"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

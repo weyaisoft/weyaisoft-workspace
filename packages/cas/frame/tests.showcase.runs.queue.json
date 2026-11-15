@@ -1,0 +1,68 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.queue",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.queue.title",
+    "help_key": "cas.tests.showcase.runs.queue.help",
+    "intent": "Check cas.pages.showcase.runs.queue.script.",
+    "description": "A test of cas.pages.showcase.runs.queue.script on a press of its button."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.queue.script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.runs.queue.script.plus",
+        "port": "a",
+        "value": "2"
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.runs.queue.script.pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.runs.queue.press"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.showcase.runs.queue.line.done": "3",
+        "cas.pages.showcase.runs.queue.line.said": "A queued job finished."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794700800000,
+      "clock": [
+        1794700800000,
+        1794700800000,
+        1794700805000
+      ],
+      "events": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

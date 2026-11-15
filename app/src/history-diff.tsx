@@ -12,38 +12,39 @@ import { type AppImage, type Fields } from './image'
 import { capsuleTitle } from './rename'
 import { addressOf, currentForm, label, same, type Address } from './rollback'
 import { OutsideHistory, settingValuesAsOfTime, type AsOf, type StoreAddress, type StoredValue } from './store'
+import { said as catalogue } from './words'
 
 type Word = (key: string) => string
-const said = (word: Word, [key, english]: [string, string]) => { try { return word(key) } catch { return english } }
+const said = (word: Word, key: string) => { try { return word(key) } catch { return catalogue(key) } }
 const fill = (words: string, values: Record<string, string | number>) =>
   words.replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)
 
 // The text keys of the form's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const COMPARE_WORDS = {
-  title: ['cas.history.compare.title', 'Compare two times'],
-  from: ['cas.history.compare.from', 'From (UK time)'], to: ['cas.history.compare.to', 'To (UK time)'],
-  go: ['cas.history.compare.go', 'Compare'],
-  loading: ['cas.history.compare.loading', 'Reading the values at both times…'],
-  bad: ['cas.history.compare.bad', '{field}: {reason}'],
-  no_time: ['cas.history.compare.no_time', 'Give a date and a time.'],
-  no_date: ['cas.history.compare.no_date', 'There is no such date.'],
-  early: ['cas.history.compare.early', 'Give a time from 1 January 1970, 01:00 on.'],
-  skipped: ['cas.history.compare.skipped', 'The UK clocks went forward over that time, so it never happened.'],
-  failed: ['cas.history.compare.failed', 'Not compared. {reason}'],
-  before: ['cas.history.compare.before', '{field}: {time} is before your history, which covers {start} to {end}.'],
-  after: ['cas.history.compare.after', '{field}: {time} is after now; your history covers {start} to {end}.'],
-  empty: ['cas.history.compare.empty', 'Your history holds no saved changes you can see yet, so there is nothing to compare.'],
-  heading: ['cas.history.compare.heading', 'From {from} (revision {from_revision}) to {to} (revision {to_revision})'],
-  none: ['cas.history.compare.none', 'Nothing you can see changed between these times.'],
-  change: ['cas.history.compare.change', '{field}: {from} → {to}'],
-  unset: ['cas.history.compare.unset', 'not set'],
-  switched_on: ['cas.history.compare.switched_on', '{field} switched on'],
-  switched_off: ['cas.history.compare.switched_off', '{field} switched off'],
-  secret: ['cas.history.compare.secret', '{field} changed (a secret; its values stay hidden)'],
-  unknown: ['cas.history.compare.unknown', 'Can\'t compare {setting}. {reason}.'],
-  system: ['cas.history.compare.scope.system', '{setting} (system)'], personal: ['cas.history.compare.scope.personal', '{setting} (yours)'],
-  locale: ['cas.history.compare.scope.locale', '{setting} ({locale})'], override: ['cas.history.compare.scope.override', '{setting} (override)'],
-} satisfies Record<string, [string, string]>
+  title: 'cas.history.compare.title',
+  from: 'cas.history.compare.from', to: 'cas.history.compare.to',
+  go: 'cas.history.compare.go',
+  loading: 'cas.history.compare.loading',
+  bad: 'cas.history.compare.bad',
+  no_time: 'cas.history.compare.no_time',
+  no_date: 'cas.history.compare.no_date',
+  early: 'cas.history.compare.early',
+  skipped: 'cas.history.compare.skipped',
+  failed: 'cas.history.compare.failed',
+  before: 'cas.history.compare.before',
+  after: 'cas.history.compare.after',
+  empty: 'cas.history.compare.empty',
+  heading: 'cas.history.compare.heading',
+  none: 'cas.history.compare.none',
+  change: 'cas.history.compare.change',
+  unset: 'cas.history.compare.unset',
+  switched_on: 'cas.history.compare.switched_on',
+  switched_off: 'cas.history.compare.switched_off',
+  hidden_value: 'cas.history.compare.secret',
+  unknown: 'cas.history.compare.unknown',
+  system: 'cas.history.compare.scope.system', personal: 'cas.history.compare.scope.personal',
+  locale: 'cas.history.compare.scope.locale', override: 'cas.history.compare.scope.override',
+} satisfies Record<string, string>
 
 const PARTS = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
@@ -125,7 +126,7 @@ export function diffRows(image: AppImage, locale: string, word: Word, from: AsOf
     if (!changes.length && !switched) continue
     const lines = row(v.capsule).lines
     row(v.capsule).settings.add(v.setting)
-    if (secret(v.setting)) { lines.push(fill(said(word, COMPARE_WORDS.secret), { field: name })); continue }
+    if (secret(v.setting)) { lines.push(fill(said(word, COMPARE_WORDS.hidden_value), { field: name })); continue }
     for (const c of changes) lines.push(fill(said(word, COMPARE_WORDS.change),
       { field: [name, ...c.path].join('.'), from: shown(c.from), to: shown(c.to) }))
     if (switched) lines.push(fill(said(word, COMPARE_WORDS[pair.to?.enabled === true ? 'switched_on' : 'switched_off']), { field: name }))
@@ -151,7 +152,7 @@ interface CompareProps {
 // Rounded up to the second, so the field's time is at or after the save it starts from.
 const second = (ms: number) => Math.ceil(ms / 1000) * 1000
 export function CompareTimes({ id, address, world, word, oldest, newest, state, set }: CompareProps) {
-  const words = (entry: [string, string], values: Record<string, string | number> = {}) => fill(said(word, entry), values)
+  const words = (entry: string, values: Record<string, string | number> = {}) => fill(said(word, entry), values)
   const from = state.from ?? ukWall(second(oldest)), to = state.to ?? ukWall(second(newest))
   const compare = async (event: FormEvent) => {
     event.preventDefault()

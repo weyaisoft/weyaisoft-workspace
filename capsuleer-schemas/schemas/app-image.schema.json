@@ -224,7 +224,7 @@
         "test": { "description": "As declared; fixed inputs, expected results and stub effect declarations remain isolated test data." },
         "logic": { "description": "As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins." },
         "layout": { "description": "As declared; a named layout's entries name capsules and settings by id, applied as the person's own values, so they aren't pinned." },
-        "machine": { "description": "As declared; compiled to machines, with pinned actions and guards and sourced states and transitions." },
+        "machine": { "description": "As declared; compiled to machines, with pinned actions, guards and state variable and sourced states and transitions." },
         "wires": { "description": "As declared; compiled to the wires of programs, scripts or machines, pinned and sourced." },
         "verdict": { "description": "As declared; compiled to programs.*.verdict, pinned." },
         "finally": { "description": "As declared; compiled to scripts.*.finally, pinned." },
@@ -307,6 +307,7 @@
         },
         "wires": { "description": "Sorted by target capsule, then target port (each input has one writer).", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
         "verdict": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "port", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "source": { "$ref": "#/$defs/Source" } } },
+        "access": { "$ref": "#/$defs/Access" },
         "source": { "$ref": "#/$defs/Source" }
       }
     },
@@ -315,7 +316,7 @@
       "properties": { "from": { "$ref": "#/$defs/PortPin" }, "to": { "$ref": "#/$defs/PortPin" }, "source": { "$ref": "#/$defs/Source" } }
     },
     "Access": {
-      "description": "Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.",
+      "description": "Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.",
       "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/CapsuleId" }
     },
     "Script": {
@@ -349,7 +350,7 @@
       }
     },
     "Machine": {
-      "description": "A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.",
+      "description": "A state machine as declared: on run start the initial state is entered with its ancestors and default descendants, outermost first, running their entry actions; on an event, each active region takes at most one transition, the highest priority eligible one from its simple state or else the nearest ancestor that has one, leaving the states inside the transition's domain (exit actions, deepest first) and entering its target (entry actions, outermost first), each list in order. A wake takes the after_ms transitions due by its recorded time the same way. A state_variable is set to the current state after every run that succeeds.",
       "type": "object", "additionalProperties": false,
       "required": ["revision", "initial", "max_steps_per_event", "states", "transitions", "nodes", "wires", "source"],
       "properties": {
@@ -365,6 +366,10 @@
             "properties": {
               "entry": { "description": "In run order.", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/Action" } },
               "exit": { "description": "In run order.", "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/Action" } },
+              "parent": { "description": "As declared: the state it sits in.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "initial": { "description": "As declared: a compound state's default child.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+              "parallel": { "description": "As declared: its children are regions, active at once.", "type": "boolean" },
+              "history": { "description": "As declared: a shallow or deep history state.", "enum": ["shallow", "deep"] },
               "source": { "$ref": "#/$defs/Source" }
             }
           }
@@ -373,11 +378,12 @@
           "description": "Sorted by source state, event, priority (highest first), then target state; at most 256.",
           "type": "array", "maxItems": 256,
           "items": {
-            "type": "object", "additionalProperties": false, "required": ["from", "to", "event", "priority", "source"],
+            "type": "object", "additionalProperties": false, "required": ["from", "to", "priority", "source"],
             "properties": {
               "from": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
               "to": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
-              "event": { "description": "The catalogued event id.", "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+              "event": { "description": "The catalogued event id; absent on a wait.", "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+              "after_ms": { "description": "A wait instead of an event: how long its source is active, on the recorded time, before a wake takes it.", "type": "integer", "minimum": 1, "maximum": 2147483647 },
               "priority": { "type": "integer" },
               "guard": { "description": "The owned boolean output port that must read true.", "$ref": "#/$defs/PortPin" },
               "source": { "$ref": "#/$defs/Source" }
@@ -390,6 +396,7 @@
           "items": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } }
         },
         "wires": { "description": "Sorted by target capsule, then target port.", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
+        "state_variable": { "description": "The owned text variable each successful run sets to the current state, pinned.", "$ref": "#/$defs/Action" },
         "access": { "$ref": "#/$defs/Access" },
         "source": { "$ref": "#/$defs/Source" }
       }

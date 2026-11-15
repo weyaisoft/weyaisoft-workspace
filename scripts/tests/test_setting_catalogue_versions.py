@@ -134,7 +134,7 @@ class ShippedCatalogueTests(unittest.TestCase):
 # action needs to be in a capsule's capability list (BRN-0135).
 # Version 28 adds the compute ops (BRN-0130): record_with, count, find_first, list, map_get, map_put, map_keys, join,
 # interval_overlaps and interval_clamp; sort by a field, intersect, an interval's width, compare's ne, math's mod, abs
-# and neg; and the scale rule for mul and div (V8). Versions 25 to 27 are held by other open pull requests.
+# and neg; and the scale rule for mul and div (V8).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -158,7 +158,10 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  22: "a1dc30e14c11dde5eab4dffcccb4298763da6daf927ff1b6901e3bf21817b792",
                  23: "7a24f87e29845ac4c78bfc07fec378dc747b1bffa3cc0e21dde5da8913ef9832",
                  24: "274118a03529722f6d54dff8010ed5fe8df220e22d19a0af7b7d06499cf8a1e6",
-                 28: "d44bb3e3ec30b9d39bb8e46dcdb7259c2d73e8c367096490a099f892090460c1"}
+                 25: "87e7504a64407c8cfa94697f340ee6347876720bd0921cc8abccdc709685c3f4",
+                 26: "f9531be4aa7eb4c39c2ef29b63b6649f79d49e8fe8f1644beef0752a504e0eb2",
+                 27: "df4f170713ffeb771429b80e24afd35ed94117d6c6aec0a4b27ad03228764abe",
+                 28: "9abc0a3e84475c54c9e94694bbdb1998650c4df3af182a885585ae3b7e52b83e"}
 
 
 class ShippedCoreTests(unittest.TestCase):

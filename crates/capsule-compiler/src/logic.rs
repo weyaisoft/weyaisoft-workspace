@@ -691,6 +691,18 @@ impl<'a> Logic<'a> {
                 );
             }
         }
+        // Core 26 (BRN-0130): a wait waits for an event, or with none for its duration_ms, which has no timeout.
+        if kind == "wait" && (o.get("event").is_some() == o.get("duration_ms").is_some()
+            || (o.get("duration_ms").is_some() && o.get("timeout_ms").is_some()))
+        {
+            issue(
+                errors,
+                "L_WAIT_KIND",
+                id,
+                &at,
+                "a wait names an event, or a duration_ms with no timeout_ms: one of the two",
+            );
+        }
         if kind == "branch" && o["kind"].is_string() {
             let arms = list(o.get("cases").unwrap_or(&o["ranges"]));
             let mut exits = BTreeSet::new();
@@ -1178,6 +1190,17 @@ impl<'a> Logic<'a> {
                     .get("codes")
                     .map(|v| list(v).iter().map(s).collect())
                     .unwrap_or(BTreeSet::from(["*"]));
+                // Cancelling a waiting run ends it with cancelled past every catch exit (BRN-0130, research P3), and
+                // nothing else makes a wait fail with it, so a wait's catch can't take it.
+                if codes.contains("cancelled") && EVENT_WAITS.contains(&self.kind(from)) {
+                    issue(
+                        errors,
+                        "L_CATCH_CANCELLED",
+                        id,
+                        &format!("{at}.codes"),
+                        format!("{from} waits, and a cancelled run ends past its catch exits: cancelled is never caught there"),
+                    );
+                }
                 let prior = caught.entry(from).or_default();
                 if prior.contains("*")
                     || (codes.contains("*") && !prior.is_empty())
@@ -1416,6 +1439,20 @@ impl<'a> Logic<'a> {
                 }
             }
         }
+        self.retrigger(id, path, errors);
+        if !cyclic {
+            let worst = self.worst_steps(id, &mut BTreeSet::new());
+            let budget = self.limit(c, "logic.step_budget", &[]);
+            if worst > budget {
+                issue(
+                    errors,
+                    "L_STEP_BUDGET",
+                    id,
+                    &format!("{path}.flow"),
+                    format!("may take up to {worst} steps, over its logic.step_budget of {budget}"),
+                );
+            }
+        }
         let mut passes: BTreeMap<String, f64> = BTreeMap::new();
         for trigger in &triggers {
             let mut visits = BTreeMap::from([(trigger.clone(), 1.0f64)]);
@@ -1526,6 +1563,89 @@ impl<'a> Logic<'a> {
             issue(errors, "L_LOOP_MONEY", id, &format!("{path}.flow"), message);
         }
     }
+    /// Core 26 (BRN-0130, research T5): max_parallel goes with on_retrigger parallel, and only a script that writes
+    /// nothing, in itself or a script it calls, runs in parallel, since runs of a script that writes are serialised (P4).
+    fn retrigger(&self, id: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        let o = self.op(id);
+        let parallel = o["on_retrigger"] == "parallel";
+        let at = format!("{path}.logic.op");
+        if parallel != o.get("max_parallel").is_some() {
+            let message = if parallel { "a parallel script needs max_parallel" } else { "max_parallel is only for on_retrigger parallel" };
+            issue(errors, "L_ON_RETRIGGER", id, &at, message);
+        }
+        if let Some(writer) = parallel.then(|| self.writer(id, &mut BTreeSet::new())).flatten() {
+            issue(
+                errors,
+                "L_ON_RETRIGGER",
+                id,
+                &format!("{at}.on_retrigger"),
+                format!("{writer} writes, so its script's runs are serialised: only a script that writes nothing runs in parallel"),
+            );
+        }
+    }
+    /// A member of the script, or of a script it calls, that writes: a set, state_set or timer step, or a stateful rule.
+    fn writer(&self, id: &str, seen: &mut BTreeSet<String>) -> Option<String> {
+        if !seen.insert(id.to_string()) {
+            return None;
+        }
+        self.children_of(id).find_map(|m| {
+            let kind = self.kind(m);
+            if ["set", "state_set", "timer_start", "timer_cancel"].contains(&kind)
+                || self.w.get("op", kind).is_some_and(|d| d["stateful"] == true)
+            {
+                Some(m.clone())
+            } else if self.call(m) {
+                self.writer(s(&self.op(m)["component"]), seen)
+            } else {
+                None
+            }
+        })
+    }
+    /// The most steps one run of the script can take (BRN-0130, research D1), as the runtime counts them: each step
+    /// once per visit, along the costliest exit from each step, a loop's body max_iterations times, a call as the
+    /// called script's own worst case (once per item with each), an effect's undo, and the finally path once more.
+    fn worst_steps(&self, id: &str, seen: &mut BTreeSet<String>) -> f64 {
+        if !seen.insert(id.to_string()) {
+            return 0.0;
+        }
+        let c = self.cap(id);
+        let all: Vec<String> = self.children_of(id)
+            .filter(|child| self.cap(child)["type"]["id"] == "step" || self.call(child)).cloned().collect();
+        let undo: BTreeSet<String> = all.iter().flat_map(|step| self.compensation(step)).collect();
+        let steps: BTreeSet<String> = all.into_iter().filter(|step| !undo.contains(step)).collect();
+        let triggers: Vec<String> = steps.iter().filter(|step| self.kind(step) == "trigger").cloned().collect();
+        let flow: Vec<&Value> = list(&c["flow"]).iter().filter(|f| steps.contains(s(&f["from"])) && steps.contains(s(&f["to"]))).collect();
+        let mut graph = Graph::new();
+        for f in &flow {
+            edge(&mut graph, s(&f["from"]), s(&f["to"]));
+        }
+        let mut starts = triggers.clone();
+        starts.extend(c["finally"].as_str().map(String::from));
+        let (_, post, cyclic) = order(&graph, starts);
+        let mut cost: BTreeMap<String, f64> = BTreeMap::new();
+        if !cyclic {
+            for step in &post {
+                let o = self.op(step);
+                let mut own = 1.0;
+                if self.kind(step) == "effect" && !self.compensation(step).is_empty() {
+                    own += 1.0;
+                } else if self.call(step) {
+                    let times = if o["each"] == true { integer(&o["max_items"]).unwrap_or(0.0) } else { 1.0 };
+                    own += times * self.worst_steps(s(&o["component"]), seen);
+                }
+                let (mut next, mut body) = (0.0f64, 0.0);
+                for f in flow.iter().filter(|f| f["from"] == step.as_str()) {
+                    let after = cost.get(s(&f["to"])).copied().unwrap_or(0.0);
+                    if f["exit"] == "body" { body = after; } else { next = next.max(after); }
+                }
+                let passes = if self.kind(step) == "loop" { integer(&o["max_iterations"]).unwrap_or(0.0) } else { 0.0 };
+                cost.insert(step.clone(), own + passes * body + next);
+            }
+        }
+        seen.remove(id);
+        let finally = c["finally"].as_str().and_then(|entry| cost.get(entry)).copied().unwrap_or(0.0);
+        triggers.iter().filter_map(|t| cost.get(t)).fold(0.0f64, |a, b| a.max(*b)) + finally
+    }
     fn machine(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
         let at = format!("{path}.machine");
         let Some(m) = c.get("machine") else {
@@ -1601,8 +1721,93 @@ impl<'a> Logic<'a> {
                 }
             }
         }
+        // BRN-0130: where each state sits. A parent is a state, never a history one, and the chain up neither loops nor
+        // runs deeper than MAX_DEPTH.
+        const MAX_DEPTH: usize = 8;
+        const MAX_REGIONS: usize = 8;
+        let parent_of = |name: &str| states.get(name).and_then(|st| st["parent"].as_str());
+        let mut well_nested = true;
+        for (i, state) in list(&m["states"]).iter().enumerate() {
+            let name = s(&state["name"]);
+            let mut chain = vec![name];
+            let mut up = parent_of(name);
+            while let Some(parent) = up {
+                let problem = if !states.contains_key(parent) {
+                    Some(("L_MACHINE_PARENT", format!("machine state {name} sits in unknown state {parent}")))
+                } else if chain.contains(&parent) {
+                    Some(("L_MACHINE_PARENT", format!("machine state {name} sits inside itself through {parent}")))
+                } else if states[parent].get("history").is_some() {
+                    Some(("L_MACHINE_PARENT", format!("machine state {name} sits in history state {parent}")))
+                } else if chain.len() >= MAX_DEPTH {
+                    Some(("L_MACHINE_DEPTH", format!("machine state {name} is nested deeper than {MAX_DEPTH} states")))
+                } else {
+                    None
+                };
+                if let Some((code, message)) = problem {
+                    issue(errors, code, id, &format!("{at}.states[{i}].parent"), message);
+                    if !states.contains_key(parent) {
+                        errors.last_mut().unwrap().nearest = nearest(parent, states.keys().copied());
+                    }
+                    well_nested = false;
+                    break;
+                }
+                chain.push(parent);
+                up = parent_of(parent);
+            }
+        }
+        let mut children: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
+        for (name, state) in &states {
+            if let Some(parent) = state["parent"].as_str() {
+                children.entry(parent).or_default().push(name);
+            }
+        }
+        let history = |name: &str| states.get(name).is_some_and(|st| st.get("history").is_some());
+        let parallel = |name: &str| states.get(name).is_some_and(|st| st["parallel"] == true);
+        let kids = |name: &str| -> Vec<&str> {
+            children.get(name).map(|k| k.iter().copied().filter(|k| !history(k)).collect()).unwrap_or_default()
+        };
+        // A broken chain of parents is the one fault to report: children, regions and history follow from it.
+        for (i, state) in list(&m["states"]).iter().enumerate().filter(|_| well_nested) {
+            let name = s(&state["name"]);
+            let sp = format!("{at}.states[{i}]");
+            let parent = state["parent"].as_str();
+            let own = kids(name);
+            let first = state["initial"].as_str();
+            if state.get("history").is_some() {
+                if parent.is_none_or(|p| !states.contains_key(p) || parallel(p) || kids(p).is_empty()) {
+                    issue(errors, "L_MACHINE_HISTORY", id, &sp, format!("machine history state {name} must sit in a compound state"));
+                } else if children.contains_key(name)
+                    || !list(&state["entry"]).is_empty()
+                    || !list(&state["exit"]).is_empty()
+                    || first.is_some()
+                    || state["parallel"] == true
+                {
+                    issue(errors, "L_MACHINE_HISTORY", id, &sp, format!("machine history state {name} has no children, actions, initial or regions"));
+                }
+                continue;
+            }
+            if parent.is_some_and(parallel) && (own.is_empty() || !first.is_some_and(|f| own.contains(&f))) {
+                issue(errors, "L_MACHINE_REGION", id, &sp, format!("machine region {name} of parallel state {} has no initial state", parent.unwrap_or_default()));
+                continue;
+            }
+            if state["parallel"] == true {
+                if own.is_empty() || own.len() > MAX_REGIONS {
+                    issue(errors, "L_MACHINE_REGION", id, &sp, format!("machine parallel state {name} has {} regions; it needs 1 to {MAX_REGIONS}", own.len()));
+                }
+                if first.is_some() {
+                    issue(errors, "L_MACHINE_INITIAL", id, &format!("{sp}.initial"), format!("machine parallel state {name} enters every region, so it names no initial"));
+                }
+            } else if own.is_empty() {
+                if first.is_some() {
+                    issue(errors, "L_MACHINE_INITIAL", id, &format!("{sp}.initial"), format!("machine state {name} has no children to start in"));
+                }
+            } else if !first.is_some_and(|f| own.contains(&f)) {
+                issue(errors, "L_MACHINE_INITIAL", id, &format!("{sp}.initial"), format!("machine compound state {name} must start in one of its children"));
+                errors.last_mut().unwrap().nearest = nearest(first.unwrap_or_default(), own.iter().copied());
+            }
+        }
         let initial = s(&m["initial"]);
-        if !states.contains_key(initial) {
+        if !states.contains_key(initial) || history(initial) {
             issue(
                 errors,
                 "L_MACHINE_INITIAL",
@@ -1610,10 +1815,9 @@ impl<'a> Logic<'a> {
                 &format!("{at}.initial"),
                 format!("machine initial names unknown state {initial}"),
             );
-            errors.last_mut().unwrap().nearest = nearest(initial, states.keys().copied());
+            errors.last_mut().unwrap().nearest = nearest(initial, states.keys().copied().filter(|n| !history(n)));
         }
         let mut priorities = BTreeSet::new();
-        let mut graph = Graph::new();
         let mut unguarded = Graph::new();
         for (i, t) in list(&m["transitions"]).iter().enumerate() {
             let from = s(&t["from"]);
@@ -1631,10 +1835,21 @@ impl<'a> Logic<'a> {
                     errors.last_mut().unwrap().nearest = nearest(name, states.keys().copied());
                 }
             }
+            let after = t.get("after_ms");
+            if t.get("event").is_some() == after.is_some() {
+                issue(errors, "L_MACHINE_AFTER", id, &tr_path, "machine transition names exactly one of event and after_ms");
+            }
+            if history(from) {
+                issue(errors, "L_MACHINE_HISTORY", id, &format!("{tr_path}.from"), format!("machine history state {from} has no transitions of its own"));
+            }
+            let trigger = match after.and_then(integer) {
+                Some(ms) => format!("after {ms}"),
+                None => s(&t["event"]).to_string(),
+            };
             let priority = integer(&t["priority"]).unwrap_or(0.0);
             let key = (
                 from,
-                s(&t["event"]),
+                trigger,
                 if priority == 0.0 {
                     0.0f64.to_bits()
                 } else {
@@ -1671,15 +1886,34 @@ impl<'a> Logic<'a> {
                     );
                 }
             }
-            if states.contains_key(from) && states.contains_key(to) {
-                edge(&mut graph, from, to);
-                if t.get("guard").is_none() {
-                    edge(&mut unguarded, from, to);
-                }
+            // A wait fires once per wake on a later recorded time, so a cycle of waits can't spin within a run.
+            if states.contains_key(from) && states.contains_key(to) && t.get("guard").is_none() && after.is_none() {
+                edge(&mut unguarded, from, to);
             }
         }
-        let reached = reachable(&graph, [initial.to_string()]);
-        for state in states.keys() {
+        // Reachable states: the initial state, each state a transition from a reachable one targets, and what entering
+        // a state enters with it: its parent, and a compound state's initial child or a parallel state's regions.
+        let mut reached: BTreeSet<&str> = BTreeSet::new();
+        let mut pending: Vec<&str> = vec![initial];
+        while well_nested {
+            while let Some(state) = pending.pop() {
+                if !states.contains_key(state) || !reached.insert(state) {
+                    continue;
+                }
+                pending.extend(parent_of(state));
+                if parallel(state) {
+                    pending.extend(kids(state));
+                } else if !history(state) {
+                    pending.extend(states[state]["initial"].as_str());
+                }
+            }
+            pending = list(&m["transitions"]).iter().filter(|t| reached.contains(s(&t["from"]))).map(|t| s(&t["to"]))
+                .filter(|to| states.contains_key(to) && !reached.contains(to)).collect();
+            if pending.is_empty() {
+                break;
+            }
+        }
+        for state in states.keys().filter(|_| well_nested) {
             if !reached.contains(*state) {
                 issue(
                     errors,
@@ -1715,7 +1949,14 @@ impl<'a> Logic<'a> {
             );
         }
         let mut cost = 1usize;
-        for t in list(&m["transitions"]) {
+        let mut start = states.get(initial).map(|s| list(&s["entry"]).len()).unwrap_or(0);
+        if states.values().any(|st| st.get("parent").is_some()) {
+            let all = |phase: &str| states.values().map(|st| list(&st[phase]).len()).sum::<usize>();
+            let simple = states.keys().filter(|n| !history(n) && kids(n).is_empty()).count();
+            cost = simple + all("exit") + all("entry");
+            start = all("entry");
+        }
+        for t in list(&m["transitions"]).iter().filter(|_| !states.values().any(|st| st.get("parent").is_some())) {
             cost = cost.max(
                 1 + states
                     .get(s(&t["from"]))
@@ -1728,12 +1969,7 @@ impl<'a> Logic<'a> {
             );
         }
         let budget = self.limit(c, "logic.step_budget", &[]);
-        if count * cost as f64
-            + states
-                .get(initial)
-                .map(|s| list(&s["entry"]).len())
-                .unwrap_or(0) as f64
-            > budget
+        if count * cost as f64 + start as f64 > budget
         {
             issue(
                 errors,
@@ -1742,6 +1978,37 @@ impl<'a> Logic<'a> {
                 &at,
                 format!("machine work per event exceeds logic.step_budget {budget}"),
             );
+        }
+        // BRN-0130: the state variable is a plain text variable the machine owns and alone sets, long enough for every
+        // simple state's dotted path joined by ", ".
+        if let Some(variable) = m.get("state_variable") {
+            let variable = s(variable);
+            let path_of = |name: &str| {
+                let mut path = vec![name];
+                let mut up = parent_of(name);
+                while let Some(parent) = up.filter(|_| path.len() <= MAX_DEPTH) {
+                    path.push(parent);
+                    up = parent_of(parent);
+                }
+                path.len() - 1 + path.iter().map(|p| p.len()).sum::<usize>()
+            };
+            let simple: Vec<usize> = states.keys().filter(|n| !history(n) && kids(n).is_empty()).map(|n| path_of(n)).collect();
+            let longest = simple.iter().sum::<usize>() + 2 * simple.len().saturating_sub(1);
+            let vt = &self.op(variable)["value_type"];
+            let message = if self.owner(variable) != id || self.kind(variable) != "variable" {
+                Some(format!("machine state_variable {variable} must be a variable the machine owns"))
+            } else if vt["kind"] != "text" || vt["format"] != "plain" {
+                Some(format!("machine state_variable {variable} must hold plain text"))
+            } else if integer(&vt["max_bytes"]).unwrap_or(0.0) < longest as f64 {
+                Some(format!("machine state_variable {variable} holds fewer than the {longest} bytes its longest state takes"))
+            } else {
+                self.children_of(id)
+                    .find(|c| self.kind(c) == "set" && s(&self.op(c)["variable"]) == variable)
+                    .map(|set| format!("machine state_variable {variable} is set by the machine alone, not by {set}"))
+            };
+            if let Some(message) = message {
+                issue(errors, "L_MACHINE_STATE_VARIABLE", id, &format!("{at}.state_variable"), message);
+            }
         }
         for child in self
             .children_of(id)
@@ -2042,6 +2309,9 @@ impl<'a> Logic<'a> {
                     .entry(s(&self.op(id)["variable"]).to_string())
                     .or_default()
                     .insert(self.owner(id).to_string());
+            }
+            if let Some(variable) = e.value["machine"]["state_variable"].as_str() {
+                setters.entry(variable.to_string()).or_default().insert(id.to_string());
             }
             let owner = self.owner(id);
             if !owner.is_empty() {

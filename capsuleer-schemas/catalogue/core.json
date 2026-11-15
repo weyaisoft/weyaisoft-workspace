@@ -111,6 +111,10 @@
    "description": "The trigger queue was full; the declared policy dropped the oldest, dropped the newest or refused the trigger."
   },
   {
+   "id": "rate_limited",
+   "description": "An effect action was taken more often than its rate_limit allows, so the step was refused and nothing was handed on."
+  },
+  {
    "id": "file_unavailable",
    "description": "A run read a file whose content the host didn't give it with the run, or gave content that doesn't match the file's hash or size."
   }
@@ -379,7 +383,7 @@
    "id": "state_machine",
    "version": 1,
    "label_key": "type.state_machine",
-   "purpose": "An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.",
+   "purpose": "An event-driven machine with declared states, nested and parallel states, shallow and deep history, guarded priority transitions, waits on the recorded time, bounded ordered actions and a current state other logic can read.",
    "renderer": "logic_graph",
    "forms": [
     "full",
@@ -3547,7 +3551,7 @@
  "ops": [
   {
    "name": "state_machine",
-   "purpose": "Run the capsule machine declaration: highest priority eligible transition, exit actions then entry actions, bounded by max_steps_per_event and the existing run budgets. Exceeding a bound fails with step_budget.",
+   "purpose": "Run the machine declaration: per active region the highest priority eligible transition, exits deepest first, entries outermost first, history, after_ms waits on the recorded time, then the state variable. Bounded by max_steps_per_event, depth 8, 8 regions and the run budgets; exceeding one fails with step_budget.",
    "params": {},
    "ports": [],
    "ports_from": {
@@ -3601,10 +3605,11 @@
   },
   {
    "name": "wait",
-   "purpose": "Waits for one catalogued event and gives its payload; expiry fails with timeout.",
+   "purpose": "Waits for one catalogued event and gives its payload, expiry failing with timeout; or, naming no event, waits duration_ms and takes next. A live run waits until the host records the event or the time (core 26).",
    "params": {
-    "event": "The event to wait for.",
-    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms."
+    "event": "The event to wait for; or none, with duration_ms.",
+    "timeout_ms": "Maximum wait in ms; defaults to logic.wait_timeout_ms. Only with event.",
+    "duration_ms": "Core 26: how long a wait with no event waits, 1 to 300000 ms."
    },
    "ports": [
     {
@@ -4480,6 +4485,8 @@
    "purpose": "A capsule of steps run in flow order from a trigger. Its ports are its own interface, declared on it.",
    "params": {
     "max_effects": "The most effects one run may take.",
+    "on_retrigger": "Core 26: a trigger during a run. queue (default) keeps it; drop drops it; restart cancels the run and starts again; parallel runs it alongside, up to max_parallel.",
+    "max_parallel": "Core 26: with parallel only, the most runs at once, 2 to 16.",
     "files": "Optional: the file effects the script may take, open (open_file, and csv_read of what it opens) and save (save_file); a script that takes one it doesn't list is refused."
    },
    "ports": [],
@@ -7661,7 +7668,11 @@
    ],
    "moves_money": false,
    "needs_approval": false,
-   "request_lifetime_ms": 3600000
+   "request_lifetime_ms": 3600000,
+   "rate_limit": {
+    "count": 5,
+    "per_ms": 10000
+   }
   },
   {
    "id": "open_capsule",

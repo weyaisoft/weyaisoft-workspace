@@ -74,6 +74,46 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
+// Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
+// columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
+// itself is not pressed.
+test('a table with checks draws a named check box per row that sends its key; checks_off turns one off', () => {
+  const select = vi.fn()
+  const id = 'cas.rollback.rows'
+  const rows = [
+    { title: 'Floating note', capsule: 'cas.floating', line: 'Opacity 55 → 100', note: '', on: true, off: false },
+    { title: 'Navigation', capsule: 'cas.navigation', line: 'Thickness 320 → 300', note: 'New since you opened this', on: false, off: false },
+    { title: 'Gone', capsule: 'spec.gone', line: 'Its definition', note: "The log can't give it", on: false, off: true }]
+  const { container } = render(<renderers.table {...{ ...view(id, { rows }), select }} />)
+  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['Chosen', 'Capsule', 'Id', 'What changes', 'Note'])
+  const boxes = [...container.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')]
+  expect(boxes.map(box => [box.checked, box.disabled])).toEqual([[true, false], [false, false], [false, true]])
+  expect(boxes[0]).toHaveAccessibleName('Floating note cas.floating')
+  expect(boxes[0]).toHaveAccessibleDescription('Opacity 55 → 100')
+  expect(boxes[1]).toHaveAccessibleDescription('Thickness 320 → 300 New since you opened this')
+  expect(boxes.map(box => box.hasAttribute('data-focus-stop'))).toEqual([true, true, false])
+  fireEvent.click(boxes[1])
+  expect(select).toHaveBeenCalledWith(1, 'cas.navigation')
+  fireEvent.click(container.querySelectorAll('tbody tr')[0])
+  expect(select).toHaveBeenCalledTimes(1)
+  expect([...container.querySelectorAll('tbody tr')].map(tr => tr.getAttribute('data-key'))).toEqual(['cas.floating', 'cas.navigation', 'spec.gone'])
+})
+
+test('a table with headings_row heads its columns from the first record and leaves out a column with no heading', () => {
+  // A file save's preview (cas.file_save.rows): the file's own first row heads the columns.
+  const cells = (values: string[]) => Object.fromEntries(Array.from({ length: 32 }, (_, n) => [`c${String(n + 1).padStart(2, '0')}`, values[n] ?? '']))
+  const rows = [cells(['amount', 'date', 'description']), cells(['-12.50', '2026-11-01', 'Smith, J']), cells(['4.00', '2026-11-02', ''])]
+  const { container } = render(<renderers.table {...view('cas.file_save.rows', { rows })} />)
+  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['amount', 'date', 'description'])
+  expect([...container.querySelectorAll('tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.textContent)))
+    .toEqual([['-12.50', '2026-11-01', 'Smith, J'], ['4.00', '2026-11-02', '']])
+  // A file with no rows under its headings still shows them.
+  cleanup()
+  const empty = render(<renderers.table {...view('cas.file_save.rows', { rows: rows.slice(0, 1) })} />).container
+  expect([...empty.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['amount', 'date', 'description'])
+  expect(empty.querySelectorAll('tbody tr')).toHaveLength(0)
+})
+
 test('a table with no rows bound draws nothing of its own, so its frame says it is empty', () => {
   const { container } = render(<renderers.table {...view('cas.pages.wholesale.table', { rows: [] })} />)
   expect(container.querySelector('table')).toBeNull()

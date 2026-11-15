@@ -8,6 +8,8 @@ use std::{cmp::Ordering, collections::BTreeMap};
 pub const DIV_BY_ZERO: &str = "div_by_zero";
 pub const OVERFLOW: &str = "overflow";
 pub const REFUSED: &str = "refused";
+/// An effect action taken more often than its rate_limit allows (J5).
+pub const RATE_LIMITED: &str = "rate_limited";
 pub const PARSE_FAILED: &str = "parse_failed";
 
 const SCALE: u128 = 1_000_000_000;

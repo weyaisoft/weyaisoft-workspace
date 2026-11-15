@@ -6,19 +6,17 @@
 // nothing in it takes focus, a click or a key, and nothing is saved from it. The banner names the revision, with "Back to
 // now" (or Escape) to return; focus goes back to the control that opened it. What the store can't give refuses the redraw, its reason shown
 // on that entry, and now stays drawn.
-import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { AppImage } from './image'
 import { historyAsOf, imageAsOf, withStoredValues, type HistoryEntry, type StoreAddress, type StoredValueError } from './store'
 
 // The text keys of the redraw's words (capsuleer-schemas/catalogue/text.en-GB.json), and the English an image without them shows.
 export const REDRAW_WORDS = {
-  open: ['cas.history.redraw.open', 'How it looked…'],
-  label: ['cas.history.redraw.label', 'See how the app looked right after revision {revision}'],
-  reading: ['cas.history.redraw.reading', 'Drawing revision {revision}…'],
-  refused: ['cas.history.redraw.refused', 'Not redrawn. {reason}'],
-  banner: ['cas.history.redraw.banner', 'How the app looked right after revision {revision}. Nothing here can be changed.'],
-  back: ['cas.history.redraw.now', 'Back to now'],
-} satisfies Record<string, [string, string]>
+  open: 'cas.history.redraw.open',
+  label: 'cas.history.redraw.label',
+  reading: 'cas.history.redraw.reading',
+  refused: 'cas.history.redraw.refused',
+} satisfies Record<string, string>
 
 export interface RedrawState {
   revision: number
@@ -69,34 +67,19 @@ export function useRedraw(address: StoreAddress | undefined): Redraw {
   return { state, show, back }
 }
 
-type Words = (entry: [string, string], values?: Record<string, string | number>) => string
-// The banner over the redrawn app: what it shows, and the way back. It is fixed in place, so it moves nothing drawn. While
-// it shows, every other element the app draws beside it (its siblings, however many the app adds meanwhile) is inert;
-// the app gets no wrapper of its own, so nothing outside a capsule is drawn (the screen check's rule).
-export function RedrawBanner({ revision, words, back }: { revision: number; words: Words; back: () => void }) {
-  const banner = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null)
-  useLayoutEffect(() => {
-    const host = banner.current?.parentElement
-    if (!host) return
-    const made = new Set<Element>()
-    const mark = () => { for (const child of host.children) if (child !== banner.current && !child.hasAttribute('inert')) { child.setAttribute('inert', ''); made.add(child) } }
-    mark()
-    const watch = new MutationObserver(mark)
-    watch.observe(host, { childList: true })
-    button.current?.focus()
-    return () => { watch.disconnect(); for (const child of made) child.removeAttribute('inert') }
-  }, [])
-  useEffect(() => {
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); back() } }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  }, [back])
-  return <div ref={banner} className="redraw-banner" role="region" aria-label={words(REDRAW_WORDS.banner, { revision })}>
-    <p className="redraw-banner-text" role="status">{words(REDRAW_WORDS.banner, { revision })}</p>
-    <button ref={button} type="button" className="reset-link redraw-back" onClick={back}>{words(REDRAW_WORDS.back)}</button>
-  </div>
+// The image drawn as of a revision, with the redraw banner as now has it: the platform's cas.redraw capsules and their
+// words, which an image from before them lacks (src/dialog.tsx draws it, src/dialog-screens.tsx is its screen).
+export function withBanner(then: AppImage, now: AppImage | undefined): AppImage {
+  if (!now) return then
+  const ours = (id: string) => id === 'cas.redraw' || id.startsWith('cas.redraw.')
+  const capsules = { ...then.capsules }
+  for (const [id, capsule] of Object.entries(now.capsules)) if (ours(id)) capsules[id] = capsule
+  const keys = new Set(Object.entries(capsules).filter(([id]) => ours(id)).flatMap(([, capsule]) => {
+    const words = capsule.text as { title_key?: unknown; help_key?: unknown } | undefined
+    const body = (capsule.declaration.content?.props as { body_key?: unknown } | undefined)?.body_key
+    return [words?.title_key, words?.help_key, body].filter((key): key is string => typeof key === 'string')
+  }))
+  const text = Object.fromEntries(Object.entries(then.text).map(([locale, table]) => [locale, { ...table,
+    ...Object.fromEntries([...keys].filter(key => now.text[locale]?.[key]).map(key => [key, now.text[locale][key]])) }]))
+  return { ...then, capsules, text }
 }
-
-// Words from an image's text table for a locale, filled in, or the English when the image lacks the key.
-export const imageWords = (image: AppImage | undefined, locale: string): Words => ([key, english], values = {}) =>
-  (image?.text[locale]?.[key]?.text ?? english).replace(/\{(\w+)\}/g, (all, name: string) => Object.hasOwn(values, name) ? String(values[name]) : all)

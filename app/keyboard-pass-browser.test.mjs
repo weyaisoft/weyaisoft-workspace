@@ -108,6 +108,9 @@ const sideways = page => page.evaluate(() => document.documentElement.scrollWidt
 // What the History page's controls answer to: a capsule, a labelled control, or History's own focus marks.
 const historyFocus = page => page.evaluate(() => {
   const e = document.activeElement
+  // Inside the Roll back dialog: a row's check box by its row's key, else the control's capsule (cas.rollback.save).
+  const row = e?.closest('dialog') && (e.closest('tr')?.dataset.key ?? e.closest('[data-capsule-id]')?.dataset.capsuleId)
+  if (row) return `dialog:${row}`
   return e?.dataset.capsuleId ?? e?.getAttribute('aria-label') ?? e?.getAttribute('data-history-focus') ?? e?.tagName
 })
 // What the Map's controls answer to: a tree row, the search, a row's Restore or Zoom in, a breadcrumb, else the capsule.
@@ -316,7 +319,7 @@ for (const width of [1440, 375]) describe(`at ${width} px, keyboard only`, () =>
 
   test(`at ${width} px goal 2: the note's Hide asks, Escape keeps it, Enter hides it; the Protected capsule's Hide is disabled`, async () => {
     const { page, fake } = session
-    const hideLabel = word('action.hide.label'), dialog = page.locator('dialog[data-hide-confirm]')
+    const hideLabel = word('action.hide.label'), dialog = page.locator('dialog[data-dialog="cas.hide"]')
     const before = fake.changeSets().length
     await showPage(page, 'cas.header.home', HOME)
     await tabTo(page, NOTE)
@@ -541,28 +544,29 @@ for (const width of [1440, 375]) describe(`at ${width} px, keyboard only`, () =>
     const control = word('cas.history.rollback.label').replace('{revision}', String(anchor))
     await tabUntil(page, label => document.activeElement?.getAttribute('aria-label') === label, control, control)
     await page.keyboard.press('Enter')
-    const panel = page.getByRole('region', { name: word('cas.history.rollback.title').replace('{revision}', String(anchor)) })
+    const panel = page.getByRole('dialog', { name: word('cas.history.rollback.title').replace('{revision}', String(anchor)) })
     await panel.waitFor()
-    expect(await historyFocus(page)).toBe(`panel:${anchor}`)
+    expect(await panel.evaluate(e => e.contains(document.activeElement)), 'focus is in the dialog').toBe(true)
     await expect.poll(() => panel.getByRole('checkbox').count()).toBe(3)
-    const listed = await panel.locator('.rollback-row').evaluateAll(list => list.map(row => row.dataset.capsule))
+    const listed = await panel.locator('tbody tr').evaluateAll(list => list.map(row => row.dataset.key))
     expect([...listed].sort()).toEqual(['cas.floating', 'cas.header.map', 'cas.header.settings'])
-    // Untick all but the note's row with Space, then Tab to Roll back and press Enter.
+    // From the close button, untick all but the note's row with Space, then Tab to Roll back and press Enter.
+    await panel.getByRole('button', { name: word('keys.close') }).focus()
     for (const id of listed) {
       await page.keyboard.press('Tab')
-      expect(await historyFocus(page)).toBe(`box:${anchor}:${id}`)
+      expect(await historyFocus(page)).toBe(`dialog:${id}`)
       if (id !== NOTE) await page.keyboard.press('Space')
     }
     expect(await panel.getByRole('checkbox').evaluateAll(boxes => boxes.map(box => box.checked)))
       .toEqual(listed.map(id => id === NOTE))
     await page.keyboard.press('Tab')
-    expect(await historyFocus(page)).toBe(`save:${anchor}`)
-    await steady(session, 'the rollback panel')
+    expect(await historyFocus(page)).toBe('dialog:cas.rollback.save')
+    await steady(session, 'the Roll back dialog')
     await page.keyboard.press('Enter')
     await expect.poll(() => fake.world.log.length).toBe(log + 1)
     expect(fake.changeSets().at(-1)).toMatchObject({ intent: `Roll back ${word(cas.capsules[NOTE].text.title_key)} to revision ${anchor}`,
       set: [], reset: [{ capsule: NOTE, setting: 'appearance.opacity', scope: 'personal', person: PERSON }] })
-    // The panel closes with focus back on its control; History's top entry is the rollback, by the person.
+    // The dialog closes with focus back on its control; History's top entry is the rollback, by the person.
     await expect.poll(() => panel.count()).toBe(0)
     await expect.poll(() => historyFocus(page), 'focus returns to Roll back to here…').toBe(control)
     await expect.poll(() => rows.count()).toBe(log + 1)

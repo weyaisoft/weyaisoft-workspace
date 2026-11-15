@@ -1499,6 +1499,545 @@
           }
         }
       }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work",
+      "type": {
+        "id": "state_machine",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work.title",
+        "intent": "Runs a task beside a lamp that dims on its own, and resumes the task where it was left.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "logic": {
+        "op": {
+          "name": "state_machine"
+        }
+      },
+      "machine": {
+        "states": [
+          {
+            "name": "idle",
+            "entry": [],
+            "exit": []
+          },
+          {
+            "name": "working",
+            "entry": [
+              "casmachines.work.in_working"
+            ],
+            "exit": [
+              "casmachines.work.out_working"
+            ],
+            "parallel": true
+          },
+          {
+            "name": "task",
+            "entry": [
+              "casmachines.work.in_task"
+            ],
+            "exit": [],
+            "parent": "working",
+            "initial": "draft"
+          },
+          {
+            "name": "draft",
+            "entry": [],
+            "exit": [],
+            "parent": "task"
+          },
+          {
+            "name": "review",
+            "entry": [],
+            "exit": [
+              "casmachines.work.out_review"
+            ],
+            "parent": "task",
+            "initial": "reading"
+          },
+          {
+            "name": "reading",
+            "entry": [],
+            "exit": [],
+            "parent": "review"
+          },
+          {
+            "name": "noting",
+            "entry": [],
+            "exit": [],
+            "parent": "review"
+          },
+          {
+            "name": "done",
+            "entry": [],
+            "exit": [],
+            "parent": "task"
+          },
+          {
+            "name": "resume",
+            "entry": [],
+            "exit": [],
+            "parent": "task",
+            "history": "shallow"
+          },
+          {
+            "name": "resume_all",
+            "entry": [],
+            "exit": [],
+            "parent": "task",
+            "history": "deep"
+          },
+          {
+            "name": "lamp",
+            "entry": [],
+            "exit": [],
+            "parent": "working",
+            "initial": "lit"
+          },
+          {
+            "name": "lit",
+            "entry": [],
+            "exit": [],
+            "parent": "lamp"
+          },
+          {
+            "name": "dim",
+            "entry": [],
+            "exit": [],
+            "parent": "lamp"
+          }
+        ],
+        "initial": "idle",
+        "transitions": [
+          {
+            "from": "idle",
+            "to": "resume",
+            "event": "gesture.press",
+            "priority": 10
+          },
+          {
+            "from": "idle",
+            "to": "resume_all",
+            "event": "gesture.long_press",
+            "priority": 10
+          },
+          {
+            "from": "working",
+            "to": "idle",
+            "event": "gesture.cancel",
+            "priority": 10
+          },
+          {
+            "from": "draft",
+            "to": "review",
+            "event": "gesture.press",
+            "priority": 10
+          },
+          {
+            "from": "reading",
+            "to": "noting",
+            "event": "gesture.press",
+            "priority": 10
+          },
+          {
+            "from": "noting",
+            "to": "done",
+            "event": "gesture.press",
+            "priority": 10
+          },
+          {
+            "from": "lit",
+            "to": "dim",
+            "after_ms": 2000,
+            "priority": 10
+          },
+          {
+            "from": "dim",
+            "to": "lit",
+            "after_ms": 3000,
+            "priority": 10
+          },
+          {
+            "from": "dim",
+            "to": "lit",
+            "event": "gesture.press",
+            "priority": 10
+          }
+        ],
+        "max_steps_per_event": 1,
+        "state_variable": "casmachines.work.state"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work.state",
+      "type": {
+        "id": "variable",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work.state.title",
+        "intent": "Holds the machine's current state for other logic to read.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "variable",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 256,
+            "format": "plain"
+          },
+          "value": "idle",
+          "lifetime": "session",
+          "audience": "shared"
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work.in_working",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work.in_working.title",
+        "intent": "Runs as working is entered.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work.in_task",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work.in_task.title",
+        "intent": "Runs as task is entered.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work.out_working",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work.out_working.title",
+        "intent": "Runs as working is left.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work.out_review",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work.out_review.title",
+        "intent": "Runs as review is left.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "const",
+          "value_type": {
+            "kind": "bool"
+          },
+          "value": true
+        }
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work_line",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work_line.title",
+        "intent": "Says which state the work machine is in, read from its state variable.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "ports": [
+        {
+          "name": "status",
+          "direction": "out",
+          "value_type": {
+            "kind": "text",
+            "max_bytes": 16384,
+            "format": "plain"
+          }
+        }
+      ],
+      "wires": [
+        {
+          "from": {
+            "capsule": "casmachines.work_line.fields",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.work_line.status",
+            "port": "args"
+          }
+        },
+        {
+          "from": {
+            "capsule": "casmachines.work_line.status",
+            "port": "out"
+          },
+          "to": {
+            "capsule": "casmachines.work_line",
+            "port": "status"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work_line.fields",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work_line.fields.title",
+        "intent": "Reads the work machine's state variable.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work_line",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "record_make",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "state": {
+                "kind": "text",
+                "max_bytes": 256,
+                "format": "plain"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          }
+        }
+      },
+      "bindings": [
+        {
+          "port": "state",
+          "source": {
+            "kind": "variable",
+            "ref": "casmachines.work.state"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "casmachines.work_line.status",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "casmachines"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "casmachines"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.casmachines.work_line.status.title",
+        "intent": "Puts the state into the status line.",
+        "description": "Shows nested and parallel states, shallow and deep history, waits on the recorded time and a state variable other logic reads."
+      },
+      "home": {
+        "capsule": "casmachines.work_line",
+        "host": "nodes"
+      },
+      "logic": {
+        "op": {
+          "name": "format",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "state": {
+                "kind": "text",
+                "max_bytes": 256,
+                "format": "plain"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "text_key": "casmachines.work.line"
+        }
+      }
     }
   ],
   "text": {
@@ -1531,6 +2070,16 @@
     "capsule.casmachines.layout.next.title": "layout next",
     "capsule.casmachines.layout.reset.title": "layout reset",
     "capsule.casmachines.layout.apply.title": "layout apply",
-    "capsule.casmachines.record_data.title": "record_data"
+    "capsule.casmachines.record_data.title": "record_data",
+    "capsule.casmachines.work.title": "work",
+    "capsule.casmachines.work.state.title": "work state",
+    "capsule.casmachines.work.in_working.title": "work in working",
+    "capsule.casmachines.work.in_task.title": "work in task",
+    "capsule.casmachines.work.out_working.title": "work out working",
+    "capsule.casmachines.work.out_review.title": "work out review",
+    "capsule.casmachines.work_line.title": "work line",
+    "capsule.casmachines.work_line.fields.title": "work line fields",
+    "capsule.casmachines.work_line.status.title": "work line status",
+    "casmachines.work.line": "Work is {state}"
   }
 }

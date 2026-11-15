@@ -1,0 +1,373 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.file_save",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.files.dialog.title",
+    "help_key": "cas.files.dialog.help",
+    "intent": "Ask before a file an app wants to save is written.",
+    "description": "Over the app while a save waits for approval: the file's name, size and first rows, where it goes and whether it replaces a file there; Approve, then Choose where to save, or Deny."
+  },
+  "ports": [
+    {
+      "name": "question",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "size",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "where",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_where",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "replaces",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_replaces",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "problem",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_problem",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 512,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "c01": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c02": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c03": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c04": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c05": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c06": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c07": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c08": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c09": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c10": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c11": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c12": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c13": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c14": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c15": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c16": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c17": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c18": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c19": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c20": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c21": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c22": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c23": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c24": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c25": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c26": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c27": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c28": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c29": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c30": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c31": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "c32": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            }
+          },
+          "required": []
+        }
+      }
+    },
+    {
+      "name": "has_rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "more",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_more",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "next",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "approve",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "show_approve",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "approve_folder",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "show_approve_folder",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "choose",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "show_choose",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "deny",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "show_deny",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "file_save",
+    "layout.child_gap": 12,
+    "layout.min_width": 640
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

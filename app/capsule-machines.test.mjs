@@ -721,9 +721,10 @@ test('a script run made again later leaves what it left when it ran, a timer\'s 
 // finds the device has moved on, and takes what the first left instead of running the script again.
 test('two pages on one device wake a script timer once between them', async () => {
   const storage = deviceStorage(), woken = []
+  // A script runs as a live run where the session has them (BRN-0130), else through run; either way the wake is counted.
   const counting = name => ({ open(...given) {
-    const session = runtime.open(...given), run = session.run
-    session.run = (script, trigger, ...rest) => {
+    const session = runtime.open(...given), runs = session.live ?? session, run = runs.run
+    runs.run = (script, trigger, ...rest) => {
       const done = run(script, trigger, ...rest)
       if (trigger === 'cas.pages.tea.brew_script.done') woken.push(name)
       return done
@@ -781,4 +782,29 @@ test('the roaster probe keeps its last reading through a gap in the feed for 30 
     expect(machines.status(PROBE)).toBe('Roaster drum 208 °C')
     stop()
   } finally { machines.close() }
+})
+
+// BRN-0130: the Gallery's State machine panel. Its machine lives in CAS's logic host, so it starts with the session;
+// the panel's buttons reach it through guards on the pressed capsule, its lamp dims on a wait the session wakes on time,
+// and Start after Pause resumes the task through a history state. The status line reads the machine's state variable.
+test('the Gallery machine starts idle, enters both regions on Start, dims on time and resumes its task through history', () => {
+  const { drawn, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  const P = 'cas.pages.showcase.machine', status = () => machines.status(`${P}.state`)
+  try {
+    expect(status()).toBe('Machine state: idle')
+    expect(machines.pressed(`${P}.start`)).toBe(1)
+    expect(status()).toBe('Machine state: working.lamp.lit, working.task.draft')
+    vi.advanceTimersByTime(3_999)
+    expect([status(), drawn.count]).toEqual(['Machine state: working.lamp.lit, working.task.draft', 0])
+    vi.advanceTimersByTime(1)
+    expect([status(), drawn.count]).toEqual(['Machine state: working.lamp.dim, working.task.draft', 1])
+    machines.pressed(`${P}.next`)
+    expect(status()).toBe('Machine state: working.lamp.dim, working.task.review')
+    machines.pressed(`${P}.pause`)
+    expect([status(), vi.getTimerCount()]).toEqual(['Machine state: idle', 0])
+    machines.pressed(`${P}.start`)
+    expect(status()).toBe('Machine state: working.lamp.lit, working.task.review')
+    expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+  expect(vi.getTimerCount()).toBe(0)
 })

@@ -91,7 +91,7 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
     expect(await hide.getAttribute('aria-disabled')).not.toBe('true')
     await hide.click()
     // The note asks first; its Hide button has focus, so Enter hides it.
-    await page.locator('dialog[data-hide-confirm]').waitFor()
+    await page.locator('dialog[data-dialog="cas.hide"]').waitFor()
     expect(fake.changeSets()).toHaveLength(0)
     await page.keyboard.press('Enter')
     await expect.poll(() => note.count()).toBe(0)
@@ -177,7 +177,7 @@ for (const width of [1440, 375]) test(`at ${width} px the Gallery's Protected ca
     await expect.poll(shown).toEqual(['cas.pages.home'])
     expect(await hideOf(NOTE)).toEqual([null, ''])
     await hide.click()
-    await page.locator('dialog[data-hide-confirm]').waitFor()
+    await page.locator('dialog[data-dialog="cas.hide"]').waitFor()
     await page.keyboard.press('Enter')
     await expect.poll(() => capsule(NOTE).count()).toBe(0)
     expect(fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.value]))).toEqual([[[NOTE, false]]])
@@ -188,11 +188,13 @@ for (const width of [1440, 375]) test(`at ${width} px the Gallery's Protected ca
 for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboard; Don't ask again hides at once next time; the quiet capsule never asks`, async () => {
   const { page, fake, errors } = await open(width)
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
-  const dialog = page.locator('dialog[data-hide-confirm]')
+  const dialog = page.locator('dialog[data-dialog="cas.hide"]')
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
   const focused = () => page.evaluate(() => {
     const element = document.activeElement
-    return element?.closest('dialog[data-hide-confirm]') ? `dialog:${element.tagName}:${element.type || element.textContent}` : element?.dataset.capsuleId ?? element?.tagName
+    // Inside the question: the control's capsule, or the dialog's own close button.
+    return element?.closest('dialog[data-dialog="cas.hide"]') ? `dialog:${element.closest('[data-capsule-id]')?.dataset.capsuleId ?? element.className}`
+      : element?.dataset.capsuleId ?? element?.tagName
   })
   const sets = () => fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
@@ -218,10 +220,10 @@ for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboa
     expect(box.x).toBeGreaterThanOrEqual(0)
     expect(box.x + box.width).toBeLessThanOrEqual(width)
     expect(await fits()).toBe(true)
-    expect(await focused()).toBe(`dialog:BUTTON:submit`)
+    expect(await focused()).toBe('dialog:cas.hide.hide')
     const seen = new Set()
-    for (let i = 0; i < 4; i++) { await page.keyboard.press('Tab'); seen.add(await focused()) }
-    expect([...seen].sort()).toEqual(['dialog:BUTTON:button', 'dialog:BUTTON:submit', 'dialog:INPUT:checkbox'])
+    for (let i = 0; i < 5; i++) { await page.keyboard.press('Tab'); seen.add(await focused()) }
+    expect([...seen].sort()).toEqual(['dialog:capsule-dialog-close', 'dialog:cas.hide.cancel', 'dialog:cas.hide.dont_ask', 'dialog:cas.hide.hide'])
 
     // Escape keeps the note and saves nothing; focus goes back to it.
     await page.keyboard.press('Escape')
@@ -234,7 +236,7 @@ for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboa
     await hideByKeys(NOTE)
     await dialog.waitFor()
     await page.keyboard.press('Shift+Tab')
-    expect(await focused()).toBe('dialog:INPUT:checkbox')
+    expect(await focused()).toBe('dialog:cas.hide.dont_ask')
     await page.keyboard.press('Space')
     await page.keyboard.press('Enter')
     await expect.poll(() => capsule(NOTE).count()).toBe(0)
@@ -269,7 +271,7 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be r
   const { page, fake, errors } = await open(width)
   const UNREMOVABLE = 'cas.pages.showcase.unremovable', FINAL = 'cas.pages.showcase.final'
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
-  const dialog = page.locator('dialog[data-hide-confirm]')
+  const dialog = page.locator('dialog[data-dialog="cas.hide"]')
   const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
@@ -328,7 +330,7 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the running ca
   const { page, fake, errors } = await open(width)
   const RUNNING = 'cas.pages.showcase.running', GONE = 'cas.pages.showcase.transient', LINE = 'cas.bar.bottom.command'
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
-  const dialog = page.locator('dialog[data-hide-confirm]')
+  const dialog = page.locator('dialog[data-dialog="cas.hide"]')
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
   const sets = () => fake.changeSets().map(change => change.set.map(entry => [entry.value.capsule, entry.value.setting, entry.value.value]))

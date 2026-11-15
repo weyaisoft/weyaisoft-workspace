@@ -1,0 +1,39 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.rename.actions",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.rename.actions.title",
+    "intent": "Hold the dialog's buttons.",
+    "description": "Save, Reset and Cancel in a row."
+  },
+  "home": {
+    "capsule": "cas.rename",
+    "host": "children"
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 4,
+    "appearance.show_title": false,
+    "appearance.frameless": true,
+    "layout.padding": 0,
+    "layout.child_gap": 8
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

@@ -4,7 +4,7 @@
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014 TST-0012
 // trace: REQ-0031 IMP-0016 TST-0015
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView, measureCapsules } from './App'
 import { givenImage, numberSetting, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, type AppImage, type Capsule } from './image'
@@ -188,7 +188,7 @@ test('bad placement and missing compiled inputs leave siblings working', () => {
   const bad = own(capsule('bad'), 'placement.target', 'unknown/host/extra')
   const incomplete = capsule('incomplete'); delete (incomplete as Partial<Capsule>).ports
   const { container } = render(<ImageView image={image(bad, incomplete, capsule('good'))} />)
-  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('Placement target must be home, float, about, help or capsule-id/host.')
+  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('Placement target must be home, float, a dialog (about, help, rename, hide, save_layout, settings, missing, redraw, rollback, file_save) or capsule-id/host.')
   expect(within(element(container, 'incomplete')).getByRole('alert').textContent).toContain('ports have not arrived')
   expect(screen.getByText('Title good')).not.toBeNull()
 })
@@ -505,18 +505,51 @@ test('a left-out app entry says why there is no app', async () => {
     .toEqual(['The image has no matching app capsule. Invalid compiled capsule entry: climate.app.'])
 })
 
-// Issue #648: an address naming an app the store doesn't hold (unknown, removed, or not an app) names what it asked for
-// in the table's words and links to the store's launcher, not a dead end.
-test('an address naming no app of the store says so and links to All apps', async () => {
-  const image = await readImage(cas)
-  for (const asked of ['nope', 'cas.pages.tea', '__proto__']) {
-    const { container } = render(<ImageView image={image} appId={asked} />)
-    expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe("This app isn't in this store")
-    expect(container.querySelector('.app-missing-asked')!.textContent).toBe(`The address asks for ${asked}.`)
-    const all = screen.getByRole('link', { name: 'All apps' })
-    expect(new URL(all.getAttribute('href')!, 'http://localhost/').searchParams.get('app')).toBe('cas.app')
-    cleanup()
+// Issue #648: an address naming an app the store doesn't hold (unknown, removed, or not an app) draws the app holding
+// the launcher with the cas.app_missing dialog over it, naming what was asked in the table's words; All apps closes it
+// and puts that app's address in place of the one asked.
+test('an address naming no app of the store says so over the launcher app, and All apps takes its address', async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+  try {
+    const image = await readImage(cas)
+    for (const asked of ['nope', 'cas.pages.tea', '__proto__']) {
+      window.history.replaceState(null, '', `/?app=${encodeURIComponent(asked)}`)
+      const { container } = render(<ImageView image={image} appId={asked} />)
+      expect(screen.queryAllByRole('alert').map(alert => alert.textContent).filter(Boolean), 'no refusal is said').toEqual([])
+      const dialog = screen.getByRole('dialog', { name: "This app isn't in this store" })
+      expect(within(dialog).getByRole('heading').textContent).toBe("This app isn't in this store")
+      expect(dialog.querySelector('[data-capsule-id="cas.app_missing.asked"]')!.textContent).toContain(`The address asks for ${asked}.`)
+      expect(container.querySelector('[data-capsule-id="cas.app"]')).not.toBeNull()
+      const all = within(dialog).getByRole('button', { name: 'All apps' })
+      expect(document.activeElement).toBe(all)
+      fireEvent.click(all)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(new URL(window.location.href).searchParams.get('app')).toBe('cas.app')
+      cleanup()
+    }
+  } finally {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+    window.history.replaceState(null, '', '/')
+  }
+})
+
+// PR 780 review: the launcher app drawn for an address naming a missing app runs its own scripts, as its own address does.
+test('the app drawn for an address naming a missing app runs its scripts', async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+  try {
+    window.history.replaceState(null, '', '/?app=nope&page=cas.pages.showcase')
+    const { readFile } = await vi.importActual<{ readFile: (path: string) => Promise<Uint8Array> }>('node:fs/promises')
+    const runtime = await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm')
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(String(url).endsWith('.wasm') ? runtime : JSON.stringify(cas))))
+    render(<App />)
+    const dialog = await screen.findByRole('dialog', { name: "This app isn't in this store" })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'All apps' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Raise a normal alert' }))
+    await screen.findByText('The Gallery raised a normal alert.')
+  } finally {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
   }
 })
 

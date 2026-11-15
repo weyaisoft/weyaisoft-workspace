@@ -11,6 +11,7 @@ import { saveSettings, type StoredValueError } from './store'
 import { layoutLocked, type Session } from './place-in'
 import { DockMoveContext } from './drag-move'
 import { fixedSize, noResizes, resizeAxes, useFloatResizes, type FloatSize, type FloatResizes } from './float-resize'
+import { failure as fault, said } from './words'
 
 export const stackingPriority = (capsule: Capsule) => numberSetting(capsule, 'layout.layer', 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
@@ -184,7 +185,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
         if (isLocked()) return
         if (stale.current && latest.current?.refresh) {
           const read = await latest.current.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw fault('cas.store.unread_before')
           latest.current = read
         }
         const snapshot = latest.current ?? store
@@ -194,7 +195,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
           const revision = snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
             v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
           return { capsule: id, setting, value, replaces_revision: revision }
-        }), `Resize ${id}`)
+        }), said('cas.intent.resize', { capsule: id }))
       } finally { stale.current = true }
     })
     queue.current = task.catch(() => {})
@@ -248,7 +249,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
           if (stale.current && latest.current?.refresh) {
             stale.current = false
             const read = await latest.current.refresh()
-            if (!read) throw Error('The store could not be read before saving.')
+            if (!read) throw fault('cas.store.unread_before')
             latest.current = read
           }
           const snapshot = latest.current ?? store
@@ -326,20 +327,20 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
           if (stale.current && latest.current?.refresh) {
             stale.current = false
             const read = await latest.current.refresh()
-            if (!read) throw Error('The store could not be read before saving.')
+            if (!read) throw fault('cas.store.unread_before')
             latest.current = read
           }
           const snapshot = latest.current ?? store
           const revision = (setting: string) => snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
             v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
           await saveSettings(store.address, snapshot.revision, SETTINGS.map((setting, i) =>
-            ({ capsule: id, setting, value: i ? at.y : at.x, replaces_revision: revision(setting) })), `Move ${id}`)
+            ({ capsule: id, setting, value: i ? at.y : at.x, replaces_revision: revision(setting) })), said('cas.intent.move', { capsule: id }))
           setErrors(previous => previous.filter(error => error.capsule !== id))
         } catch (error) {
           dropped.current.set(id, turn + 1)
           const next = new Map(positions.current); next.delete(id); set(next)
           setErrors(previous => [...previous.filter(error => error.capsule !== id), { capsule: id, setting: SETTINGS[0],
-            message: `The position was not saved, so the capsule is back where it was. ${(error as Error).message}` }])
+            message: said('cas.float.move.failed', { reason: (error as Error).message }) }])
         } finally { settled() }
       })
     }
@@ -390,13 +391,13 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
           detach: () => { for (const [name, listener] of events) window.removeEventListener(name, listener, true) } }
       },
       held: id => gestures.current.get(id)?.pointer?.id,
-      place: (id, target) => personal(id, 'placement.target', [{ capsule: id, session: { target } }], `Place ${id} in ${target}`,
-        'The move was not saved, so the capsule stays where it was.'),
+      place: (id, target) => personal(id, 'placement.target', [{ capsule: id, session: { target } }], said('cas.intent.place', { capsule: id, target }),
+        said('cas.place.failed')),
       reorder: (id, writes) => personal(id, 'placement.order', writes.map(w => ({ capsule: w.capsule, session: { order: w.value } })),
-        `Reorder ${id}`, 'The new order was not saved, so the capsules stay where they were.'),
+        said('cas.intent.reorder', { capsule: id }), said('cas.place.reorder.failed')),
       swap: (id, writes) => personal(id, 'placement.target', writes.map(w => ({ capsule: w.capsule,
-        session: { target: w.target, order: w.order } })), `Swap ${writes.map(w => w.capsule).join(' and ')}`,
-        'The swap was not saved, so both capsules stay where they were.'),
+        session: { target: w.target, order: w.order } })), said('cas.intent.swap', { capsules: writes.map(w => w.capsule).join(said('cas.intent.swap.and')) }),
+        said('cas.place.swap.failed')),
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
       cancel: (id?: string) => {
         const ids = id === undefined ? [...gestures.current.keys()] : gestures.current.has(id) ? [id] : []

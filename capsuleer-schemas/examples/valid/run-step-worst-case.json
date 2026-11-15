@@ -1,0 +1,237 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "runsteps",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runsteps.sweep",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runsteps"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runsteps"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runsteps.sweep.title",
+        "intent": "Tell ten times.",
+        "description": "go, the loop, ten passes of tell and end: 13 steps at most, exactly its logic.step_budget."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 10
+        }
+      },
+      "values": {
+        "logic.step_budget": 13
+      },
+      "flow": [
+        {
+          "from": "runsteps.sweep.go",
+          "exit": "next",
+          "to": "runsteps.sweep.each"
+        },
+        {
+          "from": "runsteps.sweep.each",
+          "exit": "body",
+          "to": "runsteps.sweep.tell"
+        },
+        {
+          "from": "runsteps.sweep.each",
+          "exit": "done",
+          "to": "runsteps.sweep.end"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runsteps.sweep.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runsteps"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runsteps"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runsteps.sweep.go.title",
+        "intent": "Start on a call.",
+        "description": "The script's call trigger. One of the members of runsteps.sweep."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "runsteps.sweep",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runsteps.sweep.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runsteps"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runsteps"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runsteps.sweep.each.title",
+        "intent": "Repeat ten times.",
+        "description": "A loop of ten passes. One of the members of runsteps.sweep."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 10
+        }
+      },
+      "home": {
+        "capsule": "runsteps.sweep",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "runsteps.until"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runsteps.sweep.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runsteps"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runsteps"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runsteps.sweep.tell.title",
+        "intent": "Tell once.",
+        "description": "notify. One of the members of runsteps.sweep."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "runsteps.sweep",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "runsteps.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "runsteps.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "runsteps.sweep.end",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "runsteps"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "runsteps"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.runsteps.sweep.end.title",
+        "intent": "End the run.",
+        "description": "Returns. One of the members of runsteps.sweep."
+      },
+      "logic": {
+        "op": {
+          "name": "return"
+        }
+      },
+      "home": {
+        "capsule": "runsteps.sweep",
+        "host": "steps"
+      }
+    }
+  ],
+  "text": {
+    "capsule.runsteps.sweep.title": "sweep",
+    "capsule.runsteps.sweep.go.title": "sweep go",
+    "capsule.runsteps.sweep.each.title": "sweep each",
+    "capsule.runsteps.sweep.tell.title": "sweep tell",
+    "capsule.runsteps.sweep.end.title": "sweep end"
+  }
+}
