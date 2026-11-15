@@ -1,0 +1,76 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.save-note.number",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708229482
+ },
+ "text": {
+  "title_key": "blank.save-note.number.title",
+  "intent": "Give the new note its number.",
+  "description": "The notes written so far plus one."
+ },
+ "home": {
+  "capsule": "blank.save-note",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "math",
+   "fn": "add"
+  }
+ },
+ "ports": [
+  {
+   "name": "a",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "b",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  },
+  {
+   "name": "out",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "a",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.notes-written"
+   }
+  }
+ ]
+}

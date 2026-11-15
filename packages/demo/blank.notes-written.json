@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.notes-written",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708207870
+ },
+ "text": {
+  "title_key": "blank.notes-written.title",
+  "intent": "Count the notes so each new one gets the next number.",
+  "description": "How many notes have been saved; the save script adds one and uses it as the new note's id."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   },
+   "value": 3,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 1,
+    "max": 100000,
+    "unit": "count"
+   }
+  }
+ ]
+}

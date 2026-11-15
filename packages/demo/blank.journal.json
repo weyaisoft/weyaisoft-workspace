@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.journal",
+ "type": {
+  "id": "page",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794706746426
+ },
+ "text": {
+  "title_key": "blank.journal.title",
+  "intent": "Keep a running log of what was done for the plants.",
+  "description": "A field to type a note and save it with Enter, and the saved notes, newest first, kept for the person across reloads."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "placement.order": 3,
+  "appearance.show_title": false,
+  "appearance.frameless": true
+ }
+}

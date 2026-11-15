@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.journal.field",
+ "type": {
+  "id": "input",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708223724
+ },
+ "text": {
+  "title_key": "blank.journal.field.title",
+  "intent": "Type a note for the journal.",
+  "description": "A text field; Enter saves what is typed as a new note at the top of the journal."
+ },
+ "home": {
+  "capsule": "blank.journal.new",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 1,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 600
+    }
+   },
+   "value": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      12,
+      14,
+      12,
+      14
+     ],
+     "font_size": 15
+    }
+   }
+  },
+  "layout.padding": 0
+ },
+ "content": {
+  "props": {
+   "kind": "text"
+  }
+ }
+}

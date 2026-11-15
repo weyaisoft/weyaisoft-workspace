@@ -61,6 +61,33 @@ machine without `python3-venv` (such as a shared server) `python3 -B scripts/cas
 The first start builds the store and runtime modules and fetches the backend, then prints the address to open in a
 browser. Run it again to reuse what is running; `--stop` stops it, and the store's values stay for the next start.
 
+## Demo: Fernhouse
+
+Fernhouse is a plant-care app an agent built live through the [agent tool](#agent-tool), from the blank world and
+entirely from capsules, then exported with `--export` into `packages/demo/`. Open it, after [Setup](#setup), with:
+
+```sh
+temp/traceability-venv/bin/python -B scripts/cas.py --world demo
+```
+
+(on Windows, `temp/traceability-venv/Scripts/python.exe`). It starts a store of its own (`capsuleer-demo`, data in
+`temp/cas-demo/`) and prints the address to open; `--world demo --stop` stops it, and `--port` and `--app-port` run it
+beside another world. Its four pages sit behind one navigation, the left bar:
+
+- **Today**: three cards (plants that need water, plants doing well, the last watering round), the watering list as a
+  table, and soil moisture over the last fortnight as a chart. **Mark round done** runs a script that sets the count to
+  0 and the last round to now, hides the list and shows a done note, whose **Start a new round** puts them back.
+- **Plants**: the eight plants in a table; the **Show care tips** switch shows and hides the care tips under it.
+- **Journal**: type a note and press Enter; a script numbers it, stamps the time and saves it to your profile, so it is
+  still there after a reload.
+- **Preferences**: **Holiday mode** shows a notice at the top of Today; **Days between rounds** is a number with less and
+  more buttons.
+
+Every page change writes `?page=` to the address, so Back, Forward and reload work. Values you set are saved for your
+profile; to start again from the package, stop it and run `scripts/dev_store.py --world demo --reset --data-dir temp/cas-demo`,
+then `scripts/cas.py --world demo`. To change it, set `CAS_WORLD=demo` in `.mcp.json`'s `env` and ask an agent; export
+again with `scripts/cas.py --world demo --export packages/demo`.
+
 ## Where things are
 
 - `app/`: the React app that draws a compiled app image.
@@ -68,6 +95,7 @@ browser. Run it again to reuse what is running; `--stop` stops it, and the store
 - `app/convex/`: the capsule store's Convex functions, which run the store module (`crates/capsule-store`) as wasm.
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
+- `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
   (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP
   server agents change the running world through ([Agent tool](#agent-tool)).

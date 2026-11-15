@@ -1,0 +1,76 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.done",
+ "type": {
+  "id": "panel",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707205088
+ },
+ "text": {
+  "title_key": "blank.today.done.title",
+  "intent": "Confirm the watering round is done.",
+  "description": "Shown in place of the watering list once the round is marked done; its button starts a new round."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 4,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "shown",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.done-note-shown"
+   }
+  }
+ ]
+}

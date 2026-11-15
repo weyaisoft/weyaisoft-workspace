@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.prefs.days",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708237144
+ },
+ "text": {
+  "title_key": "blank.prefs.days.title",
+  "intent": "Choose how many days a round may wait.",
+  "description": "A number with less and more buttons, bound to the Days between rounds variable."
+ },
+ "home": {
+  "capsule": "blank.prefs.days-row",
+  "host": "members"
+ },
+ "values": {
+  "placement.order": 1,
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500
+    }
+   }
+  },
+  "layout.padding": 0
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 14,
+    "unit": "count"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.days-between-rounds"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "value"
+  }
+ }
+}

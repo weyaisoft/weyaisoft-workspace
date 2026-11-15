@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.set-thirsty-plants",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707866815
+ },
+ "text": {
+  "title_key": "blank.watering-round.set-thirsty-plants.title",
+  "intent": "Sets blank.thirsty-plants to the out of blank.watering-round.count.",
+  "description": "A step of blank.watering-round. Sets blank.thirsty-plants to the out of blank.watering-round.count."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.thirsty-plants"
+  }
+ }
+}

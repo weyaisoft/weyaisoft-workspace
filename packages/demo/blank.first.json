@@ -1,0 +1,59 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.first",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "blank.first.title",
+  "help_key": "blank.first.help",
+  "intent": "Greet the owner on Today and say what the plants need.",
+  "description": "The heading of the Today page, Good morning, with a line under it saying three plants are dry and the rest can wait."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "cap-dev"
+  },
+  "created_ms": 1794614400000
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.first.body"
+  }
+ },
+ "values": {
+  "appearance.frameless": true,
+  "design.parts": {
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 40,
+     "font_weight": 600,
+     "letter_spacing": -1
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 17,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  },
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "placement.order": 0
+ }
+}

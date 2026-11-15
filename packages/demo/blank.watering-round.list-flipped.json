@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.list-flipped",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707863943
+ },
+ "text": {
+  "title_key": "blank.watering-round.list-flipped.title",
+  "intent": "Show the list if it was hidden, hide it if it was shown.",
+  "description": "The opposite of whether the watering list is showing."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ },
+ "bindings": [
+  {
+   "port": "in",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.watering-list-shown"
+   }
+  }
+ ]
+}

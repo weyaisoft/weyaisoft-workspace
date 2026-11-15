@@ -1,0 +1,43 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.note-flipped",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707865404
+ },
+ "text": {
+  "title_key": "blank.watering-round.note-flipped.title",
+  "intent": "Show the done note if it was hidden, hide it if it was shown.",
+  "description": "The opposite of whether the done note is showing."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "not"
+  }
+ },
+ "bindings": [
+  {
+   "port": "in",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.done-note-shown"
+   }
+  }
+ ]
+}

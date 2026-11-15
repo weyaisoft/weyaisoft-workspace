@@ -1,0 +1,61 @@
+// trace: REQ-0004 REQ-0006 BRN-0124
+// The demo world (scripts/cas.py --world demo): Fernhouse, the plant-care app an agent built through the agent tool from
+// the blank world and exported with --export into packages/demo. Loaded as scripts/dev_store.py loads it (the store's
+// embedded baseline, then packages/demo as one seed change set with its capsules, text and theme), the store accepts
+// the seed and emits an image of the app with its pages, navigation, logic and theme, so the checkout opens it as built.
+/// <reference types="vite/client" />
+import { convexTest } from 'convex-test'
+import build from '../../crates/capsule-store/build.rs?raw'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { api } from './_generated/api'
+import schema from './schema'
+
+const modules = import.meta.glob('./**/*.*s')
+const KEY = 'a'.repeat(64)
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(Date.UTC(2026, 10, 15, 9)); vi.stubEnv('CAS_STORE_KEY', KEY) })
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs() })
+
+const FILES = Object.fromEntries(Object.entries(import.meta.glob(['../../capsuleer-schemas/catalogue/**/*.json', '../../capsuleer-schemas/themes/*.json',
+  '../../packages/demo/*.json'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
+  .map(([path, text]) => [path.replace(/^\.\.\/\.\.\//, ''), text]))
+// The baseline in dev_store.world_documents' order: the catalogue files build.rs names, the migrations by number, then
+// its folders' files sorted by name.
+function baseline(): [string, string][] {
+  const catalogue = [...build.matchAll(/"(catalogue\/[^"]+\.json)"/g)].map(m => m[1])
+  const folders = [...build.matchAll(/paths\.extend\(files\(&schemas\.join\("([^"]+)"\)\)\)/g)].map(m => m[1])
+  const json = (folder: string) => Object.keys(FILES).filter(p => p.startsWith(`${folder}/`) && !p.slice(folder.length + 1).includes('/')).sort()
+  const migrations = Object.keys(FILES).map(p => /^capsuleer-schemas\/catalogue\/setting-migration-(\d+)\.json$/.exec(p))
+    .filter(m => m !== null).sort((a, b) => Number(a![1]) - Number(b![1])).map(m => m![0])
+  const paths = [...catalogue.map(n => `capsuleer-schemas/${n}`), ...migrations, ...folders.flatMap(f => json(`capsuleer-schemas/${f}`))]
+  expect(paths.every(p => p in FILES), `the baseline lists files this test didn't read: ${paths.filter(p => !(p in FILES))}`).toBe(true)
+  return paths.map(p => [p, FILES[p]])
+}
+// packages/demo as dev_store.seed_change puts it in: each capsule new, each text entry and theme added, by dev-store.
+function seed() {
+  const docs = Object.keys(FILES).filter(p => p.startsWith('packages/demo/')).sort().map(p => JSON.parse(FILES[p]))
+  const text: Record<string, Record<string, string>> = {}
+  for (const doc of docs.filter(d => d.schema === 'capsuleer/text@1')) Object.assign(text[doc.locale] ??= {}, doc.entries)
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/demo',
+    base_world_revision: 0, check_only: false, put: docs.filter(d => d.schema === 'capsuleer/capsule@1').map(capsule => ({ capsule, replaces_revision: null })),
+    delete: [], text, themes: docs.filter(d => d.schema === 'capsuleer/theme@1') }
+}
+
+test('the demo world loads from packages/demo as the agent built it: four pages, one navigation, its logic and its theme', async () => {
+  const t = convexTest(schema, modules)
+  await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: baseline() }), finish: true })
+  await t.mutation(api.store.apply_change_set, { key: KEY, name: 'packages/demo/seed', change_set: JSON.stringify(seed()) })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  const row = await t.query(api.store.app_image, { key: KEY }) as { revision: number; image: string }
+  expect(row.revision).toBe(1)
+  const image = JSON.parse(row.image) as { capsules: Record<string, { renderer?: string; family?: { binding?: { key: string } }; declaration?: Record<string, any> }> }
+  const drawn = (renderer: string) => Object.keys(image.capsules).filter(id => image.capsules[id].renderer === renderer).sort()
+  expect(drawn('page')).toEqual(['blank.journal', 'blank.plants', 'blank.prefs', 'blank.today'])
+  // One navigation: the bar's tabs, each standing for a page, and no other tab or dock repeating them.
+  expect(drawn('tab').map(id => image.capsules[id].family?.binding?.key)).toEqual(['blank.journal', 'blank.plants', 'blank.prefs', 'blank.today'])
+  expect(drawn('dock')).toEqual([])
+  expect(drawn('table')).toEqual(['blank.journal.list', 'blank.plants.list', 'blank.today.list'])
+  expect(drawn('chart')).toEqual(['blank.today.moisture'])
+  expect(image.capsules['blank.app'].declaration?.values?.['appearance.theme']).toBe('fernhouse')
+  expect(Object.keys(image.capsules).filter(id => image.capsules[id].declaration?.logic?.op?.name === 'script').sort())
+    .toEqual(['blank.save-note', 'blank.watering-round'])
+})

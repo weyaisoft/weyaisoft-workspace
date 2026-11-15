@@ -1,0 +1,119 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.save-note",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708228150
+ },
+ "text": {
+  "title_key": "blank.save-note.title",
+  "intent": "Save what is typed in Add a note as a new journal note.",
+  "description": "Enter in Add a note: the note is made with the next number and the time now, put into the journal's notes and the count goes up by one."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.save-note.on-blank-journal-field",
+   "exit": "next",
+   "to": "blank.save-note.set-notes"
+  },
+  {
+   "from": "blank.save-note.set-notes",
+   "exit": "next",
+   "to": "blank.save-note.set-notes-written"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.save-note.one",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.save-note.number",
+    "port": "b"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.save-note.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.save-note.note",
+    "port": "id"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.save-note.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.save-note.note",
+    "port": "when"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.save-note.on-blank-journal-field",
+    "port": "value"
+   },
+   "to": {
+    "capsule": "blank.save-note.note",
+    "port": "note"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.save-note.note",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.save-note.notes",
+    "port": "record"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.save-note.notes",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.save-note.set-notes",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.save-note.number",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.save-note.set-notes-written",
+    "port": "value"
+   }
+  }
+ ]
+}

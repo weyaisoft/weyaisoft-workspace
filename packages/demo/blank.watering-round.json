@@ -1,0 +1,134 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round",
+ "type": {
+  "id": "script",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707732589
+ },
+ "text": {
+  "title_key": "blank.watering-round.title",
+  "intent": "Mark the watering round done, or start a new one, from the buttons.",
+  "description": "Run by Mark round done and by Start a new round. Marking it done sets the last round to now, the thirsty count to 0, hides the list and shows the done note; starting a new round puts the count and list back and hides the note."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "script",
+   "max_effects": 0
+  }
+ },
+ "flow": [
+  {
+   "from": "blank.watering-round.on-blank-today-done-button",
+   "exit": "next",
+   "to": "blank.watering-round.set-last-round"
+  },
+  {
+   "from": "blank.watering-round.on-blank-today-new-button",
+   "exit": "next",
+   "to": "blank.watering-round.set-last-round"
+  },
+  {
+   "from": "blank.watering-round.set-last-round",
+   "exit": "next",
+   "to": "blank.watering-round.set-thirsty-plants"
+  },
+  {
+   "from": "blank.watering-round.set-thirsty-plants",
+   "exit": "next",
+   "to": "blank.watering-round.set-watering-list-shown"
+  },
+  {
+   "from": "blank.watering-round.set-watering-list-shown",
+   "exit": "next",
+   "to": "blank.watering-round.set-done-note-shown"
+  }
+ ],
+ "wires": [
+  {
+   "from": {
+    "capsule": "blank.watering-round.now",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.last",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.zero",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.count",
+    "port": "then"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.three",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.count",
+    "port": "else"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.last",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.set-last-round",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.count",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.set-thirsty-plants",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.list-flipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.set-watering-list-shown",
+    "port": "value"
+   }
+  },
+  {
+   "from": {
+    "capsule": "blank.watering-round.note-flipped",
+    "port": "out"
+   },
+   "to": {
+    "capsule": "blank.watering-round.set-done-note-shown",
+    "port": "value"
+   }
+  }
+ ]
+}
