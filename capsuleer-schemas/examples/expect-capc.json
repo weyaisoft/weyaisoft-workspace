@@ -19,6 +19,11 @@
   "path": ".put[0].capsule.trace.access[5]",
   "message": "trace access names a capsule its target cannot reach"
  },
+ "app-reach-const.json": {
+  "code": "R_APP_REACH",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "pair.kettle.on_boil.jot_home is in app pair.kettle.app and names pair.jot.home, a capsule of app pair.jot.app"
+ },
  "app-reach-loose.json": {
   "code": "R_APP_REACH",
   "path": ".put[3].capsule.logic.op.ref",
@@ -2960,9 +2965,9 @@
   "message": "length unit is not allowed"
  },
  "types-ref-value.json": {
-  "code": "T_VALUE",
+  "code": "R_UNKNOWN_NAME",
   "path": ".put[0].capsule.logic.op.value",
-  "message": "invalid reference id"
+  "message": "unknown capsule Not An Id"
  },
  "types-style-value.json": {
   "code": "T_VALUE",

@@ -3621,6 +3621,13 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
             refs.push((format!("logic.op.{f}"), id.into()));
         }
     }
+    // A constant whose value is a capsule names that capsule, so it joins the capsule's app (BRN-0141: a folder effect
+    // reaches only a group capsule of its own app).
+    if o["name"] == "const" && o["value_type"]["kind"] == "ref" && o["value_type"]["to"] == "capsule" {
+        if let Some(id) = o["value"].as_str() {
+            refs.push(("logic.op.value".into(), id.into()));
+        }
+    }
     if o["name"] == "trigger" && o["on"] == "event" {
         for (i, id) in list(&o["from"]).iter().enumerate() {
             refs.push((format!("logic.op.from[{i}]"), s(id).into()));
