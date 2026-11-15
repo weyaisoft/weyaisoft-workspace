@@ -1,0 +1,21 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings.note-history-count",
+  "type": { "id": "setting_field", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.settings.note-history-count.title",
+    "help_key": "cas.pages.settings.note-history-count.help"
+  },
+  "home": { "capsule": "cas.pages.settings", "host": "main" },
+  "family": {
+    "of": "cas.pages.settings",
+    "binding": { "kind": "setting", "key": "cas.floating/state.history_count" }
+  },
+  "values": { "placement.order": 9, "placement.display": "full", "behaviour.foldable": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "claude" }, "created_ms": 1794700800000 }
+}

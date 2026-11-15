@@ -101,6 +101,17 @@ test('three saves to three capsules: rolling back one from History restores only
   await waitFor(() => expect(document.activeElement).toBe(control(4)))
 })
 
+test('a rename going back names the title it goes back to, not a blank', async () => {
+  const TAB = 'cas.header.wholesale'
+  await withStore({}, async fake => {
+    await saveSettings(address, 3, [{ capsule: NAV, setting: THICKNESS, value: 300, replaces_revision: null }], 'Set thickness', fake.fetch)
+    await saveSettings(address, 4, [{ capsule: TAB, setting: 'text.name', value: 'Trade', replaces_revision: null }], 'Rename', fake.fetch)
+  })
+  await open(4)
+  // The row is labelled with the title now (Trade); its line says what the tab is called once rolled back.
+  expect(panel(4).querySelector(`li[data-capsule="${TAB}"] input`)).toHaveAccessibleDescription(`Name Trade → ${title(TAB)}`)
+})
+
 test('the change set holds only the chosen capsule\'s entries: a set back to the value then, or a reset of one saved since', async () => {
   const fake = await withStore({}, async fake => {
     await saveSettings(address, 3, [{ capsule: NOTE, setting: OPACITY, value: 70, replaces_revision: null }], 'Set opacity', fake.fetch)

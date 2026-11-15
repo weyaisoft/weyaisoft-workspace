@@ -19,7 +19,10 @@
       "placement.float_width": 220,
       "placement.float_layer": 5,
       "behaviour.foldable": false,
-      "appearance.opacity": 100
+      "appearance.opacity": 100,
+      "state.history": false,
+      "state.history_keep": "person",
+      "state.history_count": 100
     },
     "state_fields": {
       "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }

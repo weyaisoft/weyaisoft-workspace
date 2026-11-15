@@ -613,6 +613,27 @@
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
 
+### cas.pages.settings.note-history
+
+- Type: setting_field
+- Title: Floating note history
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.note-history-count
+
+- Type: setting_field
+- Title: Floating note records kept
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.note-history-keep
+
+- Type: setting_field
+- Title: Floating note history kept
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
 ### cas.pages.settings.note-opacity
 
 - Type: setting_field

@@ -558,12 +558,28 @@ failures:
   - id: FAIL-0069
     date: '2026-11-15'
     kind: platform_code
+    what_failed: 'History''s rollback panel showed a capsule renamed since the chosen revision as "Name Trade →" with nothing after the arrow: its name then was unset, and the setting''s empty default was shown instead of the title it goes back to.'
+    concerns: {code: app/src/rollback.tsx}
+    status: closed
+    fix: '9b462b192cd553b8e9028905f33e05b86398b01f: a name with no value on one side shows the title the capsule falls back to on that side'
+    test: {file: app/src/rollback.test.tsx, name: 'a rename going back names the title it goes back to, not a blank'}
+  - id: FAIL-0070
+    date: '2026-11-15'
+    kind: wrong_capsule
+    what_failed: 'No capsule in CAS declared state.history or had a field for it, so the opt-in live-state history (BRN-0134) could not be switched on anywhere, though History''s Where was it? told people to switch on Keep history in a capsule''s settings.'
+    concerns: {capsule: cas.floating}
+    status: closed
+    fix: '70c12427735e6921d85ca180b2e4221dc5c967bd: the floating note declares state.history (off), state.history_keep and state.history_count, with a Settings field for each that its own Settings shows too'
+    test: {file: app/src/live-history.test.tsx, name: 'CAS offers Keep history: the floating note''s settings switch it on with its retention, for the person alone'}
+  - id: FAIL-0071
+    date: '2026-11-15'
+    kind: platform_code
     what_failed: 'The frame could not draw a capsule as a dialog or give one what it was opened about, so About and Help were hand-written React screens with English fallbacks in the code (BRN-0124); and a text paragraph that was one whole filled value was drawn bold, as a figure within prose.'
     concerns: {code: app/src/dialog.tsx}
     status: closed
     fix: 'PR 755: a capsule whose placement.target is about or help is a dialog the frame draws while it is open, its ports taking what the frame knows of its subject and its capsules reading them through context bindings; About and Help are the cas.about and cas.help capsules; a whole-value paragraph takes the body''s weight'
     test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set'}
-  - id: FAIL-0071
+  - id: FAIL-0072
     date: '2026-11-15'
     kind: platform_code
     what_failed: 'A table could not be drawn as a plain list to read: every table had sort buttons and marks on each heading, a row count under it and pressable rows, so Help''s two actions looked like a data grid (PR 755 orchestrator review of evidence/BRN-0124/help-after.png).'
