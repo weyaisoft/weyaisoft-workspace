@@ -4195,6 +4195,12 @@
   transform: translateX(-50%);
 }
 
+/* The admin panel's toast places itself at the foot of the panel; a transform here would make it lay out inside this
+   empty box, one letter to a line. */
+:where(.evo-admin [data-evo-toast-region]) {
+  transform: none;
+}
+
 :where(.evo-banner[data-evo-tone="toast"]) {
   align-items: center;
   border: 0;

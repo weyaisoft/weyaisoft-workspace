@@ -37,6 +37,10 @@ const test = base.extend<{ twoStep: SecondFactorStack }>({
           await dialog.getByLabel("Code", { exact: true }).fill(await authenticator.next());
           await dialog.getByRole("button", { name: "Confirm", exact: true }).click();
           await expect(admin.locator(".evo-admin-toast")).toHaveText("Two-step sign-in removed", { timeout: 30_000 });
+          // The toast is one line, not squeezed to a letter per line by its region's transform.
+          const toastBox = await admin.locator(".evo-admin-toast").boundingBox();
+          expect(toastBox?.height).toBeLessThanOrEqual(48);
+          expect(toastBox?.width).toBeGreaterThan(150);
           await expect(admin.locator("[data-evo-removed-line]")).toContainText(`Removed. ${name} was signed out everywhere`);
         } finally {
           await admin.goto("about:blank");
