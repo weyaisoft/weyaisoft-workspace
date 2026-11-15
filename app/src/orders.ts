@@ -11,14 +11,15 @@
 //                   as Move, Earlier and Later write them (place-in.ts moveBeside), refused under the layout lock.
 //   focus and press change nothing: they run once the command's change set is saved, in the command's order, focus
 //                   by the navigate handler (it shows the capsule's page and moves keyboard focus to it) and press in the
-//                   live session, as a click on the capsule would. While the text previews they only show as pending.
+//                   live session, as a click on the capsule would, so refused for a capsule the saved command leaves
+//                   hidden or inside a hidden one. While the text previews they only show as pending.
 // Setting steps (set and reset) pass through as they are. Anything refused throws with its reason in words; nothing is
 // written.
 import { layoutLocked, moveBeside, moveReason, type BesideWord } from './place-in'
 import { NAME, capsuleLabel } from './rename'
 import { SHOWN } from './shown'
 import { commandValues, fittedImage, withStoredValues, type CommandStep, type StoredValue } from './store'
-import { text, type AppImage } from './image'
+import { placement, setting, text, type AppImage } from './image'
 
 export interface OrderStep { capsule: string; action: string; arguments: Record<string, unknown> }
 export type ParsedStep = CommandStep | OrderStep
@@ -32,6 +33,8 @@ export class OrderRefused extends Error {}
 const WORDS: Record<string, [string, string]> = {
   locked: ['cas.layout.locked', 'The layout is locked'],
   unknown: ['cas.command.unknown_order', '{capsule} can\'t take the order {action}.'],
+  hidden: ['cas.map.locate_hidden', 'It is hidden, so the shell doesn\'t draw it. Restore it first.'],
+  inside: ['cas.map.locate_inside_hidden', 'It lives in {place}, which is hidden, so the shell doesn\'t draw it.'],
 }
 const BESIDE: readonly string[] = ['after', 'before', 'into', 'next_to']
 
@@ -89,6 +92,22 @@ export function resolveOrders(compiled: AppImage, values: readonly StoredValue[]
       }
     } else throw new OrderRefused(word(image, WORDS.unknown, { capsule: id, action }))
     drawnNow = undefined
+  }
+  // A press runs once the change set is saved, as a click would, so it can't reach a capsule the shell then doesn't
+  // draw: one hidden, or living in a hidden one (as the Map's Locate says).
+  for (const { action, capsule: id } of after) {
+    if (action !== 'press') continue
+    const image = now()
+    const hidden = (at: string) => Object.hasOwn(image.capsules, at) && setting(image.capsules[at], SHOWN) === false
+    const seen = new Set<string>()
+    for (let at: string | undefined = id; at && !seen.has(at) && Object.hasOwn(image.capsules, at);) {
+      if (hidden(at)) throw new OrderRefused(`${capsuleLabel(image, locale, id)}: ${at === id ? word(image, WORDS.hidden)
+        : word(image, WORDS.inside, { place: capsuleLabel(image, locale, at) })}`)
+      seen.add(at)
+      let parent: string | undefined
+      try { parent = placement(image.capsules[at])?.parent } catch { parent = image.capsules[at].home?.capsule }
+      at = parent
+    }
   }
   return { steps, after }
 }

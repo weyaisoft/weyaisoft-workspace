@@ -85,6 +85,19 @@ test('a command can\'t do what the menus can\'t: a protected capsule stays, a ho
   expect(fake.changeSets()).toHaveLength(0)
 })
 
+test('a press can\'t reach a button the shell doesn\'t draw, as a click can\'t: hidden, or inside a hidden capsule', async () => {
+  const fake = fakeStore({ image: cas, revision: 3, values: [stored('cas.pages.tea.desk', 'placement.shown', 'personal', false, { revision: 2 })] })
+  vi.stubGlobal('fetch', fake.fetch)
+  const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
+  const inside = await runCommand('"Steep for a minute" press', store, 'en-GB', runtime)
+  expect(inside).toEqual({ refused: { reason: 'Steep for a minute: It lives in Steep, which is hidden, so the shell doesn\'t draw it.', choices: [] } })
+  // The press runs once the change set is saved, so a hide anywhere in the command counts.
+  vi.stubGlobal('fetch', fakeStore({ image: cas, revision: 3, values: [] }).fetch)
+  const hidden = await runCommand('"Steep for a minute" press : hide', store, 'en-GB', runtime)
+  expect(hidden).toEqual({ refused: { reason: 'Steep for a minute: It is hidden, so the shell doesn\'t draw it. Restore it first.', choices: [] } })
+  expect(fake.changeSets()).toHaveLength(0)
+})
+
 test('focus and press alone save no change set and say Done', async () => {
   const fake = fakeStore({ image: cas, revision: 3, values: [] })
   vi.stubGlobal('fetch', fake.fetch)
