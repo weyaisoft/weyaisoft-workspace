@@ -12,10 +12,11 @@ from synapse_hud.core.store import (MIGRATIONS, SEED, NewerDatabase, RecordInval
                                     seed_errors)
 from synapse_hud.core.tree import Tree
 
-SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service IMP-0007, style IMP-0009.
+SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service IMP-0007, style IMP-0009,
+    # config IMP-0012.
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
-    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style"}
+    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style", "config"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

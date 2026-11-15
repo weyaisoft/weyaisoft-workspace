@@ -1,12 +1,14 @@
 """Start, stop and check the HUD service (ARC-0002, IMP-0004).
 
   start    launch .venv's pythonw -m synapse_hud detached and hidden (DETACHED_PROCESS | CREATE_NO_WINDOW) and wait for
-           it to write runtime/service.json
+           it to write runtime/service.json, which it does once the tool server's port answers
   stop     set its stop event and wait for it to exit
-  status   running or not, with its pid (read from runtime/service.json)
+  status   running or not, with its pid and port (read from runtime/service.json)
 
 Exit 0 when the command did what it says (start and stop also when already so; status when running), 1 otherwise.
---runtime DIR acts on a copy run on another runtime folder (the tests). Every child process starts hidden.
+--runtime DIR acts on a copy run on another runtime folder and --port N starts it on another port (0: any free one;
+the tests). Without --port the service takes the config record's port (default 8850). Every child process starts
+hidden.
 Run: .venv/Scripts/python.exe scripts/hud_service.py status
 """
 from __future__ import annotations
@@ -27,9 +29,10 @@ DETACHED_PROCESS, CREATE_NO_WINDOW = 0x00000008, 0x08000000
 WAIT_S = 30
 
 
-def service_command(runtime=lifecycle.RUNTIME):
+def service_command(runtime=lifecycle.RUNTIME, port=None):
     runtime = Path(runtime).resolve()
-    return [str(PYTHONW), "-m", "synapse_hud", *(["--runtime", str(runtime)] if runtime != lifecycle.RUNTIME else [])]
+    return [str(PYTHONW), "-m", "synapse_hud", *(["--runtime", str(runtime)] if runtime != lifecycle.RUNTIME else []),
+            *(["--port", str(port)] if port is not None else [])]
 
 
 def _wait(until, wait_s):
@@ -39,13 +42,13 @@ def _wait(until, wait_s):
     return until()
 
 
-def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print):
+def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print, port=None):
     if lifecycle.running(runtime):
         state = lifecycle.read_state(runtime) or {}
         out(f"already running: pid {state.get('pid', 'unknown')}")
         return 0
     lifecycle.clear_state(runtime)  # A record left by a copy that died without clearing it.
-    proc = subprocess.Popen(service_command(runtime), cwd=str(lifecycle.ROOT),
+    proc = subprocess.Popen(service_command(runtime, port), cwd=str(lifecycle.ROOT),
                             creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     _wait(lambda: lifecycle.read_state(runtime) is not None or proc.poll() is not None, wait_s)
@@ -54,7 +57,7 @@ def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print):
         warnings.simplefilter("ignore", ResourceWarning)
         del proc
     if state:
-        out(f"started: pid {state['pid']}")
+        out(f"started: pid {state['pid']}, port {state.get('port')}")
         return 0
     out(f"did not start (launcher pid {launcher}, exit {code})")
     return 1
@@ -76,7 +79,7 @@ def status(runtime=lifecycle.RUNTIME, out=print):
         out("not running")
         return 1
     state = lifecycle.read_state(runtime) or {}
-    out(f"running: pid {state.get('pid', 'unknown')}")
+    out(f"running: pid {state.get('pid', 'unknown')}, port {state.get('port')}")
     return 0
 
 
@@ -84,9 +87,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Start, stop and check the HUD service.")
     parser.add_argument("command", choices=["start", "stop", "status"])
     parser.add_argument("--runtime", type=Path, default=lifecycle.RUNTIME, help="the runtime folder (default runtime/)")
+    parser.add_argument("--port", type=int, default=None, help="start on this port (default: the config record's)")
     args = parser.parse_args(argv)
     try:
-        return {"start": start, "stop": stop, "status": status}[args.command](args.runtime)
+        if args.command == "start":
+            return start(args.runtime, port=args.port)
+        return {"stop": stop, "status": status}[args.command](args.runtime)
     except PermissionError as e:
         print(e)
         return 1

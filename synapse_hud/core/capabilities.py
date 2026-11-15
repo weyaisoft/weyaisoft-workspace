@@ -21,6 +21,7 @@ from typing import Callable
 
 from jsonschema import Draft202012Validator
 
+from .kinds import rule
 from .store import StaleRevision
 
 NODE_ID = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"}
@@ -46,7 +47,7 @@ class Capability:
             {"$schema": "https://json-schema.org/draft/2020-12/schema", **self.input_schema}))
 
     def problems(self, inputs, ignore=()):
-        """'inputs.path: message' for inputs against the input schema; errors at or under a key in ignore (inputs
+        """'inputs.path: rule' for inputs against the input schema; errors at or under a key in ignore (inputs
         bound to something not readable yet) are left out."""
         out = []
         for e in sorted(self.validator.iter_errors(inputs), key=lambda e: list(map(str, e.absolute_path))):
@@ -55,7 +56,7 @@ class Capability:
                 continue
             if e.validator == "required" and any(repr(k) in e.message for k in ignore):
                 continue
-            out.append(f"inputs{''.join(f'.{p}' for p in path)}: {e.message[:300]}")
+            out.append(f"inputs{''.join(f'.{p}' for p in path)}: {rule(e)}")  # Never the value (REQ-0052).
         return out
 
 

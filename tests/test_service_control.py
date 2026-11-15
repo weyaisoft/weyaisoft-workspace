@@ -1,4 +1,6 @@
-"""hud_service control logic on a temporary runtime folder: mutex, state file, stop. No window is ever opened."""
+"""hud_service control logic on a temporary runtime folder: mutex, state file, stop, and the tool server answering on
+the port it records. No window is ever opened."""
+import http.client
 import sys
 import tempfile
 import unittest
@@ -55,9 +57,15 @@ class Control(unittest.TestCase):
     def test_start_status_stop_round_trip_hidden(self):
         lines = []
         try:
-            self.assertEqual(hud_service.start(self.runtime, out=lines.append), 0)
-            self.assertEqual(hud_service.start(self.runtime, out=lines.append), 0)
+            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0), 0)  # A free port.
+            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0), 0)
             self.assertEqual(hud_service.status(self.runtime, out=lines.append), 0)
+            port = lifecycle.read_state(self.runtime)["port"]
+            self.assertNotIn(port, (None, 8840, 8850))
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            conn.request("GET", "/utcp")
+            self.assertEqual(conn.getresponse().status, 401)  # The tool server answers, and wants a token.
+            conn.close()
         finally:
             self.assertEqual(hud_service.stop(self.runtime, out=lines.append), 0)
         self.assertFalse(lifecycle.running(self.runtime))

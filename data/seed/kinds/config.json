@@ -1,0 +1,91 @@
+{
+  "id": "kind.config",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "config",
+  "description": "The service's config: the tool server's port, the web pages allowed to call it, the UTCP manual's version and the request limits (ARC-0007, REQ-0051, REQ-0052).",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "port",
+        "allowed_origins",
+        "manual_version",
+        "max_body",
+        "max_depth",
+        "request_timeout_s",
+        "request_deadline_s"
+      ],
+      "properties": {
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535,
+          "description": "The tool server's port on 127.0.0.1 (never 8840, Synapse_Overlay's)."
+        },
+        "allowed_origins": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^https?://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[0-9]{1,5})?$"
+          },
+          "description": "Web pages the owner allows to call the tool server (an origin exactly as a browser sends it); every other request with an Origin header is refused."
+        },
+        "manual_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "description": "The UTCP manual's version (semantic versioning: a change a current client would break on raises the major)."
+        },
+        "max_body": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000,
+          "description": "The largest request body, in bytes."
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "How deeply a request body's JSON may nest."
+        },
+        "request_timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "description": "The longest the server waits for any one read of a request, and for the client to take its reply, in seconds."
+        },
+        "request_deadline_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600,
+          "description": "The whole request (line, headers and body) must arrive within this many seconds of the connection, so a client that sends a byte at a time cannot hold a thread."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}
