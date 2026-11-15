@@ -45,6 +45,7 @@
     frame(f);
     var out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})), dock = out.root;
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
+    if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
     var c = hud.getBoundingClientRect(), d = dock.getBoundingClientRect();
     var l = d.left, t = d.top, r = d.right, b = d.bottom;
     if (out.overlay) {

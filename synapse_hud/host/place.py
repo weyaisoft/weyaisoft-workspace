@@ -86,13 +86,16 @@ def inside(rect, bounds):
     return [min(max(x, bx), bx + bw - w), min(max(y, by), by + bh - h), w, h]
 
 
-def frame(dock, work, scale, sizing, size):
+def frame(dock, work, scale, sizing, size, least=None):
     """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
-    kept size of a resizable dock."""
+    kept size of a resizable dock, and the least size it is drawn at (least: [w, h], limits' minimum), so a dock
+    drawn smaller than its limits allow is drawn at them and sits where its placement put it."""
     out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
            "x": round((dock[0] - work[0]) / scale), "y": round((dock[1] - work[1]) / scale)}
     if sizing.get("mode") == "resizable" and sizing.get("size"):
         out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
+    if least:
+        out["min"] = {"width": least[0], "height": least[1]}
     return out
 
 
