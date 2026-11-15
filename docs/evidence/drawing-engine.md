@@ -3,7 +3,7 @@
 Built in the repo on the owner's PC (code, seed records, unit tests on temp databases; no window, no process left
 running). Every render was made in a Windows VM on linux-host (Cua `windows` image, Windows Server 2022, 1280x800,
 WebView2 runtime 157.0.4341.60 from Microsoft's signed Evergreen bootstrapper, signature `Valid`; pywebview 6.2.1 in a
-venv). Nothing was shown on the owner's PC. The VMs (`synhud-imp9`, `synhud-imp9-reva`, `synhud-imp9-revb`) were deleted
+venv). Nothing was shown on the owner's PC. The VMs (`synhud-imp9`, `synhud-imp9-reva`, `synhud-imp9-revb`, `synhud-imp9-ra2`) were deleted
 afterwards. Synapse_Overlay was only read.
 
 ## What was built
@@ -58,6 +58,8 @@ afterwards. Synapse_Overlay was only read.
   settings; 28 icon records (the mockup's line icons plus a T3 Code icon of our own); the default button and dock
   menus (kind `default_menu`) and the T3 Code button's own program menu; the empty dock, button and menu templates.
   Move to dock shows the dock the button is in, as the mockup does (menu entry field `shows`, `{dock}`).
+  A slider shows its setting's value times the entry's `scale`, then its `unit`: Opacity (`frame.opacity`, 0.2 to 1)
+  has scale 100 and unit `%`, so it reads as the mockup's percent.
   The T3 Code menu's "Start in the background" is the mockup's toggle over the `program.start` setting: the menu
   entry field `values` (`{"on": "background", "off": "front"}`) says which setting value the toggle stands for.
   Hide everything runs `show` (toggle the other docks); T3 Code runs `program.start` (start bound to the
@@ -66,14 +68,14 @@ afterwards. Synapse_Overlay was only read.
 
 ## Checks run
 
-`.venv/Scripts/python.exe -m unittest tests.test_drawing tests.test_store -f`: `Ran 13 tests`, `OK` (after review B,
-with main merged in):
+`.venv/Scripts/python.exe -m unittest tests.test_drawing tests.test_store -f`: `Ran 13 tests`, `OK` (after review A
+round 2, with main merged in):
 
 - the three shipped docks draw from records with their buttons in order, no model problems, the speaker icon on the
   voice's on state, and every one of the 21 themes gives every token the page uses;
 - the T3 Code menu is its own Program section, then the button menu's sections; an omit list drops an inherited
   entry and its emptied section; entries show their setting's value, Move to dock shows `Programs`, and "Start in
-  the background" is a toggle that is on for `background` and off once the setting is `front`;
+  the background" is a toggle that is on for `background` and off once the setting is `front`; the dock menu's Opacity, a fraction, shows as the mockup's percent (0.9 as `90%`);
 - Jarvis HUD's effects reach the page as switches (bracket border, notched corner, scanlines, grid) and its text
   glow as a token; Rosé Pine Dawn's `t-accent-fg` reaches 4.5:1 and the "on" look uses it; Midnight's accent is left
   as it is; a switch whose value is not a plain word is refused; Jarvis HUD's heading case, tracking, label
@@ -103,7 +105,10 @@ fallbacks and icon contrast below 3:1 against what is really under the icon (the
 dock's backing over the desk, painted on a pixel, the worst of the desk's colours counting), and captures the
 screen. Final run after review B, in a fresh Cua Windows VM on linux-host (`synhud-imp9-revb`, Windows Server 2022,
 WebView2 157.0.4341.60 from the signed Evergreen bootstrapper, signature `Valid`; deleted afterwards)
-(`render-report.json`):
+(`render-report.json`). Review A round 2 rendered every sheet again in a fresh VM (`synhud-imp9-ra2`, same
+image and WebView2, deleted afterwards): only the three `states-*.png` changed (the dock menu's Opacity now reads
+`100%`, the shipped docks' value of 1); every other sheet was pixel-identical, and the report was the same.
+The live captures differed only in the VM's own desktop behind the window, so review B's were kept:
 
 | Render | What it shows |
 | --- | --- |
@@ -126,12 +131,13 @@ looks, badge, pips, open ring, tooltip with hotkey, menu with its title chip, se
 the confirm entry in the alert colour, the edit-mode title bar). Differences come from the real theme records rather
 than the mockup's two invented themes (for example the real Daylight has rounded corners; the default Fluent Mica has
 see-through ghost keys and an underlined chosen option), and the program dock ships one button (T3 Code), as ARC-0016
-says. One difference is open (triage): the dock menu's Opacity shows `1` where the mockup shows `90%`, because the
-`frame.opacity` setting is a fraction from 0.2 to 1.
+says. The dock menu's Opacity reads as a percent, as the mockup does; the shipped docks show `100%` where the
+mockup's invented dock defaults show `90%` (PRD: 90% is the default for docks an agent shows; the owner's own docks use
+the theme's opacity).
 
 Impeccable's detector on the changed page files and the built sheet and live pages (after review B): exit 0, no anti-patterns; one
 advisory (repeating-gradient stripes), which is the scanline effect Jarvis HUD and Terminal CRT ask for. Its contrast and text-size rules need a running page, so the sheet's own
-contrast check and the inspected renders stand in for them.
+contrast check and the inspected renders stand in for them. After review A round 2 (`draw.js`, `draw.css`): exit 0.
 
 ## Not covered here
 

@@ -100,6 +100,11 @@
           "type": "string",
           "maxLength": 20
         },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "A slider shows its setting's value times this, then its unit (a fraction 0.2 to 1 with scale 100 and unit % shows as 20% to 100%)."
+        },
         "max_length": {
           "type": "integer",
           "minimum": 1,

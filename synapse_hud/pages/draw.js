@@ -310,7 +310,7 @@
       trail = el("span", "rng"); var r = el("input"); r.type = "range";
       r.min = e.minimum; r.max = e.maximum; r.step = e.step; r.value = e.value === null || e.value === undefined ? e.minimum : e.value;
       r.setAttribute("aria-label", e.label);
-      trail.appendChild(r); trail.appendChild(el("output", null, (e.value === null || e.value === undefined ? "" : e.value) + (e.unit || "")));
+      trail.appendChild(r); trail.appendChild(el("output", null, e.shown || ""));
     } else if (t === "field") {
       trail = el("input", "fld"); trail.type = "text"; trail.value = e.value === null || e.value === undefined ? "" : e.value;
       if (e.max_length) trail.maxLength = e.max_length; trail.setAttribute("aria-label", e.label);

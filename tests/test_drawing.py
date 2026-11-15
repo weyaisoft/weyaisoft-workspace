@@ -65,6 +65,11 @@ class Drawing(unittest.TestCase):
         menu = drawing.menu(self.store, tree, "hud.programs.t3code")
         self.assertIs({e["id"]: e for s in menu["sections"] for e in s["entries"]}
                       ["hud.programs.t3code.menu.start"]["value"], False)
+        dock = self.store.get("hud.programs")  # Opacity is a fraction shown as the mockup's percent (REQ-0014).
+        self.store.update(dock["id"], {"settings": {**dock["settings"], "frame": {"opacity": 0.9}}}, dock["revision"])
+        opacity = {e["id"]: e for s in drawing.menu(self.store, tree, "hud.programs")["sections"]
+                   for e in s["entries"]}["menu.dock.opacity"]
+        self.assertEqual((opacity["value"], opacity["shown"]), (0.9, "90%"))
         self.assertEqual(entries["menu.button.move"]["value"], "Programs")  # shows: {dock}, as the mockup has it.
         own = self.store.get("hud.programs.t3code.menu")
         self.store.update(own["id"], {"fields": {**own["fields"], "omit": ["menu.button.remove"]}}, own["revision"])
