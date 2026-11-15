@@ -545,7 +545,6 @@ class Host:
             elif window.visible and window.hwnd:
                 win32.put_away(window.hwnd)
                 window.visible = False
-                self.fit_beside(dock_id)  # Docks beside it go back to their own anchor.
         for dock_id in raises:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
@@ -627,12 +626,13 @@ class Host:
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
 
     def _beside(self, placement):
-        """The rect of the dock placement.beside names, while it is shown; None otherwise (its own anchor applies)."""
+        """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing); None
+        until it has been placed (its own anchor applies)."""
         other = self.windows.get((placement.get("beside") or {}).get("dock"))
-        return other.dock if other is not None and other.want and other.dock else None
+        return other.dock if other is not None and other.dock else None
 
     def fit_beside(self, dock_id, seen=()):
-        """Place again every shown dock that sits beside dock_id (it moved, grew, shrank, or was put away)."""
+        """Place again every shown dock that sits beside dock_id (it moved, grew, shrank or was shown)."""
         for other in list(self.windows.values()):
             if other.node_id in seen or not other.want or not other.drawn:
                 continue

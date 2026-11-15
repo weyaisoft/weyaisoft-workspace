@@ -121,7 +121,7 @@
                 }
               }
             ],
-            "description": "The dock this one sits beside in a row, so it moves as that dock grows or shrinks: on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom, gap page pixels apart; the offsets then move it from there. Its own anchor and offsets apply while that dock is not shown."
+            "description": "The dock this one sits beside in a row, so it moves as that dock grows or shrinks: on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom, gap page pixels apart; the offsets then move it from there. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
           },
           "pin": {
             "anyOf": [
