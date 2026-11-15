@@ -238,6 +238,18 @@ class BehaviourTests(unittest.TestCase):
                         (11, ps, [ps, "-NoProfile", "-File", script])]
         self.assertEqual(Programs(Seen()).pids_of({"program": script}), {11})
 
+    def test_packaged_app_is_found_wherever_windows_installed_it(self):
+        settings = "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
+
+        class Seen(System):
+            def processes(self):
+                return [(7, r"C:\Windows\ImmersiveControlPanel\SystemSettings.exe", []),
+                        (8, r"C:\Windows\explorer.exe", [])]
+
+            def package_family(self, pid):
+                return "windows.immersivecontrolpanel_cw5n1h2txyewy" if pid == 7 else None
+        self.assertEqual(Programs(Seen()).pids_of({"app_id": settings}), {7})
+
     def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
         asked = []
 
@@ -258,6 +270,39 @@ class BehaviourTests(unittest.TestCase):
             self.assertEqual(launcher.system.close_windows(launcher.pids_of({"program": r"C:\Games\launcher.exe"})),
                              1)
         self.assertEqual(asked, [1])
+
+    def test_pressing_a_program_it_started_brings_its_window_forward(self):
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        class Proc:
+            pid = 4242
+
+            def wait(self):
+                release.wait()
+                return 0
+
+        class Desk(Windows):
+            started = False
+
+            def popen(self, argv, folder=None, group=False):
+                self.started = True
+                return Proc()
+
+            def processes(self):
+                return [(4242, sys.executable, [])] if self.started else []
+
+            def windows(self):
+                return [(1, 4242)] if self.started else []
+
+        desk = Desk()
+        hud = Behaviours(self.store, self.perms, framework_registry(desk, self.services), clock=lambda: self.now)
+        self.tree.create(button("button.app", "dock.control", "button.app.run"))
+        self.tree.create(behaviour("button.app.run", "button.app", "program.start", {"program": sys.executable}))
+        self.assertEqual(hud.run("owner", "button.app")["state"], "running")
+        again = hud.run("owner", "button.app")
+        self.assertEqual((again["state"], again.get("result")), ("done", {"open": True, "front": True}), again)
+        self.assertEqual(desk.fronted, [({4242}, 0)])
 
     def test_tool_run_asks_permission_on_the_service_it_runs_on(self):
         self.tree.create(node("service.closed", "service", "store.services",

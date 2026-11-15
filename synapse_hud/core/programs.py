@@ -165,6 +165,10 @@ class System:
                 pass
         return out
 
+    def package_family(self, pid):
+        """The package family name of a packaged app's process (GetPackageFamilyName), or None."""
+        return _package_family(pid)
+
     def family(self, pid):
         try:
             return {pid, *(c.pid for c in psutil.Process(pid).children(recursive=True))}
@@ -250,18 +254,10 @@ class Programs:
 
     def pids_of(self, inputs):
         """Every running process of the program or script, however it was started."""
-        if "app_id" in inputs:
-            family = inputs["app_id"].split("!", 1)[0]
-            name, _, publisher = family.rpartition("_")
-            out = set()
-            for pid, exe, _ in self.system.processes():
-                parts = Path(exe).parts
-                low = [p.lower() for p in parts]
-                if "windowsapps" in low:
-                    folder = parts[low.index("windowsapps") + 1] if low.index("windowsapps") + 1 < len(parts) else ""
-                    if folder.startswith(name + "_") and folder.endswith("_" + publisher):
-                        out.add(pid)
-            return out
+        if "app_id" in inputs:  # A packaged app's processes carry its package family, wherever it is installed.
+            family = inputs["app_id"].split("!", 1)[0].lower()
+            return {pid for pid, _, _ in self.system.processes()
+                    if (self.system.package_family(pid) or "").lower() == family}
         target = _norm(inputs["program"])
         if is_script(inputs):
             runners = INTERPRETERS[Path(target).suffix]
@@ -284,18 +280,14 @@ class Programs:
     def start(self, ctx):
         inputs, key = ctx.inputs, self.identity(ctx.inputs)
         settings = ctx.settings().get("program", {})
-        with self.lock:
-            if key in self.running:
-                ctx.report("failed", error="it is already starting or running; it has no window to bring forward")
-                return
-        open_pids = self.open_pids(inputs)
+        open_pids = self.open_pids(inputs)  # First: one this capability started is still brought forward.
         if open_pids:
             front = self.system.front(open_pids, 0)
             ctx.report("done", result={"open": True, "front": front})
             return
         with self.lock:
             if key in self.running:
-                ctx.report("failed", error="it is already starting or running")
+                ctx.report("failed", error="it is already starting or running; it has no window to bring forward")
                 return
             self.running[key] = None
         try:
@@ -384,6 +376,22 @@ def _exe_name(pid):
         return psutil.Process(pid).name().lower()
     except psutil.Error:
         return ""
+
+
+def _package_family(pid):
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = wintypes.HANDLE
+    k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    k.GetPackageFamilyName.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.UINT), wintypes.LPWSTR]
+    handle = k.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return None
+    try:
+        size = wintypes.UINT(256)
+        buf = ctypes.create_unicode_buffer(size.value)
+        return buf.value if k.GetPackageFamilyName(handle, ctypes.byref(size), buf) == 0 else None
+    finally:
+        k.CloseHandle(handle)
 
 
 def _windows():
