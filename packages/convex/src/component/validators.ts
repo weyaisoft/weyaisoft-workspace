@@ -16,6 +16,8 @@ import {
   type Hooks,
   type OrganizationActor,
   type OrganizationPolicy,
+  type SecondFactorRemover,
+  type SecondFactorStarter,
   type StorageSettings,
   type TableFields,
   type TableName,
@@ -181,6 +183,7 @@ export const tableFields = {
     binding: v.string(),
     pendingPasswordHash: v.optional(v.string()),
     expiresAt: v.number(),
+    codesLeft: v.optional(v.number()),
   },
   // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash, never the password.
   passwords: {
@@ -190,6 +193,19 @@ export const tableFields = {
     failedCount: v.number(),
     disabledAt: v.optional(v.number()),
     updatedAt: v.number(),
+  },
+  // Second factors (ARC-0115): a new table, one row per user and kind, holding the sealed authenticator secret and the
+  // backup codes' keyed hashes, never a secret or a code in the clear.
+  secondFactors: {
+    userId: v.string(),
+    kind: v.literal("totp"),
+    secretSealed: v.string(),
+    lastUsedStep: v.union(v.number(), v.null()),
+    confirmedAt: v.optional(v.number()),
+    backupCodeHashes: v.array(v.string()),
+    createdAt: v.number(),
+    pendingSecretSealed: v.optional(v.string()),
+    pendingCreatedAt: v.optional(v.number()),
   },
 } as const;
 
@@ -279,6 +295,15 @@ export const passkeyAssertion = v.object({
 });
 
 /** Who removes a passkey: the user's own session with the reverification window, or an admin naming the user. */
+/** Who starts an authenticator: a signed-in session with the reverification window, or a user mid-sign-in (ARC-0115). */
+export const secondFactorStarter = v.union(v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }), v.object({ userId: v.string() }));
+
+/** Who removes a second factor: the person's session, or an admin (actorUserId) or the command line (null) by user. */
+export const secondFactorRemover = v.union(
+  v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }),
+  v.object({ userId: v.string(), actorUserId: v.union(v.string(), v.null()) }),
+);
+
 export const passkeyRemover = v.union(
   v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }),
   v.object({ userId: v.string(), actorUserId: v.string() }),
@@ -379,7 +404,9 @@ export type TablesAgreeWithCore = Assert<
                       ? Agrees<FieldsOf<"invitations">, TableFields["invitations"]> extends true
                         ? Agrees<FieldsOf<"emailChallenges">, TableFields["emailChallenges"]> extends true
                           ? Agrees<FieldsOf<"passwords">, TableFields["passwords"]> extends true
-                            ? Equal<keyof typeof tableFields, TableName>
+                            ? Agrees<FieldsOf<"secondFactors">, TableFields["secondFactors"]> extends true
+                              ? Equal<keyof typeof tableFields, TableName>
+                              : false
                             : false
                           : false
                         : false
@@ -405,4 +432,6 @@ export type PolicyAgreesWithCore = Assert<
       : false
     : false
 >;
+export type SecondFactorStarterAgreesWithCore = Assert<Agrees<Infer<typeof secondFactorStarter>, SecondFactorStarter>>;
+export type SecondFactorRemoverAgreesWithCore = Assert<Agrees<Infer<typeof secondFactorRemover>, SecondFactorRemover>>;
 export type ActorAgreesWithCore = Assert<Equal<Infer<typeof organizationActor>["kind"], OrganizationActor["kind"]>>;

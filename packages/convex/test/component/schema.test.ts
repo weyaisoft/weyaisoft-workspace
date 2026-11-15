@@ -82,9 +82,35 @@ const REQ_0020: Record<string, readonly string[]> = {
   invitations: ["organizationId", "role", "tokenHash", "invitedBy", "issuer", "createdAt", "expiresAt"],
   // One-time email codes and links (review 15, ARC-0095): a new table holding only keyed hashes, each set only once its
   // message is sent (review 15 section 5, the code route's timing). sessionId? binds a verify_address challenge to the session that asked (review 15 section 5, the twelve readings, point 8).
-  emailChallenges: ["purpose", "emailLower", "userId?", "sessionId?", "codeHash?", "linkHash?", "attempts", "binding", "pendingPasswordHash?", "expiresAt"],
+  // codesLeft? is a backup_code_used notice's count, fixed when the code is used (review 16 section 15 point 5).
+  emailChallenges: [
+    "purpose",
+    "emailLower",
+    "userId?",
+    "sessionId?",
+    "codeHash?",
+    "linkHash?",
+    "attempts",
+    "binding",
+    "pendingPasswordHash?",
+    "expiresAt",
+    "codesLeft?",
+  ],
   // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash only.
   passwords: ["userId", "accountId", "hash", "failedCount", "disabledAt?", "updatedAt"],
+  // Second factors (ARC-0115, review 16 section 15 point 2): a new table holding the sealed secret, the pending
+  // replacement's sealed secret and the backup codes' keyed hashes only.
+  secondFactors: [
+    "userId",
+    "kind",
+    "secretSealed",
+    "lastUsedStep",
+    "confirmedAt?",
+    "backupCodeHashes",
+    "createdAt",
+    "pendingSecretSealed?",
+    "pendingCreatedAt?",
+  ],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -107,6 +133,7 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   invitations: { by_tokenHash: ["tokenHash"], by_organizationId: ["organizationId"], by_expiresAt: ["expiresAt"] },
   emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"], by_userId: ["userId"] },
   passwords: { by_accountId: ["accountId"] },
+  secondFactors: { by_userId_kind: ["userId", "kind"], by_confirmedAt_createdAt: ["confirmedAt", "createdAt"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -209,6 +236,12 @@ describe("component boundary", () => {
         "reverifyWithPassword",
         "reverifyWithCode",
         "setDisplayName",
+        "startSecondFactor",
+        "confirmSecondFactor",
+        "acceptTotpStep",
+        "consumeBackupCode",
+        "regenerateBackupCodes",
+        "removeSecondFactor",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -233,12 +266,13 @@ describe("component boundary", () => {
         "listInvitations",
         "previewInvitation",
         "readPassword",
+        "readSecondFactor",
       ].map(
         (name) => [name, "public query" as const],
       ),
     ),
     jobs: Object.fromEntries(
-      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations", "sweepEmailChallenges"].map((name) => [
+      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations", "sweepEmailChallenges", "sweepSecondFactors"].map((name) => [
         name,
         "internal mutation" as const,
       ]),
@@ -391,8 +425,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(50);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(20);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(56);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(21);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

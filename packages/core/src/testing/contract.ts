@@ -3523,7 +3523,8 @@ export function runStorageContract(
       const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "second_factors_sweep");
       same((await guard()).length, 1, "the start started one sweep");
       same(swept(await adapter.sweepSecondFactors()), ["swept", 0, false], "a sweep before the hour");
-      adapter.clock.advance(3_600_001);
+      // From the row's own time: an adapter's clock may run on past the test's between commits (convex-test's does).
+      adapter.clock.set(((await factorRows(adapter, ada.userId))[0]?.createdAt as number) + 3_600_001);
       same(await adapter.confirmSecondFactor(ada.userId, late, 3, backupHashes(), true), { outcome: "refused" }, "confirm after an hour");
       same(swept(await adapter.sweepSecondFactors()), ["swept", 1, false], "the sweep after the hour");
       same([(await factorRows(adapter, ada.userId)).length, (await factorRows(adapter, bob.userId)).length], [0, 1], "the unconfirmed row went, the confirmed one stays");
@@ -3623,7 +3624,7 @@ export function runStorageContract(
         await reverified(adapter, ada.sessionId);
         const stale = sealedSecret();
         await adapter.startSecondFactor(starter, stale);
-        adapter.clock.advance(3_600_001);
+        adapter.clock.set(((await factorRows(adapter, ada.userId))[0]?.pendingCreatedAt as number) + 3_600_001);
         same(await adapter.confirmSecondFactor(ada.userId, stale, old.step + 200, null, true), { outcome: "refused" }, "a pending secret more than an hour old");
         same((await factorRows(adapter, ada.userId))[0]?.secretSealed === pending, true, "the working secret stays");
       },

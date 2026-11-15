@@ -86,6 +86,7 @@ const JOBS = {
   organizationCleanupBatch: internal.jobs.organizationCleanupBatch,
   sweepInvitations: internal.jobs.sweepInvitations,
   sweepEmailChallenges: internal.jobs.sweepEmailChallenges,
+  sweepSecondFactors: internal.jobs.sweepSecondFactors,
 } as const;
 
 /** Convex's name for the index core calls by_creationTime, and its one field. */
@@ -385,6 +386,8 @@ class ConvexTransaction implements Transaction {
         return writer.scheduler.runAfter(delayMs, JOBS.sweepInvitations, context);
       case "sweepEmailChallenges":
         return writer.scheduler.runAfter(delayMs, JOBS.sweepEmailChallenges, context);
+      case "sweepSecondFactors":
+        return writer.scheduler.runAfter(delayMs, JOBS.sweepSecondFactors, context);
       case "sendEmailChallenge": {
         if (this.extras.emailJob === undefined) throw new Error("schedule: the email job needs the handle of the app's email job action");
         // The challenge's id and nothing else: no settings, no hooks.
