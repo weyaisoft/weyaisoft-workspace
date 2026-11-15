@@ -139,6 +139,9 @@ export interface DetailAccount {
   readonly linkedAt: number;
   readonly email?: string | null;
   readonly emailVerified?: boolean;
+  /** The email account's password state; core sends these for the email account only. */
+  readonly passwordSet?: boolean;
+  readonly passwordDisabled?: boolean;
 }
 
 export function detail(id: string, displayName: string, accounts: readonly DetailAccount[], over: { bannedAt?: number | null; isAdmin?: boolean; publicMetadata?: Record<string, unknown> } = {}): Reply {

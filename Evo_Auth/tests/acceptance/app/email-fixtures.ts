@@ -19,13 +19,19 @@ export function accountMenuOf(page: Page, address: string): Locator {
   return page.getByRole("button", { name: `Account menu for ${nameOf(address)}` });
 }
 
-/** Opens the sign-in page, types the address, presses Continue and waits for the step after it. */
+/**
+ * Opens the sign-in page, types the address, presses Continue and waits for the step after it. Both examples sign in
+ * with passwords too, so Continue opens the password step and sends nothing; "Email me a code" there asks for the
+ * message, whose email holds the link as well.
+ */
 export async function askForEmail(page: Page, address: string): Promise<void> {
   await page.goto("/sign-in");
   const field = page.getByLabel("Email address");
   await clickWhenHydrated(field);
   await field.fill(address);
   await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Enter your password" })).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Email me a code" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible({ timeout: 30_000 });
 }
 

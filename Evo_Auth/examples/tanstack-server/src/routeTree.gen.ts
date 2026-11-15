@@ -14,6 +14,7 @@ import { Route as MailboxRouteImport } from './routes/mailbox.js'
 import { Route as ProfileRouteImport } from './routes/profile.js'
 import { Route as ProtectedRouteImport } from './routes/protected.js'
 import { Route as SignInRouteImport } from './routes/sign-in.js'
+import { Route as SignUpRouteImport } from './routes/sign-up.js'
 import { Route as UsersRouteImport } from './routes/users.js'
 import { Route as AuthSplatRouteImport } from './routes/auth/$.js'
 import { Route as DevMailboxRouteImport } from './routes/dev/mailbox.js'
@@ -44,6 +45,11 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UsersRoute = UsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/users': typeof UsersRoute
   '/auth/$': typeof AuthSplatRoute
   '/dev/mailbox': typeof DevMailboxRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/users': typeof UsersRoute
   '/auth/$': typeof AuthSplatRoute
   '/dev/mailbox': typeof DevMailboxRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/users': typeof UsersRoute
   '/auth/$': typeof AuthSplatRoute
   '/dev/mailbox': typeof DevMailboxRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/protected'
     | '/sign-in'
+    | '/sign-up'
     | '/users'
     | '/auth/$'
     | '/dev/mailbox'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/protected'
     | '/sign-in'
+    | '/sign-up'
     | '/users'
     | '/auth/$'
     | '/dev/mailbox'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/protected'
     | '/sign-in'
+    | '/sign-up'
     | '/users'
     | '/auth/$'
     | '/dev/mailbox'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ProtectedRoute: typeof ProtectedRoute
   SignInRoute: typeof SignInRoute
+  SignUpRoute: typeof SignUpRoute
   UsersRoute: typeof UsersRoute
   AuthSplatRoute: typeof AuthSplatRoute
   DevMailboxRoute: typeof DevMailboxRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/users': {
       id: '/users'
       path: '/users'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ProtectedRoute: ProtectedRoute,
   SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
   UsersRoute: UsersRoute,
   AuthSplatRoute: AuthSplatRoute,
   DevMailboxRoute: DevMailboxRoute,

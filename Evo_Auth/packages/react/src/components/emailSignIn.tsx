@@ -34,8 +34,8 @@ import { Icon } from "./icons.js";
 /** The query parameter a sign-in link carries its token in. */
 export const EMAIL_LINK_PARAM = "evo_email_link";
 /** The tries the server allows one code before it voids the challenge. */
-const CODE_TRIES = 5;
-const CODE_LENGTH = 6;
+export const CODE_TRIES = 5;
+export const CODE_LENGTH = 6;
 // The token's shape as core writes it: 32 random bytes in base64url.
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
@@ -60,7 +60,7 @@ function finish(back: string | null): void {
 }
 
 /** The address in a sentence, as the mockup sets it: the sentence's text with the address in bold. */
-function withAddress(template: string, address: string): ReactNode {
+export function withAddress(template: string, address: string): ReactNode {
   const at = template.indexOf("{address}");
   if (at < 0) return template;
   return (
@@ -78,7 +78,7 @@ interface CardFrameProps {
   readonly children: ReactNode;
 }
 
-function CardFrame({ titleId, landing, children }: CardFrameProps): ReactNode {
+export function CardFrame({ titleId, landing, children }: CardFrameProps): ReactNode {
   const part = usePartClass();
   const rootRef = useVariablesRef();
   return (
@@ -88,7 +88,7 @@ function CardFrame({ titleId, landing, children }: CardFrameProps): ReactNode {
   );
 }
 
-function Refusal({ text, icon = "alert" }: { readonly text: string | null; readonly icon?: "alert" | "clock" }): ReactNode {
+export function Refusal({ text, icon = "alert" }: { readonly text: string | null; readonly icon?: "alert" | "clock" }): ReactNode {
   const part = usePartClass();
   if (text === null) return null;
   return (
@@ -100,7 +100,7 @@ function Refusal({ text, icon = "alert" }: { readonly text: string | null; reado
 }
 
 /** The foot of a step: back to the address on the left, and the resend control or its confirmation on the right. */
-function StepFoot({
+export function StepFoot({
   backText,
   onBack,
   right,
@@ -130,6 +130,61 @@ async function resend(basePath: string, address: string, text: ReturnType<typeof
   return result.error === "rate_limited" ? text.emailRateLimited : text.emailSendFailed;
 }
 
+export interface CodeFieldProps {
+  /** The id of the field's visible label; the input is `${labelId}-input`. */
+  readonly labelId: string;
+  readonly inputRef: { current: HTMLInputElement | null };
+  readonly digits: string;
+  readonly onDigits: (digits: string) => void;
+  /** wrong: the last code was refused; held: nothing can be typed. */
+  readonly state?: "wrong" | "held" | undefined;
+  readonly describedBy?: string | undefined;
+  /** The smaller cells of the profile's editor row. */
+  readonly small?: boolean;
+}
+
+/** Six cells over one real input, so typing, pasting and a password manager's code all land in it. */
+export function CodeField({ labelId, inputRef, digits, onDigits, state, describedBy, small = false }: CodeFieldProps): ReactNode {
+  const [focused, setFocused] = useState(false);
+  const held = state === "held";
+  const at = focused && !held ? Math.min(digits.length, CODE_LENGTH - 1) : -1;
+  const cells: ReactNode[] = [];
+  for (let i = 0; i < CODE_LENGTH; i++) {
+    if (i === CODE_LENGTH / 2) cells.push(<span key="gap" data-evo-otp-gap="" />);
+    cells.push(
+      <span key={i} data-evo-otp-cell="" data-evo-at={at === i ? "" : undefined}>
+        {digits[i] ?? ""}
+      </span>,
+    );
+  }
+  return (
+    <div data-evo-otp={small ? "small" : ""} data-evo-state={state}>
+      <div data-evo-otp-cells="" aria-hidden="true">
+        {cells}
+      </div>
+      <input
+        ref={inputRef}
+        id={`${labelId}-input`}
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]*"
+        maxLength={CODE_LENGTH}
+        spellCheck={false}
+        value={digits}
+        readOnly={held}
+        aria-invalid={state === "wrong" ? true : undefined}
+        aria-describedby={describedBy}
+        onChange={(event) => {
+          if (!held) onDigits(event.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH));
+        }}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+      />
+    </div>
+  );
+}
+
 export interface EmailStepProps {
   readonly basePath: string;
   readonly address: string;
@@ -139,12 +194,16 @@ export interface EmailStepProps {
   readonly linkOn: boolean;
   readonly mounted: { readonly current: boolean };
   readonly onBack: () => void;
+  /** sign-up: the code finishes creating the account (PRD/mockups/REQ-0170.html, B6), so the words say so. */
+  readonly mode?: "sign-in" | "sign-up";
+  /** Asks for a new code; resolves with the refusal to show, or null once it is on its way. Default: a sign-in code. */
+  readonly resend?: () => Promise<string | null>;
 }
 
 type CodePhase = "typing" | "checking" | "wrong" | "void" | "expired";
 
 /** The code step: six cells over one input, Sign in, and the two controls under a rule. */
-export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack }: EmailStepProps): ReactNode {
+export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack, mode = "sign-in", resend: resendOverride }: EmailStepProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const titleId = useId();
@@ -153,8 +212,8 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [digits, setDigits] = useState("");
   const [phase, setPhase] = useState<CodePhase>("typing");
-  const [focused, setFocused] = useState(false);
   const [sentAt, setSentAt] = useState(() => Date.now());
+  const signUp = mode === "sign-up";
   const [resent, setResent] = useState(false);
   const [resending, setResending] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -205,7 +264,7 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
   const sendAgain = async (): Promise<void> => {
     if (resending || checking) return;
     setResending(true);
-    const problem = await resend(basePath, address, text);
+    const problem = resendOverride === undefined ? await resend(basePath, address, text) : await resendOverride();
     if (!mounted.current) return;
     setResending(false);
     setRefusal(problem);
@@ -218,25 +277,14 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
     inputRef.current?.focus();
   };
 
-  const change = (value: string): void => {
+  const change = (next: string): void => {
     if (checking || dead) return;
-    const next = value.replace(/\D/g, "").slice(0, CODE_LENGTH);
     setDigits(next);
     if (phase === "wrong" && next !== "") setPhase("typing");
   };
 
-  const lede = dead ? text.emailCodeSentDead : resent ? text.emailNewCodeSent : text.emailCodeSent;
+  const lede = dead ? text.emailCodeSentDead : resent ? text.emailNewCodeSent : signUp ? text.signUpCodeSent : text.emailCodeSent;
   const state = phase === "wrong" ? "wrong" : dead || checking ? "held" : undefined;
-  const at = focused && !dead && !checking ? Math.min(digits.length, CODE_LENGTH - 1) : -1;
-  const cells: ReactNode[] = [];
-  for (let i = 0; i < CODE_LENGTH; i++) {
-    if (i === CODE_LENGTH / 2) cells.push(<span key="gap" data-evo-otp-gap="" />);
-    cells.push(
-      <span key={i} data-evo-otp-cell="" data-evo-at={at === i ? "" : undefined}>
-        {digits[i] ?? ""}
-      </span>,
-    );
-  }
 
   return (
     <CardFrame titleId={titleId}>
@@ -252,28 +300,7 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
           <label className={part("fieldLabel")} id={labelId} htmlFor={`${labelId}-input`}>
             {text.emailCodeLabel}
           </label>
-          <div data-evo-otp="" data-evo-state={state}>
-            <div data-evo-otp-cells="" aria-hidden="true">
-              {cells}
-            </div>
-            <input
-              ref={inputRef}
-              id={`${labelId}-input`}
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={CODE_LENGTH}
-              spellCheck={false}
-              value={digits}
-              readOnly={checking || dead}
-              aria-invalid={phase === "wrong" ? true : undefined}
-              aria-describedby={phase === "wrong" ? errorId : undefined}
-              onChange={(event) => change(event.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-            />
-          </div>
+          <CodeField labelId={labelId} inputRef={inputRef} digits={digits} onDigits={change} state={state} describedBy={phase === "wrong" ? errorId : undefined} />
           {phase === "wrong" ? (
             <p className={part("fieldHelp")} id={errorId} data-evo-error="" role="alert">
               <Icon name="alertCircle" size={13} />
@@ -289,14 +316,14 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
         ) : (
           <button type="submit" className={part("button")} data-evo-kind="primary" data-evo-size="lg" aria-disabled={checking ? true : undefined} aria-busy={checking ? true : undefined}>
             {checking ? <Icon name="spinner" size={14} /> : null}
-            {checking ? text.emailSigningIn : text.emailSignIn}
+            {checking ? (signUp ? text.creatingAccount : text.emailSigningIn) : signUp ? text.createAccount : text.emailSignIn}
           </button>
         )}
       </form>
       {linkOn && !dead ? (
         <p data-evo-hint="">
           <Icon name="link" />
-          <span>{text.emailCodeLinkHint}</span>
+          <span>{signUp ? text.signUpCodeLinkHint : text.emailCodeLinkHint}</span>
         </p>
       ) : null}
       <StepFoot

@@ -31,7 +31,7 @@ import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/h
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
 import { type ManagedServer, REPO_ROOT, type StartOptions, startServer } from "../setup/processes.js";
-import { AVATAR_URL, INHERITED, refuses, startWhenPortFree } from "./stack.js";
+import { AVATAR_URL, INHERITED, NO_BREACH_CHECK, newPepper, refuses, startWhenPortFree } from "./stack.js";
 
 /** The second example, and the ports ARC-0068 gives the stack. */
 export const SERVER_EXAMPLE_DIR = join(REPO_ROOT, "examples", "tanstack-server");
@@ -112,6 +112,7 @@ function appProviders(github: { readonly loginBase: string; readonly apiBase: st
     `  githubForTesting({ loginBase: ${JSON.stringify(github.loginBase)}, apiBase: ${JSON.stringify(github.apiBase)} }),`,
     `  evoHub({ url: ${JSON.stringify(HUB_SERVER_URL)} }),`,
     "];",
+    NO_BREACH_CHECK,
     "",
   ].join("\n");
 }
@@ -317,6 +318,7 @@ export async function startServerStack(): Promise<ServerStack> {
           EVO_AUTH_SIGNING_KEY: appEnvironment.variables["EVO_AUTH_SIGNING_KEY"] ?? "",
           EVO_AUTH_GITHUB_CLIENT_ID: keep(github.clientId),
           EVO_AUTH_GITHUB_CLIENT_SECRET: keep(github.clientSecret),
+          EVO_AUTH_PASSWORD_PEPPER: keep(newPepper()),
         },
         hub: {
           EVO_AUTH_SECRET: hubEnvironment.variables["EVO_AUTH_SECRET"] ?? "",

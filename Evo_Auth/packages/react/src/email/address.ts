@@ -16,6 +16,9 @@ export function looksLikeAddress(text: string): boolean {
 
 /** How long a code or a link works, as core's flows set it: ten minutes. */
 export const EMAIL_LIFETIME_MS = 600_000;
+
+/** The provider id of the email account in GET /me and the admin read. */
+export const EMAIL_PROVIDER = "email";
 const ADDRESS_KEY = "evo-auth:email-address";
 
 /** Keeps the address for the life of the code or link just sent. */

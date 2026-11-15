@@ -22,12 +22,15 @@ export const Route = createFileRoute("/sign-in")({
   component: SignInPage,
 });
 
+/** The sign-up page, with the page the person wanted passed on. */
+const signUpUrl = (redirect: string | undefined): string => (redirect === undefined ? "/sign-up" : `/sign-up?${new URLSearchParams({ redirect })}`);
+
 function SignInPage(): ReactNode {
   const { redirect } = Route.useSearch();
   return (
     <>
       <SignedOut>
-        <SignIn redirect={redirect} />
+        <SignIn redirect={redirect} signUpUrl={signUpUrl(redirect)} />
       </SignedOut>
       <SignedIn>
         <h1>Sign in</h1>

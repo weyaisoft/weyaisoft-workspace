@@ -591,6 +591,10 @@ async function user(c: Context, url: URL): Promise<Response> {
       ...(typeof account.email === "string" ? { email: account.email } : {}),
       emailVerified: account.emailVerified === true,
       linkedAt: account.linkedAt,
+      // The password's state on the email account only: two booleans, never anything else of the password (ARC-0102).
+      ...(account.provider === "email" && typeof account.passwordSet === "boolean"
+        ? { passwordSet: account.passwordSet, passwordDisabled: account.passwordDisabled === true }
+        : {}),
     })),
     isAdmin: c.admins.has(found.id),
     ...passkeys,

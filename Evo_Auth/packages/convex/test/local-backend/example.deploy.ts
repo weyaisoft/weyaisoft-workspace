@@ -37,7 +37,9 @@ beforeAll(async () => {
     const environment = await newRunEnvironment();
     for (const value of secretValues(environment)) started.keepSecret(value);
     proxySecret = started.keepSecret(base64urlEncode(randomBytes(32)));
-    const values: Record<string, string> = { ...environment.variables, EVO_AUTH_PROXY_SECRET: proxySecret };
+    // The example has emailAuth.password on, so createAuth refuses to start without a pepper: a throwaway one.
+    const pepper = started.keepSecret(base64urlEncode(randomBytes(32)));
+    const values: Record<string, string> = { ...environment.variables, EVO_AUTH_PROXY_SECRET: proxySecret, EVO_AUTH_PASSWORD_PEPPER: pepper };
     for (const name of documented) {
       const value = values[name];
       if (value === undefined) throw new Error(`the example's .env.example names ${name}, which this case has no value for`);
@@ -52,9 +54,10 @@ afterAll(async () => {
 });
 
 describe("the example app as shipped on a local Convex backend", () => {
-  it("deploys with only the six variables of its .env.example set, and offers GitHub sign-in", async () => {
+  it("deploys with only the seven variables of its .env.example set, and offers GitHub sign-in", async () => {
     expect(documented).toEqual([
       "EVO_AUTH_SECRET",
+      "EVO_AUTH_PASSWORD_PEPPER",
       "EVO_AUTH_SIGNING_KEY",
       "EVO_AUTH_PUBLIC_KEYS",
       "EVO_AUTH_PROXY_SECRET",

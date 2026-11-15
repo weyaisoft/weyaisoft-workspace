@@ -7,7 +7,7 @@
 
 import { validateConfig } from "@evo-auth/core";
 import { devMailboxSender } from "./dev-mailbox.js";
-import { providers } from "./providers.js";
+import { passwordBreachCheck, providers } from "./providers.js";
 
 export const authConfig = validateConfig({
   publicUrl: "http://localhost:3010/auth",
@@ -18,10 +18,14 @@ export const authConfig = validateConfig({
   // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
   // is publicUrl's host name, localhost, which browsers accept on http.
   passkeys: { enabled: true },
-  // Signing in by email: a six-digit code and a link, and an address with no account yet signs up that way. The sender
+  // Signing in by email: a six-digit code, a link or a password; an address with no account yet signs up. The sender
   // is the development mailbox (shared/dev-mailbox.ts), which sends nothing and hands each message to the app's Mailbox
   // page (/mailbox, development only). An app that sends real email gives email.sender a function that calls its mail
   // service.
   email: { sender: devMailboxSender("http://localhost:3010") },
-  emailAuth: { code: true, link: true, signUp: true },
+  // Passwords too: sign-in with the address and a password, sign-up at /sign-up, the reset by email, and the profile's
+  // Password section. The hashes are keyed by EVO_AUTH_PASSWORD_PEPPER, which `evo-auth init` writes beside
+  // EVO_AUTH_SECRET; the auth side refuses to start without it.
+  emailAuth: { password: true, code: true, link: true, signUp: true },
+  password: { breachCheck: passwordBreachCheck },
 });

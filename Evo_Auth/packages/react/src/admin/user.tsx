@@ -25,16 +25,16 @@ import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEff
 import { Avatar, avatarHue } from "../components/avatar.js";
 import { Dialog } from "../components/dialog.js";
 import { IdentityChoices } from "../components/confirmIdentity.js";
-import { PasskeyTile, ProviderTile } from "../components/icons.js";
+import { OutlineTile, PasskeyTile, ProviderTile } from "../components/icons.js";
 import { forgetPending, readStoredPending, returnPathWith, reverifyProvider, reverifyUrl, storePending } from "../components/reverify.js";
 import { describeUserAgent } from "../components/userAgent.js";
 import { navigation } from "../controls/navigate.js";
 import type { PasskeyActionResult, UserAccount } from "../hooks/index.js";
 import { formatMessage } from "../localization/index.js";
 import { OrgMark, RoleBadge, roleLabel } from "../components/organizations/shared.js";
-import type { AdminMembership, AdminPasskey, AdminSession, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
+import type { AdminMembership, AdminPasskey, AdminSession, DetailAccount, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
 import { Badge, Button, EmptyState, IdChip, JsonView, ProviderChip, StatusBadge } from "./bits.js";
-import { type PanelSection, labelOf, placeOf, usePanel } from "./context.js";
+import { type PanelSection, accountLabelOf, labelOf, placeOf, usePanel } from "./context.js";
 import { EventList } from "./events.js";
 import { day, dayTime, isoOf, loginText, shortId } from "./format.js";
 import { AdminIcon } from "./icons.js";
@@ -739,6 +739,36 @@ function MembershipsCard({ detail, memberships, onChanged }: { readonly detail: 
 
 // ---- the overview ------------------------------------------------------------------------------------------------------
 
+/**
+ * The email account's password, as the admin read gives it: set, none, or turned off after 100 failed sign-ins in a row,
+ * which no admin control turns back on; the person resets it by email. Never a hash.
+ */
+function PasswordState({ account, name }: { readonly account: DetailAccount; readonly name: string }): ReactNode {
+  const { text } = usePanel();
+  if (account.passwordSet === true && account.passwordDisabled === true) {
+    const first = name.trim().split(/\s+/)[0] ?? name;
+    return (
+      <>
+        <div data-evo-account-line="" data-evo-password-state="off">
+          <Badge tone="danger" small icon="lock">
+            {text.passwordTurnedOff}
+          </Badge>
+        </div>
+        <p data-evo-account-note="">
+          <AdminIcon name="info" size={13} />
+          <span>{formatMessage(text.passwordTurnedOffNote, { name: first })}</span>
+        </p>
+      </>
+    );
+  }
+  return (
+    <div data-evo-account-line="" data-evo-password-state={account.passwordSet === true ? "set" : "none"}>
+      <AdminIcon name="lock" size={13} />
+      {account.passwordSet === true ? text.passwordSet : text.passwordNone}
+    </div>
+  );
+}
+
 function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void; readonly onTab: (tab: UserTab) => void }): ReactNode {
   const { part, text, base, config } = usePanel();
   const ids = { details: useId(), metadata: useId(), accounts: useId(), sessions: useId() };
@@ -771,7 +801,7 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
             <dt>{text.login}</dt>
             <dd>
               {primary !== undefined && primary.login !== "" ? loginText(primary.login) : <span data-evo-none="">{text.noLogin}</span>}
-              {primary !== undefined ? <span data-evo-sub="">{formatMessage(text.loginFrom, { provider: labelOf(config, primary.provider) })}</span> : null}
+              {primary !== undefined ? <span data-evo-sub="">{formatMessage(text.loginFrom, { provider: accountLabelOf(config, primary.provider, text.emailAccount) })}</span> : null}
             </dd>
             {withEmail && primary !== undefined ? (
               <>
@@ -783,7 +813,7 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
                       {verifiedBadge(primary.emailVerified)}
                     </>
                   ) : (
-                    <span data-evo-none="">{formatMessage(text.primaryEmailNone, { provider: labelOf(config, primary.provider) })}</span>
+                    <span data-evo-none="">{formatMessage(text.primaryEmailNone, { provider: accountLabelOf(config, primary.provider, text.emailAccount) })}</span>
                   )}
                 </dd>
               </>
@@ -844,15 +874,21 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
             </div>
           </div>
           <ul data-evo-accounts="">
-            {detail.accounts.map((account, index) => (
+            {detail.accounts.map((account, index) => {
+              // The email account (review 15 section 5): its address is its login, so it is shown once, with the
+              // password's state under it; a provider's account says nothing about passwords.
+              const isEmail = account.provider === "email" && !config.providers.some((provider) => provider.id === "email");
+              return (
               <li key={`${account.provider}\n${account.login}\n${index}`} className={part("account")}>
-                <ProviderTile index={placeOf(config, account.provider)} label={labelOf(config, account.provider)} />
+                {isEmail ? <OutlineTile name="mail" /> : <ProviderTile index={placeOf(config, account.provider)} label={labelOf(config, account.provider)} />}
                 <div>
                   <div data-evo-account-top="">
-                    <b>{labelOf(config, account.provider)}</b>
+                    <b>{accountLabelOf(config, account.provider, text.emailAccount)}</b>
                     {index === 0 ? <Badge small>{text.primaryAccount}</Badge> : null}
                   </div>
-                  <div data-evo-account-line="">{account.login !== "" ? loginText(account.login) : <span data-evo-none="">{text.noLogin}</span>}</div>
+                  {isEmail && typeof account.email === "string" ? null : (
+                    <div data-evo-account-line="">{account.login !== "" ? loginText(account.login) : <span data-evo-none="">{text.noLogin}</span>}</div>
+                  )}
                   {account.email === undefined ? null : (
                     <div data-evo-account-line="">
                       {typeof account.email === "string" ? (
@@ -865,13 +901,15 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
                       )}
                     </div>
                   )}
+                  {isEmail && account.passwordSet !== undefined ? <PasswordState account={account} name={detail.displayName} /> : null}
                   <div data-evo-account-line="" data-evo-numeric="">
                     <AdminIcon name="calendar" size={13} />
                     <time dateTime={isoOf(account.linkedAt)}>{formatMessage(base.accountLinked, { date: day(account.linkedAt) })}</time>
                   </div>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
         {detail.passkeys === undefined ? null : <PasskeysCard detail={detail} passkeys={detail.passkeys} locked={locked} onChanged={onChanged} />}

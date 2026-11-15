@@ -17,6 +17,12 @@ export interface UserAccount {
   readonly login: string;
   /** Milliseconds since the epoch. */
   readonly linkedAt: number;
+  /** The email account only: whether it has a password. Undefined on a provider's account or from an older server. */
+  readonly passwordSet?: boolean;
+  /** The email account only: when its password was last set or changed, in milliseconds since the epoch, or null. */
+  readonly passwordChangedAt?: number | null;
+  /** The email account only: whether its password was turned off after too many failed sign-ins. */
+  readonly passwordDisabled?: boolean;
 }
 
 export interface UserResource<TPublicMetadata = Record<string, unknown>> {
@@ -65,7 +71,22 @@ function parseProfile(body: unknown, userId: string): Profile | null {
     ) {
       return null;
     }
-    accounts.push(Object.freeze({ provider: entry.provider, providerUserId: entry.providerUserId, login: entry.login, linkedAt: entry.linkedAt }));
+    const { passwordSet, passwordChangedAt, passwordDisabled } = entry;
+    // The email account's password fields (review 15 section 5): each optional, and refused when present but malformed.
+    if (passwordSet !== undefined && typeof passwordSet !== "boolean") return null;
+    if (passwordDisabled !== undefined && typeof passwordDisabled !== "boolean") return null;
+    if (passwordChangedAt !== undefined && passwordChangedAt !== null && !isNumber(passwordChangedAt)) return null;
+    accounts.push(
+      Object.freeze({
+        provider: entry.provider,
+        providerUserId: entry.providerUserId,
+        login: entry.login,
+        linkedAt: entry.linkedAt,
+        ...(passwordSet === undefined ? {} : { passwordSet }),
+        ...(passwordChangedAt === undefined ? {} : { passwordChangedAt }),
+        ...(passwordDisabled === undefined ? {} : { passwordDisabled }),
+      }),
+    );
   }
   return { publicMetadata, accounts: Object.freeze(accounts), createdAt };
 }
