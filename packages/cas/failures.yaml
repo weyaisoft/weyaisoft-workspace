@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0057
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The agent tool could add rules and wires only to a script, so words that follow the state (a greeting by the hour, a count, the next round''s date) could not be worked out by a program and shown in a text, table or chart.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 718: add_rule and wire work in a program''s nodes, add_output declares and feeds an output, and bind takes a program output as a port''s source'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent makes a program whose output a text shows: rules in its nodes, an output fed by one, and a text bound to it'}
