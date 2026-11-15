@@ -586,7 +586,7 @@ failures:
     concerns: {code: app/src/dialog.tsx}
     status: closed
     fix: 'PR 755: a capsule whose placement.target is about or help is a dialog the frame draws while it is open, its ports taking what the frame knows of its subject and its capsules reading them through context bindings; About and Help are the cas.about and cas.help capsules; a whole-value paragraph takes the body''s weight'
-    test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set'}
+    test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do, Reset and Set among it'}
   - id: FAIL-0073
     date: '2026-11-15'
     kind: platform_code
@@ -611,3 +611,19 @@ failures:
     status: closed
     fix: '3e1fa6f83da66884c28e3463efa21c64f75551c8: the store''s undo leaves person state as it is and puts back the values, capsules and text the set changed; a set of person state alone has nothing to undo; History offers Undo for such entries'
     test: {file: crates/capsule-store/tests/undo.rs, name: an_undo_puts_back_the_values_and_leaves_person_state_as_it_is}
+  - id: FAIL-0076
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'The command line could only set or reset a capsule''s own values, and named capsules by id alone: the core catalogue had no action to focus, move, show, hide, rename or press a capsule, so a person could not order a capsule by the title they see (BRN-0135).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 772: core 24 adds focus, hide, move, press, rename and show, each with the settings it needs on and whether it must be drawn or pressable, so capc lists it only where a capsule can take it; the command parser offers and reads capsules by their shown title, and an order writes what the menus write under the same checks'
+    test: {file: crates/capsule-runtime/tests/command.rs, name: orders_name_their_capsule_and_arguments}
+  - id: FAIL-0077
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A chained command previewed nothing while its next step was being typed: the half-typed step was refused, so the whole text drew no effect and the steps already finished disappeared from the screen (BRN-0135 live walk).'
+    concerns: {code: app/src/command.tsx}
+    status: closed
+    fix: 'PR 772: while a step is refused, the command line previews the steps before its colon and says Enter waits for this one to finish'
+    test: {file: app/src/command-line.test.tsx, name: 'a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts'}

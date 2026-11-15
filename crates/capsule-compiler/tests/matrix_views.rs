@@ -82,16 +82,22 @@ fn generation_is_deterministic_and_complete() {
     assert_eq!(ids(&drives["ops"], "name"), declared(&docs, "ops", "name"));
     assert_eq!(ids(&drives["effects"], "id"), declared(&docs, "effects", "id"));
     assert_eq!(file(m, "report.json")["unwitnessed_ops"], json!([]));
-    // Goal 16 (REQ-0050): each type's actions are the ones every capsule of that type lists as its capabilities.
+    // Goal 16 (REQ-0050): each type's actions are the ones every capsule of that type lists as its capabilities, but
+    // press (BRN-0135), which a drawn type lists and a capsule only when a script's button trigger names it.
     let types = file(m, "types.json");
     let actions = |ty: &str| list(&types["types"]).iter().find(|row| row["id"] == ty).map(|row| row["actions_accepted"].clone());
+    let unpressed = |actions: &Value| json!(list(actions).iter().filter(|a| *a != "press").collect::<Vec<_>>());
     let mut checked = std::collections::BTreeSet::new();
     for (id, capsule) in image()["capsules"].as_object().unwrap() {
         let ty = capsule["declaration"]["type"]["id"].as_str().unwrap();
-        assert_eq!(actions(ty), Some(capsule["capabilities"].clone()), "{id}, a {ty}");
+        let row = actions(ty).unwrap_or_else(|| panic!("no matrix row for {ty}"));
+        assert_eq!(unpressed(&row), unpressed(&capsule["capabilities"]), "{id}, a {ty}");
+        if list(&capsule["capabilities"]).iter().any(|a| a == "press") {
+            assert!(list(&row).iter().any(|a| a == "press"), "{id}, a {ty}, takes a press its type doesn't list");
+        }
         checked.insert(capsule["capabilities"].to_string());
     }
-    assert!(checked.contains(&json!(["reset", "set"]).to_string()), "{checked:?}");
+    assert!(checked.contains(&json!(["focus", "hide", "move", "rename", "reset", "set", "show"]).to_string()), "{checked:?}");
     // --check passes on the saved matrix and rejects stale bytes.
     let dir = scratch("stale");
     save(m, &dir);
@@ -175,8 +181,9 @@ fn a_type_with_every_setting_off_accepts_no_action() {
     core_mut(&mut docs)["types"].as_array_mut().unwrap().push(closed);
     let types = file(&matrix_of(&docs).unwrap(), "types.json");
     let actions = |ty: &str| list(&types["types"]).iter().find(|row| row["id"] == ty).unwrap()["actions_accepted"].clone();
-    assert_eq!(actions("matrix_closed"), json!([]));
-    assert_eq!(actions("text"), json!(["reset", "set"]));
+    // A drawn type still takes focus and press, which write no setting (BRN-0135).
+    assert_eq!(actions("matrix_closed"), json!(["focus", "press"]));
+    assert_eq!(actions("text"), json!(["focus", "hide", "move", "press", "rename", "reset", "set", "show"]));
 }
 /// A version-2 script type beside the catalogue's.
 fn with_later_script(docs: &mut [(String, Value)]) {
