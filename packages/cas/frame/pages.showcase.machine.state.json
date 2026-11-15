@@ -1,0 +1,79 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.machine.state",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.machine.state.title",
+    "help_key": "cas.pages.showcase.machine.state.help",
+    "intent": "Show the state the machine is in.",
+    "description": "A program drawn compact whose status line reads the machine's state variable."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.machine",
+    "host": "children"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.state.fields",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.state.line",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.state.line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.state",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 5,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  }
+}

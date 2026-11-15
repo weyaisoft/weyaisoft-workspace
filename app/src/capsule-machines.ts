@@ -297,7 +297,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const active = new Map<string, Partial<Record<MachineKind, string>>>()
   const started = new Set<string>()
   let snapshot: RuntimeSnapshot | undefined
-  const machines = (image as unknown as { machines?: Record<string, { states: unknown; nodes: { capsule: string }[] }> }).machines
+  const machines = (image as unknown as { machines?: Record<string, { states: unknown; nodes: { capsule: string }[];
+    transitions?: { event?: string }[] }> }).machines
   // Every run is traced, so a run that fails can show where and why; each gets its own run id.
   let runs = 0
   const traced = () => `cas.run.${++runs}`
@@ -504,7 +505,46 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const scriptFailures: Record<string, Record<string, string>> = {}
   function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false, files?: string[]) {
     const hearing = (listeners.get(event) ?? []).filter(([, trigger]) => sources.get(trigger)?.includes(payload.capsule) ?? true)
-    return runScripts(hearing, event, payload, fresh, undefined, undefined, files)
+    return runScripts(hearing, event, payload, fresh, undefined, undefined, files) + tell(event, payload.capsule)
+  }
+  // BRN-0130: a machine that lives in this app (by home) and that no capsule's machine setting names is the app's own.
+  // It starts with the session, as its default instance, at the time now. Each press on a control and each event the
+  // host raises reaches it when one of its transitions names that event, with event.capsule the capsule the event came
+  // from; its after_ms transitions are woken on the recorded time each run says they fall due. A machine shows its state
+  // through its state variable, read as any variable is. A run that fails or is refused says why on the machine's id,
+  // as a script's does, until its next run works.
+  const named = new Set(Object.values(image.capsules).flatMap(capsule => kinds.map(kind => setting(capsule, settings[kind]))))
+  const own = Object.keys(machines ?? {}).filter(id => image.capsules[id]?.home !== undefined && !named.has(id) && !elsewhere(id))
+  const ownWakes = new Map<string, ReturnType<typeof setTimeout>>()
+  function ownRun(machine: string, act: () => MachineRun) {
+    let said: string | undefined, run: MachineRun | undefined
+    try { run = act() } catch (cause) { said = `The machine ${machine} could not run: ${(cause as Error).message}` }
+    if (run?.failure != null) said = failureMessage(run)
+    else if (run?.lasting) commit(run.lasting)
+    if (run?.effects?.length) handle?.(run.effects, machine)
+    if (run) wakeAt(machine, run.due)
+    if (said === undefined) {
+      delete scriptFailures[machine]?.[machine]
+      if (scriptFailures[machine] && !Object.keys(scriptFailures[machine]).length) delete scriptFailures[machine]
+    } else (scriptFailures[machine] ??= {})[machine] = said
+  }
+  function wakeAt(machine: string, due: number | null | undefined) {
+    clearTimeout(ownWakes.get(machine))
+    ownWakes.delete(machine)
+    if (closed || resting || typeof due !== 'number' || !session.wake) return
+    ownWakes.set(machine, setTimeout(() => {
+      ownWakes.delete(machine)
+      if (closed || resting) return
+      if (now() < due) { wakeAt(machine, due); return }
+      ownRun(machine, () => session.wake!(machine, Math.max(now(), due), {}, undefined, traced()))
+      woke?.()
+    }, Math.min(LONGEST_WAIT, Math.max(0, due - now()))))
+  }
+  // Tells the app's own machines that hear the event; gives how many it told.
+  function tell(event: string, capsule: string) {
+    const hearing = own.filter(machine => machines?.[machine]?.transitions?.some(t => t.event === event))
+    for (const machine of hearing) ownRun(machine, () => session.event(machine, event, inputsFor(machine, capsule), undefined, traced(), now()))
+    return hearing.length
   }
   // Each run is recorded at the wall clock's time (a wake's at its timer's due time, if that is later), so the timers
   // and clock reads in a script see the time it ran at.
@@ -574,7 +614,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     retake()
   }
   arm()
-  const pressed = (id: string) => runScripts(buttons.get(id) ?? [], 'gesture.press', { capsule: id }, true)
+  for (const machine of own) ownRun(machine, () => session.start(machine, inputsFor(machine, machine), undefined, traced(), now()))
+  const pressed = (id: string) => runScripts(buttons.get(id) ?? [], 'gesture.press', { capsule: id }, true) + tell('gesture.press', id)
   // Goal 28d: a wake waits for each script timer's due time, as the values this session holds give it (a timestamp while
   // it runs), and wakes its triggers then: an input no other run caused, under the script's own id, with no payload. A
   // timer whose due time changed, or that stopped, has its wait replaced or cleared. A wake that fires early on the
@@ -669,6 +710,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       resting = true
       for (const { wait } of wakes.values()) clearTimeout(wait)
       wakes.clear()
+      for (const wait of ownWakes.values()) clearTimeout(wait)
+      ownWakes.clear()
     },
     token(capsule, stored) {
       if (closed) return undefined
@@ -680,6 +723,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       steps.clear()
       for (const { wait } of wakes.values()) clearTimeout(wait)
       wakes.clear()
+      for (const wait of ownWakes.values()) clearTimeout(wait)
+      ownWakes.clear()
       session.close()
     },
   }

@@ -1319,6 +1319,11 @@
   "path": ".put[0].capsule.machine.states[0].entry[0]",
   "message": "machine action must run a catalogued op or effect"
  },
+ "machine-after.json": {
+  "code": "L_MACHINE_AFTER",
+  "path": ".put[0].capsule.machine.transitions[6]",
+  "message": "machine transition names exactly one of event and after_ms"
+ },
  "machine-budget.json": {
   "code": "L_MACHINE_BUDGET",
   "path": ".put[0].capsule.machine",
@@ -1374,10 +1379,20 @@
   "path": ".put[0].capsule.machine.transitions[1].guard",
   "message": "machine guard must read an owned boolean output port"
  },
+ "machine-history.json": {
+  "code": "L_MACHINE_HISTORY",
+  "path": ".put[0].capsule.machine.states[8]",
+  "message": "machine history state resume must sit in a compound state"
+ },
  "machine-initial.json": {
   "code": "L_MACHINE_INITIAL",
   "path": ".put[0].capsule.machine.initial",
   "message": "machine initial names unknown state absent"
+ },
+ "machine-nesting.json": {
+  "code": "L_MACHINE_PARENT",
+  "path": ".put[0].capsule.machine.states[12].parent",
+  "message": "machine state dim sits inside itself through dim"
  },
  "machine-no-declaration.json": {
   "code": "L_MACHINE_MISSING",
@@ -1394,10 +1409,20 @@
   "path": ".put[0].capsule.machine.transitions[2]",
   "message": "machine transitions have equal priority for the same state and event"
  },
+ "machine-region.json": {
+  "code": "L_MACHINE_REGION",
+  "path": ".put[0].capsule.machine.states[10]",
+  "message": "machine region lamp of parallel state working has no initial state"
+ },
  "machine-state-repeat.json": {
   "code": "L_MACHINE_STATE_DUPLICATE",
   "path": ".put[0].capsule.machine.states[2]",
   "message": "machine state names repeat"
+ },
+ "machine-state-variable.json": {
+  "code": "L_MACHINE_STATE_VARIABLE",
+  "path": ".put[0].capsule.machine.state_variable",
+  "message": "machine state_variable casmachines.work.in_task must be a variable the machine owns"
  },
  "machine-step-zero.json": {
   "code": "S_RANGE",

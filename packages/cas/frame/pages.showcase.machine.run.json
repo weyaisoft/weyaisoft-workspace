@@ -1,0 +1,228 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.machine.run",
+  "type": {
+    "id": "state_machine",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.machine.run.title",
+    "help_key": "cas.pages.showcase.machine.run.help",
+    "intent": "Run the Gallery's state machine.",
+    "description": "The machine behind the State machine panel. It lives in the app's logic host, so it starts with the app's session; its state variable holds its current state."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "logic"
+  },
+  "logic": {
+    "op": {
+      "name": "state_machine"
+    }
+  },
+  "machine": {
+    "states": [
+      {
+        "name": "idle",
+        "entry": [],
+        "exit": []
+      },
+      {
+        "name": "working",
+        "entry": [],
+        "exit": [],
+        "parallel": true
+      },
+      {
+        "name": "task",
+        "entry": [],
+        "exit": [],
+        "parent": "working",
+        "initial": "draft"
+      },
+      {
+        "name": "draft",
+        "entry": [],
+        "exit": [],
+        "parent": "task"
+      },
+      {
+        "name": "review",
+        "entry": [],
+        "exit": [],
+        "parent": "task"
+      },
+      {
+        "name": "done",
+        "entry": [],
+        "exit": [],
+        "parent": "task"
+      },
+      {
+        "name": "resume",
+        "entry": [],
+        "exit": [],
+        "parent": "task",
+        "history": "shallow"
+      },
+      {
+        "name": "lamp",
+        "entry": [],
+        "exit": [],
+        "parent": "working",
+        "initial": "lit"
+      },
+      {
+        "name": "lit",
+        "entry": [],
+        "exit": [],
+        "parent": "lamp"
+      },
+      {
+        "name": "dim",
+        "entry": [],
+        "exit": [],
+        "parent": "lamp"
+      }
+    ],
+    "initial": "idle",
+    "transitions": [
+      {
+        "from": "idle",
+        "to": "resume",
+        "event": "gesture.press",
+        "priority": 10,
+        "guard": {
+          "capsule": "cas.pages.showcase.machine.run.is_start",
+          "port": "out"
+        }
+      },
+      {
+        "from": "working",
+        "to": "idle",
+        "event": "gesture.press",
+        "priority": 10,
+        "guard": {
+          "capsule": "cas.pages.showcase.machine.run.is_pause",
+          "port": "out"
+        }
+      },
+      {
+        "from": "draft",
+        "to": "review",
+        "event": "gesture.press",
+        "priority": 10,
+        "guard": {
+          "capsule": "cas.pages.showcase.machine.run.is_next",
+          "port": "out"
+        }
+      },
+      {
+        "from": "review",
+        "to": "done",
+        "event": "gesture.press",
+        "priority": 10,
+        "guard": {
+          "capsule": "cas.pages.showcase.machine.run.is_next",
+          "port": "out"
+        }
+      },
+      {
+        "from": "lit",
+        "to": "dim",
+        "after_ms": 4000,
+        "priority": 10
+      }
+    ],
+    "max_steps_per_event": 1,
+    "state_variable": "cas.pages.showcase.machine.run.state"
+  },
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.run.pressed",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.run.is_start",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.run.start_button",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.run.is_start",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.run.pressed",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.run.is_next",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.run.next_button",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.run.is_next",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.run.pressed",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.run.is_pause",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.machine.run.pause_button",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.machine.run.is_pause",
+        "port": "b"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  }
+}

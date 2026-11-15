@@ -1436,7 +1436,8 @@ impl World {
                 }
             }
             if name == "state_machine" {
-                for (i, tr) in list(&c["machine"]["transitions"]).iter().enumerate() {
+                // A wait (after_ms) names no event; L_MACHINE_AFTER refuses a transition with neither.
+                for (i, tr) in list(&c["machine"]["transitions"]).iter().enumerate().filter(|(_, tr)| tr.get("event").is_some()) {
                     self.need(
                         errors,
                         "event",
@@ -3614,7 +3615,7 @@ mod tests {
 /// field of the op it writes (a use, map, filter, reduce or group's component, a set's variable, an effect's
 /// compensation, a state read or write's capsule, a timer, a button or change trigger's ref, an event trigger's from), its
 /// wires' ends, its
-/// variable bindings, its flow and its machine's entry and exit actions and guards. A delete is refused while any of these
+/// variable bindings, its flow and its machine's entry and exit actions, guards and state variable. A delete is refused while any of these
 /// names the deleted capsule (R_DELETE_USED), and a rollback adds the capsules they name or that name it (goal 24c). A
 /// type's own op carries only its name, never a capsule field, so only an op the capsule writes is read.
 pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
@@ -3689,6 +3690,9 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
             if let Some(id) = tr["guard"]["capsule"].as_str() {
                 refs.push((format!("machine.transitions[{i}].guard.capsule"), id.into()));
             }
+        }
+        if let Some(id) = m["state_variable"].as_str() {
+            refs.push(("machine.state_variable".into(), id.into()));
         }
     }
     refs

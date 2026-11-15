@@ -980,3 +980,115 @@ mod instances {
         assert_eq!(state(&session, BAR, RIGHT).as_deref(), Some("hidden"), "the key includes the machine too");
     }
 }
+
+/// BRN-0130: casmachines.work in state-machines.json. `idle`, or `working`, a parallel state of two regions: `task`
+/// (draft, then review with reading and noting inside, then done; shallow history `resume`, deep `resume_all`) and
+/// `lamp` (lit, which dims after 2000 ms; dim relights after 3000 ms or on a press). Its state variable holds the
+/// current state, and the program casmachines.work_line reads it.
+mod statecharts {
+    use super::*;
+    const WORK: &str = "casmachines.work";
+    const STATE: &str = "casmachines.work.state";
+    const CANCEL: &str = "gesture.cancel";
+    const LONG: &str = "gesture.long_press";
+    fn when(ms: i64) -> Inputs {
+        Inputs::new().at(AT + ms)
+    }
+    fn started() -> Session<'static> {
+        let mut session = Session::new(corpus(), "en-GB");
+        let start = session.start_machine(WORK, &when(0)).unwrap();
+        assert_eq!((start.failure, start.state.as_str(), start.due), (None, "idle", None));
+        session
+    }
+    fn go(session: &mut Session, event: &str, ms: i64) -> capsule_runtime::MachineRun {
+        let run = session.machine_event(WORK, event, &when(ms)).unwrap();
+        assert_eq!(run.failure, None);
+        run
+    }
+
+    #[test]
+    fn entering_a_nested_parallel_state_enters_each_region_outermost_first_and_names_every_active_simple_state() {
+        let mut session = started();
+        // idle -> task's shallow history, which has nothing yet: working, then task, then its initial draft, and the
+        // lamp region with its initial lit, outermost first.
+        let run = go(&mut session, PRESS, 0);
+        assert_eq!(run.transitions, pairs(&[("idle", "resume")]));
+        assert_eq!(run.actions, ids(&["casmachines.work.in_working", "casmachines.work.in_task"]));
+        assert_eq!(run.state, "working.lamp.lit, working.task.draft");
+        // A press moves only the region with a press transition; lamp's lit has none.
+        let run = go(&mut session, PRESS, 10);
+        assert_eq!(run.transitions, pairs(&[("draft", "review")]));
+        assert_eq!(run.state, "working.lamp.lit, working.task.review.reading");
+        // Leaving working from either region's ancestor transition happens once, deepest first.
+        let run = go(&mut session, CANCEL, 20);
+        assert_eq!(run.transitions, pairs(&[("working", "idle")]));
+        assert_eq!(run.actions, ids(&["casmachines.work.out_review", "casmachines.work.out_working"]));
+        assert_eq!(run.state, "idle");
+    }
+
+    #[test]
+    fn one_event_takes_a_transition_in_each_region_that_has_one() {
+        let mut session = started();
+        go(&mut session, PRESS, 0);
+        let dimmed = session.machine_wake(WORK, &when(2000)).unwrap();
+        assert_eq!(dimmed.state, "working.lamp.dim, working.task.draft");
+        let run = go(&mut session, PRESS, 2100);
+        assert_eq!(run.transitions, pairs(&[("dim", "lit"), ("draft", "review")]), "each region, in path order");
+        assert_eq!(run.state, "working.lamp.lit, working.task.review.reading");
+    }
+
+    #[test]
+    fn a_wait_fires_on_a_wake_once_its_state_has_been_active_that_long_and_leaving_the_state_cancels_it() {
+        let mut session = started();
+        let entered = go(&mut session, PRESS, 0);
+        assert_eq!(entered.due, Some(AT + 2000), "lit dims 2000 ms after it was entered, on the recorded time");
+        let early = session.machine_wake(WORK, &when(1999)).unwrap();
+        assert!(early.transitions.is_empty() && early.failure.is_none());
+        assert_eq!(early.due, Some(AT + 2000));
+        let fired = session.machine_wake(WORK, &when(2000)).unwrap();
+        assert_eq!(fired.transitions, pairs(&[("lit", "dim")]));
+        assert_eq!(fired.due, Some(AT + 5000), "dim relights 3000 ms after it was entered");
+        // A late wake fires what was due once; the wait it starts counts from the wake's recorded time.
+        let late = session.machine_wake(WORK, &when(9000)).unwrap();
+        assert_eq!(late.transitions, pairs(&[("dim", "lit")]));
+        assert_eq!(late.due, Some(AT + 11000));
+        let left = go(&mut session, CANCEL, 9500);
+        assert_eq!(left.due, None, "leaving lamp cancels its wait");
+        assert!(session.machine_wake(WORK, &when(20000)).unwrap().transitions.is_empty());
+        // A machine that waits needs the recorded time on every run.
+        assert_eq!(session.machine_event(WORK, PRESS, &Inputs::new()).unwrap_err().code, "R_TIME");
+        assert_eq!(session.machine_wake(WORK, &Inputs::new()).unwrap_err().code, "R_TIME");
+        assert_eq!(Session::new(corpus(), "en-GB").start_machine(WORK, &Inputs::new()).unwrap_err().code, "R_TIME");
+    }
+
+    #[test]
+    fn shallow_history_returns_to_the_child_and_deep_history_to_every_descendant() {
+        let mut session = started();
+        for (i, event) in [PRESS, PRESS, PRESS].into_iter().enumerate() {
+            go(&mut session, event, i as i64);
+        }
+        assert_eq!(session.machine_state(WORK, None).unwrap().0, "working.lamp.lit, working.task.review.noting");
+        go(&mut session, CANCEL, 10);
+        let deep = go(&mut session, LONG, 20);
+        assert_eq!(deep.transitions, pairs(&[("idle", "resume_all")]));
+        assert_eq!(deep.state, "working.lamp.lit, working.task.review.noting", "deep history restores review's child too");
+        go(&mut session, CANCEL, 30);
+        let shallow = go(&mut session, PRESS, 40);
+        assert_eq!(shallow.transitions, pairs(&[("idle", "resume")]));
+        assert_eq!(shallow.state, "working.lamp.lit, working.task.review.reading",
+            "shallow history restores review, which starts again at its initial reading");
+    }
+
+    #[test]
+    fn the_state_variable_holds_the_current_state_and_other_logic_reads_it() {
+        let mut session = started();
+        let text = |s: &str| Some(Runtime::Known(Value::Text(s.into())));
+        assert_eq!(session.shared(STATE).cloned(), text("idle"), "the start sets it");
+        go(&mut session, PRESS, 0);
+        assert_eq!(session.shared(STATE).cloned(), text("working.lamp.lit, working.task.draft"));
+        let line = session.evaluate("casmachines.work_line", &when(1)).unwrap();
+        assert_eq!(line.outputs["status"], Runtime::Known(Value::Text("Work is working.lamp.lit, working.task.draft".into())));
+        session.machine_wake(WORK, &when(2000)).unwrap();
+        assert_eq!(session.shared(STATE).cloned(), text("working.lamp.dim, working.task.draft"), "a wake sets it too");
+    }
+}

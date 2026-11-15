@@ -80,7 +80,7 @@ fn emits(emits: &[Emit]) -> Json {
 fn machine(run: &MachineRun) -> Json {
     json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
         "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
-        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables)})
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":outs(&run.variables),"due":run.due})
 }
 fn script(run: &ScriptRun) -> Json {
     let values: serde_json::Map<String, Json> = run.values.iter().map(|((c,p),v)| (format!("{c}#{p}"),v.to_json())).collect();

@@ -156,7 +156,7 @@
 
 - Version: 1
 - Label: State machine
-- Purpose: An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.
+- Purpose: An event-driven machine with declared states, nested and parallel states, shallow and deep history, guarded priority transitions, waits on the recorded time, bounded ordered actions and a current state other logic can read.
 
 ### statusline.panel
 
@@ -1465,6 +1465,125 @@
 - Title: Line draws one line, so this content is hidden.
 - Intent: Give the line panel a line of content.
 - Description: The line panel's content, which its form doesn't draw.
+
+### cas.pages.showcase.machine
+
+- Type: panel
+- Title: State machine
+- Intent: Show a state machine's nesting, regions, history and timed step working.
+- Description: A panel with three buttons that send events to the machine cas.pages.showcase.machine.run, and a status line that shows the state it is in, read from its state variable.
+
+### cas.pages.showcase.machine.next
+
+- Type: control
+- Title: Next step
+- Intent: Send Next step to the state machine.
+- Description: A button whose press the machine hears; its guard compares the pressed capsule with this one.
+
+### cas.pages.showcase.machine.pause
+
+- Type: control
+- Title: Pause
+- Intent: Send Pause to the state machine.
+- Description: A button whose press the machine hears; its guard compares the pressed capsule with this one.
+
+### cas.pages.showcase.machine.run
+
+- Type: state_machine
+- Title: Showcase machine
+- Intent: Run the Gallery's state machine.
+- Description: The machine behind the State machine panel. It lives in the app's logic host, so it starts with the app's session; its state variable holds its current state.
+
+### cas.pages.showcase.machine.run.is_next
+
+- Type: rule
+- Title: Next step pressed
+- Intent: Guard the Next step transitions.
+- Description: Compares the pressed capsule with the Next step button.
+
+### cas.pages.showcase.machine.run.is_pause
+
+- Type: rule
+- Title: Pause pressed
+- Intent: Guard the Pause transitions.
+- Description: Compares the pressed capsule with the Pause button.
+
+### cas.pages.showcase.machine.run.is_start
+
+- Type: rule
+- Title: Start pressed
+- Intent: Guard the Start transitions.
+- Description: Compares the pressed capsule with the Start button.
+
+### cas.pages.showcase.machine.run.next_button
+
+- Type: rule
+- Title: Next step button
+- Intent: Name the Next step button.
+- Description: A constant naming cas.pages.showcase.machine.next.
+
+### cas.pages.showcase.machine.run.pause_button
+
+- Type: rule
+- Title: Pause button
+- Intent: Name the Pause button.
+- Description: A constant naming cas.pages.showcase.machine.pause.
+
+### cas.pages.showcase.machine.run.pressed
+
+- Type: rule
+- Title: Pressed
+- Intent: Read which capsule was pressed.
+- Description: An input bound to the event's capsule.
+
+### cas.pages.showcase.machine.run.start_button
+
+- Type: rule
+- Title: Start button
+- Intent: Name the Start button.
+- Description: A constant naming cas.pages.showcase.machine.start.
+
+### cas.pages.showcase.machine.run.state
+
+- Type: variable
+- Title: State
+- Intent: Hold the machine's current state.
+- Description: The machine's state variable: shared, so the panel's status line reads it.
+
+### cas.pages.showcase.machine.start
+
+- Type: control
+- Title: Start
+- Intent: Send Start to the state machine.
+- Description: A button whose press the machine hears; its guard compares the pressed capsule with this one.
+
+### cas.pages.showcase.machine.state
+
+- Type: program
+- Title: Machine state
+- Intent: Show the state the machine is in.
+- Description: A program drawn compact whose status line reads the machine's state variable.
+
+### cas.pages.showcase.machine.state.fields
+
+- Type: rule
+- Title: State
+- Intent: Read the machine's state variable.
+- Description: A record of the machine's state, bound to its state variable.
+
+### cas.pages.showcase.machine.state.line
+
+- Type: rule
+- Title: Line
+- Intent: Put the state into the status line.
+- Description: Formats the state into the program's status line.
+
+### cas.pages.showcase.machine.text
+
+- Type: text
+- Title: Start enters working, which runs two regions at once: the task (draft, review, done) and the lamp (lit, then dim on its own after 4 seconds). Pause leaves working; Start again resumes the task where it was through a history state, while the lamp starts lit again.
+- Intent: Say what the State machine buttons do.
+- Description: The body of the State machine panel.
 
 ### cas.pages.showcase.plain
 

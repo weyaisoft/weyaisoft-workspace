@@ -782,3 +782,28 @@ test('the roaster probe keeps its last reading through a gap in the feed for 30 
     stop()
   } finally { machines.close() }
 })
+
+// BRN-0130: the Gallery's State machine panel. Its machine lives in CAS's logic host, so it starts with the session;
+// the panel's buttons reach it through guards on the pressed capsule, its lamp dims on a wait the session wakes on time,
+// and Start after Pause resumes the task through a history state. The status line reads the machine's state variable.
+test('the Gallery machine starts idle, enters both regions on Start, dims on time and resumes its task through history', () => {
+  const { drawn, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  const P = 'cas.pages.showcase.machine', status = () => machines.status(`${P}.state`)
+  try {
+    expect(status()).toBe('Machine state: idle')
+    expect(machines.pressed(`${P}.start`)).toBe(1)
+    expect(status()).toBe('Machine state: working.lamp.lit, working.task.draft')
+    vi.advanceTimersByTime(3_999)
+    expect([status(), drawn.count]).toEqual(['Machine state: working.lamp.lit, working.task.draft', 0])
+    vi.advanceTimersByTime(1)
+    expect([status(), drawn.count]).toEqual(['Machine state: working.lamp.dim, working.task.draft', 1])
+    machines.pressed(`${P}.next`)
+    expect(status()).toBe('Machine state: working.lamp.dim, working.task.review')
+    machines.pressed(`${P}.pause`)
+    expect([status(), vi.getTimerCount()]).toEqual(['Machine state: idle', 0])
+    machines.pressed(`${P}.start`)
+    expect(status()).toBe('Machine state: working.lamp.lit, working.task.review')
+    expect(machines.scriptFailures).toEqual({})
+  } finally { machines.close() }
+  expect(vi.getTimerCount()).toBe(0)
+})
