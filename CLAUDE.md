@@ -23,5 +23,5 @@ Development
 - Tests and research should be the smallest, fastest, and smallest data set possible to prove or fail what the objective is.  Fail Fast, Fix First. 
 - Always check for a skill before carrying out any work.  If there's no Skill and this work will be carried out more than once then create a skill for the work.
 
-Skills: synapse-hud-rules (Workflow and Project facts), workflow, testing, debugging, unslop. Load when the work calls for them.
+Skills: synapse-hud-rules (Workflow and Project facts), workflow, testing-evaluating, debugging, unslop. Load when the work calls for them.
 A Stop check sends a final reply back once for clear AI-prose tells; unslop covers the rest.
