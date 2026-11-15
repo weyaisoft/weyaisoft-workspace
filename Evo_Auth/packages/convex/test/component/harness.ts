@@ -460,6 +460,24 @@ class Harness {
       reverifyWithPassword: (sessionId, accountId, verifiedHash) => m("mutations.reverifyWithPassword")({ sessionId, accountId, verifiedHash }),
       reverifyWithCode: (proof, sessionId) => m("mutations.reverifyWithCode")({ proof: plain(proof), sessionId }),
       setDisplayName: (userId, displayName) => m("mutations.setDisplayName")({ userId, displayName }),
+      readSecondFactor: (userId) => q("readSecondFactor")({ userId }),
+      startSecondFactor: (starter, secretSealed) => m("mutations.startSecondFactor")({ starter: plain(starter), secretSealed }),
+      confirmSecondFactor: async (userId, secretSealed, step, backupCodeHashes, notify) =>
+        m("mutations.confirmSecondFactor")({
+          userId,
+          secretSealed,
+          step,
+          backupCodeHashes: backupCodeHashes === null ? null : [...backupCodeHashes],
+          emailJob: notify ? await this.emailJobHandle() : null,
+        }),
+      acceptTotpStep: (userId, secretSealed, step) => m("mutations.acceptTotpStep")({ userId, secretSealed, step }),
+      consumeBackupCode: async (userId, hash, notify) =>
+        m("mutations.consumeBackupCode")({ userId, hash, emailJob: notify ? await this.emailJobHandle() : null }),
+      regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
+        m("mutations.regenerateBackupCodes")({ sessionId, hashes: [...hashes], maxAgeSeconds, emailJob: notify ? await this.emailJobHandle() : null }),
+      removeSecondFactor: async (remover, notify) =>
+        m("mutations.removeSecondFactor")({ remover: plain(remover), emailJob: notify ? await this.emailJobHandle() : null }),
+      sweepSecondFactors: () => m("jobs.sweepSecondFactors")({}),
     };
     return adapter;
   }

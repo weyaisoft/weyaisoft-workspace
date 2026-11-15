@@ -78,6 +78,7 @@ export interface AuthConfigInput {
   readonly email?: { readonly sender?: EmailSenderSetting; readonly templates?: EmailTemplates };
   readonly emailAuth?: { readonly password?: boolean; readonly code?: boolean; readonly link?: boolean; readonly signUp?: boolean };
   readonly password?: { readonly minLength?: number; readonly breachCheck?: boolean };
+  readonly secondFactor?: { readonly enabled?: boolean; readonly required?: boolean };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -125,6 +126,11 @@ export interface AuthConfig {
   readonly emailAuth: { readonly password: boolean; readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
   /** The password rules (ARC-0098, ARC-0101), read only while emailAuth.password is true. */
   readonly password: { readonly minLength: number; readonly breachCheck: boolean };
+  /**
+   * Two-step sign-in (ARC-0111, REQ-0179): `enabled` lets users turn on a second factor; `required` makes everyone have
+   * one, and needs `enabled`. Both off by default.
+   */
+  readonly secondFactor: { readonly enabled: boolean; readonly required: boolean };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -821,6 +827,10 @@ export function checkConfig(input: unknown): ConfigCheck {
     for (const name of ["emailAuth.password", "emailAuth.code", "emailAuth.link", "emailAuth.signUp"]) {
       if (resolved.get(name) === true) issues.push({ setting: name, problem: "needs email.sender, the function that sends the email" });
     }
+  }
+  // Two-step sign-in (ARC-0111): requiring a second factor that users may not set up would lock everyone out.
+  if (resolved.get("secondFactor.required") === true && resolved.get("secondFactor.enabled") !== true) {
+    issues.push({ setting: "secondFactor.required", problem: "needs secondFactor.enabled set to true" });
   }
   if (resolved.get("organizations.enabled") === true && resolved.get("organizations.invitationUrl") === null) {
     issues.push({ setting: "organizations.invitationUrl", problem: "is required while organizations.enabled is true" });

@@ -14,8 +14,16 @@ const CODE = "482913";
 const SIGN_IN_LINK = "https://app.example.com/sign-in?evo_email_link=abc";
 const INVITATION_LINK = "https://app.example.com/invite?evo_invitation=xyz";
 
+/** The notices: no code and nothing that expires. second_factor_enabled carries no link either. */
+const NOTICES: readonly EmailMessageType[] = ["existing_account_notice", "password_disabled", "second_factor_enabled", "second_factor_removed", "backup_code_used", "second_factor_changed"];
+const SIGN_IN_PAGE = "https://app.example.com/sign-in";
+
 function input(type: EmailMessageType) {
-  if (type === "existing_account_notice" || type === "password_disabled") return { type, to: "ada@example.com", siteName: "app.example.com", url: "https://app.example.com/sign-in", now: NOW };
+  if (type === "second_factor_enabled") return { type, to: "ada@example.com", siteName: "app.example.com", now: NOW };
+  if (type === "second_factor_removed") return { type, to: "ada@example.com", siteName: "app.example.com", url: SIGN_IN_PAGE, wording: "self" as const, now: NOW };
+  if (type === "second_factor_changed") return { type, to: "ada@example.com", siteName: "app.example.com", url: SIGN_IN_PAGE, wording: "authenticator" as const, now: NOW };
+  if (type === "backup_code_used") return { type, to: "ada@example.com", siteName: "app.example.com", url: SIGN_IN_PAGE, codesLeft: 4, now: NOW };
+  if (type === "existing_account_notice" || type === "password_disabled") return { type, to: "ada@example.com", siteName: "app.example.com", url: SIGN_IN_PAGE, now: NOW };
   if (type === "invitation") {
     return { type, to: "ada@example.com", siteName: "app.example.com", url: INVITATION_LINK, expiresAt: NOW + 7 * 86_400_000, now: NOW, organizationName: "Acme <Labs> & \"Co\"" };
   }
@@ -36,19 +44,21 @@ describe("TST-0156: email messages and the sender", () => {
       // The only link is the one the caller built, the sign-in page's or the invitation page's: on the button and on
       // the address written out under it.
       const hrefs = [...message.html.matchAll(/href="([^"]*)"/g)].map((match) => match[1]?.replaceAll("&amp;", "&"));
-      expect(hrefs, type).toEqual([input(type).url, input(type).url]);
+      const url = (input(type) as { readonly url?: string }).url;
+      expect(hrefs, type).toEqual(url === undefined ? [] : [url, url]);
       // Inline styles only, with no style block or stylesheet a mail client would drop, and nothing loaded from elsewhere.
       expect(message.html, type).not.toMatch(/<style|<link|<script|@media|src=/i);
-      expect(message.text, type).toContain(input(type).url);
+      if (url !== undefined) expect(message.text, type).toContain(url);
     }
   });
 
-  it("carries expiresAt on every type but the two notices, and refuses it given the wrong way", () => {
+  it("carries expiresAt on every type but the notices, and refuses it given the wrong way", () => {
     for (const type of EMAIL_MESSAGE_TYPES) {
       const message = buildEmailMessage(input(type), null);
-      if (type === "existing_account_notice" || type === "password_disabled") expect("expiresAt" in message, type).toBe(false);
-      else expect(message.expiresAt, type).toBe(input(type).expiresAt);
+      if (NOTICES.includes(type)) expect("expiresAt" in message, type).toBe(false);
+      else expect(message.expiresAt, type).toBe((input(type) as { readonly expiresAt?: number }).expiresAt);
     }
+    for (const type of NOTICES) expect(() => buildEmailMessage({ ...input(type), expiresAt: NOW + 1 }, null), type).toThrow(TypeError);
     expect(() => buildEmailMessage({ ...input("existing_account_notice"), expiresAt: NOW + 1 }, null)).toThrow(TypeError);
     expect(() => buildEmailMessage({ ...input("password_disabled"), expiresAt: NOW + 1 }, null)).toThrow(TypeError);
     const { expiresAt: _dropped, ...noExpiry } = input("sign_in");
@@ -133,6 +143,10 @@ describe("review 15 section 5: the built-in emails in the mockup's design, with 
       password_disabled: "Your Fernhill password was turned off",
       reverify: "Confirm it’s you in Fernhill",
       invitation: "You’re invited to join Acme <Labs> & \"Co\" on Fernhill",
+      second_factor_enabled: "Two-step sign-in is on for your Fernhill account",
+      second_factor_removed: "Two-step sign-in was turned off for your Fernhill account",
+      backup_code_used: "A backup code was used for your Fernhill account",
+      second_factor_changed: "Two-step sign-in was changed for your Fernhill account",
     });
     expect(buildEmailMessage({ ...codeOnly, siteName: APP }, null).subject).toBe("Your Fernhill sign-in code");
     expect(buildEmailMessage({ ...linkOnly, siteName: APP }, null).subject).toBe("Sign in to Fernhill");
@@ -220,6 +234,88 @@ describe("review 15 section 5: the built-in emails in the mockup's design, with 
         expect(message.html, `${type} ${name}`).toContain(escaped[name]);
         expect(message.text, `${type} ${name}`).toContain(names[name]);
       }
+    }
+  });
+});
+
+describe("TST-0198: the four second-factor notices (review 16 sections 13 to 15, REQ-0159)", () => {
+  const APP = "Fernhill";
+  const notice = (type: EmailMessageType, extra: Record<string, unknown> = {}) => buildEmailMessage({ ...input(type), siteName: APP, ...extra }, null);
+  /** The text part's words with the lines joined, so a body the frame draws as lead and closing reads as one. */
+  const words = (text: string) => text.replace(/\s+/g, " ").trim();
+  const headingOf = (html: string) => /<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1];
+
+  it("words second_factor_enabled as ruled, its heading its subject, with no link, no code and no expiry", () => {
+    const message = notice("second_factor_enabled");
+    expect(message.subject).toBe("Two-step sign-in is on for your Fernhill account");
+    expect(headingOf(message.html)).toBe(message.subject);
+    expect(words(message.text)).toContain(
+      "Two-step sign-in was turned on for your Fernhill account. Signing in now asks for a code from your authenticator app. If you didn’t do this, reset your password and contact whoever runs Fernhill.",
+    );
+    expect(message.html).not.toMatch(/href=/);
+    expect(["code" in message, "url" in message, "expiresAt" in message]).toEqual([false, false, false]);
+  });
+
+  it("words second_factor_removed in the person's own wording and an administrator's, each linking to the sign-in page", () => {
+    const own = notice("second_factor_removed", { wording: "self" });
+    const admin = notice("second_factor_removed", { wording: "admin" });
+    for (const message of [own, admin]) {
+      expect(message.subject).toBe("Two-step sign-in was turned off for your Fernhill account");
+      expect(headingOf(message.html)).toBe(message.subject);
+      expect(message.url).toBe(SIGN_IN_PAGE);
+      expect([...message.html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual([SIGN_IN_PAGE, SIGN_IN_PAGE]);
+    }
+    expect(words(own.text)).toContain(
+      "Two-step sign-in was turned off for your Fernhill account. Your other devices were signed out. If you didn’t expect this, reset your password and turn two-step sign-in on again.",
+    );
+    expect(words(admin.text)).toContain(
+      "Two-step sign-in was turned off for your Fernhill account by an administrator. You were signed out on every device. If you didn’t expect this, reset your password and turn two-step sign-in on again.",
+    );
+    expect(own.text).not.toContain("administrator");
+  });
+
+  it("words backup_code_used with each count form, linking to the sign-in page", () => {
+    const lead = "A backup code was used to sign in to your Fernhill account or confirm it’s you.";
+    const closing = "If this wasn’t you, reset your password and create new backup codes.";
+    const cases: readonly [number, string][] = [
+      [4, "4 codes are left."],
+      [1, "1 code is left."],
+      [0, "No codes are left. Create new backup codes from your account page."],
+    ];
+    for (const [codesLeft, count] of cases) {
+      const message = notice("backup_code_used", { codesLeft });
+      expect(message.subject).toBe("A backup code was used for your Fernhill account");
+      expect(headingOf(message.html)).toBe(message.subject);
+      expect(words(message.text), count).toContain(`${lead} ${count} ${closing}`);
+      expect(message.url).toBe(SIGN_IN_PAGE);
+    }
+    expect(() => notice("backup_code_used", { codesLeft: undefined })).toThrow(TypeError);
+    expect(() => notice("backup_code_used", { codesLeft: -1 })).toThrow(TypeError);
+    expect(() => notice("second_factor_enabled", { codesLeft: 3 })).toThrow(TypeError);
+  });
+
+  it("words second_factor_changed with its line for a replaced authenticator and for new backup codes, linking to the sign-in page", () => {
+    const closing = "If this wasn’t you, reset your password and contact whoever runs Fernhill.";
+    const replaced = notice("second_factor_changed", { wording: "authenticator" });
+    const regenerated = notice("second_factor_changed", { wording: "backup_codes" });
+    expect(words(replaced.text)).toContain(`Your authenticator app was replaced. ${closing}`);
+    expect(words(regenerated.text)).toContain(`New backup codes were made; the old ones no longer work. ${closing}`);
+    for (const message of [replaced, regenerated]) {
+      expect(message.subject).toBe("Two-step sign-in was changed for your Fernhill account");
+      expect(headingOf(message.html)).toBe(message.subject);
+      expect(message.url).toBe(SIGN_IN_PAGE);
+    }
+    expect(() => notice("second_factor_changed", { wording: "self" })).toThrow(TypeError);
+    expect(() => notice("second_factor_removed", { wording: undefined })).toThrow(TypeError);
+    expect(() => notice("password_disabled", { wording: "admin" })).toThrow(TypeError);
+  });
+
+  it("names the app by the hostname with no appName, and escapes it in the html", () => {
+    for (const type of ["second_factor_enabled", "second_factor_removed", "backup_code_used", "second_factor_changed"] as const) {
+      expect(buildEmailMessage(input(type), null).subject, type).toContain("app.example.com");
+      const message = notice(type, { siteName: "<b>Zq</b>" });
+      expect(message.html, type).not.toContain("<b>Zq</b>");
+      expect(message.html, type).toContain("&lt;b&gt;Zq&lt;/b&gt;");
     }
   });
 });

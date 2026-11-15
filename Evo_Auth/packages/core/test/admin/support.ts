@@ -65,6 +65,8 @@ export interface WorldOptions {
   readonly people?: readonly string[];
   readonly admins?: readonly string[];
   readonly config?: Partial<AuthConfigInput>;
+  /** Variables laid over the generated env. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
   /** Operations replaced in the recorded storage. */
   readonly replace?: Partial<Record<OperationName, (...args: unknown[]) => Promise<unknown>>>;
   /** The app's onInvitationCreated, given to the handler on every request. */
@@ -91,6 +93,8 @@ export interface World {
   browserCookies(person: Person): Promise<string>;
   /** Sends a request through auth.handler and checks the rules every response follows. */
   send(path: string, options?: SendOptions): Promise<Response>;
+  /** auth.sendEmailChallenge, the email job, as createAuth made it for this world. */
+  readonly sendEmailChallenge: (challengeId: string, context: { readonly storage: Storage }) => Promise<void>;
   /** Replaces one operation of the recorded storage from now on, or restores it with undefined. */
   replace(operation: OperationName, fn: ((...args: unknown[]) => Promise<unknown>) | undefined): void;
 }
@@ -175,7 +179,10 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
     if (person === undefined) throw new Error(`test setup: no person ${label}`);
     return person.userId;
   });
-  const { config, secrets, env } = await createTestConfig({ config: { admins: { userIds: admins }, ...options.config } });
+  const { config, secrets, env } = await createTestConfig({
+    config: { admins: { userIds: admins }, ...options.config },
+    ...(options.env === undefined ? {} : { env: options.env }),
+  });
 
   const calls: StorageCall[] = [];
   const replaced: Partial<Record<OperationName, (...args: unknown[]) => Promise<unknown>>> = { ...options.replace };
@@ -216,6 +223,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
     calls,
     logLines,
     handler: auth.handler,
+    sendEmailChallenge: (challengeId, context) => auth.sendEmailChallenge(challengeId, context),
     people,
     responses,
     async token(userId, sessionId) {

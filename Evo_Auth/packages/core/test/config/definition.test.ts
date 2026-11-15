@@ -57,6 +57,10 @@ const EXPECTED_SETTINGS = [
   "rateLimits.password_sign_in_address.windowSeconds",
   "rateLimits.email_sign_up.limit",
   "rateLimits.email_sign_up.windowSeconds",
+  "rateLimits.second_factor_user.limit",
+  "rateLimits.second_factor_user.windowSeconds",
+  "rateLimits.second_factor_address.limit",
+  "rateLimits.second_factor_address.windowSeconds",
   "authEvents.retentionSeconds",
   "admins.userIds",
   "hub.enabled",
@@ -76,10 +80,12 @@ const EXPECTED_SETTINGS = [
   "emailAuth.password",
   "password.minLength",
   "password.breachCheck",
+  "secondFactor.enabled",
+  "secondFactor.required",
   "providers",
 ];
 
-/** The eighteen rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
+/** The twenty rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
 const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["redirect_fallback_site", 100, 600],
   ["redirect_fallback", 1, 600],
@@ -99,12 +105,15 @@ const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["password_sign_in_account", 10, 900],
   ["password_sign_in_address", 30, 900],
   ["email_sign_up", 10, 3_600],
+  ["second_factor_user", 10, 900],
+  ["second_factor_address", 30, 900],
 ];
 
 const EXPECTED_ENV = [
   "EVO_AUTH_SECRET",
   "EVO_AUTH_PROXY_SECRET",
   "EVO_AUTH_PASSWORD_PEPPER",
+  "EVO_AUTH_SECOND_FACTOR_KEY",
   "EVO_AUTH_SIGNING_KEY",
   "EVO_AUTH_STAGED_SIGNING_KEY",
   "EVO_AUTH_PUBLIC_KEYS",
@@ -159,7 +168,16 @@ describe("configuration definition", () => {
     expect([pepper?.roles, pepper?.requiredIn, pepper?.secret]).toEqual([["auth"], [], true]);
   });
 
-  it("names the eighteen rate-limit buckets with their defaults and limits", () => {
+  it("states the second factor's settings of ARC-0111: both off by default, and its own key, read by role auth only", () => {
+    const by = new Map(SETTINGS.map((s) => [s.name, s]));
+    expect(by.get("secondFactor.enabled")).toMatchObject({ type: "boolean", required: false, default: false });
+    expect(by.get("secondFactor.required")).toMatchObject({ type: "boolean", required: false, default: false });
+    const key = ENV_VARIABLES.find((v) => v.name === "EVO_AUTH_SECOND_FACTOR_KEY");
+    expect([key?.roles, key?.requiredIn, key?.secret]).toEqual([["auth"], [], true]);
+    expect(key?.purpose).toMatch(/every user then sets up their authenticator again/);
+  });
+
+  it("names the twenty rate-limit buckets with their defaults and limits", () => {
     const by = new Map(SETTINGS.map((s) => [s.name, s]));
     expect(RATE_LIMIT_BUCKETS.map((b) => [b.bucket, b.limit, b.windowSeconds])).toEqual(EXPECTED_BUCKETS);
     for (const [bucket, limit, windowSeconds] of EXPECTED_BUCKETS) {
@@ -175,7 +193,7 @@ describe("configuration definition", () => {
 
   it("makes every seconds setting a whole number with a range", () => {
     const seconds = SETTINGS.filter((s) => s.name.endsWith("Seconds"));
-    expect(seconds.length).toBe(24);
+    expect(seconds.length).toBe(26);
     for (const s of seconds) {
       expect(s.type, s.name).toBe("integer");
       expect(s.min, s.name).toBeTypeOf("number");

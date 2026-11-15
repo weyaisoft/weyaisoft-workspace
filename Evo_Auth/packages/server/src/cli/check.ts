@@ -13,6 +13,11 @@
 // keys sorted at every level, lists in their order) in base64url, so the configs of the auth server and of each app that
 // checks permissions can be compared; and, when the file is at this release's version, it names each role memberships
 // hold that is not in organizations.roles, with how many hold it, as a problem: those memberships have no permissions.
+//
+// The second factor (review 16 section 13 point 12, section 15 point 6): EVO_AUTH_SECOND_FACTOR_KEY is reported present
+// when it is set, and createAuth names it missing while secondFactor.enabled is on. While the setting is off and users
+// still have a confirmed second factor, a WARNING: line gives their count and says those factors are not being
+// enforced; it is not a problem, so check still exits 0, since turning the setting off can be deliberate.
 
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -57,6 +62,8 @@ interface FileState {
   readonly leaseExpiresAt: number | null;
   /** Each role the memberships hold, with how many hold it; empty when the file is at another version. */
   readonly roles: readonly { readonly role: unknown; readonly count: number }[];
+  /** How many users have a confirmed second factor; 0 when the file is at another version. */
+  readonly secondFactors: number;
 }
 
 /** A role key as organizations.roles names one; any other text from the file is not printed. */
@@ -86,12 +93,13 @@ function readFileState(path: string): FileState {
     connection.exec("PRAGMA busy_timeout = 5000");
     connection.exec("PRAGMA query_only = ON");
     const version = readVersion(connection);
-    if (version !== SCHEMA_PLAN.version) return { version, leaseExpiresAt: null, roles: [] };
+    if (version !== SCHEMA_PLAN.version) return { version, leaseExpiresAt: null, roles: [], secondFactors: 0 };
     const lease = connection.get(`SELECT "expiresAt" FROM ${quoted(LEASE_TABLE)} WHERE "id" = 1`, []);
     const roles = connection
       .all(`SELECT json_extract("doc", '$.role') AS "role", count(*) AS "count" FROM ${quoted("memberships")} GROUP BY 1 ORDER BY 1`, [])
       .map((row) => ({ role: row["role"], count: Number(row["count"]) }));
-    return { version, leaseExpiresAt: lease === undefined ? null : Number(lease["expiresAt"]), roles };
+    const factors = connection.get(`SELECT count(*) AS "count" FROM ${quoted("secondFactors")} WHERE "confirmedAt" IS NOT NULL`, []);
+    return { version, leaseExpiresAt: lease === undefined ? null : Number(lease["expiresAt"]), roles, secondFactors: Number(factors?.["count"] ?? 0) };
   } finally {
     connection.close();
   }
@@ -143,6 +151,12 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
             const named = typeof role === "string" && ROLE_KEY.test(role) ? `the role ${role}` : "a role that is not a role key";
             problem(`${count} ${count === 1 ? "membership holds" : "memberships hold"} ${named}, which is not in organizations.roles, so ${count === 1 ? "it has" : "they have"} no permissions.`);
           }
+          const left = state.secondFactors;
+          if (!config.secondFactor.enabled && left > 0) {
+            io.out(
+              `  WARNING: ${left} ${left === 1 ? "user has" : "users have"} a second factor, which is not being enforced while secondFactor.enabled is off.`,
+            );
+          }
         }
       }
     }
@@ -192,6 +206,11 @@ export async function checkCommand(io: CliIo, optionsFile: string | undefined): 
   const pepper = "EVO_AUTH_PASSWORD_PEPPER";
   if (!faulty.has(pepper) && io.env[pepper] !== undefined && io.env[pepper] !== "") {
     io.out(`  ${pepper}: present${config?.emailAuth.password === true ? "" : "; unused while emailAuth.password is off"}`);
+  }
+  // The second factor's key is needed only while secondFactor.enabled is on; createAuth below names it when it is missing.
+  const factorKey = "EVO_AUTH_SECOND_FACTOR_KEY";
+  if (!faulty.has(factorKey) && io.env[factorKey] !== undefined && io.env[factorKey] !== "") {
+    io.out(`  ${factorKey}: present${config?.secondFactor.enabled === true ? "" : "; unused while secondFactor.enabled is off"}`);
   }
   const proxy = "EVO_AUTH_PROXY_SECRET";
   if (!faulty.has(proxy)) {

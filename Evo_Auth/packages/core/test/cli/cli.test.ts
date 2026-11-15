@@ -104,6 +104,7 @@ const realChild = await vi.importActual<typeof ChildProcess>("node:child_process
 
 const MASTER = "EVO_AUTH_SECRET";
 const PEPPER = "EVO_AUTH_PASSWORD_PEPPER";
+const FACTOR_KEY = "EVO_AUTH_SECOND_FACTOR_KEY";
 const SIGNING = "EVO_AUTH_SIGNING_KEY";
 const PUBLIC = "EVO_AUTH_PUBLIC_KEYS";
 const STAGED = "EVO_AUTH_STAGED_SIGNING_KEY";
@@ -133,11 +134,11 @@ async function run(cwd: string, ...argv: string[]): Promise<Run> {
 /** The env file's variables as Node's own parser reads them, and each secret value in it remembered for the scans. */
 function readEnvFile(path: string): Record<string, string> {
   const env = parseEnv(readFileSync(path, "utf8")) as Record<string, string>;
-  for (const name of [MASTER, PEPPER, SIGNING, STAGED]) {
+  for (const name of [MASTER, PEPPER, FACTOR_KEY, SIGNING, STAGED]) {
     const value = env[name];
     if (value === undefined) continue;
     secrets.add(value);
-    if (name !== MASTER && name !== PEPPER) secrets.add((JSON.parse(value) as { d: string }).d);
+    if (name !== MASTER && name !== PEPPER && name !== FACTOR_KEY) secrets.add((JSON.parse(value) as { d: string }).d);
   }
   return env;
 }
@@ -251,15 +252,16 @@ describe("evo-auth init", () => {
     );
     expect(readFileSync(join(app, ".env.example"), "utf8")).toContain(`\n${MASTER}=\n`);
     const env = readEnvFile(join(app, ".env.local"));
-    // The password pepper is generated beside the master secret (ARC-0098), and differs from it.
-    expect(Object.keys(env).sort()).toEqual(["EVO_AUTH_PASSWORD_PEPPER", MASTER]);
-    for (const name of [MASTER, "EVO_AUTH_PASSWORD_PEPPER"]) {
+    // The password pepper (ARC-0098) and the second-factor key (ARC-0111) are generated beside the master secret, and
+    // all three differ.
+    expect(Object.keys(env).sort()).toEqual(["EVO_AUTH_PASSWORD_PEPPER", MASTER, "EVO_AUTH_SECOND_FACTOR_KEY"].sort());
+    for (const name of [MASTER, "EVO_AUTH_PASSWORD_PEPPER", "EVO_AUTH_SECOND_FACTOR_KEY"]) {
       const decoded = base64urlDecode(env[name]);
       expect(decoded?.length).toBe(32);
       expect(base64urlEncode(decoded!)).toBe(env[name]);
     }
-    expect(env.EVO_AUTH_PASSWORD_PEPPER).not.toBe(env[MASTER]);
-    expect(result.out).toContain(`Wrote ${MASTER} and EVO_AUTH_PASSWORD_PEPPER to .env.local`);
+    expect(new Set([env[MASTER], env.EVO_AUTH_PASSWORD_PEPPER, env.EVO_AUTH_SECOND_FACTOR_KEY]).size).toBe(3);
+    expect(result.out).toContain(`Wrote ${MASTER}, EVO_AUTH_PASSWORD_PEPPER and EVO_AUTH_SECOND_FACTOR_KEY to .env.local`);
     expectNoSecret(result.out + result.err);
   });
 
@@ -396,7 +398,7 @@ describe(".env.example", () => {
     // The skeleton configures GitHub, so both of its credentials are required.
     expect(active).toEqual([`${MASTER}=`, `${SIGNING}=`, `${PUBLIC}=`, `${GITHUB.clientId}=`, `${GITHUB.clientSecret}=`]);
     const commentedNames = commented.map((l) => l.slice(2, -1));
-    expect(commentedNames).toEqual([PROXY, "EVO_AUTH_PASSWORD_PEPPER"]);
+    expect(commentedNames).toEqual([PROXY, "EVO_AUTH_PASSWORD_PEPPER", "EVO_AUTH_SECOND_FACTOR_KEY"]);
     expect(new Set([...active.map((l) => l.slice(0, -1)), ...commentedNames])).toEqual(definedNames);
   });
 
@@ -445,7 +447,7 @@ describe("evo-auth keys generate", () => {
     const result = await run(app, "keys", "generate");
     expect(result.code).toBe(0);
     const env = readEnvFile(join(app, ".env.local"));
-    expect(Object.keys(env).sort()).toEqual([MASTER, PEPPER, SIGNING, PUBLIC].sort());
+    expect(Object.keys(env).sort()).toEqual([MASTER, PEPPER, FACTOR_KEY, SIGNING, PUBLIC].sort());
     const secretsObject = fromEnv(env, "auth");
     const published = publicSetOf(secretsObject);
     expect(published).toHaveLength(1);
@@ -1286,7 +1288,7 @@ describe("evo-auth keys rotate", () => {
     const result = await run(app, "keys", "rotate");
     expect(result.code).toBe(0);
     const after = readEnvFile(join(app, ".env.local"));
-    expect(Object.keys(after).sort()).toEqual([MASTER, PEPPER, SIGNING, PUBLIC, STAGED].sort());
+    expect(Object.keys(after).sort()).toEqual([MASTER, PEPPER, FACTOR_KEY, SIGNING, PUBLIC, STAGED].sort());
     expect(after[MASTER]).toBe(before[MASTER]);
     expect(after[SIGNING]).toBe(before[SIGNING]);
 

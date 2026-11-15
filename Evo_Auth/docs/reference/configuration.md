@@ -382,6 +382,34 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a whole number from 1 to 86400 (1 day)
 - Description: Length in seconds of the fixed window of the `email_sign_up` bucket; `rateLimits.email_sign_up.limit` says what the bucket counts.
 
+#### `rateLimits.second_factor_user.limit`
+
+- Type: `integer`
+- Default: `10`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `second_factor_user` bucket. Wrong second-step codes per user, across sign-in steps: authenticator codes, backup codes and refused passkey responses at the second step, and wrong codes that confirm identity for a user with a second factor. Only failures count; while it is full a right code is refused too. Only while `secondFactor.enabled` is true.
+
+#### `rateLimits.second_factor_user.windowSeconds`
+
+- Type: `integer`
+- Default: `900`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `second_factor_user` bucket; `rateLimits.second_factor_user.limit` says what the bucket counts.
+
+#### `rateLimits.second_factor_address.limit`
+
+- Type: `integer`
+- Default: `30`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `second_factor_address` bucket. Wrong second-step codes per client address, across every user tried; only failures count. Only while `secondFactor.enabled` is true.
+
+#### `rateLimits.second_factor_address.windowSeconds`
+
+- Type: `integer`
+- Default: `900`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `second_factor_address` bucket; `rateLimits.second_factor_address.limit` says what the bucket counts.
+
 ### `authEvents`
 
 #### `authEvents.retentionSeconds`
@@ -531,6 +559,22 @@ Every setting appears once, in the order the definition lists it.
 - Limits: true or false
 - Description: Refuses a new password that appears in Have I Been Pwned's Pwned Passwords list. Only the first 5 hex characters of the password's SHA-1 leave the server, with padding asked for, and the service needs no account. When it cannot be reached the check is skipped and `password.breach_check_unavailable` is logged. Applies only while `emailAuth.password` is true.
 
+### `secondFactor`
+
+#### `secondFactor.enabled`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs the EVO_AUTH_SECOND_FACTOR_KEY variable
+- Description: Two-step sign-in: a signed-in user may turn on a second step for themselves, a 6-digit code from an authenticator app, with ten single-use backup codes for when the app is lost. Adds `POST {basePath}/second-factor/totp/start` and `/second-factor/totp/confirm` (turn it on, or replace the authenticator), `/second-factor/backup-codes/regenerate`, `/second-factor/remove`, and, with admins listed, `POST {basePath}/admin/user/second-factor/remove` for a person who has lost both. Each change needs a recent confirmation of identity, and a notice email goes to the user's email account when `email.sender` is set. The secrets are sealed under `EVO_AUTH_SECOND_FACTOR_KEY`. Off: the routes answer the generic 404 and a second factor already set up is not asked for; `evo-auth-server check` warns while users still have one.
+
+#### `secondFactor.required`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs secondFactor.enabled
+- Description: Every user must have a second factor: one who has none is taken through setting up an authenticator during sign-in, before they get a session; a passkey also counts. A user may still turn their own second factor off, and is then taken through set-up at their next sign-in. NIST SP 800-63B-4 allows `password.minLength` 8 only when a second factor is required; the minimum does not change by itself.
+
 ### `providers`
 
 - Type: `Provider[]`
@@ -562,6 +606,13 @@ Every variable appears once, in the order the definition lists it.
 - Holds a secret: yes
 - Purpose: The pepper of every password hash: an HMAC-SHA256 over the PBKDF2 output is keyed by it, so a copy of the database alone cannot be used to guess passwords. Required while `emailAuth.password` is true; createAuth refuses to start without it. It is its own variable, not derived from EVO_AUTH_SECRET, which can be replaced. If it leaks, replacing it means every user resets their password.
 - Strength rule: base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; generate 32 random bytes
+
+### `EVO_AUTH_SECOND_FACTOR_KEY`
+
+- Read by: `auth` (not required)
+- Holds a secret: yes
+- Purpose: The key every authenticator secret is sealed under and every backup code is hashed with, through HKDF labels of its own. Required while `secondFactor.enabled` is true; createAuth refuses to start without it, and with the setting off nothing reads it. It is its own variable, not derived from EVO_AUTH_SECRET, so replacing the master secret does not lock anyone out. Replacing this key makes every stored authenticator secret unreadable: every user then sets up their authenticator again.
+- Strength rule: base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET and from EVO_AUTH_PASSWORD_PEPPER; generate 32 random bytes
 
 ### `EVO_AUTH_SIGNING_KEY`
 

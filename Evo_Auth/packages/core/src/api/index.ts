@@ -17,6 +17,12 @@
 // returns the link once to its caller, who delivers it; it runs no onInvitationCreated (review 14 section 13 ruling 1).
 // revokeInvitation deletes an invitation (ARC-0084).
 //
+// removeSecondFactor (ARC-0119) removes a user's second factor as an administrator would, with no actor: every session
+// of the user ends with credential_removed, second_factor_removed is recorded, and, when the validated config is given
+// and email.sender is set, the administrator's wording of the second_factor_removed notice is queued for the user's
+// email account. It checks no reverification, because server code is trusted, and works whether or not
+// secondFactor.enabled is on, so a factor left behind after turning it off can still be removed.
+//
 // The metadata types: AuthApiUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
 // the user type for the React package, carries publicMetadata only, so privateMetadata is not reachable from it
 // (REQ-0068). An app passes its two metadata shapes once, as the type arguments of createAuthApi.
@@ -32,6 +38,7 @@ import type {
   DeleteUserStartOutcome,
   Metadata,
   RemoveMemberOutcome,
+  RemoveSecondFactorOutcome,
   RevokeAllSessionsOutcome,
   RevokeSessionOutcome,
   SetMemberRoleOutcome,
@@ -203,6 +210,11 @@ export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta ext
   /** Starts deleting the user: access ends at once and the rows are removed in batches. No reverification. */
   deleteUser(userId: string): Promise<DeleteUserStartOutcome>;
   /**
+   * Removes the user's second factor, as an administrator does, and ends every session of the user: `removed`; a
+   * missing or deleted user, or one with no second factor, is `not_found` with nothing written.
+   */
+  removeSecondFactor(userId: string): Promise<Extract<RemoveSecondFactorOutcome, { readonly outcome: "removed" | "not_found" }>>;
+  /**
    * Creates an organisation for any user, whatever organizations.creation says, with createdBy as its first member in
    * organizations.creatorRole. A slug already taken is `slug_taken`.
    */
@@ -248,6 +260,7 @@ export type AuthApiStorage = Pick<
   | "setPublicMetadata"
   | "setPrivateMetadata"
   | "deleteUserStart"
+  | "removeSecondFactor"
   | "createOrganization"
   | "getOrganization"
   | "listOrganizations"
@@ -273,6 +286,7 @@ const STORAGE_OPERATIONS = Object.freeze([
   "setPublicMetadata",
   "setPrivateMetadata",
   "deleteUserStart",
+  "removeSecondFactor",
   "createOrganization",
   "getOrganization",
   "listOrganizations",
@@ -391,6 +405,12 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
     setPublicMetadata: (userId: string, metadata: PublicMeta) => storage.setPublicMetadata(userId, metadata),
     setPrivateMetadata: (userId: string, metadata: PrivateMeta) => storage.setPrivateMetadata(userId, metadata),
     deleteUser: (userId: string) => storage.deleteUserStart(userId),
+    async removeSecondFactor(userId: string) {
+      // A notice only with the config to say a sender is set; with no actor, the command line's and server code's removal.
+      const removed = await storage.removeSecondFactor({ userId, actorUserId: null }, config !== undefined && config.email.sender !== null);
+      if (removed.outcome === "removed" || removed.outcome === "not_found") return removed;
+      throw new Error("removeSecondFactor: the operation answered an outcome the server API never gets");
+    },
     async createOrganization(input: CreateOrganizationInput): Promise<CreateOrganizationResult> {
       const rules = organizations("createOrganization");
       const { createdBy, ...profile } = createInput(input);

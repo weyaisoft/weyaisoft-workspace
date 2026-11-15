@@ -1,7 +1,8 @@
 // TST-0181, the QR half: encodeQr's SVG decodes back to exactly its text with jsqr 1.4.0, a decoder written apart from
 // core's encoder and used by the tests only (review 16 section 13 point 19, docs/spikes/second-factor.md), across every
 // version and every mask; the SVG holds one background, one path and nothing else; text over version 40's capacity is
-// refused; and core's own package.json neither depends on nor mentions the decoder.
+// refused; the longest otpauth URI a non-ASCII appName and display name can make, cut to 64 bytes each (review 16
+// section 14 point 1), now encodes; and core's own package.json neither depends on nor mentions the decoder.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -69,7 +70,7 @@ const SECRET_BASE32 = toBase32(new TextEncoder().encode("12345678901234567890"))
 describe("encodeQr (TST-0181)", () => {
   it("reads back exactly the shortest, a 100-byte, the longest ASCII and a non-ASCII otpauth URI", () => {
     const longestIssuer = "&".repeat(64); // appName's 64 code points, each percent-encoded to three characters
-    const longestEmail = `${"+".repeat(64)}@${"%".repeat(189)}`; // 254 code units, every one percent-encoded
+    const longestEmail = `${"+".repeat(64)}@${"%".repeat(189)}`; // 254 code units, cut to 64, every one percent-encoded
     const texts = [
       otpauthUri({ issuer: "a", label: "b", secretBase32: SECRET_BASE32 }),
       filler(100, 7),
@@ -77,7 +78,8 @@ describe("encodeQr (TST-0181)", () => {
       otpauthUri({ issuer: "Zoë's Café", label: "zoë.ångström@example.com", secretBase32: SECRET_BASE32 }),
     ];
     expect(new TextEncoder().encode(texts[1]!)).toHaveLength(100);
-    expect(texts[2]).toHaveLength(1244);
+    // The issuer twice and the label, each 64 bytes encoded to 192 characters, the secret and the fixed parts.
+    expect(texts[2]).toHaveLength(674);
     for (const text of texts) expect(decode(encodeQr(text))).toBe(text);
     // The shortest URI is 101 bytes: version 5 holds 84 at level M, version 6 holds 106.
     expect(texts[0]).toHaveLength(101);
@@ -171,11 +173,15 @@ describe("encodeQr (TST-0181)", () => {
     expect(() => encodeQrMatrix("a", 8)).toThrow(RangeError);
   });
 
-  it("refuses the longest URI a non-ASCII appName and display name can make: it is over version 40's capacity", () => {
-    // appName: 64 code points of four UTF-8 bytes; display name: 128 code units of three bytes. 2,786 characters.
+  it("encodes the longest URI a non-ASCII appName and display name can make, now that each is cut to 64 bytes", () => {
+    // appName: 64 code points of four UTF-8 bytes; display name: 128 code units of three bytes. Uncut, 2,786 characters,
+    // over version 40's capacity; cut, 16 emoji (64 bytes) and 21 characters (63 bytes, since a 22nd would pass 64).
     const uri = otpauthUri({ issuer: "\u{1F600}".repeat(64), label: "中".repeat(128), secretBase32: SECRET_BASE32 });
-    expect(uri).toHaveLength(2786);
-    expect(() => encodeQr(uri)).toThrow(RangeError);
+    const issuer = encodeURIComponent("\u{1F600}".repeat(16));
+    expect(uri.startsWith(`otpauth://totp/${issuer}:${encodeURIComponent("中".repeat(21))}?`)).toBe(true);
+    expect(uri).toContain(`&issuer=${issuer}&`);
+    expect(uri.length).toBeLessThan(700);
+    expect(decode(encodeQr(uri))).toBe(uri);
   });
 
   it("leaves the decoder out of core: not in its package.json and never imported from src", () => {

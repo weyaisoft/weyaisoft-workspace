@@ -327,7 +327,7 @@ const limits: Limit[] = [
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
   // The password's minimum length: 15 by default, never below 8 (ARC-0098), and never above the maximum of 128.
   { setting: "password.minLength", min: 8, max: 128 },
-  // Each of the eighteen buckets by name.
+  // Each of the twenty buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -347,6 +347,8 @@ const limits: Limit[] = [
     "password_sign_in_account",
     "password_sign_in_address",
     "email_sign_up",
+    "second_factor_user",
+    "second_factor_address",
   ].flatMap((bucket): Limit[] => [
     { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
     { setting: `rateLimits.${bucket}.windowSeconds`, min: 1, max: 86_400 },
@@ -457,6 +459,8 @@ describe("TST-0057 configuration validator", () => {
         password_sign_in_account: { limit: 10, windowSeconds: 900 },
         password_sign_in_address: { limit: 30, windowSeconds: 900 },
         email_sign_up: { limit: 10, windowSeconds: 3_600 },
+        second_factor_user: { limit: 10, windowSeconds: 900 },
+        second_factor_address: { limit: 30, windowSeconds: 900 },
       },
       authEvents: { retentionSeconds: 7_776_000 },
       admins: { userIds: [] },
@@ -478,6 +482,7 @@ describe("TST-0057 configuration validator", () => {
       email: { sender: null, templates: null },
       emailAuth: { code: false, link: false, signUp: false, password: false },
       password: { minLength: 15, breachCheck: true },
+      secondFactor: { enabled: false, required: false },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });
@@ -713,5 +718,29 @@ describe("appName (review 15 section 5)", () => {
   it("refuses an unreadable value with a plain message that does not quote it", () => {
     const error = refusal(withSetting("appName", "Fern\u0007hill"));
     expect(error.issues).toEqual([{ setting: "appName", problem: "must be text of 1 to 64 characters with no control character" }]);
+  });
+});
+
+describe("secondFactor (review 16 section 1, ARC-0111, TST-0185)", () => {
+  it("is off in both members when not given, and takes { enabled: true, required: true } and enabled alone", () => {
+    expect(validateConfig(base()).secondFactor).toEqual({ enabled: false, required: false });
+    expect(validateConfig(withSetting("secondFactor", { enabled: true, required: true })).secondFactor).toEqual({ enabled: true, required: true });
+    expect(validateConfig(withSetting("secondFactor", { enabled: true })).secondFactor).toEqual({ enabled: true, required: false });
+  });
+
+  it("refuses required without enabled, naming secondFactor.required", () => {
+    expect(refusal(withSetting("secondFactor", { required: true })).issues).toEqual([
+      { setting: "secondFactor.required", problem: "needs secondFactor.enabled set to true" },
+    ]);
+    expect(refusal(withSetting("secondFactor", { enabled: false, required: true })).issues.map((issue) => issue.setting)).toEqual(["secondFactor.required"]);
+  });
+
+  it("refuses a member other than enabled and required, naming it, and a value that is not a boolean", () => {
+    expect(refusal(withSetting("secondFactor", { enabled: true, methods: ["totp"] })).issues.map((issue) => issue.setting)).toEqual(["secondFactor.methods"]);
+    expect(refusal(withSetting("secondFactor.enabled", "yes")).issues.map((issue) => issue.setting)).toEqual(["secondFactor.enabled"]);
+  });
+
+  it("leaves the password minimum at 15 with the second factor on", () => {
+    expect(validateConfig(withSetting("secondFactor", { enabled: true, required: true })).password.minLength).toBe(15);
   });
 });

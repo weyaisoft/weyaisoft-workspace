@@ -76,7 +76,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The eighteen rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097, ARC-0101). Each name is the setting
+ * The twenty rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097, ARC-0101, ARC-0118). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -194,6 +194,18 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 10,
     windowSeconds: 3_600,
     doc: "Password sign-ups (`POST {basePath}/email/sign-up`) per client address, counted before anything is written or sent. Only while `emailAuth.password` and `emailAuth.signUp` are both true.",
+  }),
+  Object.freeze({
+    bucket: "second_factor_user",
+    limit: 10,
+    windowSeconds: 900,
+    doc: "Wrong second-step codes per user, across sign-in steps: authenticator codes, backup codes and refused passkey responses at the second step, and wrong codes that confirm identity for a user with a second factor. Only failures count; while it is full a right code is refused too. Only while `secondFactor.enabled` is true.",
+  }),
+  Object.freeze({
+    bucket: "second_factor_address",
+    limit: 30,
+    windowSeconds: 900,
+    doc: "Wrong second-step codes per client address, across every user tried; only failures count. Only while `secondFactor.enabled` is true.",
   }),
 ] as const satisfies readonly RateLimitBucketDefinition[]);
 
@@ -658,6 +670,26 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     sources: ["ARC-0098", "ARC-0101", "REQ-0167"],
   },
   {
+    name: "secondFactor.enabled",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs the EVO_AUTH_SECOND_FACTOR_KEY variable",
+    doc: "Two-step sign-in: a signed-in user may turn on a second step for themselves, a 6-digit code from an authenticator app, with ten single-use backup codes for when the app is lost. Adds `POST {basePath}/second-factor/totp/start` and `/second-factor/totp/confirm` (turn it on, or replace the authenticator), `/second-factor/backup-codes/regenerate`, `/second-factor/remove`, and, with admins listed, `POST {basePath}/admin/user/second-factor/remove` for a person who has lost both. Each change needs a recent confirmation of identity, and a notice email goes to the user's email account when `email.sender` is set. The secrets are sealed under `EVO_AUTH_SECOND_FACTOR_KEY`. Off: the routes answer the generic 404 and a second factor already set up is not asked for; `evo-auth-server check` warns while users still have one.",
+    sources: ["ARC-0111", "ARC-0119", "ARC-0122", "REQ-0179", "REQ-0188"],
+  },
+  {
+    name: "secondFactor.required",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs secondFactor.enabled",
+    doc: "Every user must have a second factor: one who has none is taken through setting up an authenticator during sign-in, before they get a session; a passkey also counts. A user may still turn their own second factor off, and is then taken through set-up at their next sign-in. NIST SP 800-63B-4 allows `password.minLength` 8 only when a second factor is required; the minimum does not change by itself.",
+    sources: ["ARC-0111", "REQ-0179"],
+  },
+  {
     name: "providers",
     type: "Provider[]",
     required: true,
@@ -775,6 +807,17 @@ export const ENV_VARIABLES: readonly EnvVariableDefinition[] = Object.freeze(
         strength:
           "base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET; generate 32 random bytes",
         sources: ["REQ-0166", "ARC-0098", "ARC-0100", "ARC-0031"],
+      },
+      {
+        name: "EVO_AUTH_SECOND_FACTOR_KEY",
+        roles: ["auth"],
+        requiredIn: [],
+        secret: true,
+        purpose:
+          "The key every authenticator secret is sealed under and every backup code is hashed with, through HKDF labels of its own. Required while `secondFactor.enabled` is true; createAuth refuses to start without it, and with the setting off nothing reads it. It is its own variable, not derived from EVO_AUTH_SECRET, so replacing the master secret does not lock anyone out. Replacing this key makes every stored authenticator secret unreadable: every user then sets up their authenticator again.",
+        strength:
+          "base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET and from EVO_AUTH_PASSWORD_PEPPER; generate 32 random bytes",
+        sources: ["REQ-0179", "ARC-0111", "ARC-0031"],
       },
       {
         name: "EVO_AUTH_SIGNING_KEY",
