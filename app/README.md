@@ -865,8 +865,8 @@ For clicks, keys and waits before a shot, list the visits in a JSON file and pas
 
 Each visit opens a fresh window at its `page` and size and waits for `ready` (a selector, `[data-capsule-id]` by
 default; `null` to skip). A visit's `clock` (a date and time such as `"2026-12-03T10:00:00Z"`) fixes the time the page
-reads, so it shows as it would on that day; its timers still run. Steps are `click`, `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
-`Control+K`), `fill` (a selector, with `text`), `wait` (milliseconds), `resize` (a new window size such as
+reads, so it shows as it would on that day; its timers still run. Steps are `click` (a selector; `"button": "right"` right-clicks, to open a capsule's menu), `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
+`Control+K`), `fill` (a selector, with `text`), `select` (a selector for a drop-down, with the `value` to choose), `wait` (milliseconds), `resize` (a new window size such as
 `1100x900`, keeping the page, so a shot can show what a resize changed), `shot` (a name) and `boxes` (a name), which
 saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
 document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit

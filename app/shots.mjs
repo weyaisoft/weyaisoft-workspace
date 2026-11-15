@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -63,6 +63,9 @@ export async function options(argv, cwd = process.cwd()) {
       if (kind.length !== 1) throw Error(`${visit.name}: each step is one of ${STEPS.join(', ')}: ${JSON.stringify(step)}`)
       if (kind[0] === 'shot' && !NAME.test(step.shot)) throw Error(`${visit.name}: shot names are letters, digits, - _ or .`)
       if (kind[0] === 'fill' && typeof step.text !== 'string') throw Error(`${visit.name}: a fill step needs text`)
+      if (kind[0] === 'select' && typeof step.value !== 'string') throw Error(`${visit.name}: a select step needs the value to choose`)
+      if ('button' in step && (kind[0] !== 'click' || !['left', 'right', 'middle'].includes(step.button)))
+        throw Error(`${visit.name}: button goes on a click step and is left, right or middle: ${JSON.stringify(step)}`)
       if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
       if (kind[0] === 'resize') step.resize = size(step.resize)
     }
@@ -81,9 +84,10 @@ export async function options(argv, cwd = process.cwd()) {
 }
 
 async function step(page, entry, out, timeout) {
-  if ('click' in entry) await page.click(entry.click)
+  if ('click' in entry) await page.click(entry.click, entry.button ? { button: entry.button } : undefined)
   else if ('press' in entry) await page.keyboard.press(entry.press)
   else if ('fill' in entry) await page.fill(entry.fill, entry.text)
+  else if ('select' in entry) await page.selectOption(entry.select, entry.value)
   else if ('hover' in entry) await page.hover(entry.hover)
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
