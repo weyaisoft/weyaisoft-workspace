@@ -329,6 +329,19 @@ class BehaviourTests(unittest.TestCase):
         programs.running[programs.identity(asked[2])] = None  # Started by program.start, no window yet.
         self.assertEqual(programs.states(asked)[2], "open")
 
+    def test_close_takes_the_program_as_a_dock_fill_names_it_with_its_folder_and_arguments(self):
+        """VM proof of fix/program-buttons: Close on a button the Most used fill made (Notepad) failed with
+        'additionalProperties false': the fill writes the program's folder (and arguments) into every behaviour of the
+        button, and program.close refused them. It takes them, and still finds the program by its .exe."""
+        close = self.hud.registry.get("program.close")
+        named = {"program": r"C:\Windows\system32\notepad.exe", "folder": r"C:\Windows\system32", "args": ["a.txt"]}
+        self.assertEqual(close.problems(named), [])
+
+        class Seen(System):
+            def processes(self):
+                return [(5, r"C:\Windows\System32\notepad.exe", [])]
+        self.assertEqual(Programs(Seen()).pids_of(named), {5})
+
     def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
         asked = []
 

@@ -70,16 +70,16 @@ GWL_EXSTYLE, WS_EX_TOOLWINDOW, WS_EX_APPWINDOW, DWMWA_CLOAKED = -20, 0x80, 0x400
 FRAME_HOST = "applicationframehost.exe"
 
 PROGRAM = {"type": "string", "minLength": 4, "maxLength": PATH_CHARS}
-IDENTITY = {"program": PROGRAM, "app_id": {"type": "string", "pattern": APP_ID}}
+IDENTITY = {"program": PROGRAM, "app_id": {"type": "string", "pattern": APP_ID},
+            "args": {"type": "array", "maxItems": ARGS_MAX, "items": {"type": "string", "maxLength": ARG_CHARS}},
+            "folder": {"type": "string", "minLength": 3, "maxLength": PATH_CHARS}}
 START_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {**IDENTITY,
-                   "args": {"type": "array", "maxItems": ARGS_MAX,
-                            "items": {"type": "string", "maxLength": ARG_CHARS}},
-                   "folder": {"type": "string", "minLength": 3, "maxLength": PATH_CHARS},
-                   "start": {"enum": ["background", "front"]}},
+    "properties": {**IDENTITY, "start": {"enum": ["background", "front"]}},
     "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}],
 }
+# Close names the program as its start does (a dock fill writes the same program, arguments and folder into each of
+# a button's behaviours); its processes are found by program or app id alone.
 CLOSE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": IDENTITY,
                 "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}]}
 
