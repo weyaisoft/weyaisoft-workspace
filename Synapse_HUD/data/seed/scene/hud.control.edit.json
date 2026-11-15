@@ -17,7 +17,8 @@
     "states": {
       "off": {
         "label": "Edit: move and resize parts",
-        "tooltip": "Turns edit mode on, so every dock and window can be moved and resized."
+        "tooltip": "Turns edit mode on, so every dock and window can be moved and resized.",
+        "look": "idle"
       },
       "on": {
         "label": "Stop editing",
