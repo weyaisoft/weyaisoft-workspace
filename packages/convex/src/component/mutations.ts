@@ -342,9 +342,9 @@ export const completeEmailSignIn = mutation({
 // receives the self-describing hash, never the password, and the keyed hash of a code, never the code. startAddEmail
 // schedules the email job as startEmailChallenge does, so it takes the same `emailJob` handle.
 export const startAddEmail = mutation({
-  args: { ...operationContext, sessionId: v.string(), emailLower: v.string(), binding: v.string(), emailJob: v.string() },
-  handler: (ctx, { settings, hooks, sessionId, emailLower, binding, emailJob }) =>
-    flows.startAddEmail(mutationTransaction(ctx, settings, hooks, { emailJob }), sessionId, emailLower, binding),
+  args: { ...operationContext, sessionId: v.string(), emailLower: v.string(), binding: v.string(), maxAgeSeconds: v.number(), emailJob: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, emailLower, binding, maxAgeSeconds, emailJob }) =>
+    flows.startAddEmail(mutationTransaction(ctx, settings, hooks, { emailJob }), sessionId, emailLower, binding, maxAgeSeconds),
 });
 
 // Every refused password sign-in's one mutation (review 15 section 5, the first security review, point 1); it schedules
@@ -416,8 +416,9 @@ export const completePasswordReset = mutation({
 });
 
 export const changePassword = mutation({
-  args: { ...operationContext, sessionId: v.string(), hash: v.string() },
-  handler: (ctx, { settings, hooks, sessionId, hash }) => flows.changePassword(mutationTransaction(ctx, settings, hooks), sessionId, hash),
+  args: { ...operationContext, sessionId: v.string(), hash: v.string(), maxAgeSeconds: v.number() },
+  handler: (ctx, { settings, hooks, sessionId, hash, maxAgeSeconds }) =>
+    flows.changePassword(mutationTransaction(ctx, settings, hooks), sessionId, hash, maxAgeSeconds),
 });
 
 export const completeAddEmail = mutation({

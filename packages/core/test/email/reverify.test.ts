@@ -308,3 +308,34 @@ describe("GET /me's password state (review 15 section 5, the five points, point 
     expect((await me(codeOnly)).accounts[0]).toMatchObject({ provider: "email", passwordSet: false, passwordChangedAt: null, passwordDisabled: false });
   });
 });
+
+describe("a reverification is used up when a change starts (review 15 section 5, the last ruling)", () => {
+  it("of two password changes sent at once on one reverification exactly one succeeds", async () => {
+    const pw = await passwordWorld();
+    const browser = await signUp(pw);
+    await setLastVerifiedAt(pw.world, browser, pw.world.clock.now());
+    const change = (password: string) => browser.send("/email/password/change", { method: "POST", body: JSON.stringify({ password }), bearer: browser.accessToken() });
+    const answers = await Promise.all([change(NEW_PASSWORD), change("yet another long passphrase")]);
+    await pw.world.runJobs();
+    const bodies = await Promise.all(answers.map(bodyOf));
+    expect(bodies.filter((body) => JSON.stringify(body) === JSON.stringify({ done: true }))).toHaveLength(1);
+    expect(bodies.filter((body) => JSON.stringify(body) === JSON.stringify({ error: "reverification_required" }))).toHaveLength(1);
+    expect(pw.world.adapter.dump("authEvents").filter((event) => event.type === "password_changed")).toHaveLength(1);
+  });
+
+  it("one reverification, two /email/add calls: the second is refused, a password change after the first is refused, and only one change completes", async () => {
+    const pw = await passwordWorld({ code: true });
+    const browser = await signUp(pw);
+    await setLastVerifiedAt(pw.world, browser, pw.world.clock.now());
+    expect(await bodyOf(await send(browser, "/email/add", { email: "one@example.test" }, browser.accessToken()))).toEqual({ sent: true });
+    const firstCode = pw.mail.lastTo("one@example.test")?.code;
+    expect(lastVerifiedAt(pw.world, browser)).toBeUndefined();
+    expect(await bodyOf(await send(browser, "/email/add", { email: "two@example.test" }, browser.accessToken()))).toEqual({ error: "reverification_required" });
+    expect(pw.mail.lastTo("two@example.test")).toBeUndefined();
+    expect(await bodyOf(await send(browser, "/email/password/change", { password: NEW_PASSWORD }, browser.accessToken()))).toEqual({ error: "reverification_required" });
+    expect((await signInPassword(ADA, PASSWORD, pw.world)).status).toBe(200);
+    expect(await bodyOf(await send(browser, "/email/add/verify", { code: firstCode }, browser.accessToken()))).toEqual({ done: true });
+    expect(pw.world.adapter.dump("accounts").map((row) => row.providerUserId)).toEqual(["one@example.test"]);
+    expect(pw.world.adapter.dump("emailChallenges").filter((row) => row.purpose === "verify_address")).toHaveLength(0);
+  });
+});

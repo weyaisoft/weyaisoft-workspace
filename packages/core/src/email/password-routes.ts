@@ -338,9 +338,11 @@ async function signedIn(run: PasswordRun, request: Request): Promise<Caller | Re
 /**
  * POST {basePath}/email/password/change with { password }: sets or changes the signed-in user's password. The token and
  * the session, the body (400 invalid_request), a recent reverification (403 reverification_required, nothing written),
- * one self_service hit (429), the password rules (400 with the reason), then the hash. Every other session of the user
- * ends with reason credential_changed and the caller's stays. 200 { done: true }. A user with no email account is 400
- * invalid_request with reason no_email_account. No webhook is sent.
+ * one self_service hit (429), the password rules (400 with the reason), then the hash. The storage operation checks the
+ * reverification again and uses it up with the password write, so of two changes sent together on one reverification
+ * the second is 403 reverification_required. Every other session of the user ends with reason credential_changed and
+ * the caller's stays. 200 { done: true }. A user with no email account is 400 invalid_request with reason
+ * no_email_account. No webhook is sent.
  */
 async function passwordChange(run: PasswordRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
@@ -352,7 +354,7 @@ async function passwordChange(run: PasswordRun, request: Request): Promise<Respo
   if (limited !== null) return limited;
   const refusal = await refusedPassword(run, password);
   if (refusal !== null) return refusal;
-  const changed = await run.storage.changePassword(caller.sessionId, await hashPassword(password, pepperOf(run)));
+  const changed = await run.storage.changePassword(caller.sessionId, await hashPassword(password, pepperOf(run)), run.c.config.reverification.maxAgeSeconds);
   switch (changed?.outcome) {
     case "set":
     case "changed":
@@ -362,6 +364,8 @@ async function passwordChange(run: PasswordRun, request: Request): Promise<Respo
       return refuseFor(run, "no_email_account");
     case "not_live":
       return refuse(run.c, "session_ended");
+    case "reverification_required":
+      return refuse(run.c, "reverification_required");
     default:
       throw new Error("changePassword gave an outcome the storage interface does not name");
   }
@@ -372,7 +376,9 @@ async function passwordChange(run: PasswordRun, request: Request): Promise<Respo
  * have (review 15 section 5, the twelve readings, point 1). The token and the session, the body (400 invalid_request),
  * the address (reason email_address), a recent reverification (403), one self_service hit, email_send and
  * email_recipient (429), then the verify_address challenge, bound to this session, and the email cookie: 200
- * { sent: true }, whoever holds the address; that is said only after the code proves the mailbox.
+ * { sent: true }, whoever holds the address; that is said only after the code proves the mailbox. The storage operation
+ * that starts the challenge checks the reverification again and uses it up, and voids the user's earlier address
+ * change, so a second add needs a fresh reverification (403 reverification_required, nothing started).
  */
 async function addAddress(run: PasswordRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
@@ -387,8 +393,9 @@ async function addAddress(run: PasswordRun, request: Request): Promise<Response>
   const sendLimited = await countEmailSend(run.storage, run.c.config, run.c.addressHash, address);
   if (sendLimited !== null) return refuse(run.c, "rate_limited", sendLimited.retryAfterSeconds);
   const binding = newEmailBinding();
-  const outcome = await run.storage.startAddEmail(caller.sessionId, address, binding);
+  const outcome = await run.storage.startAddEmail(caller.sessionId, address, binding, run.c.config.reverification.maxAgeSeconds);
   if (outcome?.outcome === "user_not_found") return refuse(run.c, "session_ended");
+  if (outcome?.outcome === "reverification_required") return refuse(run.c, "reverification_required");
   return started(run, outcome, binding, address);
 }
 

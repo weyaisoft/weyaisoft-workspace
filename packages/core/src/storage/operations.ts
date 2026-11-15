@@ -753,9 +753,9 @@ export type StartEmailChallengeOutcome = {
  * startAddEmail's answer: the challenge started as startEmailChallenge starts one, for a user with no email account (an
  * added address) and for one with an email account (a change of address, review 15 section 5, the twelve readings, point
  * 1) alike; `user_not_found` for a session that is not live or a banned or deleted user, which reads no address and
- * writes nothing.
+ * writes nothing; `reverification_required` for a session with no recent reverification, which writes nothing.
  */
-export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outcome: "user_not_found" };
+export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outcome: "user_not_found" } | { readonly outcome: "reverification_required" };
 
 /**
  * startReverifyCode's answer: the reverify challenge started as startEmailChallenge starts one; `not_live` for a session
@@ -863,14 +863,16 @@ export type CompletePasswordResetOutcome = CompleteSignInOutcome | { readonly ou
 
 /**
  * changePassword's answer: `set` for a user who had no password, `changed` for one who had; `no_email_account` for a
- * user with no email account, which a password belongs to; `not_live` for a session that is not live. Only the first
- * two write.
+ * user with no email account, which a password belongs to; `not_live` for a session that is not live;
+ * `reverification_required` for a session with no recent reverification, or one already used up. Only the first two
+ * write.
  */
 export type ChangePasswordOutcome =
   | { readonly outcome: "set" }
   | { readonly outcome: "changed" }
   | { readonly outcome: "no_email_account" }
-  | { readonly outcome: "not_live" };
+  | { readonly outcome: "not_live" }
+  | { readonly outcome: "reverification_required" };
 
 /**
  * completeAddEmail's answer (ARC-0099): `added`, the email account is the user's now; `changed`, the user's email account
@@ -1143,11 +1145,12 @@ export interface Operations {
   /** One run of the guarded sweep of expired email challenges (ARC-0036, ARC-0096). */
   sweepEmailChallenges(tx: Transaction): Promise<SweepOutcome>;
   /**
-   * POST /email/add's change (ARC-0099), after the route checked the session and its reverification: starts a
-   * verify_address challenge for the user of the live session `sessionId`, bound to that session, whoever holds the
-   * address, as startEmailChallenge starts one.
+   * POST /email/add's change (ARC-0099): checks that the live session `sessionId` was reverified within
+   * `maxAgeSeconds` (reverification.maxAgeSeconds) and uses that reverification up, deletes every earlier verify_address
+   * challenge of its user, and starts a verify_address challenge for the user, bound to that session, whoever holds the
+   * address, as startEmailChallenge starts one (review 15 section 5, "a reverification is used up when a change starts").
    */
-  startAddEmail(tx: Transaction, sessionId: string, emailLower: string, binding: string): Promise<StartAddEmailOutcome>;
+  startAddEmail(tx: Transaction, sessionId: string, emailLower: string, binding: string, maxAgeSeconds: number): Promise<StartAddEmailOutcome>;
   /**
    * POST /email/sign-in/password's read (ARC-0100): the password of the address's email account, which the caller
    * verifies outside storage, or `none`. Reads only.
@@ -1199,11 +1202,12 @@ export interface Operations {
     newNonceHash: string,
   ): Promise<CompletePasswordResetOutcome>;
   /**
-   * POST /email/password/change's change (ARC-0103), after the route checked the session and its reverification: sets
-   * or replaces the password of the user's email account, ends every other session with reason credential_changed while
+   * POST /email/password/change's change (ARC-0103): checks that the live session `sessionId` was reverified within
+   * `maxAgeSeconds` (reverification.maxAgeSeconds) and uses that reverification up in the same operation as it sets or
+   * replaces the password of the user's email account, ends every other session with reason credential_changed while
    * `sessionId` stays, and records password_set or password_changed. No webhook.
    */
-  changePassword(tx: Transaction, sessionId: string, hash: string): Promise<ChangePasswordOutcome>;
+  changePassword(tx: Transaction, sessionId: string, hash: string, maxAgeSeconds: number): Promise<ChangePasswordOutcome>;
   /**
    * POST /email/add/verify's change (ARC-0099): checks the code against the verify_address challenge the session started
    * and adds the email account, or replaces the user's email account by it (a change of address: the password moves to

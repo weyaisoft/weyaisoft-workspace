@@ -105,7 +105,7 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   organizations: { by_slug: ["slug"] },
   memberships: { by_organizationId_userId: ["organizationId", "userId"], by_userId: ["userId"], by_organizationId: ["organizationId"] },
   invitations: { by_tokenHash: ["tokenHash"], by_organizationId: ["organizationId"], by_expiresAt: ["expiresAt"] },
-  emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"] },
+  emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"], by_userId: ["userId"] },
   passwords: { by_accountId: ["accountId"] },
 };
 

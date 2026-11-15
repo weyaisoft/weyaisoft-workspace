@@ -4,7 +4,7 @@
 // list of tables, columns or indexes. A new file is created at SCHEMA_VERSION; an older one is brought to it by the
 // steps in migrations.ts. Version 2 added the passkeys table (ARC-0076); version 3 the organizations, memberships and
 // invitations tables (ARC-0081); version 4 the emailChallenges table (ARC-0096); version 5 the passwords table
-// (ARC-0100). Each core table is STRICT with
+// (ARC-0100) and the emailChallenges index by userId. Each core table is STRICT with
 //   seq INTEGER PRIMARY KEY AUTOINCREMENT   the insertion order, the last tie-break; it never leaves the adapter
 //   _id TEXT UNIQUE, _creationTime INTEGER  the document id and the insertion time in milliseconds
 //   doc TEXT                                the row's fields as JSON
@@ -56,7 +56,7 @@ export const INDEXED_COLUMN_TYPES = Object.freeze({
   organizations: { slug: "TEXT" },
   memberships: { organizationId: "TEXT", userId: "TEXT" },
   invitations: { tokenHash: "TEXT", organizationId: "TEXT", expiresAt: "INTEGER" },
-  emailChallenges: { linkHash: "TEXT", emailLower: "TEXT", expiresAt: "INTEGER" },
+  emailChallenges: { linkHash: "TEXT", emailLower: "TEXT", expiresAt: "INTEGER", userId: "TEXT" },
   passwords: { accountId: "TEXT" },
 } as const satisfies IndexedColumnTypes);
 

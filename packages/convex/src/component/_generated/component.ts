@@ -562,6 +562,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
+          maxAgeSeconds: number;
           sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;
@@ -4976,6 +4977,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
+          maxAgeSeconds: number;
           sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;

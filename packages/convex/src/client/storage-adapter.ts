@@ -230,8 +230,8 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         newSessionId,
         newNonceHash,
       }),
-    startAddEmail: async (sessionId, emailLower, bindingValue) =>
-      binding.mutate("startAddEmail", mutations.startAddEmail, { sessionId, emailLower, binding: bindingValue, emailJob: await jobHandle("startAddEmail") }),
+    startAddEmail: async (sessionId, emailLower, bindingValue, maxAgeSeconds) =>
+      binding.mutate("startAddEmail", mutations.startAddEmail, { sessionId, emailLower, binding: bindingValue, maxAgeSeconds, emailJob: await jobHandle("startAddEmail") }),
     readPassword: (emailLower) => binding.query(queries.readPassword, { emailLower }),
     // Schedules the email job when the failure turns the password off, so it takes the same handle.
     recordPasswordFailure: async (buckets, password) =>
@@ -262,7 +262,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         newSessionId,
         newNonceHash,
       }),
-    changePassword: (sessionId, hash) => binding.mutate("changePassword", mutations.changePassword, { sessionId, hash }),
+    changePassword: (sessionId, hash, maxAgeSeconds) => binding.mutate("changePassword", mutations.changePassword, { sessionId, hash, maxAgeSeconds }),
     completeAddEmail: (proof, sessionId) => binding.mutate("completeAddEmail", mutations.completeAddEmail, { proof: plainCodeProof(proof), sessionId }),
     startReverifyCode: async (sessionId, emailLower, bindingValue) =>
       binding.mutate("startReverifyCode", mutations.startReverifyCode, { sessionId, emailLower, binding: bindingValue, emailJob: await jobHandle("startReverifyCode") }),

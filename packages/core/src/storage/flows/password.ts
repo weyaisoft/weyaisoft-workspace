@@ -42,6 +42,7 @@ import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { EMAIL_CODE_ATTEMPTS, EMAIL_PROVIDER, emailProfile, provenChallenge, readProof, requirePasswordHash, startPasswordDisabledNotice } from "./email.js";
 import { sessionIsLive } from "./match.js";
+import { recentlyVerified, requireMaxAge } from "./passkey.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { revokeForRemovedCredential } from "./revoke.js";
 import { completeSignIn, readReplaced } from "./signin.js";
@@ -314,28 +315,32 @@ export async function completePasswordReset(
 }
 
 /**
- * Sets or changes the password of the signed-in user's email account (ARC-0103), as one operation, after the route has
- * checked the session's reverification:
- * 1. Argument checks; a fault is a TypeError naming the argument.
+ * Sets or changes the password of the signed-in user's email account (ARC-0103), as one operation, so of two changes
+ * sent together on one reverification exactly one is made (review 15 section 5, "a reverification is used up when a
+ * change starts"):
+ * 1. Argument checks; a fault is a TypeError naming the argument. `maxAgeSeconds` is reverification.maxAgeSeconds.
  * 2. The session must be live: otherwise `not_live`.
- * 3. The user's email account: none is `no_email_account`, since a password belongs to an email account.
- * 4. The password becomes `hash`, the count at 0 and any disable cleared; every other session of the user ends (reason
- *    credential_changed) while `sessionId` stays, its lastVerifiedAt cleared so one reverification covers one change
- *    (review 15 section 5, the third security review, point 4); password_set (no password before) or password_changed
- *    is recorded. No webhook: the password is not in the payload.
+ * 3. The session's lastVerifiedAt must be set and tx.now() minus it from 0 up to maxAgeSeconds; otherwise
+ *    `reverification_required`, nothing written.
+ * 4. The user's email account: none is `no_email_account`, since a password belongs to an email account.
+ * 5. The password becomes `hash`, the count at 0 and any disable cleared; the session's lastVerifiedAt is cleared, so
+ *    one reverification covers one change; every other session of the user ends (reason credential_changed) while
+ *    `sessionId` stays; password_set (no password before) or password_changed is recorded. No webhook: the password is
+ *    not in the payload.
  */
-export async function changePassword(tx: Transaction, sessionId: string, hash: string): Promise<ChangePasswordOutcome> {
+export async function changePassword(tx: Transaction, sessionId: string, hash: string, maxAgeSeconds: number): Promise<ChangePasswordOutcome> {
   const caller = "changePassword";
   const id = requireString(sessionId, caller, "sessionId");
   const newHash = requirePasswordHash(hash, caller, "hash");
+  const maxAge = requireMaxAge(maxAgeSeconds, caller);
   const live = await liveSession(tx, id);
   if (live === null) return { outcome: "not_live" };
+  if (!recentlyVerified(live.session.lastVerifiedAt, tx.now(), maxAge)) return { outcome: "reverification_required" };
   const account = await emailAccountOf(tx, live.user._id);
   if (account === undefined) return { outcome: "no_email_account" };
   const stored = await storePassword(tx, account, newHash);
-  await revokeForRemovedCredential(tx, live.user._id, live.session, undefined, "credential_changed");
-  // One reverification covers one sensitive change, as it covers one link or one address change.
   await tx.patch("sessions", live.session._id, { lastVerifiedAt: undefined });
+  await revokeForRemovedCredential(tx, live.user._id, live.session, undefined, "credential_changed");
   await recordEvent(tx, { type: stored === "set" ? "password_set" : "password_changed", userId: live.user._id });
   return { outcome: stored };
 }
@@ -346,7 +351,7 @@ export async function changePassword(tx: Transaction, sessionId: string, hash: s
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. The session must be live: otherwise `refused`.
  * 3. The code against the verify_address challenge the email cookie names, which must have been started by this very
- *    session (so the reverification /email/add required covers it): a wrong code counts and the fifth voids it; anything
+ *    session (so the reverification startAddEmail used up covers it): a wrong code counts and the fifth voids it; anything
  *    else is `refused`.
  * 4. The email account by (email, address): another user's is `taken`, said only now that the code proved the mailbox;
  *    the user's own is `added` with nothing more written. The challenge is deleted in each of these cases.
@@ -354,9 +359,10 @@ export async function changePassword(tx: Transaction, sessionId: string, hash: s
  *    provider email, and user.updated goes to the webhook slot. For a user with no email account (`added`), users.email
  *    follows it when it is the user's only account. For a user who has one (`changed`), its password moves to the new
  *    account, the old row is deleted (account_unlinked, provider email), users.email follows when it named the old
- *    address, and every other session of the user ends (reason credential_changed) while this one stays. In both, this
- *    session's lastVerifiedAt is cleared, so one reverification covers one address change (review 15 section 5, the five
- *    points found while the screens were drawn, point 1).
+ *    address, and every other session of the user ends (reason credential_changed) while this one stays. The session's
+ *    lastVerifiedAt is not touched: startAddEmail used the reverification up when the change started (review 15 section
+ *    5, "a reverification is used up when a change starts"), and one the person has given since belongs to their next
+ *    change.
  */
 export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<CompleteAddEmailOutcome> {
   const caller = "completeAddEmail";
@@ -405,8 +411,6 @@ export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, s
       outcome = { outcome: "changed" };
     }
     await userUpdatedSlot(tx, caller, user._id);
-    // One reverification covers one address change, as it covers one link (the five points, point 1).
-    await tx.patch("sessions", live.session._id, { lastVerifiedAt: undefined });
   }
   await tx.delete("emailChallenges", proven._id);
   return outcome;

@@ -44,6 +44,7 @@ import { EMAIL_CHALLENGE_PURPOSES, type EmailChallengeDoc, type EmailChallengePu
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
+import { recentlyVerified, requireMaxAge } from "./passkey.js";
 import { completeSignIn, readReplaced } from "./signin.js";
 
 /** The provider id of an email account (review 15 section 2): its subject is the normalised address. */
@@ -244,21 +245,33 @@ export async function startEmailChallenge(tx: Transaction, input: EmailChallenge
 
 /**
  * Starts adding an address to the signed-in user, or changing the one they have (ARC-0099; review 15 section 5, the
- * twelve readings, points 1 and 8), as one operation, after the route checked the session and its reverification: a
- * session that is not live, or whose user is banned or deleted, is `user_not_found`, with nothing written and no address
- * read. Otherwise the verify_address challenge holding the user and the session is started as startEmailChallenge starts
- * one, whoever holds the address, so the answer says nothing about it; only that session can complete it.
+ * twelve readings, points 1 and 8, and "a reverification is used up when a change starts"), as one operation:
+ * 1. Argument checks; a fault is a TypeError naming the argument. `maxAgeSeconds` is reverification.maxAgeSeconds.
+ * 2. A session that is not live, or whose user is banned or deleted, is `user_not_found`: nothing written, no address read.
+ * 3. The session's lastVerifiedAt must be set and tx.now() minus it from 0 up to maxAgeSeconds; otherwise
+ *    `reverification_required`, nothing written.
+ * 4. The reverification is used up (lastVerifiedAt cleared), so a second add needs a fresh one, and every earlier
+ *    verify_address challenge of the user is deleted, whatever its address or session: at most one address change is
+ *    pending at a time.
+ * 5. The verify_address challenge holding the user and the session is started as startEmailChallenge starts one, whoever
+ *    holds the address, so the answer says nothing about it; only that session can complete it.
  */
-export async function startAddEmail(tx: Transaction, sessionId: string, emailLower: string, binding: string): Promise<StartAddEmailOutcome> {
+export async function startAddEmail(tx: Transaction, sessionId: string, emailLower: string, binding: string, maxAgeSeconds: number): Promise<StartAddEmailOutcome> {
   const caller = "startAddEmail";
   const id = requireString(sessionId, caller, "sessionId", true);
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
   const checkedBinding = requireBinding(binding, caller, "binding");
+  const maxAge = requireMaxAge(maxAgeSeconds, caller);
   const [session] = await tx.query("sessions", "by_sessionId", { eq: [id], limit: 1 });
   const user = session === undefined ? null : await tx.get("users", session.userId);
-  if (session === undefined || !usable(user) || !sessionIsLive(user, session, tx.now())) return { outcome: "user_not_found" };
+  const now = tx.now();
+  if (session === undefined || !usable(user) || !sessionIsLive(user, session, now)) return { outcome: "user_not_found" };
+  if (!recentlyVerified(session.lastVerifiedAt, now, maxAge)) return { outcome: "reverification_required" };
+  await tx.patch("sessions", session._id, { lastVerifiedAt: undefined });
+  const pending = await tx.query("emailChallenges", "by_userId", { eq: [user._id] });
+  for (const row of pending) if (row.purpose === "verify_address") await tx.delete("emailChallenges", row._id);
   return insertChallenge(tx, "verify_address", emailLower, checkedBinding, { userId: user._id, sessionId: id });
 }
 

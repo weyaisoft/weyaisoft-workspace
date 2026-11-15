@@ -637,6 +637,7 @@ describe("TST-0157: a version 3 file holding a user, an account, a session and a
       "index emailChallenges_by_expiresAt",
       "index emailChallenges_by_linkHash",
       "index emailChallenges_by_linkHash_unique",
+      "index emailChallenges_by_userId",
       "index sqlite_autoindex_emailChallenges_1",
     ]);
   });
@@ -667,11 +668,20 @@ describe("TST-0162: a version 4 file holding a user, an email account and an ema
         challenge.emailLower,
         challenge.expiresAt,
       ]);
+      const add = { ...challenge, purpose: "verify_address", emailLower: "new@example.test", userId: "v4-user", sessionId: "v4-session", binding: "d".repeat(22) };
+      c.run(`INSERT INTO "emailChallenges" ("_id", "_creationTime", "doc", "linkHash", "emailLower", "expiresAt") VALUES (?, ?, ?, ?, ?, ?)`, [
+        "v4-add",
+        2,
+        JSON.stringify(add),
+        null,
+        add.emailLower,
+        add.expiresAt,
+      ]);
       c.exec("PRAGMA user_version = 4");
     });
   }
 
-  it("is backed up, then migrated to version 5, its rows intact and the passwords table present with its indexes", async () => {
+  it("is backed up, then migrated to version 5, its rows intact, the passwords table present with its indexes and the challenges indexed by user", async () => {
     const path = freshPath();
     versionFourFile(path);
     expect(schemaOf(path).some((line) => line.includes("passwords"))).toBe(false);
@@ -689,6 +699,9 @@ describe("TST-0162: a version 4 file holding a user, an email account and an ema
     expect(users).toEqual([["v4-user", "Version Four"]]);
     expect(accounts).toEqual([["v4-account", "v4-user", "email"]]);
     expect(challenges).toEqual([["v4-challenge", "sign_in"]]);
+    // The userId column is filled from each row's JSON, so a pending address change is found by its user.
+    const byUser = await adapter.transact(context(), async (tx) => (await tx.query("emailChallenges", "by_userId", { eq: ["v4-user"] })).map((row) => row._id));
+    expect(byUser).toEqual(["v4-add"]);
 
     // The new table takes a row, keeps one password per account and answers through its index.
     const password = { userId: "v4-user", accountId: "v4-account", hash: "$evo-pbkdf2-sha256$i=600000$p=1$salt$hash", failedCount: 0, updatedAt: 1 };
@@ -701,7 +714,7 @@ describe("TST-0162: a version 4 file holding a user, an email account and an ema
     // The copy is the file as it was: version 4, its rows, no passwords table.
     withConnection(copy, (c) => {
       expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(4);
-      expect(c.all(`SELECT "_id" FROM "emailChallenges"`, []).map((row) => row["_id"])).toEqual(["v4-challenge"]);
+      expect(c.all(`SELECT "_id" FROM "emailChallenges" ORDER BY "seq"`, []).map((row) => row["_id"])).toEqual(["v4-challenge", "v4-add"]);
       expect(c.get(`SELECT count(*) AS "n" FROM "sqlite_schema" WHERE "tbl_name" = 'passwords'`, [])?.["n"]).toBe(0);
     });
 

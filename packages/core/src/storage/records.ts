@@ -541,6 +541,7 @@ export const INDEXES = Object.freeze({
     by_linkHash: ["linkHash"],
     by_emailLower: ["emailLower"],
     by_expiresAt: ["expiresAt"],
+    by_userId: ["userId"],
     by_creationTime: ["_creationTime"],
   }),
   passwords: Object.freeze({ by_accountId: ["accountId"], by_creationTime: ["_creationTime"] }),

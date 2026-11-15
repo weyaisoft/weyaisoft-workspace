@@ -353,6 +353,9 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
     expect((await bodyOf(await send(github, "/email/add/verify", { code: takenCode?.code === "000000" ? "000001" : "000000" }, bearer())))).toEqual({ error: "invalid_request" });
     expect(await bodyOf(await send(github, "/email/add/verify", { code: takenCode?.code }, bearer()))).toEqual({ error: "invalid_request", reason: "email_taken" });
 
+    // The add of the taken address used the reverification up when it started (review 15 section 5, the last ruling).
+    expect((await send(github, "/email/add", { email: "Free@Example.test" }, bearer())).status).toBe(403);
+    await reverified(pw.world, github);
     const free = await send(github, "/email/add", { email: "Free@Example.test" }, bearer());
     expect(free.status).toBe(200);
     const freeCode = pw.mail.lastTo("free@example.test")?.code;
@@ -613,7 +616,12 @@ describe("TST-0164: the name route", () => {
     await withSlot((tx) => flows.setDisplayName(tx, user, "Ada"));
     expect(slots).toEqual(["user.updated"]);
     const session = pw.world.adapter.dump("sessions")[0]?.sessionId as string;
-    await withSlot((tx) => flows.changePassword(tx, session, pw.world.adapter.dump("passwords")[0]?.hash as string));
+    const changed = await withSlot(async (tx) => {
+      const [row] = await tx.query("sessions", "by_sessionId", { eq: [session], limit: 1 });
+      await tx.patch("sessions", row?._id as string, { lastVerifiedAt: tx.now() });
+      return flows.changePassword(tx, session, pw.world.adapter.dump("passwords")[0]?.hash as string, 600);
+    });
+    expect(changed).toEqual({ outcome: "changed" });
     expect(slots).toEqual(["user.updated"]);
   });
 });

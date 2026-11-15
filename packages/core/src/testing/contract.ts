@@ -2910,6 +2910,15 @@ export function runStorageContract(
       check(found.outcome === "send", `the job's claim says send, not ${found.outcome}`);
       return { challengeId: started.challengeId, binding, codeHash: requiredCodeHash };
     };
+    /** reverification.maxAgeSeconds as the routes pass it to startAddEmail and changePassword. */
+    const CHANGE_WINDOW_SECONDS = 600;
+    /** Stamps the session's reverification now, as the reverify family's one write does. */
+    const reverified = async (adapter: StorageContractAdapter, sessionId: string) => {
+      const row = (await rows(adapter, "sessions")).find((each) => each.sessionId === sessionId);
+      check(row !== undefined, "the session to stamp");
+      await adapter.transact((tx) => tx.patch("sessions", row._id, { lastVerifiedAt: tx.now() }));
+    };
+    const verifiedAt = async (adapter: StorageContractAdapter, sessionId: string) => (await rows(adapter, "sessions")).find((row) => row.sessionId === sessionId)?.lastVerifiedAt;
 
     always("TST-0162: keeps the unique index of a password per account and reads passwords through it", async () => {
       const adapter = createAdapter({});
@@ -2991,10 +3000,13 @@ export function runStorageContract(
       same(await adapter.claimEmailChallenge(noRequired.challengeId, true, randomHash(), randomHash(), null), { outcome: "none" }, "a reset while passwords are off");
 
       const github = await signIn(adapter);
-      same((await adapter.startAddEmail(newSessionId(), "new@example.com", base64urlEncode(randomBytes(16)))).outcome, "user_not_found", "an unknown session");
+      same((await adapter.startAddEmail(newSessionId(), "new@example.com", base64urlEncode(randomBytes(16)), CHANGE_WINDOW_SECONDS)).outcome, "user_not_found", "an unknown session");
       const holder = await signIn(adapter, emailWho("holder@example.com"));
-      same((await adapter.startAddEmail(holder.sessionId, "other@example.com", base64urlEncode(randomBytes(16)))).outcome, "started", "a user who has an email account: a change of address");
-      const added = await adapter.startAddEmail(github.sessionId, "ada@example.com", base64urlEncode(randomBytes(16)));
+      same((await adapter.startAddEmail(holder.sessionId, "other@example.com", base64urlEncode(randomBytes(16)), CHANGE_WINDOW_SECONDS)).outcome, "reverification_required", "a session never reverified");
+      await reverified(adapter, holder.sessionId);
+      same((await adapter.startAddEmail(holder.sessionId, "other@example.com", base64urlEncode(randomBytes(16)), CHANGE_WINDOW_SECONDS)).outcome, "started", "a user who has an email account: a change of address");
+      await reverified(adapter, github.sessionId);
+      const added = await adapter.startAddEmail(github.sessionId, "ada@example.com", base64urlEncode(randomBytes(16)), CHANGE_WINDOW_SECONDS);
       check(added.outcome === "started", "adding another user's address starts as any other");
       const addRequired = randomHash();
       same((await adapter.claimEmailChallenge(added.challengeId, false, randomHash(), randomHash(), addRequired)).outcome, "send", "the code goes to the mailbox whoever holds it");
@@ -3153,14 +3165,22 @@ export function runStorageContract(
       const other = await signIn(adapter, emailWho("ada@example.com"));
       adapter.clock.advance(1);
       const first = passwordHashOf("V");
-      same(await adapter.changePassword(ada.sessionId, first), { outcome: "set" }, "a first password");
+      same(await adapter.changePassword(ada.sessionId, first, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a session never reverified");
+      same([await passwordOf(adapter, ada.accountId), await live(adapter, other.sessionId)], [undefined, true], "nothing written");
+      await reverified(adapter, ada.sessionId);
+      same(await adapter.changePassword(ada.sessionId, first, CHANGE_WINDOW_SECONDS), { outcome: "set" }, "a first password");
       same((await passwordOf(adapter, ada.accountId))?.hash, first, "the password set");
       same([await live(adapter, ada.sessionId), await live(adapter, other.sessionId)], [true, false], "the caller's session stays, the other ends");
+      same(await verifiedAt(adapter, ada.sessionId), undefined, "the change used up the reverification");
       adapter.clock.advance(1);
       const second = passwordHashOf("W");
-      same(await adapter.changePassword(ada.sessionId, second), { outcome: "changed" }, "a change");
+      await reverified(adapter, ada.sessionId);
+      same(await adapter.changePassword(ada.sessionId, second, CHANGE_WINDOW_SECONDS), { outcome: "changed" }, "a change");
       same((await passwordOf(adapter, ada.accountId))?.hash, second, "the password changed");
       same(await live(adapter, ada.sessionId), true, "the caller's session after the change");
+      // A second change on the same reverification, as the second of two requests sent together reaches storage.
+      same(await adapter.changePassword(ada.sessionId, passwordHashOf("X"), CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a second change on one reverification");
+      same((await passwordOf(adapter, ada.accountId))?.hash, second, "the first change's password stays");
       const events = await eventsOf(adapter, ada.userId);
       same(
         [events.filter((type) => type === "session_revoked:credential_changed").length, events.includes("password_set"), events.includes("password_changed")],
@@ -3168,9 +3188,10 @@ export function runStorageContract(
         "the events",
       );
       const github = await signIn(adapter);
-      same(await adapter.changePassword(github.sessionId, first), { outcome: "no_email_account" }, "a user with no email account");
+      await reverified(adapter, github.sessionId);
+      same(await adapter.changePassword(github.sessionId, first, CHANGE_WINDOW_SECONDS), { outcome: "no_email_account" }, "a user with no email account");
       await adapter.revokeSession(github.sessionId, "self");
-      same(await adapter.changePassword(github.sessionId, first), { outcome: "not_live" }, "an ended session");
+      same(await adapter.changePassword(github.sessionId, first, CHANGE_WINDOW_SECONDS), { outcome: "not_live" }, "an ended session");
     });
 
     contractCase("TST-0162: adding an address reports another user's address only after its code, adds a free one with account_linked, only in the session that asked, and changes an address", [...EMAIL_JOB_FLOWS, ...SIGN_IN_FLOWS, "startAddEmail", "completeAddEmail", "checkSession"], async () => {
@@ -3182,8 +3203,10 @@ export function runStorageContract(
       const stranger = await signIn(adapter);
       const add = async (address: string) => {
         const binding = base64urlEncode(randomBytes(16));
-        const started = await adapter.startAddEmail(caller.sessionId, address, binding);
+        await reverified(adapter, caller.sessionId);
+        const started = await adapter.startAddEmail(caller.sessionId, address, binding, CHANGE_WINDOW_SECONDS);
         check(started.outcome === "started", "the add starts");
+        same(await verifiedAt(adapter, caller.sessionId), undefined, "the start used up the reverification");
         return sendPasswordChallenge(adapter, started, binding, false);
       };
       const proof = (sent: { readonly challengeId: string; readonly binding: string; readonly codeHash: string }, codeHash = sent.codeHash) =>
@@ -3198,11 +3221,11 @@ export function runStorageContract(
       same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another user's try counts nothing");
       same(await adapter.completeAddEmail(proof(free), callerElsewhere.sessionId), { outcome: "refused" }, "the same user's other session");
       same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another session's try counts nothing");
-      const callerRow = (await rows(adapter, "sessions")).find((row) => row.sessionId === caller.sessionId);
-      await adapter.transact((tx) => tx.patch("sessions", callerRow?._id as string, { lastVerifiedAt: tx.now() }));
+      // A reverification given after the start belongs to the next change: completing this one leaves it.
+      await reverified(adapter, caller.sessionId);
+      const later = await verifiedAt(adapter, caller.sessionId);
       same(await adapter.completeAddEmail(proof(free), caller.sessionId), { outcome: "added" }, "the right code adds the address");
-      // One reverification covers one address change (review 15 section 5, the five points, point 1).
-      same((await rows(adapter, "sessions")).find((row) => row.sessionId === caller.sessionId)?.lastVerifiedAt, undefined, "the add used up the reverification");
+      same(await verifiedAt(adapter, caller.sessionId), later, "the completion leaves a later reverification");
       const account = (await rows(adapter, "accounts")).find((row) => row.provider === "email" && row.userId === caller.userId);
       same([account?.providerUserId, account?.emailVerified], ["new@example.com", true], "the email account");
       same(
@@ -3230,6 +3253,52 @@ export function runStorageContract(
         "credential_changed, and the old address unlinked",
       );
     });
+
+    contractCase(
+      "review 15 section 5: a reverification is used up when an address change starts, so a second add and a password change after it are refused, and a new add voids the user's earlier one",
+      [...EMAIL_JOB_FLOWS, ...SIGN_IN_FLOWS, "startAddEmail", "completeAddEmail", "changePassword", "checkSession"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com");
+        const start = (sessionId: string, address: string, binding: string) => adapter.startAddEmail(sessionId, address, binding, CHANGE_WINDOW_SECONDS);
+        const pending = async () =>
+          (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "verify_address" && row.userId === ada.userId).map((row) => row.emailLower);
+        const proof = (sent: { readonly challengeId: string; readonly binding: string; readonly codeHash: string }) =>
+          ({ kind: "code", challengeId: sent.challengeId, binding: sent.binding, codeHash: sent.codeHash, purposes: ["verify_address"] }) as const;
+        const sendAdd = async (sessionId: string, address: string) => {
+          const binding = base64urlEncode(randomBytes(16));
+          const started = await start(sessionId, address, binding);
+          check(started.outcome === "started", `the add of ${address} starts, not ${started.outcome}`);
+          return sendPasswordChallenge(adapter, started, binding, false);
+        };
+
+        // A new add voids every earlier unused one of the user, whatever its address or session.
+        const elsewhere = await signIn(adapter, emailWho("ada@example.com"));
+        await reverified(adapter, elsewhere.sessionId);
+        const fromElsewhere = await sendAdd(elsewhere.sessionId, "three@example.com");
+        await reverified(adapter, ada.sessionId);
+        const earlier = await sendAdd(ada.sessionId, "four@example.com");
+        same(await pending(), ["four@example.com"], "the other session's change is voided");
+        same(await adapter.completeAddEmail(proof(fromElsewhere), elsewhere.sessionId), { outcome: "refused" }, "the other session's earlier challenge's code");
+
+        // One reverification, two adds: the second is refused and starts nothing, so only one change can complete.
+        await reverified(adapter, ada.sessionId);
+        const one = await sendAdd(ada.sessionId, "one@example.com");
+        same(await pending(), ["one@example.com"], "only the newest change is pending");
+        same(await adapter.completeAddEmail(proof(earlier), ada.sessionId), { outcome: "refused" }, "the earlier challenge's code");
+        same((await start(ada.sessionId, "two@example.com", base64urlEncode(randomBytes(16)))).outcome, "reverification_required", "a second add on one reverification");
+        same(await pending(), ["one@example.com"], "the refused add starts nothing");
+        // Reverify, start an address change, change the password: the password change is refused.
+        same(await adapter.changePassword(ada.sessionId, passwordHashOf("N"), CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a password change after the add");
+        same((await passwordOf(adapter, ada.accountId))?.hash, CONTRACT_PASSWORD_HASH, "the password unchanged");
+        same(await adapter.completeAddEmail(proof(one), ada.sessionId), { outcome: "changed" }, "the one change completes");
+        same(
+          (await rows(adapter, "accounts")).filter((row) => row.provider === "email" && row.userId === ada.userId).map((row) => row.providerUserId),
+          ["one@example.com"],
+          "the address is the one change's",
+        );
+      },
+    );
 
     contractCase("TST-0162: removing an email account deletes its password, and deleting the user deletes it too", [...SIGN_IN_FLOWS, "unlinkAccount", "deleteUserStart", "cleanupBatch"], async () => {
       const adapter = createAdapter({});

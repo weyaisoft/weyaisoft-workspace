@@ -422,8 +422,8 @@ class Harness {
           newNonceHash,
         }),
       sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
-      startAddEmail: async (sessionId, emailLower, binding) =>
-        m("mutations.startAddEmail")({ sessionId, emailLower, binding, emailJob: await this.emailJobHandle() }),
+      startAddEmail: async (sessionId, emailLower, binding, maxAgeSeconds) =>
+        m("mutations.startAddEmail")({ sessionId, emailLower, binding, maxAgeSeconds, emailJob: await this.emailJobHandle() }),
       readPassword: (emailLower) => q("readPassword")({ emailLower }),
       recordPasswordFailure: async (buckets, password) =>
         m("mutations.recordPasswordFailure")({
@@ -453,7 +453,7 @@ class Harness {
           newSessionId,
           newNonceHash,
         }),
-      changePassword: (sessionId, hash) => m("mutations.changePassword")({ sessionId, hash }),
+      changePassword: (sessionId, hash, maxAgeSeconds) => m("mutations.changePassword")({ sessionId, hash, maxAgeSeconds }),
       completeAddEmail: (proof, sessionId) => m("mutations.completeAddEmail")({ proof: plain(proof), sessionId }),
       startReverifyCode: async (sessionId, emailLower, binding) =>
         m("mutations.startReverifyCode")({ sessionId, emailLower, binding, emailJob: await this.emailJobHandle() }),

@@ -136,8 +136,11 @@ describe("the outbox", () => {
 
     // A made-up value in core's stored format; no password is hashed here.
     const hash = (seed: string) => `$evo-pbkdf2-sha256$i=600000$p=1$${seed.repeat(22)}$${seed.repeat(43)}`;
-    expect(await storage.changePassword(sessionId, hash("A"))).toEqual({ outcome: "set" });
-    expect(await storage.changePassword(sessionId, hash("B"))).toEqual({ outcome: "changed" });
+    const reverified = async () => expect(await storage.reverify(sessionId, { provider: "email", providerUserId: address })).toEqual({ outcome: "reverified" });
+    await reverified();
+    expect(await storage.changePassword(sessionId, hash("A"), 600)).toEqual({ outcome: "set" });
+    await reverified();
+    expect(await storage.changePassword(sessionId, hash("B"), 600)).toEqual({ outcome: "changed" });
     expect(deliveryRows(path)).toHaveLength(before);
     expect(appCalls).toEqual([]);
 
