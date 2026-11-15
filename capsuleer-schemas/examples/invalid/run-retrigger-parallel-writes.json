@@ -1,0 +1,83 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.run-retrigger-parallel-writes",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Check the refusal for a parallel script that writes.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "runretrigger.count",
+        "type": {
+          "id": "script",
+          "version": 1
+        },
+        "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "runretrigger"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "runretrigger"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.runretrigger.count.title",
+          "intent": "Counts a press once a second of quiet has passed.",
+          "description": "A trigger during its wait cancels the run under way and starts again (on_retrigger restart)."
+        },
+        "logic": {
+          "op": {
+            "name": "script",
+            "max_effects": 0,
+            "on_retrigger": "parallel",
+            "max_parallel": 2
+          }
+        },
+        "values": {
+          "logic.time_budget_ms": 5000
+        },
+        "flow": [
+          {
+            "from": "runretrigger.count.go",
+            "exit": "next",
+            "to": "runretrigger.count.hold"
+          },
+          {
+            "from": "runretrigger.count.hold",
+            "exit": "next",
+            "to": "runretrigger.count.keep"
+          },
+          {
+            "from": "runretrigger.count.keep",
+            "exit": "next",
+            "to": "runretrigger.count.end"
+          }
+        ],
+        "wires": [
+          {
+            "from": {
+              "capsule": "runretrigger.count.yes",
+              "port": "out"
+            },
+            "to": {
+              "capsule": "runretrigger.count.keep",
+              "port": "value"
+            }
+          }
+        ]
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

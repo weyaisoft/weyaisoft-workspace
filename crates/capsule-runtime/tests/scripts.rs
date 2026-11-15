@@ -2321,7 +2321,9 @@ mod compensation {
             capsules.push(probe(&docs,"step",END,json!({"name":"return"}),Some(SCRIPT)));
         }
         if caught {
-            flow.push(json!({"from":FINISH,"exit":"catch","codes":["refused","cancelled","timeout"],"to":RECOVER}));
+            // A cancelled run ends past a wait's catch exits, so capc refuses one that lists cancelled (L_CATCH_CANCELLED).
+            let codes = if ending == "wait" { json!(["refused","timeout"]) } else { json!(["refused","cancelled","timeout"]) };
+            flow.push(json!({"from":FINISH,"exit":"catch","codes":codes,"to":RECOVER}));
             normal.push(RECOVER);
             capsules.push(probe(&docs,"step",RECOVER,json!({"name":"return"}),Some(SCRIPT)));
         }
