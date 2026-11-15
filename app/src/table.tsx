@@ -10,9 +10,9 @@
 // stops nor selected by a press (a capsule's Help actions). More rows than a page still page.
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
-import { STATE_WORDS } from './capsule-state'
 import { compare, fill, recordFields, records, sayFrom, shownParts, words, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
+import { said } from './words'
 
 type Sort = { column: string; desc: boolean }[]
 const NUMERIC = new Set(['int', 'decimal'])
@@ -49,7 +49,7 @@ export function Table({ view }: { view: RendererView }) {
   if (!all || !all.length) return null
   if (!columns.length) {
     let empty: string
-    try { empty = view.word('cas.state.empty') } catch { empty = STATE_WORDS.empty }
+    try { empty = view.word('cas.state.empty') } catch { empty = said('cas.state.empty') }
     return <p className="table-empty" {...view.part('empty_state')}>{empty}</p>
   }
   const pages = Math.max(1, Math.ceil(ordered.length / size)), at = Math.min(page, pages - 1)

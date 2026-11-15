@@ -4,6 +4,7 @@
 import { createContext, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { object, setting, type AppImage, type Capsule, type Fields } from './image'
 import type { Raised } from './keys'
+import { failure, said } from './words'
 import { saveState, type StoreAddress, type StoredLasting, type StoredState, type StoredValue, type StoredValueError } from './store'
 
 // A capsule folds when its resolved behaviour.foldable is true, and starts folded when behaviour.folded_default is too.
@@ -68,7 +69,7 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
   const [errors, setErrors] = useState<StoredValueError[]>(() => (store?.rows ?? []).filter(r => r.field === FIELD)
     .map(r => [r.capsule, r] as const).filter(([id, row]) =>
     Object.hasOwn(image.capsules, id) && saved(id) && typeof row.value !== 'boolean').map(([id, row]) =>
-    ({ capsule: id, setting: 'state.fold_kept', message: `The stored fold ${JSON.stringify(row.value)} is ignored: it is not true or false.` })))
+    ({ capsule: id, setting: 'state.fold_kept', message: said('cas.fold.stored.ignored', { value: JSON.stringify(row.value) }) })))
   const [changed, setChanged] = useState<ReadonlyMap<string, boolean>>(new Map())
   // The latest drawn folds, so a second toggle before the redraw starts from the first.
   const shown = useRef(changed)
@@ -116,18 +117,18 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
         if (stale.current && latest.current?.refresh) {
           stale.current = false
           const read = await latest.current.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw failure('cas.store.unread_before')
           latest.current = read
         }
         const snapshot = latest.current ?? store
         await saveState(store.address, snapshot.revision, { capsule: id, field: FIELD, value, replaces_revision: row(id)?.revision ?? null },
-          `${value ? 'Fold' : 'Unfold'} ${id}`)
+          said(value ? 'cas.intent.fold' : 'cas.intent.unfold', { capsule: id }))
         setErrors(previous => previous.filter(error => error.capsule !== id))
       } catch (error) {
         dropped.current.set(id, turn + 1)
         show(id, kept(id))
         setErrors(previous => [...previous.filter(error => error.capsule !== id),
-          { capsule: id, setting: 'state.fold_kept', message: `The fold was not saved, so it is back as it was. ${(error as Error).message}` }])
+          { capsule: id, setting: 'state.fold_kept', message: said('cas.fold.failed', { reason: (error as Error).message }) }])
       } finally { settled() }
     })
   }, [image, elements, store, saved, kept, show, device, key])

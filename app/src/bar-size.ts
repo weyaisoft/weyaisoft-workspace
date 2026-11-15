@@ -5,6 +5,7 @@ import type { AppImage } from './image'
 import type { FoldStore } from './fold'
 import { layoutLocked } from './place-in'
 import { saveSettings, type StoredValueError } from './store'
+import { failure, said } from './words'
 
 // A bar's dragged thickness (ticket 2397). Dragging a bar's grip sets the thickness for the session at once; releasing
 // it saves the new thickness as the person's own layout.thickness, in one change set at the newest store snapshot (the
@@ -59,20 +60,20 @@ export function useBarSizes(image: AppImage, root: string, store?: FoldStore): B
         if (stale.current && latest.current?.refresh) {
           stale.current = false
           const read = await latest.current.refresh()
-          if (!read) throw Error('The store could not be read before saving.')
+          if (!read) throw failure('cas.store.unread_before')
           latest.current = read
         }
         const snapshot = latest.current ?? first
         const revision = snapshot.values?.find(v => v.capsule === bar && v.setting === SETTING && v.scope === 'personal' &&
           v.person === first.address.profile)?.revision ?? null
         await saveSettings(first.address, snapshot.revision, [{ capsule: bar, setting: SETTING, value: px, replaces_revision: revision }],
-          `Resize ${bar}`)
+          said('cas.intent.resize', { capsule: bar }))
         confirmed.current.set(bar, px)
         setErrors(previous => previous.filter(error => error.capsule !== bar))
       } catch (error) {
         rollBack(bar)
         setErrors(previous => [...previous.filter(e => e.capsule !== bar), { capsule: bar, setting: SETTING,
-          message: `The thickness was not saved, so the bar goes back to the thickness the store keeps. ${(error as Error).message}` }])
+          message: said('cas.bar.resize.failed', { reason: (error as Error).message }) }])
       } finally {
         pending.current.set(bar, pending.current.get(bar)! - 1)
         stale.current = true

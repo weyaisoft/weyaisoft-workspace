@@ -7,9 +7,9 @@
 // Series take the theme's colours in order, so a theme switch recolours them.
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import type { RendererView } from './renderers'
-import { STATE_WORDS } from './capsule-state'
 import { dateOf, fill, numeric, recordFields, records, sayFrom, shownParts, words, type Part, type Say, type ValueType } from './content'
 import { drawn } from './text-body'
+import { said } from './words'
 
 const COLOURS = ['accent', 'gain', 'warning', 'loss', 'text_2']
 const colour = (n: number) => `var(--theme-${COLOURS[n % COLOURS.length]}, var(--theme-accent))`
@@ -81,7 +81,7 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   if (!records(view.values?.rows)?.length) return <div className="chart-space" {...view.part('chart')} style={{ minHeight: set }} />
   if (!x || !series.length || !points.length) {
     let empty: string
-    try { empty = view.word('cas.state.empty') } catch { empty = STATE_WORDS.empty }
+    try { empty = view.word('cas.state.empty') } catch { empty = said('cas.state.empty') }
     return <div className="chart-space" ref={box} {...view.part('chart')} style={{ minHeight: height }}>
       <p className="chart-empty" {...view.part('empty_state')}>{empty}</p></div>
   }

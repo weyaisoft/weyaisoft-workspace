@@ -13,7 +13,6 @@ import type { BoxOf } from './App'
 import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
-import { STATE_WORDS } from './capsule-state'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
@@ -25,6 +24,7 @@ import { Table } from './table'
 import { TextBody } from './text-body'
 import { Chart } from './chart'
 import type { ValueType } from './content'
+import { said } from './words'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -115,7 +115,7 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
   // The app's brand is the title of a bar whose document sets the bar renderer's about input (goal 2: CAS's header,
   // packages/cas/frame/header.json); the other bars keep their ordinary title text. It opens the About dialog capsule
   // (src/dialog.tsx).
-  const word = (key: 'loading' | 'stale' | 'empty') => { try { return view.word(`cas.state.${key}`) } catch { return STATE_WORDS[key] } }
+  const word = (key: 'loading' | 'stale' | 'empty') => { try { return view.word(`cas.state.${key}`) } catch { return said(`cas.state.${key}`) } }
   const mark = (view.state === 'loading' || view.state === 'stale') && (view.form === 'full' || view.form === 'compact' || view.form === 'line')
     ? <span className="capsule-state" id={view.stateId} data-state-word="">{word(view.state)}</span> : undefined
   const empty = view.state === 'empty' && view.readSetting('state.show_empty') !== false && drawsBody(view.form) && !folded

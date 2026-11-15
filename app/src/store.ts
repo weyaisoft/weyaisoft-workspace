@@ -16,6 +16,7 @@ import { precheck, settle } from './precheck'
 import { ConvexHttpClient } from 'convex/browser'
 import { makeFunctionReference } from 'convex/server'
 import { ConvexError } from 'convex/values'
+import { failure, said } from './words'
 
 export interface StoreAddress { store: string; db: string; profile: string; fault?: 'layout-switch' }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
@@ -45,15 +46,15 @@ const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
 export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   if (!query.has('store')) return undefined
   let url: URL
-  try { url = new URL(query.get('store') ?? '') } catch { throw Error('The store address must be a loopback http or https URL.') }
+  try { url = new URL(query.get('store') ?? '') } catch { throw failure('cas.store.address') }
   if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !LOOPBACK.has(url.hostname) || url.username || url.password)
-    throw Error('The store address must be a loopback http or https URL (127.0.0.1, ::1 or localhost).')
+    throw failure('cas.store.address.loopback')
   const db = query.get('db'), profile = query.get('profile')
-  if (!db) throw Error('A store needs its database: add &db=<database>.')
-  if (!profile) throw Error('A store needs a profile: add &profile=<local profile id>.')
+  if (!db) throw failure('cas.store.address.db')
+  if (!profile) throw failure('cas.store.address.profile')
   const fault = query.get('fault')
   if (fault !== null && fault !== 'layout-switch')
-    throw Error(`The app knows no fault ${JSON.stringify(fault)}; the one it has is layout-switch.`)
+    throw failure('cas.store.address.fault', { fault: JSON.stringify(fault) })
   return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile, ...(fault ? { fault } : {}) }
 }
 
@@ -81,17 +82,17 @@ async function call(address: StoreAddress, name: string, args: Record<string, un
     ? [args.name, args.change_set] as const : undefined
   if (change) {
     const refused = await precheck(address, ...change)
-    if (refused !== undefined) throw Error(`Refused before sending: ${(refusalMessages(refused).join('; ') || 'the compiler refused the change')}.`)
+    if (refused !== undefined) throw failure('cas.store.prechecked', { reasons: refusalMessages(refused).join('; ') || said('cas.store.prechecked.compiler') })
   }
   const guarded = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = input instanceof Request ? input.url : String(input)
     let response: Response
     try { response = await fetcher(url, { ...init, redirect: 'error', ...(keepalive ? { keepalive } : {}) }) }
-    catch (error) { throw Error(`Cannot reach the store at ${address.store}: ${(error as Error).message}`) }
+    catch (error) { throw failure('cas.store.unreachable', { store: address.store, reason: (error as Error).message }) }
     if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
-      throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
+      throw failure('cas.store.redirected', { name, store: address.store })
     // 560 is Convex's reply for a function that threw: the client reads the refusal from it.
-    if (!response.ok && response.status !== 560) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
+    if (!response.ok && response.status !== 560) throw failure('cas.store.http', { name, status: response.status })
     return response
   }
   const client = new ConvexHttpClient(address.store, { skipConvexDeploymentUrlCheck: true, fetch: guarded as typeof fetch, logger: false })
@@ -109,9 +110,9 @@ async function call(address: StoreAddress, name: string, args: Record<string, un
     const reason = typeof error.data === 'string' ? error.data : JSON.stringify(error.data)
     if (!WRITES.has(name)) throw new StoreRefused(reason, reason)
     const messages = refusalMessages(reason)
-    if (messages.length) throw new StoreRefused(reason, `The store refused the change: ${messages.join('; ')}.`)
+    if (messages.length) throw new StoreRefused(reason, said('cas.store.refused_change', { reasons: messages.join('; ') }))
     // A write that refuses with its own reason (goal 24e's record_live_state) gives it as plain text.
-    throw new StoreRefused(reason, `The store refused it: ${reason.trim()}`)
+    throw new StoreRefused(reason, said('cas.store.refused', { reason: reason.trim() }))
   }
   if (change) void settle(address, ...change)
   return value
@@ -145,33 +146,33 @@ const unsigned = (value: unknown, min = 0): value is number => Number.isSafeInte
 const text = (value: unknown): value is string => typeof value === 'string'
 const textOrNull = (value: unknown) => value === null || typeof value === 'string'
 function appImageRow(value: unknown): { revision: number; image: string } {
-  if (!object(value) || value.singleton !== 0 || !text(value.image)) throw Error('The store\'s app_image row has no image.')
-  if (!unsigned(value.revision)) throw Error('The store\'s app_image row has no world revision.')
+  if (!object(value) || value.singleton !== 0 || !text(value.image)) throw failure('cas.store.image_row.image')
+  if (!unsigned(value.revision)) throw failure('cas.store.image_row.revision')
   return { revision: value.revision, image: value.image }
 }
 function settingValueRow(value: unknown, profile: string): StoredValue {
   if (!object(value) || !text(value.id) || !unsigned(value.document) || ![value.capsule, value.setting, value.scope].every(text) ||
       !textOrNull(value.person) || !textOrNull(value.locale) || !unsigned(value.revision, 1) || !text(value.body))
-    throw Error('A stored setting value row is malformed.')
+    throw failure('cas.store.value_row')
   return storedValue(value.body, profile)
 }
 function personStateRow(value: unknown, profile: string): StoredState {
   if (!object(value) || ![value.id, value.profile, value.capsule, value.field].every(text) || !unsigned(value.revision, 1) || !text(value.value))
-    throw Error('A stored person-state row is malformed.')
+    throw failure('cas.store.state_row')
   const { profile: owner, capsule, field, revision } = value as { profile: string; capsule: string; field: string; revision: number }
-  if (owner !== profile) throw Error(`The stored state of ${capsule}.${field} belongs to another profile; the store must not send it.`)
+  if (owner !== profile) throw failure('cas.store.state_row.profile', { capsule, field })
   let parsed: unknown
-  try { parsed = JSON.parse(value.value as string) } catch { throw Error(`The stored state of ${capsule}.${field} is not JSON.`) }
+  try { parsed = JSON.parse(value.value as string) } catch { throw failure('cas.store.state_row.json', { capsule, field }) }
   return { capsule, field, revision, value: parsed }
 }
 // LastingValue: id, profile ('' for a world value), variable, instance ('' for none), revision, value (JSON text).
 function lastingRow(value: unknown, profile: string): StoredLasting {
   if (!object(value) || ![value.id, value.profile, value.variable, value.instance].every(text) || !unsigned(value.revision, 1) ||
-      !text(value.value) || !value.variable) throw Error('A stored lasting value is malformed.')
+      !text(value.value) || !value.variable) throw failure('cas.store.lasting_row')
   const { profile: owner, variable, instance, revision } = value as { profile: string; variable: string; instance: string; revision: number }
-  if (owner !== '' && owner !== profile) throw Error(`The stored value of ${variable} belongs to another profile; the store must not send it.`)
+  if (owner !== '' && owner !== profile) throw failure('cas.store.lasting_row.profile', { variable })
   let parsed: unknown
-  try { parsed = JSON.parse(value.value as string) } catch { throw Error(`The stored value of ${variable} is not JSON.`) }
+  try { parsed = JSON.parse(value.value as string) } catch { throw failure('cas.store.lasting_row.json', { variable }) }
   return { variable, ...instance !== '' && { instance }, ...owner !== '' && { profile: owner }, value: parsed, revision }
 }
 // WorldRevision: world_revision and image_revision (null, read as -1, while no image is emitted).
@@ -185,7 +186,7 @@ function worldRevisionRow(value: unknown, message: string): { world: number; ima
 // list of capsuleer/setting-value@1 documents, each checked as one the store sends for the profile; anything else is
 // refused.
 export function storedValues(documents: unknown, profile: string): StoredValue[] {
-  if (!Array.isArray(documents)) throw Error('Stored values are a list of capsuleer/setting-value@1 documents.')
+  if (!Array.isArray(documents)) throw failure('cas.store.values_file')
   return documents.map(document => storedValue(JSON.stringify(document), profile))
 }
 
@@ -194,14 +195,14 @@ export function storedValues(documents: unknown, profile: string): StoredValue[]
 // override has enabled. The store sends no other person's personal values (REQ-0022), so one that arrives is refused.
 function storedValue(body: unknown, profile: string): StoredValue {
   let doc: unknown
-  try { doc = JSON.parse(String(body)) } catch { throw Error('A stored setting value is not JSON.') }
+  try { doc = JSON.parse(String(body)) } catch { throw failure('cas.store.value.json') }
   if (!fitsSchema('urn:capsuleer:setting-value:1', undefined, doc))
-    throw Error('A stored setting value is not a capsuleer/setting-value@1 document.')
-  const value = doc as unknown as StoredValue, at = `The stored ${value.scope} value of ${value.capsule}/${value.setting}`
-  if (value.scope === 'personal' && !value.person) throw Error(`${at} names no person.`)
-  if (value.scope === 'locale' && !value.locale) throw Error(`${at} names no locale.`)
-  if (value.scope !== 'override' && Object.hasOwn(value, 'enabled')) throw Error(`${at} has enabled, which only an override has.`)
-  if (value.scope === 'personal' && value.person !== profile) throw Error(`${at} belongs to another person; the store must not send it.`)
+    throw failure('cas.store.value.schema')
+  const value = doc as unknown as StoredValue, at = { scope: value.scope, capsule: value.capsule, setting: value.setting }
+  if (value.scope === 'personal' && !value.person) throw failure('cas.store.value.no_person', at)
+  if (value.scope === 'locale' && !value.locale) throw failure('cas.store.value.no_locale', at)
+  if (value.scope !== 'override' && Object.hasOwn(value, 'enabled')) throw failure('cas.store.value.enabled', at)
+  if (value.scope === 'personal' && value.person !== profile) throw failure('cas.store.value.person', at)
   return value
 }
 
@@ -209,7 +210,7 @@ function storedValue(body: unknown, profile: string): StoredValue {
 export async function loadStoredValues(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<StoredValue[]> {
   const rows = await call(address, 'setting_values', { capsule: null, person: address.profile }, fetcher)
-  if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
+  if (!Array.isArray(rows)) throw failure('cas.store.reply.list', { name: 'setting_values' })
   return rows.map(entry => settingValueRow(entry, address.profile))
 }
 
@@ -220,10 +221,10 @@ export async function loadStoredValues(address: StoreAddress, fetcher: Fetcher =
 export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ image: AppImage; revision: number; values: StoredValue[] }> {
   const reply = await call(address, 'app_image', {}, fetcher)
-  if (reply === null) throw Error('The store has no app image yet.')
+  if (reply === null) throw failure('cas.store.no_image')
   const row = appImageRow(reply)
   let parsed: unknown
-  try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
+  try { parsed = JSON.parse(row.image) } catch { throw failure('cas.store.image.json') }
   const image = await readImage(parsed)
   const values = await loadStoredValues(address, fetcher)
   return { image, revision: row.revision, values }
@@ -236,16 +237,16 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
 // give are refused; nothing is drawn from now in their place.
 export async function imageAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ image: AppImage; values: StoredValue[] }> {
-  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  if (!unsigned(revision)) throw failure('cas.store.revision')
   const reply = await read(address, 'image_as_of', { revision, person: address.profile }, fetcher)
   if ('refused' in reply) throw Error(reply.refused)
   const row = appImageRow(reply.value)
-  if (row.revision !== revision) throw Error(`The store sent the image of revision ${row.revision} for revision ${revision}.`)
+  if (row.revision !== revision) throw failure('cas.store.image_as_of.other', { sent: row.revision, revision })
   let parsed: unknown
-  try { parsed = JSON.parse(row.image) } catch { throw Error("The store's image as of a revision is not JSON.") }
+  try { parsed = JSON.parse(row.image) } catch { throw failure('cas.store.image_as_of.json') }
   const image = await readImage(parsed)
   const asOf = await settingValuesAsOf(address, revision, fetcher)
-  if (asOf.unknown.length) throw Error(`The store can't redraw revision ${revision}: ${asOf.unknown.map(u => `${u.setting} on ${u.capsule}: ${u.reason}`).join('; ')}`)
+  if (asOf.unknown.length) throw failure('cas.store.image_as_of.unknown', { revision, reasons: asOf.unknown.map(u => said('cas.store.image_as_of.unknown.one', { ...u })).join('; ') })
   return { image, values: asOf.values }
 }
 
@@ -254,7 +255,7 @@ export async function imageAsOf(address: StoreAddress, revision: number, fetcher
 // reading as many more as the newest entry is past revision reaches every entry the page showed then.
 export async function historyAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<HistoryEntry[]> {
-  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  if (!unsigned(revision)) throw failure('cas.store.revision')
   let entries = await loadHistory(address, HISTORY_LIMIT, fetcher)
   const later = (entries[0]?.revision ?? revision) - revision
   if (entries.length === HISTORY_LIMIT && later > 0) entries = await loadHistory(address, HISTORY_LIMIT + later, fetcher)
@@ -273,7 +274,7 @@ export const moved = (error: unknown) => /\bR_(REPLACES|WORLD)_REVISION\b/.test(
 // live subscription follows. image is -1 while the store has emitted no image. Anything malformed is refused.
 export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ world: number; image: number }> {
-  const message = 'The store\'s read_world_revision reply is not a world revision row.'
+  const message = said('cas.store.world_revision_row')
   return worldRevisionRow(await call(address, 'read_world_revision', {}, fetcher), message)
 }
 
@@ -286,7 +287,7 @@ export interface HistoryEntry {
 }
 // HistoryEntry in crates/capsule-store/src/lib.rs: revision, name, made_by {kind, id}, saved_ms, intent and counts.
 function historyRow(value: unknown): HistoryEntry {
-  const message = 'A store history entry is malformed.'
+  const message = said('cas.store.history_row')
   const made = object(value) ? value.made_by : undefined, counts = object(value) ? value.counts : undefined
   if (!object(value) || !unsigned(value.revision, 1) || !text(value.name) || !object(made) || !text(made.kind) || !text(made.id) ||
       !unsigned(value.saved_ms) || !text(value.intent) || !object(counts) || Object.keys(counts).length !== HISTORY_COUNTS.length ||
@@ -304,13 +305,13 @@ export const HISTORY_LIMIT = 100
 // refused.
 export async function loadHistory(address: StoreAddress, limit: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<HistoryEntry[]> {
-  if (!unsigned(limit, 1) || limit > 0xffffffff) throw Error('A history limit is a whole number from 1.')
+  if (!unsigned(limit, 1) || limit > 0xffffffff) throw failure('cas.store.history.limit')
   const reply = await read(address, 'history', { limit, person: address.profile }, fetcher)
-  if ('refused' in reply) throw Error(`The store could not read its history: ${reply.refused}`)
-  if (!Array.isArray(reply.value)) throw Error('The store\'s history reply is not a list of entries.')
+  if ('refused' in reply) throw failure('cas.store.history.refused', { reason: reply.refused })
+  if (!Array.isArray(reply.value)) throw failure('cas.store.history.list')
   const entries = reply.value.map(historyRow)
   if (entries.length > limit || entries.some((entry, n) => n > 0 && entry.revision >= entries[n - 1].revision))
-    throw Error('The store\'s history is not newest first within its limit.')
+    throw failure('cas.store.history.order')
   return entries
 }
 
@@ -320,7 +321,7 @@ export async function loadHistory(address: StoreAddress, limit: number, fetcher:
 // unreachable store rejects with the reason, and the store writes nothing.
 export async function undoChangeSet(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<void> {
-  if (!unsigned(revision, 1)) throw Error('A revision is a whole number from 1.')
+  if (!unsigned(revision, 1)) throw failure('cas.store.revision.one')
   await post(address, 'undo_change_set', { revision, profile: address.profile }, fetcher)
 }
 
@@ -330,12 +331,12 @@ export async function undoChangeSet(address: StoreAddress, revision: number, fet
 export interface UnknownValue { capsule: string; setting: string; scope: string; person?: string; locale?: string; reason: string }
 // UnknownValue in crates/capsule-store/src/lib.rs: id, capsule, setting, scope, person and locale (or null), reason.
 function unknownRow(value: unknown, profile: string): UnknownValue {
-  const message = 'An unknown value in the store\'s as-of reply is malformed.'
+  const message = said('cas.store.as_of.unknown_row')
   if (!object(value) || ![value.id, value.capsule, value.setting, value.scope, value.reason].every(text) || !textOrNull(value.person) ||
       !textOrNull(value.locale)) throw Error(message)
   const { capsule, setting, scope, reason } = value as Record<string, string>
   const person = value.person as string | null ?? undefined, locale = value.locale as string | null ?? undefined
-  if (scope === 'personal' && person !== profile) throw Error(`The unknown personal value of ${capsule}/${setting} belongs to another person; the store must not send it.`)
+  if (scope === 'personal' && person !== profile) throw failure('cas.store.as_of.unknown_person', { capsule, setting })
   return { capsule, setting, scope, ...(person === undefined ? {} : { person }), ...(locale === undefined ? {} : { locale }), reason }
 }
 // One as-of value in the current setting catalogue's form (REQ-0046): its document carried through every catalogue step
@@ -343,7 +344,7 @@ function unknownRow(value: unknown, profile: string): UnknownValue {
 export type ForwardValue = { value: StoredValue } | { retired: true } | { reason: string }
 // ForwardValue in crates/capsule-store/src/lib.rs: id, body and reason (or null). Its id must be its value's.
 function forwardRow(value: unknown, of: StoredValue, id: string, profile: string): ForwardValue {
-  const message = 'A current form in the store\'s as-of reply is malformed.'
+  const message = said('cas.store.as_of.forward_row')
   if (!object(value) || value.id !== id || !textOrNull(value.body) || !textOrNull(value.reason)) throw Error(message)
   const body = value.body as string | null ?? undefined, reason = value.reason as string | null ?? undefined
   if (body !== undefined && reason !== undefined) throw Error(message)
@@ -351,7 +352,7 @@ function forwardRow(value: unknown, of: StoredValue, id: string, profile: string
   if (body === undefined) return { retired: true }
   const now = storedValue(body, profile)
   if (now.capsule !== of.capsule || now.setting !== of.setting || now.scope !== of.scope || now.person !== of.person || now.locale !== of.locale)
-    throw Error(`The current form of ${of.capsule}/${of.setting} in the store's as-of reply is for another value.`)
+    throw failure('cas.store.as_of.forward_other', { capsule: of.capsule, setting: of.setting })
   return { value: now }
 }
 // The stored values the profile resolved with right after revision was saved, through the store's setting_values_as_of
@@ -362,9 +363,9 @@ function forwardRow(value: unknown, of: StoredValue, id: string, profile: string
 export type AsOf = { revision: number; values: StoredValue[]; unknown: UnknownValue[]; forward: ForwardValue[] }
 export async function settingValuesAsOf(address: StoreAddress, revision: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<AsOf> {
-  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  if (!unsigned(revision)) throw failure('cas.store.revision')
   const reply = await read(address, 'setting_values_as_of', { revision, capsule: null, person: address.profile }, fetcher)
-  return asOfReply(reply, address.profile, 'setting_values_as_of', `as of revision ${revision}`, found => found === revision)
+  return asOfReply(reply, address.profile, 'setting_values_as_of', said('cas.store.when.revision', { revision }), found => found === revision)
 }
 // The same as of a time (goal 24, REQ-0045): the values that held at timeMs, milliseconds since 1970, at the last
 // revision the store saved by then, through its setting_values_as_of_time. A time before the store's log began or after
@@ -372,15 +373,15 @@ export async function settingValuesAsOf(address: StoreAddress, revision: number,
 export async function settingValuesAsOfTime(address: StoreAddress, timeMs: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<AsOf> {
   // A Date holds at most 8.64e15 ms, so a later time has no date to name.
-  if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
+  if (!unsigned(timeMs) || timeMs > 8.64e15) throw failure('cas.store.time')
   const reply = await read(address, 'setting_values_as_of_time', { time_ms: timeMs, capsule: null, person: address.profile }, fetcher)
-  const when = `at ${new Date(timeMs).toISOString()}`
+  const when = said('cas.store.when.time', { time: new Date(timeMs).toISOString() })
   if ('refused' in reply) {
-    const message = `The store can't give the values ${when}: ${reply.refused}`
+    const message = said('cas.store.as_of.refused', { when, reason: reply.refused })
     const range = /^Time (\d+) is (before your history began|after now); your history covers saved times (\d+) to (\d+) \(milliseconds since 1970\)$/.exec(reply.refused)
     if (range && Number(range[1]) === timeMs)
       throw new OutsideHistory(message, range[2] === 'after now' ? 'after' : 'before', Number(range[3]), Number(range[4]))
-    if (reply.refused === `History holds no saved changes you can see yet, so it can't look back to time ${timeMs}`)
+    if (new RegExp(`^History holds no saved changes you can see yet, so it can't look back to time ${timeMs}$`).test(reply.refused))
       throw new OutsideHistory(message, 'empty')
   }
   return asOfReply(reply, address.profile, 'setting_values_as_of_time', when, found => unsigned(found, 1))
@@ -407,7 +408,7 @@ export type LiveAnswer = { record: LiveRecord } | { outside: 'before' | 'after';
 const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 // A record as the app keeps or the store returns it; anything else is refused.
 export function liveRecord(value: unknown): LiveRecord {
-  const message = 'A live-state record is malformed.'
+  const message = said('cas.store.live_record')
   if (!object(value) || !unsigned(value.time_ms) || !object(value.state) || !object(value.signals) ||
       (value.held_ms !== undefined && !(unsigned(value.held_ms) && value.held_ms >= value.time_ms))) throw Error(message)
   const box = value.box
@@ -424,7 +425,7 @@ export function liveRecord(value: unknown): LiveRecord {
 // sends it as the page goes away.
 export async function recordLiveState(address: StoreAddress, capsule: string, record: Omit<LiveRecord, 'time_ms' | 'held_ms'>, retention: Retention,
   fresh: boolean, fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
-  if (retention.keep === 'session' || retention.keep === 'device') throw Error('A session or device history is kept in the app, never in the store.')
+  if (retention.keep === 'session' || retention.keep === 'device') throw failure('cas.store.live_kept_here')
   await post(address, 'record_live_state', { profile: address.profile, capsule, record: JSON.stringify(record), retention: JSON.stringify(retention), fresh },
     fetcher, keepalive)
 }
@@ -434,7 +435,7 @@ export async function recordLiveState(address: StoreAddress, capsule: string, re
 // profile or capsule, or anything malformed, is refused.
 export async function liveHistoryAsOf(address: StoreAddress, capsule: string, timeMs: number,
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<LiveAnswer> {
-  if (!unsigned(timeMs) || timeMs > 8.64e15) throw Error('A time is a whole number of milliseconds from 0 to 8640000000000000.')
+  if (!unsigned(timeMs) || timeMs > 8.64e15) throw failure('cas.store.time')
   const reply = await read(address, 'live_history_as_of', { capsule, time_ms: timeMs, profile: address.profile }, fetcher)
   if ('refused' in reply) {
     const reason = reply.refused, escaped = capsule.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -442,10 +443,10 @@ export async function liveHistoryAsOf(address: StoreAddress, capsule: string, ti
     if (range) return { outside: range[1] as 'before' | 'after', start: Number(range[2]), end: Number(range[3]) }
     const gap = new RegExp(`^Time ${timeMs} is in a gap in ${escaped}'s live history, from (\\d+) to (\\d+), when the app wasn't showing it; its live history covers (\\d+) to (\\d+) \\(milliseconds since 1970\\)$`).exec(reason)
     if (gap) return { outside: 'gap', from: Number(gap[1]), to: Number(gap[2]), start: Number(gap[3]), end: Number(gap[4]) }
-    if (reason === `${capsule} has no live history for ${address.profile}, so nothing is known of time ${timeMs}`) return { empty: true }
-    throw Error(`The store can't give ${capsule}'s live state: ${reason}`)
+    if (new RegExp(`^${escaped} has no live history for ${address.profile.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, so nothing is known of time ${timeMs}$`).test(reason)) return { empty: true }
+    throw failure('cas.store.live.refused', { capsule, reason })
   }
-  const message = 'The store\'s live_history_as_of reply is not a live-state record.'
+  const message = said('cas.store.live.reply')
   if (!object(reply.value) || !unsigned(reply.value.seq, 1)) throw Error(message)
   const { profile, capsule: row, time_ms: time, state, bounds, signals, held_ms: held, span_ms: span } = reply.value
   if (profile !== address.profile || row !== capsule || typeof state !== 'string' || typeof bounds !== 'string' || typeof signals !== 'string' ||
@@ -460,11 +461,11 @@ export async function liveHistoryAsOf(address: StoreAddress, capsule: string, ti
 // revision that isn't the one asked for, or for another person, is refused.
 function asOfReply(reply: { value: unknown } | { refused: string }, profile: string, procedure: string, when: string,
   wanted: (revision: unknown) => boolean): AsOf {
-  if ('refused' in reply) throw Error(`The store can't give the values ${when}: ${reply.refused}`)
+  if ('refused' in reply) throw failure('cas.store.as_of.refused', { when, reason: reply.refused })
   const v = reply.value
   if (!object(v) || !wanted(v.revision) || !Array.isArray(v.values) || !Array.isArray(v.unknown) || !Array.isArray(v.forward) ||
       v.forward.length !== v.values.length)
-    throw Error(`The store's ${procedure} reply is not the values ${when}.`)
+    throw failure('cas.store.as_of.reply', { procedure, when })
   const rows = v.values as unknown[], values = rows.map(entry => settingValueRow(entry, profile))
   return { revision: v.revision as number, values, unknown: (v.unknown as unknown[]).map(entry => unknownRow(entry, profile)),
     forward: (v.forward as unknown[]).map((entry, n) => forwardRow(entry, values[n], (rows[n] as { id: string }).id, profile)) }
@@ -511,7 +512,7 @@ function planned(entry: unknown): PlannedCapsule {
   if (!object(entry) || typeof entry.id !== 'string' || typeof entry.now !== 'boolean' || !['present', 'absent', 'unknown'].includes(entry.then as string) ||
       (entry.then === 'unknown') !== (typeof entry.reason === 'string') || (entry.reason !== undefined && typeof entry.reason !== 'string') ||
       (by !== undefined && (!object(by) || typeof by.capsule !== 'string' || typeof by.field !== 'string' || !['refers', 'needed'].includes(by.side as string))))
-    throw Error('The store\'s rollback_plan reply names a capsule it doesn\'t describe.')
+    throw failure('cas.store.plan.capsule')
   return { id: entry.id, now: entry.now, then: entry.then as PlannedCapsule['then'], ...typeof entry.reason === 'string' ? { reason: entry.reason } : {},
     ...object(by) ? { addedBy: { capsule: by.capsule as string, field: by.field as string, side: by.side as 'refers' | 'needed' } } : {} }
 }
@@ -520,19 +521,19 @@ function planned(entry: unknown): PlannedCapsule {
 // the store: the plan names capsules. A refusal before anything is worked out (a revision outside the log) rejects.
 export async function rollbackPlan(address: StoreAddress, revision: number, capsules: string[], base: number, set: RollbackSet,
   reset: RollbackReset, intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<RollbackPlan> {
-  if (!unsigned(revision)) throw Error('A revision is a whole number from 0.')
+  if (!unsigned(revision)) throw failure('cas.store.revision')
   const change = rollbackChange(address, base, set, reset, intent)
   const reply = await read(address, 'rollback_plan', { revision, capsules, change_set: JSON.stringify(change) }, fetcher)
   if ('refused' in reply) {
     const messages = refusalMessages(reply.refused)
-    throw Error(`The store can't plan a rollback to revision ${revision}: ${messages.length ? messages.join('; ') : reply.refused}`)
+    throw failure('cas.store.plan.refused', { revision, reason: messages.length ? messages.join('; ') : reply.refused })
   }
   let plan: unknown
   try { plan = typeof reply.value === 'string' ? JSON.parse(reply.value) : undefined }
   catch { plan = undefined }
   if (!object(plan) || plan.revision !== revision || !Array.isArray(plan.listed) || !Array.isArray(plan.chosen) || !object(plan.report) ||
     !Array.isArray(plan.report.refusals) || !plan.report.refusals.every(r => object(r) && typeof r.message === 'string'))
-    throw Error(`The store's rollback_plan reply is not a plan for revision ${revision}.`)
+    throw failure('cas.store.plan.reply', { revision })
   return { revision, listed: plan.listed.map(planned), chosen: plan.chosen.map(planned), refusals: refusalMessages(JSON.stringify(plan.report)) }
 }
 
@@ -542,7 +543,7 @@ export interface StoredState { capsule: string; field: string; value: unknown; r
 // profile's rows (REQ-0022), so a row for another profile, or a malformed one, is refused.
 export async function loadPersonState(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredState[]> {
   const rows = await call(address, 'person_state', { profile: address.profile, capsule: null }, fetcher)
-  if (!Array.isArray(rows)) throw Error('The store\'s person_state reply is not a list.')
+  if (!Array.isArray(rows)) throw failure('cas.store.reply.list', { name: 'person_state' })
   return rows.map(entry => personStateRow(entry, address.profile))
 }
 
@@ -552,7 +553,7 @@ export async function loadPersonState(address: StoreAddress, fetcher: Fetcher = 
 // profile that isn't a Token rejects with the reason, and the store writes nothing.
 export async function saveState(address: StoreAddress, base: number, entry: { capsule: string; field: string; value: unknown; replaces_revision: number | null },
   intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
-  if (!TOKEN.test(address.profile)) throw Error(`The profile ${address.profile} is not a Token, so the store can't keep its state.`)
+  if (!TOKEN.test(address.profile)) throw failure('cas.store.profile.state', { profile: address.profile })
   const id = `state.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [{ ...entry, profile: address.profile }] }
@@ -567,7 +568,7 @@ export interface StoredLasting { variable: string; instance?: string; profile?: 
 // (REQ-0022), so a row for another profile, or a malformed one, is refused.
 export async function loadLasting(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredLasting[]> {
   const rows = await call(address, 'lasting', { profile: address.profile }, fetcher)
-  if (!Array.isArray(rows)) throw Error('The store\'s lasting reply is not a list.')
+  if (!Array.isArray(rows)) throw failure('cas.store.reply.list', { name: 'lasting' })
   return rows.map(entry => lastingRow(entry, address.profile))
 }
 // Saves lasting values for the profile: one change set whose lasting entries name the stored revision each replaces
@@ -578,7 +579,7 @@ export async function saveLasting(address: StoreAddress, base: number,
   entries: { variable: string; instance?: string; lifetime: 'person' | 'world'; value: unknown; replaces_revision: number | null }[],
   intent: string, fetcher: Fetcher = (input, init) => fetch(input, init),
   state: { capsule: string; field: string; value: unknown; replaces_revision: number | null }[] = []): Promise<void> {
-  if (!TOKEN.test(address.profile)) throw Error(`The profile ${address.profile} is not a Token, so the store can't keep its values.`)
+  if (!TOKEN.test(address.profile)) throw failure('cas.store.profile.values', { profile: address.profile })
   const id = `lasting.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {},
@@ -653,7 +654,7 @@ export async function moveUp(address: StoreAddress, base: number, declaration: F
   const id = `uses.${crypto.randomUUID()}`, logic = declaration.logic as Fields, current = declaration.revision as number
   const capsule = { ...declaration, revision: current + 1, logic: { ...logic, op: { ...(logic.op as Fields), revision } } }
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile },
-    intent: `Move ${String(declaration.id)} up to revision ${revision}`, base_world_revision: base, check_only: false,
+    intent: said('cas.intent.move_up', { capsule: String(declaration.id), revision }), base_world_revision: base, check_only: false,
     put: [{ capsule, replaces_revision: current }], delete: [], text: {}, state: [] }
   await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
 }
@@ -666,7 +667,7 @@ export async function moveUp(address: StoreAddress, base: number, declaration: F
 export async function tryTheme(address: StoreAddress, base: number, theme: { id: string; label_key: string }, checkOnly: boolean,
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
   const id = `themes.${crypto.randomUUID()}`
-  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: `Try the theme ${theme.id}`,
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent: said('cas.intent.try_theme', { theme: theme.id }),
     base_world_revision: base, check_only: checkOnly, put: [], delete: [], themes: [theme],
     text: { 'en-GB': { [theme.label_key]: themeName(theme.id) } }, state: [] }
   await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
@@ -702,14 +703,14 @@ export interface CommandStep { capsule: string; action: string; setting: string;
 // set without a value and a reset step of a setting the profile holds no value of in values (whatever the command's other
 // steps do, as the runtime's parser reads it) are refused (thrown) with the reason.
 export function commandPlan(steps: readonly CommandStep[], values: readonly StoredValue[], profile: string) {
-  if (!steps.length) throw Error('The command has no steps.')
+  if (!steps.length) throw failure('cas.store.command.empty')
   const own = (step: CommandStep) => values.find(v => v.capsule === step.capsule && v.setting === step.setting && v.scope === 'personal'
     && v.person === profile)?.revision ?? null
   const last = new Map<string, CommandStep>()
   for (const step of steps) {
-    if (step.action !== 'set' && step.action !== 'reset') throw Error(`A command can only set and reset settings, not ${step.action}.`)
-    if (step.action === 'set' && !Object.hasOwn(step, 'value')) throw Error(`The set of ${step.capsule}/${step.setting} has no value.`)
-    if (step.action === 'reset' && own(step) === null) throw Error(`There is no value of your own of ${step.capsule}/${step.setting} to reset.`)
+    if (step.action !== 'set' && step.action !== 'reset') throw failure('cas.store.command.action', { action: String(step.action) })
+    if (step.action === 'set' && !Object.hasOwn(step, 'value')) throw failure('cas.store.command.no_value', { capsule: step.capsule, setting: step.setting })
+    if (step.action === 'reset' && own(step) === null) throw failure('cas.store.command.no_own', { capsule: step.capsule, setting: step.setting })
     const key = JSON.stringify([step.capsule, step.setting])
     last.delete(key); last.set(key, step)
   }
@@ -772,7 +773,7 @@ export interface EffectRequest {
 // run_requestable in crates/capsule-store: any other request is a command's and offers its rollback.
 const RUN_REQUESTED = new Set(core.effects.filter(e => e.handler === 'files' && 'request_lifetime_ms' in e).map(e => e.id))
 function effectRequestRow(value: unknown, profile: string): EffectRequest {
-  const message = 'A store effect request is malformed.'
+  const message = said('cas.store.request_row')
   if (!object(value) || !unsigned(value.id, 1) || value.profile !== profile || !text(value.effect) ||
       !unsigned(value.revision, RUN_REQUESTED.has(value.effect) ? 0 : 1) ||
       !text(value.ports) || !REQUEST_STATES.includes(value.state as EffectRequest['state']) ||
@@ -788,9 +789,9 @@ function effectRequestRow(value: unknown, profile: string): EffectRequest {
 // at or after sinceMs, oldest first. Anything malformed, or another profile's, is refused.
 export async function loadEffectRequests(address: StoreAddress, sinceMs: number, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<EffectRequest[]> {
-  if (!unsigned(sinceMs)) throw Error('A time is a whole number of milliseconds from 0.')
+  if (!unsigned(sinceMs)) throw failure('cas.store.time.from_zero')
   const reply = await call(address, 'effect_requests', { profile: address.profile, since_ms: sinceMs }, fetcher)
-  if (!Array.isArray(reply)) throw Error('The store\'s effect_requests reply is not a list of requests.')
+  if (!Array.isArray(reply)) throw failure('cas.store.requests.list')
   return reply.map(row => effectRequestRow(row, address.profile))
 }
 // Settles one of the profile's awaiting requests through the store's settle_request reducer: done once its effect ran,
@@ -798,7 +799,7 @@ export async function loadEffectRequests(address: StoreAddress, sinceMs: number,
 // keepalive lets one settled as the page goes away (a file save approved and never chosen) still arrive.
 export async function settleRequest(address: StoreAddress, id: number, state: 'done' | 'failed' | 'refused', reason = '',
   fetcher: Fetcher = (input, init) => fetch(input, init), keepalive = false): Promise<void> {
-  if (!unsigned(id, 1)) throw Error('An effect request id is a whole number from 1.')
+  if (!unsigned(id, 1)) throw failure('cas.store.request.id')
   await post(address, 'settle_request', { id, profile: address.profile, state, reason }, fetcher, keepalive)
 }
 
@@ -807,13 +808,13 @@ export async function settleRequest(address: StoreAddress, id: number, state: 'd
 export async function putFile(address: StoreAddress, content: string, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ hash: string; size: number }> {
   const reply = await call(address, 'put_file', { content }, fetcher)
-  if (!object(reply) || typeof reply.hash !== 'string' || !unsigned(reply.size)) throw Error('The store\'s put_file reply is not a hash and size.')
+  if (!object(reply) || typeof reply.hash !== 'string' || !unsigned(reply.size)) throw failure('cas.store.put_file.reply')
   return { hash: reply.hash, size: reply.size }
 }
 // The content the store keeps under a hash, or undefined when it keeps none.
 export async function readFile(address: StoreAddress, hash: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<string | undefined> {
   const reply = await call(address, 'read_file', { hash }, fetcher)
-  if (reply !== null && typeof reply !== 'string') throw Error('The store\'s read_file reply is not text.')
+  if (reply !== null && typeof reply !== 'string') throw failure('cas.store.read_file.reply')
   return reply ?? undefined
 }
 // A script run's effects that wait for the profile's approval (a file save), kept as requests through the store's
@@ -821,7 +822,7 @@ export async function readFile(address: StoreAddress, hash: string, fetcher: Fet
 export async function requestEffects(address: StoreAddress, requests: { effect: string; ports: Record<string, unknown> }[],
   fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<number[]> {
   const reply = await call(address, 'request_effects', { profile: address.profile, requests: JSON.stringify(requests) }, fetcher)
-  if (!Array.isArray(reply) || !reply.every(id => unsigned(id, 1))) throw Error('The store\'s request_effects reply is not a list of ids.')
+  if (!Array.isArray(reply) || !reply.every(id => unsigned(id, 1))) throw failure('cas.store.request_effects.reply')
   return reply
 }
 
@@ -846,11 +847,11 @@ const DESIGN_TOKEN_KIND: Record<string, string> = { background: 'colour', text_c
   border_colour: 'colour', border_width: 'px', radius: 'px', padding: 'px', shadow: 'shadow', font_family: 'font', font_size: 'font_size', animation: 'animation' }
 function checkToken(image: AppImage, ref: Fields, want: string | undefined, path: string, errs: string[]) {
   const token = Object.hasOwn(image.theme.tokens, String(ref.token)) ? image.theme.tokens[String(ref.token)] : undefined
-  if (!token) errs.push(`${path}: theme token "${String(ref.token)}" is not in the theme`)
-  else if (token.kind !== want) errs.push(`${path}: token "${String(ref.token)}" is a ${token.kind} token, not ${want}`)
+  if (!token) errs.push(said('cas.check.token.missing', { path, token: String(ref.token) }))
+  else if (token.kind !== want) errs.push(said('cas.check.token.kind', { path, token: String(ref.token), kind: token.kind, want }))
 }
 function checkStyle(image: AppImage, v: unknown, path: string, errs: string[]) {
-  if (!fitsSchema('urn:capsuleer:design:1', 'PartStyle', v)) { errs.push(`${path}: does not match the design schema`); return }
+  if (!fitsSchema('urn:capsuleer:design:1', 'PartStyle', v)) { errs.push(said('cas.check.design', { path })); return }
   for (const [state, props] of Object.entries(v as Record<string, Fields>)) for (const [prop, val] of Object.entries(props)) {
     for (const r of Array.isArray(val) ? val : [val]) if (object(r) && 'token' in r)
       checkToken(image, r, Object.hasOwn(DESIGN_TOKEN_KIND, prop) ? DESIGN_TOKEN_KIND[prop] : undefined, `${path}.${state}.${prop}`, errs)
@@ -860,12 +861,12 @@ function machineSetting(image: AppImage, setting: string, value: unknown): strin
   const states = machineStatesFor(setting)?.slice().sort()
   if (!states || typeof value !== 'string' || !DOTTED.test(value)) return undefined
   const machine = Object.hasOwn(image.capsules, value) ? image.capsules[value] : undefined
-  if (!machine) return `${setting} names ${value}, which does not exist`
-  if (opName(machine) !== 'state_machine') return `${setting} names ${value}, a ${machine.declaration.type.id}, not a state_machine`
+  if (!machine) return said('cas.check.machine.missing', { setting, value })
+  if (opName(machine) !== 'state_machine') return said('cas.check.machine.type', { setting, value, type: machine.declaration.type.id })
   const declared = (machine.declaration as Fields).machine
   const names = (object(declared) && Array.isArray(declared.states) ? declared.states : []).map(s => (s as Fields).name).sort()
   if (names.length !== states.length || names.some((name, i) => name !== states[i]))
-    return `${setting} names ${value}, whose states ${names.join(', ')} are not exactly ${states.join(', ')}`
+    return said('cas.check.machine.states', { setting, value, names: names.join(', '), states: states.join(', ') })
   return undefined
 }
 
@@ -888,32 +889,32 @@ function checkKeymapValue(image: AppImage, v: Fields, path: string, errs: string
   for (const [n, b] of (v.bindings as Fields[]).entries()) {
     const at = `${path}.bindings[${n}]`, trigger = b.trigger as Fields, tg = b.target as Fields, name = triggerName(trigger)
     const first = trigger.kind === 'chord' ? name : trigger.kind === 'sequence' ? chordName((trigger.steps as Fields[])[0]) : null
-    if (first && RESERVED.has(first)) errs.push(`${at}: ${first} is kept by the browser or operating system and would never reach the app`)
+    if (first && RESERVED.has(first)) errs.push(said('cas.check.keymap.reserved', { at, key: first }))
     if (b.enabled !== false) {
       const key = `${String(b.scope)} ${name}`
-      if (seen.has(key)) errs.push(`${at}: ${name} is already bound in this keymap (${seen.get(key)}) for the same scope`)
+      if (seen.has(key)) errs.push(said('cas.check.keymap.bound', { at, key: name, other: seen.get(key) }))
       else seen.set(key, `bindings[${n}]`)
     }
     if (tg.kind === 'setting') {
       const d = definition(image, String(tg.setting))
-      if (!d) { errs.push(`${at}: binds unknown setting ${String(tg.setting)}`); continue }
+      if (!d) { errs.push(said('cas.check.keymap.setting', { at, setting: String(tg.setting) })); continue }
       const k = d.value_type.kind
-      if (tg.do === 'toggle' && k !== 'bool') errs.push(`${at}: toggles ${String(tg.setting)}, which is not on/off`)
-      if (tg.do === 'cycle' && k !== 'choice') errs.push(`${at}: cycles ${String(tg.setting)}, which is not a choice`)
-      if (tg.do === 'step' && k !== 'int' && k !== 'decimal') errs.push(`${at}: steps ${String(tg.setting)}, which is not a number`)
-      if (tg.do === 'step' && tg.step === undefined) errs.push(`${at}: a step binding needs its step`)
-      if (tg.do === 'set') { if (!('value' in tg)) errs.push(`${at}: a set binding needs its value`); else checkValue(image, d.value_type, tg.value, `${at}.value`, errs) }
-      if (tg.scope && !(Array.isArray(d.scopes) && d.scopes.includes(tg.scope))) errs.push(`${at}: writes ${String(tg.setting)} as ${String(tg.scope)}, which it doesn't allow`)
+      if (tg.do === 'toggle' && k !== 'bool') errs.push(said('cas.check.keymap.toggle', { at, setting: String(tg.setting) }))
+      if (tg.do === 'cycle' && k !== 'choice') errs.push(said('cas.check.keymap.cycle', { at, setting: String(tg.setting) }))
+      if (tg.do === 'step' && k !== 'int' && k !== 'decimal') errs.push(said('cas.check.keymap.step', { at, setting: String(tg.setting) }))
+      if (tg.do === 'step' && tg.step === undefined) errs.push(said('cas.check.keymap.step_needed', { at }))
+      if (tg.do === 'set') { if (!('value' in tg)) errs.push(said('cas.check.keymap.value_needed', { at })); else checkValue(image, d.value_type, tg.value, `${at}.value`, errs) }
+      if (tg.scope && !(Array.isArray(d.scopes) && d.scopes.includes(tg.scope))) errs.push(said('cas.check.keymap.scope', { at, setting: String(tg.setting), scope: String(tg.scope) }))
     }
     if (tg.kind === 'menu') {
       const menu = isMenu(image, tg.menu)
-      if (menu === undefined) errs.push(`${at}: menu capsule ${String(tg.menu)} does not exist`)
-      else if (!menu) errs.push(`${at}: ${String(tg.menu)} is not a menu`)
+      if (menu === undefined) errs.push(said('cas.check.keymap.menu_missing', { at, menu: String(tg.menu) }))
+      else if (!menu) errs.push(said('cas.check.keymap.not_menu', { at, menu: String(tg.menu) }))
     }
-    if ((tg.kind === 'capsule' || tg.capsule) && !Object.hasOwn(image.capsules, String(tg.capsule))) errs.push(`${at}: capsule ${String(tg.capsule)} does not exist`)
+    if ((tg.kind === 'capsule' || tg.capsule) && !Object.hasOwn(image.capsules, String(tg.capsule))) errs.push(said('cas.check.keymap.capsule', { at, capsule: String(tg.capsule) }))
     if (trigger.kind === 'hold_wheel') {
       const steps = (tg.kind === 'action' && STEPPABLE_ACTIONS.has(String(tg.action))) || (tg.kind === 'setting' && (tg.do === 'step' || tg.do === 'cycle'))
-      if (!steps) errs.push(`${at}: the wheel steps forward and back, but ${tg.kind === 'action' ? String(tg.action) : tg.kind === 'setting' ? `${String(tg.do)} ${String(tg.setting)}` : String(tg.kind)} can't`)
+      if (!steps) errs.push(said('cas.check.keymap.wheel', { at, target: tg.kind === 'action' ? String(tg.action) : tg.kind === 'setting' ? `${String(tg.do)} ${String(tg.setting)}` : String(tg.kind) }))
     }
   }
 }
@@ -928,130 +929,130 @@ function checkValue(image: AppImage, vt: Fields, v: unknown, path: string, errs:
   const t = typeOf(v), n = v as number, s = v as string, r = v as Fields
   const bad = (msg: string) => { errs.push(`${path}: ${msg}`) }
   switch (vt.kind) {
-    case 'bool': if (t !== 'boolean') bad(`expected true/false, got ${JSON.stringify(v)}`); break
+    case 'bool': if (t !== 'boolean') bad(said('cas.check.bool', { got: JSON.stringify(v) })); break
     case 'int':
-      if (t !== 'integer') { bad(`expected a whole number, got ${JSON.stringify(v)}`); break }
+      if (t !== 'integer') { bad(said('cas.check.int', { got: JSON.stringify(v) })); break }
       if ((n < (vt.min as number) || n > (vt.max as number)) && !((vt.special ?? []) as Fields[]).some(x => x.value === v))
-        bad(`${n} is outside ${String(vt.min)}..${String(vt.max)}${vt.unit ? ' ' + String(vt.unit) : ''}`)
+        bad(said('cas.check.range', { value: n, min: String(vt.min), max: String(vt.max), unit: vt.unit ? ' ' + String(vt.unit) : '' }))
       break
     case 'decimal':
-      if (t !== 'string' || !DECIMAL.test(s)) { bad(`expected an exact decimal string, got ${JSON.stringify(v)}`); break }
-      if (vt.min !== undefined && decimalInteger(s) < decimalInteger(String(vt.min))) bad(`${s} is below ${String(vt.min)}`)
-      if (vt.max !== undefined && decimalInteger(s) > decimalInteger(String(vt.max))) bad(`${s} is above ${String(vt.max)}`)
+      if (t !== 'string' || !DECIMAL.test(s)) { bad(said('cas.check.decimal', { got: JSON.stringify(v) })); break }
+      if (vt.min !== undefined && decimalInteger(s) < decimalInteger(String(vt.min))) bad(said('cas.check.below', { value: s, min: String(vt.min) }))
+      if (vt.max !== undefined && decimalInteger(s) > decimalInteger(String(vt.max))) bad(said('cas.check.above', { value: s, max: String(vt.max) }))
       break
     case 'optional':
       if (v !== null) checkValue(image, vt.of as Fields, v, path, errs)
       break
     case 'union': {
-      if (t !== 'object') { bad('expected a tagged union record'); break }
-      for (const k of Object.keys(r)) if (k !== 'case' && k !== 'value') bad(`unknown union field "${k}"`)
+      if (t !== 'object') { bad(said('cas.check.union')); break }
+      for (const k of Object.keys(r)) if (k !== 'case' && k !== 'value') bad(said('cas.check.union.field', { field: k }))
       const cases = vt.cases as Record<string, Fields>
-      if (typeof r.case !== 'string' || !Object.hasOwn(cases, r.case)) { bad(`unknown union case ${JSON.stringify(r.case)}`); break }
-      if (!Object.hasOwn(r, 'value')) bad('union is missing "value"')
+      if (typeof r.case !== 'string' || !Object.hasOwn(cases, r.case)) { bad(said('cas.check.union.case', { case: JSON.stringify(r.case) })); break }
+      if (!Object.hasOwn(r, 'value')) bad(said('cas.check.union.value'))
       else checkValue(image, cases[r.case], r.value, `${path}.value`, errs)
       break
     }
     case 'interval': {
-      if (t !== 'object') { bad('expected an interval record'); break }
+      if (t !== 'object') { bad(said('cas.check.interval')); break }
       const before = errs.length, of = vt.of as Fields
-      for (const k of Object.keys(r)) if (!['lo', 'hi', 'best', 'lo_inclusive', 'hi_inclusive'].includes(k)) bad(`unknown interval field "${k}"`)
-      for (const k of ['lo_inclusive', 'hi_inclusive']) if (Object.hasOwn(r, k) && typeof r[k] !== 'boolean') bad(`${k} must be true/false`)
-      if (Object.hasOwn(r, 'best') && !vt.with_best) bad('best requires with_best: true')
+      for (const k of Object.keys(r)) if (!['lo', 'hi', 'best', 'lo_inclusive', 'hi_inclusive'].includes(k)) bad(said('cas.check.interval.field', { field: k }))
+      for (const k of ['lo_inclusive', 'hi_inclusive']) if (Object.hasOwn(r, k) && typeof r[k] !== 'boolean') bad(said('cas.check.interval.flag', { field: k }))
+      if (Object.hasOwn(r, 'best') && !vt.with_best) bad(said('cas.check.interval.best'))
       for (const k of ['lo', 'hi', 'best']) if (Object.hasOwn(r, k)) checkValue(image, of, r[k], `${path}.${k}`, errs)
       if (errs.length !== before) break
       const number = (x: unknown) => of.kind === 'decimal' ? decimalInteger(x as string) : x as number
       const has = (k: string) => Object.hasOwn(r, k)
-      if (has('lo') && has('hi') && number(r.lo) > number(r.hi)) bad('interval lo is above hi')
+      if (has('lo') && has('hi') && number(r.lo) > number(r.hi)) bad(said('cas.check.interval.order'))
       if (has('best')) {
-        if (has('lo') && (number(r.best) < number(r.lo) || (number(r.best) === number(r.lo) && r.lo_inclusive === false))) bad('interval best is below its lower bound')
-        if (has('hi') && (number(r.best) > number(r.hi) || (number(r.best) === number(r.hi) && r.hi_inclusive === false))) bad('interval best is above its upper bound')
+        if (has('lo') && (number(r.best) < number(r.lo) || (number(r.best) === number(r.lo) && r.lo_inclusive === false))) bad(said('cas.check.interval.best_below'))
+        if (has('hi') && (number(r.best) > number(r.hi) || (number(r.best) === number(r.hi) && r.hi_inclusive === false))) bad(said('cas.check.interval.best_above'))
       }
       break
     }
     case 'date': {
       const m = typeof v === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v)
-      if (!m) { bad('expected date YYYY-MM-DD'); break }
+      if (!m) { bad(said('cas.check.date')); break }
       const year = +m[1], month = +m[2], day = +m[3]
       const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
       const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-      if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) bad(`invalid calendar date ${s}`)
+      if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) bad(said('cas.check.date.calendar', { value: s }))
       break
     }
     case 'time_of_day':
-      if (t !== 'integer' || n < 0 || n > 86399999) bad('expected time_of_day 0..86399999 ms after midnight')
+      if (t !== 'integer' || n < 0 || n > 86399999) bad(said('cas.check.time_of_day'))
       break
     case 'zone':
-      if (typeof v !== 'string' || !/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z][A-Za-z0-9_+-]*)*$/.test(v)) bad('expected an IANA-shaped zone name')
+      if (typeof v !== 'string' || !/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z][A-Za-z0-9_+-]*)*$/.test(v)) bad(said('cas.check.zone'))
       break
     case 'text': {
-      if (t !== 'string') { bad(`expected text, got ${JSON.stringify(v)}`); break }
+      if (t !== 'string') { bad(said('cas.check.text', { got: JSON.stringify(v) })); break }
       const bytes = new TextEncoder().encode(s).length
-      if (bytes > (vt.max_bytes as number)) bad(`text is ${bytes} bytes, over ${String(vt.max_bytes)}`)
-      if (vt.format === 'token' && !TOKEN.test(s)) bad(`${JSON.stringify(v)} is not a token`)
-      if (vt.format === 'text_key' && !DOTTED.test(s)) bad(`${JSON.stringify(v)} is not a text key`)
-      if (vt.format === 'uri' && !/^https:\/\/[^\s]+$/.test(s)) bad(`${JSON.stringify(v)} is not an https address`)
+      if (bytes > (vt.max_bytes as number)) bad(said('cas.check.text.bytes', { bytes, max: String(vt.max_bytes) }))
+      if (vt.format === 'token' && !TOKEN.test(s)) bad(said('cas.check.token', { value: JSON.stringify(v) }))
+      if (vt.format === 'text_key' && !DOTTED.test(s)) bad(said('cas.check.text_key', { value: JSON.stringify(v) }))
+      if (vt.format === 'uri' && !/^https:\/\/[^\s]+$/.test(s)) bad(said('cas.check.uri', { value: JSON.stringify(v) }))
       break
     }
-    case 'choice': if (!(vt.values as unknown[]).includes(v)) bad(`${JSON.stringify(v)} is not one of ${(vt.values as unknown[]).join(', ')}`); break
+    case 'choice': if (!(vt.values as unknown[]).includes(v)) bad(said('cas.check.choice', { value: JSON.stringify(v), values: (vt.values as unknown[]).join(', ') })); break
     case 'colour':
-      if (t === 'string') { if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(s)) bad(`${JSON.stringify(v)} is not #rrggbb or #rrggbbaa`) }
+      if (t === 'string') { if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(s)) bad(said('cas.check.colour', { value: JSON.stringify(v) })) }
       else if (t === 'object' && Object.keys(r).length === 1 && typeof r.token === 'string') checkToken(image, r, 'colour', path, errs)
-      else bad('expected a colour or {"token": name}')
+      else bad(said('cas.check.colour.kind'))
       break
     case 'length': {
       const m = t === 'string' && /^(?:(\d+)(px|%)|auto)$/.exec(s)
-      if (!m) { bad('expected "<n>px", "<n>%" or "auto"'); break }
+      if (!m) { bad(said('cas.check.length')); break }
       const unit = s === 'auto' ? 'auto' : m[2] === 'px' ? 'px' : 'percent'
-      if (!(vt.units as string[]).includes(unit)) bad(`${unit} is not allowed here`)
-      if (unit === 'px' && ((vt.min_px !== undefined && +m[1] < (vt.min_px as number)) || (vt.max_px !== undefined && +m[1] > (vt.max_px as number)))) bad(`${s} is out of range`)
+      if (!(vt.units as string[]).includes(unit)) bad(said('cas.check.length.unit', { unit }))
+      if (unit === 'px' && ((vt.min_px !== undefined && +m[1] < (vt.min_px as number)) || (vt.max_px !== undefined && +m[1] > (vt.max_px as number)))) bad(said('cas.check.length.range', { value: s }))
       break
     }
-    case 'duration': if (t !== 'integer' || n < (vt.min_ms as number) || n > (vt.max_ms as number)) bad(`expected ${String(vt.min_ms)}..${String(vt.max_ms)} ms, got ${JSON.stringify(v)}`); break
-    case 'timestamp': if (t !== 'integer' || n < 0) bad(`expected milliseconds since 1970, got ${JSON.stringify(v)}`); break
+    case 'duration': if (t !== 'integer' || n < (vt.min_ms as number) || n > (vt.max_ms as number)) bad(said('cas.check.duration', { min: String(vt.min_ms), max: String(vt.max_ms), got: JSON.stringify(v) })); break
+    case 'timestamp': if (t !== 'integer' || n < 0) bad(said('cas.check.timestamp', { got: JSON.stringify(v) })); break
     case 'ref':
-      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' || vt.to === 'theme' ? TOKEN : DOTTED).test(s)) { bad(`expected a ${String(vt.to)} id, got ${JSON.stringify(v)}`); break }
-      if (vt.to === 'setting' && !definition(image, s)) bad(`setting "${s}" does not exist`)
+      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' || vt.to === 'theme' ? TOKEN : DOTTED).test(s)) { bad(said('cas.check.ref', { to: String(vt.to), got: JSON.stringify(v) })); break }
+      if (vt.to === 'setting' && !definition(image, s)) bad(said('cas.check.ref.setting', { value: s }))
       // The image carries the types its capsules use, not the whole world's.
-      if (vt.to === 'type' && !Object.values(image.capsules).some(c => c.declaration.type.id === s)) bad(`type "${s}" is not in the image`)
-      if (vt.to === 'capsule' && !Object.hasOwn(image.capsules, s)) bad(`capsule "${s}" does not exist`)
+      if (vt.to === 'type' && !Object.values(image.capsules).some(c => c.declaration.type.id === s)) bad(said('cas.check.ref.type', { value: s }))
+      if (vt.to === 'capsule' && !Object.hasOwn(image.capsules, s)) bad(said('cas.check.ref.capsule', { value: s }))
       // Goal 1: the image carries every theme the world holds, so a theme it lacks is one the store would refuse.
-      if (vt.to === 'theme' && !Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, s)) bad(`theme "${s}" is not in the image`)
+      if (vt.to === 'theme' && !Object.hasOwn({ ...image.themes, [image.theme.id]: image.theme }, s)) bad(said('cas.check.ref.theme', { value: s }))
       break
     case 'list': {
-      if (t !== 'array') { bad('expected a list'); break }
+      if (t !== 'array') { bad(said('cas.check.list')); break }
       const list = v as unknown[]
-      if (list.length > (vt.max_items as number)) bad(`more than ${String(vt.max_items)} items`)
-      if (vt.min_items !== undefined && list.length < (vt.min_items as number)) bad(`fewer than ${String(vt.min_items)} items`)
-      if (vt.unique && new Set(list.map(canonical)).size !== list.length) bad('items repeat')
+      if (list.length > (vt.max_items as number)) bad(said('cas.check.list.max', { max: String(vt.max_items) }))
+      if (vt.min_items !== undefined && list.length < (vt.min_items as number)) bad(said('cas.check.list.min', { min: String(vt.min_items) }))
+      if (vt.unique && new Set(list.map(canonical)).size !== list.length) bad(said('cas.check.list.unique'))
       list.forEach((x, i) => checkValue(image, vt.item as Fields, x, `${path}[${i}]`, errs))
       break
     }
     case 'map':
-      if (t !== 'object') { bad('expected keyed entries'); break }
-      if (Object.keys(r).length > (vt.max_entries as number)) bad(`more than ${String(vt.max_entries)} entries`)
-      for (const [k, x] of Object.entries(r)) { if (!TOKEN.test(k)) bad(`key ${JSON.stringify(k)} is not a token`); checkValue(image, vt.value as Fields, x, `${path}.${k}`, errs) }
+      if (t !== 'object') { bad(said('cas.check.map')); break }
+      if (Object.keys(r).length > (vt.max_entries as number)) bad(said('cas.check.map.max', { max: String(vt.max_entries) }))
+      for (const [k, x] of Object.entries(r)) { if (!TOKEN.test(k)) bad(said('cas.check.map.key', { key: JSON.stringify(k) })); checkValue(image, vt.value as Fields, x, `${path}.${k}`, errs) }
       break
     case 'object': {
-      if (t !== 'object') { bad('expected a record'); break }
+      if (t !== 'object') { bad(said('cas.check.object')); break }
       const fields = vt.fields as Record<string, Fields>
-      for (const k of Object.keys(r)) if (!Object.hasOwn(fields, k)) bad(`unknown field "${k}"`)
-      for (const k of (vt.required ?? []) as string[]) if (!Object.hasOwn(r, k)) bad(`missing "${k}"`)
+      for (const k of Object.keys(r)) if (!Object.hasOwn(fields, k)) bad(said('cas.check.object.field', { field: k }))
+      for (const k of (vt.required ?? []) as string[]) if (!Object.hasOwn(r, k)) bad(said('cas.check.object.missing', { field: k }))
       for (const [k, x] of Object.entries(r)) if (Object.hasOwn(fields, k)) checkValue(image, fields[k], x, `${path}.${k}`, errs)
       break
     }
-    case 'signal': bad('a signal has no stored value'); break
-    case 'secret': bad('a secret has no value here; a record names only its handle and revision'); break
+    case 'signal': bad(said('cas.check.signal')); break
+    case 'secret': bad(said('cas.check.secret')); break
     case 'style': checkStyle(image, v, path, errs); break
     case 'keymap':
-      if (!fitsSchema('urn:capsuleer:keymap:1', 'Keymap', v)) bad('does not match the keymap schema')
+      if (!fitsSchema('urn:capsuleer:keymap:1', 'Keymap', v)) bad(said('cas.check.keymap'))
       else checkKeymapValue(image, r, path, errs)
       break
     case 'menu':
-      if (!fitsSchema('urn:capsuleer:menu:1', 'Menu', v)) bad('does not match the menu schema')
+      if (!fitsSchema('urn:capsuleer:menu:1', 'Menu', v)) bad(said('cas.check.menu'))
       else for (const { item, at } of menuItems(r.items as Fields[], path))
-        if (item.kind === 'setting' && !definition(image, String(item.setting))) errs.push(`${at}: menu offers unknown setting ${String(item.setting)}`)
+        if (item.kind === 'setting' && !definition(image, String(item.setting))) errs.push(said('cas.check.menu.setting', { at, setting: String(item.setting) }))
       break
-    default: bad(`unknown value type ${String(vt.kind)}`)
+    default: bad(said('cas.check.kind', { kind: String(vt.kind) }))
   }
 }
 // Why a stored value doesn't fit its setting, or undefined when it fits.
@@ -1071,33 +1072,34 @@ export { misfit as settingMisfit }
 export function shapeMisfit(vt: Fields, v: unknown, path = 'value'): string | undefined {
   const t = typeOf(v), r = v as Fields
   let shown = ''
-  try { shown = `, got ${JSON.stringify(v)}` } catch { /* named without its value */ }
-  const want = (fits: boolean, what: string) => fits ? undefined : `${path}: expected ${what}${shown}`
+  try { shown = said('cas.check.got', { got: JSON.stringify(v) }) } catch { /* named without its value */ }
+  const want = (fits: boolean, what: string) => fits ? undefined : said('cas.check.shape', { path, what: said(what), got: shown })
   const first = (checks: Iterable<string | undefined>) => { for (const why of checks) if (why) return why }
   switch (vt.kind) {
-    case 'bool': return want(t === 'boolean', 'true/false')
-    case 'int': case 'duration': case 'timestamp': case 'time_of_day': return want(t === 'integer', 'a whole number')
-    case 'decimal': case 'text': case 'date': case 'zone': case 'ref': case 'length': return want(t === 'string', 'text')
-    case 'choice': return want(Array.isArray(vt.values) && vt.values.includes(v), `one of ${(vt.values as unknown[]).join(', ')}`)
-    case 'colour': return want(t === 'string' || (t === 'object' && typeof r.token === 'string'), 'a colour or {"token": name}')
+    case 'bool': return want(t === 'boolean', 'cas.check.shape.bool')
+    case 'int': case 'duration': case 'timestamp': case 'time_of_day': return want(t === 'integer', 'cas.check.shape.int')
+    case 'decimal': case 'text': case 'date': case 'zone': case 'ref': case 'length': return want(t === 'string', 'cas.check.shape.text')
+    case 'choice': return Array.isArray(vt.values) && vt.values.includes(v) ? undefined
+      : said('cas.check.shape', { path, what: said('cas.check.shape.choice', { values: (vt.values as unknown[]).join(', ') }), got: shown })
+    case 'colour': return want(t === 'string' || (t === 'object' && typeof r.token === 'string'), 'cas.check.shape.colour')
     case 'optional': return v === null ? undefined : shapeMisfit(vt.of as Fields, v, path)
-    case 'list': return want(t === 'array', 'a list') ?? first((v as unknown[]).map((x, i) => shapeMisfit(vt.item as Fields, x, `${path}[${i}]`)))
-    case 'map': return want(t === 'object', 'keyed entries') ?? first(Object.entries(r).map(([k, x]) => shapeMisfit(vt.value as Fields, x, `${path}.${k}`)))
+    case 'list': return want(t === 'array', 'cas.check.shape.list') ?? first((v as unknown[]).map((x, i) => shapeMisfit(vt.item as Fields, x, `${path}[${i}]`)))
+    case 'map': return want(t === 'object', 'cas.check.shape.map') ?? first(Object.entries(r).map(([k, x]) => shapeMisfit(vt.value as Fields, x, `${path}.${k}`)))
     case 'object': {
       const fields = vt.fields as Record<string, Fields>
-      return want(t === 'object', 'a record') ?? first(Object.entries(r).map(([k, x]) => Object.hasOwn(fields, k)
-        ? shapeMisfit(fields[k], x, `${path}.${k}`) : `${path}: unknown field "${k}"`))
+      return want(t === 'object', 'cas.check.shape.object') ?? first(Object.entries(r).map(([k, x]) => Object.hasOwn(fields, k)
+        ? shapeMisfit(fields[k], x, `${path}.${k}`) : said('cas.check.at', { path, reason: said('cas.check.object.field', { field: k }) })))
     }
     case 'union': {
       const cases = vt.cases as Record<string, Fields>
-      return want(t === 'object' && typeof r.case === 'string' && Object.hasOwn(cases, r.case), 'a tagged union record')
+      return want(t === 'object' && typeof r.case === 'string' && Object.hasOwn(cases, r.case), 'cas.check.shape.union')
         ?? shapeMisfit(cases[r.case as string], r.value, `${path}.value`)
     }
-    case 'interval': return want(t === 'object', 'an interval record')
-    case 'style': return want(t === 'object', 'a Design part style')
-    case 'keymap': return want(t === 'object', 'a keymap')
-    case 'menu': return want(t === 'object', 'a menu')
-    default: return `${path}: a ${String(vt.kind)} setting has no value here`
+    case 'interval': return want(t === 'object', 'cas.check.shape.interval')
+    case 'style': return want(t === 'object', 'cas.check.shape.style')
+    case 'keymap': return want(t === 'object', 'cas.check.shape.keymap')
+    case 'menu': return want(t === 'object', 'cas.check.shape.menu')
+    default: return said('cas.check.shape.none', { path, kind: String(vt.kind) })
   }
 }
 
@@ -1127,7 +1129,7 @@ export function fittedImage(image: AppImage): { image: AppImage; errors: StoredV
       const valued = layered && Object.values(entry.layers as Fields).some(slot => object(slot) && Object.hasOwn(slot, 'value'))
       if (!object(entry) || !POLICIES.has(policy as string) || (entry.layers !== undefined && !layered)
         || (policy !== 'off' && !valued)) {
-        ignored.push([setting, `${setting}: the compiled setting entry is ignored: it is not an entry with layers.`])
+        ignored.push([setting, said('cas.check.entry', { setting })])
         drop.push([id, setting, undefined, Object.hasOwn(GUARDED, setting)])
         continue
       }
@@ -1137,10 +1139,10 @@ export function fittedImage(image: AppImage): { image: AppImage; errors: StoredV
       for (const [layer, slot] of Object.entries(layers)) {
         if (!object(slot) || !Object.hasOwn(slot, 'value')) continue
         let why: string | undefined
-        try { why = type ? shapeMisfit(type, slot.value) : 'the setting has no known value type' }
-        catch { why = 'the value cannot be read' }
+        try { why = type ? shapeMisfit(type, slot.value) : said('cas.check.no_type') }
+        catch { why = said('cas.check.unreadable') }
         if (!why) continue
-        ignored.push([setting, `${setting}: the compiled ${layer} value is ignored: ${why}.`])
+        ignored.push([setting, said('cas.check.compiled', { setting, layer, why })])
         drop.push([id, setting, layer, layer === applies && Object.hasOwn(GUARDED, setting)])
       }
     }
@@ -1241,9 +1243,9 @@ function fill(image: AppImage, id: string, values: StoredValue[], profile: strin
     const slot = entry?.layers?.[layer] as Fields | undefined
     if (!capsule || !entry || entry.policy === 'off' || !slot || Object.hasOwn(slot, 'closed')) return undefined
     const type = definition(image, stored.setting)?.value_type
-    const why = type ? misfit(image, stored.setting, type, stored.value) : 'the setting has no known value type'
+    const why = type ? misfit(image, stored.setting, type, stored.value) : said('cas.check.no_type')
     if (why) return { capsule: stored.capsule, setting: stored.setting,
-      message: `${stored.setting}: the stored ${stored.scope} value ${JSON.stringify(stored.value)} is ignored: ${why}.` }
+      message: said('cas.check.stored', { setting: stored.setting, scope: stored.scope, value: JSON.stringify(stored.value), why }) }
     if (!copied) {
       copied = true
       capsule = { ...capsule, settings: { ...capsule.settings } }
