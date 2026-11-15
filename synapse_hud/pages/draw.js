@@ -123,8 +123,8 @@
   function faceOf(ctx, n) {
     var state = ctx.view.states[n.id], f = n.fields, st = (f.states || {})[state] || {};
     var value = ctx.view.values.hasOwnProperty(n.id) ? ctx.view.values[n.id] : f.value;
-    return {state: state || null, value: value,
-            label: fill(st.label || f.label || n.label, value), icon: st.icon || f.icon};
+    return {state: state || null, value: value, label: fill(st.label || f.label || n.label, value), icon: st.icon || f.icon,
+            tooltip: st.tooltip || f.tooltip || n.description};
   }
   function button(ctx, n) {
     var face = faceOf(ctx, n), b = el("button", "key"), show = n.settings.item_style || "icons";
@@ -321,14 +321,14 @@
   function tooltipBox(ctx, id) {
     var n = ctx.model.nodes[id];
     if (!n) return null;
-    var face = n.kind === "button" ? faceOf(ctx, n) : {label: n.fields.label || n.label};
+    var face = n.kind === "button" ? faceOf(ctx, n) : {label: n.fields.label || n.label, tooltip: n.fields.tooltip || n.description};
     var parts = style(ctx, "button").options.tooltip || ["label", "hotkey", "description"];
     var tip = el("div", "tip"); tip.setAttribute("role", "tooltip");
     var tl = el("div", "tl");
     if (parts.indexOf("label") >= 0) tl.appendChild(el("span", null, face.label));
     if (parts.indexOf("hotkey") >= 0 && n.fields.hotkey) tl.appendChild(el("kbd", null, n.fields.hotkey));
     tip.appendChild(tl);
-    if (parts.indexOf("description") >= 0) tip.appendChild(el("div", "d", n.fields.tooltip || n.description));
+    if (parts.indexOf("description") >= 0) tip.appendChild(el("div", "d", face.tooltip));
     return tip;
   }
   // Places an overlay under (or, with no room, over) the element it belongs to, inside the frame: the menu style's

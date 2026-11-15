@@ -64,8 +64,10 @@ MONITORENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, H, wt.HDC, ctypes.POINTER(wt.RECT)
 WM_QUIT, WM_INPUT, RID_INPUT, RIM_TYPEMOUSE = 0x0012, 0x00FF, 0x10000003, 0
 RIDEV_REMOVE, RIDEV_INPUTSINK = 0x1, 0x100
 HWND_MESSAGE = H(-3)
-# Every mouse button's press and release (left, right, middle, X1, X2) as RAWMOUSE.usButtonFlags bits.
-BUTTON_DOWN, BUTTON_UP = 0x1 | 0x4 | 0x10 | 0x40 | 0x100, 0x2 | 0x8 | 0x20 | 0x80 | 0x200
+# RAWMOUSE.usButtonFlags for the device's own left and right buttons (with SM_SWAPBUTTON set, Windows makes the right
+# one the primary button).
+LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP = 0x1, 0x2, 0x4, 0x8
+KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -208,12 +210,6 @@ def rect(hwnd):
     return [r.left, r.top, r.right - r.left, r.bottom - r.top]
 
 
-def cursor():
-    pt = wt.POINT()
-    user32.GetCursorPos(ctypes.byref(pt))
-    return pt.x, pt.y
-
-
 def primary_button_down():
     vk = VK_RBUTTON if user32.GetSystemMetrics(SM_SWAPBUTTON) else VK_LBUTTON
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
@@ -243,34 +239,46 @@ def monitors():
     return out
 
 
-def buttons(raw):
-    """The presses and releases in one raw mouse report (RAWINPUT), in order, as ("down" | "up", injected). Injected
-    means it came with no device handle: input a program makes up (SendInput, mouse_event) has none, which Microsoft
-    does not document but the IMP-0010 VM showed; Microsoft documents that a precision touchpad can give none too.
-    Either way it fails closed: a report with no device never counts as the owner's hand on his mouse."""
-    flags, injected = raw.mouse.usButtonFlags, not raw.header.hDevice
+def buttons(raw, swapped=False):
+    """The primary button's presses and releases in one raw mouse report (RAWINPUT), in order ("down" | "up"), and
+    whether the report is injected. The page acts only on the primary button (its click, and pointerdown with button
+    0), so no other button is ever paired with a page click. Injected means it came with no device handle: input a
+    program makes up (SendInput, mouse_event) has none, which Microsoft does not document but the IMP-0010 VM showed;
+    Microsoft documents that a precision touchpad can give none too. Either way it fails closed: a report with no device
+    never counts as the owner's hand on his mouse."""
+    flags = raw.mouse.usButtonFlags
+    down, up = (RIGHT_DOWN, RIGHT_UP) if swapped else (LEFT_DOWN, LEFT_UP)
     out = []
-    if flags & BUTTON_DOWN:
-        out.append(("down", injected))
-    if flags & BUTTON_UP:
-        out.append(("up", injected))
-    return out
+    if flags & down:
+        out.append("down")
+    if flags & up:
+        out.append("up")
+    return out, not raw.header.hDevice
 
 
 class Clicks:
-    """Mouse button presses and releases as Windows saw them, from Raw Input (WM_INPUT, RIDEV_INPUTSINK) on a hidden
-    message-only window on a thread of its own while start()ed: when, where (the cursor when Windows posted it, device
-    pixels) and whether it came with no device (buttons()). The trusted ask surface counts only a press and release
-    from a device. Raw Input only gets a copy: Windows never waits for this thread, so it cannot slow the mouse or drop
-    anything, and no window's input is taken."""
+    """The primary mouse button's presses and releases as Windows saw them, from Raw Input (WM_INPUT,
+    RIDEV_INPUTSINK) on a hidden message-only window on a thread of its own while start()ed: when, where (the cursor
+    when Windows posted it, device pixels) and whether it came with no device (buttons()). The trusted ask surface
+    counts only a press and release from a device, and each one once (take()). It also adds up the cursor's moves that
+    came with real reports (moved()) and whether a device holds the primary button (held()), so an edit-mode drag
+    follows the owner's hand and nothing a program makes up. Raw Input only gets a copy: Windows never waits for this
+    thread, so it cannot slow the mouse or drop anything, and no window's input is taken."""
 
     def __init__(self, clock=time.monotonic):
         self.clock = clock
-        self.lock = threading.Lock()  # Held only to read or write last.
+        self.lock = threading.Lock()  # Held only to read or write what was seen.
         self.changed = threading.Condition(self.lock)
         self.life = threading.Lock()  # start and stop one at a time, so there is never a second watcher.
-        self.last = {}  # "down" | "up" -> (at, x, y, injected)
+        self._forget()
         self.thread, self.thread_id, self.on = None, 0, False
+
+    def _forget(self):
+        self.events = []  # (number, "down" | "up", at, x, y, injected), oldest first, not yet used by a page click.
+        self.count = 0
+        self.pt = None  # The cursor at the last report of any kind.
+        self.real_moved = (0, 0)  # The cursor's moves that came with real reports, added up (device px).
+        self.real_held = False
 
     def start(self):
         """Watch from now on (a press seen before start() never counts); returns whether it is watching."""
@@ -278,7 +286,7 @@ class Clicks:
             if self.thread is not None and self.thread.is_alive():
                 return self.on
             with self.lock:
-                self.last = {}
+                self._forget()
             ready = threading.Event()
             self.thread = threading.Thread(target=self._run, args=(ready,), daemon=True, name="clicks")
             self.thread.start()
@@ -292,17 +300,41 @@ class Clicks:
                 user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)
                 thread.join(5)
             with self.lock:
-                self.last = {}
+                self._forget()
 
-    def seen(self):
-        with self.lock:
-            return dict(self.last)
-
-    def wait(self, test, timeout):
-        """Whether test(seen) holds, waiting up to timeout for it to: Windows posts the raw input here as it sends the
-        click on to the page, so the page's message about the click can arrive first."""
+    def take(self, match, timeout):
+        """Whether match(events) names presses and releases seen (by their numbers), waiting up to timeout for it to:
+        Windows posts the raw input here as it sends the click on to the page, so the page's message about the click
+        can arrive first. Those named are used up: each real press and release counts for one page message at most."""
         with self.changed:
-            return self.changed.wait_for(lambda: test(dict(self.last)), timeout)
+            got = self.changed.wait_for(lambda: match(list(self.events)), timeout)
+            if got:
+                self.events = [e for e in self.events if e[0] not in got]
+            return bool(got)
+
+    def moved(self):
+        with self.lock:
+            return self.real_moved
+
+    def held(self):
+        with self.lock:
+            return self.real_held
+
+    def record(self, injected, x, y, presses=()):
+        """One raw mouse report: where the cursor was when Windows posted it, and the primary button's presses and
+        releases in it. A real report's move since the last report counts as the owner's; an injected one's never does."""
+        with self.changed:
+            if self.pt is not None and not injected:
+                self.real_moved = (self.real_moved[0] + x - self.pt[0], self.real_moved[1] + y - self.pt[1])
+            self.pt = (x, y)
+            for kind in presses:
+                self.count += 1
+                self.events.append((self.count, kind, self.clock(), x, y, injected))
+                if not injected:
+                    self.real_held = kind == "down"
+            if presses:
+                del self.events[:-KEEP]
+                self.changed.notify_all()
 
     def _input(self, handle, pt):
         raw, size = RAWINPUT(), wt.UINT(ctypes.sizeof(RAWINPUT))
@@ -310,12 +342,8 @@ class Clicks:
                                      ctypes.sizeof(RAWINPUTHEADER))
         if got in (0, 0xFFFFFFFF) or raw.header.dwType != RIM_TYPEMOUSE:
             return
-        events = buttons(raw)
-        if events:
-            with self.changed:
-                for kind, injected in events:
-                    self.last[kind] = (self.clock(), pt.x, pt.y, injected)
-                self.changed.notify_all()
+        presses, injected = buttons(raw, bool(user32.GetSystemMetrics(SM_SWAPBUTTON)))
+        self.record(injected, pt.x, pt.y, presses)
 
     def _run(self, ready):
         self.thread_id = kernel32.GetCurrentThreadId()

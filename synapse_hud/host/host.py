@@ -18,15 +18,17 @@ the view) bring a window to the front; redraws, fits and moves keep its place. A
 are lifted again, and the ask surface last, so it stays above every other window.
 
 Edit mode (the view's edit flag, turned on and off by the edit capability): docks show their title bar as their
-title_bar setting says; dragging the title bar moves a dock, the corner grip resizes it; on release the move is
-written back as the dock's placement offsets and the size as sizing {mode: resizable, size}. Locked docks do not move.
+title_bar setting says; dragging the title bar moves a dock, the corner grip resizes it, by the owner's own mouse movement
+only (Raw Input; a program moving the cursor moves nothing); on release the move is written back as the dock's
+placement offsets and the size as sizing {mode: resizable, size}. Locked docks do not move.
 
 The trusted ask surface: the dock hud.ask (in the sealed store.surfaces, which agents can neither see nor change)
 shows the oldest pending ask, naming the caller, the action and the node, above every other window. Only a real mouse
 click on its Approve or Refuse button answers it: the press and the release seen by Raw Input
 (win32.Clicks) as not injected (no SendInput or mouse_event from any program counts), both inside the window, pressed
 at least the permission defaults' answer_after_s after this ask was drawn there (a click meant for what was under the
-pointer before never answers it), on the ask the page drew (its press names it). The host itself then calls
+pointer before never answers it), on the ask the page drew (its press names it); each real click counts once. The
+host itself then calls
 Permissions.approve or refuse with by='owner' and hands the outcome to Answers (the asking agent collects its grant
 once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
 monotonic number and is never shown as a clock time.
@@ -62,28 +64,34 @@ CLICK_FRESH_S = 2  # A release older than this when the page's press arrives was
 CATCH_UP_S = 0.25  # How long a page's click waits for the raw input of it (posted at the same time) to be read.
 
 
-def real_click(seen, rect, armed_at, now, at, scale, press=False):
-    """Whether the mouse input Raw Input saw last (win32.Clicks.seen()) is the owner's own click where the page got it:
-    the press and the release neither injected, both inside rect (the window, device px), the release where the page
-    says the click was (at: its clientX, clientY in page px, so an injected click the host reads after a real one
-    elsewhere is not passed off as it), pressed no earlier than armed_at, released at most CLICK_FRESH_S before now.
-    press: only the press so far (a drag starting), with the button still down."""
-    down, up = seen.get("down"), seen.get("up")
-    if not (down and rect and at) or armed_at is None:
-        return False
+def real_click(events, rect, armed_at, now, at, scale, press=False):
+    """The oldest of the primary button's presses and releases Raw Input saw, not yet used (win32.Clicks.take()), that
+    are the owner's own click where the page got it, as their numbers (None if there is none): a press and the release
+    right after it, neither injected, both inside rect (the window, device px), the release where the page says the
+    click was (at: its clientX, clientY in page px, so a click elsewhere is not passed off as this one), pressed no
+    earlier than armed_at, released at most CLICK_FRESH_S before now. press: only the press so far (a drag starting),
+    with no release after it yet."""
+    if not (rect and at) or armed_at is None:
+        return None
     px, py, near = rect[0] + at[0] * scale, rect[1] + at[1] * scale, 2 * scale + 2
 
     def real(event):
-        return (not event[3] and rect[0] <= event[1] < rect[0] + rect[2] and rect[1] <= event[2] < rect[1] + rect[3]
-                and armed_at <= event[0])
+        _n, _kind, t, x, y, injected = event
+        return not injected and rect[0] <= x < rect[0] + rect[2] and rect[1] <= y < rect[1] + rect[3] and armed_at <= t
 
     def here(event):
-        return abs(event[1] - px) <= near and abs(event[2] - py) <= near
+        return abs(event[3] - px) <= near and abs(event[4] - py) <= near
 
-    if press:
-        return real(down) and here(down) and (up is None or up[0] < down[0]) and now - down[0] <= CLICK_FRESH_S
-    return (up is not None and real(down) and real(up) and here(up) and down[0] <= up[0]
-            and now - up[0] <= CLICK_FRESH_S)
+    for i, down in enumerate(events):
+        if down[1] != "down" or not real(down):
+            continue
+        after = events[i + 1:]
+        if press:
+            if here(down) and now - down[2] <= CLICK_FRESH_S and not any(e[1] == "up" for e in after):
+                return (down[0],)
+        elif after and after[0][1] == "up" and real(after[0]) and here(after[0]) and now - after[0][2] <= CLICK_FRESH_S:
+            return down[0], after[0][0]
+    return None
 
 
 class Api:
@@ -337,13 +345,14 @@ class Host:
     def by_owner(self, window, message, armed_at=float("-inf"), press=False):
         """Whether the page's message came from the owner's own mouse click on this window (real_click): only then does
         it act as the owner. Injected input (another program's SendInput or mouse_event, voice control, eye trackers)
-        and keys (watching the keyboard would see every key he types) act as nobody."""
+        and keys (watching the keyboard would see every key he types) act as nobody. The click is used up, so it never
+        counts for a second message (an injected click at the same spot read while waiting for it, say)."""
         at = (message.get("x"), message.get("y"))
         if message.get("pointer") is not True or not all(
                 isinstance(v, (int, float)) and not isinstance(v, bool) for v in at):
             return False
         rect, scale = win32.rect(window.hwnd), win32.scale(window.hwnd)
-        return self.clicks.wait(lambda seen: real_click(seen, rect, armed_at, self.clock(), at, scale, press),
+        return self.clicks.take(lambda events: real_click(events, rect, armed_at, self.clock(), at, scale, press),
                                 CATCH_UP_S)
 
     def _prepare(self, browser):
@@ -600,7 +609,7 @@ class Host:
         settings = self.settings(window.node_id)
         if window.ask or not self.view.edit or (settings.get("frame") or {}).get("locked") or not window.dock:
             return
-        sx, sy = win32.cursor()
+        sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
         scale = win32.scale(window.hwnd)
         bounds = place.work(settings.get("placement") or {}, win32.monitors())
@@ -609,8 +618,9 @@ class Host:
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
         try:
-            while win32.primary_button_down() and time.monotonic() < until and not window.closed:
-                cx, cy = win32.cursor()
+            while self.clicks.held() and win32.primary_button_down() and time.monotonic() < until \
+                    and not window.closed:
+                cx, cy = self.clicks.moved()
                 if what == "move":
                     nx, ny, _, _ = place.inside([r0[0] + cx - sx, r0[1] + cy - sy, r0[2], r0[3]], bounds)
                     dx, dy = nx - r0[0], ny - r0[1]
