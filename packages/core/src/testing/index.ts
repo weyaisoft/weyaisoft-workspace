@@ -14,6 +14,7 @@ export {
   type PendingJob,
 } from "./memory-adapter.js";
 export { githubForTesting, type GithubTestingOrigins } from "./github.js";
+export { memorySender, type MemorySender } from "./email.js";
 export {
   runStorageContract,
   type ContractTestApi,

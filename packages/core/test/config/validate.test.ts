@@ -320,7 +320,7 @@ const limits: Limit[] = [
   { setting: "refresh.reuseGraceSeconds", min: 0, max: 60 },
   { setting: "reverification.maxAgeSeconds", min: 60, max: 3_600 },
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
-  // Each of the thirteen buckets by name.
+  // Each of the fifteen buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -335,6 +335,8 @@ const limits: Limit[] = [
     "token",
     "passkey_signin",
     "organization_create",
+    "email_send",
+    "email_recipient",
   ].flatMap((bucket): Limit[] => [
     { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
     { setting: `rateLimits.${bucket}.windowSeconds`, min: 1, max: 86_400 },
@@ -439,6 +441,8 @@ describe("TST-0057 configuration validator", () => {
         token: { limit: 20, windowSeconds: 600 },
         passkey_signin: { limit: 20, windowSeconds: 600 },
         organization_create: { limit: 10, windowSeconds: 600 },
+        email_send: { limit: 10, windowSeconds: 3_600 },
+        email_recipient: { limit: 5, windowSeconds: 3_600 },
       },
       authEvents: { retentionSeconds: 7_776_000 },
       admins: { userIds: [] },
@@ -457,6 +461,8 @@ describe("TST-0057 configuration validator", () => {
         creation: "anyone",
         invitationUrl: null,
       },
+      email: { sender: null, templates: null },
+      emailAuth: { code: false, link: false, signUp: false },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });

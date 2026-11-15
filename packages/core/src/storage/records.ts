@@ -381,6 +381,30 @@ export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
 /** A role key (ARC-0082): a lower-case letter, then lower-case letters, digits, - and _, at most 32 characters. */
 export const ROLE_KEY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
 
+/** What an email challenge is for (review 15 sections 1 and 2): signing in, signing up, verifying an address, a reset. */
+export const EMAIL_CHALLENGE_PURPOSES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password"] as const);
+export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
+
+/**
+ * emailChallenges: one code and link sent to an address (ARC-0096). `emailLower` is the address as normalizeEmail gives
+ * it. `codeHash` and `linkHash` are HMAC-SHA-256 values in base64url made by the caller with the key of the
+ * email-challenge HKDF label, never the code, the link token or the link (review 15 section 1). `binding` is the random
+ * id the sealed email cookie of the browser that asked holds beside the row's id. `attempts` counts wrong codes; the
+ * fifth deletes the row. `userId` and `pendingPasswordHash` are for the purposes the password task adds (IMP-0103). A
+ * flow refuses a row at or past `expiresAt`, and a sweep removes it.
+ */
+export interface EmailChallengeFields {
+  purpose: EmailChallengePurpose;
+  emailLower: string;
+  userId?: string | undefined;
+  codeHash: string;
+  linkHash: string;
+  attempts: number;
+  binding: string;
+  pendingPasswordHash?: string | undefined;
+  expiresAt: number;
+}
+
 /** The tables and the fields of a row in each. */
 export interface TableFields {
   users: UserFields;
@@ -394,6 +418,7 @@ export interface TableFields {
   organizations: OrganizationFields;
   memberships: MembershipFields;
   invitations: InvitationFields;
+  emailChallenges: EmailChallengeFields;
 }
 export type TableName = keyof TableFields;
 
@@ -409,6 +434,7 @@ export const TABLE_NAMES = Object.freeze([
   "organizations",
   "memberships",
   "invitations",
+  "emailChallenges",
 ] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
@@ -428,6 +454,7 @@ export type PasskeyDoc = Doc<"passkeys">;
 export type OrganizationDoc = Doc<"organizations">;
 export type MembershipDoc = Doc<"memberships">;
 export type InvitationDoc = Doc<"invitations">;
+export type EmailChallengeDoc = Doc<"emailChallenges">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -474,6 +501,12 @@ export const INDEXES = Object.freeze({
     by_expiresAt: ["expiresAt"],
     by_creationTime: ["_creationTime"],
   }),
+  emailChallenges: Object.freeze({
+    by_linkHash: ["linkHash"],
+    by_emailLower: ["emailLower"],
+    by_expiresAt: ["expiresAt"],
+    by_creationTime: ["_creationTime"],
+  }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -487,4 +520,5 @@ export const UNIQUE_INDEXES = Object.freeze({
   organizations: Object.freeze(["by_slug"] as const),
   memberships: Object.freeze(["by_organizationId_userId"] as const),
   invitations: Object.freeze(["by_tokenHash"] as const),
+  emailChallenges: Object.freeze(["by_linkHash"] as const),
 } as const);

@@ -47,6 +47,7 @@ export const RUNNER_EVENTS = Object.freeze({
     sweepAuthCodes: "job.sweep_auth_codes.failed",
     organizationCleanupBatch: "job.organization_cleanup_batch.failed",
     sweepInvitations: "job.sweep_invitations.failed",
+    sweepEmailChallenges: "job.sweep_email_challenges.failed",
   } satisfies Record<ScheduledJob["operation"], string>,
   /** A job whose row names no operation the runner knows. */
   unknownFailed: "job.unknown.failed",

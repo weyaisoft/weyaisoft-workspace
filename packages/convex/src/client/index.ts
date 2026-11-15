@@ -7,7 +7,7 @@
 // mutations. The convex storage adapter is not exported from here or from any other entry (ARC-0015 condition 2).
 
 export { registerRoutes, type RegisterRoutesOptions } from "./http-actions.js";
-export { evoOrganizationValidator, evoSessionIdValidator, evoUserValidator } from "./hook-validators.js";
+export { evoEmailMessageValidator, evoOrganizationValidator, evoSessionIdValidator, evoUserValidator } from "./hook-validators.js";
 export { authConfigProvider, type CustomJwtProvider } from "./auth-config.js";
 export {
   getEvoIdentity,

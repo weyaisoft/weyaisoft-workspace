@@ -21,7 +21,9 @@ import type { Logger } from "../log/index.js";
 import { accountSubject } from "../ratelimit/index.js";
 import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } from "../secrets/index.js";
 import type {
+  CompleteEmailSignInOutcome,
   CompleteSignInOutcome,
+  EmailProof,
   ExchangeRefreshOutcome,
   IssuedSession,
   PasskeyAssertion,
@@ -84,7 +86,21 @@ export interface PasskeySignInOperation {
   readonly replaced: ReplacedSession | null;
 }
 
-export type IssueOperation = RotationOperation | SignInOperation | PasskeySignInOperation;
+/**
+ * An email sign-in (ARC-0095): the proof the route read (the email cookie's challenge and the code's keyed hash, or the
+ * link's keyed hash and the cookie's binding), emailAuth.signUp, the sign_in_account subject the cookie carried (null
+ * when the browser had no email cookie), the request's user agent and the session named in uat to replace, or null.
+ */
+export interface EmailSignInOperation {
+  readonly kind: "email_sign_in";
+  readonly proof: EmailProof;
+  readonly signUp: boolean;
+  readonly accountSubject: string | null;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+}
+
+export type IssueOperation = RotationOperation | SignInOperation | PasskeySignInOperation | EmailSignInOperation;
 
 /** Tokens were issued: the three signed-in cookies, and what POST {basePath}/token answers with. */
 export interface IssuedResult {
@@ -127,7 +143,8 @@ export type TransientResult =
 export interface RefusedResult {
   readonly kind: "refused";
   readonly code: "oauth_failed";
-  readonly reason: "user_refused" | "session_exists" | "counter_regressed";
+  /** other_browser: an email link opened in a browser that holds no email cookie of its challenge (ARC-0095). */
+  readonly reason: "user_refused" | "session_exists" | "counter_regressed" | "other_browser";
   readonly setCookie: readonly [];
 }
 
@@ -210,7 +227,9 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
       ? (["exchangeRefresh"] as const)
       : kind === "passkey_sign_in"
         ? (["passkeySignIn", "revokeSession"] as const)
-        : (["completeSignIn", "revokeSession"] as const);
+        : kind === "email_sign_in"
+          ? (["completeEmailSignIn", "revokeSession"] as const)
+          : (["completeSignIn", "revokeSession"] as const);
   for (const name of operations) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   if (cookies === null || typeof cookies !== "object") throw fault("ctx.cookies", "the jar createCookies returned");
   requireFunction((cookies as Record<string, unknown>).signedIn, "ctx.cookies.signedIn");
@@ -239,7 +258,15 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
 type Operation =
   | { readonly kind: "rotation"; readonly sessionId: string; readonly candidates: readonly VerifiedCandidate[] }
   | { readonly kind: "sign_in"; readonly profile: SignInProfile; readonly userAgent: string; readonly replaced: ReplacedSession | null }
-  | { readonly kind: "passkey_sign_in"; readonly assertion: PasskeyAssertion; readonly userAgent: string; readonly replaced: ReplacedSession | null };
+  | { readonly kind: "passkey_sign_in"; readonly assertion: PasskeyAssertion; readonly userAgent: string; readonly replaced: ReplacedSession | null }
+  | {
+      readonly kind: "email_sign_in";
+      readonly proof: EmailProof;
+      readonly signUp: boolean;
+      readonly accountSubject: string | null;
+      readonly userAgent: string;
+      readonly replaced: ReplacedSession | null;
+    };
 
 /** The session named in uat to replace at a sign-in, each member read once: null, or the session id and candidates. */
 function readReplaced(given: unknown): ReplacedSession | null {
@@ -268,6 +295,24 @@ function readPasskeyAssertion(given: unknown): PasskeyAssertion {
   return Object.freeze({ credentialIdHash, signCount, backupEligible, backedUp, userHandle });
 }
 
+/** An email sign-in's proof, each member read once into a copy; storage checks each value's form again. */
+function readEmailProof(given: unknown): EmailProof {
+  if (given === null || typeof given !== "object") throw fault("op.proof", "the email proof");
+  const source = given as Record<string, unknown>;
+  if (source.kind === "code") {
+    return Object.freeze({
+      kind: "code",
+      challengeId: requireString(source.challengeId, "op.proof.challengeId"),
+      binding: requireString(source.binding, "op.proof.binding"),
+      codeHash: requireString(source.codeHash, "op.proof.codeHash"),
+    });
+  }
+  if (source.kind !== "link") throw fault("op.proof.kind", "code or link");
+  const binding: unknown = source.binding;
+  if (binding !== null && typeof binding !== "string") throw fault("op.proof.binding", "a string or null");
+  return Object.freeze({ kind: "link", linkHash: requireString(source.linkHash, "op.proof.linkHash"), binding });
+}
+
 /** Reads each member of op once and checks it; the storage operation receives these copies. */
 function readOperation(op: IssueOperation): Operation {
   if (op === null || typeof op !== "object") throw fault("op", "an object");
@@ -284,7 +329,17 @@ function readOperation(op: IssueOperation): Operation {
     const userAgent = requireString(passkey.userAgent, "op.userAgent");
     return { kind, assertion, userAgent, replaced: readReplaced(passkey.replaced) };
   }
-  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in or passkey_sign_in");
+  if (kind === "email_sign_in") {
+    const email = op as EmailSignInOperation;
+    const proof = readEmailProof(email.proof);
+    const signUp: unknown = email.signUp;
+    const accountSubject: unknown = email.accountSubject;
+    if (typeof signUp !== "boolean") throw fault("op.signUp", "true or false");
+    if (accountSubject !== null && typeof accountSubject !== "string") throw fault("op.accountSubject", "a string or null");
+    const userAgent = requireString(email.userAgent, "op.userAgent");
+    return { kind, proof, signUp, accountSubject, userAgent, replaced: readReplaced(email.replaced) };
+  }
+  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in or email_sign_in");
   const signIn = op as SignInOperation;
   const given: unknown = signIn.profile;
   if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
@@ -364,14 +419,24 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
 
   // (2) Commit: exactly one storage operation, given only ids and hashes. A throw is a storage failure: transient,
   // with no cookie (unavailable, ARC-0026).
-  let committed: ExchangeRefreshOutcome | CompleteSignInOutcome | PasskeySignInOutcome;
+  let committed: ExchangeRefreshOutcome | CompleteSignInOutcome | PasskeySignInOutcome | CompleteEmailSignInOutcome;
   try {
     committed =
       operation.kind === "rotation"
         ? await storage.exchangeRefresh(operation.sessionId, operation.candidates, newNonceHash)
         : operation.kind === "passkey_sign_in"
           ? await storage.passkeySignIn(operation.assertion, operation.userAgent, operation.replaced, newSessionId(), newNonceHash)
-          : await storage.completeSignIn(
+          : operation.kind === "email_sign_in"
+            ? await storage.completeEmailSignIn(
+                operation.proof,
+                operation.signUp,
+                operation.accountSubject,
+                operation.userAgent,
+                operation.replaced,
+                newSessionId(),
+                newNonceHash,
+              )
+            : await storage.completeSignIn(
               operation.profile,
               signInSubject as string,
               operation.userAgent,
@@ -415,6 +480,9 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       // user. Answered as completeSignIn's user_refused is, so none is told apart from the others.
       logger("pipeline.refused", "oauth_failed");
       return Object.freeze({ kind: "refused", code: "oauth_failed", reason: "user_refused", setCookie: NO_COOKIES });
+    case "other_browser":
+      logger("pipeline.refused", "oauth_failed");
+      return Object.freeze({ kind: "refused", code: "oauth_failed", reason: "other_browser", setCookie: NO_COOKIES });
     default:
       // An outcome the storage interface does not define: a fault in the adapter, treated as a storage failure.
       logger("pipeline.commit_failed", "unavailable");

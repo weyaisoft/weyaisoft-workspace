@@ -8,7 +8,7 @@
 
 import { type AuthConfig, isValidatedConfig } from "./config/index.js";
 import { createCookies } from "./cookies/index.js";
-import { deriveClientAddressKey, deriveOAuthFlowKey, deriveRefreshMacKey } from "./crypto/keys.js";
+import { deriveClientAddressKey, deriveEmailChallengeKey, deriveOAuthFlowKey, deriveRefreshMacKey } from "./crypto/keys.js";
 import { type AuthHandler, type DerivedKeys, createHandler } from "./handler/index.js";
 import { jwksBody, publicSetOf } from "./keys/index.js";
 import { type Logger, createLogger } from "./log/index.js";
@@ -88,18 +88,21 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
   requireProviderCredentials(config, secrets);
 
   const publicSet = publicSetOf(secrets);
+  // The email-challenge key is made only while an email route is listed (ARC-0095).
+  const emailRoutes = config.emailAuth.code || config.emailAuth.link;
   let derived: Promise<DerivedKeys> | undefined;
   const keys = (): Promise<DerivedKeys> => {
     if (derived !== undefined) return derived;
     const pending = (async (): Promise<DerivedKeys> => {
       const master = secrets.masterSecret();
       try {
-        const [macKey, flowKey, addressKey] = await Promise.all([
+        const [macKey, flowKey, addressKey, emailKey] = await Promise.all([
           deriveRefreshMacKey(master),
           deriveOAuthFlowKey(master),
           deriveClientAddressKey(master),
+          emailRoutes ? deriveEmailChallengeKey(master) : undefined,
         ]);
-        return Object.freeze({ macKey, flowKey, addressKey });
+        return Object.freeze(emailKey === undefined ? { macKey, flowKey, addressKey } : { macKey, flowKey, addressKey, emailKey });
       } finally {
         master.fill(0);
       }

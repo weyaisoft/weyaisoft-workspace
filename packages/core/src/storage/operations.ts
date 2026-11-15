@@ -711,6 +711,52 @@ export type AcceptInvitationOutcome =
   | { readonly outcome: "unknown_role" };
 
 /**
+ * What a route gives startEmailChallenge (ARC-0095, ARC-0096): the purpose (only sign_in is built so far), the address as
+ * normalizeEmail gives it, the keyed hashes of the code and of the link token, each 32 bytes in base64url, and the binding,
+ * 16 random bytes in base64url, which the sealed email cookie also holds. The code, the token and the link are never
+ * arguments: they are made and hashed by the caller, and only the hashes cross into storage.
+ */
+export interface EmailChallengeInput {
+  readonly purpose: "sign_in";
+  readonly emailLower: string;
+  readonly codeHash: string;
+  readonly linkHash: string;
+  readonly binding: string;
+}
+
+/**
+ * startEmailChallenge's answer: the row is written, with its id and expiry. `deliver` says whether the message is sent:
+ * true for an address with an email account whose user may sign in, and, with sign-up on, for an address with no
+ * account; false otherwise. The route answers the same either way (review 15 section 5 ruling 1).
+ */
+export type StartEmailChallengeOutcome = {
+  readonly outcome: "started";
+  readonly challengeId: string;
+  readonly expiresAt: number;
+  readonly deliver: boolean;
+};
+
+/**
+ * What completes an email challenge (ARC-0095). `code`: the challenge the email cookie names, by its row id and binding,
+ * and the keyed hash of the code the person typed, made with that binding. `link`: the keyed hash of the link token, and
+ * the binding of the email cookie in the browser that opened the link, or null when it has none.
+ */
+export type EmailProof =
+  | { readonly kind: "code"; readonly challengeId: string; readonly binding: string; readonly codeHash: string }
+  | { readonly kind: "link"; readonly linkHash: string; readonly binding: string | null };
+
+/**
+ * completeEmailSignIn's answer. The sign-in outcomes are completeSignIn's. `refused` is the one answer for an unknown,
+ * used, voided or expired challenge, a wrong code, and an address with no account while sign-up is off; a wrong code
+ * still counts against the challenge, so that refusal may write. `other_browser`: the link's challenge exists but the
+ * browser holds no email cookie of it; nothing is written.
+ */
+export type CompleteEmailSignInOutcome =
+  | CompleteSignInOutcome
+  | { readonly outcome: "refused" }
+  | { readonly outcome: "other_browser" };
+
+/**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
  * session, exchangeRefresh, signOut and reverifyStart) take the session id with VerifiedCandidate values and never a
  * bare session id; the other revoking operations take ids server code got from a verified Bearer token, an admin call
@@ -924,6 +970,29 @@ export interface Operations {
   acceptInvitation(tx: Transaction, userId: string, tokenHash: string, policy: OrganizationPolicy): Promise<AcceptInvitationOutcome>;
   /** One run of the guarded sweep of expired invitations (ARC-0036). */
   sweepInvitations(tx: Transaction): Promise<SweepOutcome>;
+  /**
+   * POST /email/sign-in/code's change (ARC-0095): writes one challenge holding the two hashes and the binding, and says
+   * whether its message is to be sent. `signUp` is emailAuth.signUp.
+   */
+  startEmailChallenge(tx: Transaction, input: EmailChallengeInput, signUp: boolean): Promise<StartEmailChallengeOutcome>;
+  /**
+   * POST /email/verify's and /email/verify-link's change (ARC-0095, ARC-0099): checks the proof against its challenge and,
+   * for a sign-in challenge, signs in through completeSignIn with the email account (provider email, the normalised
+   * address as subject), which a new address gets when `signUp` is true. `accountSubject` is accountSubject("email",
+   * address), made by the caller, or null when the caller has none, which only a link opened without the email cookie has.
+   */
+  completeEmailSignIn(
+    tx: Transaction,
+    proof: EmailProof,
+    signUp: boolean,
+    accountSubject: string | null,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<CompleteEmailSignInOutcome>;
+  /** One run of the guarded sweep of expired email challenges (ARC-0036, ARC-0096). */
+  sweepEmailChallenges(tx: Transaction): Promise<SweepOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -992,6 +1061,9 @@ export const OPERATION_NAMES = Object.freeze([
   "previewInvitation",
   "acceptInvitation",
   "sweepInvitations",
+  "startEmailChallenge",
+  "completeEmailSignIn",
+  "sweepEmailChallenges",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

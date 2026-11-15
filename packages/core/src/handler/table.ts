@@ -13,6 +13,7 @@
 
 import type { AdminRouteName } from "../admin/index.js";
 import type { ConfigProvider } from "../config/index.js";
+import type { EmailRouteName } from "../email/routes.js";
 import type { OrganizationRouteName } from "../selfservice/organizations.js";
 import type { PasskeyRouteName } from "../selfservice/passkeys.js";
 
@@ -37,7 +38,8 @@ export type RouteName =
   | "organizationActive"
   | AdminRouteName
   | PasskeyRouteName
-  | OrganizationRouteName;
+  | OrganizationRouteName
+  | EmailRouteName;
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
 export interface RouteEntry {
@@ -158,6 +160,23 @@ const PROVIDER_ROUTES: ReadonlyMap<string, RouteEntry> = new Map([
   ["link", entry("link", POST, false)],
 ]);
 
+/**
+ * The email paths (ARC-0097), relative to basePath: the request for a code and link, listed while either emailAuth.code
+ * or emailAuth.link is true; the code's verify while emailAuth.code is; the link's verify while emailAuth.link is. All
+ * POST, with a JSON body and no query.
+ */
+const EMAIL_SEND: ReadonlyMap<string, RouteEntry> = new Map([["/email/sign-in/code", entry("emailSignInCode", POST, false)]]);
+const EMAIL_CODE: ReadonlyMap<string, RouteEntry> = new Map([["/email/verify", entry("emailVerify", POST, false)]]);
+const EMAIL_LINK: ReadonlyMap<string, RouteEntry> = new Map([["/email/verify-link", entry("emailVerifyLink", POST, false)]]);
+
+/** Which email paths the table lists: emailAuth.code and emailAuth.link. */
+export interface EmailRoutes {
+  readonly code: boolean;
+  readonly link: boolean;
+}
+
+const NO_EMAIL_ROUTES: EmailRoutes = Object.freeze({ code: false, link: false });
+
 /** The path's route and, for a provider route, the config's provider object; or no route at all. */
 export type PathMatch =
   | { readonly found: true; readonly route: RouteEntry; readonly provider: ConfigProvider | null }
@@ -182,6 +201,7 @@ export function matchPath(
   hubRoutes = false,
   passkeyRoutes = false,
   organizationRoutes = false,
+  emailRoutes: EmailRoutes = NO_EMAIL_ROUTES,
 ): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
@@ -194,7 +214,10 @@ export function matchPath(
     (passkeyRoutes ? PASSKEYS.get(rest) : undefined) ??
     (adminRoutes && passkeyRoutes ? ADMIN_PASSKEYS.get(rest) : undefined) ??
     (organizationRoutes ? ORGANIZATIONS.get(rest) : undefined) ??
-    (adminRoutes && organizationRoutes ? ADMIN_ORGANIZATIONS.get(rest) : undefined);
+    (adminRoutes && organizationRoutes ? ADMIN_ORGANIZATIONS.get(rest) : undefined) ??
+    (emailRoutes.code || emailRoutes.link ? EMAIL_SEND.get(rest) : undefined) ??
+    (emailRoutes.code ? EMAIL_CODE.get(rest) : undefined) ??
+    (emailRoutes.link ? EMAIL_LINK.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

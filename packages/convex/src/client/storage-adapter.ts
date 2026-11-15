@@ -176,6 +176,25 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     previewInvitation: (tokenHash, policy) => binding.query(queries.previewInvitation, { tokenHash, policy: plainPolicy(policy) }),
     acceptInvitation: (userId, tokenHash, policy) =>
       binding.mutate("acceptInvitation", mutations.acceptInvitation, { userId, tokenHash, policy: plainPolicy(policy) }),
+    startEmailChallenge: (input, signUp) =>
+      binding.mutate("startEmailChallenge", mutations.startEmailChallenge, {
+        input: { purpose: input.purpose, emailLower: input.emailLower, codeHash: input.codeHash, linkHash: input.linkHash, binding: input.binding },
+        signUp,
+      }),
+    completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("completeEmailSignIn", mutations.completeEmailSignIn, {
+        proof:
+          proof.kind === "code"
+            ? { kind: "code", challengeId: proof.challengeId, binding: proof.binding, codeHash: proof.codeHash }
+            : { kind: "link", linkHash: proof.linkHash, binding: proof.binding },
+        signUp,
+        accountSubject,
+        userAgent,
+        replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) },
+        newSessionId,
+        newNonceHash,
+      }),
+    sweepEmailChallenges: () => internalJob("sweepEmailChallenges"),
     organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
     cleanupBatch: () => internalJob("cleanupBatch"),
     sweepRateLimits: () => internalJob("sweepRateLimits"),

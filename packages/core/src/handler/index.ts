@@ -64,6 +64,8 @@ import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } f
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
 import type { InvitationHook } from "../api/invitation.js";
+import type { EmailSender } from "../email/message.js";
+import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
 import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
@@ -83,6 +85,12 @@ export interface AuthHandlerContext {
    * process does. A hook that throws is logged as invitation.hook_failed and changes nothing else.
    */
   readonly onInvitationCreated?: InvitationHook;
+  /**
+   * The sender for this request (ARC-0094), given by a host adapter whose email.sender is not a function: on Convex,
+   * registerRoutes gives one that runs the app's action with ctx.runAction. When email.sender is a function it is used
+   * and this member is not needed.
+   */
+  readonly sendEmail?: EmailSender;
 }
 
 /** The one entry for the auth endpoints. */
@@ -96,6 +104,8 @@ export interface DerivedKeys {
   readonly flowKey: CryptoKey;
   /** deriveClientAddressKey: the client-address HMAC key resolveClientAddress uses. */
   readonly addressKey: CryptoKey;
+  /** deriveEmailChallengeKey: hashes email codes and link tokens (ARC-0095); made only while an email route is listed. */
+  readonly emailKey?: CryptoKey;
 }
 
 /** What createAuth builds once and the handler reads on every request. Nothing in it comes from a request. */
@@ -139,7 +149,12 @@ const PRIVATE_NO_STORE = "private, no-store";
  * The wiring check: throws a TypeError naming the member, before anything about the request is read. `operations` is
  * HANDLER_STORAGE_OPERATIONS, with the admin routes' operations added when the admin routes are in the table.
  */
-function readWiring(request: unknown, context: unknown, operations: readonly (keyof Storage)[]): { storage: Storage; context: AuthHandlerContext } {
+function readWiring(
+  request: unknown,
+  context: unknown,
+  operations: readonly (keyof Storage)[],
+  needsSender: boolean,
+): { storage: Storage; context: AuthHandlerContext } {
   if (!(request instanceof Request)) throw new TypeError("auth.handler: request must be a Request");
   if (context === null || typeof context !== "object") throw new TypeError("auth.handler: context must be an object holding storage");
   const storage: unknown = (context as { readonly storage?: unknown }).storage;
@@ -151,6 +166,12 @@ function readWiring(request: unknown, context: unknown, operations: readonly (ke
   }
   const hook: unknown = (context as { readonly onInvitationCreated?: unknown }).onInvitationCreated;
   if (hook !== undefined && typeof hook !== "function") throw new TypeError("auth.handler: context.onInvitationCreated must be a function");
+  const sendEmail: unknown = (context as { readonly sendEmail?: unknown }).sendEmail;
+  if (sendEmail !== undefined && typeof sendEmail !== "function") throw new TypeError("auth.handler: context.sendEmail must be a function");
+  // email.sender that is not a function (a Convex action reference) can only be run by the host adapter.
+  if (needsSender && sendEmail === undefined) {
+    throw new TypeError("auth.handler: context.sendEmail must be given when email.sender is not a function (registerRoutes gives it on Convex)");
+  }
   return { storage: storage as Storage, context: context as AuthHandlerContext };
 }
 
@@ -181,6 +202,12 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const passkeyRoutes = config.passkeys.enabled;
   // With organisations off the organisation paths are not in the table: every method on them is not found.
   const organizationRoutes = config.organizations.enabled;
+  // With both email sign-in settings off the email paths are not in the table: every method on them is not found.
+  const emailRoutes = Object.freeze({ code: config.emailAuth.code, link: config.emailAuth.link });
+  const anyEmailRoute = emailRoutes.code || emailRoutes.link;
+  // The sender every request uses unless the host adapter gives one: email.sender when it is a function.
+  const configSender = typeof config.email.sender === "function" ? (config.email.sender as EmailSender) : undefined;
+  const needsSender = config.email.sender !== null && configSender === undefined;
   const operations: readonly (keyof Storage)[] = [
     ...new Set<keyof Storage>([
       ...HANDLER_STORAGE_OPERATIONS,
@@ -191,6 +218,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
+      ...(anyEmailRoute ? EMAIL_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -206,6 +234,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     storage: Storage,
     connectionAddress: ConnectionAddress | null,
     onInvitationCreated: InvitationHook | undefined,
+    sendEmail: EmailSender | undefined,
   ): Promise<Response> {
     const keys = await pieces.keys();
 
@@ -221,7 +250,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       return json(address.error);
     }
 
-    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes, organizationRoutes);
+    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes, organizationRoutes, emailRoutes);
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
     if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
@@ -234,7 +263,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       if (origin === null || origin === "null" || !allowedOrigins.has(origin)) return json(new AuthError("origin_refused"));
     }
 
-    return run(route, match.provider, request, storage, address.addressHash, keys, onInvitationCreated);
+    return run(route, match.provider, request, storage, address.addressHash, keys, onInvitationCreated, sendEmail);
   }
 
   async function run(
@@ -245,15 +274,16 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     addressHash: string,
     keys: DerivedKeys,
     onInvitationCreated: InvitationHook | undefined,
+    sendEmail: EmailSender | undefined,
   ): Promise<Response> {
     const { cookies, clock } = pieces;
     const { macKey, flowKey } = keys;
     // One pipeline context per request; every route context below holds these same objects, so the handshake's
     // identity checks (config, cookies and macKey shared with the pipeline) hold by construction.
     const pipeline: PipelineContext = { config, secrets, storage, cookies, macKey, logger, clock };
-    const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger, onInvitationCreated });
+    const selfService = (): SelfServiceContext => ({ config, verifier: pieces.verifier, storage, cookies, addressHash, clock, logger, onInvitationCreated, sendEmail });
     const refresh = (): RefreshRouteContext => ({ config, cookies, macKey, logger, storage, pipeline });
-    const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger, onInvitationCreated });
+    const admin = (): AdminContext => ({ config, verifier: pieces.verifier, storage, clock, logger, onInvitationCreated, sendEmail, addressHash });
     const hub = (): HubRouteContext => ({ config, secrets, storage, cookies, macKey, logger, clock, addressHash });
 
     const passkeys = (name: PasskeyRouteName): Promise<Response> => handlePasskeys(name, request, { ...selfService(), storage, cookies, flowKey, pipeline });
@@ -320,18 +350,24 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleOrganizations(route.name satisfies OrganizationRouteName, request, selfService());
       case "organizationActive":
         return handleSetActiveOrganization(request, { ...selfService(), storage, cookies, pipeline });
+      case "emailSignInCode":
+      case "emailVerify":
+      case "emailVerifyLink": {
+        if (keys.emailKey === undefined) throw new Error("auth.handler: the email-challenge key was not derived");
+        return handleEmail(route.name satisfies EmailRouteName, request, { ...selfService(), storage, cookies, flowKey, emailKey: keys.emailKey, pipeline, sendEmail });
+      }
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());
     }
   }
 
   return async function handler(request: Request, context: AuthHandlerContext): Promise<Response> {
-    const wired = readWiring(request, context, operations);
+    const wired = readWiring(request, context, operations, needsSender);
     let response: Response;
     try {
       // Read once, and only in connection-address mode: in proxy mode the member is ignored.
       const connectionAddress = pieces.proxySecret === null ? (wired.context.connectionAddress ?? null) : null;
-      response = await serve(request, wired.storage, connectionAddress, wired.context.onInvitationCreated);
+      response = await serve(request, wired.storage, connectionAddress, wired.context.onInvitationCreated, wired.context.sendEmail ?? configSender);
     } catch {
       logger("handler.failed", "unavailable");
       response = json(new AuthError("unavailable"));

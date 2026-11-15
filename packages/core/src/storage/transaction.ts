@@ -39,7 +39,8 @@ export type ScheduledJob =
   | { readonly operation: "sweepSessions" }
   | { readonly operation: "sweepAuthCodes" }
   | { readonly operation: "organizationCleanupBatch"; readonly organizationId: string }
-  | { readonly operation: "sweepInvitations" };
+  | { readonly operation: "sweepInvitations" }
+  | { readonly operation: "sweepEmailChallenges" };
 
 export interface Transaction extends OperationContext {
   /** The time, in milliseconds since the epoch, for the whole operation. */

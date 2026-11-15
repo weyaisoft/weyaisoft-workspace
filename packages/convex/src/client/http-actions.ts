@@ -38,8 +38,8 @@
 // The Request reaches the handler untouched and its Response is returned untouched: no header is added, removed or
 // rewritten, Cache-Control included.
 
-import { ROUTABLE_HTTP_METHODS, httpActionGeneric, type HttpRouter } from "convex/server";
-import { AuthError, createAuth, fromEnv, type Auth, type AuthConfig, type AuthSecrets } from "@evo-auth/core";
+import { ROUTABLE_HTTP_METHODS, getFunctionName, httpActionGeneric, type FunctionReference, type HttpRouter } from "convex/server";
+import { AuthError, createAuth, fromEnv, type Auth, type AuthConfig, type AuthSecrets, type EmailMessage, type EmailSender } from "@evo-auth/core";
 import type { InvitationCreatedEvent } from "@evo-auth/core/storage";
 import type { Value } from "convex/values";
 import { convexClientAddress } from "./address.js";
@@ -122,6 +122,36 @@ function buildSetup(config: AuthConfig): Setup | null {
 }
 
 /**
+ * email.sender as registerRoutes runs it (ARC-0094): a reference to one of the app's actions, run with ctx.runAction in
+ * the HTTP action after the change has committed, with the message's members as its arguments; null when email.sender
+ * is a function, which core calls itself, or is not set. Any other object is refused when routes are registered.
+ */
+function senderReference(config: AuthConfig): FunctionReference<"action", "public" | "internal"> | null {
+  const sender: unknown = config.email.sender;
+  if (sender === null || typeof sender === "function") return null;
+  try {
+    if (typeof getFunctionName(sender as FunctionReference<"action">) === "string") return sender as FunctionReference<"action", "public" | "internal">;
+  } catch {
+    // Not a function reference: refused below.
+  }
+  throw new TypeError(`${CALLER}: config email.sender must be a function or a reference to one of the app's actions, such as internal.email.send`);
+}
+
+/** The message as an action's arguments: each member copied, the optional ones only when present. */
+function messageArgs(message: EmailMessage): Record<string, string | number> {
+  return {
+    type: message.type,
+    to: message.to,
+    subject: message.subject,
+    text: message.text,
+    html: message.html,
+    ...(message.code === undefined ? {} : { code: message.code }),
+    ...(message.url === undefined ? {} : { url: message.url }),
+    ...(message.expiresAt === undefined ? {} : { expiresAt: message.expiresAt }),
+  };
+}
+
+/**
  * Mounts the auth endpoints under config.basePath on the app's router: `registerRoutes(http, components.evoauth,
  * { config, hooks })`. Reads no environment variable. Throws at the call, and registers nothing, when an argument is
  * not what it must be, the config is not the object validateConfig returned, or the router already has a route on
@@ -134,6 +164,7 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
   requireComponent(component, CALLER, "second");
   const { config, hooks } = readOptions(options, CALLER);
   const settings = storageSettings(config);
+  const senderAction = senderReference(config);
   const pathPrefix = `${config.basePath}/`;
   // The router refuses a second route on the same prefix and method, which would leave the methods before it
   // registered; getRoutes lists a prefix route as `${prefix}*`, so a clash is found before anything is registered.
@@ -161,7 +192,15 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
               invitedBy: event.invitedBy,
             });
           };
-    const extra = onInvitationCreated === undefined ? {} : { onInvitationCreated };
+    // The app's sender action runs here, in the HTTP action, after the operation's mutation has committed, never through
+    // the scheduler, whose arguments are kept (ARC-0094).
+    const sendEmail: EmailSender | undefined =
+      senderAction === null
+        ? undefined
+        : async (message: EmailMessage): Promise<void> => {
+            await ctx.runAction(senderAction, messageArgs(message));
+          };
+    const extra = { ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }), ...(sendEmail === undefined ? {} : { sendEmail }) };
     if (current.proxyMode) return current.auth.handler(request, { storage, ...extra });
     return current.auth.handler(request, { storage, ...extra, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
   });

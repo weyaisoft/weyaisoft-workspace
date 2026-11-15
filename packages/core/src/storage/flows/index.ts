@@ -8,6 +8,7 @@
 import type { OperationName, Operations } from "../operations.js";
 import * as admin from "./admin.js";
 import * as audit from "./audit.js";
+import * as email from "./email.js";
 import * as hub from "./hub.js";
 import * as link from "./link.js";
 import * as organizations from "./organizations.js";
@@ -72,6 +73,7 @@ export const FLOW_FAMILIES = Object.freeze({
     "acceptInvitation",
     "sweepInvitations",
   ] as const),
+  email: Object.freeze(["startEmailChallenge", "completeEmailSignIn", "sweepEmailChallenges"] as const),
 });
 
 export type FlowFamily = keyof typeof FLOW_FAMILIES;
@@ -145,6 +147,9 @@ export const flows: Operations = Object.freeze({
   previewInvitation: organizations.previewInvitation,
   acceptInvitation: organizations.acceptInvitation,
   sweepInvitations: organizations.sweepInvitations,
+  startEmailChallenge: email.startEmailChallenge,
+  completeEmailSignIn: email.completeEmailSignIn,
+  sweepEmailChallenges: email.sweepEmailChallenges,
 });
 
 /** True when the operation's flow function is no longer a stub. */

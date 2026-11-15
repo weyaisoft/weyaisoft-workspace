@@ -16,6 +16,8 @@ import { mutationTransaction } from "./transaction.js";
 import {
   authCodeGrant,
   candidate,
+  emailChallengeInput,
+  emailProof,
   invitationInput,
   metadata,
   operationContext,
@@ -285,4 +287,36 @@ export const revokeInvitation = mutation({
 export const acceptInvitation = mutation({
   args: { ...operationContext, userId: v.string(), tokenHash: v.string(), policy: organizationPolicy },
   handler: (ctx, { settings, hooks, userId, tokenHash, policy }) => flows.acceptInvitation(mutationTransaction(ctx, settings, hooks), userId, tokenHash, policy),
+});
+
+// Email codes and links (ARC-0095). The HTTP action makes the code, the link token and the binding and hashes them with
+// the email-challenge key; only the hashes, the binding and the normalised address arrive here. The message is sent by
+// the HTTP action after startEmailChallenge has committed, never from here and never through the scheduler.
+export const startEmailChallenge = mutation({
+  args: { ...operationContext, input: emailChallengeInput, signUp: v.boolean() },
+  handler: (ctx, { settings, hooks, input, signUp }) => flows.startEmailChallenge(mutationTransaction(ctx, settings, hooks), input, signUp),
+});
+
+export const completeEmailSignIn = mutation({
+  args: {
+    ...operationContext,
+    proof: emailProof,
+    signUp: v.boolean(),
+    accountSubject: v.union(v.string(), v.null()),
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.completeEmailSignIn(
+      mutationTransaction(ctx, settings, hooks),
+      proof,
+      signUp,
+      accountSubject,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
 });
