@@ -322,9 +322,10 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 [data-form="line"] { padding: 4px var(--theme-pad); border-width: 0 0 1px; border-radius: 0; background: none; }
 [data-form="line"] > .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 /* A capsule's status line (src/renderers.tsx): plain text. full draws it below the body and compact under the title,
-   wrapping at the part's width so none of it is lost at 320 px (decision status_line_wraps); line draws it in the
-   title's place, inside the heading, on one line cut off with an ellipsis as the title would be. */
-.capsule-status-line { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+   wrapping at the part's width so none of it is lost at 320 px (decision status_line_wraps), and starting a new line
+   where its text has a line break (BRN-0133's where-it-is line); line draws it in the title's place, inside the
+   heading, on one line cut off with an ellipsis as the title would be. */
+.capsule-status-line { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: pre-line; }
 [data-form="line"] > .capsule-heading > .capsule-status-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* A capsule's count badge (src/renderers.tsx): its number after the title, or in the icon's top corner. */
 .capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
@@ -575,9 +576,17 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .control-refusal, .input-refusal { flex-basis: 100%; font-size: 13px; color: var(--theme-loss); }
 .input-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .input-field > label, .input-field > legend { padding: 0; font-size: 13px; color: var(--theme-text_2); }
-.input-field > input { min-height: 30px; box-sizing: border-box; width: 100%; max-width: 24em; padding: 4px 10px; font: inherit; color: var(--theme-text);
+.input-field > input, .input-row > input { min-height: 30px; box-sizing: border-box; width: 100%; max-width: 24em; padding: 4px 10px; font: inherit; color: var(--theme-text);
   background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); color-scheme: inherit; }
-.input-field > input[aria-invalid="true"] { border-color: var(--theme-loss); }
+.input-field > input[aria-invalid="true"], .input-row > input[aria-invalid="true"] { border-color: var(--theme-loss); }
+/* An input whose contents fill it (layout.place_contents fill) takes its capsule's whole width, not 24em. */
+[data-place-contents="fill"] > .input-field input { max-width: none; }
+/* A field's send button (submit_key) sits after it on its row, in the accent colour, as tall as the field. */
+.input-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.input-row > input { flex: 1 1 auto; min-width: 0; }
+.input-submit { flex: none; padding: 0 18px; border: 0; border-radius: var(--theme-radius); background: var(--theme-accent); color: var(--theme-surface_2);
+  font: inherit; font-weight: 600; cursor: pointer; }
+.input-submit:hover { filter: brightness(1.08); }
 .input-choices { display: inline-flex; width: fit-content; padding: 2px; gap: 2px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); }
 .input-choice-option { position: relative; display: inline-flex; }
@@ -586,7 +595,7 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-choice-option > input:checked + span { background: var(--theme-accent); color: var(--theme-surface); font-weight: 600; }
 .input-choice-option > input:focus-visible + span { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .control-button:focus-visible, .control-switch:focus-visible .control-switch-track, .control-step:focus-visible,
-.control-value-box > input:focus-visible, .input-field > input:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.control-value-box > input:focus-visible, .input-field > input:focus-visible, .input-row > input:focus-visible, .input-submit:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .control-button, .control-switch-track, .control-switch-thumb { transition: none; }
 }
