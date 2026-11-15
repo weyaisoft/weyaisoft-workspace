@@ -80,7 +80,9 @@
         "createAuthApi",
         "createAuthProxy",
         "createGetAuth",
+        "discord",
         "evoHub",
+        "facebook",
         "fromEnv",
         "github",
         "google",
@@ -91,8 +93,10 @@
         "oidc",
         "publicConfig",
         "publicSetOf",
+        "spotify",
         "validateConfig",
-        "verifyWebhook"
+        "verifyWebhook",
+        "x"
       ],
       "./storage": [
         "AUTH_EVENT_TYPES",
