@@ -67,11 +67,13 @@ export function historyRows(entries: readonly HistoryEntry[], word: Word): Histo
   })
 }
 
-// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else.
+// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else
+// but person state, which the undo leaves as it is (BRN-0135: a command saves the person's suggestion uses with it).
 // The store's undo_change_set (crates/capsule-store/src/lib.rs) also undoes capsules and text, which the agent tool uses
 // (REQ-0004); History offers it for a person's value saves only. The store checks again when it is pressed.
 export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_by.kind === 'person' && entry.made_by.id === profile &&
-  entry.counts.set + entry.counts.reset > 0 && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || entry.counts[count] === 0)
+  entry.counts.set + entry.counts.reset > 0
+  && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || count === 'state' || entry.counts[count] === 0)
 
 // A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
 // data-history-focus key), with whether focus should move there now.

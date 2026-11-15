@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useFileEffects } from './file-effects'
-import { setting, type AppImage } from './image'
+import { placement, setting, type AppImage } from './image'
 import type { SignalControls } from './signals'
 import type { StoreAddress } from './store'
 
@@ -21,6 +21,18 @@ import type { StoreAddress } from './store'
 // files opens a file the person picks and keeps a file save waiting for their approval of its preview, in the store at
 // address when there is one (goal 28e, src/file-effects.tsx); the saves waiting show above the notices, and
 // requestsChanged is told when one settles.
+// The page a capsule sits in: the first of the pages up its placement (its target's parent, else its home).
+function pageOf(image: AppImage, pages: readonly string[], id: string): string | undefined {
+  const seen = new Set<string>()
+  for (let at: string | undefined = id; at && !seen.has(at) && Object.hasOwn(image.capsules, at);) {
+    if (pages.includes(at)) return at
+    seen.add(at)
+    let parent: string | undefined
+    try { parent = placement(image.capsules[at])?.parent } catch { parent = image.capsules[at].home?.capsule }
+    at = parent
+  }
+  return undefined
+}
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
   signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): ReactNode {
@@ -42,7 +54,12 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
     if (effect.handler === 'navigate') {
       if (target === undefined) notice(`${word('cas.effect.no_value')} ${effect.action}`)
       else if (now.current.pages.includes(target)) now.current.choosePage(target)
-      else setFocus({ id: target, key: ++keys.current })
+      else {
+        // BRN-0135: a capsule on another page brings its page up first, so a command's focus reaches it.
+        const page = pageOf(now.current.image, now.current.pages, target)
+        if (page !== undefined) now.current.choosePage(page)
+        setFocus({ id: target, key: ++keys.current })
+      }
     } else if (effect.handler === 'notice') notice(message === undefined ? `${word('cas.effect.no_value')} ${effect.action}` : word(message))
     else if (effect.handler === 'request') notice(`${word('cas.effect.awaits_approval')} ${effect.action}`)
     else if (effect.handler === 'files') filesNow.current.take(effect)

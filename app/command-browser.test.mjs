@@ -138,12 +138,12 @@ for (const width of [1440, 375]) {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
       await tabTo(page, fake)
-      const text = 'cas.floating rename value x'
+      const text = 'cas.floating fly value x'
       await page.keyboard.type(text)
       await page.keyboard.press('Enter')
       const alert = line.getByRole('alert')
-      await expect.poll(() => alert.textContent()).toContain('cas.floating has no action rename.')
-      expect(await alert.textContent()).toBe('Not saved. cas.floating has no action rename.Choices: reset, set')
+      await expect.poll(() => alert.textContent()).toContain('cas.floating has no action fly.')
+      expect(await alert.textContent()).toBe('Not saved. cas.floating has no action fly.Choices: focus, hide, move, rename, reset, set, show')
       expect(await input.inputValue()).toBe(text)
       expect(await input.getAttribute('aria-invalid')).toBe('true')
       // The reason sits under the field and inside the viewport.
@@ -198,12 +198,12 @@ for (const width of [1440, 375, 320]) {
       // The bar may still be growing; it settles with every part inside it.
       await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
       holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', word('cas.command.saved')])
-      await page.keyboard.type('cas.floating rename value x')
+      await page.keyboard.type('cas.floating fly value x')
       await page.keyboard.press('Enter')
-      await expect.poll(() => line.getByRole('alert').textContent()).toContain('Choices: reset, set')
+      await expect.poll(() => line.getByRole('alert').textContent()).toContain('Choices: focus, hide, move, rename, reset, set, show')
       await expect.poll(async () => { const seen = await layout(page); return seen.shown.every(part => inside(part, seen.bar)) }).toBe(true)
-      holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action rename.',
-        'Choices: reset, set'])
+      holds(await layout(page), [word('cas.bar.bottom.command.title'), 'INPUT', 'Not saved. cas.floating has no action fly.',
+        'Choices: focus, hide, move, rename, reset, set, show'])
       expect(commands(fake)).toHaveLength(1)
     })
   })
@@ -298,7 +298,8 @@ for (const width of [1440, 375]) {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input'), list = line.getByRole('listbox')
       await tabTo(page, fake)
-      await page.keyboard.type('cas.')
+      // Capsules are offered by title (BRN-0135): those starting with "a", more than eight.
+      await page.keyboard.type('a')
       await expect.poll(() => list.isVisible()).toBe(true)
       expect(await input.getAttribute('aria-expanded')).toBe('true')
       // The arrows move the active option, which stays in view; Tab accepts it.
@@ -378,7 +379,9 @@ for (const width of [1440, 375]) {
       // The command is one entry: its revision, its intent and its two settings.
       await expect.poll(revisions).toEqual([String(command.revision)])
       expect(await rows.first().locator('.history-intent').textContent()).toBe(`Command: ${DONE}`)
-      expect(await rows.first().locator('.history-counts').textContent()).toBe(`${word('cas.history.count.set')}: 2`)
+      // BRN-0139: the person's suggestion uses are saved in the command's own change set, as one state entry.
+      expect(await rows.first().locator('.history-counts').textContent())
+        .toBe(`${word('cas.history.count.set')}: 2, ${word('cas.history.count.state')}: 1`)
       // Its Undo, reached by Tab and pressed with Enter.
       const undo = `Undo revision ${command.revision}`
       await tabUntil(page, at => at.label === undo, undo)

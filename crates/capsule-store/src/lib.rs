@@ -640,9 +640,10 @@ pub fn setting_values_as_of_time(store: &impl Backend, time_ms: u64, capsule: Op
     setting_values_as_of(store, revision_at(store, time_ms, person)?, capsule, person)
 }
 
-/// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it.
-const UNDO_REFUSES: [(&str, &str); 7] = [("state","person state"), ("state_reset","person state"), ("lasting","lasting values"),
-    ("lasting_reset","lasting values"), ("themes","themes"), ("catalogues","setting catalogues"), ("types","types")];
+/// What an undo can't hold yet (ticket 2782), by the change set field and as its refusal names it. Person state isn't
+/// among them (BRN-0135): an undo leaves it as it is (see undo_change_set).
+const UNDO_REFUSES: [(&str, &str); 5] = [("lasting","lasting values"), ("lasting_reset","lasting values"), ("themes","themes"),
+    ("catalogues","setting catalogues"), ("types","types")];
 fn text_keys(change: &Value) -> usize { change["text"].as_object().map_or(0, |locales| locales.values().filter_map(Value::as_object).map(|keys| keys.len()).sum()) }
 fn logged(row: &ChangeSetLog) -> Option<Value> { serde_json::from_str(&row.change_set).ok().filter(Value::is_object) }
 fn stored_revision(v: &Value) -> Option<u64> { v.as_f64().filter(|r| *r >= 1.0 && r.fract() == 0.0).map(|r| r as u64) }
@@ -687,10 +688,12 @@ fn text_written(log: &[(u64, Value)], locale: &str, key: &str, before: u64) -> O
 /// revision, and a reset, become a set back to the value written at that revision, found in the log. A capsule it put
 /// goes back to its definition before it (definition_at): deleted when it was put new, put back otherwise; a capsule it
 /// deleted is put back. A text entry it replaced gets back the value the log wrote before; one it added stays, unused,
-/// since a change set can't remove text. An undo is undone the same way (a redo). It is refused, as a report like the
-/// compiler's and with nothing written, when the set isn't the maker's own, holds person state, lasting values, themes,
-/// catalogues or types, anything it wrote or removed has changed since, or what it replaced was written before the log
-/// began.
+/// since a change set can't remove text. An undo is undone the same way (a redo). Person state the set saved (a
+/// person's folds, or the command bar's suggestion uses saved with each command) stays as it is: it is the person's own
+/// working state, not what the change made, and a count every later command moves would otherwise stop the undo of any
+/// command but the last (BRN-0135). It is refused, as a report like the compiler's and with nothing written, when the set
+/// isn't the maker's own, holds lasting values, themes, catalogues or types, changes only person state or nothing at all,
+/// anything it wrote or removed has changed since, or what it replaced was written before the log began.
 pub fn undo_change_set(store: &mut impl Backend, revision: u64, maker: &Maker, meter: &mut impl Meter) -> Result<String,String> {
     let name = format!("undo.{revision}");
     let refuse = |message: String| {
@@ -717,6 +720,9 @@ pub fn undo_change_set(store: &mut impl Backend, revision: u64, maker: &Maker, m
     }
     if !kinds.is_empty() { return Err(refuse(format!("This change can't be undone yet: it changes {}", kinds.join(", ")))); }
     if ["set", "reset", "put", "delete"].iter().all(|field| list(&change[*field]).is_empty()) && text_keys(&change) == 0 {
+        if ["state", "state_reset"].iter().any(|field| !list(&change[*field]).is_empty()) {
+            return Err(refuse(format!("Revision {revision} changes only person state, which an undo leaves as it is")));
+        }
         return Err(refuse(format!("Revision {revision} changes nothing, so there is nothing to undo")));
     }
     let world = store.world();

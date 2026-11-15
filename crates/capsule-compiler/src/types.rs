@@ -205,7 +205,7 @@ fn interaction(w: &World, renderer: &str, c: &Value, ports: &[Value], id: &str, 
         }
         let Some((n, b)) = list(&c["bindings"]).iter().enumerate().find(|(_, b)| b["port"] == "value") else { return };
         let at = format!("{path}.bindings[{n}].source");
-        // FAIL-0076: a switch inside a dialog capsule may bind its value by context to one of the dialog's ports, which the
+        // FAIL-0079: a switch inside a dialog capsule may bind its value by context to one of the dialog's ports, which the
         // dialog's platform code sets (app/src/dialog.tsx); nothing else outlasts a run there.
         if b["source"]["kind"] == "context" && in_dialog(w, c) {
             return;

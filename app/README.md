@@ -696,7 +696,7 @@ Rename, Hide, Save layout and Settings each have a screen (`src/dialog-screens.t
 why it can't be done, given to the dialog's ports before the subject's, and what each control does. A button, switch or
 text field inside the dialog whose `value` port binds by `context` to one of the dialog's ports is that port's control:
 a button takes its action and is disabled while the action can't run, a switch sets it (capc lets a switch bind by
-context only inside a dialog, FAIL-0076), a field holds what is typed, is marked invalid while its value is refused,
+context only inside a dialog, FAIL-0079), a field holds what is typed, is marked invalid while its value is refused,
 and Enter in it takes its action. A group whose `members` port binds to one draws what the screen lists there
 (Settings' setting fields, each by its own renderer). A dialog capsule's title fills each `{port}` from its ports
 (`cas.hide.title` is "Hide {title}?"). Inside a dialog Tab moves from control to control (its capsules aren't focus

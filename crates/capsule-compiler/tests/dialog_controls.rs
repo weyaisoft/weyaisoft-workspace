@@ -1,5 +1,5 @@
 // trace: BRN-0124
-// FAIL-0076: a switch inside a dialog capsule binds its value by context to one of the dialog's ports, which the
+// FAIL-0079: a switch inside a dialog capsule binds its value by context to one of the dialog's ports, which the
 // dialog's platform code sets (app/src/dialog.tsx); anywhere else a switch still needs a shared variable.
 mod support;
 use serde_json::Value;
