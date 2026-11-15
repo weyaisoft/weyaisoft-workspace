@@ -13,6 +13,7 @@ export {
   getEvoIdentity,
   hasPermission,
   requireMembership,
+  requireRecentVerification,
   type EvoIdentity,
   type EvoMembership,
   type IdentityCtx,

@@ -7,7 +7,7 @@
 // claim as the dotted keys o.id, o.slg and o.rol. TST-0130: the organisation, hasPermission, and requireMembership
 // reading the component after a role change and a removal.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { api } from "./app/_generated/api.js";
 import { control } from "./control.js";
 import { createWorld, decodeJwt, signIn, type World } from "./support.js";
@@ -51,8 +51,9 @@ describe("getEvoIdentity", () => {
       name: "Ada Lovelace",
       picture: "https://avatars.example.com/ada.png",
       organization: null,
+      verifiedAt: null,
     });
-    expect(Object.keys(result as object).sort()).toEqual(["name", "organization", "picture", "sessionId", "userId"]);
+    expect(Object.keys(result as object).sort()).toEqual(["name", "organization", "picture", "sessionId", "userId", "verifiedAt"]);
   });
 
   it("gives picture null when our issuer's identity has none, and does not read pictureUrl", async () => {
@@ -206,5 +207,61 @@ describe("TST-0130: the organisation on getEvoIdentity, hasPermission and requir
       const error = await requireMember(world, caller, organizationId, "docs:read").catch((caught: unknown) => caught as Error);
       expect((error as Error).message).toContain("requireMembership: organisations are off; set organizations.enabled to true");
     }
+  });
+});
+
+describe("TST-0192: requireRecentVerification on Convex reads vat from the identity and writes nothing", () => {
+  const NOW_MS = 1_800_000_000_000;
+
+  async function requireRecent(world: World, identity: Record<string, unknown> | undefined, maxAgeSeconds: number): Promise<unknown> {
+    const accessor = identity === undefined ? world.t : world.t.withIdentity(identity);
+    return accessor.query(api["functions"]?.["requireRecent"], { maxAgeSeconds });
+  }
+
+  it("gives the identity verifiedAt from vat, null without it, and refuses a vat that is not a whole number of seconds", async () => {
+    const { world, identity } = await setUp();
+    expect(((await whoami(world, { ...identity, vat: 1_800_000_000 })) as EvoIdentity).verifiedAt).toBe(1_800_000_000_000);
+    expect(((await whoami(world, identity)) as EvoIdentity).verifiedAt).toBeNull();
+    for (const vat of ["1800000000", 1.5, -1]) {
+      const error = await whoami(world, { ...identity, vat }).catch((caught: unknown) => caught as Error);
+      expect((error as Error).message).toContain("getEvoIdentity: an identity from this deployment's issuer has a malformed vat claim");
+    }
+  });
+
+  it("returns inside the window, at maxAgeSeconds exactly, and throws { code, maxAgeSeconds } one second past it or without vat", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(NOW_MS);
+      const { world, identity } = await setUp();
+      const at = (secondsAgo: number) => ({ ...identity, vat: NOW_MS / 1000 - secondsAgo });
+      expect(await requireRecent(world, at(0), 300)).toEqual({ ok: true });
+      expect(await requireRecent(world, at(300), 300)).toEqual({ ok: true });
+      const refused = { refused: { code: "reverification_required", maxAgeSeconds: 300 } };
+      expect(await requireRecent(world, at(301), 300)).toEqual(refused);
+      expect(await requireRecent(world, identity, 300)).toEqual(refused);
+      expect(await requireRecent(world, undefined, 300)).toEqual(refused);
+      expect(await requireRecent(world, { ...at(0), issuer: OTHER_ISSUER }, 300)).toEqual(refused);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("accepts 60 and 3600 and refuses 59, 3601 and 1.5 as a TypeError naming maxAgeSeconds, whoever calls", async () => {
+    const { world, identity } = await setUp();
+    const fresh = { ...identity, vat: Math.floor(Date.now() / 1000) };
+    expect(await requireRecent(world, fresh, 60)).toEqual({ ok: true });
+    expect(await requireRecent(world, fresh, 3600)).toEqual({ ok: true });
+    for (const bad of [59, 3601, 1.5]) {
+      for (const caller of [fresh, undefined]) {
+        const answer = (await requireRecent(world, caller, bad)) as { typeError?: string };
+        expect(answer.typeError).toMatch(/requireRecentVerification: maxAgeSeconds must be a whole number of seconds from 60 to 3600/);
+      }
+    }
+  });
+
+  it("refuses a config validateConfig did not return", async () => {
+    const { world, identity } = await setUp();
+    control.config = { ...world.config };
+    expect(await requireRecent(world, identity, 300)).toEqual({ typeError: expect.stringContaining(CONFIG_REFUSED) });
   });
 });

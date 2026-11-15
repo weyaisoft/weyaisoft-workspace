@@ -4,7 +4,7 @@
 // really signed with keys generated in this file. Every request carries a refresh cookie holding a planted marker,
 // and no result or error contains it.
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { type AuthConfig, validateConfig } from "../../src/config/index.js";
 import { createCookies } from "../../src/cookies/index.js";
@@ -14,6 +14,7 @@ import { newJti, newSessionId, randomBytes } from "../../src/crypto/random.js";
 import { loadSigningKey } from "../../src/keys/index.js";
 import { type RenderSecrets, SecretsError, type SigningKeyEntry, fromEnv } from "../../src/secrets/index.js";
 import { type AuthState, type GetAuth, PAGE_HEADERS, createGetAuth, hasPermission } from "../../src/server/index.js";
+import { requireRecentVerification } from "../../src/index.js";
 import { type AccessTokenInput, createAccessTokenSigner } from "../../src/tokens/sign.js";
 import { type TestConfig, createTestConfig } from "../../test-support/index.js";
 
@@ -126,6 +127,7 @@ describe("a verified session cookie", () => {
       expiresAt: claims.exp * 1000,
       user: { id: "user_0123456789", name: "Ada Lovelace", picture: claims.picture },
       organization: null,
+      verifiedAt: null,
     });
     if (result.state !== "signed-in") throw new Error("not signed in");
     // Milliseconds since the epoch, about the token's 300-second life ahead.
@@ -689,5 +691,55 @@ describe("TST-0130: the active organisation in the signed-in state", () => {
     }
     const off = await stateWith({ enabled: false });
     expect(off.state === "signed-in" && off.organization).toBeNull();
+  });
+});
+
+describe("TST-0192: requireRecentVerification on Node, from getAuth's signed-in state", () => {
+  const NOW_MS = 1_800_000_000_000;
+  const refused = (maxAgeSeconds: number) => ({ ok: false, error: "reverification_required", maxAgeSeconds });
+
+  it("carries the token's vat as verifiedAt in milliseconds", async () => {
+    const verifiedMs = Date.now() - 90_000;
+    const { accessToken, claims } = await sign({ lastVerifiedAt: verifiedMs });
+    const result = await run(request("/", { cookies: [[names.session, accessToken]] }));
+    expect(result.state === "signed-in" && result.verifiedAt).toBe((claims.vat as number) * 1000);
+    expect(claims.vat).toBe(Math.floor(verifiedMs / 1000));
+  });
+
+  it("is ok within maxAgeSeconds and at it exactly, and refuses one second past it, without vat, or signed out", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(NOW_MS + 999);
+      const at = (secondsAgo: number) => ({ verifiedAt: NOW_MS - secondsAgo * 1000 });
+      expect(requireRecentVerification(at(0), { maxAgeSeconds: 300 })).toEqual({ ok: true });
+      expect(requireRecentVerification(at(300), { maxAgeSeconds: 300 })).toEqual({ ok: true });
+      expect(requireRecentVerification(at(301), { maxAgeSeconds: 300 })).toEqual(refused(300));
+      expect(requireRecentVerification({ verifiedAt: null }, { maxAgeSeconds: 300 })).toEqual(refused(300));
+      expect(requireRecentVerification({ state: "signed-out", headers: PAGE_HEADERS, reason: null }, { maxAgeSeconds: 300 })).toEqual(refused(300));
+      expect(requireRecentVerification(null, { maxAgeSeconds: 300 })).toEqual(refused(300));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("accepts 60 and 3600 and refuses 59, 3601, 1.5 and a missing window as a TypeError naming maxAgeSeconds", () => {
+    const fresh = { verifiedAt: Date.now() };
+    expect(requireRecentVerification(fresh, { maxAgeSeconds: 60 })).toEqual({ ok: true });
+    expect(requireRecentVerification(fresh, { maxAgeSeconds: 3600 })).toEqual({ ok: true });
+    for (const maxAgeSeconds of [59, 3601, 1.5, Number.NaN, "300"]) {
+      expect(() => requireRecentVerification(fresh, { maxAgeSeconds: maxAgeSeconds as number })).toThrow(
+        new TypeError("requireRecentVerification: maxAgeSeconds must be a whole number of seconds from 60 to 3600"),
+      );
+    }
+    expect(() => requireRecentVerification(fresh, undefined as never)).toThrow(TypeError);
+  });
+
+  it("writes nothing and leaves the state as it was, so an app's own check never uses the verification up", async () => {
+    const { accessToken } = await sign({ lastVerifiedAt: Date.now() });
+    const state = await run(request("/", { cookies: [[names.session, accessToken]] }));
+    const before = JSON.stringify(state);
+    expect(requireRecentVerification(state, { maxAgeSeconds: 600 })).toEqual({ ok: true });
+    expect(requireRecentVerification(state, { maxAgeSeconds: 600 })).toEqual({ ok: true });
+    expect(JSON.stringify(state)).toBe(before);
   });
 });

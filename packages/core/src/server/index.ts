@@ -56,6 +56,11 @@ export interface SignedInState {
   readonly user: AuthUser;
   /** The active organisation, or null while organisations are off or the session has none. */
   readonly organization: AuthOrganization | null;
+  /**
+   * When the person last confirmed their identity, from the token's vat claim times 1000, in milliseconds since the
+   * epoch; null for a session never verified. requireRecentVerification reads it (ARC-0121).
+   */
+  readonly verifiedAt: number | null;
 }
 
 /**
@@ -226,7 +231,8 @@ export function createGetAuth(config: AuthConfig, secrets: RenderSecrets, extras
   function signedIn(accessToken: string, claims: AccessTokenClaims): SignedInState {
     const user: AuthUser = Object.freeze({ id: claims.sub, name: claims.name, picture: claims.picture ?? null });
     const organization = organizationOf(claims.o, config);
-    return Object.freeze({ state: "signed-in", headers: PAGE_HEADERS, accessToken, expiresAt: claims.exp * 1000, user, organization });
+    const verifiedAt = claims.vat === undefined ? null : claims.vat * 1000;
+    return Object.freeze({ state: "signed-in", headers: PAGE_HEADERS, accessToken, expiresAt: claims.exp * 1000, user, organization, verifiedAt });
   }
 
   return async function getAuth(request: Request): Promise<AuthState> {
