@@ -146,6 +146,7 @@
       "edit",
       "event.send",
       "feature.not_built",
+      "hide_everything",
       "node.remove",
       "node.reorder",
       "open",
