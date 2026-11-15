@@ -1,0 +1,1291 @@
+<!doctype html>
+<!-- trace: REQ-0170 -->
+<!-- Email and password in the approved look ("Porcelain", design B): the sign-in card's password step and Forgot password?, the SignUp component, the reset screens, and the emails they send, built on REQ-0163's approved card, code step and mailbox. Static: no external file of any kind. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup: email and password, sign-in, sign-up and reset (REQ-0170)</title>
+<script>
+  // The theme is chosen before the first paint: the mock strip's choice, else the system's.
+  (function () {
+    var chosen = null;
+    try { chosen = localStorage.getItem('evo-mock-theme'); } catch (error) { chosen = null; }
+    var dark = chosen ? chosen === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-evo-theme', dark ? 'dark' : 'light');
+  })();
+</script>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d9d4; --bar: #ffffff; --ok: #1f7a3d; --no: #a3271f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ececea; --muted: #9a9a94; --line: #34342f; --bar: #20201e; --ok: #5cc27d; --no: #f07a70; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 system-ui, sans-serif; }
+  main { padding: 16px 16px 72px; }
+  #review { position: fixed; right: 12px; bottom: 12px; left: 12px; max-width: 520px; margin-left: auto;
+            display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 6px 8px; background: var(--bar);
+            border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+  #review b { white-space: nowrap; }
+  #review input { flex: 1 1 8em; min-width: 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px;
+                  background: transparent; color: var(--fg); font: inherit; }
+  #review a { cursor: pointer; text-decoration: none; white-space: nowrap; }
+  #review a[data-state=approved] { color: var(--ok); }
+  #review a[data-state=rejected] { color: var(--no); }
+  #review output { flex-basis: 100%; color: var(--muted); }
+  #review output:empty { display: none; }
+</style>
+<style>
+/* =====================================================================================================================
+   Tokens: the --evo-* variables with the names and values packages/react/src/styles.css declares, light then dark.
+   ===================================================================================================================== */
+:root {
+  /* neutral scale, warm porcelain */
+  --evo-color-neutral-0: #ffffff;
+  --evo-color-neutral-25: #fbfbfa;
+  --evo-color-neutral-50: #f7f6f4;
+  --evo-color-neutral-75: #f3f2ef;
+  --evo-color-neutral-100: #eeede9;
+  --evo-color-neutral-200: #e6e4df;
+  --evo-color-neutral-300: #d6d4cd;
+  --evo-color-neutral-400: #b0aea6;
+  --evo-color-neutral-500: #85837c;
+  --evo-color-neutral-600: #5f5d57;
+  --evo-color-neutral-700: #45443f;
+  --evo-color-neutral-800: #2c2b28;
+  --evo-color-neutral-900: #1b1a18;
+
+  /* roles: the names the product already uses, then the ones this page adds */
+  --evo-color-bg: var(--evo-color-neutral-0);
+  --evo-color-bg-subtle: var(--evo-color-neutral-50);
+  --evo-color-bg-hover: #f8f7f4;
+  --evo-color-bg-pressed: var(--evo-color-neutral-100);
+  --evo-color-canvas: var(--evo-color-neutral-75);
+  --evo-color-text: var(--evo-color-neutral-900);
+  --evo-color-text-muted: var(--evo-color-neutral-600);
+  --evo-color-text-subtle: #6b6963;
+  --evo-color-border: #8e8d88;
+  --evo-color-border-subtle: var(--evo-color-neutral-200);
+  --evo-color-border-strong: #82817b;
+
+  --evo-color-accent: #2f48c9;
+  --evo-color-accent-hover: #263cad;
+  --evo-color-accent-subtle: #eef1fd;
+  --evo-color-accent-border: #c8d1f7;
+  --evo-color-accent-text: #2a40b4;
+  --evo-color-on-accent: #ffffff;
+  --evo-color-focus: #2f48c9;
+  --evo-color-focus-ring: #7c8ad4;
+
+  --evo-color-danger: #b42318;
+  --evo-color-danger-solid: #c4302b;
+  --evo-color-danger-hover: #a92520;
+  --evo-color-danger-subtle: #fdeeed;
+  --evo-color-danger-border: #f3c4c0;
+  --evo-color-danger-outline: #dc5f57;
+  --evo-color-on-danger: #ffffff;
+
+  --evo-color-success: #17723f;
+  --evo-color-success-subtle: #eaf6ee;
+  --evo-color-success-border: #bfe2cc;
+  --evo-color-warning: #8f5400;
+  --evo-color-warning-subtle: #fdf4e3;
+  --evo-color-warning-border: #f0d6a3;
+  --evo-color-info: #0b6488;
+  --evo-color-info-subtle: #e8f4f9;
+  --evo-color-info-border: #b8dbea;
+  --evo-color-violet: #6a3fc0;
+  --evo-color-violet-subtle: #f3eefd;
+  --evo-color-violet-border: #dccdf6;
+
+  /* avatars: a hue derived from the name */
+  --evo-color-avatar-1-bg: #fde4e9;
+  --evo-color-avatar-1-fg: #9f1f3c;
+  --evo-color-avatar-2-bg: #fdecd0;
+  --evo-color-avatar-2-fg: #864f00;
+  --evo-color-avatar-3-bg: #dff3e3;
+  --evo-color-avatar-3-fg: #1f6b38;
+  --evo-color-avatar-4-bg: #d7f1ed;
+  --evo-color-avatar-4-fg: #0e665e;
+  --evo-color-avatar-5-bg: #ddebfb;
+  --evo-color-avatar-5-fg: #1c5a97;
+  --evo-color-avatar-6-bg: #e4e7fc;
+  --evo-color-avatar-6-fg: #3640a8;
+  --evo-color-avatar-7-bg: #eee5fb;
+  --evo-color-avatar-7-fg: #6534b0;
+  --evo-color-avatar-8-bg: #f9e1f3;
+  --evo-color-avatar-8-fg: #93277d;
+
+  /* provider tiles: simple glyphs, no brand marks */
+  --evo-color-tile-ink: #24292f;
+  --evo-color-tile-amber: #a35f08;
+  --evo-color-tile-teal: #0f7a70;
+  --evo-color-on-tile: #ffffff;
+
+  /* code */
+  --evo-color-code-bg: #f7f8fc;
+  --evo-color-code-border: #e4e7f1;
+  --evo-color-code-gutter: #73726d;
+  --evo-color-code-key: #2a40b4;
+  --evo-color-code-string: #17723f;
+  --evo-color-code-number: #9a4d00;
+  --evo-color-code-literal: #6a3fc0;
+  --evo-color-code-punct: #73716a;
+
+  /* surfaces that float */
+  --evo-color-scrim: rgba(27, 26, 24, 0.34);
+  --evo-color-toast-bg: #1b1a18;
+  --evo-color-toast-text: #f4f3ef;
+  --evo-color-skeleton: #eeede9;
+  --evo-color-skeleton-shine: #f8f7f5;
+
+  --evo-shadow-xs: 0 1px 2px rgba(27, 26, 24, 0.05);
+  --evo-shadow-sm: 0 1px 2px rgba(27, 26, 24, 0.04), 0 2px 8px -2px rgba(27, 26, 24, 0.06);
+  --evo-shadow-md: 0 1px 3px rgba(27, 26, 24, 0.05), 0 10px 28px -8px rgba(27, 26, 24, 0.10);
+  --evo-shadow-lg: 0 2px 6px rgba(27, 26, 24, 0.06), 0 28px 56px -14px rgba(27, 26, 24, 0.26);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --evo-focus-ring: 0 0 0 2px var(--evo-color-bg), 0 0 0 4px var(--evo-color-focus-ring);
+
+  --evo-radius-xs: 4px;
+  --evo-radius-sm: 6px;
+  --evo-radius-control: 8px;
+  --evo-radius-md: 10px;
+  --evo-radius-lg: 14px;
+  --evo-radius-xl: 18px;
+  --evo-radius-full: 999px;
+
+  --evo-space-1: 4px;
+  --evo-space-2: 8px;
+  --evo-space-3: 12px;
+  --evo-space-4: 16px;
+  --evo-space-5: 24px;
+  --evo-space-6: 32px;
+  --evo-space-7: 40px;
+  --evo-space-8: 48px;
+
+  --evo-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --evo-font-family-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Consolas, monospace;
+  --evo-font-size-xs: 12px;
+  --evo-font-size-sm: 13px;
+  --evo-font-size-md: 14px;
+  --evo-font-size-lg: 16px;
+  --evo-font-size-xl: 20px;
+  --evo-font-size-2xl: 28px;
+  --evo-font-weight-normal: 400;
+  --evo-font-weight-medium: 500;
+  --evo-font-weight-bold: 600;
+  --evo-font-line-height: 1.45;
+
+  --evo-duration: 140ms;
+  --evo-ease: cubic-bezier(.2, .7, .3, 1);
+}
+:root[data-evo-theme="dark"] {
+  --evo-color-neutral-0: #1a1917;
+  --evo-color-neutral-25: #1d1c1a;
+  --evo-color-neutral-50: #201f1d;
+  --evo-color-neutral-75: #121110;
+  --evo-color-neutral-100: #262522;
+  --evo-color-neutral-200: #2e2d2a;
+  --evo-color-neutral-300: #3b3a36;
+  --evo-color-neutral-400: #57554f;
+  --evo-color-neutral-500: #85837b;
+  --evo-color-neutral-600: #aaa8a0;
+  --evo-color-neutral-700: #c9c7c0;
+  --evo-color-neutral-800: #e1dfd9;
+  --evo-color-neutral-900: #efeee9;
+  --evo-color-bg-hover: #201f1c;
+  --evo-color-text-subtle: #8f8d86;
+  --evo-color-border: #6c6a67;
+  --evo-color-border-subtle: #2b2a27;
+  --evo-color-border-strong: #797772;
+  --evo-color-accent: #8e9fff;
+  --evo-color-accent-hover: #a5b3ff;
+  --evo-color-accent-subtle: #1c2040;
+  --evo-color-accent-border: #333c72;
+  --evo-color-accent-text: #a8b6ff;
+  --evo-color-on-accent: #10132c;
+  --evo-color-focus: #8e9fff;
+  --evo-color-focus-ring: #6069a2;
+  --evo-color-danger: #ff8d86;
+  --evo-color-danger-solid: #c53b37;
+  --evo-color-danger-hover: #d0453e;
+  --evo-color-danger-subtle: #2b1615;
+  --evo-color-danger-border: #5a2826;
+  --evo-color-danger-outline: #b04a43;
+  --evo-color-on-danger: #ffffff;
+  --evo-color-success: #6fd39a;
+  --evo-color-success-subtle: #14261b;
+  --evo-color-success-border: #234a33;
+  --evo-color-warning: #f0b65a;
+  --evo-color-warning-subtle: #29200e;
+  --evo-color-warning-border: #54411b;
+  --evo-color-info: #72c6ea;
+  --evo-color-info-subtle: #10232d;
+  --evo-color-info-border: #1f4558;
+  --evo-color-violet: #c3a6ff;
+  --evo-color-violet-subtle: #211a34;
+  --evo-color-violet-border: #42336a;
+  --evo-color-avatar-1-bg: #3a1d26;
+  --evo-color-avatar-1-fg: #ffaec0;
+  --evo-color-avatar-2-bg: #382a12;
+  --evo-color-avatar-2-fg: #ffcf7c;
+  --evo-color-avatar-3-bg: #17301f;
+  --evo-color-avatar-3-fg: #93dfab;
+  --evo-color-avatar-4-bg: #122f2c;
+  --evo-color-avatar-4-fg: #83dbcf;
+  --evo-color-avatar-5-bg: #152a3f;
+  --evo-color-avatar-5-fg: #91c5ff;
+  --evo-color-avatar-6-bg: #1f2346;
+  --evo-color-avatar-6-fg: #adb5ff;
+  --evo-color-avatar-7-bg: #2a1f44;
+  --evo-color-avatar-7-fg: #ccb2ff;
+  --evo-color-avatar-8-bg: #381b34;
+  --evo-color-avatar-8-fg: #f6aae6;
+  --evo-color-tile-ink: #f0efe9;
+  --evo-color-tile-amber: #e39a36;
+  --evo-color-tile-teal: #2aa696;
+  --evo-color-on-tile: #141312;
+  --evo-color-code-bg: #16161b;
+  --evo-color-code-border: #2a2b35;
+  --evo-color-code-gutter: #81807b;
+  --evo-color-code-key: #a8b6ff;
+  --evo-color-code-string: #7fd6a4;
+  --evo-color-code-number: #f0b65a;
+  --evo-color-code-literal: #c3a6ff;
+  --evo-color-code-punct: #85837b;
+  --evo-color-scrim: rgba(0, 0, 0, 0.58);
+  --evo-color-toast-bg: #2b2a27;
+  --evo-color-toast-text: #efeee9;
+  --evo-color-skeleton: #252421;
+  --evo-color-skeleton-shine: #2f2e2a;
+  --evo-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --evo-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --evo-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 32px -8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --evo-shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.5), 0 32px 64px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --evo-shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* =====================================================================================================================
+   Base
+   ===================================================================================================================== */
+html { color-scheme: light; }
+html[data-evo-theme="dark"] { color-scheme: dark; }
+body {
+  background: var(--evo-color-canvas);
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family);
+  font-size: var(--evo-font-size-md);
+  line-height: var(--evo-font-line-height);
+  -webkit-font-smoothing: antialiased;
+  min-width: 1280px;
+}
+main { padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.num { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); }
+.muted { color: var(--evo-color-text-muted); }
+.subtle { color: var(--evo-color-text-subtle); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where(button, a, input, [tabindex]):focus-visible { outline: none; box-shadow: var(--evo-focus-ring); }
+
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 20px; height: 20px; }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+
+/* =====================================================================================================================
+   The host app's shell: its name, its pages, and the account control at the right, as the examples have it
+   ===================================================================================================================== */
+.site {
+  height: 56px; display: flex; align-items: center; gap: var(--evo-space-6); padding: 0 var(--evo-space-6);
+  background: var(--evo-color-bg); border-bottom: 1px solid var(--evo-color-border-subtle);
+  position: relative; z-index: 5;
+}
+.site-name { display: flex; align-items: center; gap: 10px; font-weight: var(--evo-font-weight-bold); font-size: var(--evo-font-size-md); letter-spacing: -0.01em; color: var(--evo-color-text); text-decoration: none; border-radius: var(--evo-radius-xs); }
+.site-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--evo-color-text); color: var(--evo-color-bg); display: grid; place-items: center; }
+.site-nav { display: flex; gap: var(--evo-space-1); height: 100%; margin-left: calc(-1 * var(--evo-space-3)); }
+.site-nav a { display: flex; align-items: center; padding: 0 var(--evo-space-3); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); text-decoration: none; position: relative; border-radius: var(--evo-radius-sm); transition: color var(--evo-duration) var(--evo-ease); }
+.site-nav a:hover { color: var(--evo-color-text); }
+.site-nav a[aria-current="page"] { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); }
+.site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--evo-color-text); }
+.site-account { margin-left: auto; display: flex; align-items: center; position: relative; }
+
+/* UserButton, as built */
+.ub-trigger { border-radius: var(--evo-radius-full); padding: 2px; display: inline-flex; transition: box-shadow var(--evo-duration) var(--evo-ease); }
+.ub-trigger:hover { box-shadow: 0 0 0 3px var(--evo-color-bg-pressed); }
+
+/* =====================================================================================================================
+   Shared parts: buttons, avatars, badges, provider tiles, the passkey tile
+   ===================================================================================================================== */
+.btn {
+  height: 32px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  border: 1px solid transparent; border-radius: var(--evo-radius-control);
+  font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 1; text-decoration: none;
+  transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease);
+}
+.btn-sm { height: 28px; padding: 0 10px; }
+.btn-primary { background: var(--evo-color-accent); color: var(--evo-color-on-accent); box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs); }
+.btn-primary:hover { background: var(--evo-color-accent-hover); }
+.btn-secondary { background: var(--evo-color-bg); border-color: var(--evo-color-border); color: var(--evo-color-text); box-shadow: var(--evo-shadow-xs); }
+.btn-secondary:hover { background: var(--evo-color-bg-hover); border-color: var(--evo-color-border-strong); }
+.btn-secondary .i { color: var(--evo-color-text-muted); }
+.btn-quiet { color: var(--evo-color-text-muted); }
+.btn-quiet:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.btn-danger { background: var(--evo-color-danger-solid); color: var(--evo-color-on-danger); box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs); }
+.btn-danger:hover { background: var(--evo-color-danger-hover); }
+.btn-danger-soft { background: var(--evo-color-bg); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); box-shadow: var(--evo-shadow-xs); }
+.btn-danger-soft:hover { background: var(--evo-color-danger-subtle); }
+.btn-danger-quiet { color: var(--evo-color-text-muted); }
+.btn-danger-quiet:hover { background: var(--evo-color-danger-subtle); color: var(--evo-color-danger); }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; box-shadow: none; }
+.btn-quiet[aria-disabled="true"]:hover, .btn-danger-quiet[aria-disabled="true"]:hover { background: none; color: var(--evo-color-text-muted); }
+.icon-btn { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: var(--evo-radius-control); color: var(--evo-color-text-muted); transition: background-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.icon-btn:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.link { color: var(--evo-color-accent-text); font-weight: var(--evo-font-weight-medium); text-decoration: none; border-radius: var(--evo-radius-xs); display: inline-flex; align-items: center; gap: 4px; font-size: var(--evo-font-size-sm); }
+.link:hover { color: var(--evo-color-accent-hover); }
+
+/* avatars: initials on the colour pair from the name */
+.av { flex: none; display: inline-grid; place-items: center; border-radius: var(--evo-radius-full); font-weight: var(--evo-font-weight-bold); letter-spacing: 0.01em; line-height: 1; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent); user-select: none; }
+.av-20 { width: 20px; height: 20px; font-size: 9px; }
+.av-24 { width: 24px; height: 24px; font-size: 10px; }
+.av-32 { width: 32px; height: 32px; font-size: 12px; }
+.av-48 { width: 48px; height: 48px; font-size: 17px; }
+.av-72 { width: 72px; height: 72px; font-size: 26px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent), 0 0 0 4px var(--evo-color-bg), 0 0 0 5px var(--evo-color-border-subtle), var(--evo-shadow-md); }
+.av-c1 { background: var(--evo-color-avatar-1-bg); color: var(--evo-color-avatar-1-fg); }
+.av-c2 { background: var(--evo-color-avatar-2-bg); color: var(--evo-color-avatar-2-fg); }
+.av-c3 { background: var(--evo-color-avatar-3-bg); color: var(--evo-color-avatar-3-fg); }
+.av-c4 { background: var(--evo-color-avatar-4-bg); color: var(--evo-color-avatar-4-fg); }
+.av-c5 { background: var(--evo-color-avatar-5-bg); color: var(--evo-color-avatar-5-fg); }
+.av-c6 { background: var(--evo-color-avatar-6-bg); color: var(--evo-color-avatar-6-fg); }
+.av-c7 { background: var(--evo-color-avatar-7-bg); color: var(--evo-color-avatar-7-fg); }
+.av-c8 { background: var(--evo-color-avatar-8-bg); color: var(--evo-color-avatar-8-fg); }
+
+/* badges, as the admin page has them */
+.badge {
+  height: 22px; padding: 0 8px; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none;
+  border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-full); background: var(--evo-color-bg-subtle);
+  font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); line-height: 1;
+}
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge .i { width: 12px; height: 12px; stroke-width: 1.75; }
+.badge-sm { height: 20px; padding: 0 6px; }
+.badge-success { background: var(--evo-color-success-subtle); border-color: var(--evo-color-success-border); color: var(--evo-color-success); }
+.badge-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.badge-violet { background: var(--evo-color-violet-subtle); border-color: var(--evo-color-violet-border); color: var(--evo-color-violet); }
+.badge-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+
+/* The two kinds of passkey. Same badge everywhere; the helper text rides on it as its description. */
+.kind { cursor: help; }
+.kind .i { color: var(--evo-color-text-subtle); }
+
+/* provider tiles: a glyph on one of three colours, by the provider's place in the config */
+.tile { width: 20px; height: 20px; flex: none; border-radius: var(--evo-radius-sm); display: inline-grid; place-items: center; color: var(--evo-color-on-tile); font-size: 11px; font-weight: var(--evo-font-weight-bold); line-height: 1; }
+.tile-lg { width: 32px; height: 32px; border-radius: 9px; font-size: var(--evo-font-size-md); }
+.tile-1 { background: var(--evo-color-tile-ink); }
+.tile-2 { background: var(--evo-color-tile-amber); }
+.tile-3 { background: var(--evo-color-tile-teal); }
+
+/* The passkey's tile: the same size and corner as a provider's, drawn as an outline so it never borrows a provider's
+   colour. It marks a way to sign in, on the card, in the profile and on the admin page. */
+.tile-pk { background: var(--evo-color-bg); color: var(--evo-color-text); box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
+.tile-pk .i { width: 14px; height: 14px; stroke-width: 1.6; }
+.tile-pk.tile-lg { background: var(--evo-color-bg-subtle); box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle); color: var(--evo-color-text-muted); }
+.tile-pk.tile-lg .i { width: 18px; height: 18px; stroke-width: 1.5; }
+
+/* =====================================================================================================================
+   The built components, as packages/react/src/styles.css draws them
+   ===================================================================================================================== */
+.evo-card { width: 100%; max-width: 384px; padding: var(--evo-space-6); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-md); }
+.evo-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-xl); font-weight: var(--evo-font-weight-bold); line-height: 28px; letter-spacing: -0.01em; margin-bottom: var(--evo-space-5); }
+.evo-provider-list { display: grid; gap: var(--evo-space-2); }
+.evo-provider-button { display: flex; align-items: center; gap: var(--evo-space-3); width: 100%; min-height: 40px; padding: var(--evo-space-1) var(--evo-space-3); border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-medium); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease), border-color var(--evo-duration) var(--evo-ease), opacity var(--evo-duration) var(--evo-ease); }
+.evo-provider-button > span:not(.tile) { flex: 1 1 auto; min-width: 0; }
+.evo-provider-button > .i { color: var(--evo-color-text-subtle); transition: transform var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.evo-provider-button:hover { border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button:hover > .i { color: var(--evo-color-text); transform: translateX(2px); }
+.evo-provider-button[aria-disabled="true"] { opacity: .5; cursor: default; box-shadow: none; }
+.evo-provider-button[aria-disabled="true"]:hover { border-color: var(--evo-color-border); background: var(--evo-color-bg); }
+.evo-provider-button[aria-disabled="true"]:hover > .i { color: var(--evo-color-text-subtle); transform: none; }
+.evo-provider-button[aria-busy="true"] { opacity: 1; cursor: progress; border-color: var(--evo-color-border-strong); background: var(--evo-color-bg-hover); }
+.evo-provider-button[aria-busy="true"] > .i { color: var(--evo-color-text-muted); }
+
+.evo-message { display: flex; gap: 8px; align-items: flex-start; color: var(--evo-color-danger); font-size: var(--evo-font-size-sm); }
+.evo-message .i { margin-top: 2px; width: 14px; height: 14px; }
+.evo-notice { color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.evo-reverify-button { display: inline; color: var(--evo-color-accent-text); font-size: inherit; font-weight: var(--evo-font-weight-medium); text-decoration: underline; text-underline-offset: 2px; border-radius: var(--evo-radius-xs); }
+
+/* =====================================================================================================================
+   Confirmation dialog: the built alertdialog layout (icon beside the title, 460 px, no header rule), shared by the
+   profile's and the admin page's confirmations
+   ===================================================================================================================== */
+.scrim { position: fixed; inset: 0; background: var(--evo-color-scrim); backdrop-filter: blur(2px); display: grid; place-items: center; z-index: 60; animation: fade 160ms var(--evo-ease); }
+.dlg { position: relative; width: 460px; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-xl); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.dlg-b { padding: var(--evo-space-5) var(--evo-space-5) 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--evo-space-4); }
+.dlg-icon { width: 40px; height: 40px; border-radius: var(--evo-radius-full); display: grid; place-items: center; border: 1px solid; }
+.dlg-icon .i { width: 18px; height: 18px; }
+.dlg-danger { background: var(--evo-color-danger-subtle); border-color: var(--evo-color-danger-border); color: var(--evo-color-danger); }
+.dlg-accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); }
+.dlg h2 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); line-height: 24px; margin-top: 8px; padding-right: 28px; overflow-wrap: anywhere; }
+.dlg p { color: var(--evo-color-text-muted); margin-top: 6px; }
+.dlg-f { display: flex; justify-content: flex-end; gap: var(--evo-space-2); padding: var(--evo-space-5); margin-top: var(--evo-space-1); }
+.dlg-x { position: absolute; top: 12px; right: 12px; }
+.dlg .card-mini { margin-top: var(--evo-space-4); display: flex; align-items: center; gap: var(--evo-space-3); padding: 10px 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); min-width: 0; }
+.dlg .card-mini .t { min-width: 0; display: grid; gap: 1px; }
+.dlg .card-mini b { font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.dlg .card-mini .s { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.consequence { margin-top: var(--evo-space-3); display: flex; gap: 8px; align-items: flex-start; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); }
+.consequence .i { width: 14px; height: 14px; margin-top: 2px; }
+.consequence.danger { color: var(--evo-color-danger); }
+.consequence.warning { color: var(--evo-color-warning); }
+.banner { display: flex; gap: var(--evo-space-3); align-items: flex-start; padding: 12px var(--evo-space-4); border-radius: var(--evo-radius-md); border: 1px solid; font-size: var(--evo-font-size-sm); }
+.banner > .i { margin-top: 1px; }
+.banner-info { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-text); }
+.banner-info > .i { color: var(--evo-color-accent-text); }
+.dlg .banner { margin-top: var(--evo-space-4); }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+
+/* toast */
+.toast { position: fixed; left: 24px; bottom: 24px; z-index: 70; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 12px; border-radius: var(--evo-radius-md); background: var(--evo-color-toast-bg); color: var(--evo-color-toast-text); font-size: var(--evo-font-size-sm); box-shadow: var(--evo-shadow-lg); animation: rise 200ms var(--evo-ease); }
+.toast .i { color: var(--evo-color-success); }
+html[data-evo-theme="dark"] .toast .i { color: var(--evo-color-success); }
+
+/* =====================================================================================================================
+   Mock-only chrome: the state strip. Not part of the design; its own --mock-* names.
+   ===================================================================================================================== */
+:root { --mock-bg: #0f0f0e; --mock-bg-2: #151513; --mock-fg: #d9d7d0; --mock-dim: #8b8981; --mock-line: #34332f; --mock-hot: #f5c84c; --mock-ink: #1b1a18; --mock-pressed-dim: #555350; }
+body { padding-top: 44px; }
+.mockbar { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 100; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: repeating-linear-gradient(135deg, var(--mock-bg) 0 12px, var(--mock-bg-2) 12px 24px); border-bottom: 1px dashed var(--mock-hot); font-family: var(--evo-font-family); font-size: 12px; color: var(--mock-fg); overflow-x: auto; }
+.mockbar .tag { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--mock-hot); color: var(--mock-ink); font-family: var(--evo-font-family-mono); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-right: 4px; }
+.mockbar button { flex: none; height: 26px; padding: 0 7px; border-radius: 5px; border: 1px solid var(--mock-line); color: var(--mock-fg); font-family: inherit; font-size: 12px; background: transparent; }
+.mockbar button b { font-family: var(--evo-font-family-mono); font-size: 11px; color: var(--mock-dim); margin-right: 3px; }
+.mockbar button[aria-pressed="true"] b { color: var(--mock-pressed-dim); }
+.mockbar button:hover { border-color: var(--mock-dim); }
+.mockbar button[aria-pressed="true"] { background: var(--mock-fg); color: var(--mock-bg); border-color: var(--mock-fg); }
+.mockbar .sep { flex: none; width: 1px; height: 20px; background: var(--mock-line); margin: 0 4px; }
+.mockbar .end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.mockbar button:focus-visible { box-shadow: 0 0 0 2px var(--mock-hot); }
+/* The review bar follows the system's scheme, not the mock's theme: keep its text on its own colours. */
+#review { color: var(--fg); font-family: system-ui, sans-serif; z-index: 110; }
+
+/* =====================================================================================================================
+   The sign-in page: the built card, where the examples put it
+   ===================================================================================================================== */
+.site-account .btn { height: 32px; }
+.signin-wrap { display: grid; justify-items: center; padding-top: 96px; }
+
+/* The refusal: the product's error treatment on a card (the shared sign-in page's), one generic sentence. */
+.refusal {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start;
+  margin: calc(-1 * var(--evo-space-2)) 0 var(--evo-space-4); padding: 10px var(--evo-space-3);
+  background: var(--evo-color-danger-subtle); border: 1px solid var(--evo-color-danger-border); border-radius: var(--evo-radius-control);
+  color: var(--evo-color-text); font-size: var(--evo-font-size-sm); line-height: 20px;
+}
+.refusal .i { margin-top: 2px; color: var(--evo-color-danger); }
+
+/* While the browser shows its own passkey prompt: one quiet line under the buttons. */
+.wait-note { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; margin-top: var(--evo-space-4); padding-top: var(--evo-space-4); border-top: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-sm); line-height: 20px; color: var(--evo-color-text-muted); }
+.wait-note .i { margin-top: 2px; color: var(--evo-color-text-subtle); }
+
+
+/* =====================================================================================================================
+   This mockup's additions. Everything above is the approved card's sheet (REQ-0135) as it stands.
+   ===================================================================================================================== */
+::selection { background: var(--evo-color-accent-subtle); color: var(--evo-color-text); }
+html[data-evo-theme="dark"] ::selection { background: var(--evo-color-accent-border); }
+input { caret-color: var(--evo-color-accent); }
+* { scrollbar-width: thin; scrollbar-color: var(--evo-color-neutral-300) transparent; }
+.badge-info { background: var(--evo-color-info-subtle); border-color: var(--evo-color-info-border); color: var(--evo-color-info); }
+.badge-warning { background: var(--evo-color-warning-subtle); border-color: var(--evo-color-warning-border); color: var(--evo-color-warning); }
+.site-nav .dev { margin-left: 6px; height: 18px; padding: 0 6px; font-size: 11px; }
+.btn-block { width: 100%; height: 40px; font-size: var(--evo-font-size-md); gap: 8px; }
+.btn.btn-primary[aria-busy="true"] { opacity: 1; cursor: progress; background: var(--evo-color-accent-hover); }
+.btn-danger-quiet.btn-sm { padding: 0 8px; }
+
+/* --- Mock strip, grouped by screen (not part of the design) --- */
+.mockbar { gap: 2px; }
+.mockbar .grp { flex: none; display: flex; align-items: center; gap: 3px; }
+.mockbar .grp + .grp { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--mock-line); }
+.mockbar .grp > span { color: var(--mock-dim); margin-right: 2px; }
+.mockbar .grp button { min-width: 24px; padding: 0 5px; font-family: var(--evo-font-family-mono); font-size: 11px; }
+.mockbar .cap { flex: 1 1 auto; min-width: 0; margin-left: 10px; color: var(--mock-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mockbar .end { margin-left: 8px; }
+
+/* =====================================================================================================================
+   A. The sign-in card's email field. Below the provider buttons, after a quiet "or", so the built card stays as it is
+   and a password step (REQ-0170) can follow the same field without moving anything above it.
+   ===================================================================================================================== */
+.evo-divider { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--evo-space-3); margin: 20px 0; color: var(--evo-color-text-subtle); font-size: var(--evo-font-size-xs); line-height: 16px; }
+.evo-divider::before, .evo-divider::after { content: ""; height: 1px; background: var(--evo-color-border-subtle); }
+.evo-email-form { display: grid; gap: var(--evo-space-3); }
+.card-field { display: grid; gap: 6px; min-width: 0; }
+.card-field > label, .card-field > .lbl { font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 20px; }
+.input-ic { position: relative; display: block; }
+.input-ic > .i { position: absolute; left: 12px; top: 12px; color: var(--evo-color-text-subtle); pointer-events: none; }
+.evo-input {
+  width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs); color: var(--evo-color-text); font-size: var(--evo-font-size-md);
+  transition: border-color var(--evo-duration) var(--evo-ease), box-shadow var(--evo-duration) var(--evo-ease);
+}
+.evo-input::placeholder { color: var(--evo-color-text-subtle); }
+.evo-input:hover { border-color: var(--evo-color-border-strong); }
+.evo-input:focus, .evo-input:focus-visible { outline: none; border-color: var(--evo-color-accent); box-shadow: 0 0 0 3px var(--evo-color-accent-subtle); }
+.evo-input[aria-invalid="true"] { border-color: var(--evo-color-danger-outline); }
+.evo-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--evo-color-danger-subtle); }
+.evo-input[readonly] { background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); box-shadow: none; cursor: default; }
+.field-err { display: flex; gap: 6px; align-items: flex-start; color: var(--evo-color-danger); font-size: var(--evo-font-size-xs); line-height: 16px; }
+.field-err .i { width: 13px; height: 13px; margin-top: 1px; }
+
+/* =====================================================================================================================
+   B. The code step: the same card, the address it went to, six cells, one action, and two compact controls.
+   ===================================================================================================================== */
+.evo-title.tight { margin-bottom: var(--evo-space-2); }
+.lede { color: var(--evo-color-text-muted); margin-bottom: var(--evo-space-5); line-height: 20px; }
+.lede b { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.otp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 8px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.otp .cell {
+  height: 52px; display: grid; place-items: center; position: relative; border: 1px solid var(--evo-color-border); border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg); box-shadow: var(--evo-shadow-xs);
+  font-family: var(--evo-font-family-mono); font-size: 22px; font-weight: var(--evo-font-weight-bold); font-variant-numeric: tabular-nums; color: var(--evo-color-text);
+}
+.otp .gap { height: 1.5px; border-radius: 1px; background: var(--evo-color-neutral-400); }
+.otp .cell.is-at { border-color: var(--evo-color-accent); box-shadow: 0 0 0 3px var(--evo-color-accent-subtle); }
+.otp .cell.is-at::after { content: ""; width: 1.5px; height: 22px; background: var(--evo-color-accent); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .otp .cell.is-at::after { animation: none; } }
+.otp.is-wrong .cell { border-color: var(--evo-color-danger-outline); }
+.otp.is-wrong .cell.is-at { box-shadow: 0 0 0 3px var(--evo-color-danger-subtle); }
+.otp.is-wrong .cell.is-at::after { background: var(--evo-color-danger); }
+.otp.is-held .cell { background: var(--evo-color-bg-subtle); box-shadow: none; color: var(--evo-color-text-muted); border-color: var(--evo-color-border-subtle); }
+.code-form { display: grid; gap: var(--evo-space-4); }
+.code-form .field-err { margin-top: 2px; }
+.hint { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; margin-top: var(--evo-space-4); font-size: var(--evo-font-size-sm); line-height: 20px; color: var(--evo-color-text-muted); }
+.hint .i { margin-top: 2px; color: var(--evo-color-text-subtle); }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--evo-space-3); min-height: 20px; margin-top: var(--evo-space-5); padding-top: var(--evo-space-4); border-top: 1px solid var(--evo-color-border-subtle); }
+.card-foot .link .i { width: 14px; height: 14px; }
+.card-foot .link.back { color: var(--evo-color-text-muted); }
+.card-foot .link.back:hover { color: var(--evo-color-text); }
+.sent-note { display: inline-flex; align-items: center; gap: 6px; color: var(--evo-color-success); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); }
+.sent-note .i { width: 14px; height: 14px; }
+
+/* =====================================================================================================================
+   C. The link landing: the invitation page's ended-card pattern (halo, title, one line, one action).
+   ===================================================================================================================== */
+.landing { display: grid; justify-items: start; }
+.halo { width: 48px; height: 48px; border-radius: var(--evo-radius-full); display: grid; place-items: center; background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted); box-shadow: 0 0 0 4px color-mix(in srgb, var(--evo-color-bg-pressed) 70%, var(--evo-color-bg)); }
+.halo.accent { background: var(--evo-color-accent-subtle); border-color: var(--evo-color-accent-border); color: var(--evo-color-accent-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--evo-color-accent-subtle) 60%, var(--evo-color-bg)); }
+.landing .evo-title { margin: var(--evo-space-4) 0 0; }
+.landing > p { margin-top: var(--evo-space-1); color: var(--evo-color-text-muted); line-height: 20px; }
+.who-row { width: 100%; margin-top: var(--evo-space-5); display: flex; align-items: center; gap: var(--evo-space-3); padding: 10px 12px; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); }
+.who-row b { flex: 1; min-width: 0; font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.who-row .tile { width: 28px; height: 28px; border-radius: var(--evo-radius-control); background: var(--evo-color-bg); box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle); color: var(--evo-color-text-muted); }
+.landing > .btn-block { margin-top: var(--evo-space-5); }
+.landing > .btn:not(.btn-block) { margin-top: var(--evo-space-5); }
+.landing .fine { justify-self: stretch; margin-top: var(--evo-space-3); text-align: center; color: var(--evo-color-text-subtle); font-size: var(--evo-font-size-xs); line-height: 16px; }
+.landing .card-foot { justify-self: stretch; }
+
+/* =====================================================================================================================
+   E. The development mailbox page, in the example apps. A list and a reading pane in one surface; the message is drawn
+   as the person receives it, on a paper of its own.
+   ===================================================================================================================== */
+.page-wide { max-width: 1184px; margin: 0 auto; padding: var(--evo-space-6) 0 0; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--evo-space-6); margin-bottom: var(--evo-space-5); }
+.title-row { display: flex; align-items: center; gap: var(--evo-space-3); }
+.page-desc { margin-top: var(--evo-space-1); color: var(--evo-color-text-muted); }
+.mbox { display: grid; grid-template-columns: 424px minmax(0, 1fr); height: calc(100vh - 290px); min-height: 520px; }
+.mlist { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--evo-color-border-subtle); }
+.mlist-h { flex: none; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--evo-space-4) 0 var(--evo-space-5); background: var(--evo-color-bg-subtle); border-bottom: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-subtle); }
+.mlist ul { flex: 1; min-height: 0; overflow: auto; }
+.mrow { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--evo-space-3); padding: 12px var(--evo-space-4) 12px var(--evo-space-5); border-bottom: 1px solid var(--evo-color-border-subtle); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease); }
+.mrow:hover { background: var(--evo-color-bg-hover); }
+.mrow[aria-current="true"] { background: color-mix(in srgb, var(--evo-color-accent-subtle) 72%, var(--evo-color-bg)); }
+.mrow .subj { min-width: 0; font-weight: var(--evo-font-weight-medium); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mrow .at { font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 20px; }
+.mrow .to { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--evo-space-2); min-width: 0; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); }
+.mrow .to span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mfoot { flex: none; display: flex; align-items: center; gap: var(--evo-space-2); height: 48px; padding: 0 var(--evo-space-3) 0 var(--evo-space-5); border-top: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.mfoot .grow { flex: 1; }
+.mfoot > .i { color: var(--evo-color-text-subtle); }
+
+.mread { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.mread-h { flex: none; padding: var(--evo-space-5) var(--evo-space-5) var(--evo-space-4); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.mread-top { display: flex; align-items: flex-start; gap: var(--evo-space-4); }
+.mread-top h2 { flex: 1; min-width: 0; font-size: var(--evo-font-size-lg); line-height: 24px; font-weight: var(--evo-font-weight-bold); overflow-wrap: anywhere; }
+.mmeta { display: grid; grid-template-columns: 56px minmax(0, 1fr) 64px auto; gap: 6px var(--evo-space-3); align-items: center; margin-top: var(--evo-space-3); font-size: var(--evo-font-size-sm); }
+.mmeta dt { color: var(--evo-color-text-subtle); }
+.mmeta dd { margin: 0; min-width: 0; color: var(--evo-color-text); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.seg { flex: none; display: inline-flex; padding: 2px; gap: 2px; border-radius: var(--evo-radius-control); background: var(--evo-color-bg-pressed); }
+.seg button { height: 24px; padding: 0 10px; border-radius: var(--evo-radius-sm); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); display: inline-flex; align-items: center; gap: 6px; }
+.seg button .i { width: 13px; height: 13px; }
+.seg button:hover { color: var(--evo-color-text); }
+.seg button[aria-selected="true"] { background: var(--evo-color-bg); color: var(--evo-color-text); box-shadow: var(--evo-shadow-xs); }
+.mread-b { flex: 1; min-height: 0; overflow: auto; padding: var(--evo-space-5); background: var(--evo-color-bg-subtle); }
+
+/* The message as the person reads it: the built-in template. Text first, no image, one button, the link as text too. */
+.mail { max-width: 520px; margin: 0 auto; padding: 28px 32px 24px; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); box-shadow: var(--evo-shadow-xs); font-size: 15px; line-height: 1.55; color: var(--evo-color-text); }
+.mail .from { font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-bold); letter-spacing: -0.01em; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--evo-color-border-subtle); }
+.mail h3 { font-family: var(--evo-font-family-display); font-size: 20px; line-height: 26px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.mail p { margin-top: 12px; overflow-wrap: anywhere; }
+.mail p.quiet { color: var(--evo-color-text-muted); font-size: var(--evo-font-size-md); }
+.mail .code { margin-top: 16px; padding: 12px 0 10px; text-align: center; border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); font-family: var(--evo-font-family-mono); font-size: 30px; line-height: 38px; font-weight: var(--evo-font-weight-bold); letter-spacing: 0.32em; text-indent: 0.32em; font-variant-numeric: tabular-nums; user-select: all; }
+.mail .code-note { margin-top: 8px; text-align: center; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); }
+.mail .or { margin-top: 20px; }
+.mail .mbtn { display: inline-flex; align-items: center; height: 40px; margin-top: 10px; padding: 0 20px; border-radius: var(--evo-radius-control); background: var(--evo-color-accent); color: var(--evo-color-on-accent); font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-bold); text-decoration: none; }
+.mail .url { display: block; margin-top: 6px; font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); line-height: 18px; color: var(--evo-color-accent-text); word-break: break-all; text-decoration: none; }
+.mail .end { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); }
+.mail-text { max-width: 560px; margin: 0 auto; padding: 24px 28px; background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-sm); line-height: 21px; color: var(--evo-color-text); white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0; margin-bottom: 0; }
+
+/* The mailbox's empty state: the admin page's pattern */
+.empty { display: grid; justify-items: center; align-content: center; text-align: center; gap: var(--evo-space-2); height: calc(100vh - 290px); min-height: 520px; padding: 0 var(--evo-space-5); }
+.empty .halo { margin-bottom: var(--evo-space-3); }
+.empty h2 { font-size: var(--evo-font-size-lg); font-weight: var(--evo-font-weight-bold); }
+.empty p { color: var(--evo-color-text-muted); max-width: 520px; }
+.empty .types { margin-top: var(--evo-space-4); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 560px; }
+.empty .link { margin-top: var(--evo-space-4); }
+
+/* =====================================================================================================================
+   B7. Only the link is on: nothing to type, so the step takes the link landing's halo and says where the link works.
+   ===================================================================================================================== */
+.landing > p b { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.sent-facts { width: 100%; margin-top: var(--evo-space-5); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); }
+.sent-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; font-size: var(--evo-font-size-sm); line-height: 20px; color: var(--evo-color-text-muted); }
+.sent-facts li + li { border-top: 1px solid var(--evo-color-border-subtle); }
+.sent-facts .i { margin-top: 2px; color: var(--evo-color-text-subtle); }
+
+/* =====================================================================================================================
+   This mockup's additions (REQ-0170). Everything above is REQ-0163's approved sheet as it stands: the card, its email
+   field, the code step, the landing and the mailbox. What follows only adds what a password needs.
+   ===================================================================================================================== */
+.page-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-2xl); line-height: 36px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.015em; }
+.surface { background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-lg); box-shadow: var(--evo-shadow-sm); overflow: hidden; }
+
+/* The address the step is for: the landing's who-row, at the top of the step, so the person sees which account. */
+.evo-card > .who-row { margin-top: 0; margin-bottom: var(--evo-space-5); }
+
+/* A field's label with one compact control on its right: "Forgot password?" sits on the password's own label row. */
+.lbl-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--evo-space-3); }
+.lbl-row > label, .lbl-row > .lbl { font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); line-height: 20px; }
+.lbl-row .link { font-size: var(--evo-font-size-sm); }
+
+/* The password input: the email field's frame, a lock where the envelope is, and a show/hide control inside the end. */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap > .i { position: absolute; left: 12px; top: 12px; color: var(--evo-color-text-subtle); pointer-events: none; }
+.pw-wrap .evo-input { padding-right: 44px; letter-spacing: 0; }
+.pw-wrap .evo-input[type="password"] { letter-spacing: 0.08em; }
+.pw-eye { position: absolute; right: 4px; top: 4px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--evo-radius-sm); color: var(--evo-color-text-subtle); transition: background-color var(--evo-duration) var(--evo-ease), color var(--evo-duration) var(--evo-ease); }
+.pw-eye:hover { background: var(--evo-color-bg-pressed); color: var(--evo-color-text); }
+.evo-form { display: grid; gap: var(--evo-space-4); }
+.evo-form .btn-block { margin-top: var(--evo-space-1); }
+
+/* The refusal can hold the way back as a link in its sentence. */
+.refusal a { color: var(--evo-color-accent-text); font-weight: var(--evo-font-weight-medium); text-decoration: underline; text-underline-offset: 2px; border-radius: var(--evo-radius-xs); }
+
+/* The first screen with sign-up on: one quiet line under the form. */
+.alt-line { margin-top: var(--evo-space-5); padding-top: var(--evo-space-4); border-top: 1px solid var(--evo-color-border-subtle); text-align: center; font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); }
+.lede.short { margin-bottom: var(--evo-space-5); }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   The password's rules, shown as the person types. The bar has one segment per character the minimum asks for, so it
+   counts rather than grades: there is no "strength", only the one rule there is, and the breach check that runs on
+   submit. The segment count follows password.minLength (15 by default, down to 8).
+   --------------------------------------------------------------------------------------------------------------------- */
+.rules { display: grid; gap: 8px; margin-top: 2px; }
+.ticks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 3px; height: 4px; }
+.ticks > span { border-radius: 2px; background: var(--evo-color-neutral-200); transition: background-color var(--evo-duration) var(--evo-ease); }
+html[data-evo-theme="dark"] .ticks > span { background: var(--evo-color-neutral-300); }
+.ticks > span.on { background: var(--evo-color-accent); }
+.rules.is-met .ticks > span.on { background: var(--evo-color-success); }
+.rules.is-short .ticks > span.on { background: var(--evo-color-danger-outline); }
+.rule { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: var(--evo-font-size-xs); line-height: 16px; color: var(--evo-color-text-muted); }
+.rule .i { width: 14px; height: 14px; color: var(--evo-color-text-subtle); }
+.rule .n { color: var(--evo-color-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rule.ok { color: var(--evo-color-text); }
+.rule.ok .i { color: var(--evo-color-success); }
+.rule.bad { color: var(--evo-color-danger); }
+.rule.bad .i, .rule.bad .n { color: var(--evo-color-danger); }
+
+/* The finished step: the landing's halo in the success tone. */
+.halo.success { background: var(--evo-color-success-subtle); border-color: var(--evo-color-success-border); color: var(--evo-color-success); box-shadow: 0 0 0 4px color-mix(in srgb, var(--evo-color-success-subtle) 60%, var(--evo-color-bg)); }
+
+/* Signed in after sign-up: the host's home page and the built account menu, open. */
+.page-home { max-width: 720px; margin: 0 auto; padding: var(--evo-space-6) 0 128px; }
+.page-home .page-title { margin-bottom: var(--evo-space-2); }
+.page-home > p { color: var(--evo-color-text-muted); }
+.page-home .link { font-size: inherit; }
+.ub-trigger[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--evo-color-accent-subtle), 0 0 0 4px var(--evo-color-accent-border); }
+.menu { position: absolute; top: calc(100% + 8px); right: 0; width: 264px; padding: var(--evo-space-1); background: var(--evo-color-bg); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); box-shadow: var(--evo-shadow-lg); z-index: 30; animation: rise 200ms var(--evo-ease); }
+.menu-who { display: flex; align-items: center; gap: var(--evo-space-3); padding: 10px 10px 8px; min-width: 0; }
+.menu-who .t { min-width: 0; display: grid; gap: 1px; }
+.menu-who b { font-weight: var(--evo-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-who .s { font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item { width: 100%; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: var(--evo-radius-sm); font-size: var(--evo-font-size-sm); color: var(--evo-color-text); text-align: left; transition: background-color var(--evo-duration) var(--evo-ease); }
+.menu-item .i { color: var(--evo-color-text-muted); }
+.menu-item:hover { background: var(--evo-color-bg-pressed); }
+.menu-sep { height: 1px; margin: var(--evo-space-1) 6px; background: var(--evo-color-border-subtle); }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   The emails are light only (review 15 section 5), so the paper keeps the light tokens whatever the page's theme is,
+   as the built mailbox draws it.
+   --------------------------------------------------------------------------------------------------------------------- */
+.mail {
+  --evo-color-bg: #ffffff; --evo-color-bg-subtle: #f7f6f4; --evo-color-text: #1b1a18; --evo-color-text-muted: #5f5d57;
+  --evo-color-border-subtle: #e6e4df; --evo-color-accent: #2f48c9; --evo-color-on-accent: #ffffff; --evo-color-accent-text: #2a40b4;
+  color-scheme: light;
+}
+.badge-danger .i { color: currentColor; }
+</style>
+</head>
+<body data-requirement="REQ-0170">
+
+<!-- Icons: REQ-0163's set, 16 px, 1.5 stroke. New here: eye and eye-off for showing the password, and x-circle and
+     circle for the rules' states, drawn in the same stroke. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-passkey" viewBox="0 0 16 16"><circle cx="6.25" cy="5.25" r="2.75"/><path d="M1.75 13.75a4.5 4.5 0 0 1 7.5-3.35"/><circle cx="12" cy="8.25" r="1.85"/><path d="M12 10.1v4.15"/><path d="M12 12.6h1.4"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 16 16"><path d="M6.25 3.75 10.5 8l-4.25 4.25"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 16 16"><path d="M9.75 3.75 5.5 8l4.25 4.25"/></symbol>
+    <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 13.75a5.25 5.25 0 0 1 10.5 0"/></symbol>
+    <symbol id="i-log-in" viewBox="0 0 16 16"><path d="M9.75 2.25h2.5a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-2.5"/><path d="M2.25 8h7.5"/><path d="M6.75 4.75 10 8l-3.25 3.25"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 16 16"><path d="M6.25 2.25h-2.5a1.5 1.5 0 0 0-1.5 1.5v8.5a1.5 1.5 0 0 0 1.5 1.5h2.5"/><path d="M6.5 8h7.25"/><path d="M10.5 4.75 13.75 8l-3.25 3.25"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.25 8.5 6.5 11.5l6.25-7"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M5.5 8.25l1.75 1.75 3.25-3.5"/></symbol>
+    <symbol id="i-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M6 6l4 4M10 6l-4 4"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 5v3.5"/><path d="M8 10.9h.01"/></symbol>
+    <symbol id="i-alert-triangle" viewBox="0 0 16 16"><path d="M7.13 2.98a1 1 0 0 1 1.74 0l5.2 9.27a1 1 0 0 1-.87 1.5H2.8a1 1 0 0 1-.87-1.5z"/><path d="M8 6.5v3"/><path d="M8 11.6h.01"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 16 16"><rect x="2.75" y="3.25" width="10.5" height="7" rx="1.25"/><path d="M1.25 12.75h13.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.9 9.1a2.6 2.6 0 0 0 3.7 0l2.1-2.1a2.6 2.6 0 0 0-3.7-3.7l-.7.7"/><path d="M9.1 6.9a2.6 2.6 0 0 0-3.7 0L3.3 9a2.6 2.6 0 0 0 3.7 3.7l.7-.7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 4.75V8l2.25 1.5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 16 16"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5"/><path d="M2.25 4.25 8 8.5l5.75-4.25"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 16 16"><path d="M8 1.75l5 1.9v3.9c0 3.1-2.1 5.6-5 6.7-2.9-1.1-5-3.6-5-6.7v-3.9z"/><path d="M5.75 8.1l1.6 1.6 2.9-3.1"/></symbol>
+    <symbol id="i-spinner" viewBox="0 0 16 16"><path d="M8 2.25a5.75 5.75 0 1 1-5.75 5.75"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 16 16"><path d="M2.25 9h3l1 1.75h3.5l1-1.75h3"/><path d="M4.1 3.25h7.8l2.35 5.75v3.25a1.5 1.5 0 0 1-1.5 1.5H3.25a1.5 1.5 0 0 1-1.5-1.5V9z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13.25 8a5.25 5.25 0 0 1-9.35 3.3"/><path d="M2.75 8a5.25 5.25 0 0 1 9.35-3.3"/><path d="M12.5 2v2.75H9.75"/><path d="M3.5 14v-2.75h2.75"/></symbol>
+    <symbol id="i-text" viewBox="0 0 16 16"><path d="M3.25 4h9.5M3.25 7h9.5M3.25 10h9.5M3.25 13h5.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.75 8s2.25-4.25 6.25-4.25S14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 16 16"><path d="M6.4 3.95A6.3 6.3 0 0 1 8 3.75C12 3.75 14.25 8 14.25 8a11 11 0 0 1-1.6 2.1"/><path d="M10.6 11.6A6 6 0 0 1 8 12.25C4 12.25 1.75 8 1.75 8a11.3 11.3 0 0 1 2.4-2.9"/><path d="M6.6 6.6a2 2 0 0 0 2.8 2.8"/><path d="M2.25 2.25l11.5 11.5"/></symbol>
+  </defs>
+</svg>
+
+<nav class="mockbar" aria-label="Mock states (not part of the design)" id="mockbar"></nav>
+
+<main>
+  <header class="site" id="site"></header>
+  <div class="page" id="app"></div>
+</main>
+<div id="layer"></div>
+
+<div id="review" aria-label="Review this mockup">
+  <b id="requirement"></b>
+  <input id="note" placeholder="Comment (optional)" aria-label="Comment">
+  <a data-state="approved" role="button" tabindex="0">✓ Approve</a>
+  <a data-state="rejected" role="button" tabindex="0">✕ Reject</a>
+  <output id="status" aria-live="polite"></output>
+</div>
+<script>
+  // Builds a one-line answer for the chat; the agent records it in the requirement's mockup.approval.
+  const requirement = document.body.dataset.requirement;
+  document.getElementById('requirement').textContent = requirement;
+  const status = document.getElementById('status');
+  async function answer(state) {
+    const note = document.getElementById('note').value.trim();
+    const text = requirement + ' mockup ' + state + (note ? ': ' + note : '');
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Copied, paste in chat'; }
+    catch { status.textContent = text; }
+  }
+  for (const link of document.querySelectorAll('#review a')) {
+    link.addEventListener('click', () => answer(link.dataset.state));
+    link.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') answer(link.dataset.state); });
+  }
+</script>
+
+<script>
+/* ===================================================================================================================
+   Shared formatting and small parts, as REQ-0163 has them. Fictional people, made-up tokens, example.com addresses.
+   Times are UK local time, written as the built components write them in an en-GB browser.
+   =================================================================================================================== */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const day = s => { const [y, m, d] = s.slice(0, 10).split('-'); return `${+d} ${MONTHS[m - 1]} ${y}`; };
+const time = s => s.slice(11, 16);
+const dayTime = s => `${day(s)}, ${time(s)}`;
+const ic = (name, cls = '') => `<svg class="i ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const initials = n => { const w = n.trim().split(/\s+/); return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
+const hue = n => { let h = 0; for (const c of n) h = (h * 31 + c.codePointAt(0)) >>> 0; return (h % 8) + 1; };
+const avatar = (name, size) => `<span class="av av-${size} av-c${hue(name)}" aria-hidden="true">${esc(initials(name))}</span>`;
+const tile = p => `<span class="tile tile-${p.tone}" aria-hidden="true">${p.glyph}</span>`;
+const pkTile = () => `<span class="tile tile-pk" aria-hidden="true">${ic('passkey')}</span>`;
+const nop = 'href="#" onclick="return false"';
+
+const APP = 'Fernhill';
+const ADDR = 'maren.holloway@example.com';
+// A new email user's display name is the lower-case local part of the address (REQ-0165).
+const NEW_NAME = 'maren.holloway';
+const MIN = 15;
+const PROVIDERS = [
+  { id: 'github', label: 'GitHub', glyph: 'G', tone: 1 },
+  { id: 'lumen', label: 'Lumen ID', glyph: 'L', tone: 2 },
+];
+// Mock passwords. Only their lengths show: the field draws them as dots.
+const PW = { ok: 'pebble-lantern-orchard-9', short: 'harbourview', breached: 'correcthorse2024!', typing: 'pebble-lante' };
+
+/* ===================================================================================================================
+   The states. Each group is one screen; the strip shows them by group and number.
+   =================================================================================================================== */
+const step = { v: 'password', code: true, pw: '' };
+const up = { v: 'signup', addr: '', pw: '' };
+const reset = { v: 'reset-code', digits: '', at: 0, pw: '' };
+const mail = { v: 'mail', text: false };
+const STATES = [
+  ['A1', 'Password step, with code sign-in also on', { ...step }],
+  ['A2', 'Password step, password only', { ...step, code: false, link: false }],
+  ['A3', 'Password step: checking', { ...step, pw: PW.ok, checking: true }],
+  ['A4', 'Password step: refused (one answer for every cause)', { ...step, pw: PW.short, refused: true }],
+  ['A5', 'Password step: too many attempts', { ...step, pw: PW.ok, limited: true }],
+  ['A6', 'First screen with sign-up on: the link to create an account', { v: 'card', signUp: true }],
+  ['B1', 'Sign-up: empty', { ...up }],
+  ['B2', 'Sign-up: filling, the rule counting', { ...up, addr: ADDR, pw: PW.typing }],
+  ['B3', 'Sign-up: too short', { ...up, addr: ADDR, pw: PW.short, short: true }],
+  ['B4', 'Sign-up: found in a data breach', { ...up, addr: ADDR, pw: PW.breached, breached: true }],
+  ['B5', 'Sign-up: sending', { ...up, addr: ADDR, pw: PW.ok, sending: true }],
+  ['B6', 'Sign-up: the code step (the same answer if the address has an account)', { v: 'code', mode: 'signup', digits: '', at: 0 }],
+  ['B7', 'Sign-up: done, signed in', { v: 'home', menu: true }],
+  ['C1', 'Reset: ask for the address', { v: 'reset-ask', addr: ADDR }],
+  ['C2', 'Reset: sent (the same answer for every address)', { ...reset }],
+  ['C3', 'Reset: the code and the new password', { ...reset, digits: '730158', at: -1, pw: PW.ok }],
+  ['C4', 'Reset: wrong code', { ...reset, at: 0, pw: PW.ok, wrong: true }],
+  ['C4b', 'Reset: the code has expired', { ...reset, at: -1, pw: PW.ok, expired: true }],
+  ['C5', 'Reset: done, signed in, other devices signed out', { v: 'reset-done' }],
+  ['D1', 'Email: sign-up code', { ...mail, sel: 'p5' }],
+  ['D2', 'Email: confirm address', { ...mail, sel: 'p4' }],
+  ['D3', 'Email: reset', { ...mail, sel: 'p3' }],
+  ['D4', 'Email: the address already has an account', { ...mail, sel: 'p2' }],
+  ['D5', 'Email: password turned off', { ...mail, sel: 'p1' }],
+];
+const GROUPS = [['A', 'Password'], ['B', 'Sign-up'], ['C', 'Reset'], ['D', 'Emails']];
+
+/* ===================================================================================================================
+   The frame: strip, theme, one click handler
+   =================================================================================================================== */
+let S = {};
+function mockbar() {
+  const theme = document.documentElement.dataset.evoTheme;
+  const cur = STATES.find(s => s[0] === S.n);
+  return `<span class="tag">Mock states</span>${GROUPS.map(([g, label]) => `<div class="grp"><span>${label}</span>${STATES.filter(s => s[0][0] === g).map(([n, l]) =>
+    `<button type="button" data-mock="${n}" aria-pressed="${S.n === n}" title="${n}: ${l}">${n.slice(1)}</button>`).join('')}</div>`).join('')}
+    <span class="cap">${cur ? `${cur[0]}: ${cur[1]}` : 'Clicked through'}</span>
+    <div class="end"><span class="sep"></span><button type="button" data-theme="light" aria-pressed="${theme === 'light'}">Light</button><button type="button" data-theme="dark" aria-pressed="${theme === 'dark'}">Dark</button></div>`;
+}
+function render() {
+  document.getElementById('mockbar').innerHTML = mockbar();
+  document.getElementById('site').innerHTML = site();
+  document.getElementById('app').innerHTML = view();
+}
+function go(n) { const st = STATES.find(s => s[0] === n); S = Object.assign({ n }, JSON.parse(JSON.stringify(st[2]))); render(); }
+function show(next) { S = Object.assign({ n: null }, next); render(); }
+function setTheme(t) { document.documentElement.dataset.evoTheme = t; try { localStorage.setItem('evo-mock-theme', t); } catch (e) { /* the mock works without storage */ } render(); }
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('[data-mock],[data-theme],[data-act]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.mock) { go(d.mock); return; }
+  if (d.theme) { setTheme(d.theme); return; }
+  if (t.getAttribute('aria-disabled') === 'true') return;
+  ev.preventDefault();
+  onAct(d.act, t);
+});
+window.mockGo = go;
+window.mockTheme = (t) => { document.documentElement.dataset.evoTheme = t; render(); };
+
+/* ===================================================================================================================
+   The host app's shell: signed out everywhere but B7.
+   =================================================================================================================== */
+function site() {
+  const signedIn = S.v === 'home';
+  const cur = p => (S.v === 'mail' && p === 'mail') || (S.v === 'home' && p === 'home') ? 'aria-current="page"' : '';
+  return `
+    <a class="site-name" ${nop}>${APP}</a>
+    <nav class="site-nav" aria-label="Pages">
+      <a ${nop} ${cur('home')}>Home</a><a ${nop}>Notes</a><a ${nop}>Organisation</a><a ${nop}>Profile</a>
+      <a ${nop} ${cur('mail')}>Mailbox<span class="badge badge-sm badge-warning dev" title="Shown only in development">Dev</span></a>
+    </nav>
+    <div class="site-account">${signedIn
+      ? `<button type="button" class="ub-trigger" data-act="menu" aria-haspopup="menu" aria-expanded="${!!S.menu}" aria-label="Account menu for ${esc(NEW_NAME)}">${avatar(NEW_NAME, 32)}</button>${S.menu ? userMenu() : ''}`
+      : `<a class="btn btn-secondary btn-sm" ${nop}>Sign in</a>`}</div>`;
+}
+function userMenu() {
+  return `<ul class="menu" role="menu" aria-label="Account menu for ${esc(NEW_NAME)}">
+    <li role="none" class="menu-who">${avatar(NEW_NAME, 32)}<span class="t"><b>${esc(NEW_NAME)}</b><span class="s">${esc(ADDR)}</span></span></li>
+    <li role="none" class="menu-sep"></li>
+    <li role="none"><button type="button" role="menuitem" class="menu-item">${ic('user')}Profile</button></li>
+    <li role="none"><button type="button" role="menuitem" class="menu-item">${ic('log-out')}Sign out</button></li>
+  </ul>`;
+}
+
+function view() {
+  const wrap = h => `<div class="signin-wrap">${h}</div>`;
+  switch (S.v) {
+    case 'card': return wrap(firstCard());
+    case 'password': return wrap(passwordStep());
+    case 'signup': return wrap(signUpCard());
+    case 'code': return wrap(codeStep());
+    case 'home': return homeView();
+    case 'reset-ask': return wrap(resetAsk());
+    case 'reset-code': return wrap(resetCode());
+    case 'reset-done': return wrap(resetDone());
+    default: return mailView();
+  }
+}
+
+/* ===================================================================================================================
+   Parts: the password field and its rules
+   =================================================================================================================== */
+function pwField({ id, label, value, forgot, invalid, readonly, describedby, autocomplete }) {
+  return `<div class="card-field">
+      <div class="lbl-row"><label for="${id}">${label}</label>${forgot ? `<a class="link" ${nop} data-act="forgot">Forgot password?</a>` : ''}</div>
+      <span class="pw-wrap">${ic('lock')}<input id="${id}" class="evo-input" type="${S.reveal ? 'text' : 'password'}" name="password" autocomplete="${autocomplete}" spellcheck="false" value="${esc(value)}"${invalid ? ' aria-invalid="true"' : ''}${describedby ? ` aria-describedby="${describedby}"` : ''}${readonly ? ' readonly' : ''}>
+        <button type="button" class="pw-eye" data-act="reveal" aria-label="${S.reveal ? 'Hide password' : 'Show password'}" aria-pressed="${!!S.reveal}">${ic(S.reveal ? 'eye-off' : 'eye')}</button></span>
+    </div>`;
+}
+// The rules under a new password. `len` counts code points, as the route does. `checked` is the breach result after a
+// submit: null before one, 'bad' when the password was found.
+function rules(len, { short, breached } = {}) {
+  const met = len >= MIN;
+  const ticks = Array.from({ length: MIN }, (_, i) => `<span class="${i < len ? 'on' : ''}"></span>`).join('');
+  const lenRule = short
+    ? `<div class="rule bad">${ic('x-circle')}<span>At least ${MIN} characters</span><span class="n">${len} of ${MIN}</span></div>`
+    : met
+      ? `<div class="rule ok">${ic('check-circle')}<span>At least ${MIN} characters</span><span class="n">${len}</span></div>`
+      : `<div class="rule">${ic('circle')}<span>At least ${MIN} characters</span><span class="n">${len} of ${MIN}</span></div>`;
+  const breachRule = breached
+    ? `<div class="rule bad">${ic('x-circle')}<span>Found in a known data breach</span><span class="n"></span></div>`
+    : `<div class="rule">${ic('shield-check')}<span>Checked for data breaches before it’s saved</span><span class="n"></span></div>`;
+  return `<div class="rules${short ? ' is-short' : met ? ' is-met' : ''}" id="pw-rules" aria-live="polite">
+      <div class="ticks" style="--n:${MIN}" aria-hidden="true">${ticks}</div>
+      ${lenRule}${breachRule}
+    </div>`;
+}
+const cp = s => [...s].length;
+
+/* ===================================================================================================================
+   A. The sign-in card: the first screen (REQ-0163's, with the sign-up line) and the password step after it
+   =================================================================================================================== */
+function firstCard() {
+  return `<section class="evo-card" role="group" aria-labelledby="h-signin">
+      <h2 class="evo-title" id="h-signin">Sign in</h2>
+      <ul class="evo-provider-list">
+        ${PROVIDERS.map(p => `<li><button type="button" class="evo-provider-button">${tile(p)}<span>Sign in with ${p.label}</span>${ic('chevron-right', 'i-sm')}</button></li>`).join('')}
+        <li><button type="button" class="evo-provider-button">${pkTile()}<span>Sign in with a passkey</span>${ic('chevron-right', 'i-sm')}</button></li>
+      </ul>
+      <div class="evo-divider" role="separator">or</div>
+      <form class="evo-email-form" novalidate onsubmit="return false">
+        <div class="card-field">
+          <label for="evo-email">Email address</label>
+          <span class="input-ic">${ic('mail')}<input id="evo-email" class="evo-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" placeholder="name@example.com" value=""></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-act="continue">Continue</button>
+      </form>
+      ${S.signUp ? `<p class="alt-line">New to ${APP}? <a class="link" ${nop} data-act="to-signup">Create an account</a></p>` : ''}
+    </section>`;
+}
+
+function passwordStep() {
+  const busy = S.checking;
+  const refusal = S.refused
+    ? `<p class="refusal" role="alert">${ic('alert-circle')}<span>That email address and password didn’t work. Try again, or <a ${nop} data-act="forgot">reset your password</a>.</span></p>`
+    : S.limited ? `<p class="refusal" role="alert">${ic('alert-circle')}<span>Too many sign-in attempts. Try again later, or sign in another way.</span></p>` : '';
+  const other = S.code === false ? '' : `<a class="link" ${nop} data-act="email-code">${ic('mail', 'i-sm')}Email me a code</a>`;
+  return `<section class="evo-card" role="group" aria-labelledby="h-pw">
+      <h2 class="evo-title" id="h-pw">Enter your password</h2>
+      <div class="who-row"><span class="tile" aria-hidden="true">${ic('mail', 'i-sm')}</span><b>${esc(ADDR)}</b></div>
+      ${refusal}
+      <form class="evo-form" novalidate onsubmit="return false">
+        <input type="email" name="email" autocomplete="username" value="${esc(ADDR)}" hidden>
+        ${pwField({ id: 'evo-pw', label: 'Password', value: S.pw, forgot: true, invalid: S.refused, readonly: busy, autocomplete: 'current-password' })}
+        <button type="submit" class="btn btn-primary btn-block" data-act="sign-in"${busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${busy ? `${ic('spinner', 'i-sm spin')}Signing in…` : 'Sign in'}</button>
+      </form>
+      <div class="card-foot">
+        <a class="link back" ${nop} data-act="back">${ic('chevron-left')}Use a different address</a>
+        ${other}
+      </div>
+    </section>`;
+}
+
+/* ===================================================================================================================
+   B. SignUp: an address and a password, then REQ-0163's code step
+   =================================================================================================================== */
+function signUpCard() {
+  const len = cp(S.pw);
+  const busy = S.sending;
+  const err = S.short
+    ? `<p class="field-err" id="pw-err" role="alert">${ic('alert-circle')}<span>Use at least ${MIN} characters. This password has ${len}.</span></p>`
+    : S.breached ? `<p class="field-err" id="pw-err" role="alert">${ic('alert-circle')}<span>This password has appeared in a data breach on another site, so attackers may try it. Choose a different one.</span></p>` : '';
+  return `<section class="evo-card" role="group" aria-labelledby="h-up">
+      <h2 class="evo-title tight" id="h-up">Create an account</h2>
+      <p class="lede short">Sign up for ${APP} with your email address and a password.</p>
+      <form class="evo-form" novalidate onsubmit="return false">
+        <div class="card-field">
+          <label for="up-email">Email address</label>
+          <span class="input-ic">${ic('mail')}<input id="up-email" class="evo-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" placeholder="name@example.com" value="${esc(S.addr)}"${busy ? ' readonly' : ''}></span>
+        </div>
+        <div class="card-field">
+          ${pwField({ id: 'up-pw', label: 'Password', value: S.pw, invalid: S.short || S.breached, readonly: busy, describedby: `pw-rules${err ? ' pw-err' : ''}`, autocomplete: 'new-password' }).replace(/^<div class="card-field">|<\/div>\s*$/g, '')}
+          ${rules(len, { short: S.short, breached: S.breached })}
+          ${err}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-act="create"${busy ? ' aria-busy="true" aria-disabled="true"' : ''}>${busy ? `${ic('spinner', 'i-sm spin')}Creating account…` : 'Create account'}</button>
+      </form>
+      <p class="alt-line">Already have an account? <a class="link" ${nop} data-act="to-signin">Sign in</a></p>
+    </section>`;
+}
+
+/* The code step, as REQ-0163 draws it. Sign-up only changes the lede and the button's words. */
+function cells() {
+  const d = S.digits || '';
+  const out = [];
+  for (let i = 0; i < 6; i++) {
+    if (i === 3) out.push('<span class="gap" aria-hidden="true"></span>');
+    out.push(`<span class="cell${S.at === i ? ' is-at' : ''}">${esc(d[i] || '')}</span>`);
+  }
+  return out.join('');
+}
+function codeStep() {
+  const signup = S.mode === 'signup';
+  const lede = signup
+    ? `We sent a code to <b>${esc(ADDR)}</b> to finish creating your account. It works for 10 minutes.`
+    : `We sent a code to <b>${esc(ADDR)}</b>. It works for 10 minutes.`;
+  const action = S.checking
+    ? `<button type="submit" class="btn btn-primary btn-block" aria-busy="true" aria-disabled="true">${ic('spinner', 'i-sm spin')}${signup ? 'Creating account…' : 'Signing in…'}</button>`
+    : `<button type="submit" class="btn btn-primary btn-block" data-act="check">${signup ? 'Create account' : 'Sign in'}</button>`;
+  return `<section class="evo-card" role="group" aria-labelledby="h-code">
+      <h2 class="evo-title tight" id="h-code">Check your email</h2>
+      <p class="lede">${lede}</p>
+      <form class="code-form" novalidate onsubmit="return false">
+        <div class="card-field">
+          <span class="lbl" id="code-l">Code</span>
+          <div class="otp${S.checking ? ' is-held' : ''}" role="group" aria-labelledby="code-l">${cells()}</div>
+        </div>
+        ${action}
+      </form>
+      <p class="hint">${ic('link')}<span>The email also holds a link. Opening it in this browser ${signup ? 'finishes it' : 'signs you in'} too.</span></p>
+      <div class="card-foot">
+        <a class="link back" ${nop} data-act="back-signup">${ic('chevron-left')}Use a different address</a>
+        <a class="link" ${nop}>Send a new code</a>
+      </div>
+    </section>`;
+}
+
+function homeView() {
+  return `<div class="page-home">
+      <h1 class="page-title">Home</h1>
+      <p>You are signed in. Open your <a class="link" ${nop}>notes</a>, your <a class="link" ${nop}>organisation</a> or your <a class="link" ${nop}>profile</a>.</p>
+    </div>`;
+}
+
+/* ===================================================================================================================
+   C. Reset: ask, then the code and the new password on one step, then signed in
+   =================================================================================================================== */
+function resetAsk() {
+  return `<section class="evo-card" role="group" aria-labelledby="h-reset">
+      <h2 class="evo-title tight" id="h-reset">Reset your password</h2>
+      <p class="lede">Enter the email address you sign in with. We’ll email you a code to choose a new password.</p>
+      <form class="evo-form" novalidate onsubmit="return false">
+        <div class="card-field">
+          <label for="rs-email">Email address</label>
+          <span class="input-ic">${ic('mail')}<input id="rs-email" class="evo-input" type="email" name="email" autocomplete="username" inputmode="email" spellcheck="false" placeholder="name@example.com" value="${esc(S.addr)}"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-act="send-reset">Send code</button>
+      </form>
+      <div class="card-foot"><a class="link back" ${nop} data-act="back">${ic('chevron-left')}Back to sign in</a></div>
+    </section>`;
+}
+
+function resetCode() {
+  const dead = S.expired;
+  const len = cp(S.pw);
+  const cls = S.wrong ? ' is-wrong' : dead ? ' is-held' : '';
+  const action = dead
+    ? `<button type="button" class="btn btn-primary btn-block" data-act="resend">${ic('mail', 'i-sm')}Send a new code</button>`
+    : S.saving
+      ? `<button type="submit" class="btn btn-primary btn-block" aria-busy="true" aria-disabled="true">${ic('spinner', 'i-sm spin')}Saving…</button>`
+      : `<button type="submit" class="btn btn-primary btn-block" data-act="save-reset">Save password</button>`;
+  return `<section class="evo-card" role="group" aria-labelledby="h-new">
+      <h2 class="evo-title tight" id="h-new">Choose a new password</h2>
+      <p class="lede">If <b>${esc(ADDR)}</b> has a ${APP} account, we sent a code to it. It works for 10 minutes.</p>
+      ${dead ? `<p class="refusal" role="alert">${ic('clock')}<span>This code has expired. Send a new one.</span></p>` : ''}
+      <form class="evo-form" novalidate onsubmit="return false">
+        <div class="card-field">
+          <span class="lbl" id="rc-l">Code</span>
+          <div class="otp${cls}" role="group" aria-labelledby="rc-l"${S.wrong ? ' aria-describedby="rc-err"' : ''}>${cells()}</div>
+          ${S.wrong ? `<p class="field-err" id="rc-err" role="alert">${ic('alert-circle')}<span>That code isn’t right. Check it and try again.</span></p>` : ''}
+        </div>
+        <div class="card-field">
+          ${pwField({ id: 'rs-pw', label: 'New password', value: S.pw, readonly: dead, describedby: 'pw-rules', autocomplete: 'new-password' }).replace(/^<div class="card-field">|<\/div>\s*$/g, '')}
+          ${rules(len)}
+        </div>
+        ${action}
+      </form>
+      <div class="card-foot">
+        <a class="link back" ${nop} data-act="to-reset">${ic('chevron-left')}Use a different address</a>
+        ${dead ? '' : `<a class="link" ${nop}>Send a new code</a>`}
+      </div>
+    </section>`;
+}
+
+function resetDone() {
+  return `<section class="evo-card landing" role="group" aria-labelledby="h-done">
+      <span class="halo success" aria-hidden="true">${ic('check-circle', 'i-lg')}</span>
+      <h2 class="evo-title" id="h-done">Password saved</h2>
+      <p>You’re signed in to ${APP} with your new password.</p>
+      <ul class="sent-facts">
+        <li>${ic('laptop')}<span>Other devices that were signed in to your account have been signed out.</span></li>
+      </ul>
+      <a class="btn btn-primary btn-block" ${nop}>Continue to ${APP}</a>
+    </section>`;
+}
+
+/* ===================================================================================================================
+   D. The emails this work adds, in the mailbox's reading pane and REQ-0163's frame. Words as core's message.ts builds
+   them; the password-turned-off message is new, in the same frame.
+   =================================================================================================================== */
+const TYPES = {
+  sign_in: ['Sign-in', 'badge-accent'],
+  sign_up: ['Sign-up', 'badge-success'],
+  verify_address: ['Verify address', 'badge-info'],
+  reset_password: ['Reset password', 'badge-warning'],
+  existing_account_notice: ['Account notice', ''],
+  password_disabled: ['Password turned off', 'badge-danger'],
+};
+const SIGN_IN_PAGE = 'https://fernhill.example.com/sign-in';
+const MSGS = {
+  p1: { type: 'password_disabled', to: 'ines.okafor@example.com', subject: `Your ${APP} password was turned off`, at: '2026-11-15T09:31', url: SIGN_IN_PAGE },
+  p2: { type: 'existing_account_notice', to: 'tobias.lindqvist@example.com', subject: `Your ${APP} account already exists`, at: '2026-11-15T09:12', url: SIGN_IN_PAGE },
+  p3: { type: 'reset_password', to: ADDR, subject: `Reset your ${APP} password`, at: '2026-11-15T08:58', exp: '2026-11-15T09:08', code: '730158', url: 'https://fernhill.example.com/sign-in?evo_email_link=Hs2kQ8vNw4XzB7cRt1yLp5mJd9aFg3eUo6iKn0TrWq' },
+  p4: { type: 'verify_address', to: 'callum.reyes@example.com', subject: `Confirm your email address for ${APP}`, at: '2026-11-15T08:40', exp: '2026-11-15T08:50', code: '264407', url: 'https://fernhill.example.com/sign-in?evo_email_link=Bd5tY1oRz8KcW3nPq7xLm2vHs6jFa9gEu4iTk0NrXc' },
+  p5: { type: 'sign_up', to: 'priya.raman@example.com', subject: `Your ${APP} sign-up code`, at: '2026-11-15T08:17', exp: '2026-11-15T08:27', code: '915620', url: 'https://fernhill.example.com/sign-in?evo_email_link=Jw9pT4cLx1NvR6bQz3yKm8sDh2gFa7eUo5iHk0WrBt' },
+  p6: { type: 'sign_in', to: ADDR, subject: `Your ${APP} sign-in code`, at: '2026-11-14T18:05', exp: '2026-11-14T18:15', code: '058371', url: 'https://fernhill.example.com/sign-in?evo_email_link=Kx3vB8nQw5ZrT1cYp7mLd4sHf9aJg2eUo6iRn0TkWq' },
+};
+const LIST = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+
+function content(m) {
+  const why = 'If you didn’t ask for this, you can ignore this email.';
+  const exp = 'The code and the link work once, for 10 minutes after this email was sent.';
+  const or = 'Or open this link in the same browser:';
+  switch (m.type) {
+    case 'sign_in': return { h: `Your ${APP} sign-in code`, lead: `Enter this code on the ${APP} sign-in page to finish signing in.`, code: m.code, or, btn: `Sign in to ${APP}`, exp, end: `${why} Nobody can sign in without the code or the link.` };
+    case 'sign_up': return { h: `Finish creating your ${APP} account`, lead: `Enter this code on the ${APP} sign-in page to finish creating your account.`, code: m.code, or, btn: 'Finish creating your account', exp, end: why };
+    case 'verify_address': return { h: 'Confirm your email address', lead: `Enter this code in ${APP} to confirm this address is yours.`, code: m.code, or, btn: 'Confirm this address', exp, end: why };
+    case 'reset_password': return { h: `Reset your ${APP} password`, lead: `Enter this code on the ${APP} sign-in page to choose a new password.`, code: m.code, or, btn: 'Choose a new password', exp, end: `${why} Your password stays as it is.` };
+    case 'existing_account_notice': return { h: 'You already have an account', lead: `Someone tried to create a ${APP} account with this address. There is already an account for it, so nothing was created.`, or: 'To use it, sign in:', btn: `Sign in to ${APP}`, end: 'If this wasn’t you, you can ignore this email. Nothing has changed on your account.' };
+    case 'password_disabled': return { h: 'Your password was turned off', lead: `There were many failed attempts to sign in to ${APP} with your password, so it has been turned off. Nobody can sign in with it now, you included.`, or: 'To use a password again, choose Forgot password? on the sign-in page and set a new one:', btn: 'Open the sign-in page', end: 'If those attempts weren’t yours, someone may have tried to guess your password. Nothing else on your account has changed.' };
+  }
+}
+function mailHtml(m) {
+  const c = content(m);
+  return `<article class="mail" aria-label="The email as it is received">
+    <div class="from">${APP}</div>
+    <h3>${esc(c.h)}</h3>
+    <p>${esc(c.lead)}</p>
+    ${c.code ? `<div class="code" aria-label="Code ${c.code.split('').join(' ')}">${c.code}</div>` : ''}
+    ${c.or ? `<p class="or">${esc(c.or)}</p>` : ''}
+    <a class="mbtn" ${nop}>${esc(c.btn)}</a>
+    <p class="quiet">If the button doesn’t work, copy this into ${c.code ? 'that browser' : 'your browser'}:<a class="url" ${nop}>${esc(m.url)}</a></p>
+    ${c.exp ? `<p class="quiet">${esc(c.exp)}</p>` : ''}
+    <p class="end">${esc(c.end)}</p>
+  </article>`;
+}
+function mailText(m) {
+  const c = content(m);
+  return [APP, '', c.h, '', c.lead, ...(c.code ? ['', c.code] : []), '', c.or || `${c.btn}:`, m.url, ...(c.exp ? ['', c.exp] : []), '', c.end].join('\n');
+}
+function mailView() {
+  const m = MSGS[S.sel];
+  const [tl, tc] = TYPES[m.type];
+  const rows = LIST.map(id => {
+    const x = MSGS[id], [l, c] = TYPES[x.type];
+    return `<li><button type="button" class="mrow" data-act="pick" data-id="${id}" aria-current="${id === S.sel}">
+      <span class="subj" title="${esc(x.subject)}">${esc(x.subject)}</span><span class="at">${dayTime(x.at)}</span>
+      <span class="to"><span class="badge badge-sm ${c}">${l}</span><span title="${esc(x.to)}">${esc(x.to)}</span></span>
+    </button></li>`;
+  }).join('');
+  return `<div class="page-wide">
+    <div class="page-head"><div>
+      <div class="title-row"><h1 class="page-title">Mailbox</h1><span class="badge badge-warning">${ic('alert-triangle')}Development only</span></div>
+      <p class="page-desc">The emails this app would have sent, newest first. In development they stay here instead of going out; in production this page does not exist.</p>
+    </div></div>
+    <section class="surface mbox" aria-label="Emails">
+      <div class="mlist">
+        <div class="mlist-h"><span>Emails</span><span>Newest first</span></div>
+        <ul>${rows}</ul>
+        <div class="mfoot">${ic('inbox', 'i-sm')}<span>${LIST.length} emails</span><span class="grow"></span><button type="button" class="btn btn-quiet btn-sm">${ic('refresh', 'i-sm')}Refresh</button></div>
+      </div>
+      <div class="mread">
+        <div class="mread-h">
+          <div class="mread-top"><h2>${esc(m.subject)}</h2>
+            <div class="seg" role="tablist" aria-label="Part of the email">
+              <button type="button" role="tab" aria-selected="${!S.text}" data-act="part" data-part="html">${ic('mail')}Email</button>
+              <button type="button" role="tab" aria-selected="${!!S.text}" data-act="part" data-part="text">${ic('text')}Plain text</button>
+            </div>
+          </div>
+          <dl class="mmeta">
+            <dt>To</dt><dd>${esc(m.to)}</dd><dt>Type</dt><dd><span class="badge badge-sm ${tc}">${tl}</span></dd>
+            <dt>Sent</dt><dd>${dayTime(m.at)}</dd><dt>Expires</dt><dd>${m.exp ? dayTime(m.exp) : 'Does not expire'}</dd>
+          </dl>
+        </div>
+        <div class="mread-b">${S.text ? `<pre class="mail-text" aria-label="The plain-text part">${esc(mailText(m))}</pre>` : mailHtml(m)}</div>
+      </div>
+    </section></div>`;
+}
+
+/* ===================================================================================================================
+   Clicking through
+   =================================================================================================================== */
+let timer;
+function later(fn) { clearTimeout(timer); timer = setTimeout(fn, 1600); }
+function onAct(act, t) {
+  const pwInput = document.querySelector('#evo-pw, #up-pw, #rs-pw');
+  if (pwInput) S.pw = pwInput.value;
+  if (act === 'reveal') { S.reveal = !S.reveal; render(); return; }
+  if (act === 'continue') { show({ ...STATES.find(s => s[0] === 'A1')[2] }); return; }
+  if (act === 'sign-in') { S.checking = true; S.refused = false; S.limited = false; render(); later(() => { S.checking = false; S.refused = true; render(); }); return; }
+  if (act === 'forgot' || act === 'to-reset') { go('C1'); return; }
+  if (act === 'back' || act === 'to-signin') { go('A6'); return; }
+  if (act === 'to-signup' || act === 'back-signup') { go('B1'); return; }
+  if (act === 'email-code') { show({ v: 'code', mode: 'signin', digits: '', at: 0 }); return; }
+  if (act === 'create') {
+    S.addr = (document.getElementById('up-email') || {}).value || '';
+    const n = cp(S.pw);
+    if (n < MIN) { S.short = true; S.breached = false; render(); return; }
+    S.short = false; S.breached = false; S.sending = true; render(); later(() => go('B6')); return;
+  }
+  if (act === 'check') { S.digits = '915620'; S.at = -1; S.checking = true; render(); later(() => go(S.mode === 'signup' ? 'B7' : 'A6')); return; }
+  if (act === 'menu') { S.menu = !S.menu; render(); return; }
+  if (act === 'send-reset') { go('C2'); return; }
+  if (act === 'resend') { go('C2'); return; }
+  if (act === 'save-reset') { S.saving = true; render(); later(() => go('C5')); return; }
+  if (act === 'pick') { S.sel = t.dataset.id; S.n = null; ['D1', 'D2', 'D3', 'D4', 'D5'].forEach(n => { if (STATES.find(s => s[0] === n)[2].sel === S.sel) S.n = n; }); render(); return; }
+  if (act === 'part') { S.text = t.dataset.part === 'text'; render(); }
+}
+// The rules follow the typing, as the built field will.
+document.addEventListener('input', (ev) => {
+  if (ev.target.id !== 'up-pw' && ev.target.id !== 'rs-pw') return;
+  S.pw = ev.target.value; S.short = false; S.breached = false;
+  const box = document.getElementById('pw-rules');
+  if (box) box.outerHTML = rules(cp(S.pw));
+  const err = document.getElementById('pw-err');
+  if (err) err.remove();
+  ev.target.removeAttribute('aria-invalid');
+});
+
+go('A1');
+</script>
+</body>
+</html>
