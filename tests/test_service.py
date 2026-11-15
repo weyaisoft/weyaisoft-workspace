@@ -245,16 +245,30 @@ class ServiceTests(unittest.TestCase):
 
     def test_errors_name_the_field_and_rule_never_the_value(self):
         mark = "MARK-7c1e"
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused before any write is made.
         self.store.create(node("toggle.t", "toggle", "dock.control", {"label": "T", "value": False}))
+        self.store.create(node("text_input.t", "text_input", "dock.control", {"label": "T", "value": ""}))
         record = node("text.new", "text", "dock.control", {"text": [mark]})
         record.pop("owner")
+        run = node("button.ping.run2", "behaviour", "button.ping",  # The capability's own input schema refuses it.
+                   {"capability": "tool.run", "inputs": {"service": f"{mark}!", "tool": "t", "inputs": {}}})
+        run.pop("owner")
         for name, args in (("describe", {"node": f"{mark}!"}), ("act", {"node": "toggle.t", "input": "value",
                                                                         "value": mark}),
-                           ("create", {"record": record})):
+                           ("act", {"node": "text_input.t", "input": "value", "value": mark * 3000}),
+                           ("create", {"record": record}), ("create", {"record": run})):
             status, reply = self.tool(name, args, self.alpha)
             self.assertEqual(status, 400, (name, reply))
             self.assertNotIn(mark, json.dumps(reply), name)
             self.assertIn("rule", reply["detail"], name)
+
+    def test_delete_needs_the_tool_on_every_node_it_removes(self):
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        for store in ("store.config", "store.tools"):  # Config and tool records list no delete.
+            status, reply = self.tool("delete", {"node": store}, self.alpha)
+            self.assertEqual((status, reply["error"].split(":")[0]), (400, "not_for_kind"), store)
+        self.assertIsNotNone(self.store.get("config.service"))
+        self.assertEqual(self.tool("describe", {"node": "dock.control"}, self.alpha)[0], 200)
 
     def test_a_client_that_drips_its_request_is_dropped_at_the_deadline(self):
         config = self.store.get("config.service")

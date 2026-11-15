@@ -12,7 +12,7 @@ is answered for that caller and goes through the permission engine (core/permiss
   makes (tool:create, tool:move, tool:delete, action:<name>), so a tool record cannot lend a weaker permission to a
   stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens one ask for the owner and
   answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave.
-- A tool must be one the node's kind lists in its tools.
+- A tool must be one the node's kind lists in its tools (for delete, every node in the subtree it removes).
 - Agents never answer an ask, set an approval mode or loosen a permission: no tool calls approve, refuse or
   set_approval_mode, and a write by anyone but the owner is refused when it touches the permission defaults
   (store.permissions), the permission kind (whose defaults set how long asks and grants last) or a principal (tokens
@@ -312,6 +312,9 @@ class Tools:
                 where = "args.value" + "".join(f".{p}" for p in errors[0].absolute_path)
                 raise Refused(400, "bad_args", f"{where}: {rule(errors[0])}")
             after = {**node, "fields": {**node["fields"], a["input"]: _copy(a["value"])}}
+            errors = self.store.kinds.errors(after, quote=False)  # The field may be stricter than the input.
+            if errors:
+                raise RecordInvalid(errors)
             self.guard(call.caller, node, after)
             asked = self.permit(call, [node["id"]], [call.permission, f"action:{a['input']}"])
             if asked:
@@ -402,7 +405,8 @@ class Tools:
         node = self.node(call, call.args["node"])
         self.kind_allows(call, node)
         nodes = self.tree.subtree(node["id"])
-        for n in nodes:
+        for n in nodes:  # Every node removed, not only the top: a store holds config and tool records.
+            self.kind_allows(call, n)
             self.guard(call.caller, n, None)
         asked = self.permit(call, [n["id"] for n in nodes], [call.permission, "tool:delete"])
         if asked:
