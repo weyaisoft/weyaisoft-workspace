@@ -174,6 +174,28 @@ class RenderTests(unittest.TestCase):
         self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
         self.assertEqual([c for c in self.store.children(made["render"]) if c["kind"] == "comment"], [])
 
+    def test_an_open_menu_and_a_saved_render_are_checked_for_the_caller_too(self):
+        # Review B (IMP-0011): an open menu draws entries held by the default menu record, not by the dock, and a saved
+        # render shows whatever its maker could see; neither was checked for the caller.
+        status, made = self.tool("render", {"nodes": ["hud.control"]}, self.alpha)
+        self.assertEqual(status, 200, made)
+        status, saved = self.tool("render_save", {"render": made["render"]}, self.alpha)
+        self.assertEqual(status, 200, saved)
+        for node_id in ("menu.dock.lock", "hud.control.theme"):
+            node = self.store.get(node_id)
+            self.store.update(node_id, {"permissions": [{"who": "agent:beta", "what": "*", "answer": "deny"}]},
+                              node["revision"])
+        jobs = len(self.capture.jobs)
+        status, body = self.tool("render", {"nodes": ["hud.notifications"], "states": ["menu"]}, self.beta)
+        self.assertEqual((status, body["error"]), (403, "denied: agent:beta may not tool:render on menu.dock.lock "
+                                                       "(refused at menu.dock.lock)"), body)
+        for args in ({"saved": made["render"]}, {"nodes": ["hud.notifications"], "compare": made["render"]}):
+            status, body = self.tool("render", args, self.beta)
+            self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
+        self.assertEqual(len(self.capture.jobs), jobs)
+        status, body = self.tool("render", {"nodes": ["hud.notifications"]}, self.beta)  # No menu open: drawn.
+        self.assertEqual(status, 200, body)
+
     def test_render_limits_are_data_and_unsaved_images_do_not_pile_up(self):
         # Review A (IMP-0011): any agent could ask for unbounded tiles or monitor pixels, and every unsaved image
         # stayed on disk for good.

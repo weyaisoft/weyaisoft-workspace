@@ -433,23 +433,20 @@ class Tools:
 
     def render_make(self, call):
         a = call.args
-        named = set(a.get("nodes") or []) | {a[k] for k in ("compare", "saved") if a.get(k)}
-        touched = []
-        for node_id in self.renders.touches(a):
+        for node_id in list(a.get("nodes") or []) + [a[k] for k in ("compare", "saved") if a.get(k)]:
+            node = self.node(call, node_id)  # The nodes named first, so planning never words a node out of sight.
+            self.kind_allows(call, node)
+            if node_id in (a.get("compare"), a.get("saved")) and node["kind"] != "render":
+                raise Refused(400, "not_a_render", f"{node_id} is not a saved render")
+        touched, plan = self.renders.touches(a)
+        for node_id in touched:
             node = self.store.get(node_id)
             if node is None or not self.visible(call.caller, node):  # Never the id of a node the caller cannot see.
-                raise Refused(404, "not_found", f"no node {node_id!r}" if node_id in named
-                              else "the render would draw nodes you cannot see")
-            touched.append(node)
-        for node in touched:
-            if node["id"] in named:
-                self.kind_allows(call, node)
-            if node["id"] in (a.get("compare"), a.get("saved")) and node["kind"] != "render":
-                raise Refused(400, "not_a_render", f"{node['id']} is not a saved render")
-        asked = self.permit(call, [n["id"] for n in touched], [call.permission])
+                raise Refused(404, "not_found", "the render would draw nodes you cannot see")
+        asked = self.permit(call, touched, [call.permission])
         if asked:
             return asked
-        return {"answer": "allow", **self.renders.make(call.caller, a)}
+        return {"answer": "allow", **self.renders.make(call.caller, a, plan)}
 
     def render_save(self, call):
         store_id = call.args.get("store") or self.renders.style()["options"]["store"]

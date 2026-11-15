@@ -74,34 +74,42 @@ class Renders:
     # What a render touches (the tool layer checks each for the caller first).
 
     def touches(self, args):
-        """Every node a render draws or reads, in order: the subjects, then everything drawn with them (a store's
-        entries, the dock and branch an element is drawn in, all a dock or element holds, the scene's docks and all
-        they hold), the themes and the saved renders it compares with or shows."""
-        out = []
-        for node_id in args.get("nodes") or []:
-            out.append(node_id)
-            node = self._get(node_id)
-            if node["kind"] == "store":
-                for c in self.store.children(node_id):
-                    if self._drawable(c) or c["kind"] == "asset":
-                        out += self._drawn(c)
-            else:
-                out += self._drawn(node)
-        if args.get("scene"):
-            for d in drawing.shown_docks(self.store):
-                out += [n["id"] for n in self.tree.subtree(d["id"])]
-        out += self.themes(args)
-        out += [args[k] for k in ("compare", "saved") if args.get(k)]
-        return list(dict.fromkeys(out))
+        """(every node a render shows, the plan make() draws): the nodes named, everything drawn in each tile (all a
+        dock or element holds and the branch above it, an open menu's entries wherever their menu records sit, icons,
+        the theme and its skin), the nodes the wiring and sources layers name, and for a saved render shown or compared
+        with, the render, its images and the nodes drawn in it that still exist. The tool layer checks each for the
+        caller and passes the same plan to make(), so what is checked is what is drawn."""
+        out, plan = list(args.get("nodes") or []), None
+        if args.get("saved"):
+            out += self._saved_touches(args["saved"])
+        else:
+            plan = self.plan(args)
+            for tile in plan[0]["sheet"]["tiles"]:
+                out += self._tile_touches(tile)
+        if args.get("compare"):
+            out += self._saved_touches(args["compare"])
+        return list(dict.fromkeys(out)), plan
 
-    def _drawn(self, node):
-        """The nodes a tile of node draws: an icon alone; else its dock down to it, and all it holds."""
-        if node["kind"] == "asset":
-            return [node["id"]]
-        path = self.tree.path(node["id"])
-        docks = [i for i, n in enumerate(path) if n["kind"] == "dock"]
-        above = [n["id"] for n in path[docks[-1]:-1]] if docks else []
-        return above + [n["id"] for n in self.tree.subtree(node["id"])]
+    def _tile_touches(self, tile):
+        out, named = [], []
+        for frame in tile["frames"]:
+            m = frame["model"]
+            out += list(m["nodes"]) + list(m["assets"]) + [m["theme"]["id"]]
+            named += [m["theme"]["skin"]] if m["theme"]["skin"] else []
+            shown = m["view"].get("menu")
+            if shown in m["nodes"] and shown in m["menus"]:
+                out += [e["id"] for s in m["menus"][shown]["sections"] for e in s["entries"]]
+        for w in tile.get("wiring") or []:
+            named += [w["from"], w["behaviour"], *w["to"], *(c["control"] for c in w["controls"])]
+        for node_id, found in (tile.get("sources") or {}).items():
+            named += [node_id, *found["from"]]
+        return out + [n for n in named if self.store.get(n) is not None]  # A wiring target may be a name, not a node.
+
+    def _saved_touches(self, render_id):
+        f = self._saved(render_id)["fields"]
+        drawn = [n for t in f.get("tiles") or [] for n in t["nodes"]] + list(f["subject"].get("nodes") or [])
+        drawn += list(f["subject"].get("themes") or []) + [f["image"], f.get("compare_image")]
+        return [render_id] + [n for n in drawn if n and self.store.get(n) is not None]  # Since deleted: only pixels.
 
     def themes(self, args):
         asked = args.get("themes") or [theme_in_use(self.store)["id"]]
@@ -322,13 +330,14 @@ class Renders:
 
     # Making a render.
 
-    def make(self, caller, args):
-        """Render, keep the image as an asset file and answer what was drawn, where and what problems were found."""
+    def make(self, caller, args, plan=None):
+        """Render, keep the image as an asset file and answer what was drawn, where and what problems were found.
+        plan: the (job, subject) touches() answered, so what is drawn is what the tool layer checked."""
         st = self.style()
         timeout = st["options"]["capture_timeout_s"]
         if args.get("saved"):
             return self._show_saved(caller, args["saved"], st, timeout)
-        job, subject = self.plan(args)
+        job, subject = plan or self.plan(args)
         shot = self.capture(job, timeout)
         scale = job["scale"]
         sha = self.store.add_file(shot["png"])
