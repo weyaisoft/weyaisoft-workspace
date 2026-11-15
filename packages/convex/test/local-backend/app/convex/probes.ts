@@ -7,7 +7,7 @@ import { action, mutation, query, type MutationCtx } from "./_generated/server.j
 import { createFunctionHandle } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api.js";
-import { createAuthApi, getEvoIdentity, hasPermission, requireMembership } from "../../../../dist/client/index.js";
+import { createAuthApi, getEvoIdentity, hasPermission, requireMembership, requireRecentVerification } from "../../../../dist/client/index.js";
 import { storageSettings } from "../../../../dist/client/component.js";
 import { importSigningKey, newSessionId, signEs256 } from "../../../../../core/dist/crypto/index.js";
 import { CLEANUP_BATCH, devConfig, hubConfig, orgConfig } from "../shared/configs.js";
@@ -43,6 +43,33 @@ export const cryptoInQuery = query({ args: {}, handler: () => ecdsaAttempts() })
 export const cryptoInMutation = mutation({ args: {}, handler: () => ecdsaAttempts() });
 
 export const whoami = query({ args: {}, handler: (ctx) => getEvoIdentity(ctx, devConfig) });
+
+/**
+ * TST-0191: one run of a query that depends on the caller's identity: the vat claim as ctx.auth hands it over and the
+ * run's own time, so a subscriber sees a new value each time the deployment runs it again.
+ */
+export const verificationRun = query({
+  args: {},
+  handler: async (ctx) => {
+    const identity = await ctx.auth.getUserIdentity();
+    const vat = identity === null ? undefined : (identity as Record<string, unknown>).vat;
+    return { vat: vat ?? null, at: Date.now() };
+  },
+});
+
+/** TST-0192: requireRecentVerification with devConfig and the window given: ok, or the ConvexError's data. */
+export const recentVerification = query({
+  args: { maxAgeSeconds: v.number() },
+  handler: async (ctx, { maxAgeSeconds }) => {
+    try {
+      await requireRecentVerification(ctx, devConfig, { maxAgeSeconds });
+      return { ok: true };
+    } catch (error) {
+      if (error instanceof ConvexError) return { refused: error.data as unknown };
+      throw error;
+    }
+  },
+});
 
 /** The identity exactly as ctx.auth hands it over, every member included: how a claim whose value is an object arrives. */
 export const rawIdentity = query({ args: {}, handler: (ctx) => ctx.auth.getUserIdentity() });
