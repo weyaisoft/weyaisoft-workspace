@@ -387,8 +387,10 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const effects = reply && 'steps' in reply ? reply.effects ?? [] : []
   const on: CommandOn | undefined = reading?.on
   const [inField, setInField] = useState(false)
-  // What Enter compares the latest world with: the steps the text previews now, or null.
-  const seen = reply && 'steps' in reply ? reply.steps : null
+  // What Enter compares the latest world with: the steps the text previews now, or null. Before the line can read text
+  // (its session opens once the person types) it showed nothing to compare, so Enter saves what the text reads to
+  // (issue 746: a command entered at once after opening the bottom bar, whose own save moved the world).
+  const seen = !lines.parse ? undefined : reply && 'steps' in reply ? reply.steps : null
   const latest = useRef({ text, shown, store, open, active, offered, focus, seen })
   latest.current = { text, shown, store, open, active, offered, focus, seen }
   // A field drawn anew where the person was typing keeps the caret where it was.

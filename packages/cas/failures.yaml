@@ -545,5 +545,5 @@ failures:
     what_failed: 'A command entered just after opening the bottom bar was refused with R_WORLD_REVISION: the command line saved at the revision the app image was emitted at, which lags the change set the bar keeps on opening (issue 746).'
     concerns: {code: app/src/command.tsx}
     status: closed
-    fix: 'PR 749: a command saves at the world revision read before its values, and one refused because the world or a row moved is made again from a fresh read and sent again (decision save-conflicts)'
+    fix: 'PR 749: a command saves at the world revision read before its values, and one refused because the world or a row moved is made again from a fresh read and sent again (decision save-conflicts); Enter before the line could read its text no longer counts as a preview the world moved away from'
     test: {file: app/src/command.test.ts, name: 'a command straight after the bar keeps a value saves, though the image lags and though the value lands mid-command'}
