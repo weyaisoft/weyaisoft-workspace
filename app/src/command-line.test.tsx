@@ -20,6 +20,9 @@ import { SettingEditContext } from './setting-field'
 import { loadPersonState, loadStoredValues } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
 
+// A drawn capsule's capability list in CAS (core 24, BRN-0135): set and reset, and the orders it takes.
+const ACTIONS = ['focus', 'hide', 'move', 'rename', 'reset', 'set', 'show']
+
 const LINE = 'cas.bar.bottom.command', address = { store: STORE, db: DB, profile: PROFILE }
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const words = (cas as unknown as AppImage).text['en-GB']
@@ -35,8 +38,9 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const view = { title: word('cas.bar.bottom.command.title'), inputs: {}, hosts: {}, form: 'full', readSetting: () => undefined, word, ports: [],
   part: (name: string) => ({ 'data-part': name, 'data-part-of': LINE }) } as unknown as RendererView
 let lines: CommandLines
-function Frame({ store, hand, world }: { store: FoldStore; hand?: CommandLines['hand']; world?: RendererView['world'] }) {
-  lines = useCommandLines(compiled, store, 'en-GB', hand)
+function Frame({ store, hand, world, press }: { store: FoldStore; hand?: CommandLines['hand']; world?: RendererView['world'];
+  press?: CommandLines['press'] }) {
+  lines = useCommandLines(compiled, store, 'en-GB', hand, press)
   const edits = useContext(SettingEditContext)
   return <SettingEditContext.Provider value={{ ...edits, store }}><CommandLineContext.Provider value={lines}>
     <section data-capsule-id="cas.floating"><button type="button">Floating</button></section>
@@ -47,14 +51,14 @@ function Frame({ store, hand, world }: { store: FoldStore; hand?: CommandLines['
 // The line against the store's fake, the runtime module served where the field fetches it, once it can read text.
 // Given a fake, the app opens again on that store as it is now: its revision, values and the profile's person state.
 // who is the store address, whose profile may be a Token, as CAS's are, so the store keeps its state.
-async function line(again?: ReturnType<typeof fakeStore>, who = address) {
+async function line(again?: ReturnType<typeof fakeStore>, who = address, props: Partial<Parameters<typeof Frame>[0]> = {}) {
   const fake = again ?? fakeStore({ image: cas, revision: 3, values: [stored('cas.floating', 'placement.order', 'personal', 7, { revision: 2 })] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
   const values = await loadStoredValues(who, fake.fetch)
   const store: FoldStore = { address: who, revision: fake.world.revision, rows: await loadPersonState(who, fake.fetch), values,
     refresh: vi.fn(async () => undefined) }
-  render(<Frame store={store} />)
+  render(<Frame store={store} {...props} />)
   const input = screen.getByRole('combobox')
   const type = (text: string) => fireEvent.change(input, { target: { value: text } })
   // The frame opens no runtime session until the person starts typing.
@@ -100,7 +104,7 @@ test('suggestions show under the field as a combobox; the arrows move the active
   expect(input).toHaveAttribute('aria-expanded', 'false')
   // Tab with no active option is the keymap's, and accepts nothing.
   type('cas.floating ')
-  expect(options()).toEqual(['reset', 'set'])
+  expect(options()).toEqual(ACTIONS)
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
   expect(input).toHaveValue('cas.floating ')
   expect(fake.changeSets()).toEqual([])
@@ -110,14 +114,14 @@ test('suggestions show under the field as a combobox; the arrows move the active
 test('a suggestion used in saved commands ranks first once the app opens again on the store', async () => {
   const owner = { ...address, profile: 'owner' }, first = await line(undefined, owner)
   first.type('cas.floating ')
-  expect(first.options()).toEqual(['reset', 'set'])
+  expect(first.options()).toEqual(ACTIONS)
   first.type('cas.floating set setting behaviour.foldable value true')
   fireEvent.keyDown(first.input, { key: 'Enter' })
   expect(await screen.findByText(word('cas.command.saved'))).toBeInTheDocument()
   cleanup()
   const again = await line(first.fake, owner)
   again.type('cas.floating ')
-  expect(again.options()).toEqual(['set', 'reset'])
+  expect(again.options()).toEqual(['set', ...ACTIONS.filter(a => a !== 'set')])
 })
 
 test('Escape closes the suggestions first, then clears the text, and the arrows open them again', async () => {
@@ -130,7 +134,7 @@ test('Escape closes the suggestions first, then clears the text, and the arrows 
   expect(input).toHaveValue('cas.floating ')
   key('ArrowDown')
   expect(list()).toBeVisible()
-  expect(within(list()).getByRole('option', { name: 'reset' })).toHaveAttribute('aria-selected', 'true')
+  expect(within(list()).getByRole('option', { name: 'focus' })).toHaveAttribute('aria-selected', 'true')
   key('Escape')
   key('Escape')
   expect(input).toHaveValue('')
@@ -191,9 +195,9 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
 
 test('editing the text clears an earlier refusal, so a preview never shows beside an old Not saved', async () => {
   const { fake, input, type, key } = await line()
-  type('cas.floating rename value x')
+  type('cas.floating fly value x')
   await act(async () => { key('Enter') })
-  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('cas.floating has no action rename.'))
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('cas.floating has no action fly.'))
   expect(input).toHaveAttribute('aria-invalid', 'true')
   type('cas.floating set setting appearance.opacity value 60')
   expect(screen.queryByRole('alert')).toBeNull()
@@ -206,7 +210,7 @@ test('editing the text clears an earlier refusal, so a preview never shows besid
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('the next expected token is an action of cas.floating'))
   key('ArrowDown')
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(false)
-  expect(input).toHaveValue('cas.floating reset ')
+  expect(input).toHaveValue('cas.floating focus ')
   expect(screen.queryByRole('alert')).toBeNull()
   expect(fake.changeSets()).toEqual([])
 })
@@ -240,7 +244,7 @@ test('the command follows the focused capsule, and typing a name moves it onto t
   expect(section('cas.header.home')).toHaveAttribute('data-command-on')
   expect(section('cas.floating')).not.toHaveAttribute('data-command-on')
   type('cas.header.home ')
-  expect(options()).toEqual(['reset', 'set'])
+  expect(options()).toEqual(ACTIONS)
   // Leaving the field takes the mark away; coming back puts it back.
   act(() => input.blur())
   expect(document.querySelector('[data-command-on]')).toBeNull()
@@ -481,4 +485,48 @@ test('after every keystroke and every deletion the preview is what the text read
     check('cas.floating set setting appearance.opacity value 45'.slice(0, n))
   expect(lines.preview).toBeUndefined()
   expect(fake.changeSets()).toEqual([])
+})
+
+// BRN-0135 (core 24): orders chained by title preview as saving them would, deleting words takes their effect away, and
+// Enter saves one change set, then presses and moves focus in the command's order. A refused order says why and draws
+// nothing.
+test('a chained command previews as it is typed, deleting words reverses it, and Enter saves one change set then acts', async () => {
+  const hand = vi.fn(), press = vi.fn(() => true)
+  const { fake, input, type, key } = await line(undefined, address, { hand, press, world: { image: compiled, locale: 'en-GB' } })
+  const status = () => screen.getByRole('status')
+  // Steep goes first; The pot and Time left keep their orders (1 and 2), so only Steep's and While you wait's are written.
+  const moved = [{ capsule: 'cas.pages.tea.desk', action: 'set', setting: 'placement.order', value: 0 },
+    { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.order', value: 3 }]
+  const renamed = { capsule: 'cas.pages.tea.desk', action: 'set', setting: 'text.name', value: 'Brewing' }
+  const hidden = { capsule: 'cas.pages.tea.breath', action: 'set', setting: 'placement.shown', value: false }
+  const text = '"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hide : "Steep for a minute" press : "The pot" focus'
+  type(text)
+  expect(lines.preview).toEqual([...moved, renamed, hidden])
+  expect(status()).toHaveTextContent('Preview: Enter saves, then presses Steep for a minute, then moves focus to The pot. Escape clears')
+  // Each step deleted takes its effect away; a part of a step previews what comes before it.
+  type('"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hi')
+  expect(lines.preview).toBeUndefined()
+  type('"Steep" move before "The pot" : rename to "Brewing"')
+  expect(lines.preview).toEqual([...moved, renamed])
+  type('"Steep" move before "The pot"')
+  expect(lines.preview).toEqual(moved)
+  type('"Steep" focus')
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toHaveTextContent('Enter moves focus to Steep. Escape clears')
+  // A refused order says why and previews nothing.
+  type('"While you wait" move into "Steep for a minute"')
+  expect(lines.preview).toBeUndefined()
+  expect(status()).toHaveTextContent("Enter can't save this: While you wait can't go into Steep for a minute.")
+  expect(fake.changeSets()).toEqual([])
+  expect(press).not.toHaveBeenCalled()
+  // Enter saves the whole command as one change set, then presses, then moves focus.
+  type(text)
+  await act(async () => { key('Enter') })
+  await waitFor(() => expect(status()).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets()).toHaveLength(1)
+  expect(fake.changeSets()[0].intent).toBe(`Command: ${text}`)
+  expect(press).toHaveBeenCalledWith('cas.pages.tea.steep')
+  expect(hand).toHaveBeenCalledWith([expect.objectContaining({ action: 'open_capsule', handler: 'navigate',
+    ports: { capsule: { state: 'known', value: 'cas.pages.tea.pot' } } })], LINE)
+  expect(press.mock.invocationCallOrder[0]).toBeLessThan(hand.mock.invocationCallOrder[0])
 })

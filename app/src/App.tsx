@@ -294,7 +294,7 @@ const drawNothing = () => {}
 export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, compiled, notices, storeState = fresh, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
   // A command line's text and what it said outlive a store refresh's redraw, as the fields' drafts do (src/command.tsx).
-  const commands = useCommandLines(compiled, store, locale, barRuntime?.hand)
+  const commands = useCommandLines(compiled, store, locale, barRuntime?.hand, barRuntime?.press)
   // So does the History page's read, its rollback panel and where its focus was (src/history.tsx).
   const history = useHistoryMemory()
   // While a command line's text reads to steps, the shell draws what saving them would give (goal 5); otherwise, and once
