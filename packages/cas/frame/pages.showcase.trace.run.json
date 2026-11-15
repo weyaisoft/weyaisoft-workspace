@@ -1,0 +1,100 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.trace.run",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.trace.run.title",
+    "help_key": "cas.pages.showcase.trace.run.help",
+    "intent": "Check the stock before ordering, and fail with a reason when there is none.",
+    "description": "Starts on Order more; logs a note to its trace, compares the stock with zero and, with none left, fails with refused."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 0
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.trace.run.pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.trace.run.note"
+    },
+    {
+      "from": "cas.pages.showcase.trace.run.note",
+      "exit": "next",
+      "to": "cas.pages.showcase.trace.run.enough"
+    },
+    {
+      "from": "cas.pages.showcase.trace.run.enough",
+      "exit": "then",
+      "to": "cas.pages.showcase.trace.run.end"
+    },
+    {
+      "from": "cas.pages.showcase.trace.run.enough",
+      "exit": "else",
+      "to": "cas.pages.showcase.trace.run.refuse"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.trace.run.stock",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.trace.run.has",
+        "port": "a"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.trace.run.none",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.trace.run.has",
+        "port": "b"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.trace.run.has",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.trace.run.enough",
+        "port": "when"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795219200000
+  }
+}

@@ -1125,6 +1125,49 @@ fn an_emit_in_a_script_raises_its_event_once_beside_its_effects_and_only_on_a_kn
     }
 }
 
+/// O2 (BRN-0130): a log step goes on to its next step and writes only to the trace, which records its level and
+/// message key, and capc accepts that trace. Each traced step carries the recorded time it was taken at (D5). It used to end the run refused as "a later stage".
+#[test]
+fn a_log_step_goes_on_and_writes_its_message_to_the_trace() {
+    let docs = compiler_support::world(&["observability","table-rooms","text.en-GB","keymap-tables","menu-tables","page-rooms","menu-layout","menu-place"]);
+    let image = compiled(&docs);
+    let inputs = Inputs::new().at(AT).json("observability.script","ready",json!(true))
+        .json("observability.script.open","capsule",json!("observability.script")).json("observability.script.end","done",json!(true)).traced();
+    let run = Session::new(&image,"en-GB").run("observability.script","observability.script.start",&inputs).unwrap();
+    assert_eq!(run.failure,None);
+    assert_eq!(run.steps,steps(&["observability.script.start","observability.script.log","observability.script.open","observability.script.end"]));
+    let trace = run.trace(&image,"qa.trace.logged").unwrap();
+    let log = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "observability.script.log").unwrap();
+    assert_eq!((&log["exit"],&log["log"]),(&json!("next"),&json!({"level":"info","message_key":"observability.message"})));
+    // D5: each step records the recorded time it was taken at.
+    assert!(trace["steps"].as_array().unwrap().iter().all(|s| s["at"] == json!(AT)),"{trace}");
+    let verdict = compiler_support::check(&docs,&[("logged.json".into(),trace)]);
+    assert_eq!(compiler_support::reasons(&verdict),Vec::<String>::new());
+}
+
+/// O1 (BRN-0130): a program evaluation the host asks to trace gives a capsuleer/trace@1 document of its own nodes in
+/// evaluation order, each with the values wired into it and out of it and the recorded time, redacted by the labels,
+/// naming the program's access set, and capc accepts it. Untraced, it is refused.
+#[test]
+fn a_traced_program_evaluation_gives_a_trace_capc_accepts() {
+    let docs = compiler_support::world(&["observability","table-rooms","text.en-GB","keymap-tables","menu-tables","page-rooms","menu-layout","menu-place"]);
+    let image = compiled(&docs);
+    let inputs = Inputs::new().at(AT).json("observability.program","value",json!(true));
+    let plain = Session::new(&image,"en-GB").evaluate("observability.program",&inputs).unwrap();
+    assert_eq!(plain.trace(&image,"qa.trace.program").unwrap_err().code,"R_TRACE");
+    let e = Session::new(&image,"en-GB").evaluate("observability.program",&inputs.traced()).unwrap();
+    let trace = e.trace(&image,"qa.trace.program").unwrap();
+    assert_eq!(trace["target"]["capsule"],"observability.program");
+    let invert = trace["steps"].as_array().unwrap().iter().find(|s| s["capsule"] == "observability.program.invert").unwrap();
+    assert_eq!(invert["op"],"not");
+    assert_eq!(invert["at"],json!(AT));
+    assert_eq!(invert["inputs"]["in"]["value"],json!(true),"{trace}");
+    assert_eq!(invert["outputs"]["out"]["value"],json!(false),"{trace}");
+    assert!(trace["access"].as_array().unwrap().iter().any(|a| a == "observability.program.invert"));
+    let verdict = compiler_support::check(&docs,&[("program-trace.json".into(),trace)]);
+    assert_eq!(compiler_support::reasons(&verdict),Vec::<String>::new());
+}
+
 #[test]
 fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
     // Budgets from a setting layer.

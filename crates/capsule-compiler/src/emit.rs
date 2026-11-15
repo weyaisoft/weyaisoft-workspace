@@ -838,8 +838,9 @@ fn build_inner(
             "state_machine" => image["machines"][id] = machine(w, c)?,
             _ => {}
         }
-        // Everything a run started here could reach, which a trace of it names as its access (policy's A_ACCESS_*).
-        let table = match s(&w.op(c)["name"]) { "script" => "scripts", "state_machine" => "machines", _ => "" };
+        // Everything a run or evaluation started here could reach, which a trace of it names as its access (policy's
+        // A_ACCESS_*).
+        let table = match s(&w.op(c)["name"]) { "script" => "scripts", "state_machine" => "machines", "program" => "programs", _ => "" };
         if !table.is_empty() {
             let mut reach: Vec<String> = access::access(w, id).into_iter().collect();
             reach.sort_by(|a, b| text_order(a, b));

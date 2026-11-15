@@ -232,6 +232,17 @@ fn keep(session: &mut Session, v: &Json) -> Result<Vec<Json>, Error> {
     }.err().map(|r| { let mut e = held.json(); e["code"] = json!(r.code); e["reason"] = json!(r.message); e })).collect())
 }
 
+/// Adds the trace the host asked for to a reply, or why it couldn't be written, and whether a secret decided the run.
+fn traced(r: &mut Json, document: Option<Result<Json, capsule_runtime::Refusal>>, secret: bool) {
+    let asked = document.is_some();
+    match document {
+        Some(Ok(document)) => r["trace"] = document,
+        Some(Err(e)) => r["trace_refused"] = json!({"code":e.code,"reason":e.message}),
+        None => {}
+    }
+    if asked { r["secret"] = json!(secret); }
+}
+
 fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let v: Json = serde_json::from_slice(bytes).map_err(|e| bad(format!("request isn't JSON: {e}")))?;
     let op = text(&v,"op")?;
@@ -239,8 +250,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "open" => &["op","image","locale","kept"],
         "start_machine" => &["op","session","machine","instance","inputs","trace"],
         "machine_event" => &["op","session","machine","instance","event","inputs","trace"],
-        "run" => &["op","session","script","trigger","inputs","chain","failed_before"],
-        "evaluate" => &["op","session","program","inputs"],
+        "run" => &["op","session","script","trigger","inputs","chain","failed_before","trace"],
+        "evaluate" => &["op","session","program","inputs","trace"],
         "command" => &["op","session","text","stored","focus"],
         "token" => &["op","session","capsules","stored"],
         "keep" => &["op","session","kept"],
@@ -293,7 +304,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         _ => "",
     };
     let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
-    // A machine run the host asks to trace (goal 13) replies with its trace document under this run id.
+    // A machine or script run, or a program evaluation, the host asks to trace (goal 13, BRN-0130 O1) replies with its
+    // trace document under this run id.
     let trace = v.get("trace").map(|_| text(&v,"trace")).transpose()?;
     // A command may name the capsule that has focus (goal 25a).
     let focus = v.get("focus").map(|_| text(&v,"focus")).transpose()?;
@@ -335,9 +347,23 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
                 Ok(r)
             }
             "run" => session.run_in_chain(name,argument,&inputs,chain,failed_before).map_err(refused)
-                .map(|(run,chain)| { let mut r = script(run); r["lasting"] = lasting(session); r["chain"] = chain.map_or(Json::Null,|c| c.to_json()); r }),
+                .map(|(run,chain)| {
+                    let document = trace.map(|id| run.trace(image,id));
+                    let secret = run.reached_secret();
+                    let mut r = script(run);
+                    r["lasting"] = lasting(session);
+                    r["chain"] = chain.map_or(Json::Null,|c| c.to_json());
+                    traced(&mut r, document, secret);
+                    r
+                }),
             // An evaluation reports the lasting values too: a program's own timer is one (goal 28d).
-            "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| { let mut r = e.to_json(); r["lasting"] = lasting(session); r }),
+            "evaluate" => session.evaluate(name,&inputs).map_err(refused).map(|e| {
+                let document = trace.map(|id| e.trace(image,id));
+                let mut r = e.to_json();
+                r["lasting"] = lasting(session);
+                traced(&mut r, document, e.reached_secret(image));
+                r
+            }),
             "command" => { let (result,on) = session.command_on(name,&inputs,focus); Ok(capsule_runtime::command::reply_on(&result,&on)) }
             "token" => {
                 let (mut tokens, mut refusals) = (serde_json::Map::new(), serde_json::Map::new());

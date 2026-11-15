@@ -307,6 +307,7 @@
         },
         "wires": { "description": "Sorted by target capsule, then target port (each input has one writer).", "type": "array", "items": { "$ref": "#/$defs/Wire" } },
         "verdict": { "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "port", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "port": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" }, "source": { "$ref": "#/$defs/Source" } } },
+        "access": { "$ref": "#/$defs/Access" },
         "source": { "$ref": "#/$defs/Source" }
       }
     },
@@ -315,7 +316,7 @@
       "properties": { "from": { "$ref": "#/$defs/PortPin" }, "to": { "$ref": "#/$defs/PortPin" }, "source": { "$ref": "#/$defs/Source" } }
     },
     "Access": {
-      "description": "Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.",
+      "description": "Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.",
       "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/CapsuleId" }
     },
     "Script": {

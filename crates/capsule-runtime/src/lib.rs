@@ -88,8 +88,10 @@
 //! records by its key field's value as text, as a table's key is (goal 28c).
 //! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
 //! host with its fixed handler, and an action in neither ends the run refused.
-//! Left for later stages: the store write of shared variables, a program's
-//! max_effects and traces; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
+//! A program evaluation the host asks to trace gives a capsuleer/trace@1 document of its own nodes
+//! ([`Evaluation::trace`]). Lasting values (session, device, person, world) are handed to the host to keep
+//! ([`Session::lasting`]); the app saves person and world ones in the store. Left for later stages: a program's
+//! max_effects; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
 //! which the host does by evaluating it again. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -1010,8 +1012,25 @@ pub struct Evaluation {
     /// Nodes evaluated and wires read, components included.
     pub nodes: usize,
     pub wires: usize,
+    /// Each of the program's own nodes as it was worked out, when the host asked for a trace (O1).
+    traced: Option<Vec<trace::Traced>>,
 }
 impl Evaluation {
+    /// The evaluation as a capsuleer/trace@1 document named `run_id`, redacted as the image's confidentiality labels
+    /// say: the program's own nodes in evaluation order, each with the values wired into it, the values it gave, the
+    /// code it failed with and the recorded time. A component's inner nodes are its own; the use that called it is
+    /// recorded. Refused when the host didn't ask to trace ([`Inputs::traced`]) or the run id is malformed.
+    pub fn trace(&self, image: &Image, run_id: &str) -> Result<Json, Refusal> {
+        let Some(steps) = &self.traced else {
+            return Err(Refusal::new("R_TRACE", "the evaluation wasn't traced: ask for it with Inputs::traced"));
+        };
+        trace::document(image, &self.program, steps, run_id)
+    }
+    /// Whether a secret could decide or reach any of the program's own nodes, by the image's labels: then its failure
+    /// may say what its trace withholds, and a host shows neither.
+    pub fn reached_secret(&self, image: &Image) -> bool {
+        image.programs.get(&self.program).is_some_and(|p| p.order.iter().any(|id| trace::secret(image, id)))
+    }
     pub fn value(&self, capsule: &str, port: &str) -> Option<&Runtime> {
         self.values.get(&(capsule.to_string(), port.to_string()))
     }
@@ -1339,11 +1358,13 @@ pub struct Session<'a> {
     crossed: std::cell::Cell<bool>,
     /// Content csv_write made in the run under way, by hash (goal 28e); the run hands it on in ScriptRun::files.
     made_files: BTreeMap<String, String>,
+    /// The traced program evaluation's nodes so far, while one is under way (O1).
+    traced: Option<Vec<trace::Traced>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
         Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new() }
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new(), traced: None }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
@@ -1592,6 +1613,7 @@ impl<'a> Session<'a> {
         let interface = interface(image, program, inputs);
         let mut stats = Stats::default();
         let path = format!("{program}/");
+        self.traced = inputs.trace.then(Vec::new);
         let run = match self.byte_owned(&interface,ByteOwners::new()) {
             Ok(mut owners) => self.program(program, &path, &interface, &mut owners, inputs, &mut vec![program.to_string()], &mut stats),
             Err(error) => Run { failure: Some(error), ..Run::default() },
@@ -1601,7 +1623,8 @@ impl<'a> Session<'a> {
         let verdict = p.verdict.as_ref().map(|key| {
             failure.clone().or_else(|| run.ports.get(key).or_else(|| (key.0 == program).then(|| run.outputs.get(&key.1)).flatten()).cloned()).unwrap_or_else(|| Runtime::unknown("the verdict port has no value"))
         });
-        Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires })
+        let traced = self.traced.take();
+        Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires, traced })
     }
 
     fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
@@ -1672,6 +1695,12 @@ impl<'a> Session<'a> {
                 failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
             }
             self.test_producer_outcome(id,failure.as_ref().map(|(code,_)| code.as_str()));
+            // The traced program's own nodes only: a component's are inside the use that called it.
+            if stack.len() == 1 {
+                if let Some(traced) = &mut self.traced {
+                    traced.push(trace::Traced::node(id, p, &admitted.values, &outs, failure.as_ref().map(|(code,_)| code.as_str()), inputs.at));
+                }
+            }
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {

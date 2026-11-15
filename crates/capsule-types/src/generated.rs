@@ -41,6 +41,9 @@ pub mod trace {
     pub struct TraceStepsItem {
         #[serde(rename = "capsule")]
         pub capsule: super::value_types::DottedId,
+        /// The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.
+        #[serde(rename = "at", default, deserialize_with = "crate::present")]
+        pub at: Option<crate::Integer>,
         #[serde(rename = "op")]
         pub op: super::capsule::OpName,
         #[serde(rename = "inputs")]
@@ -1076,6 +1079,8 @@ pub mod app_image {
         pub wires: Vec<Wire>,
         #[serde(rename = "verdict", default, deserialize_with = "crate::present")]
         pub verdict: Option<ProgramVerdict>,
+        #[serde(rename = "access", default, deserialize_with = "crate::present")]
+        pub access: Option<Access>,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -1125,6 +1130,9 @@ pub mod app_image {
         #[serde(rename = "source")]
         pub source: Source,
     }
+
+    /// Every capsule a run of this script or machine, or an evaluation of this program, could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
+    pub type Access = Vec<CapsuleId>;
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -1187,9 +1195,6 @@ pub mod app_image {
         #[serde(rename = "source")]
         pub source: Source,
     }
-
-    /// Every capsule a run of this script or machine could reach, as the compiler's policy works it out: its members, the variables they bind, the capsules wired into them, the capsules a state_get reads and the variables a change trigger watches, sorted. A trace of a run names exactly these.
-    pub type Access = Vec<CapsuleId>;
 
     /// A state machine as declared: on run start the initial state's entry actions run; on an event, the highest priority eligible transition from the current state runs its from-state's exit actions, changes state, then runs its to-state's entry actions, each list in order.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
