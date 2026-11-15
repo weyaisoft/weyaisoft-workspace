@@ -186,6 +186,38 @@ class AsksAndEdit(unittest.TestCase):
                              "x": 54, "y": 141})
         self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "approved")
 
+    def test_a_pointer_resting_on_a_button_does_not_redraw_it_again_and_again(self):
+        """The page draws a button's tooltip once; drawing puts a new button under the still pointer, which must not
+        start another draw (seen in the VM: a draw every half second replaced the button under real clicks). Runs the
+        page under Node with a stand-in DOM."""
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const handlers = {}, timers = new Map(); let ids = 0, draws = 0;
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}};
+globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
+globalThis.clearTimeout = (id) => timers.delete(id);
+globalThis.SynapseDraw = {draw: () => { draws++; return {root: el()}; }};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
+const over = () => handlers.pointerover({target: {closest: (s) => s === ".key" ? {dataset: {node: "hud.ask.approve"}} : null}});
+window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
+over(); run();  // Pointed at: its tooltip is drawn.
+over(); run();  // The new button under the still pointer.
+console.log(draws);
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.stdout.strip(), "2", out.stderr)  # The model, then its tooltip: nothing more.
+
     def test_a_dock_acts_as_owner_only_on_his_real_click(self):
         """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click
         does."""

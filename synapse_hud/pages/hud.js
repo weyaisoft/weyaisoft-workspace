@@ -58,6 +58,9 @@
 
   hud.addEventListener("pointerover", function (e) {
     var k = e.target.closest(".key");
+    // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop
+    // and replace the key under every click (seen in the VM: real clicks lost while the pointer rested on a button).
+    if (k && k.dataset.node === local.tooltip) return;
     clearTimeout(hoverTimer);
     if (!k || local.menu) return;
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
