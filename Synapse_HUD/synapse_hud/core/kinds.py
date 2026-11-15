@@ -50,15 +50,20 @@ def _path(error, prefix=""):
     return (prefix + tail).rstrip("/") or "(root)"
 
 
-def _errors(validator, doc, prefix=""):
+def rule(error):
+    """What error breaks, from the schema alone: its rule and the rule's value, never the value checked (REQ-0052)."""
+    return f"does not meet the rule {error.validator} {json.dumps(error.validator_value, default=str)[:200]}"
+
+
+def _errors(validator, doc, prefix="", quote=True):
     try:
         found = sorted(validator.iter_errors(doc), key=lambda e: list(map(str, e.absolute_path)))
     except Exception as exc:  # An unresolvable $ref (a kind that refers to one not in the store) is a record error.
-        return [f"{prefix.rstrip('/') or '(root)'}: {exc}"]
+        return [f"{prefix.rstrip('/') or '(root)'}: {exc if quote else 'a schema it uses could not be resolved'}"]
     out = []
     for e in found:
         chosen = best_match(e.context) if e.context else e
-        out.append(f"{_path(chosen, prefix)}: {chosen.message}")
+        out.append(f"{_path(chosen, prefix)}: {chosen.message if quote else rule(chosen)}")
     return out
 
 
@@ -103,23 +108,24 @@ class Kinds:
             self._fields[name] = self._validator({"$ref": kind_urn(name)})
         return self._fields[name]
 
-    def errors(self, rec):
-        """Everything wrong with one record against these kinds; [] when it may be written. revision is the store's."""
+    def errors(self, rec, quote=True):
+        """Everything wrong with one record against these kinds; [] when it may be written. revision is the store's.
+        quote=False names each field and the rule it breaks without quoting the value (for answers to a client)."""
         rec = {k: v for k, v in rec.items() if k != "revision"}
-        out = _errors(self._envelope, rec)
+        out = _errors(self._envelope, rec, quote=quote)
         if out:
             return out
         name = rec["kind"]
         if name not in self.by_name:
             return [f"kind: unknown kind {name!r}"]
-        out += _errors(self.fields_validator(name), rec["fields"], "fields/")
-        out += _errors(self._settings, rec["settings"], "settings/")
+        out += _errors(self.fields_validator(name), rec["fields"], "fields/", quote)
+        out += _errors(self._settings, rec["settings"], "settings/", quote)
         if rec["permissions"]:
             if "permission" not in self.by_name:
                 out.append("permissions: there is no permission kind")
             else:
                 for i, perm in enumerate(rec["permissions"]):
-                    out += _errors(self.fields_validator("permission"), perm, f"permissions/{i}/")
+                    out += _errors(self.fields_validator("permission"), perm, f"permissions/{i}/", quote)
         if name == "kind":
             out += self._kind_errors(rec)
         elif rec["id"].startswith(KIND_PREFIX):

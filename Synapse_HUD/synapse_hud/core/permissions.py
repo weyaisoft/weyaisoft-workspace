@@ -124,11 +124,12 @@ class Permissions:
         if self.approval_mode(caller) == "bypass":
             return decision._replace(answer="allow", via="bypass")
         ask_id = "ask-" + secrets.token_hex(8)
+        # Read before the lock: the store is never read under it, as a delete holds the store's lock, then takes this.
+        timeout = self._setting("ask_timeout_s")
         with self.lock:
             self._expire()
             self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "node_sha256": node_digest,
-                                 "inputs_sha256": digest,
-                                 "expires": self.clock() + self._setting("ask_timeout_s")}
+                                 "inputs_sha256": digest, "expires": self.clock() + timeout}
         return decision._replace(ask_id=ask_id)
 
     def pending(self):
@@ -143,6 +144,7 @@ class Permissions:
         """the owner approves an ask: returns the grant token, this once. Nothing else ever returns or keeps it."""
         if by != OWNER:
             raise NotAllowed("only the owner answers an ask")
+        lapse = self._setting("grant_lapse_s")  # Read before the lock, as in request().
         with self.lock:
             self._expire()
             ask = self.asks.pop(ask_id, None)
@@ -151,7 +153,7 @@ class Permissions:
             token = self.token()
             self.grants[_sha(token)] = {"caller": ask["caller"], "action": ask["action"], "node_id": ask["node_id"],
                                         "node_sha256": ask["node_sha256"], "inputs_sha256": ask["inputs_sha256"],
-                                        "expires": self.clock() + self._setting("grant_lapse_s")}
+                                        "expires": self.clock() + lapse}
         return token
 
     def refuse(self, ask_id, by):

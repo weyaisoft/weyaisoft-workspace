@@ -1,0 +1,419 @@
+"""The tools agents call (ARC-0007, REQ-0009, BRN-0011): tool records answered by named tool capabilities.
+
+A tool is a record of the tool kind in store.tools: name, description, input and output schemas, the kinds it works on,
+the permission it needs and the capability it calls. Tools.call(caller, name, args) finds the record, checks args
+against its input schema (nothing is ever fetched), and runs the capability it names from CAPABILITIES; a new tool
+record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix.
+
+Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
+is answered for that caller and goes through the permission engine (core/permissions.py):
+
+- The tool's permission is checked on every node the call touches, together with the write the capability itself
+  makes (tool:create, tool:move, tool:delete, action:<name>), so a tool record cannot lend a weaker permission to a
+  stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens one ask for the owner and
+  answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave.
+- A tool must be one the node's kind lists in its tools (for delete, every node in the subtree it removes).
+- Agents never answer an ask, set an approval mode or loosen a permission: no tool calls approve, refuse or
+  set_approval_mode, and a write by anyone but the owner is refused when it touches the permission defaults
+  (store.permissions), the permission kind (whose defaults set how long asks and grants last) or a principal (tokens
+  are issued only with scripts/hud_tokens.py), when it removes or changes any permission rule (adding one only ever
+  tightens: BRN-0009), and when a behaviour it runs would change a setting on one of those.
+- Service records: an agent changes or removes only its own (owner is always the verified caller), never names a
+  secret in one (secrets are the owner's, so tool.run would send his token to the agent's URL) and never takes the name
+  of an existing service (tool.run finds a service by name).
+- Behaviours.check() runs before a behaviour, or an element that names one, is created or moved.
+- Fields a kind's schema marks writeOnly (a principal's token hash) are never shown, and the entries of a sealed store
+  are not shown to anyone but the owner.
+"""
+from __future__ import annotations
+
+import json
+
+from jsonschema import Draft202012Validator
+from referencing import Registry
+
+from synapse_hud.core.capabilities import CapabilityError
+from synapse_hud.core.kinds import rule
+from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
+from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
+from synapse_hud.core.tree import Tree
+
+from . import matrix as matrix_mod
+
+PERMISSION_KIND = "kind.permission"
+VIEW_ACTIONS = ("show", "hide", "open")  # Actions on what is shown; every other action runs the node's behaviour.
+FIND_LIMIT = 100
+
+
+class Refused(Exception):
+    def __init__(self, status, code, detail):
+        super().__init__(detail)
+        self.status, self.code, self.detail = status, code, detail
+
+
+def _copy(value):
+    return json.loads(json.dumps(value))
+
+
+def _unique(items):
+    out = []
+    for item in items:
+        if item not in out:
+            out.append(item)
+    return out
+
+
+class Call:
+    def __init__(self, caller, record, args):
+        self.caller, self.record, self.args = caller, record, args
+        self.grant = args.get("grant")
+        self.inputs = {k: v for k, v in args.items() if k != "grant"}  # What a grant is bound to.
+        self.permission = record["fields"]["permission"]
+
+
+class Tools:
+    def __init__(self, store, permissions, behaviours):
+        self.store, self.permissions, self.behaviours = store, permissions, behaviours
+        self.tree = Tree(store)
+        self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
+                             "node.create": self.create, "node.move": self.move, "node.delete": self.delete,
+                             "matrix.read": self.matrix}
+
+    # Records.
+
+    def records(self):
+        return matrix_mod.tool_records(self.store)
+
+    def record(self, name):
+        return self.records().get(name)
+
+    def call(self, caller, name, args):
+        record = self.record(name)
+        if record is None:
+            raise Refused(404, "unknown_tool", f"no tool {str(name)[:64]}")
+        validator = Draft202012Validator(record["fields"]["input_schema"], registry=Registry())
+        errors = sorted(validator.iter_errors(args), key=lambda e: list(map(str, e.absolute_path)))
+        if errors:
+            where = "args" + "".join(f".{p}" for p in errors[0].absolute_path)
+            raise Refused(400, "bad_args", f"{where}: {rule(errors[0])}")  # Never the value (REQ-0052).
+        handler = self.capabilities.get(record["fields"]["capability"])
+        if handler is None:
+            raise Refused(501, "no_capability", f"{name} calls capability {record['fields']['capability']}, which "
+                                                f"this build does not have")
+        try:
+            return handler(Call(caller, record, args))
+        except Refused:
+            raise
+        except StaleRevision as e:
+            raise Refused(409, "stale", str(e)) from None
+        except NotFound as e:
+            raise Refused(404, "not_found", str(e)[:2000]) from None
+        except (StoreError, CapabilityError) as e:
+            raise Refused(400, "refused", str(e)[:2000]) from None
+
+    # Permission.
+
+    def answer(self, caller, action, node_id):
+        """What the rules answer the caller for action on node_id, an ask counting as allow in bypass mode."""
+        answer = self.permissions.resolve(caller, action, node_id).answer
+        if answer == "ask" and self.permissions.approval_mode(caller) == "bypass":
+            return "allow"
+        return answer
+
+    def permit(self, call, nodes, actions, inputs=None):
+        """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
+        bound to, when more than the call's own inputs."""
+        pairs = [(a, n) for a in _unique(actions) for n in _unique(nodes)]
+        worst, chosen = -1, pairs[0]
+        for action, node_id in pairs:
+            rank = STRICTNESS[self.permissions.resolve(call.caller, action, node_id).answer]
+            if rank > worst:
+                worst, chosen = rank, (action, node_id)
+        action, node_id = chosen
+        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant)
+        if decision.answer == "deny":
+            raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
+                                         f"({'refused at ' + decision.source if decision.source else 'no rule allows it'})")
+        if decision.answer == "ask":
+            return {"answer": "ask", "ask_id": decision.ask_id, "action": action, "node": node_id,
+                    "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+        return None
+
+    def guard(self, caller, before, after):
+        """Refuse a write by anyone but the owner that could loosen a permission or touch a principal."""
+        if caller == OWNER:
+            return
+        for rec in (before, after):
+            if rec is None:
+                continue
+            if rec["id"] in (BASE, PERMISSION_KIND):
+                raise Refused(403, "owner_only", f"only the owner changes {rec['id']}")
+            if rec["kind"] == "principal":
+                raise Refused(403, "owner_only", "principals and their tokens are issued only by the owner with "
+                                                  "scripts/hud_tokens.py")
+            if rec["kind"] == "service" and rec["owner"] != caller:
+                raise Refused(403, "owner_only", "a service record is changed or removed only by its owner")
+        if before is None and after is not None and after["kind"] == "service":
+            fields = after.get("fields") or {}
+            if fields.get("token_secret") is not None:
+                raise Refused(403, "owner_only", "only the owner names a secret for a service")
+            if any(s["fields"].get("name") == fields.get("name") for s in self.store.nodes("service")):
+                raise Refused(409, "taken", "there is a service of that name already")
+        if before is not None and after is not None:
+            if any(rule not in (after.get("permissions") or []) for rule in before.get("permissions") or []):
+                raise Refused(403, "loosens", "an agent may add permission rules but never remove or change one")
+
+    # Reading.
+
+    def node(self, call, node_id):
+        node = self.store.get(node_id)
+        if node is None or not self.visible(call.caller, node):
+            raise Refused(404, "not_found", f"no node {node_id!r}")
+        return node
+
+    def visible(self, caller, node):
+        if caller == OWNER:
+            return True
+        try:
+            path = self.tree.path(node["id"])
+        except StoreError:
+            return False
+        return not any(n["kind"] == "store" and n["fields"].get("sealed") for n in path[:-1])
+
+    def kind_allows(self, call, node):
+        kind = self.store.kinds.by_name.get(node["kind"])
+        name = call.record["fields"]["name"]
+        if kind is None or name not in matrix_mod.kind_tools(kind, self.records()):
+            raise Refused(400, "not_for_kind", f"{name} does not work on a {node['kind']}")
+        return kind
+
+    def shown(self, node):
+        """The node as agents see it: writeOnly fields left out."""
+        kind = self.store.kinds.by_name.get(node["kind"])
+        props = ((kind or {}).get("fields", {}).get("schema") or {}).get("properties") or {}
+        fields = {k: v for k, v in node["fields"].items() if not (props.get(k) or {}).get("writeOnly")}
+        return {"id": node["id"], "kind": node["kind"], "label": node["label"], "description": node["description"],
+                "parent_id": node["parent_id"], "order": node["order"], "owner": node["owner"],
+                "revision": node["revision"], "fields": fields, "settings": node["settings"],
+                "permissions": node["permissions"]}
+
+    def runs_with(self, node, action):
+        """(permission, nodes) for doing action on node; permission None when the node cannot do it."""
+        if action in VIEW_ACTIONS:
+            return f"action:{action}", [node["id"]]
+        try:
+            element, behaviour = self.behaviours.target(node["id"])
+            cap = self.behaviours.registry.get(behaviour["fields"]["capability"])
+            inputs, _, _ = self.behaviours.bind(element, behaviour["fields"].get("inputs"))
+            return f"capability:{cap.name}", [element["id"], *cap.targets(inputs, element)]
+        except Exception:  # noqa: BLE001 - no behaviour, or one that cannot run: the node cannot do it.
+            return None, []
+
+    def for_you(self, caller, node):
+        """What caller can do on node, what needs the owner's Approve and what it cannot, from the permission data."""
+        kind = self.store.kinds.by_name[node["kind"]]
+        tools = self.records()
+        out = {"caller": caller, "approval_mode": self.permissions.approval_mode(caller), "can": [],
+               "needs_approve": [], "cannot": []}
+        place = {"allow": "can", "ask": "needs_approve", "deny": "cannot"}
+
+        def strictest(pairs):
+            answers = []
+            for action, node_id in pairs:
+                try:
+                    answers.append(self.answer(caller, action, node_id))
+                except (StoreError, NotAllowed):
+                    answers.append("deny")
+            return max(answers, key=STRICTNESS.get)
+
+        acting = "act" in matrix_mod.kind_tools(kind, tools)
+        for name in matrix_mod.kind_tools(kind, tools):
+            out[place[strictest([(tools[name]["fields"]["permission"], node["id"])])]].append(name)
+        for action in [a["name"] for a in kind["fields"]["actions"]]:
+            permission, nodes = self.runs_with(node, action)
+            if not acting or permission is None:
+                out["cannot"].append(f"act {action}")
+                continue
+            pairs = [(tools["act"]["fields"]["permission"], node["id"])] + [(permission, n) for n in nodes]
+            out[place[strictest(pairs)]].append(f"act {action}")
+        for name in [i["name"] for i in kind["fields"]["inputs"]]:
+            if not acting:
+                out["cannot"].append(f"act {name}")
+                continue
+            pairs = [(tools["act"]["fields"]["permission"], node["id"]), (f"action:{name}", node["id"])]
+            out[place[strictest(pairs)]].append(f"act {name}")
+        return out
+
+    def describe(self, call):
+        node = self.node(call, call.args["node"])
+        kind = self.kind_allows(call, node)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        if asked:
+            return asked
+        behaviour = None
+        ref = node["fields"].get("behaviour")
+        if isinstance(ref, str):
+            found = self.store.get(ref)
+            if found is not None and found["kind"] == "behaviour":
+                behaviour = {"id": found["id"], "capability": found["fields"].get("capability"),
+                             "inputs": found["fields"].get("inputs")}
+        f = kind["fields"]
+        return {"answer": "allow", "node": self.shown(node),
+                "where": [{"id": n["id"], "kind": n["kind"], "label": n["label"]}
+                          for n in self.tree.path(node["id"])[:-1]],
+                "holds": [{"id": c["id"], "kind": c["kind"], "label": c["label"]}
+                          for c in self.store.children(node["id"]) if self.visible(call.caller, c)],
+                "kind": {"name": node["kind"], "description": kind["description"], "inputs": f["inputs"],
+                         "outputs": f["outputs"], "actions": f["actions"], "capabilities": f["capabilities"]},
+                "settings": self.tree.settings(node["id"])["values"], "behaviour": behaviour,
+                "for_you": self.for_you(call.caller, node)}
+
+    def find(self, call):
+        a = call.args
+        limit = a.get("limit", FIND_LIMIT)
+        if "under" in a:
+            nodes = self.tree.subtree(self.node(call, a["under"])["id"])[1:]
+        else:
+            nodes = self.store.nodes(a.get("kind"))
+        text = a.get("text", "").lower()
+        found = []
+        for node in nodes:
+            if "kind" in a and node["kind"] != a["kind"]:
+                continue
+            if text and not any(text in (node[k] or "").lower() for k in ("id", "label", "description")):
+                continue
+            if not self.visible(call.caller, node):
+                continue
+            kind = self.store.kinds.by_name.get(node["kind"])
+            if kind is None or "find" not in matrix_mod.kind_tools(kind, self.records()):
+                continue
+            if self.answer(call.caller, call.permission, node["id"]) != "allow":
+                continue
+            found.append({"id": node["id"], "kind": node["kind"], "label": node["label"],
+                          "description": node["description"], "parent_id": node["parent_id"]})
+        return {"answer": "allow", "found": found[:limit], "more": len(found) > limit}
+
+    def matrix(self, call):
+        m = matrix_mod.matrix(self.store)
+        m["for_you"] = {t["name"]: self.answer(call.caller, t["permission"], BASE) for t in m["tools"]}
+        return {"answer": "allow", **m}
+
+    # Acting and writing.
+
+    def act(self, call):
+        a = call.args
+        node = self.node(call, a["node"])
+        kind = self.kind_allows(call, node)
+        if "input" in a:
+            spec = next((i for i in kind["fields"]["inputs"] if i["name"] == a["input"]), None)
+            if spec is None:
+                raise Refused(400, "no_input", f"a {node['kind']} has no input {a['input']}")
+            errors = list(self.store.kinds._validator(spec["schema"]).iter_errors(a["value"]))
+            if errors:
+                where = "args.value" + "".join(f".{p}" for p in errors[0].absolute_path)
+                raise Refused(400, "bad_args", f"{where}: {rule(errors[0])}")
+            after = {**node, "fields": {**node["fields"], a["input"]: _copy(a["value"])}}
+            errors = self.store.kinds.errors(after, quote=False)  # The field may be stricter than the input.
+            if errors:
+                raise RecordInvalid(errors)
+            self.guard(call.caller, node, after)
+            asked = self.permit(call, [node["id"]], [call.permission, f"action:{a['input']}"])
+            if asked:
+                return asked
+            done = self.store.update(node["id"], {"fields": after["fields"]}, node["revision"])
+            return {"answer": "allow", "node": node["id"], "set": {a["input"]: a["value"]},
+                    "revision": done["revision"]}
+        action = a["action"]
+        if action not in [x["name"] for x in kind["fields"]["actions"]]:
+            raise Refused(400, "no_action", f"a {node['kind']} has no action {action}")
+        if action in VIEW_ACTIONS:
+            asked = self.permit(call, [node["id"]], [call.permission, f"action:{action}"])
+            if asked:
+                return asked
+            if action == "open":
+                self.behaviours.view.open(node["id"], beside=node["id"])
+            else:
+                self.behaviours.view.show([node["id"]], action)
+            return {"answer": "allow", "node": node["id"], "done": action}
+        element, behaviour = self.behaviours.target(node["id"])
+        if call.caller != OWNER and behaviour["fields"].get("capability") == "setting.change":
+            inputs, _, _ = self.behaviours.bind(element, behaviour["fields"].get("inputs"))
+            target = self.store.get(inputs.get("target") or element["id"])
+            self.guard(call.caller, target, target)
+        asked = self.permit(call, [node["id"]], [call.permission])
+        if asked:
+            return asked
+        run = self.behaviours.run(call.caller, node["id"], grant=call.grant)
+        if run["state"] == "waiting":
+            return {"answer": "ask", "ask_id": run["ask_id"], "run": run,
+                    "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+        if run["state"] == "failed":
+            raise Refused(400, "run_failed", run.get("error", "the run failed"))
+        return {"answer": "allow", "run": run}
+
+    def owner(self, caller):
+        if caller == OWNER or caller.startswith(("agent:", "provider:")):
+            return caller
+        raise Refused(403, "denied", f"{caller} may not own elements")
+
+    def behaviour_problems(self, record):
+        """Behaviours.check() for a behaviour about to be written, or for the behaviour an element names."""
+        problems = []
+        if record["kind"] == "behaviour":
+            problems += self.behaviours.check(record)
+        ref = record["fields"].get("behaviour") if isinstance(record.get("fields"), dict) else None
+        if isinstance(ref, str):
+            found = self.store.get(ref)
+            if found is not None and found["kind"] == "behaviour":
+                problems += self.behaviours.check(found, element=record)
+        if problems:
+            raise Refused(400, "bad_behaviour", "; ".join(problems)[:2000])
+
+    def create(self, call):
+        record = normalise({**_copy(call.args["record"]), "owner": self.owner(call.caller)})
+        record["lifetime"] = None
+        kind = self.store.kinds.by_name.get(record["kind"])
+        if kind is None:
+            raise Refused(400, "refused", "record.kind: there is no kind of that name")
+        self.kind_allows(call, record)
+        self.guard(call.caller, None, record)
+        errors = self.store.kinds.errors(record, quote=False)
+        if errors:
+            raise RecordInvalid(errors)
+        self.behaviour_problems(record)
+        asked = self.permit(call, [record["parent_id"] or BASE], [call.permission, "tool:create"])
+        if asked:
+            return asked
+        done = self.store.create(record)
+        return {"answer": "allow", "created": done["id"], "revision": done["revision"]}
+
+    def move(self, call):
+        a = call.args
+        node = self.node(call, a["node"])
+        self.kind_allows(call, node)
+        after = {**node, "parent_id": a["parent_id"], "order": a.get("order", node["order"])}
+        self.guard(call.caller, node, after)
+        if a["parent_id"] is not None:
+            self.node(call, a["parent_id"])
+        self.behaviour_problems(after)
+        asked = self.permit(call, [node["id"], a["parent_id"] or BASE], [call.permission, "tool:move"])
+        if asked:
+            return asked
+        done = self.tree.move(node["id"], a["parent_id"], node["revision"], order=a.get("order"))
+        return {"answer": "allow", "moved": done["id"], "parent_id": done["parent_id"], "revision": done["revision"]}
+
+    def delete(self, call):
+        node = self.node(call, call.args["node"])
+        self.kind_allows(call, node)
+        with self.store.tx():  # The subtree checked is the one removed: nothing moves into it in between.
+            nodes = self.tree.subtree(node["id"])
+            for n in nodes:  # Every node removed, not only the top: a store holds config and tool records.
+                self.kind_allows(call, n)
+                self.guard(call.caller, n, None)
+            # A grant covers the nodes the owner saw go: one moved in after his Approve needs its own.
+            removes = {**call.inputs, "removes": [[n["id"], n["revision"]] for n in nodes]}
+            asked = self.permit(call, [n["id"] for n in nodes], [call.permission, "tool:delete"], removes)
+            if asked:
+                return asked
+            self.tree.delete(node["id"], node["revision"])
+        return {"answer": "allow", "deleted": [n["id"] for n in nodes]}

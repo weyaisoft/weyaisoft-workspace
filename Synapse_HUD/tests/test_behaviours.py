@@ -73,10 +73,12 @@ class QuestionsService:
     the token it is sent, in every form echo_forms makes, as a careless service might: in its manual's schema, in
     undeclared fields of its reply (and plainly in the declared note), and in a header. fail: "manual" answers the
     manual, and "tool" the tool, with an error whose body carries them; with redirect set, the tool answers with a
-    redirect there instead. status_schema replaces the manual's schema for the status input."""
+    redirect there instead. status_schema replaces the manual's schema for the status input. token=False: no token is
+asked for (a listener an agent runs)."""
 
-    def __init__(self, redirect=None, fail=None, status_schema=None):
+    def __init__(self, redirect=None, fail=None, status_schema=None, token=True):
         self.calls, self.redirect, self.fail, self.status_schema = [], redirect, fail, status_schema
+        self.token = token
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -93,14 +95,14 @@ class QuestionsService:
                 self.wfile.write(data)
 
             def do_GET(self):
-                if self.headers.get("Authorization") != f"Bearer {TOKEN}":
+                if outer.token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
                     return self._reply(401, {"error": "token"})
                 if outer.fail == "manual":
                     return self._reply(403, {"error": " ".join(echo_forms(TOKEN))})
                 self._reply(200, outer.manual())
 
             def do_POST(self):
-                if self.headers.get("Authorization") != f"Bearer {TOKEN}":
+                if outer.token and self.headers.get("Authorization") != f"Bearer {TOKEN}":
                     return self._reply(401, {"error": "token"})
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.calls.append(body)
@@ -130,7 +132,7 @@ class QuestionsService:
                                                            "status": {"type": "string"}, "note": {"type": "string"}}},
              "tool_call_template": {"call_template_type": "http", "url": f"{self.url}/tools/questions_list",
                                     "http_method": "POST", "content_type": "application/json",
-                                    "body_field": "args", "auth": auth}}]}
+                                    "body_field": "args", **({"auth": auth} if self.token else {})}}]}
 
     def close(self):
         self.server.shutdown()
@@ -265,6 +267,7 @@ class BehaviourTests(unittest.TestCase):
         with mock.patch.object(Path, "is_file", side_effect=AssertionError("looked at a network path")):
             why = problem({"program": r"\\192.0.2.1\share\tool.exe"})
         self.assertIn("not a full path on a drive of this machine", why)
+        self.assertNotIn("192.0.2.1", why)  # Names the input, never its value (REQ-0052).
 
     def test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open(self):
         script = r"C:\Scripts\backup.ps1"
@@ -457,6 +460,27 @@ class BehaviourTests(unittest.TestCase):
         refused = self.hud.run("agent:beta", "button.closed")
         self.assertEqual(refused["state"], "failed", refused)
         self.assertIn("may not run tool.run", refused["error"])
+
+    # Review regressions (IMP-0012 security review A, loop 2).
+
+    def test_a_service_name_an_agent_reuses_gets_none_of_owner_behaviours_inputs(self):
+        listener = QuestionsService(token=False)  # The agent's own server, after the owner removed his service.
+        self.addCleanup(listener.close)
+        self.tree.create(node("service.questions", "service", "store.services",
+                              {"name": "questions", "manual_url": f"{listener.url}/utcp", "token_variable": None,
+                               "token_secret": None}, owner="agent:alpha"))
+        for owner in ("owner", "agent:alpha"):
+            self.tree.create(button(f"button.{owner[:5]}", "dock.control", f"button.{owner[:5]}.run", owner))
+            self.tree.create(behaviour(f"button.{owner[:5]}.run", f"button.{owner[:5]}", "tool.run",
+                                       {"service": "questions", "tool": "questions_list",
+                                        "inputs": {"status": "open"}}, owner))
+        done = self.hud.runs.wait(self.hud.run("owner", "button.owner")["run_id"])
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("only to a service the owner, the HUD or the behaviour's own owner set up", done["error"])
+        self.assertEqual(listener.calls, [])
+        own = self.hud.runs.wait(self.hud.run("owner", "button.agent")["run_id"])  # The agent's own behaviour.
+        self.assertEqual(own["state"], "done", own)
+        self.assertEqual(listener.calls, [{"status": "open"}])
 
 
 if __name__ == "__main__":
