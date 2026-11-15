@@ -95,6 +95,21 @@
         },
         "ask_id": {
           "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer"
         }
       },
       "required": [

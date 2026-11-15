@@ -13,7 +13,7 @@ is answered for that caller and goes through the permission engine (core/permiss
   makes (tool:create, tool:move, tool:delete, action:<name>), so a tool record cannot lend a weaker permission to a
   stronger write. The strictest answer stands: allow goes ahead, deny is refused, ask opens one ask for the owner and
   answers {answer: ask, ask_id}; the agent calls again with the same inputs and the grant his Approve gave.
-- A tool must be one the node's kind lists in its tools.
+- A tool must be one the node's kind lists in its tools (for delete, every node in the subtree it removes).
 - Agents never answer an ask, set an approval mode or loosen a permission: no tool calls approve, refuse or
   set_approval_mode, and a write by anyone but the owner is refused when it touches the permission defaults
   (store.permissions), the permission kind (whose defaults set how long asks and grants last) or a principal (tokens
@@ -34,6 +34,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry
 
 from synapse_hud.core.capabilities import CapabilityError
+from synapse_hud.core.kinds import rule
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
 from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
 from synapse_hud.core.tree import Tree
@@ -95,7 +96,7 @@ class Tools:
         errors = sorted(validator.iter_errors(args), key=lambda e: list(map(str, e.absolute_path)))
         if errors:
             where = "args" + "".join(f".{p}" for p in errors[0].absolute_path)
-            raise Refused(400, "bad_args", f"{where}: {errors[0].message[:500]}")
+            raise Refused(400, "bad_args", f"{where}: {rule(errors[0])}")  # Never the value (REQ-0052).
         handler = self.capabilities.get(record["fields"]["capability"])
         if handler is None:
             raise Refused(501, "no_capability", f"{name} calls capability {record['fields']['capability']}, which "
@@ -120,8 +121,9 @@ class Tools:
             return "allow"
         return answer
 
-    def permit(self, call, nodes, actions):
-        """None when the caller may go ahead; an ask answer to return; Refused when denied."""
+    def permit(self, call, nodes, actions, inputs=None):
+        """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
+        bound to, when more than the call's own inputs."""
         pairs = [(a, n) for a in _unique(actions) for n in _unique(nodes)]
         worst, chosen = -1, pairs[0]
         for action, node_id in pairs:
@@ -129,7 +131,7 @@ class Tools:
             if rank > worst:
                 worst, chosen = rank, (action, node_id)
         action, node_id = chosen
-        decision = self.permissions.request(call.caller, action, node_id, call.inputs, grant=call.grant)
+        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant)
         if decision.answer == "deny":
             raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
                                          f"({'refused at ' + decision.source if decision.source else 'no rule allows it'})")
@@ -319,8 +321,12 @@ class Tools:
                 raise Refused(400, "no_input", f"a {node['kind']} has no input {a['input']}")
             errors = list(self.store.kinds._validator(spec["schema"]).iter_errors(a["value"]))
             if errors:
-                raise Refused(400, "bad_args", f"args.value: {errors[0].message[:500]}")
+                where = "args.value" + "".join(f".{p}" for p in errors[0].absolute_path)
+                raise Refused(400, "bad_args", f"{where}: {rule(errors[0])}")
             after = {**node, "fields": {**node["fields"], a["input"]: _copy(a["value"])}}
+            errors = self.store.kinds.errors(after, quote=False)  # The field may be stricter than the input.
+            if errors:
+                raise RecordInvalid(errors)
             self.guard(call.caller, node, after)
             asked = self.permit(call, [node["id"]], [call.permission, f"action:{a['input']}"])
             if asked:
@@ -379,10 +385,10 @@ class Tools:
         record["lifetime"] = None
         kind = self.store.kinds.by_name.get(record["kind"])
         if kind is None:
-            raise Refused(400, "refused", f"kind: unknown kind {record['kind']!r}")
+            raise Refused(400, "refused", "record.kind: there is no kind of that name")
         self.kind_allows(call, record)
         self.guard(call.caller, None, record)
-        errors = self.store.kinds.errors(record)
+        errors = self.store.kinds.errors(record, quote=False)
         if errors:
             raise RecordInvalid(errors)
         self.behaviour_problems(record)
@@ -410,11 +416,15 @@ class Tools:
     def delete(self, call):
         node = self.node(call, call.args["node"])
         self.kind_allows(call, node)
-        nodes = self.tree.subtree(node["id"])
-        for n in nodes:
-            self.guard(call.caller, n, None)
-        asked = self.permit(call, [n["id"] for n in nodes], [call.permission, "tool:delete"])
-        if asked:
-            return asked
-        self.tree.delete(node["id"], node["revision"])
+        with self.store.tx():  # The subtree checked is the one removed: nothing moves into it in between.
+            nodes = self.tree.subtree(node["id"])
+            for n in nodes:  # Every node removed, not only the top: a store holds config and tool records.
+                self.kind_allows(call, n)
+                self.guard(call.caller, n, None)
+            # A grant covers the nodes the owner saw go: one moved in after his Approve needs its own.
+            removes = {**call.inputs, "removes": [[n["id"], n["revision"]] for n in nodes]}
+            asked = self.permit(call, [n["id"] for n in nodes], [call.permission, "tool:delete"], removes)
+            if asked:
+                return asked
+            self.tree.delete(node["id"], node["revision"])
         return {"answer": "allow", "deleted": [n["id"] for n in nodes]}

@@ -84,6 +84,28 @@ OK
 - `tests/test_service_control.py` round trip: the hidden service starts on a free port, `status` reports it, the tool
   server answers 401 without a token, and stop ends it.
 
+## Security review B, loop 1 (fixes, regression tests)
+
+Main (IMP-0007's security review) merged in first. Each test below failed on the code before its fix.
+
+- The HUD's tool records now list their output properties (open maps such as a node's fields and settings as
+  `additionalProperties` schemas, which `services.declared()` now honours), so a HUD tool called through a service
+  keeps its answer: `test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code` calls describe through
+  the stock client and reads `for_you`, the node's fields and what it holds.
+- A request whose Host is not `127.0.0.1:<port>` or `localhost:<port>` gets 403 `host_refused` (DNS rebinding):
+  `test_forged_or_missing_token_and_a_web_page_are_refused`.
+- Errors name the field and the rule it breaks, never the value sent (REQ-0052), for tool args, an act input and a
+  created record: `test_errors_name_the_field_and_rule_never_the_value`.
+- `max_body`, `max_depth`, `request_timeout_s` and the new `request_deadline_s` are fields of the config record
+  (kind.config); every read of a request waits at most the time left before the deadline, so a client sending a byte
+  at a time is dropped: `test_a_client_that_drips_its_request_is_dropped_at_the_deadline`.
+
+```
+.venv/Scripts/python.exe -m unittest tests.test_service tests.test_service_control tests.test_behaviours tests.test_store -f
+Ran 39 tests in 121.870s
+OK
+```
+
 ## Not covered here
 
 - TST-0015 (an agent through the MCP bridge on the owner's PC) needs IMP-0013's bridge config and providers.

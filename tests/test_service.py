@@ -5,9 +5,12 @@ matrix matches the data. Temp databases and a free loopback port (never 8840 or 
 client for one call."""
 import http.client
 import json
+import select
 import shutil
+import socket
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -102,7 +105,9 @@ class ServiceTests(unittest.TestCase):
                                {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",
                                 "token_variable": "SYNAPSE_HUD_TOKEN", "token_secret": "secret.hud"}))
         reply = self.services.call("hud", "describe", {"node": "dock.control"})
-        self.assertEqual(reply["for_you"]["caller"], "agent:alpha")
+        self.assertEqual(reply["for_you"]["caller"], "agent:alpha")  # Its output schema lists what it answers,
+        self.assertEqual(reply["node"]["fields"]["title"], "Control")  # so a call through a service keeps it.
+        self.assertEqual(reply["holds"][0]["id"], "button.ping")
 
     def test_forged_or_missing_token_and_a_web_page_are_refused(self):
         for path, method in (("/utcp", "GET"), ("/tools/describe", "POST")):
@@ -112,6 +117,11 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(self.request(method, path, tokens.digest(self.alpha), body)[0], 401)
             status, reply, _ = self.request(method, path, self.alpha, body, {"Origin": "http://evil.example"})
             self.assertEqual((status, reply["error"].split(":")[0]), (403, "origin_refused"))
+            status, reply, _ = self.request(method, path, self.alpha, body,  # DNS rebinding: a page's own name.
+                                            {"Host": f"rebound.example:{self.server.port}"})
+            self.assertEqual((status, reply["error"].split(":")[0]), (403, "host_refused"))
+            status, _, _ = self.request(method, path, self.alpha, body, {"Host": f"localhost:{self.server.port}"})
+            self.assertEqual(status, 200)
         tokens.revoke(self.store, "alpha")
         self.assertEqual(self.request("GET", "/utcp", self.alpha)[0], 401)  # Revoked: ends at once.
         status, reply = self.tool("describe", {"node": "dock.control"}, self.beta)
@@ -233,9 +243,61 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(self.tool("create", service("service.mine", "mine", None), self.alpha)[0], 200)
         self.assertEqual(self.tool("delete", {"node": "service.mine"}, self.alpha)[0], 200)
 
-    def test_a_client_that_stops_sending_does_not_hold_a_thread(self):
-        from synapse_hud.service import server as server_mod
-        self.assertGreater(server_mod._Handler.timeout or 0, 0)
+    def test_errors_name_the_field_and_rule_never_the_value(self):
+        mark = "MARK-7c1e"
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused before any write is made.
+        self.store.create(node("toggle.t", "toggle", "dock.control", {"label": "T", "value": False}))
+        self.store.create(node("text_input.t", "text_input", "dock.control", {"label": "T", "value": ""}))
+        record = node("text.new", "text", "dock.control", {"text": [mark]})
+        record.pop("owner")
+        run = node("button.ping.run2", "behaviour", "button.ping",  # The capability's own input schema refuses it.
+                   {"capability": "tool.run", "inputs": {"service": f"{mark}!", "tool": "t", "inputs": {}}})
+        run.pop("owner")
+        for name, args in (("describe", {"node": f"{mark}!"}), ("act", {"node": "toggle.t", "input": "value",
+                                                                        "value": mark}),
+                           ("act", {"node": "text_input.t", "input": "value", "value": mark * 3000}),
+                           ("create", {"record": record}), ("create", {"record": run})):
+            status, reply = self.tool(name, args, self.alpha)
+            self.assertEqual(status, 400, (name, reply))
+            self.assertNotIn(mark, json.dumps(reply), name)
+            self.assertIn("rule", reply["detail"], name)
+
+    def test_delete_needs_the_tool_on_every_node_it_removes(self):
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        for store in ("store.config", "store.tools"):  # Config and tool records list no delete.
+            status, reply = self.tool("delete", {"node": store}, self.alpha)
+            self.assertEqual((status, reply["error"].split(":")[0]), (400, "not_for_kind"), store)
+        self.assertIsNotNone(self.store.get("config.service"))
+        self.assertEqual(self.tool("describe", {"node": "dock.control"}, self.alpha)[0], 200)
+
+    def test_a_delete_grant_covers_only_the_nodes_owner_saw_go(self):
+        self.store.create(node("dock.empty", "dock", None, {"title": "Empty"}))
+        status, asked = self.tool("delete", {"node": "dock.empty"}, self.alpha)
+        self.assertEqual((status, asked["answer"]), (202, "ask"))
+        grant = self.perms.approve(asked["ask_id"], by="owner")
+        ping = self.store.get("button.ping")  # Moved in after the Approve: not what the owner approved removing.
+        self.store.update("button.ping", {"parent_id": "dock.empty"}, ping["revision"])
+        status, reply = self.tool("delete", {"node": "dock.empty", "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["answer"]), (202, "ask"))
+        self.assertIsNotNone(self.store.get("button.ping"))
+
+    def test_a_client_that_drips_its_request_is_dropped_at_the_deadline(self):
+        config = self.store.get("config.service")
+        self.store.update("config.service", {"fields": {**config["fields"], "request_timeout_s": 1,
+                                                        "request_deadline_s": 1.5}}, config["revision"])
+        sock = socket.create_connection(("127.0.0.1", self.server.port), timeout=5)
+        self.addCleanup(sock.close)
+        start, dropped = time.monotonic(), False
+        sock.sendall(b"POST /tools/describe HTTP/1.1\r\n")
+        while time.monotonic() - start < 6 and not dropped:
+            try:
+                sock.sendall(b"X-Drip: 1\r\n")  # Each read waits less than the timeout; the total does not.
+                if select.select([sock], [], [], 0.4)[0]:
+                    dropped = True
+            except OSError:
+                dropped = True
+        self.assertTrue(dropped)
+        self.assertLess(time.monotonic() - start, 4)
 
     def test_matrix_matches_the_data(self):
         status, m = self.tool("matrix", {}, self.alpha)
