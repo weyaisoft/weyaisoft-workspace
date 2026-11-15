@@ -1,0 +1,77 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where.share_line",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.share_line.title",
+    "help_key": "cas.pages.showcase.where.share_line.help",
+    "intent": "Put the fraction into a line.",
+    "description": "Formats the rounded fraction: how far across and down the screen its top left corner is, and its width and height."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.where",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "format",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "x": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "y": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "width": {
+            "kind": "decimal",
+            "unit": "ratio"
+          },
+          "height": {
+            "kind": "decimal",
+            "unit": "ratio"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "height"
+        ]
+      },
+      "text_key": "cas.pages.showcase.where.share.line"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}
