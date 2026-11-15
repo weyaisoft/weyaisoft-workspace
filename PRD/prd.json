@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 16,
+  "revision": 17,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -3806,6 +3806,76 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back (\"approved\"). Built after the framework."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0069",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Agents' live VMs in docks",
+      "description": "the owner can watch any agent's live VM on the HUD. A VM provider lists the VMs on each VM host (Cua on linux-host: `cua sb ls` over SSH) as live state, each matched to the agent's T3 thread where its name allows (Cua VMs are named after the agent's T3 worktree, such as t3-778f0a6d-1; the match is checked at build). A VMs menu on the control dock lists them by thread; picking one opens its live desktop in an output dock (REQ-0063), placed and framed like any dock, several at once. The picture comes from Cua's HTML5 desktop viewer (`cua sb view` / `cua sb url`), brought to this PC through an SSH tunnel to a loopback port only. View-only by default, so a click or key never reaches an agent's VM; taking control is a separate per-dock switch that needs the owner's click. If the viewer has no view-only mode, the dock shows refreshed screenshots (`cua sb screenshot`) instead. A VM that is deleted shows as gone and its dock says so. VM docks follow the capture setting (REQ-0066). Checked 15 November 2026 on linux-host: `cua sb --help` lists view, url, screenshot and ls; 3 agent VMs were running.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0022",
+        "BRN-0023"
+      ],
+      "links": [
+        {
+          "id": "BRN-0023",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "the owner asked to see other threads' agents' live VMs."
+        },
+        {
+          "id": "REQ-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Picture-in-picture output docks already name VM displays."
+        },
+        {
+          "id": "REQ-0010",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Finding the VMs is a provider."
+        },
+        {
+          "id": "REQ-0066",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "VM docks follow the capture setting."
+        },
+        {
+          "id": "REQ-0052",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The viewer reaches the PC on loopback through a tunnel."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 15 November 2026 from the owner's request (BRN-0023)."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 (\"approved\") after the read-back of these points. Built after the framework."
         }
       ],
       "evidence": []
