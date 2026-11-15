@@ -76,7 +76,8 @@ export interface AuthConfigInput {
     readonly invitationUrl?: string;
   };
   readonly email?: { readonly sender?: EmailSenderSetting; readonly templates?: EmailTemplates };
-  readonly emailAuth?: { readonly code?: boolean; readonly link?: boolean; readonly signUp?: boolean };
+  readonly emailAuth?: { readonly password?: boolean; readonly code?: boolean; readonly link?: boolean; readonly signUp?: boolean };
+  readonly password?: { readonly minLength?: number; readonly breachCheck?: boolean };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -117,8 +118,13 @@ export interface AuthConfig {
   };
   /** Email (ARC-0094): the app's sender and template overrides, each null until given. */
   readonly email: { readonly sender: EmailSenderSetting | null; readonly templates: EmailTemplates | null };
-  /** Sign-in by email code and link, and whether they may make an account (ARC-0095, ARC-0099): each off by default. */
-  readonly emailAuth: { readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
+  /**
+   * Sign-in by email password, code and link, and whether they may make an account (ARC-0095, ARC-0098, ARC-0099): each
+   * off by default.
+   */
+  readonly emailAuth: { readonly password: boolean; readonly code: boolean; readonly link: boolean; readonly signUp: boolean };
+  /** The password rules (ARC-0098, ARC-0101), read only while emailAuth.password is true. */
+  readonly password: { readonly minLength: number; readonly breachCheck: boolean };
   readonly providers: readonly ConfigProvider[];
 }
 
@@ -812,7 +818,7 @@ export function checkConfig(input: unknown): ConfigCheck {
   }
   // Email sign-in needs a sender (ARC-0094): a setting that would send a code with nothing to send it is refused.
   if (resolved.get("email.sender") === null) {
-    for (const name of ["emailAuth.code", "emailAuth.link", "emailAuth.signUp"]) {
+    for (const name of ["emailAuth.password", "emailAuth.code", "emailAuth.link", "emailAuth.signUp"]) {
       if (resolved.get(name) === true) issues.push({ setting: name, problem: "needs email.sender, the function that sends the email" });
     }
   }

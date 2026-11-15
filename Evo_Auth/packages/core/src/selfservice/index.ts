@@ -49,6 +49,7 @@ import { validateRedirect } from "../redirect/index.js";
 import { type AuthSecrets, isAuthSecrets } from "../secrets/index.js";
 import { bucketKey, countRefusal } from "../ratelimit/index.js";
 import type { SessionDoc, Storage } from "../storage/index.js";
+import { EMAIL_PROVIDER } from "../storage/flows/email.js";
 import { isId22 } from "../tokens/claims.js";
 import type { AccessTokenClaims, AccessTokenVerifier } from "../tokens/index.js";
 
@@ -111,6 +112,12 @@ export interface MeBody {
     readonly providerUserId: string;
     readonly login: string;
     readonly linkedAt: number;
+    /** On the email account only (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 2). */
+    readonly passwordSet?: boolean;
+    /** When the person last set the password, or null without one; on the email account only. */
+    readonly passwordChangedAt?: number | null;
+    /** Whether the password is turned off after 100 failed sign-ins in a row; on the email account only. */
+    readonly passwordDisabled?: boolean;
   }[];
   readonly session: { readonly id: string; readonly expiresAt: number };
 }
@@ -399,7 +406,8 @@ async function readRevokeBody(request: Request): Promise<string | null> {
 /**
  * GET {basePath}/me: the caller's user, linked accounts and session, built field by field from getSelf. 200
  * {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, providerUserId, login,
- * linkedAt}], session: {id, expiresAt}}, times in milliseconds since the epoch; privateMetadata, an email and anything
+ * linkedAt}], session: {id, expiresAt}}, times in milliseconds since the epoch; the email account alone also carries
+ * passwordSet, passwordChangedAt (or null) and passwordDisabled (review 15 section 5, the five points, point 2); privateMetadata, an email and anything
  * of an auth event are never read into the body. Refusals: 401
  * unauthenticated, 429 rate_limited (self_read per address, with Retry-After), 401 session_ended, 503 unavailable.
  * The handler has already matched the method and path.
@@ -432,6 +440,13 @@ export async function handleMe(request: Request, ctx: SelfServiceContext): Promi
         providerUserId: account.providerUserId,
         login: account.login,
         linkedAt: account.linkedAt,
+        ...(account.provider === EMAIL_PROVIDER
+          ? {
+              passwordSet: account.passwordSet === true,
+              passwordChangedAt: typeof account.passwordChangedAt === "number" ? account.passwordChangedAt : null,
+              passwordDisabled: account.passwordDisabled === true,
+            }
+          : {}),
       })),
       session: { id: session.sessionId, expiresAt: session.expiresAt },
     };

@@ -81,8 +81,10 @@ const REQ_0020: Record<string, readonly string[]> = {
   memberships: ["organizationId", "userId", "role", "createdAt", "updatedAt"],
   invitations: ["organizationId", "role", "tokenHash", "invitedBy", "issuer", "createdAt", "expiresAt"],
   // One-time email codes and links (review 15, ARC-0095): a new table holding only keyed hashes, each set only once its
-  // message is sent (review 15 section 5, the code route's timing).
-  emailChallenges: ["purpose", "emailLower", "userId?", "codeHash?", "linkHash?", "attempts", "binding", "pendingPasswordHash?", "expiresAt"],
+  // message is sent (review 15 section 5, the code route's timing). sessionId? binds a verify_address challenge to the session that asked (review 15 section 5, the twelve readings, point 8).
+  emailChallenges: ["purpose", "emailLower", "userId?", "sessionId?", "codeHash?", "linkHash?", "attempts", "binding", "pendingPasswordHash?", "expiresAt"],
+  // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash only.
+  passwords: ["userId", "accountId", "hash", "failedCount", "disabledAt?", "updatedAt"],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -103,7 +105,8 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   organizations: { by_slug: ["slug"] },
   memberships: { by_organizationId_userId: ["organizationId", "userId"], by_userId: ["userId"], by_organizationId: ["organizationId"] },
   invitations: { by_tokenHash: ["tokenHash"], by_organizationId: ["organizationId"], by_expiresAt: ["expiresAt"] },
-  emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"] },
+  emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"], by_userId: ["userId"] },
+  passwords: { by_accountId: ["accountId"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -195,6 +198,17 @@ describe("component boundary", () => {
         "startEmailChallenge",
         "claimEmailChallenge",
         "completeEmailSignIn",
+        "startAddEmail",
+        "recordPasswordFailure",
+        "checkResetCode",
+        "passwordSignIn",
+        "completePasswordReset",
+        "changePassword",
+        "completeAddEmail",
+        "startReverifyCode",
+        "reverifyWithPassword",
+        "reverifyWithCode",
+        "setDisplayName",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -218,6 +232,7 @@ describe("component boundary", () => {
         "adminListOrganizations",
         "listInvitations",
         "previewInvitation",
+        "readPassword",
       ].map(
         (name) => [name, "public query" as const],
       ),
@@ -376,8 +391,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(39);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(19);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(50);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(20);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

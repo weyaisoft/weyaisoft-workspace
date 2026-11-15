@@ -43,7 +43,9 @@ export interface Migration {
  * fields version 3 adds to existing tables, sessions.activeOrganizationId and users.lastActiveOrganizationId, are
  * optional, unindexed and in the JSON, so they need no step. Version 3 also rebuilds webhook_deliveries without its
  * check on the event type, which listed the three user events, so the organisation events (ARC-0089) can be written.
- * Version 4 adds the emailChallenges table and its indexes (ARC-0096). Every other table belongs to version 1.
+ * Version 4 adds the emailChallenges table and its indexes (ARC-0096); version 5 the passwords table and its indexes
+ * (ARC-0100), and the emailChallenges column and index by userId, which a file migrated from before version 4 already
+ * has, since version 4's step creates the table as a new file holds it. Every other table belongs to version 1.
  */
 export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 2, step: newTableStep("passkeys") }),
@@ -52,12 +54,20 @@ export const MIGRATIONS: readonly Migration[] = Object.freeze([
     step: steps(newTableStep("organizations"), newTableStep("memberships"), newTableStep("invitations"), rebuildWebhookDeliveriesStep()),
   }),
   Object.freeze({ version: 4, step: newTableStep("emailChallenges") }),
+  Object.freeze({ version: 5, step: steps(newTableStep("passwords"), missingFieldStep("emailChallenges", "userId")) }),
 ]);
 
 /** One step that runs the given steps in order, in the migration's one transaction. */
 function steps(...each: readonly MigrationStep[]): MigrationStep {
   return (connection) => {
     for (const step of each) step(connection);
+  };
+}
+
+/** indexedFieldStep for `table`.`field`, run only when the table has no such column yet. */
+function missingFieldStep(table: TableName, field: string): MigrationStep {
+  return (connection) => {
+    if (connection.get(`SELECT 1 AS "found" FROM pragma_table_info(?) WHERE "name" = ?`, [table, field]) === undefined) indexedFieldStep(table, field)(connection);
   };
 }
 

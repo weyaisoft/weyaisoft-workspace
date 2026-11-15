@@ -58,6 +58,7 @@ import { USER_AGENT, requestJsonObject } from "../providers/request.js";
 import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues, providerCredentialNamesOf } from "../secrets/index.js";
 
 const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
+const PASSWORD_PEPPER_VARIABLE = "EVO_AUTH_PASSWORD_PEPPER";
 const [PROXY_MODE, CONNECTION_MODE, CONVEX_DEV_MODE] = CLIENT_ADDRESS_MODES;
 
 /** How long check waits for the published JWKS before reporting it unreachable. */
@@ -601,6 +602,10 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
       subject: PROXY_SECRET_VARIABLE,
       problem: "is not set; on Convex, outside the development cookie mode, every auth route answers unavailable until it is set",
     });
+  }
+  // Passwords need their pepper (ARC-0098): createAuth refuses to start without it while emailAuth.password is true.
+  if (config?.emailAuth.password === true && !values.has(PASSWORD_PEPPER_VARIABLE)) {
+    report.problem({ subject: PASSWORD_PEPPER_VARIABLE, problem: "is not set, and the config turns on emailAuth.password; evo-auth init generates it" });
   }
   if (secrets !== null) report.note("Every variable the auth deployment reads is set and well formed.");
 

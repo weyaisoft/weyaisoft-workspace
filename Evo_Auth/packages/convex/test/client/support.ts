@@ -121,13 +121,14 @@ export async function makeEnv(fake: FakeGithub, proxy: boolean): Promise<TestEnv
   const { signing, publicJwk } = await keys();
   const values: Record<string, string> = {
     EVO_AUTH_SECRET: randomText(32),
+    EVO_AUTH_PASSWORD_PEPPER: randomText(32),
     EVO_AUTH_SIGNING_KEY: JSON.stringify(signing),
     EVO_AUTH_PUBLIC_KEYS: JSON.stringify([publicJwk]),
     EVO_AUTH_GITHUB_CLIENT_ID: fake.clientId,
     EVO_AUTH_GITHUB_CLIENT_SECRET: fake.clientSecret,
   };
   if (proxy) values["EVO_AUTH_PROXY_SECRET"] = randomText(32);
-  const secrets = [values["EVO_AUTH_SECRET"], signing.d, values["EVO_AUTH_SIGNING_KEY"], fake.clientSecret, values["EVO_AUTH_PROXY_SECRET"]];
+  const secrets = [values["EVO_AUTH_SECRET"], values["EVO_AUTH_PASSWORD_PEPPER"], signing.d, values["EVO_AUTH_SIGNING_KEY"], fake.clientSecret, values["EVO_AUTH_PROXY_SECRET"]];
   return { values, secrets: secrets.filter((value): value is string => value !== undefined) };
 }
 

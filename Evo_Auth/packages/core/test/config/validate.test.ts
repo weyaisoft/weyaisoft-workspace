@@ -325,7 +325,9 @@ const limits: Limit[] = [
   { setting: "refresh.reuseGraceSeconds", min: 0, max: 60 },
   { setting: "reverification.maxAgeSeconds", min: 60, max: 3_600 },
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
-  // Each of the fifteen buckets by name.
+  // The password's minimum length: 15 by default, never below 8 (ARC-0098), and never above the maximum of 128.
+  { setting: "password.minLength", min: 8, max: 128 },
+  // Each of the eighteen buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -342,6 +344,9 @@ const limits: Limit[] = [
     "organization_create",
     "email_send",
     "email_recipient",
+    "password_sign_in_account",
+    "password_sign_in_address",
+    "email_sign_up",
   ].flatMap((bucket): Limit[] => [
     { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
     { setting: `rateLimits.${bucket}.windowSeconds`, min: 1, max: 86_400 },
@@ -449,6 +454,9 @@ describe("TST-0057 configuration validator", () => {
         organization_create: { limit: 10, windowSeconds: 600 },
         email_send: { limit: 10, windowSeconds: 3_600 },
         email_recipient: { limit: 5, windowSeconds: 3_600 },
+        password_sign_in_account: { limit: 10, windowSeconds: 900 },
+        password_sign_in_address: { limit: 30, windowSeconds: 900 },
+        email_sign_up: { limit: 10, windowSeconds: 3_600 },
       },
       authEvents: { retentionSeconds: 7_776_000 },
       admins: { userIds: [] },
@@ -468,7 +476,8 @@ describe("TST-0057 configuration validator", () => {
         invitationUrl: null,
       },
       email: { sender: null, templates: null },
-      emailAuth: { code: false, link: false, signUp: false },
+      emailAuth: { code: false, link: false, signUp: false, password: false },
+      password: { minLength: 15, breachCheck: true },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });
   });

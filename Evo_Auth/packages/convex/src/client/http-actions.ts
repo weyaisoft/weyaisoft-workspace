@@ -34,7 +34,7 @@
 // The email job (review 15 section 5, the code route's timing): createEmailJob makes the app's action that sends a
 // sign-in code and link after POST /email/sign-in/code has answered. The app exports it once, `export const emailJob =
 // createEmailJob(components.evoauth, { config })` in a file such as convex/auth.ts, and passes its reference to
-// registerRoutes as `emailJob`, which is needed while emailAuth.code or emailAuth.link is on. Each request makes the
+// registerRoutes as `emailJob`, which is needed while emailAuth.code, emailAuth.link or emailAuth.password is on. Each request makes the
 // action's function handle when the route starts a challenge, and the component's startEmailChallenge mutation
 // schedules the action with the challenge's id as its only argument, so the scheduler's table never holds a code, a
 // token, a link, a setting or a secret. The two invitation routes keep sending in the request, through sendEmail below.
@@ -81,7 +81,8 @@ import { createStorageAdapter } from "./storage-adapter.js";
 export interface RegisterRoutesOptions extends EvoAuthOptions {
   /**
    * A reference to the app's action that createEmailJob(components.evoauth, { config }) made, such as
-   * internal.auth.emailJob. Needed while emailAuth.code or emailAuth.link is true: POST /email/sign-in/code schedules it with the challenge's id.
+   * internal.auth.emailJob. Needed while emailAuth.code, emailAuth.link or emailAuth.password is true: the routes that send
+   * a code or a link (sign-in, sign-up, password reset and adding an address) schedule it with the challenge's id.
    */
   readonly emailJob?: FunctionReference<"action", "internal">;
 }
@@ -193,11 +194,16 @@ export function messageArgs(message: EmailMessage, deadline: number): Record<str
 
 /** The email job option, read once: required while an email sign-in setting is on, a function reference when given. */
 function readEmailJob(emailJob: unknown, config: AuthConfig): FunctionReference<"action", "internal"> | null {
-  const flags = [config.emailAuth.code ? "emailAuth.code" : null, config.emailAuth.link ? "emailAuth.link" : null].filter((flag) => flag !== null);
+  const flags = [
+    config.emailAuth.code ? "emailAuth.code" : null,
+    config.emailAuth.link ? "emailAuth.link" : null,
+    config.emailAuth.password ? "emailAuth.password" : null,
+  ].filter((flag) => flag !== null);
   if (emailJob === undefined) {
     if (flags.length > 0) {
+      const named = flags.length > 1 ? `${flags.slice(0, -1).join(", ")} and ${flags[flags.length - 1]} are` : `${flags[0]} is`;
       throw new TypeError(
-        `${CALLER}: options.emailJob must be given because ${flags.join(" and ")} ${flags.length > 1 ? "are" : "is"} true: export const emailJob = createEmailJob(components.evoauth, { config }) and pass its reference, such as { config, emailJob: internal.auth.emailJob }`,
+        `${CALLER}: options.emailJob must be given because ${named} true: export const emailJob = createEmailJob(components.evoauth, { config }) and pass its reference, such as { config, emailJob: internal.auth.emailJob }`,
       );
     }
     return null;

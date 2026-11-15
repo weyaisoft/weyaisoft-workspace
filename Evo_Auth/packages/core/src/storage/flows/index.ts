@@ -13,6 +13,7 @@ import * as hub from "./hub.js";
 import * as link from "./link.js";
 import * as organizations from "./organizations.js";
 import * as passkey from "./passkey.js";
+import * as password from "./password.js";
 import * as purge from "./purge.js";
 import * as ratelimit from "./ratelimit.js";
 import * as reverify from "./reverify.js";
@@ -28,7 +29,7 @@ export const FLOW_FAMILIES = Object.freeze({
   audit: Object.freeze(["recordEvent", "sweepAuthEvents"] as const),
   session: Object.freeze(["exchangeRefresh", "signOut", "checkSession", "listSessions"] as const),
   signin: Object.freeze(["completeSignIn"] as const),
-  reverify: Object.freeze(["reverify", "reverifyStart", "reverifyWithPasskey"] as const),
+  reverify: Object.freeze(["reverify", "reverifyStart", "reverifyWithPasskey", "reverifyWithPassword", "reverifyWithCode"] as const),
   revoke: Object.freeze(["revokeSession", "revokeAllSessions", "deleteUserStart", "cleanupBatch"] as const),
   admin: Object.freeze([
     "banUser",
@@ -73,7 +74,17 @@ export const FLOW_FAMILIES = Object.freeze({
     "acceptInvitation",
     "sweepInvitations",
   ] as const),
-  email: Object.freeze(["startEmailChallenge", "claimEmailChallenge", "completeEmailSignIn", "sweepEmailChallenges"] as const),
+  email: Object.freeze(["startEmailChallenge", "claimEmailChallenge", "completeEmailSignIn", "sweepEmailChallenges", "startAddEmail", "startReverifyCode"] as const),
+  password: Object.freeze([
+    "readPassword",
+    "recordPasswordFailure",
+    "checkResetCode",
+    "passwordSignIn",
+    "completePasswordReset",
+    "changePassword",
+    "completeAddEmail",
+    "setDisplayName",
+  ] as const),
 });
 
 export type FlowFamily = keyof typeof FLOW_FAMILIES;
@@ -95,6 +106,8 @@ export const flows: Operations = Object.freeze({
   reverify: reverify.reverify,
   reverifyStart: reverify.reverifyStart,
   reverifyWithPasskey: reverify.reverifyWithPasskey,
+  reverifyWithPassword: reverify.reverifyWithPassword,
+  reverifyWithCode: reverify.reverifyWithCode,
   revokeSession: revoke.revokeSession,
   revokeAllSessions: revoke.revokeAllSessions,
   deleteUserStart: revoke.deleteUserStart,
@@ -151,6 +164,16 @@ export const flows: Operations = Object.freeze({
   claimEmailChallenge: email.claimEmailChallenge,
   completeEmailSignIn: email.completeEmailSignIn,
   sweepEmailChallenges: email.sweepEmailChallenges,
+  startAddEmail: email.startAddEmail,
+  startReverifyCode: email.startReverifyCode,
+  readPassword: password.readPassword,
+  recordPasswordFailure: password.recordPasswordFailure,
+  checkResetCode: password.checkResetCode,
+  passwordSignIn: password.passwordSignIn,
+  completePasswordReset: password.completePasswordReset,
+  changePassword: password.changePassword,
+  completeAddEmail: password.completeAddEmail,
+  setDisplayName: password.setDisplayName,
 });
 
 /** True when the operation's flow function is no longer a stub. */

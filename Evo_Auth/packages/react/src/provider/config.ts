@@ -135,21 +135,21 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   });
 }
 
-const EMAIL_AUTH_OFF: PublicEmailAuth = Object.freeze({ code: false, link: false, signUp: false });
+const EMAIL_AUTH_OFF: PublicEmailAuth = Object.freeze({ password: false, code: false, link: false, signUp: false });
 
 /**
- * publicConfig.emailAuth: { code, link, signUp }, each true or false. An older server sends none, which reads as every
+ * publicConfig.emailAuth: { password, code, link, signUp }, each true or false. An older server sends none, which reads as every
  * one off; a member a newer server leaves out reads as off too, and members it adds are ignored, as elsewhere.
  */
 function checkEmailAuth(value: unknown): PublicEmailAuth {
   if (value === undefined) return EMAIL_AUTH_OFF;
-  if (!isRecord(value)) refuse("emailAuth", "must be an object { code, link, signUp }");
-  const read = (name: "code" | "link" | "signUp"): boolean => {
+  if (!isRecord(value)) refuse("emailAuth", "must be an object { password, code, link, signUp }");
+  const read = (name: "password" | "code" | "link" | "signUp"): boolean => {
     const member = value[name];
     if (member !== undefined && typeof member !== "boolean") refuse(`emailAuth.${name}`, "must be true or false");
     return member === true;
   };
-  return Object.freeze({ code: read("code"), link: read("link"), signUp: read("signUp") });
+  return Object.freeze({ password: read("password"), code: read("code"), link: read("link"), signUp: read("signUp") });
 }
 
 const ORGANIZATIONS_OFF: PublicOrganizations = Object.freeze({ enabled: false, roles: Object.freeze([]) });

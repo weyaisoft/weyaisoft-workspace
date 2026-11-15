@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 114,
+  "revision": 115,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37024,11 +37024,11 @@
     },
     {
       "id": "IMP-0103",
-      "revision": 6,
+      "revision": 7,
       "kind": "task",
       "title": "Review 15 section 4 step 3: email and password in core, storage, the three adapters and the routes",
       "description": "Builds: ARC-0098 apart from IMP-0101's share, the rest of ARC-0099, ARC-0100, ARC-0101, ARC-0102 and ARC-0103 (review 15 section 2; REQ-0164 to REQ-0169, and REQ-0177). The emailAuth.password row and the password block (false until set, the password settings applying only when emailAuth.password is true), and emailAuth.password in publicConfig's emailAuth, whose code, link and signUp members and emailDelivery are IMP-0101's (review 15 section 5); the pepper variable in fromEnv, evo-auth init, evo-auth-server init and evo-auth check; sign-up with a pending challenge that creates nothing until verified; hashPassword and verifyPassword with the count fixed at 600,000 in core and never a setting, the refusal of a stored hash whose count is above 2,000,000, the dummy hash and rehash on sign-in; checkPassword with the Pwned Passwords check; the passwords table on all three adapters with SCHEMA_VERSION 5 and its migration step, the contract cases and the failure and disable operations; the routes /email/sign-up (mounted only when both emailAuth.password and emailAuth.signUp are on, otherwise not mounted and the generic 404 with nothing sent), /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change, /email/add and /email/add/verify, whose sign-up, verify-address and reset messages always carry a code whatever emailAuth.code and emailAuth.link say, the sign_up message carrying a link only when emailAuth.link is on, and which send through IMP-0101's job from the start: the route never looks up the account, inserts the challenge row, schedules the job with the challenge's id only and answers, and /email/sign-up still runs PBKDF2 for every address before inserting (review 15 section 5, the code route's timing); the routes that send are /email/sign-up, /email/reset/request and /email/add (verify-address is the message /email/add sends), while /email/add/verify and /email/reset/complete send nothing; on Convex these routes need the app's emailJob (ARC-0094, built by IMP-0101), so registerRoutes' refusal of a missing emailJob (ARC-0094, built by IMP-0101 for code and link) covers emailAuth.password too: it refuses when emailAuth.password is on without emailJob even with emailAuth.code and emailAuth.link both off, and its message names every flag that is on and needs the job, not only the first (review 15 section 5); IMP-0103 adds that case and its test, in TST-0164; the job's storage step is one atomic operation, a row voided or expired before its job ran makes the job exit quietly, and the code's hash is keyed on the challenge's id (ARC-0095), all built by IMP-0101 and used here unchanged; and POST {basePath}/account/name, which changes a signed-in user's display name: the value is trimmed, then 1 to 128 UTF-16 units, control characters and lone surrogates are refused with a plain message and not removed, there is no confirm-identity step, it fires user.updated through the webhook slot and records no auth event, and it uses the existing self_service bucket (REQ-0177, ARC-0103); the three buckets; reset and change ending the user's other sessions with the new revoke reason credential_changed (added to the audit writer's list, ARC-0014, and passed as the reason of ARC-0093's operation); the audit events; and the admin read's password state. Its four message types, sign_up, verify_address, reset_password and existing_account_notice, use the same designed frame and appName as the sign-in and invitation messages, each with its ruled subject (none holding a code) and its names escaped (REQ-0159, REQ-0178, ARC-0094); the frame, appName and their config and publicConfig rows are built before it by one small task on core, so IMP-0103 adds only these four types (review 15 section 5). Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0100 (the spike's result comes first and is read with the author if Convex is slow), IMP-0101. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, passwords, storage, handler, config, public-config, cli, admin, revoke), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 4 file migrated to 5; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, passwords, sessions and keys; the security finding is never dismissed as an edge case. Tests it writes: TST-0162, TST-0163, TST-0164, TST-0165, TST-0166.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -37218,7 +37218,28 @@
           "review_note": "Read ARC-0094 r6: the one email frame, siteNameOf and the job with its refusal; IMP-0103 adds its four types in that frame and extends the refusal to emailAuth.password."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/email/password-routes.ts",
+          "check": "pnpm test:core --bail 1 on the merged tree, 15 November 2026: 160 files, 4358 tests passed, 1 skipped",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/password.ts",
+          "check": "the storage contract on the in-memory adapter (pnpm test:core), the Convex component (pnpm test:convex: 24 files, 335 tests) and the SQLite adapter (pnpm test:server: 22 files, 325 tests passed, 1 skipped)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/passwords.test.ts",
+          "check": "pnpm test:convex --bail 1 and pnpm test:local-backend (5 files) on the merged tree",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/provider/config.ts",
+          "check": "pnpm test:react --bail 1 on the merged tree: 40 files, 1866 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -37243,6 +37264,10 @@
         {
           "revision": 6,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The email job's refusal covers emailAuth.password': the refusal on Convex covers emailAuth.password with code and link off and names every flag that is on; IMP-0103 adds that case and its test. paragraph 'The built-in emails follow the mockup's design': its four types use the same frame and appName as the other messages, each with its ruled subject and escaped names; it adds only those types, the frame and appName being built before it. Links to REQ-0159, REQ-0178 and ARC-0094 added."
+        },
+        {
+          "revision": 7,
+          "summary": "Built on branch t3/email-password and merged into main on 15 November 2026 (merge commit 89fa5f31) after five security review loops, A and B alternating, the limit the workflow sets; every ledger line L1 to L20 is closed. As built it follows review 15 section 5 from 'Twelve readings from the build of gap 1' to 'A reverification is used up when a change starts', which rule beyond this item's own text: a change of address as a flow (/email/add on a user who has an email account replaces it); the routes /email/reverify/password, /email/reverify/code and the separate /email/reverify/verify, with /email/verify ignoring bearer tokens; every refused password sign-in making the same single storage operation; the reset checking binding, challenge and code before the rules and the hash; the 100th failure in a row turning the password off with an email; a change on a turned-off password setting a new one; GET /me carrying passwordSet, passwordChangedAt and passwordDisabled on the email account; the reverification checked and used up in the storage operation that starts an address change or writes a password, and a new /email/add voiding the user's earlier unused verify-address challenges, for which emailChallenges gains an index by user on all three adapters (SQLite's version 5 step adds the column when a version 4 file lacks it). In the merge the lead added emailAuth.password to React's reader of the public config, so core's and React's PublicConfig stay assignable. The lead ran on the merged tree: the core, React, Convex and server packages whole, the local backend suite, docs, snippets, lint, the exports check and both examples' unit tests; all passed (one core CLI test timed out in the first run and passed when rerun alone and with the package). Triage, not fixed: the admin list's 'No login' text for an email-only user is chosen in packages/react/src/admin/users.tsx and goes to the screens task (IMP-0104); no example sends the sign-up, verify-address, reset, turned-off or confirm-identity emails until the screens are built; record sentences the reviewers listed as behind the rulings (in this item, ARC-0022, ARC-0037, ARC-0094, ARC-0096, ARC-0097, ARC-0100, ARC-0102, ARC-0103, REQ-0168, TST-0164 and TST-0166) wait for the records pass over those parts of review 15."
         }
       ]
     },
@@ -37354,8 +37379,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0102",
@@ -38004,8 +38029,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item was brought in line in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0106",
@@ -39025,11 +39050,11 @@
     },
     {
       "id": "TST-0162",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passwords: the table on three adapters, SQLite version 4 to 5, and no hash in any view",
       "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0165 and REQ-0166 at the storage layer (ARC-0102). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 4 SQLite file; read every account view, the admin read, a webhook payload, the auth events and the log after a sign-up and a change. Passes when: the unique refusal on a second password row for one account, reads through by_accountId, the failure count, the disable and deletion with the account or user hold on all three; the version 4 file is backed up and migrated to 5 with its rows intact; no view, payload, event or log line holds a hash, only whether a password is set and whether it is disabled. Written by IMP-0103.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39125,25 +39150,40 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "pnpm test:core, pnpm test:convex and pnpm test:server with --bail 1 on the merged tree, 15 November 2026",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/storage/migration.test.ts",
+          "check": "pnpm test:server --bail 1: 22 files, 325 tests passed, 1 skipped",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the storage contract's password cases on the in-memory adapter, the Convex component and the SQLite adapter, and the version 4 to 5 migration, passed. Beyond this item's text the contract also proves the rulings of review 15 section 5: the reverification used up when an address change starts or a password is written, and a new add voiding the user's earlier one."
         }
       ]
     },
     {
       "id": "TST-0163",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Password hashing: the format, the pepper, rehash on sign-in, and the dummy hash",
       "description": "Layer: core, on the in-memory adapter. Proves: REQ-0166 and the same-answer part of REQ-0168 (ARC-0100). How: hash a password and read the stored string; verify it; raise the iteration count and sign in; verify a value of another prefix and values with counts of 2,000,000 and 2,000,001; start with passwords on and no pepper; sign in with an unknown address and with a wrong password, counting calls to the verifier. Passes when: the stored string has the self-describing format with 600,000 iterations and no setting changes the count; a stored hash whose count is above 2,000,000 is refused without deriving anything and one at 2,000,000 is read; a right password verifies and a wrong one does not; after the count is raised the next sign-in stores a new hash and the old one no longer differs in behaviour; another prefix fails the check; start-up without the pepper is refused naming EVO_AUTH_PASSWORD_PEPPER; an unknown address verifies against the dummy hash through the same code path and answers the same invalid_credentials as a wrong password (the code path is asserted, never timing). Written by IMP-0103.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39239,11 +39279,22 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/passwords/hash.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged tree, 15 November 2026: 160 files, 4358 tests passed, 1 skipped",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/email/passwords.test.ts",
+          "check": "the same run",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39252,16 +39303,20 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): How and Passes when gain: the count fixed at 600,000 with no setting, and a stored hash above 2,000,000 refused without deriving. Written by IMP-0103, not started."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the hash format, the pepper, the count limits, rehash on sign-in and the dummy hash passed."
         }
       ]
     },
     {
       "id": "TST-0164",
-      "revision": 6,
+      "revision": 7,
       "kind": "automated_test",
       "title": "Email and password flows on every adapter: sign-up, sign-in, reset, change, adding an address, and other sessions ending",
       "description": "Layer: core's handler on the in-memory adapter, the Convex component, and Convex's registerRoutes for the emailJob refusal. Proves: REQ-0164, REQ-0165, REQ-0169 and REQ-0177 (ARC-0098, ARC-0099, ARC-0103). How: drive the routes with memorySender: sign up, with a sender that waits a fixed time, and read the stores before the code; verify the code; sign in with the password; sign up again with the same address; make a GitHub user and an email address that match; reset with two other sessions live; change the password signed in; add an address with and without reverification, one held by another user, then remove it; read the auth events, the webhook slot and publicConfig. Passes when: sign-up creates no user, account, password or session before the code and all four after it; an existing address gets the existing_account_notice and the same answer; the sign-up, reset-request and /email/add routes (verify-address is the message /email/add sends) answer before the sender is called, for a known and an unknown address, and the job's arguments hold only the challenge's id; /email/add/verify and /email/reset/complete never call the sender; the sign-up route runs the password hash for an address that already has an account as for a new one (the same code path, never timing); the GitHub user and the email account stay two users; a reset ends the other sessions and signs in the completing browser; a change ends the others and keeps the caller's; both record session_revoked with the reason credential_changed; an address held by another user is reported only after its code; Ada@Example.com and ada@example.com are one address and a.da@example.com another; sign_up, password_set, password_changed, password_reset, account_linked and account_unlinked (provider email) are recorded; a password change sends no webhook; publicConfig carries the emailAuth booleans, emailDelivery, and nothing of the password settings; with nothing set every emailAuth boolean is false, and password.minLength and password.breachCheck change nothing while emailAuth.password is false; /email/sign-up answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on, tried with password on and signUp off and with signUp on and password off, where a code for an unknown address is the sign-up; a sign_up, a verify_address and a reset_password message hold a code whichever of emailAuth.code and emailAuth.link is on, and the sign_up message holds a link only when emailAuth.link is on; a signed-in user changes their display name through the name route and GET {basePath}/me returns it trimmed, user.updated reaches the webhook slot and no auth event is recorded; an empty name, one of 129 UTF-16 units, one with a control character and one with a lone surrogate are each refused with a plain message and the name unchanged; the route asks for no confirm-identity step and counts against the self_service bucket; the built-in message of each of the four types (sign_up, verify_address, reset_password and existing_account_notice) is in the designed frame with its ruled subject from REQ-0159, none of which holds a code, escapes an appName that carries markup, and shows the hostname when appName is unset; on Convex, registerRoutes called without emailJob with emailAuth.password on and emailAuth.code and emailAuth.link both off throws, naming emailJob and emailAuth.password, and called with password and code on throws naming both, so the message lists every flag that is on and needs the job. Written by IMP-0103.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39363,8 +39418,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item was brought in line in the same pass."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0177",
@@ -39385,7 +39440,23 @@
           "review_note": "Read REQ-0178 r1: appName and its hostname fallback; this test checks the four types show it escaped and fall back."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/passwords.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged tree, 15 November 2026: 160 files, 4358 tests passed, 1 skipped",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/email/reverify.test.ts",
+          "check": "the same run",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/passwords.test.ts",
+          "check": "pnpm test:convex --bail 1: 24 files, 335 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39410,16 +39481,20 @@
         {
           "revision": 6,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The email job's refusal covers emailAuth.password': the case for password on with code and link off, and the message naming every flag, is IMP-0103's test. paragraph 'The built-in emails follow the mockup's design': the passes-when line covers the frame, ruled subject, escaping and hostname fallback of IMP-0103's four message types. Links to REQ-0159 and REQ-0178 added."
+        },
+        {
+          "revision": 7,
+          "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the sign-up, sign-in, reset, change and add-address flows passed on the in-memory adapter and the Convex component. As ruled in review 15 section 5 after this item was written, an add on a user who has an email account is a change of address, each add and each password change needs its own reverification, and confirming identity by password or emailed code is covered in packages/core/test/email/reverify.test.ts."
         }
       ]
     },
     {
       "id": "TST-0165",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Password rules and the breached-password check through a fake range API",
       "description": "Layer: core, with a fake Pwned Passwords range API on 127.0.0.1. Proves: REQ-0167 (ARC-0101). How: submit passwords of 14, 15 and 129 characters at the default and at minLength 8; a password of emoji; a password the fake lists as breached; run with the fake stopped; run with breachCheck false. Passes when: 14 characters are refused at the default and accepted at minLength 8; 129 code points are refused; each emoji counts one; the refusal carries its reason; the breached password is refused and the fake saw only a 5-character prefix with padding requested; with the fake stopped the password is let through and password.breach_check_unavailable is logged; with breachCheck false no request is made. Written by IMP-0103.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39509,25 +39584,35 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/passwords/rules.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged tree, 15 November 2026: 160 files, 4358 tests passed, 1 skipped",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the password rules and the breached-password check through a fake range API on 127.0.0.1 passed."
         }
       ]
     },
     {
       "id": "TST-0166",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Password throttling and lockout: the buckets, the 100-failure disable, and the same answer for unknown and wrong",
       "description": "Layer: core, on the in-memory adapter and the Convex component. Proves: REQ-0168 (ARC-0101, ARC-0103). How: fail password sign-in 10 times for one account, and 30 times from one client address across accounts; fail 100 times in a row with the clock moved so the buckets do not stop it; sign in correctly after 5 failures; reset by email; sign up 11 times from one address in an hour; request a reset for a known and an unknown address. Passes when: the tenth failure trips password_sign_in_account and the thirtieth trips password_sign_in_address; the hundredth consecutive failure sets disabledAt and sign-in then refuses even the right password with the generic answer; a success after 5 failures sets failedCount back to 0; a reset by email enables the password again; the eleventh sign-up is refused; the reset request answers before the sender is called and gives the same answer for both addresses, schedules the same job and runs the same code path for both. Written by IMP-0103.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39623,11 +39708,22 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read IMP-0103 r6: its four message types use the one frame and appName, and the emailJob refusal covers emailAuth.password. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read IMP-0103 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/passwords.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged tree, 15 November 2026: 160 files, 4358 tests passed, 1 skipped",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/webhooks/events.test.ts",
+          "check": "pnpm test:server --bail 1: 22 files, 325 tests passed, 1 skipped",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39636,6 +39732,10 @@
         {
           "revision": 2,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'A security finding from the review of gap 2: the code route's timing': the reset request answers before the sender is called and schedules the same job for a known and an unknown address."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0103 and run by the lead on the merged tree on 15 November 2026: the buckets, the 100-failure turn-off and the same answer for unknown and wrong passed. As ruled in review 15 section 5 after this item was written, the buckets are 10 per 15 minutes per address, 30 per client and 10 sign-ups an hour, the 100th failure sends the password-turned-off email, and a correct password when confirming identity resets the count."
         }
       ]
     },
@@ -39877,8 +39977,8 @@
         {
           "id": "TST-0164",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read TST-0164 r6: cases for the four types' frame, subject and escaping and for the password-only refusal. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 7,
+          "review_note": "Read TST-0164 r7: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

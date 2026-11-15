@@ -56,6 +56,7 @@ export class SecretsError extends Error {
 
 const MASTER_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_SECRET", ["auth"]);
 const PROXY_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_PROXY_SECRET", ["proxy", "auth"]);
+const PASSWORD_PEPPER = bindVariable(ENV_VARIABLES, "EVO_AUTH_PASSWORD_PEPPER", ["auth"]);
 const SIGNING_KEY = bindVariable(ENV_VARIABLES, "EVO_AUTH_SIGNING_KEY", ["auth"]);
 const PUBLIC_KEYS = bindVariable(ENV_VARIABLES, "EVO_AUTH_PUBLIC_KEYS", ["render", "auth"]);
 bindProviderPattern(ENV_VARIABLES);
@@ -232,6 +233,8 @@ interface AuthValues {
   readonly publicJwks: readonly Es256PublicJwk[];
   readonly publicRecords: readonly PublicJwkRecord[];
   readonly proxySecret: Bytes | null;
+  /** The decoded password pepper (ARC-0100), or null when EVO_AUTH_PASSWORD_PEPPER is not set. */
+  readonly passwordPepper: Bytes | null;
   /** The environment fromEnv was given, read again only for provider credentials, by property read. */
   readonly env: object;
 }
@@ -324,6 +327,15 @@ class AuthSecrets {
   proxySecret(): Bytes | null {
     const secret = this.#values.proxySecret;
     return secret === null ? null : new Uint8Array(secret);
+  }
+
+  /**
+   * The decoded password pepper (ARC-0100), a fresh copy on each call, or null when EVO_AUTH_PASSWORD_PEPPER is not set.
+   * createAuth refuses to start while emailAuth.password is true and this is null. Consumers never log it.
+   */
+  passwordPepper(): Bytes | null {
+    const pepper = this.#values.passwordPepper;
+    return pepper === null ? null : new Uint8Array(pepper);
   }
 
   /**
@@ -607,9 +619,9 @@ export function providerCredentialIssues(
 /**
  * Reads one role's secrets from env (ARC-0031), synchronously. Role render requires and returns the public key set;
  * role proxy the proxy secret; role auth the master secret, the signing key and the public key set, plus the proxy
- * secret when it is set (proxy mode). fromEnv has no config, so it does not know the provider ids: role auth keeps env
+ * secret when it is set (proxy mode) and the password pepper when it is set (createAuth requires it with passwords on). fromEnv has no config, so it does not know the provider ids: role auth keeps env
  * and reads a provider's two variables when providerCredentials(id) is first asked for that id (ARC-0043). Role auth refuses a proxy
- * secret that decodes to the same bytes as the master secret and a signing key whose public part is not in the
+ * secret or a pepper that decodes to the same bytes as the master secret and a signing key whose public part is not in the
  * public set. Throws one SecretsError naming every faulty variable and never a value. The result is frozen; its
  * keys are imported on first use.
  */
@@ -636,10 +648,14 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
     case "auth": {
       const masterSecret = reader.secret(MASTER_SECRET);
       const proxySecret = reader.secret(PROXY_SECRET);
+      const passwordPepper = reader.secret(PASSWORD_PEPPER);
       const signingJwk = reader.signingKey();
       const publicJwks = reader.publicSet();
       if (masterSecret && proxySecret && fixedTimeEqual(masterSecret, proxySecret)) {
         reader.refuse(PROXY_SECRET.name, `decodes to the same bytes as ${MASTER_SECRET.name}; they must differ`);
+      }
+      if (masterSecret && passwordPepper && fixedTimeEqual(masterSecret, passwordPepper)) {
+        reader.refuse(PASSWORD_PEPPER.name, `decodes to the same bytes as ${MASTER_SECRET.name}; they must differ`);
       }
       if (signingJwk && publicJwks && !publicJwks.some((k) => k.x === signingJwk.x && k.y === signingJwk.y)) {
         reader.refuse(SIGNING_KEY.name, `its public key is not in ${PUBLIC_KEYS.name}`);
@@ -652,6 +668,7 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
           publicJwks: publicJwks!,
           publicRecords: reader.publicRecords!,
           proxySecret: proxySecret ?? null,
+          passwordPepper: passwordPepper ?? null,
           env,
         }),
       );

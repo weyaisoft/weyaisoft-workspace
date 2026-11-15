@@ -92,13 +92,21 @@ export async function revokeAllSessions(tx: Transaction, userId: string, actorUs
  * id and reason credential_removed, with the admin as actorUserId when an admin acted. The removal calls it in its own
  * operation, after deleting the row, so there is no moment at which the credential is gone and the other sessions are
  * still live. It calls no webhook slot: the removal calls it once afterwards, so the user.updated it sends carries the
- * new revokedAllAt.
+ * new revokedAllAt. A password reset or change calls it with reason credential_changed (review 15 section 5), sparing
+ * the caller's session or the one the reset just issued, and calls no slot afterwards: a password change sends no
+ * webhook.
  */
-export async function revokeForRemovedCredential(tx: Transaction, userId: string, spared: SessionDoc | null, actorUserId?: string): Promise<void> {
+export async function revokeForRemovedCredential(
+  tx: Transaction,
+  userId: string,
+  spared: SessionDoc | null,
+  actorUserId?: string,
+  reason: "credential_removed" | "credential_changed" = "credential_removed",
+): Promise<void> {
   const now = tx.now();
   await tx.patch("users", userId, { revokedAllAt: now, updatedAt: now });
   if (spared !== null) await tx.patch("sessions", spared._id, { sparedAt: now });
-  await recordEvent(tx, { type: "session_revoked", userId, reason: "credential_removed" }, actorUserId);
+  await recordEvent(tx, { type: "session_revoked", userId, reason }, actorUserId);
 }
 
 /**
@@ -150,7 +158,7 @@ function isAnonymised(user: UserDoc): boolean {
  * nothing deleted or changed.
  *
  * Then at most CLEANUP_BATCH_SIZE deletes, in order: the user's sessions through sessions.by_userId, then accounts
- * through accounts.by_userId, then passkeys through passkeys.by_userId (ARC-0077), then memberships through
+ * through accounts.by_userId, each after its password through passwords.by_accountId (ARC-0102), then passkeys through passkeys.by_userId (ARC-0077), then memberships through
  * memberships.by_userId (ARC-0087), then the auth events that name the user and carry no actorUserId, through
  * authEvents.by_userId_actorUserId with userId equal and actorUserId absent. An event an admin wrote about the user
  * belongs to the admin: it stays until the event sweep removes it at its expiresAt, and since the query never returns
@@ -176,9 +184,20 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
   for (const row of sessions) await tx.delete("sessions", row._id);
   left -= sessions.length;
   if (left > 0) {
+    // Each account goes with its password (ARC-0102), which counts as a delete of its own; an account whose password
+    // fills the run is deleted by the next run.
     const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: left });
-    for (const row of accounts) await tx.delete("accounts", row._id);
-    left -= accounts.length;
+    for (const row of accounts) {
+      if (left === 0) break;
+      const [password] = await tx.query("passwords", "by_accountId", { eq: [row._id], limit: 1 });
+      if (password !== undefined) {
+        await tx.delete("passwords", password._id);
+        left -= 1;
+        if (left === 0) break;
+      }
+      await tx.delete("accounts", row._id);
+      left -= 1;
+    }
   }
   if (left > 0) {
     const passkeys = await tx.query("passkeys", "by_userId", { eq: [user._id], limit: left });

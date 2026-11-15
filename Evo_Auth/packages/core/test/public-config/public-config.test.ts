@@ -33,7 +33,7 @@ describe("publicConfig", () => {
       providers: [{ id: "github", label: "GitHub" }],
       passkeys: false,
       organizations: { enabled: false, roles: [] },
-      emailAuth: { code: false, link: false, signUp: false },
+      emailAuth: { password: false, code: false, link: false, signUp: false },
       emailDelivery: false,
       appName: null,
     });
