@@ -545,6 +545,7 @@ class Host:
             elif window.visible and window.hwnd:
                 win32.put_away(window.hwnd)
                 window.visible = False
+                self.fit_beside(dock_id)  # Docks beside it go back to their own anchor.
         for dock_id in raises:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
@@ -582,10 +583,11 @@ class Host:
         if not window.draw(model) and window.want and not window.visible and window.drawn:
             self.fit(window, window.drawn)
 
-    def fit(self, window, drawn):
+    def fit(self, window, drawn, seen=()):
         """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
         monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
-        (the dock with its open menu or tooltip), so the dock stays put whatever opens."""
+        (the dock with its open menu or tooltip), so the dock stays put whatever opens. Docks placed beside this one
+        are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
         if not window.hwnd or window.dragging:
             return
         settings = self.settings(window.node_id)
@@ -594,9 +596,12 @@ class Host:
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale)
-        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale), work)
+        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
+                                            beside=self._beside(placement)), work)
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size)
-        window.dock = dock
+        moved, window.dock = dock != window.dock, dock
+        if moved:
+            self.fit_beside(window.node_id, (*seen, window.node_id))
         if frame != window.frame:
             window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
             self.present(window, self.model_for(window))
@@ -615,10 +620,28 @@ class Host:
             if not window.shown_before:
                 win32.show(window.hwnd)
             window.visible = True
+            self.fit_beside(window.node_id, (*seen, window.node_id))  # Shown (again): docks beside it come along.
             if not window.shown_before or window.ask:
                 window.shown_before = True
                 self.raise_(window)  # A first show comes to the front (the ask surface every time); showing again
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
+
+    def _beside(self, placement):
+        """The rect of the dock placement.beside names, while it is shown; None otherwise (its own anchor applies)."""
+        other = self.windows.get((placement.get("beside") or {}).get("dock"))
+        return other.dock if other is not None and other.want and other.dock else None
+
+    def fit_beside(self, dock_id, seen=()):
+        """Place again every shown dock that sits beside dock_id (it moved, grew, shrank, or was put away)."""
+        for other in list(self.windows.values()):
+            if other.node_id in seen or not other.want or not other.drawn:
+                continue
+            try:
+                beside = (self.settings(other.node_id).get("placement") or {}).get("beside") or {}
+            except (NotFound, StoreError):
+                continue
+            if beside.get("dock") == dock_id:
+                self.fit(other, other.drawn, (*seen, dock_id))
 
     # Page messages (each on its own pywebview bridge thread).
 

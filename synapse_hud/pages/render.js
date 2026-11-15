@@ -369,17 +369,25 @@
   function placeOnMonitor(stage, frames, tile) {
     var W = tile.monitor.width, H = tile.monitor.height;
     px(stage, "width", W); px(stage, "height", H);
-    frames.forEach(function (c, i) {
-      var p = tile.frames[i].place || {}, dock = c.querySelector(":scope > .dock") || c, w = dock.offsetWidth, h = dock.offsetHeight;
-      var a = p.anchor || "top_left", x = 0, y = 0;
-      if (p.region) { x = p.region.x * W; y = p.region.y * H; }
+    // As the window host places them (synapse_hud/host/place.py dock_rect): a dock beside another goes after it.
+    var at = {}, order = frames.map(function (c, i) { return i; });
+    order.sort(function (i, j) { return !!(tile.frames[i].place || {}).beside - !!(tile.frames[j].place || {}).beside; });
+    order.forEach(function (i) {
+      var c = frames[i], p = tile.frames[i].place || {}, dock = c.querySelector(":scope > .dock") || c, w = dock.offsetWidth, h = dock.offsetHeight;
+      var a = p.anchor || "top_left", x = 0, y = 0, b = p.beside && at[p.beside.dock];
+      if (b) {
+        x = /left/.test(a) ? b.x + b.w + (p.beside.gap || 0) : b.x - (p.beside.gap || 0) - w;
+        y = /top/.test(a) ? b.y : /bottom/.test(a) ? b.y + b.h - h : b.y + (b.h - h) / 2;
+      } else if (p.region) { x = p.region.x * W; y = p.region.y * H; }
       else {
         x = /left/.test(a) || a === "full" ? 0 : /right/.test(a) ? W - w : (W - w) / 2;
         y = /top/.test(a) || a === "full" ? 0 : /bottom/.test(a) ? H - h : (H - h) / 2;
         if (a === "left" || a === "right") y = (H - h) / 2;
         if (a === "top" || a === "bottom") x = (W - w) / 2;
       }
-      place(c, x + (p.offset_x || 0), y + (p.offset_y || 0));
+      x += p.offset_x || 0; y += p.offset_y || 0;
+      at[tile.frames[i].model.root] = {x: x, y: y, w: w, h: h};
+      place(c, x, y);
     });
   }
 

@@ -41,13 +41,21 @@ def size(settings, drawn, scale):
     return [max(1, round(w * scale)), max(1, round(h * scale))]
 
 
-def dock_rect(placement, where, dock_size, scale=1.0):
-    """The dock's rect at its anchor in the area `where`, plus its offsets (page pixels, so times the scale)."""
+def dock_rect(placement, where, dock_size, scale=1.0, beside=None):
+    """The dock's rect at its anchor in the area `where`, plus its offsets (page pixels, so times the scale). With
+    placement.beside and that dock's rect (beside, device px), it sits next to that dock instead: on its far side from
+    the anchor (right anchors to its left, left anchors to its right), lined up with its top, bottom or middle as the
+    anchor says, gap apart; the offsets then move it from there."""
     placement = placement or {}
     ax, ay, aw, ah = where
     w, h = dock_size
     anchor = placement.get("anchor", "top_right")
-    if anchor == "full":
+    if placement.get("beside") and beside:
+        bx, by, bw, bh = beside
+        gap = round((placement["beside"].get("gap") or 0) * scale)
+        x = bx + bw + gap if "left" in anchor else bx - gap - w
+        y = by if "top" in anchor else by + bh - h if "bottom" in anchor else by + (bh - h) // 2
+    elif anchor == "full":
         x, y, w, h = ax, ay, aw, ah
     else:
         x = {"left": ax, "top_left": ax, "bottom_left": ax, "right": ax + aw - w, "top_right": ax + aw - w,

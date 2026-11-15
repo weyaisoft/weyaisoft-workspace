@@ -49,6 +49,20 @@ class Placement(unittest.TestCase):
         self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
                                      [300, 60])["size"], {"width": 300, "height": 60})
 
+    def test_a_dock_beside_another_follows_it_as_it_grows(self):
+        """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
+        dock, which sat at a fixed offset. Placed beside Control, it moves along instead, gap apart."""
+        where = [0, 0, 1280, 760]
+        pl = {"anchor": "top_right", "beside": {"dock": "hud.control", "gap": 8}, "offset_x": 0, "offset_y": 0}
+        control = place.dock_rect({"anchor": "top_right", "offset_x": -16, "offset_y": 16}, where, [386, 44])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], beside=control), [878 - 8 - 120, 16, 120, 44])
+        wider = place.dock_rect({"anchor": "top_right", "offset_x": -16, "offset_y": 16}, where, [424, 44])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], beside=wider)[0], 840 - 8 - 120)
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], beside=wider, scale=1.5)[0], 840 - 12 - 120)
+        left = {"anchor": "bottom_left", "beside": {"dock": "x"}, "offset_x": 5}
+        self.assertEqual(place.dock_rect(left, where, [50, 30], beside=[10, 700, 100, 44]), [10 + 100 + 5, 714, 50, 30])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44]), [1280 - 120, 0, 120, 44])  # That dock not shown.
+
     def test_size_fit_kept_and_limits(self):
         self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])
         kept = {"sizing": {"mode": "resizable", "size": {"width": 300, "height": 200}}}
