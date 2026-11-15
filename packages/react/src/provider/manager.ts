@@ -366,6 +366,26 @@ export class TokenManager {
     return DONE;
   }
 
+  /**
+   * Adopts the access token a route answered after rotating this session's refresh token (the reverify routes, review
+   * 16 section 17 point 7), so the confirmation's vat is held without a second refresh. Only a token for the session
+   * this tab holds, and no older than the held one, is taken; it is broadcast as a refreshed one is. False when it is
+   * not taken, and the caller then refreshes as before.
+   */
+  acceptAnswered = (accessToken: unknown): boolean => {
+    if (!this.#running) return false;
+    const receivedAt = Date.now();
+    const claims = readClaims(accessToken);
+    const held = this.#token;
+    if (claims === null || held === null) return false;
+    this.#offset = receivedAt - claims.iat * 1000;
+    const token = timeToken(claims, receivedAt, this.#offset);
+    if (token.sub !== held.sub || token.sid !== held.sid || token.exp < held.exp) return false;
+    this.#adopt(token);
+    this.#broadcast({ type: "token", accessToken: token.value });
+    return true;
+  };
+
   // ---- refresh -----------------------------------------------------------------------------------------------------
 
   /** Starts a refresh run unless one is running, the provider is stopped or a Retry-After wait is still open. */

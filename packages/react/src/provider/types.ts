@@ -95,10 +95,22 @@ export interface PublicConfig {
    */
   readonly emailDelivery: boolean;
   /**
+   * Two-step sign-in (REQ-0188): whether people may turn it on for themselves, and whether everyone must. The server
+   * sends it only while it is enabled, so it is absent when two-step sign-in is off or the server, being older, says
+   * nothing.
+   */
+  readonly secondFactor?: PublicSecondFactor;
+  /**
    * The app's name, the server's appName setting, for the title of the page a sign-in link opens. Null when the server
    * has none or, being older, says nothing; the page then shows its host name.
    */
   readonly appName: string | null;
+}
+
+/** The two-step sign-in settings the browser receives. */
+export interface PublicSecondFactor {
+  readonly enabled: boolean;
+  readonly required: boolean;
 }
 
 /** The password rules the browser receives. */

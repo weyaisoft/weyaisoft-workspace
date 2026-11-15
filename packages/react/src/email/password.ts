@@ -4,6 +4,7 @@
 // in the request body only; nothing here logs, keeps or returns it.
 
 import { isRecord } from "../hooks/request.js";
+import { type PendingStep, pendingOf } from "../secondFactor/api.js";
 import type { EmailRequestResult } from "./api.js";
 
 interface Answer {
@@ -70,12 +71,15 @@ export async function signUpWithPassword(basePath: string, email: string, passwo
  */
 export type PasswordSignInFailure = "refused" | "email_address" | "rate_limited" | "failed";
 
-export type PasswordSignInResult = { readonly ok: true } | { readonly ok: false; readonly error: PasswordSignInFailure };
+/** ok with secondFactor: the password was right and a second step applies; no session yet. */
+export type PasswordSignInResult = { readonly ok: true; readonly secondFactor?: PendingStep } | { readonly ok: false; readonly error: PasswordSignInFailure };
 
 /** POST /email/sign-in/password with { email, password }. On success the server has set the session cookies. */
 export async function signInWithPassword(basePath: string, email: string, password: string): Promise<PasswordSignInResult> {
   const answer = await post(`${basePath}/email/sign-in/password`, { email, password });
   if (answer !== null && answer.status === 200 && isRecord(answer.body) && typeof answer.body.accessToken === "string") return { ok: true };
+  const pending = answer !== null && answer.status === 200 ? pendingOf(answer.body) : null;
+  if (pending !== null) return { ok: true, secondFactor: pending };
   const reason = reasonOf(answer);
   if (reason === "invalid_credentials") return { ok: false, error: "refused" };
   if (reason === "email_address") return { ok: false, error: "email_address" };
@@ -98,7 +102,8 @@ export async function requestPasswordReset(basePath: string, email: string): Pro
  */
 export type ResetFailure = "refused" | PasswordRefusal | "rate_limited" | "failed";
 
-export type ResetResult = { readonly ok: true } | { readonly ok: false; readonly error: ResetFailure };
+/** ok with secondFactor: the password is saved and a second step applies before the sign-in (review 16 section 14 point 12). */
+export type ResetResult = { readonly ok: true; readonly secondFactor?: PendingStep } | { readonly ok: false; readonly error: ResetFailure };
 
 /**
  * POST /email/reset/complete with { code, password }, in the browser that asked. On success the server has set the
@@ -107,6 +112,8 @@ export type ResetResult = { readonly ok: true } | { readonly ok: false; readonly
 export async function completePasswordReset(basePath: string, code: string, password: string): Promise<ResetResult> {
   const answer = await post(`${basePath}/email/reset/complete`, { code, password });
   if (answer !== null && answer.status === 200 && isRecord(answer.body) && typeof answer.body.accessToken === "string") return { ok: true };
+  const pending = answer !== null && answer.status === 200 ? pendingOf(answer.body) : null;
+  if (pending !== null) return { ok: true, secondFactor: pending };
   const refusal = passwordRefusalOf(answer);
   if (refusal !== null) return { ok: false, error: refusal };
   if (answer !== null && answer.status === 400) return { ok: false, error: "refused" };

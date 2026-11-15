@@ -77,6 +77,15 @@ export interface UserDetail {
   readonly passkeys: readonly AdminPasskey[] | undefined;
   /** The user's organisations and role in each; undefined when the answer carries none, because organisations are off. */
   readonly memberships: readonly AdminMembership[] | undefined;
+  /** The user's two-step sign-in (ARC-0122); undefined from an older server that sends none. */
+  readonly secondFactor: AdminSecondFactor | undefined;
+}
+
+/** Whether the user has an authenticator, how many backup codes are left and, with one, since when. */
+export interface AdminSecondFactor {
+  readonly authenticator: boolean;
+  readonly backupCodesRemaining: number;
+  readonly enabledAt: number | undefined;
 }
 
 /** One of a user's organisations, as GET /admin/user lists them while organisations are on. */
@@ -174,7 +183,8 @@ export interface EventsPage {
   readonly nextCursor: string | null;
 }
 
-export type WriteAction = "ban" | "unban" | "delete";
+/** A write on one user behind a confirmation; second-factor/remove posts to /admin/user/second-factor/remove. */
+export type WriteAction = "ban" | "unban" | "delete" | "second-factor/remove";
 
 // ---- field readers: each returns undefined for a value of the wrong type ---------------------------------------------
 
@@ -284,6 +294,13 @@ function membership(entry: unknown): AdminMembership | undefined {
   return { organizationId, name, slug, imageUrl, role };
 }
 
+function secondFactorOf(value: unknown): AdminSecondFactor | undefined {
+  if (!isRecord(value) || typeof value.authenticator !== "boolean") return undefined;
+  const left = value.backupCodesRemaining;
+  if (typeof left !== "number" || !Number.isSafeInteger(left) || left < 0) return undefined;
+  return { authenticator: value.authenticator, backupCodesRemaining: left, enabledAt: time(value.enabledAt) };
+}
+
 function readDetail(body: unknown): UserDetail | undefined {
   if (!isRecord(body) || !isRecord(body.user) || typeof body.isAdmin !== "boolean") return undefined;
   const user = body.user;
@@ -300,7 +317,9 @@ function readDetail(body: unknown): UserDetail | undefined {
   if (body.memberships !== undefined && memberships === undefined) return undefined;
   if (id === undefined || displayName === undefined || avatarUrl === undefined || createdAt === undefined || bannedAt === undefined) return undefined;
   if (metadata === undefined || metadata === null || typeof metadata !== "object" || Array.isArray(metadata) || accounts === undefined) return undefined;
-  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys, memberships };
+  const secondFactor = body.secondFactor === undefined ? undefined : secondFactorOf(body.secondFactor);
+  if (body.secondFactor !== undefined && secondFactor === undefined) return undefined;
+  return { id, displayName, avatarUrl, createdAt, bannedAt, publicMetadata: metadata as { readonly [key: string]: Json }, accounts, isAdmin: body.isAdmin, passkeys, memberships, secondFactor };
 }
 
 function session(entry: unknown): AdminSession | undefined {

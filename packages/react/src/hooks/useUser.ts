@@ -25,6 +25,15 @@ export interface UserAccount {
   readonly passwordDisabled?: boolean;
 }
 
+/** The user's two-step sign-in, as GET /me gives it (ARC-0122). */
+export interface UserSecondFactor {
+  /** Whether an authenticator is set up and confirmed. */
+  readonly authenticator: boolean;
+  readonly backupCodesRemaining: number;
+  /** When two-step sign-in was first turned on, in milliseconds since the epoch; absent with no authenticator. */
+  readonly enabledAt?: number;
+}
+
 export interface UserResource<TPublicMetadata = Record<string, unknown>> {
   readonly id: string;
   readonly name: string;
@@ -35,6 +44,8 @@ export interface UserResource<TPublicMetadata = Record<string, unknown>> {
   readonly accounts: readonly UserAccount[] | undefined;
   /** Milliseconds since the epoch. Undefined until GET /me has answered. */
   readonly createdAt: number | undefined;
+  /** Undefined until GET /me has answered, and from an older server that does not send it. */
+  readonly secondFactor: UserSecondFactor | undefined;
 }
 
 export interface UseUserResult<TPublicMetadata = Record<string, unknown>> {
@@ -51,6 +62,7 @@ interface Profile {
   readonly publicMetadata: Record<string, unknown>;
   readonly accounts: readonly UserAccount[];
   readonly createdAt: number;
+  readonly secondFactor: UserSecondFactor | undefined;
 }
 
 const isNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -88,7 +100,19 @@ function parseProfile(body: unknown, userId: string): Profile | null {
       }),
     );
   }
-  return { publicMetadata, accounts: Object.freeze(accounts), createdAt };
+  // The second factor (review 16 section 10): absent from an older server; refused when present but malformed.
+  let secondFactor: UserSecondFactor | undefined;
+  if (body.secondFactor !== undefined) {
+    const value = body.secondFactor;
+    if (!isRecord(value) || typeof value.authenticator !== "boolean" || !Number.isSafeInteger(value.backupCodesRemaining) || (value.backupCodesRemaining as number) < 0) return null;
+    if (value.enabledAt !== undefined && !isNumber(value.enabledAt)) return null;
+    secondFactor = Object.freeze({
+      authenticator: value.authenticator,
+      backupCodesRemaining: value.backupCodesRemaining as number,
+      ...(value.enabledAt === undefined ? {} : { enabledAt: value.enabledAt }),
+    });
+  }
+  return { publicMetadata, accounts: Object.freeze(accounts), createdAt, secondFactor };
 }
 
 /** The signed-in user: `useUser<{ plan: string }>()` types publicMetadata. */
@@ -108,6 +132,7 @@ export function useUser<TPublicMetadata = Record<string, unknown>>(): UseUserRes
         publicMetadata: profile?.publicMetadata as TPublicMetadata | undefined,
         accounts: profile?.accounts,
         createdAt: profile?.createdAt,
+        secondFactor: profile?.secondFactor,
       },
     };
   }, [isLoaded, isSignedIn, user, profile, failed, reload]);

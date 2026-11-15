@@ -12,12 +12,18 @@
 // The password and the code live only in the form's own component, which is mounted while that form is shown and
 // unmounted when the person goes back, confirms or closes the dialog, so neither outlives the form. The hook keeps only
 // which form is open and whether a request is out.
+//
+// Two-step sign-in (review 16 section 8, REQ-0186): for a person with an authenticator, confirming identity takes a
+// passkey, an authenticator code or a backup code, in that order, and nothing else; the code goes to
+// /second-factor/reverify, whose answer carries a new access token, handed to onConfirmed so the caller need not refresh.
 
 import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { usePartClass } from "../appearance/index.js";
 import type { GetToken } from "../hooks/request.js";
 import { reverifyWithPassword, sendReverifyCode, verifyReverifyCode } from "../email/account.js";
+import { useAuthContext } from "../provider/index.js";
+import { reverifyWithSecondFactor } from "../secondFactor/api.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
 import { EmailIcon } from "./emailIcons.js";
 import { CODE_LENGTH, CODE_TRIES, CodeField, withAddress } from "./emailSignIn.js";
@@ -30,13 +36,37 @@ export interface IdentityMethods {
   readonly password: string | null;
   readonly provider: { readonly label: string; readonly index: number } | null;
   readonly code: string | null;
+  /**
+   * True for a person with an authenticator: then the ways are a passkey (when passkey is true), the authenticator code
+   * and a backup code, and password, provider and code are not offered whatever they say.
+   */
+  readonly secondFactor?: boolean;
 }
 
 /** How a confirmation in place was made, for the "Confirmed with …" line. */
-export type ConfirmedVia = "passkey" | "password" | "code";
+export type ConfirmedVia = "passkey" | "password" | "code" | "authenticator" | "backup_code";
 
 /** Whether any way confirms in place, without leaving the page. */
-export const confirmsInPlace = (methods: IdentityMethods): boolean => methods.passkey || methods.password !== null || methods.code !== null;
+export const confirmsInPlace = (methods: IdentityMethods): boolean => methods.secondFactor === true || methods.passkey || methods.password !== null || methods.code !== null;
+
+/** What the person has, in the shape the dialog reads: GET /me's accounts and second factor, and a usable passkey. */
+export function identityMethods(input: {
+  readonly accounts: readonly { readonly provider: string; readonly login: string; readonly passwordSet?: boolean; readonly passwordDisabled?: boolean }[] | undefined;
+  readonly authenticator: boolean;
+  readonly passkey: boolean;
+  readonly emailAuth: { readonly password: boolean; readonly code: boolean; readonly link: boolean };
+  readonly provider: { readonly label: string; readonly index: number } | null;
+}): IdentityMethods {
+  if (input.authenticator) return { passkey: input.passkey, password: null, provider: null, code: null, secondFactor: true };
+  const email = input.accounts?.find((account) => account.provider === "email");
+  const { emailAuth } = input;
+  return {
+    passkey: input.passkey,
+    password: emailAuth.password && email?.passwordSet === true && email.passwordDisabled !== true ? email.login : null,
+    provider: input.provider,
+    code: (emailAuth.code || emailAuth.link || emailAuth.password) && email !== undefined ? email.login : null,
+  };
+}
 
 /** True when there is any way at all. */
 export const hasAnyMethod = (methods: IdentityMethods): boolean => confirmsInPlace(methods) || methods.provider !== null;
@@ -49,7 +79,8 @@ export interface IdentityConfirmOptions {
   readonly basePath: string;
   /** Runs the passkey confirmation (usePasskeys().reverify). */
   readonly reverifyWithPasskey: () => Promise<{ readonly ok: boolean; readonly error?: string }>;
-  readonly onConfirmed: (via: ConfirmedVia) => void;
+  /** accessToken: the new token a code confirmation answered, or null; the caller may hand it to the provider. */
+  readonly onConfirmed: (via: ConfirmedVia, accessToken: string | null) => void;
   /** Starts the provider's round trip. */
   readonly onProvider: () => void;
 }
@@ -67,7 +98,7 @@ export interface IdentityConfirm {
   readonly reset: () => void;
 }
 
-type Via = "choose" | "password" | "code";
+type Via = "choose" | "password" | "code" | "authenticator" | "backup_code";
 
 export function useIdentityConfirm(options: IdentityConfirmOptions): IdentityConfirm {
   const part = usePartClass();
@@ -89,10 +120,10 @@ export function useIdentityConfirm(options: IdentityConfirmOptions): IdentityCon
     };
   }, []);
 
-  const confirmed = useCallback((how: ConfirmedVia) => {
+  const confirmed = useCallback((how: ConfirmedVia, accessToken: string | null = null) => {
     setVia("choose");
     setChecking(false);
-    latest.current.onConfirmed(how);
+    latest.current.onConfirmed(how, accessToken);
   }, []);
 
   const passkey = async (): Promise<void> => {
@@ -118,9 +149,12 @@ export function useIdentityConfirm(options: IdentityConfirmOptions): IdentityCon
   );
 
   let body: ReactNode;
-  if (via === "password" && methods.password !== null) {
+  const twoStep = methods.secondFactor === true;
+  if ((via === "authenticator" || via === "backup_code") && twoStep) {
+    body = <SecondFactorForm key={via} formId={formId} method={via} options={latest} onChecking={setChecking} onConfirmed={(token) => confirmed(via, token)} />;
+  } else if (via === "password" && methods.password !== null && !twoStep) {
     body = <PasswordForm formId={formId} address={methods.password} options={latest} onChecking={setChecking} onConfirmed={() => confirmed("password")} />;
-  } else if (via === "code" && methods.code !== null) {
+  } else if (via === "code" && methods.code !== null && !twoStep) {
     body = <CodeForm formId={formId} address={methods.code} options={latest} onChecking={setChecking} onConfirmed={() => confirmed("code")} />;
   } else {
     const provider = methods.provider;
@@ -130,9 +164,11 @@ export function useIdentityConfirm(options: IdentityConfirmOptions): IdentityCon
         <p data-evo-choices-label="">{text.confirmWith}</p>
         <ul className={part("providerList")}>
           {methods.passkey ? choice("passkey", <PasskeyTile />, waiting ? text.passkeyWaiting : text.usePasskey, () => void passkey(), waiting) : null}
-          {methods.password !== null ? choice("password", <OutlineTile name="lock" />, text.useYourPassword, () => setVia("password")) : null}
-          {provider !== null ? choice("provider", <ProviderTile index={provider.index} label={provider.label} />, formatMessage(text.reverifyStart, { provider: provider.label }), () => latest.current.onProvider()) : null}
-          {methods.code !== null ? choice("code", <OutlineTile name="mail" />, text.emailMeCode, () => setVia("code")) : null}
+          {twoStep ? choice("authenticator", <OutlineTile name="phone" />, text.useAuthenticatorApp, () => setVia("authenticator")) : null}
+          {twoStep ? choice("backup_code", <OutlineTile name="key" />, text.useBackupCode, () => setVia("backup_code")) : null}
+          {!twoStep && methods.password !== null ? choice("password", <OutlineTile name="lock" />, text.useYourPassword, () => setVia("password")) : null}
+          {!twoStep && provider !== null ? choice("provider", <ProviderTile index={provider.index} label={provider.label} />, formatMessage(text.reverifyStart, { provider: provider.label }), () => latest.current.onProvider()) : null}
+          {!twoStep && methods.code !== null ? choice("code", <OutlineTile name="mail" />, text.emailMeCode, () => setVia("code")) : null}
         </ul>
         {passkeyFailed ? (
           <p role="alert" className={part("message")}>
@@ -346,6 +382,140 @@ function CodeForm({ formId, address, options, onChecking, onConfirmed }: FormPro
             <span>{text.emailCodeWrong}</span>
           </p>
         ) : null}
+      </form>
+    </div>
+  );
+}
+
+type SecondFactorState = "typing" | "checking" | "wrong" | "limited";
+
+/** Confirming with the authenticator's code or a backup code (POST /second-factor/reverify). */
+function SecondFactorForm({
+  formId,
+  method,
+  options,
+  onChecking,
+  onConfirmed,
+}: {
+  readonly formId: string;
+  readonly method: "authenticator" | "backup_code";
+  readonly options: { readonly current: IdentityConfirmOptions };
+  readonly onChecking: (checking: boolean) => void;
+  readonly onConfirmed: (accessToken: string | null) => void;
+}): ReactNode {
+  const part = usePartClass();
+  const text = useLocalization();
+  const { publicConfig } = useAuthContext();
+  const labelId = useId();
+  const errorId = useId();
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [digits, setDigits] = useState("");
+  const [code, setCode] = useState("");
+  const [state, setState] = useState<SecondFactorState>("typing");
+  const [failed, setFailed] = useState(false);
+  const mounted = useRef(true);
+  const authenticator = method === "authenticator";
+
+  useEffect(() => {
+    mounted.current = true;
+    inputRef.current?.focus();
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const submit = async (event: FormEvent): Promise<void> => {
+    event.preventDefault();
+    if (state === "checking" || state === "limited") return;
+    const typed = authenticator ? digits : code.trim();
+    if (authenticator ? typed.length !== CODE_LENGTH : typed === "") {
+      inputRef.current?.focus();
+      return;
+    }
+    setState("checking");
+    setFailed(false);
+    onChecking(true);
+    const { getToken, basePath } = options.current;
+    const result = await reverifyWithSecondFactor(getToken, basePath, method, typed);
+    if (!mounted.current) return;
+    onChecking(false);
+    setDigits("");
+    setCode("");
+    if (result.ok) {
+      onConfirmed(result.accessToken);
+      return;
+    }
+    if (result.error === "refused") setState("wrong");
+    else if (result.error === "rate_limited") setState("limited");
+    else {
+      setState("typing");
+      setFailed(true);
+    }
+    inputRef.current?.focus();
+  };
+
+  const held = state === "checking" || state === "limited";
+  const wrong = state === "wrong";
+  const inputId = authenticator ? `${labelId}-input` : `${labelId}-backup`;
+  return (
+    <div data-evo-via="">
+      <p>{authenticator ? text.secondStepCodeLede : text.secondStepBackupLede}</p>
+      {state === "limited" || failed ? (
+        <p role="alert" className={part("message")} data-evo-refusal="">
+          {state === "limited" ? <EmailIcon name="clock" /> : <Icon name="alertCircle" />}
+          <span>{state === "limited" ? text.confirmRateLimited : text.confirmFailed}</span>
+        </p>
+      ) : null}
+      <form id={formId} noValidate onSubmit={(event) => void submit(event)}>
+        <label id={labelId} htmlFor={inputId}>
+          {authenticator ? text.secondStepCodeLabel : text.backupCodeLabel}
+        </label>
+        {authenticator ? (
+          <CodeField
+            labelId={labelId}
+            inputRef={inputRef}
+            digits={digits}
+            onDigits={(next) => {
+              if (held) return;
+              setDigits(next);
+              if (wrong && next !== "") setState("typing");
+            }}
+            state={wrong ? "wrong" : held ? "held" : undefined}
+            describedBy={wrong ? errorId : undefined}
+          />
+        ) : (
+          <input
+            ref={inputRef}
+            id={inputId}
+            className={part("input")}
+            type="text"
+            name="backup-code"
+            autoComplete="one-time-code"
+            autoCapitalize="characters"
+            spellCheck={false}
+            data-evo-code-input=""
+            placeholder={text.backupCodePlaceholder}
+            value={code}
+            readOnly={held}
+            aria-invalid={wrong ? true : undefined}
+            aria-describedby={wrong ? errorId : undefined}
+            onChange={(event) => {
+              setCode(event.target.value);
+              if (wrong) setState("typing");
+            }}
+          />
+        )}
+        {wrong ? (
+          <p className={part("fieldHelp")} id={errorId} data-evo-error="" role="alert">
+            <Icon name="alertCircle" size={13} />
+            <span>{authenticator ? text.emailCodeWrong : text.backupCodeWrong}</span>
+          </p>
+        ) : authenticator ? null : (
+          <p data-evo-code-note="">
+            <Icon name="checkCircle" size={13} />
+            <span>{publicConfig.emailDelivery ? text.backupCodeNoteEmail : text.backupCodeNote}</span>
+          </p>
+        )}
       </form>
     </div>
   );

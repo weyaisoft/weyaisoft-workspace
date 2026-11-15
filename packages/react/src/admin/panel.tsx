@@ -125,14 +125,16 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   const basePart = usePartClass();
   const base = useLocalization();
   const text = useAdminText();
-  const myAccounts = useUser().user?.accounts;
+  const myself = useUser().user;
+  const myAccounts = myself?.accounts;
+  const mySecondFactor = myself?.secondFactor?.authenticator === true;
   // The signed-in admin's own passkeys: a confirmation offers one when there is one this browser can use.
   const myPasskeys = usePasskeys();
   const [supported, setSupported] = useState(false);
   useEffect(() => setSupported(passkeysSupported()), []);
   const passkeyConfirm = useMemo(
-    () => ({ offered: publicConfig.passkeys && supported && myPasskeys.passkeys.length > 0, reverify: myPasskeys.reverify }),
-    [publicConfig.passkeys, supported, myPasskeys.passkeys.length, myPasskeys.reverify],
+    () => ({ offered: publicConfig.passkeys && supported && myPasskeys.passkeys.length > 0, reverify: myPasskeys.reverify, secondFactor: mySecondFactor }),
+    [publicConfig.passkeys, supported, myPasskeys.passkeys.length, myPasskeys.reverify, mySecondFactor],
   );
   // Back from reverification: the panel's marker carries only a nonce. It opens that user's confirmation only when the
   // nonce matches the pending action this tab stored before it left, unexpired and this admin's, and only for the first

@@ -4,17 +4,17 @@
 // action tried once more. The wrapped function calls fn; when fn answers { ok: false, error: "reverification_required" }
 // (core's Node helper, passed through the app's own server function) or throws an error whose data carries that code
 // (the ConvexError of @evo-auth/convex's helper), it asks the confirm-identity dialog to open with the app's title and
-// description, and once the person has confirmed it refreshes the token, so the next token's vat is current, and calls
-// fn once more. That second result is returned as it is, a throw included. Anything else from the first call is returned
+// description, and once the person has confirmed, with the token the host has made current (the one the confirmation
+// answered, or a refresh), it calls fn once more. That second result is returned as it is, a throw included. Anything else from the first call is returned
 // or thrown unchanged, and a dialog closed without a confirmation returns the first refusal.
 //
-// The dialog is the existing confirm-identity dialog, shown by whatever mounts ReverificationHostContext's host (the
-// screens of IMP-0115): the host shows the title and description as plain text, never as markup, and the neutral
-// defaults without them. With no host mounted the dialog cannot open, so the first refusal is returned as it is.
+// The dialog is the existing confirm-identity dialog, whose host AuthProvider renders once (review 16 section 17 point
+// 11): it shows the title and description as plain text, never as markup, and the neutral defaults without them, and
+// settles a confirmation only once the held token carries the new confirmation time. With no host the dialog cannot
+// open, so the first refusal is returned as it is.
 
 import { createContext, useCallback, useContext, useRef } from "react";
 
-import { useAuthContext } from "../provider/index.js";
 
 /** The app's text for the dialog; each is shown as plain text, and a default stands in for one left out. */
 export interface UseReverificationOptions {
@@ -30,7 +30,7 @@ export interface ReverificationRequest {
 
 /**
  * Opens the confirm-identity dialog for one request and settles once it closes: true when the person confirmed their
- * identity, false when they closed it without confirming.
+ * identity and the held token carries the new confirmation time, false when they closed it without confirming.
  */
 export type ReverificationHost = (request: ReverificationRequest) => Promise<boolean>;
 
@@ -85,7 +85,6 @@ export function useReverification<Args extends unknown[], Result>(
   const title = requireText(options?.title, "title");
   const description = requireText(options?.description, "description");
   const host = useContext(ReverificationHostContext);
-  const { getToken } = useAuthContext();
   const latest = useRef(fn);
   latest.current = fn;
 
@@ -95,10 +94,9 @@ export function useReverification<Args extends unknown[], Result>(
       if (!isReverificationRequired(first) || host === null) return unwrap(first);
       const request: ReverificationRequest = { ...(title === undefined ? {} : { title }), ...(description === undefined ? {} : { description }) };
       if (!(await host(request))) return unwrap(first);
-      // The token after the confirmation carries the new vat; the action's server reads it from there.
-      await getToken({ force: true });
+      // The host settled once the held token carries the new vat; the action's server reads it from there.
       return latest.current(...args);
     },
-    [host, getToken, title, description],
+    [host, title, description],
   );
 }

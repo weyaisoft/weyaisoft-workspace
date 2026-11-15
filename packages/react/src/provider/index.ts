@@ -18,6 +18,7 @@ export type {
   PublicProvider,
   PublicProviderIcon,
   PublicRole,
+  PublicSecondFactor,
   SetActiveOutcome,
   SignedInInitialState,
   SignedOutInitialState,

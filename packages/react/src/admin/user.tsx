@@ -19,18 +19,27 @@
 // points to ban or delete (review 14 section 8). When ban, unban or delete is refused with
 // reverification_required and the signed-in admin has a passkey this browser can use, the confirmation offers "Use a
 // passkey" beside the provider (section 8); a passkey confirms in place and the action is sent again.
+//
+// Two-step sign-in (ARC-0123, REQ-0190): the overview shows the user's two-step sign-in in a block after Passkeys: On
+// with since when and the backup codes left, or the no-factor line, and Remove behind a confirmation that needs the
+// admin's recent confirmation of identity, like ban and delete. There is no Remove on the admin's own account or
+// another admin's. The confirmation says "They'll get an email." only when the user has an email address and
+// publicConfig's emailDelivery is true. An admin with an authenticator confirms with a passkey, the authenticator code
+// or a backup code (review 16 section 8).
 
 import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
 
 import { Avatar, avatarHue } from "../components/avatar.js";
 import { Dialog } from "../components/dialog.js";
 import { IdentityChoices } from "../components/confirmIdentity.js";
+import { useIdentityConfirm } from "../components/identityConfirm.js";
 import { OutlineTile, PasskeyTile, ProviderTile } from "../components/icons.js";
 import { forgetPending, readStoredPending, returnPathWith, reverifyProvider, reverifyUrl, storePending } from "../components/reverify.js";
 import { describeUserAgent } from "../components/userAgent.js";
 import { navigation } from "../controls/navigate.js";
 import type { PasskeyActionResult, UserAccount } from "../hooks/index.js";
 import { formatMessage } from "../localization/index.js";
+import { useAuthContext } from "../provider/index.js";
 import { OrgMark, RoleBadge, roleLabel } from "../components/organizations/shared.js";
 import type { AdminMembership, AdminPasskey, AdminSession, DetailAccount, Outcome, SessionList, UserDetail, WriteAction } from "./api.js";
 import { Badge, Button, EmptyState, IdChip, JsonView, ProviderChip, StatusBadge } from "./bits.js";
@@ -46,6 +55,8 @@ export type UserTab = "overview" | "sessions" | "events";
 export interface PasskeyConfirm {
   readonly offered: boolean;
   readonly reverify: () => Promise<PasskeyActionResult>;
+  /** True when the signed-in admin has an authenticator: they confirm with it or a backup code, and no provider. */
+  readonly secondFactor?: boolean;
 }
 
 /** A confirmation the page should open once the user is loaded: one the admin came back to from reverification. */
@@ -86,7 +97,7 @@ export function readReturned(value: string, me: string): PendingAction | null {
   if (entry === null) return null;
   const { me: owner, action, userId } = entry;
   if (typeof owner !== "string" || !USER_ID.test(owner) || owner !== me) return null;
-  if (action !== "ban" && action !== "unban" && action !== "delete") return null;
+  if (action !== "ban" && action !== "unban" && action !== "delete" && action !== "second-factor/remove") return null;
   if (typeof userId !== "string" || !USER_ID.test(userId)) return null;
   return { action, userId };
 }
@@ -141,6 +152,7 @@ interface ConfirmProps {
 
 function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyConfirm, returnFocus, onClose, onDone }: ConfirmProps): ReactNode {
   const { api, part, basePart, text, base, config, me, lost, backToUsers } = usePanel();
+  const { getToken } = useAuthContext();
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const sendingRef = useRef(false);
@@ -153,6 +165,18 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
   const provider = labelOf(config, reverifyProvider(myAccounts, config) ?? config.providers[0]?.id ?? "");
   const providerId = reverifyProvider(myAccounts, config);
   const providerChoice = providerId === null ? null : { label: labelOf(config, providerId), index: placeOf(config, providerId) };
+  // An admin with an authenticator confirms in place with it, a backup code or a passkey (review 16 section 8).
+  const twoStep = passkeyConfirm.secondFactor === true;
+  const retry = useRef<() => void>(() => undefined);
+  const codeConfirm = useIdentityConfirm({
+    methods: { passkey: passkeyConfirm.offered, password: null, provider: null, code: null, secondFactor: true },
+    intro: base.confirmIdentityNeeded,
+    getToken,
+    basePath: config.basePath,
+    reverifyWithPasskey: passkeyConfirm.reverify,
+    onConfirmed: () => retry.current(),
+    onProvider: () => undefined,
+  });
 
   // Set again on each mount: React's development double mount runs the cleanup once before the real mount.
   useEffect(() => {
@@ -185,8 +209,12 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
     sendingRef.current = false;
     setSending(false);
     if (outcome.kind === "ok") onDone(action);
+    else if (outcome.kind === "not-found" && action === "second-factor/remove") onDone(action);
     else if (outcome.kind === "reverify") {
-      if (passkeyConfirm.offered) setChoosing(true);
+      if (twoStep) {
+        codeConfirm.reset();
+        setChoosing(true);
+      } else if (passkeyConfirm.offered) setChoosing(true);
       else if (returned) setProblem("again");
       else startReverification();
     } else if (outcome.kind === "signed-out") lost();
@@ -208,8 +236,13 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
     } else if (result.error !== "cancelled") setPasskeyFailed(true);
   };
 
+  retry.current = () => {
+    setChoosing(false);
+    void confirm();
+  };
+
   const close = (): void => {
-    if (!waiting) onClose();
+    if (!waiting && !codeConfirm.busy) onClose();
   };
 
   const copy = {
@@ -224,7 +257,18 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
       busy: text.deletingUser,
       returnedText: text.deleteUserReturned,
     },
+    "second-factor/remove": {
+      icon: "trash",
+      tone: "danger",
+      title: text.removeTwoStepTitle,
+      body: text.removeTwoStepBody,
+      ok: text.removeTwoStepConfirm,
+      busy: text.removingTwoStep,
+      returnedText: text.removeTwoStepReturned,
+    },
   } as const;
+  const factor = detail.secondFactor;
+  const emailed = config.emailDelivery && detail.accounts.some((account) => account.provider === "email");
   const c = copy[action];
 
   return (
@@ -244,6 +288,8 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
           <button ref={cancelRef} type="button" className={basePart("cancelButton")} onClick={close}>
             {base.cancel}
           </button>
+          {choosing && twoStep ? codeConfirm.footerStart : null}
+          {choosing && twoStep ? codeConfirm.footerEnd : null}
           {choosing ? null : (
             <button
               type="button"
@@ -280,7 +326,33 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
           {text.deleteUserFinal}
         </p>
       ) : null}
-      {choosing ? (
+      {action === "second-factor/remove" && factor !== undefined ? (
+        <>
+          <div className={part("dialogUser")}>
+            <OutlineTile name="phone" />
+            <div>
+              <span data-evo-name="">{text.twoStepAuthenticator}</span>
+              <span data-evo-sub="">
+                {factor.enabledAt === undefined
+                  ? codesLeft(factor.backupCodesRemaining, text)
+                  : formatMessage(text.removeTwoStepSummary, { date: day(factor.enabledAt), codes: codesLeft(factor.backupCodesRemaining, text) })}
+              </span>
+            </div>
+          </div>
+          <p className={part("consequence")} data-evo-tone="warning">
+            <AdminIcon name="laptop" size={14} />
+            {text.removeTwoStepEverywhere}
+          </p>
+          {emailed ? (
+            <p className={part("consequence")} data-evo-tone="warning">
+              <AdminIcon name="mail" size={14} />
+              {text.removeTwoStepEmail}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+      {choosing && twoStep ? codeConfirm.body : null}
+      {choosing && !twoStep ? (
         <IdentityChoices
           intro={base.confirmIdentityNeeded}
           provider={providerChoice}
@@ -612,6 +684,82 @@ function PasskeysCard({ detail, passkeys, locked, onChanged }: { readonly detail
   );
 }
 
+// ---- two-step sign-in ---------------------------------------------------------------------------------------------------
+
+function codesLeft(count: number, text: ReturnType<typeof usePanel>["text"]): string {
+  return count === 0 ? text.twoStepCodesNone : count === 1 ? text.twoStepCodesLeftOne : formatMessage(text.twoStepCodesLeft, { count: String(count) });
+}
+
+/** The user's two-step sign-in: On with since when and the codes left, or the no-factor line; Remove unless locked. */
+function TwoStepCard({ detail, factor, locked, removed, onRemove }: { readonly detail: UserDetail; readonly factor: NonNullable<UserDetail["secondFactor"]>; readonly locked: boolean; readonly removed: boolean; readonly onRemove: (opener: HTMLButtonElement) => void }): ReactNode {
+  const { part, text, config } = usePanel();
+  const titleId = useId();
+  const emailed = config.emailDelivery && detail.accounts.some((account) => account.provider === "email");
+  return (
+    <section className={part("adminCard")} aria-labelledby={titleId}>
+      <div className={part("cardHeader")}>
+        <h3 id={titleId} className={part("cardTitle")}>
+          <AdminIcon name="shieldCheck" />
+          {text.twoStepTitle}
+        </h3>
+        <div data-evo-end="">
+          {factor.authenticator ? (
+            <Badge tone="success" small dot>
+              {text.twoStepOn}
+            </Badge>
+          ) : (
+            <Badge small>{text.twoStepOff}</Badge>
+          )}
+        </div>
+      </div>
+      {factor.authenticator ? (
+        <ul data-evo-accounts="">
+          <li className={part("account")} data-evo-passkey="">
+            <OutlineTile name="phone" />
+            <div>
+              <div data-evo-account-top="">
+                <b>{text.twoStepAuthenticator}</b>
+              </div>
+              {factor.enabledAt === undefined ? null : (
+                <div data-evo-account-line="" data-evo-numeric="">
+                  <AdminIcon name="calendar" size={13} />
+                  <time dateTime={isoOf(factor.enabledAt)}>{formatMessage(text.twoStepOnSince, { date: day(factor.enabledAt) })}</time>
+                </div>
+              )}
+              <div data-evo-account-line="" data-evo-numeric="">
+                <AdminIcon name="key" size={13} />
+                <span>{codesLeft(factor.backupCodesRemaining, text)}</span>
+              </div>
+            </div>
+            {locked ? null : (
+              <button type="button" className={part("button")} data-evo-variant="danger-soft" data-evo-size="sm" aria-label={formatMessage(text.twoStepRemoveLabel, { name: detail.displayName })} onClick={(event) => onRemove(event.currentTarget)}>
+                <AdminIcon name="trash" size={14} />
+                {text.twoStepRemove}
+              </button>
+            )}
+          </li>
+        </ul>
+      ) : (
+        <>
+          <p data-evo-notice="" data-evo-card-pad="">
+            {text.twoStepNone}
+          </p>
+          {removed ? (
+            <p role="status" data-evo-card-pad="" data-evo-removed-line="">
+              <AdminIcon name="checkCircle" size={14} />
+              <span>{formatMessage(emailed ? text.twoStepRemovedLineEmail : text.twoStepRemovedLine, { name: detail.displayName })}</span>
+            </p>
+          ) : null}
+        </>
+      )}
+      <div data-evo-card-footer="" data-evo-note="">
+        <AdminIcon name="info" size={13} />
+        <span>{formatMessage(text.twoStepNote, { name: detail.displayName })}</span>
+      </div>
+    </section>
+  );
+}
+
 // ---- organisations -----------------------------------------------------------------------------------------------------
 
 /**
@@ -769,7 +917,7 @@ function PasswordState({ account, name }: { readonly account: DetailAccount; rea
   );
 }
 
-function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void; readonly onTab: (tab: UserTab) => void }): ReactNode {
+function Overview({ detail, sessions, locked, onChanged, onTab, twoStepRemoved, onRemoveTwoStep }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void; readonly onTab: (tab: UserTab) => void; readonly twoStepRemoved: boolean; readonly onRemoveTwoStep: (opener: HTMLButtonElement) => void }): ReactNode {
   const { part, text, base, config } = usePanel();
   const ids = { details: useId(), metadata: useId(), accounts: useId(), sessions: useId() };
   const primary = detail.accounts[0];
@@ -913,6 +1061,9 @@ function Overview({ detail, sessions, locked, onChanged, onTab }: { readonly det
           </ul>
         </section>
         {detail.passkeys === undefined ? null : <PasskeysCard detail={detail} passkeys={detail.passkeys} locked={locked} onChanged={onChanged} />}
+        {detail.secondFactor === undefined || config.secondFactor === undefined ? null : (
+          <TwoStepCard detail={detail} factor={detail.secondFactor} locked={locked} removed={twoStepRemoved} onRemove={onRemoveTwoStep} />
+        )}
         <section className={part("adminCard")} aria-labelledby={ids.sessions}>
           <div className={part("cardHeader")}>
             <h3 id={ids.sessions} className={part("cardTitle")}>
@@ -982,6 +1133,8 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
   const [dialog, setDialog] = useState<{ readonly action: WriteAction; readonly returned: boolean } | null>(null);
   const banRef = useRef<HTMLButtonElement>(null);
   const deleteRef = useRef<HTMLButtonElement>(null);
+  const twoStepRef = useRef<HTMLButtonElement | null>(null);
+  const [twoStepRemoved, setTwoStepRemoved] = useState(false);
   const tabIds = { overview: useId(), sessions: useId(), events: useId() };
   const panelId = useId();
 
@@ -1016,6 +1169,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
     if (pending.userId !== detail.id || locked) return;
     const banned = detail.bannedAt !== null;
     if ((pending.action === "ban" && banned) || (pending.action === "unban" && !banned)) return;
+    if (pending.action === "second-factor/remove" && detail.secondFactor?.authenticator !== true) return;
     setDialog({ action: pending.action, returned: true });
   }, [pending, detail, locked, onPendingSeen]);
 
@@ -1023,6 +1177,12 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
     if (detail === null) return;
     setDialog(null);
     const name = detail.displayName;
+    if (action === "second-factor/remove") {
+      notify(text.toastTwoStepRemoved);
+      setTwoStepRemoved(true);
+      reload();
+      return;
+    }
     if (action === "delete") {
       notify(formatMessage(text.toastDeleted, { name }));
       backToUsers();
@@ -1199,7 +1359,19 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
         </div>
       ) : null}
       <div id={panelId} role="tabpanel" aria-labelledby={tabIds[tab]} data-evo-tab-panel="">
-        {tab === "overview" ? <Overview detail={user} sessions={sessions} locked={locked} onChanged={reload} onTab={onTab} /> : null}
+        {tab === "overview" ? <Overview
+            detail={user}
+            sessions={sessions}
+            locked={locked}
+            onChanged={reload}
+            onTab={onTab}
+            twoStepRemoved={twoStepRemoved}
+            onRemoveTwoStep={(opener) => {
+              twoStepRef.current = opener;
+              setTwoStepRemoved(false);
+              setDialog({ action: "second-factor/remove", returned: false });
+            }}
+          /> : null}
         {tab === "sessions" ? <SessionsCard detail={user} sessions={sessions} locked={locked} onChanged={reload} /> : null}
         {tab === "events" ? (
           <section className={part("surface")} data-evo-clip="" aria-label={text.tabEvents}>
@@ -1215,7 +1387,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
           returned={dialog.returned}
           myAccounts={myAccounts}
           passkeyConfirm={passkeyConfirm}
-          returnFocus={dialog.action === "delete" ? deleteRef : banRef}
+          returnFocus={dialog.action === "delete" ? deleteRef : dialog.action === "second-factor/remove" ? twoStepRef : banRef}
           onClose={() => setDialog(null)}
           onDone={done}
         />
