@@ -205,6 +205,7 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .text-body p { margin: 0 0 0.6em; text-wrap: balance; text-wrap: pretty; }
 .text-body p:last-child { margin-bottom: 0; }
 .text-value { font-weight: 650; font-variant-numeric: tabular-nums; }
+.text-value-whole { font-weight: inherit; font-variant-numeric: inherit; }
 /* A setting field (src/setting-field.tsx): label, value with its unit, provenance tag and reset in one row that wraps
    on a narrow screen, and a refusal on its own line below. */
 .setting-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }

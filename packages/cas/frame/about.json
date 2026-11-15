@@ -1,0 +1,103 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.about",
+  "type": {
+    "id": "panel",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.about.title",
+    "help_key": "cas.about.help",
+    "intent": "Say what this app is and what it was built against.",
+    "description": "The About dialog: the app's title and description, the core and setting catalogue it was built against, its schema index and how many capsules it has. The app's brand opens it, about the app drawn."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "ports": [
+    {
+      "name": "title",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "description",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "has_description",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    },
+    {
+      "name": "core",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000000,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "setting_catalogue",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000000,
+        "unit": "count"
+      }
+    },
+    {
+      "name": "schema_index",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "capsules",
+      "direction": "in",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 1000000,
+        "unit": "count"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.target": "about",
+    "layout.child_gap": 12
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

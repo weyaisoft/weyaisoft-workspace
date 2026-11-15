@@ -2,8 +2,9 @@
 // @vitest-environment node
 // trace: REQ-0032 IMP-0018 TST-0016
 // Ticket 2095 spec, in the built app with CAS's emitted image (nothing rebuilt or changed here). At 1440, 375 and 320 px
-// the header's brand (a button in cas.header's heading reading "Capsuleer") opens the About panel by click and by
-// keyboard (Enter and Space). The panel is a modal dialog that fits the viewport, has the keyboard on its close button,
+// the header's brand (a button in cas.header's heading reading "Capsuleer") opens the About dialog (BRN-0124: the
+// cas.about capsule, src/dialog.tsx) by click and by keyboard (Enter and Space). The panel is a modal dialog that fits
+// the viewport, has the keyboard on its close button,
 // leaves the frame behind it where it was, and closes with Escape, giving focus back to the brand. The contract is in
 // src/about.test.tsx's header.
 // Ticket 2141 expected red: CAS lacks cas.about.open_named and the brand still says "About this app".
@@ -78,7 +79,7 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(text).toContain(cas.text['en-GB']['cas.app.title'].text)
     expect(text).toContain(cas.capsules['cas.app'].text.description)
     expect(text).toContain(cas.built_against.schema_index.slice(0, 12))
-    expect(text).toContain(String(Object.keys(cas.capsules).length))
+    expect(text).toContain(Object.keys(cas.capsules).length.toLocaleString('en-GB'))
     expect(text).not.toMatch(/cas\.about\./)
     // It fits the viewport and doesn't make the page scroll sideways.
     const box = await dialog.boundingBox()
@@ -90,7 +91,7 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(await dialog.evaluate(d => getComputedStyle(d).backgroundColor), 'theme surface').toBe(rgb('surface_2'))
     expect(await dialog.evaluate(d => getComputedStyle(d).color), 'theme text').toBe(rgb('text'))
     // The keyboard is on its close button, and the frame behind it hasn't moved or closed a bar.
-    const close = dialog.getByRole('button', { name: cas.text['en-GB']['cas.about.close'].text })
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
     expect(await close.evaluate(b => b === document.activeElement), 'focus moves to the close button').toBe(true)
     expect(await frame(page)).toEqual(before)
     await page.keyboard.press('Escape')
@@ -152,7 +153,7 @@ test('D2 the close button closes About too, at the narrowest width', async () =>
     await brand.click()
     const dialog = page.getByRole('dialog')
     await expect.poll(() => dialog.count()).toBe(1)
-    const close = dialog.getByRole('button', { name: cas.text['en-GB']['cas.about.close'].text })
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
     expect(await close.evaluate(c => c === document.activeElement)).toBe(true)
     await close.click()
     await expect.poll(() => dialog.count()).toBe(0)

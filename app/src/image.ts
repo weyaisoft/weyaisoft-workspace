@@ -225,13 +225,25 @@ export function resolveProps(id: string, contract: Contract, supplied: unknown):
 }
 
 export interface Placement { parent: string; host: string; order: number }
+// BRN-0124: a capsule whose placement.target is about or help is a dialog the frame draws over everything while it is
+// open (src/dialog.tsx), never in its home's host: about opens from the app's brand, about the app drawn; help opens
+// from the keymap's help action, about the capsule it was raised on.
+export const DIALOG_TARGETS = ['about', 'help'] as const
+export type DialogTarget = typeof DIALOG_TARGETS[number]
+export function dialogTarget(capsule: Capsule | undefined): DialogTarget | undefined {
+  const target = capsule && setting(capsule, 'placement.target')
+  return (DIALOG_TARGETS as readonly unknown[]).includes(target) ? target as DialogTarget : undefined
+}
+// A target that keeps the capsule at its home: home itself, a float, or a dialog.
+export const keepsHome = (target: unknown) => target === undefined || target === 'home' || target === 'float' ||
+  (DIALOG_TARGETS as readonly unknown[]).includes(target)
 export function placement(capsule: Capsule): Placement | undefined {
   const target = setting(capsule, 'placement.target')
   let parent = capsule.home?.capsule, host = capsule.home?.host
-  // A float keeps its logical home (and keyboard position), but no longer occupies a layout box there.
-  if (target !== 'home' && target !== 'float' && target !== undefined) {
+  // A float keeps its logical home (and keyboard position), but no longer occupies a layout box there; nor does a dialog.
+  if (!keepsHome(target)) {
     if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target))
-      throw Error('Placement target must be home, float or capsule-id/host.')
+      throw Error('Placement target must be home, float, about, help or capsule-id/host.')
     ;[parent, host] = target.split('/')
   }
   if (!parent || !host) return undefined
