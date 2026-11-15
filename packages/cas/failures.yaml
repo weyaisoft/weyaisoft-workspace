@@ -475,3 +475,11 @@ failures:
     status: closed
     fix: 'PR 718: add_rule and wire work in a program''s nodes, add_output declares and feeds an output, and bind takes a program output as a port''s source'
     test: {file: app/convex/agent-logic.test.ts, name: 'an agent makes a program whose output a text shows: rules in its nodes, an output fed by one, and a text bound to it'}
+  - id: FAIL-0059
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'An input had no way to draw a send button, so a journal note could be saved only with Enter, and a text input kept a fixed width in a full-width card.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 730: the input contract takes submit_key, a button after the field that sends as Enter does, and a filled input takes its capsule''s width'
+    test: {file: app/input-submit-browser.test.mjs, name: 'a submit_key button sends what is typed as Enter does, and a filled input is as wide as its capsule'}
