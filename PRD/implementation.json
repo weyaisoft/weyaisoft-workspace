@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 129,
+  "revision": 130,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -39373,11 +39373,11 @@
     },
     {
       "id": "IMP-0116",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 16 section 12 step 8: the guides for the second factor",
       "description": "Builds the guides for ARC-0111, ARC-0112, ARC-0118, ARC-0119 and ARC-0121 as built (REQ-0179, REQ-0181, REQ-0182, REQ-0184, REQ-0185, REQ-0187, and REQ-0191, which no architecture item implements). docs/second-factor.md (new): the secondFactor settings, enabled and required; which sign-ins lead to a second step and that a passkey sign-in does not; that an existing passkey passes the step but does not turn two-step on; the methods; backup codes and that they are shown twice only; the limits, and that there is no turn-off after repeated failures and why; recovery, that email is not a way back and that an admin or evo-auth-server users second-factor remove removes the factor, with the notice; that confirming identity for a user with a second factor needs a passkey, an authenticator code or a backup code; that an app relying on the hub's second step should leave its own off; the spike's result on Convex; and what stays out, each with its reason and its gap number (REQ-0191). EVO_AUTH_SECOND_FACTOR_KEY: that it is its own variable, why it is not derived from EVO_AUTH_SECRET, and that replacing it means every user sets up their authenticator again. docs/configuration.md and docs/command-line.md say the same of the setting and of the key in init and check, and docs/security-model.md states the pending challenge, the replay rule, the sealed secret and the second-factor limits. docs/email-password.md says that the password minimum does not drop by itself, that password.minLength already goes down to 8 and that NIST's 8 applies only when a second factor is required, and that the app chooses. docs/react.md and docs/convex.md document requireRecentVerification, useReverification and the vat claim, that an app's own action does not use the reverification up, and the maxAgeSeconds bounds. docs/server.md and docs/upgrading.md say SQLite goes to schema versions 6 and 7. docs/hub.md says which setting applies to which sign-in and that the hub's own second step runs before it hands the person to the client. docs/second-factor.md also says that an authenticator can be replaced while one exists, the old one working until the new one is confirmed and the backup codes kept; the four notices, which action sends each and that nothing is sent without an email account or email.sender; that evo-auth-server check prints a WARNING: line with the count of factors left behind while enabled is off, and exits 0; that a person who has a passkey and no authenticator under required contacts the admin, who removes the passkey; and that the set-up screen always offers the secret as text. docs/react.md says useReverification(fn, { title?, description? }) and its defaults (review 16 sections 13 and 14). Build order (review 16 section 12, REQ-0192): last. Depends on: IMP-0113, IMP-0115. Paths it may change: docs/second-factor.md (new), docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/email-password.md, docs/react.md, docs/convex.md, docs/server.md, docs/upgrading.md, docs/hub.md, docs/reference/**. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0197. Review 16 sections 16 and 17 (records pass 37): the guides also make these statements. docs/server.md says SQLite is at schema version 7 (it still names an older one), the evo-auth-server users second-factor remove command, the WARNING: line of evo-auth-server check, and the email job's failure log event, email.send_failed, which is logged and never retried. docs/second-factor.md says the removal notice needs email sign-in or two-step sign-in to be on, because the email job has no key when both are off and a notice queued then is left unsent (section 16 point 2), and that a credential or access change (a password reset or change, removing or replacing the second factor, a ban, revoke-all, user deletion, unlinking an account, removing a passkey, an address change) cancels the user's pending sign-ins (section 17 point 1); docs/security-model.md states the same. docs/react.md and docs/convex.md say that apps read the confirmation time as verifiedAt, in milliseconds and null when never confirmed, on getAuth's signed-in state and getEvoIdentity's identity, with ages compared in whole seconds, and that the JSON reverify routes need the caller's refresh cookie, answer 401 invalid_refresh without it and answer { done, accessToken, expiresAt } (section 17 points 5 and 7). docs/hub.md says that \"sign in again\" at the shared sign-in server is a fresh sign-in, with the hub's own second step, for a user who has two-step sign-in, and comes back with a newer auth_time (section 17 point 12). No path of this item changes: docs/server.md and docs/hub.md are already listed.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -39537,7 +39537,23 @@
           "review_note": "Read IMP-0115 r4 (records pass 37, review 16 sections 16 and 17): the drawn mockups are reference only and the screens are built straight into the existing components, with screenshots shown to the owner (the owner's ruling of 15 November 2026); the sign-in screen cancels a pending step before another first factor (section 17 point 3); EvoAuthProvider provides the dialog host (point 11). This item was revised in the same pass with that in view."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/second-factor.md",
+          "check": "reviewer A on 6c3fc1cf, once each: pnpm build passed; pnpm check:docs, docs/reference/configuration.md and docs/reference/errors.md match the generated output; pnpm check:snippets, the documented snippets and every fixture behaved as required (reviewer A's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "docs/security-model.md",
+          "check": "reviewer A read each statement of the ten guides against the code on the branch and fixed the four that were false (6c3fc1cf)",
+          "result": "pass"
+        },
+        {
+          "path": "docs/react.md",
+          "check": "the builder's checks on 55233612: pnpm build, pnpm check:docs, pnpm check:snippets, pnpm lint exit 0 (the builder's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39554,6 +39570,10 @@
         {
           "revision": 4,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001): the guides state review 16 sections 16 and 17: schema version 7, users second-factor remove, the check WARNING: line and the job's failure log event in docs/server.md; the removal notice's condition; pending sign-ins cancelled by a credential or access change; verifiedAt and the JSON reverify routes; and the hub's \"sign in again\"."
+        },
+        {
+          "revision": 5,
+          "summary": "Built on branch t3/second-factor-guides (55233612, then 6c3fc1cf) and merged into main on 15 November 2026 (merge commit 179aa985), reviewed at normal size: reviewer A read the ten guides against the code, made four statements true of it (an emailed link answers the secondFactor member as JSON and only a provider's callback redirects with the marker; the onSignIn hook waits for the second step with the session and the sign_in event; ending every session is the server API's revokeAllSessions, the command line having no such command; storage compares backup-code hashes and steps and never opens a secret) and listed five triage points; the fixes were wording only, so no second reviewer. Written: docs/second-factor.md (new) and sections in security-model.md, configuration.md, command-line.md, email-password.md, react.md (requireRecentVerification, useReverification, vat and verifiedAt only), convex.md, server.md, upgrading.md and hub.md, with the statements of review 16 sections 16 and 17 that the item lists. The lead added two sentences after the merge (98ba1a93): the account label's full fallback, and the server API's removeSecondFactor as the way to remove a factor on Convex, with emailJob for its notice. Where the records and the code differed: the provider component is AuthProvider, not EvoAuthProvider (the lead's slip in review 16 section 17 point 11, since corrected there; the records still carry the wrong name in ARC-0018, ARC-0121, ARC-0123, IMP-0115 and TST-0193, to be corrected at the next records pass); section 17 point 1 says revoke-all by the command line, and the command line has no such command; the generated text of reverification.maxAgeSeconds still says it is for account deletion; the records give a gap number for only three of the exclusions. Review triage (reviewer A's ledger): L5, with secondFactor.enabled off a person with a leftover authenticator could confirm their identity only with a passkey: ruled in section 17 point 13 (the restriction applies only while the setting is on) and being built on its own branch, which also corrects the guide's paragraph. L6, recovery named no way for Convex: fixed by the lead in 98ba1a93. L7, the account label's fallback was incomplete: fixed by the lead in 98ba1a93. L8, security-model.md's count of nine admin routes: the user admin routes are nine in packages/core/src/handler/table.ts; the organisation admin routes are not counted in that sentence, which this task did not write. L9, the statements about what a screen shows (docs/second-factor.md, What the React screens do; docs/react.md, AuthProvider shows the dialog once and the two default strings; docs/hub.md, the step on the hub's own sign-in page) match REQ-0189, REQ-0190 and section 17 points 3 and 11 and are to be checked against the built screens when IMP-0115 merges. Statements the builder derived that no record holds: after the key is replaced an authenticator code is answered 503 unavailable and backup codes are refused as wrong; guessing a code with 3 valid values in a million at 10 tries per 15 minutes takes about a year on average. Not written: a section in docs/rotating-secrets.md for replacing EVO_AUTH_SECOND_FACTOR_KEY (outside the item's paths); whether email.templates can override the four notices; docs/react.md's provider table lacks secondFactor in the publicConfig list (IMP-0115's part). Not checked: any browser; the lead did not rerun the docs checks after its two prose sentences, which add no sample and touch no generated file."
         }
       ]
     },
@@ -45237,8 +45257,8 @@
         {
           "id": "IMP-0116",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0116 r4 (records pass 37, review 16 sections 16 and 17): the guides state review 16 sections 16 and 17: schema version 7, users second-factor remove, the check WARNING: line and the job's failure log event in docs/server.md; the removal notice's condition; pending sign-ins cancelled by a credential or access change; verifiedAt and the JSON reverify routes; and the hub's \"sign in again\". No change was made in this item for it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0116 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
