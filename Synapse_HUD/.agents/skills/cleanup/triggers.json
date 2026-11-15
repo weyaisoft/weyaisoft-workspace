@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "work": "cleaning up after work",
+  "files": [],
+  "commands": [
+    "git worktree remove",
+    "git worktree prune",
+    "git branch",
+    "housekeeping.py",
+    "rm",
+    "rmdir",
+    "remove-item"
+  ],
+  "tools": [],
+  "brief": [
+    "clean up",
+    "clean-up",
+    "cleanup",
+    "leftovers",
+    "merged branches",
+    "free up space",
+    "disk space",
+    "delete the captures"
+  ],
+  "prompt": [
+    "clean up",
+    "clean-up",
+    "cleanup",
+    "clean them up",
+    "leftovers",
+    "merged branches",
+    "disk is full",
+    "drive is full",
+    "is full again",
+    "lying around",
+    "left running",
+    "merged worktrees",
+    "finished worktrees"
+  ]
+}

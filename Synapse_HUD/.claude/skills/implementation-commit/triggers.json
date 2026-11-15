@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "work": "committing a change",
+  "files": [],
+  "commands": [
+    "git commit"
+  ],
+  "tools": [],
+  "brief": [],
+  "prompt": []
+}
