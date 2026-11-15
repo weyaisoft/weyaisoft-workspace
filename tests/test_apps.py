@@ -166,6 +166,18 @@ class FillTests(unittest.TestCase):
                                               "App 8"])
         self.assertEqual(self.store.check(), [])
 
+    def test_a_locked_dock_is_not_filled_until_unlocked(self):
+        """review/dock-controls: a fill that did not finish runs again at the next start; by then the owner may have
+        locked the dock, and a locked dock is not added to (Synapse_Overlay's lock)."""
+        dock = self.store.get("hud.programs")
+        self.store.update("hud.programs", {"settings": {**dock["settings"], "frame": {"locked": True}}},
+                          dock["revision"])
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertEqual(runs["hud.programs.fill"]["state"], "failed")
+        self.assertIn("locked", runs["hud.programs.fill"]["error"])
+        self.assertEqual((self.windows.asked, self.buttons()), ([], ["T3 Code"]))
+        self.assertIsNotNone(self.store.get("hud.programs.fill"))  # Kept: it fills once the dock is unlocked.
+
     def test_an_agents_at_start_behaviour_never_runs_as_owner(self):
         shipped = self.store.get("hud.programs.fill")
         self.store.create({**{k: v for k, v in shipped.items() if k != "revision"},

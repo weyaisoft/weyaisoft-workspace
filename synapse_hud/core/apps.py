@@ -32,7 +32,7 @@ from contextlib import contextmanager
 from ctypes import HRESULT, POINTER, WINFUNCTYPE, byref, c_void_p, c_wchar_p, wintypes
 from pathlib import Path
 
-from .capabilities import NODE_ID, Capability
+from .capabilities import NODE_ID, Capability, _unlocked
 from .programs import APP_ID
 
 USERASSIST = r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist"
@@ -506,6 +506,8 @@ class Fill:
         return []
 
     def run(self, ctx):
+        _unlocked(ctx.store, ctx.element["id"], "fill it")  # A locked dock is not added to; the fill waits for unlock.
+
         def work():
             self._own_icons(ctx, ctx.element)
             chosen = self.windows.most_used(ctx.inputs["count"])
