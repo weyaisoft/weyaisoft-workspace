@@ -39,7 +39,8 @@ body { margin: 0; }
 :is([data-form="rail"], [data-form="strip"], [data-form="icon"]) > .pop-out-marker { position: absolute; top: 1px; right: 1px; width: 6px; height: 6px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: var(--theme-accent); font-size: 0; }
 [data-renderer="app"] { min-height: 100dvh; border: 0; border-radius: 0; padding: clamp(8px, 2vw, 24px); background: var(--theme-wallpaper, none), var(--theme-surface); font-family: var(--theme-body_font); }
 [data-renderer="page"] { background: var(--theme-wallpaper, none), var(--theme-surface); }
-.capsule-heading { font-weight: 600; line-height: 1.5; font-size: var(--theme-title_size); }
+/* A heading that wraps (a title used as a line of help) shares its words evenly between its lines, never one word alone. */
+.capsule-heading { font-weight: 600; line-height: 1.5; font-size: var(--theme-title_size); text-wrap: balance; }
 [data-renderer="app"] > .capsule-heading { font-size: calc(var(--theme-title_size) * 1.6); margin-bottom: 16px; }
 /* A foldable capsule's fold control sits at the end of its heading (src/fold.tsx), drawn like the Help panel's close. */
 /* Its line is at least the control's 24 px, so the heading stays one line high with the control inside it. */
