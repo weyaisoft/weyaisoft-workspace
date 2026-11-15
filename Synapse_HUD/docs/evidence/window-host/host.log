@@ -1,0 +1,25 @@
+22:29:57 hud.ask: window 0x12026a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.notifications: window 0x602c2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.control: window 0x602ba blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.programs: window 0x70274 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.test: window 0x602c8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+22:29:57 hud.test.ct: window 0x602ae blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+22:29:57 hud.test.ct: shown at [60, 380, 298, 59]; foreground 0x301a6
+22:29:57 hud.programs: shown at [618, 692, 44, 44]; foreground 0x301a6
+22:29:57 hud.test: shown at [60, 180, 298, 48]; foreground 0x301a6
+22:29:57 hud.notifications: shown at [750, 16, 120, 44]; foreground 0x301a6
+22:29:58 hud.control: shown at [878, 16, 386, 44]; foreground 0x301a6
+22:30:52 hud.test: field focused with the foreground
+22:30:52 hud.test: field focused with the foreground
+22:30:57 hud.test: field blurred; foreground given back True
+22:31:07 hud.control: pressed hud.control.edit: done
+22:31:13 hud.programs: moved by -300,-100; offsets now -300,-124
+22:31:18 hud.control: pressed hud.control.edit: done
+22:31:25 ask ask-d42018a8c2284dc6 on the surface: agent:alpha tool:move on hud.control.lights
+22:31:25 hud.ask: shown at [491, 307, 298, 145]; foreground 0x301a6
+22:31:33 ask ask-d42018a8c2284dc6: approved by the owner's click
+22:31:40 hud.ask: shown again at [491, 307, 298, 176]
+22:31:40 hud.ask: shown at [491, 307, 298, 176]; foreground 0x301a6
+22:31:40 ask ask-d44456437a879c03 on the surface: agent:alpha tool:move on hud.control.lights
+22:31:47 ask ask-d44456437a879c03: refused by the owner's click
+22:31:54 hud.notifications: shown again at [750, 16, 120, 44]

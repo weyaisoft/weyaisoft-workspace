@@ -75,13 +75,16 @@ class Events:
 
 
 class View:
-    """What is shown, as live state: parts hidden by a show capability, and the menus and docks open, each beside the
-    element that opened it. The window host (IMP-0010) draws from it and listens for changes."""
+    """What is shown, as live state: parts hidden by a show capability, the menus and docks open, each beside the
+    element that opened it, and whether edit mode is on. The window host (IMP-0010) draws from it and listens for
+    changes; a listener is called with the view and, for a show or open, the node ids shown or opened (the host brings
+    those docks to the front: an agent's raise)."""
 
     def __init__(self):
         self.lock = threading.Lock()
         self.hidden = set()
         self.opened = {}  # menu or dock id -> the element it opened beside
+        self.edit = False
         self.listeners = []
 
     def show(self, targets, mode):
@@ -91,13 +94,21 @@ class View:
                 hide = (mode == "hide") or (mode == "toggle" and node_id not in self.hidden)
                 (self.hidden.add if hide else self.hidden.discard)(node_id)
                 out[node_id] = not hide
-        self._changed()
+        self._changed([k for k, shown in out.items() if shown])
         return out
 
     def open(self, target, beside):
         with self.lock:
             self.opened[target] = beside
+        self._changed([target])
+
+    def set_edit(self, mode):
+        """Edit mode on, off or toggled; returns whether it is on."""
+        with self.lock:
+            self.edit = (not self.edit) if mode == "toggle" else (mode == "on")
+            on = self.edit
         self._changed()
+        return on
 
     def close(self, target):
         with self.lock:
@@ -108,9 +119,9 @@ class View:
         with self.lock:
             return node_id not in self.hidden
 
-    def _changed(self):
+    def _changed(self, raised=()):
         for listener in list(self.listeners):
-            listener(self)
+            listener(self, list(raised))
 
 
 class Runs:

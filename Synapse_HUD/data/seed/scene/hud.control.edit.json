@@ -13,13 +13,15 @@
     "tooltip": null,
     "hotkey": "Ctrl+Alt+E",
     "behaviour": "hud.control.edit.press",
-    "does": "Not built yet: turns edit mode on, so every dock and window can be moved and resized.",
+    "does": "Turns edit mode on, so every dock and window can be moved and resized; press again to stop.",
     "states": {
       "off": {
-        "label": "Edit: move and resize parts"
+        "label": "Edit: move and resize parts",
+        "tooltip": "Turns edit mode on, so every dock and window can be moved and resized."
       },
       "on": {
-        "label": "Stop editing"
+        "label": "Stop editing",
+        "tooltip": "Turns edit mode off: docks stay where they were moved."
       }
     }
   },

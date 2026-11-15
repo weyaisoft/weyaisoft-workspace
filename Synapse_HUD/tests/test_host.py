@@ -1,0 +1,448 @@
+"""The window host's logic that needs no window (IMP-0010): placement from a dock's settings and an edit-mode move
+written back; the no-activation patch matching the installed pywebview; the owner's answer reaching only the asking agent,
+its grant once; the edit capability; the ask surface's records hidden from agents. The windows themselves are proven
+in the Windows VM (TST-0007, docs/evidence/window-host.md), never on the owner's PC."""
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from synapse_hud.core.answers import Answers
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.services import Services
+from synapse_hud.core.store import Store
+from synapse_hud.host import patch, place
+from synapse_hud.service.tools import Refused, Tools
+
+FRAME = {"width": 1280, "height": 760, "x": 491, "y": 307}  # The ask dock at 491, 307 on a 100% work area.
+DRAWN = {"x": 491, "y": 307, "width": 300, "height": 120, "frame": FRAME}  # Its box: the dock alone.
+MONITORS = [{"name": "\\\\.\\DISPLAY2", "rect": [1280, 0, 1920, 1080], "work": [1280, 0, 1920, 1040], "primary": False},
+            {"name": "\\\\.\\DISPLAY1", "rect": [0, 0, 1280, 800], "work": [0, 0, 1280, 760], "primary": True}]
+
+
+class Placement(unittest.TestCase):
+    def test_anchor_offsets_region_and_a_move_written_back(self):
+        pl = {"anchor": "top_right", "offset_x": -16, "offset_y": 16}
+        where = place.area(pl, MONITORS)
+        self.assertEqual(where, [0, 0, 1280, 760])  # No monitor named: the primary's work area.
+        dock = place.dock_rect(pl, where, [120, 44])
+        self.assertEqual(dock, [1280 - 120 - 16, 16, 120, 44])
+        self.assertEqual(place.dock_rect({"anchor": "bottom", "offset_y": -24}, where, [200, 40]), [540, 696, 200, 40])
+        self.assertEqual(place.area({"monitor": "\\\\.\\display2", "region": {"x": 0.5, "y": 0, "width": 0.5,
+                                                                          "height": 1}}, MONITORS),
+                         [2240, 0, 960, 1040])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], scale=1.5)[:2], [1280 - 120 - 24, 24])
+        # Dragged 100 left and 50 down: the offsets carry it, so the dock is drawn where he let go.
+        moved = place.moved_offsets(pl, -100, 50)
+        self.assertEqual((moved["anchor"], moved["offset_x"], moved["offset_y"]), ("top_right", -116, 66))
+        self.assertEqual(place.dock_rect(moved, where, [120, 44])[:2], [dock[0] - 100, dock[1] + 50])
+        # The page is told where the dock sits on the work area; the window is the box the page reports back (the
+        # dock with a menu it opened upward, near the bottom), kept inside the work area. The dock does not move.
+        low = place.dock_rect({"anchor": "bottom", "offset_y": -24}, where, [82, 44])
+        self.assertEqual(place.frame(low, where, 1.0, {}, [82, 44]), {"width": 1280, "height": 760, "x": 599, "y": 692})
+        drawn = {"x": 599, "y": 342, "width": 272, "height": 394}  # Menu above the dock: from 342 down to the dock.
+        self.assertEqual(place.from_page(drawn, where, 1.0), [599, 342, 272, 394])
+        self.assertEqual(place.from_page({**drawn, "x": 1100}, where, 1.0)[0], 1280 - 272)
+        self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
+                                     [300, 60])["size"], {"width": 300, "height": 60})
+
+    def test_size_fit_kept_and_limits(self):
+        self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])
+        kept = {"sizing": {"mode": "resizable", "size": {"width": 300, "height": 200}}}
+        self.assertEqual(place.size(kept, [120, 44], 1.25), [375, 250])
+        self.assertEqual(place.size({"sizing": {"mode": "fit", "size": {"width": 300, "height": 200}}}, [120, 44], 1),
+                         [120, 44])  # A kept size counts only while the dock is resizable.
+        self.assertEqual(place.size({"frame": {"min_width": 150, "max_height": 30}}, [120, 44], 1), [150, 30])
+
+
+class Patch(unittest.TestCase):
+    def test_no_activation_patch_matches_the_installed_pywebview(self):
+        import importlib.metadata
+        import importlib.util
+        folder = Path(importlib.util.find_spec("webview").submodule_search_locations[0]) / "platforms"
+        texts = {n: (folder / n).read_text(encoding="utf-8") for n in ("winforms.py", "edgechromium.py")}
+        self.assertEqual(patch.check(importlib.metadata.version("pywebview"), texts), [])
+        self.assertTrue(patch.check("6.2.2", texts))
+        self.assertTrue(patch.check(patch.VERSION, {**texts, "winforms.py": texts["winforms.py"].replace(
+            "self.browser.webview.Focus()", "pass")}))
+
+
+class AsksAndEdit(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-host-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.perms = Permissions(self.store)
+        services = Services(self.store)
+        self.addCleanup(services.close)
+        self.hud = Behaviours(self.store, self.perms, framework_registry(System(), services))
+        self.answers = Answers(self.perms)
+        self.tools = Tools(self.store, self.perms, self.hud, self.answers)
+
+    def test_owner_answer_reaches_only_the_asking_agent_and_its_grant_works_once(self):
+        args = {"node": "hud.control.theme", "parent_id": "hud.programs"}
+        asked = self.tools.call("agent:alpha", "move", args)
+        self.assertEqual(asked["answer"], "ask")
+        ask_id = asked["ask_id"]
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "waiting")
+        self.assertEqual(self.tools.call("agent:beta", "answer", {"ask_id": ask_id})["answer"], "unknown")
+        told = []
+        self.answers.listeners.append(lambda *a: told.append(a))
+        ask = self.perms.pending()[ask_id]  # What the trusted surface does on the owner's click on Approve.
+        self.answers.give(ask, ask_id, self.perms.approve(ask_id, by="owner"))
+        self.assertEqual(told, [("agent:alpha", ask_id, "approved")])
+        self.assertEqual(self.tools.call("agent:beta", "answer", {"ask_id": ask_id})["answer"], "unknown")
+        got = self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})
+        self.assertEqual(got["answer"], "approved")
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "unknown")  # Once.
+        done = self.tools.call("agent:alpha", "move", {**args, "grant": got["grant"]})
+        self.assertEqual((done["answer"], self.store.get("hud.control.theme")["parent_id"]), ("allow", "hud.programs"))
+        again = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.control",
+                                                        "grant": got["grant"]})
+        self.assertEqual(again["answer"], "ask")  # The spent grant lets nothing through.
+
+        refused = self.tools.call("agent:alpha", "move", {"node": "hud.control.lights", "parent_id": "hud.programs"})
+        ask = self.perms.pending()[refused["ask_id"]]
+        self.perms.refuse(refused["ask_id"], by="owner")
+        self.answers.refused(ask, refused["ask_id"])
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": refused["ask_id"]})["answer"], "refused")
+        with self.assertRaises(Refused):
+            self.tools.call("agent:alpha", "answer", {"ask_id": "not-an-ask"})
+
+    def _host(self, now, rect, catch_up=False):
+        """A host whose raw input is fed by the test (Clicks.record) on the given clock; with catch_up False a page
+        message finds its raw input at once or never (no real wait)."""
+        from unittest import mock
+
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Host
+        host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0])
+        host.clicks = win32.Clicks(clock=lambda: now[0], ticks=lambda: round(now[0] * 1000))
+        patches = [mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
+                   for target, value in (("rect", lambda hwnd: list(rect)), ("scale", lambda hwnd: 1.0),
+                                         ("root", lambda hwnd: hwnd))]
+        if not catch_up:
+            patches.append(mock.patch("synapse_hud.host.host.CATCH_UP_S", 0))
+        for patcher in patches:
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        return host
+
+    @staticmethod
+    def _window(**fields):
+        import threading
+        from types import SimpleNamespace
+        return SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, **fields)
+
+    @staticmethod
+    def _click(host, now, at, window=None, where=(100, 50), x=600, y=350, injected=False, hit=1):
+        """Raw Input sees a press Windows sent to window hit and the release, at device px (x, y); the page's
+        mouse-down for it (at where, page px) comes with the press, its click 0.2 s after."""
+        now[0] = at
+        host.clicks.record(injected, x, y, ["down"], hit=hit)
+        if window is not None:
+            host.on_message(window, {"type": "down", "button": 0, "pointer": True, "x": where[0], "y": where[1]})
+        now[0] = at + 0.1
+        host.clicks.record(injected, x, y, ["up"])
+        now[0] = at + 0.2
+
+    def test_only_a_real_click_on_the_ask_drawn_answers_it(self):
+        """Made-up input (SendInput, mouse_event: Windows marks it injected), a click before the ask had been on the
+        surface answer_after_s as it is now (drawn again or moved since), a press for an ask the page did not draw, or
+        an injected press read after a real click elsewhere never answers; the owner's real click does."""
+        now, rect = [100.0], [500, 300, 300, 120]
+        host = self._host(now, rect)
+        first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
+        ask_id = first["ask_id"]
+        window = self._window(ask=True, visible=True, frame=FRAME, seq=1, drawn=DRAWN, node_id="hud.ask")
+        host.ask_shown = ask_id
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 1})  # Drawn at 100.0; counts from 101.0.
+
+        def press(at, injected=False, ask=ask_id, where=(100, 50)):
+            self._click(host, now, at, window, where, injected=injected)
+            host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask,
+                                 "x": where[0], "y": where[1]})
+            return self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"]
+
+        self.assertEqual(press(105.0, injected=True), "waiting")  # Another program's made-up click.
+        self.assertEqual(press(100.5), "waiting")  # It popped up under the pointer as he clicked something else.
+        self.assertEqual(press(105.0, ask="ask-0123456789abcdef"), "waiting")  # The page drew another ask.
+        self.assertEqual(press(105.0, where=(250, 50)), "waiting")  # The page's click was not where he clicked.
+        window.seq = 2  # Drawn again (new wording or layout): the wait starts again from when the page drew it.
+        self.assertEqual(press(106.0), "waiting")
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 2})  # At 106.2.
+        rect[0] = 520  # Moved: the wait starts again.
+        self.assertEqual(press(107.5, where=(80, 50)), "waiting")
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 2})  # At 107.7.
+        self.assertEqual(press(108.0, where=(80, 50)), "waiting")
+        self.assertEqual(press(109.0, where=(80, 50)), "approved")
+
+    def test_a_tooltip_opening_on_the_ask_does_not_restart_its_wait(self):
+        """Pointing at Approve opens its tooltip, which grows the ask window around the ask without moving it: his click
+        a moment later still answers (seen in the VM: the hover-then-click was refused)."""
+        now, rect = [100.0], [491, 307, 300, 120]
+        host = self._host(now, rect)
+        ask_id = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})[
+            "ask_id"]
+        window = self._window(ask=True, visible=True, frame=FRAME, seq=1, drawn=DRAWN, node_id="hud.ask")
+        host.ask_shown = ask_id
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 1})  # Drawn at 100.0; counts from 101.0.
+        now[0] = 100.6  # The tooltip opens above the ask (no room below): the box starts 60 px higher.
+        window.drawn = {**DRAWN, "y": 247, "height": 180, "ask": ask_id, "seq": 1}
+        rect[1], rect[3] = 247, 180
+        host.ask_seen(window, window.drawn)
+        self._click(host, now, 101.1, window, (54, 141), x=545, y=388)
+        host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask_id,
+                             "x": 54, "y": 141})
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "approved")
+
+    def test_a_pointer_resting_on_a_button_does_not_redraw_it_again_and_again(self):
+        """The page draws a button's tooltip once; drawing puts a new button under the still pointer, which must not
+        start another draw (seen in the VM: a draw every half second replaced the button under real clicks). Runs the
+        page under Node with a stand-in DOM."""
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const handlers = {}, timers = new Map(); let ids = 0, draws = 0;
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}};
+globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
+globalThis.clearTimeout = (id) => timers.delete(id);
+globalThis.SynapseDraw = {draw: () => { draws++; return {root: el()}; }};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
+const over = () => handlers.pointerover({target: {closest: (s) => s === ".key" ? {dataset: {node: "hud.ask.approve"}} : null}});
+window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
+over(); run();  // Pointed at: its tooltip is drawn.
+over(); run();  // The new button under the still pointer.
+console.log(draws);
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.stdout.strip(), "2", out.stderr)  # The model, then its tooltip: nothing more.
+
+    def test_a_dock_acts_as_owner_only_on_his_real_click(self):
+        """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click
+        does."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
+        host.on_message(window, press)
+        self.assertFalse(self.hud.view.edit)  # No mouse button seen at all.
+        self._click(host, now, 105.0, window, injected=True)
+        host.on_message(window, press)
+        self.assertFalse(self.hud.view.edit)
+        self._click(host, now, 106.0, window)
+        host.on_message(window, {**press, "pointer": False})  # A key or a script on the page, not the mouse.
+        self.assertFalse(self.hud.view.edit)
+        self._click(host, now, 107.0, window)
+        host.on_message(window, press)
+        self.assertTrue(self.hud.view.edit)
+
+    def test_a_real_click_counts_when_its_raw_input_is_read_after_the_page_message(self):
+        """Windows posts the raw input of a click as it sends the click to the page, so the page's message can reach
+        the host first: the host waits briefly for it rather than refusing the owner's real click."""
+        import threading
+
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120], catch_up=True)
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+
+        def raw_input_read():
+            host.clicks.record(False, 600, 350, ["down"], hit=1)
+            host.clicks.record(False, 600, 350, ["up"])
+
+        threading.Timer(0.05, raw_input_read).start()
+        host.on_message(window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
+        host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
+        self.assertTrue(self.hud.view.edit)
+
+    def test_each_real_click_acts_once(self):
+        """A real click counts for one page click only: another program's click at the same spot while the host waits
+        for the raw input does not run the button again (it ran twice); two real clicks run it twice."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        down = {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50}
+        press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
+        self._click(host, now, 105.0, window)
+        host.on_message(window, press)  # His click.
+        host.on_message(window, down)  # The made-up click's page messages, read before its raw input.
+        host.on_message(window, press)
+        self._click(host, now, 105.3, injected=True)
+        self.assertTrue(self.hud.view.edit)
+        for at in (106.0, 106.3):
+            self._click(host, now, at, window)
+            host.on_message(window, press)
+        self.assertTrue(self.hud.view.edit)  # Off, then on again.
+        host.on_message(window, press)
+        self.assertTrue(self.hud.view.edit)  # A third page click with no third real click.
+
+    def test_a_real_click_its_page_has_had_never_counts_for_a_later_one(self):
+        """the owner clicks an empty part of a dock (the page reports no click): his press is used up by that mouse-down.
+        A button then drawn under the pointer and another program's click there (posted to the page, no raw input)
+        do not run it, even when the page's messages reach the host out of order. It ran within CLICK_FRESH_S."""
+        import threading
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        down = {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50}
+        press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
+        now[0] = 105.0
+        host.clicks.record(False, 600, 350, ["down"], hit=1)
+        host.clicks.record(False, 600, 350, ["up"])
+        now[0] = 105.3  # The made-up click's down and press overtake his down on their way to the host.
+        later = [threading.Thread(target=host.on_message, args=(window, {**m, "_order": n}))
+                 for n, m in ((3, press), (2, down))]
+        for thread in later:
+            thread.start()
+        host.on_message(window, {**down, "_order": 1})  # His mouse-down on the empty part.
+        for thread in later:
+            thread.join()
+        self.assertFalse(self.hud.view.edit)
+        self.assertEqual(window.turn, 3)
+
+    def test_a_real_click_windows_sent_to_another_window_never_counts_for_a_dock(self):
+        """the owner clicks the window under a click-through dock: Windows sends his press to that window, so another
+        program's click posted to the dock at the same spot does not run the dock's button."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        window = self._window(ask=False, node_id="hud.control", model={"nodes": {"hud.control.edit": {}}})
+        self._click(host, now, 105.0, window, hit=2)  # Windows sent it to window 2 (under the dock).
+        host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
+        self.assertFalse(self.hud.view.edit)
+
+    def test_an_edit_drag_follows_only_real_mouse_movement(self):
+        """While the owner drags a dock in edit mode, a program moving the cursor does not move the dock: the move written
+        back is his hand's alone, with a mouse (moves) or a device that gives positions (a pen tablet, remote
+        desktop)."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        self.hud.view.set_edit("on")
+        for absolute in (False, True):
+            host.clicks = win32.Clicks(clock=lambda: now[0])
+            window = SimpleNamespace(ask=False, node_id="hud.programs", hwnd=1, dock=[500, 300, 300, 120],
+                                     closed=False, dragging=False, drawn=None)
+            # Windows posts each raw report with the cursor where it was before that report moved it (seen in the
+            # VM); a mouse moves it on from there, a tablet puts it where the hand is.
+            cursor, hand = [600, 320], [600, 320]
+
+            def report(injected, dx=0, presses=()):
+                hand[0] += 0 if injected else dx
+                host.clicks.record(injected, *cursor, presses, tuple(hand) if absolute and not injected else None)
+                cursor[0] = hand[0] if absolute and not injected else cursor[0] + dx
+
+            report(False, presses=["down"])  # His press on the title bar.
+            steps = [(False, 20), (True, 200), (False, 10)]  # Real 20 px, a program's 200 px, real 10 px; let go.
+
+            def button_down():
+                if not steps:
+                    report(False, presses=["up"])
+                    return False
+                report(*steps.pop(0))
+                return True
+
+            written = []
+            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=button_down), \
+                    mock.patch.object(host_module.win32, "cursor", side_effect=lambda: tuple(cursor), create=True), \
+                    mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                    mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+                host.drag(window, "move")
+            moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 30, 0, 1.0)
+            self.assertEqual(written[0][:2], ("hud.programs", "placement"))
+            self.assertEqual(written[0][2]["offset_x"], moved["offset_x"], f"absolute={absolute}")
+
+    def test_a_drag_cut_short_by_raw_input_stopping_keeps_only_his_move(self):
+        """Raw input stops mid-drag (the dock was hidden and no other HUD window shows): the drag ends where his hand
+        took it. The dock jumped back by every move seen before the drag, and that was written back."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        now = [100.0]
+        host = self._host(now, [500, 300, 300, 120])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.programs", hwnd=1, dock=[500, 300, 300, 120],
+                                 closed=False, dragging=False, drawn=None)
+        for x in (100, 400, 600):  # 500 px of his moves before the drag.
+            host.clicks.record(False, x, 320)
+        host.clicks.record(False, 600, 320, ["down"])
+        steps = [lambda: host.clicks.record(False, 620, 320), host.clicks.stop]  # His 20 px; then raw input stops.
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or True)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 20, 0, 1.0)
+        self.assertEqual(written[0][2]["offset_x"], moved["offset_x"])
+
+    def test_a_raw_mouse_report_with_no_device_is_injected(self):
+        """SendInput and mouse_event reach Raw Input with no device handle; a mouse's own report names its device.
+        Only the primary button counts (the right one when the buttons are swapped); moves alone are no click."""
+        from synapse_hud.host import win32
+
+        def report(device, flags, swapped=False):
+            raw = win32.RAWINPUT()
+            raw.header.hDevice, raw.mouse.usButtonFlags = device, flags
+            return win32.buttons(raw, swapped)
+
+        self.assertEqual(report(None, 0x1), (["down"], True))
+        self.assertEqual(report(0x10041, 0x2), (["up"], False))
+        self.assertEqual(report(0x10041, 0x1 | 0x2), (["down", "up"], False))  # Both in one report.
+        self.assertEqual(report(0x10041, 0x4 | 0x8 | 0x10 | 0x20), ([], False))  # Right and middle: no click.
+        self.assertEqual(report(0x10041, 0x4, swapped=True), (["down"], False))
+        self.assertEqual(report(0x10041, 0), ([], False))
+        self.assertEqual(win32.RAWMOUSE.usButtonFlags.offset, 4)  # Where Windows puts it (winuser.h).
+        self.assertEqual(win32.RAWINPUT.mouse.offset, 24 if win32.ctypes.sizeof(win32.H) == 8 else 16)
+
+    def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
+        heard = []
+        self.hud.view.listeners.append(lambda view, raised: heard.append(view.edit))
+        self.assertEqual(self.hud.run("owner", "hud.control.edit")["state"], "done")
+        self.assertTrue(self.hud.view.edit)
+        self.hud.run("owner", "hud.control.edit")
+        self.assertEqual((self.hud.view.edit, heard), (False, [True, False]))
+        self.assertEqual(self.hud.run("agent:alpha", "hud.control.edit")["state"], "waiting")  # Agents ask.
+
+    def test_ask_surface_records_are_hidden_from_agents_and_closed_to_them(self):
+        changes = []
+        self.store.listeners.append(lambda: changes.append(1))
+        for name, args in (("describe", {"node": "hud.ask"}), ("delete", {"node": "hud.ask.approve"}),
+                           ("move", {"node": "hud.ask.approve", "parent_id": "hud.control"})):
+            with self.assertRaises(Refused, msg=name):
+                self.tools.call("agent:alpha", name, args)
+        found = self.tools.call("agent:alpha", "find", {"text": "Approve"})["found"]
+        self.assertTrue(found)  # The search sees other nodes (the Approve icon), never the ask surface's.
+        self.assertFalse([n for n in found if n["id"].startswith("hud.ask")])
+        self.assertTrue([n for n in self.tools.call("owner", "find", {"text": "Approve"})["found"]
+                         if n["id"] == "hud.ask.approve"])
+        self.assertEqual(changes, [])
+        self.store.update("hud.ask", {"label": "Approve this?"}, self.store.get("hud.ask")["revision"])
+        self.assertEqual(changes, [1])  # A committed write tells the store's listeners (the host redraws).
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,30 @@
+{
+  "id": "hud.ask",
+  "parent_id": "store.surfaces",
+  "kind": "dock",
+  "label": "Approve?",
+  "description": "The trusted ask window: one ask at a time, kept above every other window; only the owner's click on Approve or Refuse answers it.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Approve?"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "centre",
+      "offset_x": 0,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "never",
+    "keep_above": true,
+    "frame": {
+      "opacity": 1,
+      "locked": true,
+      "click_through": false
+    }
+  },
+  "permissions": []
+}

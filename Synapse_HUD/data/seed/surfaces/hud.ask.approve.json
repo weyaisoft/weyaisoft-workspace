@@ -1,0 +1,20 @@
+{
+  "id": "hud.ask.approve",
+  "parent_id": "hud.ask",
+  "kind": "button",
+  "label": "Approve",
+  "description": "Approves the ask once: the caller gets a single-use grant.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Approve",
+    "icon": "icon.check",
+    "tooltip": null,
+    "hotkey": null,
+    "tone": "success",
+    "does": "Approves this ask once."
+  },
+  "settings": {},
+  "permissions": []
+}

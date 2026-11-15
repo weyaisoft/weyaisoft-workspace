@@ -1,0 +1,854 @@
+"""The window host (ARC-0011, IMP-0010): every dock its own frameless pywebview/WebView2 window, drawn by the live
+page (synapse_hud/pages/hud.html) from drawing.model(), plus the trusted ask surface.
+
+Windows. Each shown dock (a top-level dock not held hidden or hidden by a show) gets a window. Before it is ever shown
+(_prepare, on the window's thread) the flags go on in the proven order: capture exclusion while the window is not
+layered; WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW and topmost; click-through (the dock's frame.click_through, off in edit
+mode) by WS_EX_LAYERED and WS_EX_TRANSPARENT, turned off by removing only WS_EX_TRANSPARENT. The page is see-through
+(black back colour, DWM per-pixel blending, WebView2's background transparent). A window is shown without activation
+once its page has drawn; it is placed and sized from the dock's settings and what the page drew (place.py).
+
+Focus. A window can take focus only while the pointer is over one of its text fields (WS_EX_NOACTIVATE comes off on
+hover and back on leaving); a field counts as focused only while its window is the foreground, because WebView2 moves
+page focus into a field when any part of a non-activating window is clicked: a page focus without the foreground is
+blurred at once. When the field loses focus the window gives the foreground back to the window that had it.
+
+Stacking. Only a first show, the owner's mouse-down on a window and an agent's raise (a show or open of the dock through
+the view) bring a window to the front; redraws, fits and moves keep its place. After any raise, docks set keep_above
+are lifted again, and the ask surface last, so it stays above every other window.
+
+Edit mode (the view's edit flag, turned on and off by the edit capability): docks show their title bar as their
+title_bar setting says; dragging the title bar moves a dock, the corner grip resizes it, by the owner's own mouse movement
+only (Raw Input; a program moving the cursor moves nothing); on release the move is written back as the dock's
+placement offsets and the size as sizing {mode: resizable, size}. Locked docks do not move.
+
+The trusted ask surface: the dock hud.ask (in the sealed store.surfaces, which agents can neither see nor change)
+shows the oldest pending ask, naming the caller, the action and the node, above every other window. Only a real mouse
+click on its Approve or Refuse button answers it: the press and the release seen by Raw Input
+(win32.Clicks) as not injected (no SendInput or mouse_event from any program counts), the press sent by Windows to
+that window, both inside it where the page got them, pressed at least the permission defaults' answer_after_s after
+this ask was drawn there (a click meant for what was under the pointer before never answers it), on the ask the page
+drew (its press names it). Each real press is bound to the page's own mouse-down for it as that comes and used up
+there, so it counts for that click alone, never for a later one (bind_press). The host itself then calls
+Permissions.approve or refuse with by='owner' and hands the outcome to Answers (the asking agent collects its grant
+once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
+monotonic number and is never shown as a clock time.
+
+The host registers no global hotkeys, so it never takes keys Synapse_Overlay holds.
+"""
+from __future__ import annotations
+
+import json
+import os
+import queue
+import threading
+import time
+import traceback
+
+from synapse_hud.core import drawing
+from synapse_hud.core.permissions import OWNER
+from synapse_hud.core.store import NotFound, StaleRevision, StoreError
+from synapse_hud.core.tree import Tree
+from synapse_hud.pages import HUD_PAGE
+
+from . import place, win32
+
+ASK_DOCK = "hud.ask"
+ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
+APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
+TICK_S = 0.25
+DRAG_STEP_S = 0.015
+DRAG_LIMIT_S = 120
+FOCUS_SETTLE_S = 0.3
+OFFSCREEN = -32000
+CLICK_FRESH_S = 2  # A press or release older than this when the page's message arrives was not the one that sent it.
+CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its click (posted at the same time) to be read.
+ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
+CLICKS = ("press", "choose", "control", "drag")  # Page messages that act as the owner on his own click.
+
+
+def _real(event, rect, now, at, scale):
+    """A real press or release inside rect (the window, device px), where the page says it was (at: clientX, clientY
+    in page px, so a click elsewhere is not passed off as this one), seen at most CLICK_FRESH_S before now."""
+    _n, _kind, t, x, y, injected = event[:6]
+    px, py, near = rect[0] + at[0] * scale, rect[1] + at[1] * scale, 2 * scale + 2
+    return (not injected and rect[0] <= x < rect[0] + rect[2] and rect[1] <= y < rect[1] + rect[3]
+            and abs(x - px) <= near and abs(y - py) <= near and now - t <= CLICK_FRESH_S)
+
+
+def real_press(events, rect, root, now, at, scale, mark=None):
+    """The oldest primary-button press Raw Input saw, not yet used (win32.Clicks.take()), that is the owner's own press
+    where the page's mouse-down was, as (its number,), or None: real (_real), sent by Windows to the window root (a
+    press that went to another window, through a click-through dock say, is not this window's) and made after input
+    tick mark (so a press a mouse-down of this page has had is never bound again)."""
+    if not (rect and at and root):
+        return None
+    for event in events:
+        if event[1] == "down" and event[6] == root and win32.later(event[7], mark) and _real(event, rect, now, at, scale):
+            return (event[0],)
+    return None
+
+
+def real_release(events, number, rect, now, at, scale):
+    """The release of press number as (its number,), or None: the next primary-button event Raw Input saw after that
+    press, a real release (_real) where the page says the click was."""
+    if not (rect and at):
+        return None
+    after = [e for e in events if e[0] > number]
+    return (after[0][0],) if after and after[0][1] == "up" and _real(after[0], rect, now, at, scale) else None
+
+
+class Turn:
+    """A window's page messages handled in the order the page sent them (pywebview runs each on a thread of its own,
+    so a later one can overtake): order is the number the host gave the message on the window's UI thread as it came
+    (_script_notify). Waits up to ORDER_WAIT_S for the one before it; late: it did not come in its turn, so it never
+    counts as the owner's click. done() lets the next one go."""
+
+    def __init__(self, window, order):
+        self.window, self.order, self.late = window, order, False
+        if not isinstance(order, int) or isinstance(order, bool):
+            self.order = None
+            return
+        with window.turns:
+            if window.turn >= order:
+                self.late = True  # Numbered before one already let go.
+            elif not window.turns.wait_for(lambda: window.turn >= order - 1, ORDER_WAIT_S):
+                self.late = True
+
+    def done(self):
+        if self.order is not None:
+            with self.window.turns:
+                self.window.turn = max(self.window.turn, self.order)
+                self.window.turns.notify_all()
+            self.order = None
+
+
+class Api:
+    """A window's js_api: the page's only way to the host. The window it belongs to is fixed here, so a page can only
+    ever speak for itself."""
+
+    def __init__(self, window):
+        self._window = window
+
+    def page_message(self, message):
+        self._window.host.on_message(self._window, message)
+
+
+class Window:
+    def __init__(self, host, node_id, ask=False):
+        self.host, self.node_id, self.ask = host, node_id, ask
+        self.title = f"Synapse HUD {node_id}"
+        self.pw, self.hwnd = None, 0
+        self.ready = threading.Event()
+        self.lock = threading.RLock()
+        self.visible = self.shown_before = self.closed = self.dragging = False
+        self.want = False
+        self.sent = None  # The model JSON last handed to the page.
+        self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
+        self.model = None  # The model last handed to the page.
+        self.drawn = None  # The page's last drawn message.
+        self.dock = None  # The dock's rect at the last fit (device px).
+        self.frame = None  # Where the page was told the dock sits on its monitor's work area (page px).
+        self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
+        self.click_through = False
+        self.hover = self.focused = False
+        self.prev = 0  # The foreground window before a field took focus.
+        self.turns, self.turn = threading.Condition(), 0  # Page messages handled in the page's order (Turn).
+        self.press = None  # The real press bound to the page's last mouse-down (bind_press), until a click uses it.
+        self.mark = None  # The input tick a press must come after to be bound to the next mouse-down.
+        self.jobs = queue.Queue()
+        threading.Thread(target=self._work, daemon=True, name=f"window-{node_id}").start()
+
+    # The page, through a worker: pywebview's run_js waits for the page, so never on the window or bridge threads.
+
+    def _work(self):
+        while True:
+            job = self.jobs.get()
+            if job is None:
+                return
+            draws = [job] if job[0] == "draw" else []
+            while job[0] == "draw":  # Only the newest model matters.
+                try:
+                    nxt = self.jobs.get_nowait()
+                except queue.Empty:
+                    break
+                if nxt is None:
+                    return
+                if nxt[0] != "draw":
+                    self.jobs.put(nxt)
+                    break
+                draws.append(nxt)
+            job = draws[-1] if draws else job
+            try:
+                if self.closed or not self.ready.wait(60):
+                    continue
+                if job[0] == "draw":
+                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({job[1]}, {job[2]})")
+                elif job[0] == "js":
+                    self.pw.run_js(job[1])
+            except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
+                self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
+
+    def draw(self, model):
+        text = json.dumps(model, ensure_ascii=False, separators=(",", ":"))
+        with self.lock:
+            if text == self.sent:
+                return False
+            self.sent, self.model = text, model
+            self.seq += 1
+            seq = self.seq
+        self.jobs.put(("draw", text, seq))
+        return True
+
+    # The window.
+
+    def create(self, webview):
+        work = place.work({}, win32.monitors())
+        self.host.by_title[self.title] = self  # Before: once the loop runs, the window is made (and prepared) inside.
+        self.pw = webview.create_window(
+            self.title, url=str(HUD_PAGE), js_api=Api(self), width=work[2], height=work[3], x=OFFSCREEN,
+            y=OFFSCREEN, resizable=False, min_size=(1, 1), frameless=True, easy_drag=False, shadow=False, focus=False,
+            on_top=False, transparent=True, background_color="#000000", text_select=False, zoomable=False,
+            draggable=False)
+
+    def prepared(self, browser):
+        """On the window's thread, before it is ever shown: the ARC-0011 flags in the proven order."""
+        self.hwnd = browser.Handle.ToInt64()
+        blended = win32.see_through(self.hwnd)
+        excluded = win32.exclude_from_capture(self.hwnd)  # Not layered yet: Windows refuses it after.
+        self.click_through = self.host.wants_click_through(self)
+        flags = win32.WS_EX_NOACTIVATE | win32.WS_EX_TOOLWINDOW
+        if self.click_through:
+            flags |= win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT
+        after = win32.set_ex(self.hwnd, add=flags)
+        win32.to_front(self.hwnd, win32.rect(self.hwnd))
+        self.host.log(f"{self.node_id}: window 0x{self.hwnd:x} blended {blended} capture-excluded {excluded} "
+                      f"affinity 0x{win32.affinity(self.hwnd) or 0:x} ex 0x{after:x} topmost "
+                      f"{bool(win32.ex(self.hwnd) & win32.WS_EX_TOPMOST)}")
+
+    def set_click_through(self, on):
+        if not self.hwnd or on == self.click_through:
+            return
+        self.click_through = on
+        if on:
+            win32.set_ex(self.hwnd, add=win32.WS_EX_LAYERED | win32.WS_EX_TRANSPARENT)
+        else:
+            win32.set_ex(self.hwnd, remove=win32.WS_EX_TRANSPARENT)  # Only TRANSPARENT: affinity stays.
+
+    def close(self):
+        self.closed = True
+        self.jobs.put(None)
+        try:
+            if self.pw is not None:
+                self.pw.destroy()
+        except Exception:  # noqa: BLE001 - already gone.
+            pass
+
+    # Focus (ARC-0011 r5).
+
+    def field(self, on):
+        if self.click_through or not self.hwnd:
+            return
+        with self.lock:
+            if on and not self.hover:
+                self.hover = True
+                front = win32.foreground()
+                if front and front not in self.host.hwnds():
+                    self.prev = front
+                win32.set_ex(self.hwnd, remove=win32.WS_EX_NOACTIVATE)
+            elif not on and self.hover and not (self.focused and win32.foreground() == self.hwnd):
+                self.hover = self.focused = False
+                win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
+
+    def page_focus(self):
+        with self.lock:
+            self.blur_seq += 1
+            front = win32.foreground()
+            if front == self.hwnd:
+                self.focused = True
+        if front == self.hwnd:
+            self.host.log(f"{self.node_id}: field focused with the foreground")
+            return
+        self.host.log(f"{self.node_id}: page focus without the foreground (0x{front:x}); blurred")
+        self.jobs.put(("js", "document.activeElement && document.activeElement.blur()"))
+
+    def page_blur(self):
+        """A field lost focus. While the window activates WebView2 blurs the field and focuses it again at once, so the
+        blur decides only if no focus follows within FOCUS_SETTLE_S."""
+        with self.lock:
+            self.blur_seq += 1
+            seq = self.blur_seq
+        threading.Timer(FOCUS_SETTLE_S, self._blur_settled, args=(seq,)).start()
+
+    def _blur_settled(self, seq):
+        with self.lock:
+            if seq != self.blur_seq or not self.focused:
+                return
+            self.focused = self.hover = False
+            win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
+            prev, self.prev = self.prev, 0
+            gave = win32.foreground() == self.hwnd and win32.give_foreground(prev)
+        self.host.log(f"{self.node_id}: field blurred; foreground given back {gave}")
+
+
+class Host:
+    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic):
+        self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
+        self.clock = clock
+        self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
+        self.clicks_on = None
+        self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
+        self.view = behaviours.view
+        self.tree = Tree(store)
+        self.log_line = log
+        self.windows = {}  # dock id -> Window
+        self.ask_window = None
+        self.ask_shown = None  # The ask id on the surface.
+        self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
+        self.lock = threading.RLock()
+        self.dirty = threading.Event()
+        self.stopping = threading.Event()
+        self.raises = []
+        self.webview = None
+        store.listeners.append(self.dirty.set)
+        self.view.listeners.append(self._view_changed)
+
+    def log(self, line):
+        self.log_line(line)
+
+    # Running.
+
+    def run(self):
+        """Make the windows and run pywebview's loop on this (the main) thread until quit()."""
+        win32.dpi_aware()
+        import webview
+        import webview.platforms.edgechromium as ec
+        import webview.platforms.winforms as wf
+
+        from . import patch
+        self.webview = webview
+        patch.apply(wf, ec, {"prepare": self._prepare, "show": self._show, "before_form": lambda: None,
+                             "navigation_start": _navigation_start, "script_notify": _script_notify})
+        os.environ["WEBVIEW2_DEFAULT_BACKGROUND_COLOR"] = "00000000"
+        os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = \
+            "--disable-features=ElasticOverscroll,msWindowTabManagerPublic"
+        webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
+        self.ask_window = Window(self, ASK_DOCK, ask=True)
+        self.ask_window.create(webview)
+        for dock_id in self.wanted():
+            self._open(dock_id)
+        webview.start(self._loop, gui="edgechromium", private_mode=True, debug=False)
+
+    def quit(self):
+        self.stopping.set()
+        self.clicks.stop()
+        self.dirty.set()
+        for window in [*self.windows.values(), self.ask_window]:
+            if window is not None:
+                window.close()
+
+    def _loop(self):
+        self.dirty.set()
+        while not self.stopping.is_set():
+            self.dirty.wait(TICK_S)
+            changed = self.dirty.is_set()
+            self.dirty.clear()
+            if self.stopping.is_set():
+                return
+            try:
+                if changed:
+                    self.sync()
+                self.sync_ask(changed)
+                self.watch_clicks()
+            except Exception:  # noqa: BLE001 - logged; the next change tries again.
+                self.log(traceback.format_exc(limit=5))
+
+    def watch_clicks(self):
+        """Raw mouse input is watched while any HUD window shows, and only then."""
+        if any(w.visible for w in [*list(self.windows.values()), self.ask_window] if w is not None):
+            on = self.clicks.start()
+            if on != self.clicks_on:
+                self.log("raw mouse input on" if on else "raw mouse input is off, so no click on the HUD counts")
+            self.clicks_on = on
+        elif self.clicks_on is not None:
+            self.clicks.stop()
+            self.clicks_on = None
+
+    @staticmethod
+    def _at(message):
+        at = (message.get("x"), message.get("y"))
+        ok = message.get("pointer") is True and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in at)
+        return at if ok else None
+
+    def bind_press(self, window, message, late=False):
+        """The page's mouse-down (any button; only the primary one binds): the click before it is over, so the press
+        bound to that is dropped, and the owner's real press that Windows sent to this window where the page got the
+        mouse-down (real_press) is bound to this one and used up, so no other page message can ever count it. A
+        press seen before a primary mouse-down that bound none (late, a key, a script, not his) is never bound to a
+        later one either: the next must come after it (window.mark)."""
+        window.press = None
+        if message.get("button") != 0:
+            return
+        at = None if late else self._at(message)
+        got = []
+        if at is not None:
+            rect, scale, root = win32.rect(window.hwnd), win32.scale(window.hwnd), win32.root(window.hwnd)
+            mark = window.mark
+            got = self.clicks.take(lambda events: real_press(events, rect, root, self.clock(), at, scale, mark),
+                                   CATCH_UP_S)
+        window.press = got[0] if got else None
+        window.mark = got[0][7] if got else self.clicks.ticks()
+
+    def by_owner(self, window, message, armed_at=float("-inf"), press=False):
+        """Whether the page's message came from the owner's own mouse click on this window: the real press bound to its
+        mouse-down (bind_press), pressed no earlier than armed_at, and the real release right after it where the page
+        got the click (real_release); press: the press alone, with no release yet (a drag starting). Only then does
+        it act as the owner. Injected input (another program's SendInput or mouse_event, voice control, eye trackers)
+        and keys (watching the keyboard would see every key he types) act as nobody. The press and release are used
+        up, so they never count for a second message."""
+        at, bound, window.press = self._at(message), window.press, None
+        if at is None or bound is None or armed_at is None or bound[2] < armed_at:
+            return False
+        if press:
+            return not any(e[0] > bound[0] and e[1] == "up" for e in self.clicks.seen())
+        rect, scale = win32.rect(window.hwnd), win32.scale(window.hwnd)
+        return bool(self.clicks.take(lambda events: real_release(events, bound[0], rect, self.clock(), at, scale),
+                                     CATCH_UP_S))
+
+    def _prepare(self, browser):
+        window = self.by_title.get(browser.pywebview_window.title)
+        import webview.platforms.winforms as wf
+        browser.CreateControl()
+        browser.BackColor = wf.Color.Black  # DWM reads black as see-through under the page.
+        if window is not None:
+            window.prepared(browser)
+        browser.pywebview_window.events.shown.set()
+
+    def _show(self, browser):  # pywebview's own show calls: never activate.
+        win32.show(browser.Handle.ToInt64())
+
+    # What is shown.
+
+    def wanted(self):
+        out = []
+        for dock in drawing.shown_docks(self.store):
+            show = self.tree.settings(dock["id"])["values"].get("show") or {}
+            if not show.get("held_hidden") and self.view.shown(dock["id"]):
+                out.append(dock["id"])
+        return out
+
+    def _open(self, dock_id):
+        window = Window(self, dock_id)
+        self.windows[dock_id] = window
+        window.create(self.webview)
+        return window
+
+    def hwnds(self):
+        return {w.hwnd for w in [*self.windows.values(), self.ask_window] if w is not None and w.hwnd}
+
+    def settings(self, node_id):
+        return self.tree.settings(node_id)["values"]
+
+    def wants_click_through(self, window):
+        if window.ask or self.view.edit:
+            return False
+        try:
+            return bool((self.settings(window.node_id).get("frame") or {}).get("click_through"))
+        except (NotFound, StoreError):
+            return False
+
+    def model_for(self, window):
+        if window.ask:
+            pending = self.permissions.pending().get(self.ask_shown) if self.ask_shown else None
+            return self.ask_model(self.ask_shown, pending, window) if pending else window.model
+        states = {b: ("on" if self.view.edit else "off") for b in self._edit_buttons()}
+        view = {"edit": self.view.edit, "states": states}
+        if window.frame:
+            view["frame"] = window.frame
+        return drawing.model(self.store, window.node_id, view)
+
+    def _edit_buttons(self):
+        out = []
+        for n in self.store.nodes("button"):
+            ref = n["fields"].get("behaviour")
+            b = self.store.get(ref) if ref else None
+            if b and b["kind"] == "behaviour" and b["fields"].get("capability") == "edit":
+                out.append(n["id"])
+        return out
+
+    def sync(self):
+        """Windows for the docks wanted now; each drawn from its records and the view."""
+        wanted = self.wanted()
+        with self.lock:
+            for dock_id in [d for d in self.windows if self.store.get(d) is None
+                            or self.store.get(d)["parent_id"] is not None or self.store.get(d)["kind"] != "dock"]:
+                self.windows.pop(dock_id).close()
+            for dock_id in wanted:
+                if dock_id not in self.windows:
+                    self._open(dock_id)
+            raises, self.raises = self.raises, []
+            windows = list(self.windows.items())
+        for dock_id, window in windows:
+            window.want = dock_id in wanted
+            window.set_click_through(self.wants_click_through(window))
+            if window.want:
+                self.present(window, self.model_for(window))
+            elif window.visible and window.hwnd:
+                win32.put_away(window.hwnd)
+                window.visible = False
+        for dock_id in raises:
+            window = self.windows.get(dock_id)
+            if window is not None and window.visible:
+                self.raise_(window)  # An agent's raise (a show or open of the dock).
+
+    def _view_changed(self, view, raised):
+        with self.lock:
+            self.raises += [r for r in raised if r not in self.raises]
+        self.dirty.set()
+
+    # Stacking.
+
+    def raise_(self, window):
+        if not window.hwnd:
+            return
+        win32.to_front(window.hwnd)
+        for other in list(self.windows.values()):
+            if other is not window and other.visible and other.hwnd and self._keep_above(other):
+                win32.to_front(other.hwnd)
+        ask = self.ask_window
+        if ask is not None and ask is not window and ask.visible:
+            win32.to_front(ask.hwnd)
+
+    def _keep_above(self, window):
+        try:
+            return bool(self.settings(window.node_id).get("keep_above"))
+        except (NotFound, StoreError):
+            return False
+
+    # Fitting and showing.
+
+    def present(self, window, model):
+        """Hand the page its model; a window shown again with nothing new to draw is fitted and shown at once (no
+        drawn message would come)."""
+        if not window.draw(model) and window.want and not window.visible and window.drawn:
+            self.fit(window, window.drawn)
+
+    def fit(self, window, drawn):
+        """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
+        monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
+        (the dock with its open menu or tooltip), so the dock stays put whatever opens."""
+        if not window.hwnd or window.dragging:
+            return
+        settings = self.settings(window.node_id)
+        scale = win32.scale(window.hwnd)
+        monitors = win32.monitors()
+        placement = settings.get("placement") or {}
+        work = place.work(placement, monitors)
+        size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale)
+        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale), work)
+        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size)
+        window.dock = dock
+        if frame != window.frame:
+            window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
+            self.present(window, self.model_for(window))
+            return
+        if drawn.get("frame") != frame:
+            return  # Drawn for an older frame: the draw for this one is on its way.
+        rect = place.from_page(drawn, work, scale)
+        if not window.want:
+            return
+        if not window.visible and window.shown_before:
+            win32.bring_back(window.hwnd, rect)  # Put away, never hidden: see win32.put_away.
+            self.log(f"{window.node_id}: shown again at {rect}")
+        else:
+            win32.place(window.hwnd, rect)
+        if not window.visible:
+            if not window.shown_before:
+                win32.show(window.hwnd)
+            window.visible = True
+            if not window.shown_before or window.ask:
+                window.shown_before = True
+                self.raise_(window)  # A first show comes to the front (the ask surface every time); showing again
+                self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
+
+    # Page messages (each on its own pywebview bridge thread).
+
+    def on_message(self, window, message):
+        if not isinstance(message, dict):
+            return
+        turn = Turn(window, message.get("_order"))
+        try:
+            self._message(window, message, turn)
+        finally:
+            turn.done()
+
+    def _message(self, window, message, turn):
+        kind = message.get("type")
+        if not isinstance(kind, str):
+            return
+        try:
+            if kind == "ready":
+                with window.lock:
+                    window.sent = None
+                window.ready.set()
+                self.dirty.set()
+            elif kind == "drawn":
+                if all(isinstance(message.get(k), (int, float)) for k in ("x", "y", "width", "height",
+                                                                        "dock_width", "dock_height")):
+                    window.drawn = message
+                    self.fit(window, message)
+                    if window.ask:
+                        self.ask_seen(window, message)
+            elif kind == "down":
+                self.bind_press(window, message, turn.late)
+                turn.done()
+                self.raise_(window)
+            elif kind == "field":
+                window.field(message.get("on") is True)
+            elif kind == "focus":
+                window.page_focus()
+            elif kind == "blur":
+                window.page_blur()
+            elif window.ask:
+                if kind == "press":
+                    self.answer(window, message, turn.late)
+            elif kind in CLICKS:
+                real = not turn.late and self.by_owner(window, message, press=kind == "drag")
+                turn.done()  # Matched or not: what it runs need not hold up the page's next message.
+                if not real:
+                    self.log(f"{window.node_id}: {kind} ignored: not the owner's own mouse click on this dock")
+                elif kind == "press":
+                    node = self._own_node(window, message.get("node"))
+                    if node and node["kind"] == "button" and node["fields"].get("behaviour"):
+                        run = self.behaviours.run(OWNER, node["id"])
+                        self.log(f"{window.node_id}: pressed {node['id']}: {run.get('state')}")
+                elif kind == "choose":
+                    self.choose(window, message)
+                elif kind == "control":
+                    self.control(window, message)
+                elif message.get("what") in ("move", "resize"):
+                    threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
+        except Exception:  # noqa: BLE001 - logged; the page carries on.
+            self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
+
+    def _own_node(self, window, node_id):
+        """The node, if it is one the window drew (a page speaks only for what it shows)."""
+        model = window.model
+        if not isinstance(node_id, str) or not model or node_id not in model["nodes"]:
+            return None
+        return self.store.get(node_id)
+
+    def choose(self, window, message):
+        node, entry_id = self._own_node(window, message.get("node")), message.get("entry")
+        menu = (window.model or {}).get("menus", {}).get(node["id"]) if node else None
+        if not menu or not any(e["id"] == entry_id for s in menu["sections"] for e in s["entries"]):
+            return
+        entry = self.store.get(entry_id)
+        f = entry["fields"]
+        if f.get("setting") and f.get("entry_type") == "toggle":
+            now = drawing._at(self.settings(node["id"]), f["setting"])
+            self.set_setting(node["id"], f["setting"], not now)
+        elif f.get("behaviour"):
+            run = self.behaviours.run(OWNER, entry_id)
+            self.log(f"{window.node_id}: chose {entry_id}: {run.get('state')}")
+
+    def control(self, window, message):
+        control = message.get("control")
+        if control == "lock":
+            locked = (self.settings(window.node_id).get("frame") or {}).get("locked")
+            self.set_setting(window.node_id, "frame.locked", not locked)
+        elif control == "close":
+            self.view.show([window.node_id], "hide")
+
+    def set_setting(self, node_id, dotted, value):
+        """the owner's change to one setting on node_id (from his click), kept on that node."""
+        path = dotted.split(".")
+        for _ in range(3):
+            node = self.store.get(node_id)
+            settings = json.loads(json.dumps(node["settings"]))
+            here = settings
+            for key in path[:-1]:
+                here = here.setdefault(key, {})
+            here[path[-1]] = value
+            try:
+                return self.store.update(node_id, {"settings": settings}, node["revision"])
+            except StaleRevision:
+                continue
+        raise StoreError(f"{node_id} kept changing; {dotted} not set")
+
+    # Edit mode: move and resize, written back to the dock's record.
+
+    def drag(self, window, what):
+        settings = self.settings(window.node_id)
+        if window.ask or not self.view.edit or (settings.get("frame") or {}).get("locked") or not window.dock:
+            return
+        sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
+        r0, d0 = win32.rect(window.hwnd), list(window.dock)
+        scale = win32.scale(window.hwnd)
+        bounds = place.work(settings.get("placement") or {}, win32.monitors())
+        dx = dy = 0
+        nw, nh = d0[2], d0[3]
+        window.dragging = True
+        until = time.monotonic() + DRAG_LIMIT_S
+
+        def follow():
+            nonlocal dx, dy, nw, nh
+            cx, cy = self.clicks.moved()
+            cx, cy = round(cx - sx), round(cy - sy)
+            if what == "move":
+                nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], bounds)
+                dx, dy = nx - r0[0], ny - r0[1]
+                win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
+            else:
+                nw, nh = max(1, d0[2] + cx), max(1, d0[3] + cy)
+                win32.place(window.hwnd, [r0[0], r0[1], max(r0[2], nw), max(r0[3], nh)])
+
+        try:
+            while self.clicks.held() and win32.primary_button_down() and time.monotonic() < until \
+                    and not window.closed:
+                follow()
+                time.sleep(DRAG_STEP_S)
+            follow()  # A mouse's last move is known once the next report (the release) is read.
+        finally:
+            window.dragging = False
+        node = self.store.get(window.node_id)
+        if what == "move" and (dx, dy) != (0, 0):
+            own = (node["settings"].get("placement") or {})
+            moved = place.moved_offsets(settings.get("placement") or {}, dx, dy, scale)
+            self.set_setting(window.node_id, "placement",
+                             {**own, "offset_x": moved["offset_x"], "offset_y": moved["offset_y"]})
+            self.log(f"{window.node_id}: moved by {dx},{dy}; offsets now {moved['offset_x']},{moved['offset_y']}")
+        elif what == "resize" and (nw, nh) != (d0[2], d0[3]):
+            size = {"width": max(1, round(nw / scale)), "height": max(1, round(nh / scale))}
+            self.set_setting(window.node_id, "sizing", {"mode": "resizable", "size": size})
+            self.log(f"{window.node_id}: resized to {size}")
+        if window.drawn:
+            self.fit(window, window.drawn)
+
+    # The trusted ask surface.
+
+    def sync_ask(self, changed):
+        window = self.ask_window
+        if window is None:
+            return
+        pending = self.permissions.pending()
+        with self.lock:
+            shown = self.ask_shown
+            if shown not in pending:
+                shown = min(pending, key=lambda k: pending[k]["expires"]) if pending else None
+            fresh, self.ask_shown = shown != self.ask_shown, shown
+            self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
+        if shown is None:
+            if window.visible and window.hwnd:
+                win32.put_away(window.hwnd)
+                window.visible = False
+            window.want = False
+            return
+        window.want = True
+        if fresh or changed:
+            self.present(window, self.ask_model(shown, pending[shown], window))
+            if fresh:
+                self.log(f"ask {shown} on the surface: {pending[shown]['caller']} {pending[shown]['action']} "
+                         f"on {pending[shown]['node_id']}")
+        if fresh and window.visible:
+            self.raise_(window)
+        if window.drawn:
+            self.ask_seen(window, window.drawn)  # Catches a move that came with no drawn message.
+
+    def _ask_look(self, window):
+        """What the owner sees of the ask: the model the page was last handed and where on the screen the ask itself is
+        (page px: the window's place, less where the page's box starts, plus where the dock sits in the frame). A
+        tooltip opening grows the window around the ask without moving it, so it is no move."""
+        rect, drawn, frame = win32.rect(window.hwnd), window.drawn, window.frame
+        if not (rect and drawn and frame):
+            return window.seq, None
+        scale = win32.scale(window.hwnd)
+        return window.seq, (round(rect[0] / scale - drawn["x"] + frame["x"]),
+                            round(rect[1] / scale - drawn["y"] + frame["y"]))
+
+    def ask_seen(self, window, drawn):
+        """The page drew the newest model of this ask and the window shows it where the page drew it: from now, plus
+        answer_after_s, a real click can answer it. Drawn again differently (new wording or layout) or moved, the wait
+        starts again, so a button that moves under the pointer never takes a click meant for something else."""
+        with self.lock:
+            ask_id = self.ask_shown
+            if not (ask_id and drawn.get("ask") == ask_id and drawn.get("seq") == window.seq and window.visible
+                    and drawn.get("frame") == window.frame):
+                return
+            look = self._ask_look(window)
+            if self.ask_drawn.get(ask_id, (None, None))[1] != look:
+                self.ask_drawn[ask_id] = (self.clock(), look)
+
+    def ask_model(self, ask_id, ask, window):
+        node = self.store.get(ask["node_id"])
+        words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
+                 "{node}": node["label"] if node else ask["node_id"]}
+        model = drawing.model(self.store, ASK_DOCK, {"edit": False, **({"frame": window.frame} if window.frame
+                                                                        else {})})
+        for text_id in ASK_TEXTS:
+            if text_id in model["nodes"]:
+                text = model["nodes"][text_id]["fields"]["text"]
+                for k, v in words.items():
+                    text = text.replace(k, v)
+                model["nodes"][text_id]["fields"]["text"] = text
+        model["ask"] = ask_id  # The page names it in what it reports, so a click answers only the ask it drew.
+        return model
+
+    def answer(self, window, message, late=False):
+        """the owner's click on Approve or Refuse: a real mouse click inside the ask window, on the ask the page drew,
+        once it has been there answer_after_s; nothing else."""
+        node = message.get("node")
+        if node not in (APPROVE, REFUSE) or not window.visible or late:
+            window.press = None
+            return
+        with self.lock:
+            ask_id = self.ask_shown
+            ask = self.permissions.pending().get(ask_id) if ask_id else None
+            if ask is None or message.get("ask") != ask_id:
+                window.press = None
+                self.log("ask: a press for an ask that is not the one on the surface was ignored")
+                return
+            drawn = self.ask_drawn.get(ask_id)
+            armed = (drawn[0] + self.permissions._setting("answer_after_s")
+                     if drawn and drawn[1] == self._ask_look(window) else None)  # Not as drawn then: not yet.
+        real = self.by_owner(window, message, armed)  # May wait CATCH_UP_S: not while holding the host's lock.
+        with self.lock:
+            if not real or self.ask_shown != ask_id or self.ask_drawn.get(ask_id) != drawn or \
+                    drawn[1] != self._ask_look(window) or ask_id not in self.permissions.pending():
+                self.log("ask: a press that was not the owner's mouse click on the ask was ignored")
+                return
+            if node == APPROVE:
+                grant = self.permissions.approve(ask_id, by=OWNER)
+                self.answers.give(ask, ask_id, grant)
+            else:
+                self.permissions.refuse(ask_id, by=OWNER)
+                self.answers.refused(ask, ask_id)
+            self.ask_shown = None
+        self.log(f"ask {ask_id}: {'approved' if node == APPROVE else 'refused'} by the owner's click")
+        self.dirty.set()
+
+
+def _navigation_start(self, sender, args):
+    """The page loads once; it may never navigate anywhere else."""
+    count = getattr(self, "_hud_navigations", 0)
+    self._hud_navigations = count + 1
+    if count:
+        args.Cancel = True
+
+
+def _script_notify(self, _sender, args):
+    """The page's js_api calls only: pywebview's alert box, console printing and file drops never run. Each page
+    message is numbered here, on the window's UI thread in the order the page sent it, so the host handles them in
+    that order (Turn) although pywebview runs each on a thread of its own."""
+    import webview.platforms.edgechromium as ec
+    try:
+        name, param, value_id = json.loads(args.get_WebMessageAsJson())
+        if name in ("_pywebviewAlert", "console"):
+            return
+        param = json.loads(param)
+        if name == "page_message" and isinstance(param, list) and param and isinstance(param[0], dict):
+            self._hud_order = getattr(self, "_hud_order", 0) + 1
+            param[0]["_order"] = self._hud_order  # Whatever the page put there is replaced.
+        ec.js_bridge_call(self.pywebview_window, name, param, value_id)
+    except Exception:  # noqa: BLE001 - anything else the page sends is dropped.
+        return
