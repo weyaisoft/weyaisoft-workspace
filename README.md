@@ -9,7 +9,10 @@ scripts/cas.py` on Linux; add `--stop` to stop both ([setup](#setup), [details](
 Add `--blank` to start a new, blank world instead: one capsule in the middle of the screen, in a store of its own
 (`temp/cas-blank/`), so CAS's store is untouched. Use `--blank --stop` to stop it, and `--port` and `--app-port` to
 run it beside CAS. The blank world's first capsule is a seed: what you or your agent build from it is kept when CAS
-starts again. An agent changes the running world through the [agent tool](#agent-tool).
+starts again. An agent changes the running world through the [agent tool](#agent-tool). To keep what was built so anyone
+can open it, `scripts/cas.py --blank --export packages/<name>` writes it from the running store into that folder as a
+seed (every capsule, text entry and theme made in the world, not what the world loads), replacing the JSON files there;
+a world in `WORLDS` (`scripts/dev_store.py`) whose seed is that folder then starts from it with `--world <name>`.
 CAS runs on Windows x64 and Linux x64, the platforms the pinned backend is built for.
 
 ## Setup

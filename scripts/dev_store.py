@@ -5,8 +5,9 @@
 
 Usage (from the repository root, with the validation venv's Python):
 
-    python -B scripts/dev_store.py [--blank] [--port 3299] [--db capsuleer-dev] [--profile owner] [--reset]
-    python -B scripts/dev_store.py [--blank] --stop
+    python -B scripts/dev_store.py [--blank | --world NAME] [--port 3299] [--db capsuleer-dev] [--profile owner] [--reset]
+    python -B scripts/dev_store.py [--blank | --world NAME] --stop
+    python -B scripts/dev_store.py [--blank | --world NAME] --export FOLDER
 
 In order, it:
 1. fetches this platform's pinned self-hosted Convex backend (BACKENDS: Windows or Linux x64) into
@@ -22,7 +23,13 @@ In order, it:
    folder then comes in as one checked change set (seed_change), so the log holds it and an undo knows what the seed
    held: with --blank, a blank world loads only the baseline and seeds packages/blank/ (its app root and first
    capsule), in its own store (--db capsuleer-blank, data in <data-dir>-blank), so CAS's store is never touched;
+   --world demo seeds packages/demo/ (an app an agent built, exported with --export) the same way, in capsuleer-demo;
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
+
+With --export FOLDER it starts nothing: it reads the running store of the world named and writes what was built in it
+(world_package: every capsule, text entry and theme that didn't come from the files the world loads) into FOLDER as a
+seed, one JSON file each, replacing the JSON files there. A world in WORLDS whose seed is that folder then starts from
+it, so what an agent built in a running world can be opened by anyone from the checkout.
 
 Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
 <data-dir>/<db>/ (temp/ is ignored) and never printed: the key goes to the CLI in its environment and to the backend's
@@ -194,7 +201,9 @@ BLANK = "packages/blank/"
 # a logged change set after the load (seed_change), and is never refreshed (REQ-0004): the blank world's first capsule is
 # the owner's to build on, through their agent, so a restart must not put it back as the checkout ships it, and its
 # first change must be undoable, which needs the seed's own values in the log (issue 687).
-WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank": ((), None, BLANK)}
+# demo: Fernhouse, a plant-care app an agent built through the agent tool from the blank world, exported with --export.
+DEMO = "packages/demo/"
+WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank": ((), None, BLANK), "demo": ((), None, DEMO)}
 BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
@@ -651,20 +660,82 @@ def world_documents(root=ROOT, world="cas"):
 
 def seed_change(folder, root=ROOT):
     """The change set that puts a world's seed folder (WORLDS) into the world just loaded, on revision 0: each capsule
-    put new and each text entry added, made by dev-store like a refresh. The store logs it like any change set, so an
-    undo of a later change to a seed capsule or its text finds the value before it (issue 687)."""
-    put, text = [], {}
+    put new, each text entry added and each theme of its own added, made by dev-store like a refresh. The store logs it
+    like any change set, so an undo of a later change to a seed capsule or its text finds the value before it (issue
+    687)."""
+    put, text, themes = [], {}, []
     for path in sorted((p for p in (Path(root) / folder).iterdir() if p.is_file() and p.suffix == ".json"), key=lambda p: p.name):
         doc = json.loads(path.read_text(encoding="utf-8"))
         if doc.get("schema") == "capsuleer/capsule@1":
             put.append({"capsule": doc, "replaces_revision": None})
         elif doc.get("schema") == "capsuleer/text@1":
             text.setdefault(doc["locale"], {}).update(doc["entries"])
+        elif doc.get("schema") == "capsuleer/theme@1":
+            themes.append(doc)
         else:
-            raise Refused(f"the seed {folder} holds {path.name}, which is neither a capsule nor a text document")
-    return dict(schema="capsuleer/change-set@1", id="world.seed", made_by={"kind": "agent", "id": "dev-store"},
-                intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=0, check_only=False, put=put,
-                delete=[], text=text)
+            raise Refused(f"the seed {folder} holds {path.name}, which is neither a capsule, a text nor a theme document")
+    change = dict(schema="capsuleer/change-set@1", id="world.seed", made_by={"kind": "agent", "id": "dev-store"},
+                  intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=0, check_only=False, put=put,
+                  delete=[], text=text)
+    if themes:
+        change["themes"] = themes
+    return change
+
+
+def world_package(rows, loaded):
+    """What was built in a world, from its owner tables, as a seed's files {name: document}: every capsule, text entry
+    and theme whose source document isn't one of `loaded` (the names world_documents gives: the store's baseline and
+    the world's folders), so the seed and every change set made since. Each capsule is written at revision 1, as a
+    seed puts it new; text is one document per locale; a theme is held at its newest version. Values people saved in
+    Settings and the values variables hold for a person stay out: a world seeded from it starts as it was built."""
+    loaded = set(loaded)
+    documents = {row["ordinal"]: row for row in rows["document"]}
+    own = lambda row: documents[row["document"]]["name"] not in loaded
+    files = {}
+    for row in sorted(rows["capsule"], key=lambda row: row["id"]):
+        if own(row):
+            files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
+    text = {}
+    for row in sorted(rows["text_entry"], key=lambda row: (row["locale"], row["key"])):
+        if own(row):
+            text.setdefault(row["locale"], {})[row["key"]] = row["value"]
+    for locale, entries in text.items():
+        files[f"text.{locale}.json"] = {"schema": "capsuleer/text@1", "locale": locale, "entries": entries}
+    themes = {}
+    for row in rows["document"]:
+        if row["name"] in loaded or not row["active"]:
+            continue
+        doc = json.loads(row["template"])
+        if isinstance(doc, dict) and doc.get("schema") == "capsuleer/theme@1" and doc["version"] > themes.get(doc["id"], {}).get("version", 0):
+            themes[doc["id"]] = doc
+    for theme_id, doc in themes.items():
+        files[f"theme.{theme_id}.json"] = doc
+    return files
+
+
+def export(args, data):
+    """--export: the running store of the world named, written into args.export as a seed (world_package)."""
+    folder = Path(args.export).resolve()
+    state = read_state(data) if data.exists() else {"databases": {}}
+    held = state["databases"].get(args.db, {}).get("world")
+    backend = state.get("backend") or {}
+    if held != args.world or backend.get("port") != args.port or not answers(f"http://127.0.0.1:{args.port}"):
+        raise Refused(f"no running store of the {args.world} world ({args.db} in {data}) answers on port {args.port}; "
+                      "start it with scripts/cas.py first. Nothing was written.")
+    key = (data / args.db / "admin_key").read_text(encoding="utf-8").strip()
+    files = world_package(owner_tables(f"http://127.0.0.1:{args.port}", key), [name for name, _ in world_documents(ROOT, args.world)])
+    if not files:
+        raise Refused(f"the {args.world} world holds nothing beyond what it loads; nothing was written.")
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("*.json"):
+        old.unlink()
+    for name, doc in files.items():
+        (folder / name).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    capsules = sum(1 for doc in files.values() if doc.get("schema") == "capsuleer/capsule@1")
+    themes = sum(1 for doc in files.values() if doc.get("schema") == "capsuleer/theme@1")
+    print(f"Exported the {args.world} world from {args.db} to {folder}: {capsules} capsules, "
+          f"{sum(len(doc['entries']) for doc in files.values() if doc.get('schema') == 'capsuleer/text@1')} text entries, {themes} themes.")
+    return 0
 
 
 def load_plan(documents, max_bytes=LOAD_BYTES):
@@ -735,18 +806,23 @@ def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
                         help="the backend's port on 127.0.0.1 (default 3299); its HTTP actions take the next one")
     parser.add_argument("--blank", action="store_true",
                         help=f"a blank world (packages/blank/: one capsule) in a store of its own, {BLANK_DB} in "
-                             "<data-dir>-blank unless --db or --data-dir say otherwise")
+                             "<data-dir>-blank unless --db or --data-dir say otherwise; the same as --world blank")
+    parser.add_argument("--world", choices=sorted(WORLDS),
+                        help="the world to start (default cas): blank, or demo (packages/demo/, an app an agent built); "
+                             "any but cas has a store of its own, capsuleer-<world> in <data-dir>-<world>")
     parser.add_argument("--db", type=_pattern(DATABASE, "store name"),
-                        help=f"the store's name (default capsuleer-dev, or {BLANK_DB} with --blank): each has its own data "
-                             "in <data-dir>/<name>/")
+                        help=f"the store's name (default capsuleer-dev, or capsuleer-<world> for another world, such as "
+                             f"{BLANK_DB}): each has its own data in <data-dir>/<name>/")
     parser.add_argument("--profile", type=_pattern(PROFILE, "profile (a Token)"), default="owner")
     parser.add_argument("--data-dir", type=Path,
-                        help=f"stores, logs and keys (default {data_dir}, or {data_dir}-blank with --blank)")
+                        help=f"stores, logs and keys (default {data_dir}, or {data_dir}-<world> for another world)")
     parser.add_argument("--backend", type=Path, default=BACKEND,
                         help="the Convex backend executable (default: the pinned one, fetched when missing)")
     if reset:
         parser.add_argument("--reset", action="store_true", help="clear and reload this script's own store")
     parser.add_argument("--stop", action="store_true", help="stop the backend this script started")
+    parser.add_argument("--export", type=Path, metavar="FOLDER",
+                        help="write what was built in the running world into FOLDER as a seed, and start nothing")
     return parser
 
 
@@ -758,14 +834,22 @@ def _port_below_top(text):
 
 
 def settle(args, data_dir):
-    """The world the options name, and --blank's own store name and data folder unless they are given, so a blank world
-    never shares CAS's store."""
-    args.world = "blank" if args.blank else "cas"
+    """The world the options name, and its own store name and data folder unless they are given, so no other world
+    shares CAS's store."""
+    if args.blank and args.world not in (None, "blank"):
+        raise SystemExit(f"--blank and --world {args.world} name two worlds; give one")
+    args.world = "blank" if args.blank else args.world or "cas"
+    args.blank = args.world == "blank"
     if args.db is None:
-        args.db = BLANK_DB if args.blank else "capsuleer-dev"
+        args.db = "capsuleer-dev" if args.world == "cas" else f"capsuleer-{args.world}"
     if args.data_dir is None:
-        args.data_dir = data_dir.with_name(data_dir.name + "-blank") if args.blank else data_dir
+        args.data_dir = data_dir if args.world == "cas" else data_dir.with_name(f"{data_dir.name}-{args.world}")
     return args
+
+
+def world_flag(world):
+    """The option that starts `world` with scripts/cas.py: none for CAS's, --blank for the blank one."""
+    return "" if world == "cas" else " --blank" if world == "blank" else f" --world {world}"
 
 
 def parse_args(argv):
@@ -1116,6 +1200,8 @@ def run(args):
     data = Path(args.data_dir).resolve()
     if args.stop:
         return stop(args, data)
+    if args.export:
+        return export(args, data)
     data.mkdir(parents=True, exist_ok=True)
     server = f"http://127.0.0.1:{args.port}"
     state = read_state(data)
@@ -1153,7 +1239,7 @@ def run(args):
     print("Waiting for the store's app image.")
     wait_for_image(server, args.db, key, min_revision=image_revision)
     # The app gets the store's access key from scripts/cas.py only; one started with `npm run dev` is refused.
-    print(f"Open CAS against the store with scripts/cas.py{' --blank' if args.blank else ''} --data-dir {args.data_dir}, "
+    print(f"Open CAS against the store with scripts/cas.py{world_flag(args.world)} --data-dir {args.data_dir}, "
           "which starts the app with the store's access key; it then answers at:")
     print(app_address(args.port, args.db, args.profile))
     return 0

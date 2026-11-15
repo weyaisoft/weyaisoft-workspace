@@ -2,8 +2,10 @@
 # trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 """Start CAS's local store and Vite server hidden, or stop the processes recorded in temp/cas.
 
-Run with the validation venv's Python: python -B scripts/cas.py [--blank] [--stop].
-With --blank it opens a blank world (packages/blank/: one capsule) in a store of its own, data in temp/cas-blank.
+Run with the validation venv's Python: python -B scripts/cas.py [--blank | --world NAME] [--stop | --export FOLDER].
+With --blank it opens a blank world (packages/blank/: one capsule) in a store of its own, data in temp/cas-blank;
+--world demo opens Fernhouse (packages/demo/), the demo app an agent built, data in temp/cas-demo. --export writes what
+was built in the running world into a folder as a seed (dev_store.world_package) and starts nothing.
 The store is a self-hosted Convex backend that scripts/dev_store.py fetches, starts, deploys and loads with CAS on its
 first run. The store and saved values survive a stop. Logs, keys and process identities live in --data-dir.
 No browser is opened. The app's dependencies must be installed (npm ci) before starting.
@@ -126,7 +128,7 @@ def build_runtime(data):
 
 def store_args(args):
     return ["--port", str(args.port), "--db", args.db, "--profile", args.profile,
-            "--data-dir", str(args.data_dir), "--backend", str(args.backend)] + (["--blank"] if args.blank else [])
+            "--data-dir", str(args.data_dir), "--backend", str(args.backend), "--world", args.world]
 
 
 def stop(args, record):
@@ -194,6 +196,8 @@ def run(args):
     record = read_app(args.data_dir)
     if args.stop:
         return stop(args, record)
+    if args.export:
+        return dev_store.main(store_args(args) + ["--export", str(args.export)])
     app_owned, store_up = preflight(args, record)
     args.data_dir.mkdir(parents=True, exist_ok=True)
     build_runtime(args.data_dir)
