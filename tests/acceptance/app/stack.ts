@@ -47,6 +47,17 @@ export const CONFIG_FILE = "shared/auth-config.ts";
 const EMPTY_ADMINS = "admins: { userIds: [] },";
 
 /**
+ * The line every copy's providers module ends with: the example's passwordBreachCheck turned off, so no test sends a
+ * password's hash prefix to Have I Been Pwned, the outside service the example calls.
+ */
+export const NO_BREACH_CHECK = "export const passwordBreachCheck = false;";
+
+/** A throwaway password pepper (EVO_AUTH_PASSWORD_PEPPER), which the example's passwords need: 32 random bytes. */
+export function newPepper(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+/**
  * What the example's shared/providers.ts becomes in the copy: the fake GitHub, and a second provider added by
  * configuration alone, oidc() pointed at the fake OIDC provider on loopback http (the example runs with cookies.devMode).
  */
@@ -67,6 +78,7 @@ function swappedProviders(loginBase: string, apiBase: string, oidcUrls: FakeOidc
     `    userinfoEndpoint: ${JSON.stringify(oidcUrls.userinfoEndpoint)},`,
     "  }),",
     "];",
+    NO_BREACH_CHECK,
     "",
   ].join("\n");
 }
@@ -508,6 +520,7 @@ async function startStackOnce(): Promise<Stack> {
       EVO_AUTH_GITHUB_CLIENT_SECRET: fake.clientSecret,
       [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_ID`]: oidcFake.clientId,
       [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_SECRET`]: oidcFake.clientSecret,
+      EVO_AUTH_PASSWORD_PEPPER: newPepper(),
     };
     for (const value of [...secretValues(environment), ...Object.values(variables)]) run.keepSecret(value);
     for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);

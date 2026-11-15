@@ -5934,7 +5934,8 @@
   color: var(--evo-color-danger);
 }
 
-:where(.evo-dialog-body [data-evo-text-button]) {
+/* Text buttons in the confirm dialog and in the profile's editors ("Send a new code"): a link's look, not a button's. */
+:where(.evo-dialog-body [data-evo-text-button], .evo-passkey-edit > form[data-evo-editor] [data-evo-text-button]) {
   display: inline-flex;
   align-items: center;
   gap: 4px;
