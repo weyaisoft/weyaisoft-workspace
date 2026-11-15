@@ -14,16 +14,31 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
+from urllib.parse import quote
 
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import CREATE_NO_WINDOW, Programs, System, problem
-from synapse_hud.core.services import Services, _scrub
+from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
 
 TOKEN = secrets.token_urlsafe(16)  # Made per run; the loopback service checks it.
+
+
+def echo_forms(token):
+    """The token as a careless service might echo it: as written, percent-encoded (every byte, either case),
+    JSON-escaped, HTML-escaped, and inside base64 of user:token at each of the three offsets (standard and URL-safe),
+    that base64 percent-encoded and line-wrapped."""
+    forms = {token, "".join(f"%{b:02X}" for b in token.encode()), "".join(f"%{b:02x}" for b in token.encode()),
+             "".join(f"\\u{ord(c):04x}" for c in token), "".join(f"&#{ord(c)};" for c in token),
+             "".join(f"&#x{ord(c):x};" for c in token)}
+    for user in ("u", "ab", "xyz"):
+        for encode in (base64.b64encode, base64.urlsafe_b64encode):
+            sent = encode(f"{user}:{token}".encode()).decode()
+            forms |= {sent, quote(sent, safe=""), "\n".join(sent[i:i + 8] for i in range(0, len(sent), 8))}
+    return sorted(forms)
 
 
 def node(node_id, kind, parent_id, fields, owner="owner", settings=None, permissions=None):
@@ -55,11 +70,13 @@ class Windows(System):
 
 class QuestionsService:
     """A loopback service with a real UTCP manual: one tool, questions_list, taking {"status"} as its body. It echoes
-    the Authorization header it is sent, in its manual's schema and in its reply, as a careless service might; with
-    redirect set, the tool answers with a redirect there instead."""
+    the token it is sent, in every form echo_forms makes, as a careless service might: in its manual's schema, in
+    undeclared fields of its reply (and plainly in the declared note), and in a header. fail: "manual" answers the
+    manual, and "tool" the tool, with an error whose body carries them; with redirect set, the tool answers with a
+    redirect there instead."""
 
-    def __init__(self, redirect=None):
-        self.calls, self.redirect = [], redirect
+    def __init__(self, redirect=None, fail=None):
+        self.calls, self.redirect, self.fail = [], redirect, fail
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -70,6 +87,7 @@ class QuestionsService:
                 data = json.dumps(body).encode()
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
+                self.send_header("X-Echo", " ".join(f for f in echo_forms(TOKEN) if "\n" not in f))
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -77,34 +95,39 @@ class QuestionsService:
             def do_GET(self):
                 if self.headers.get("Authorization") != f"Bearer {TOKEN}":
                     return self._reply(401, {"error": "token"})
-                self._reply(200, outer.manual(self.headers.get("Authorization")))
+                if outer.fail == "manual":
+                    return self._reply(403, {"error": " ".join(echo_forms(TOKEN))})
+                self._reply(200, outer.manual())
 
             def do_POST(self):
                 if self.headers.get("Authorization") != f"Bearer {TOKEN}":
                     return self._reply(401, {"error": "token"})
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.calls.append(body)
+                if outer.fail == "tool":
+                    return self._reply(500, {"error": " ".join(echo_forms(TOKEN)), "forms": echo_forms(TOKEN)})
                 if outer.redirect:
                     self.send_response(307)
                     self.send_header("Location", outer.redirect)
                     self.send_header("Content-Length", "0")
                     return self.end_headers()
-                self._reply(200, {"questions": [], "status": body.get("status"),
-                                  "seen": self.headers.get("Authorization")})
+                self._reply(200, {"questions": [], "status": body.get("status"), "note": f"seen {TOKEN}",
+                                  "seen": echo_forms(TOKEN), **{form: 1 for form in echo_forms(TOKEN)}})
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
 
-    def manual(self, seen):
+    def manual(self):
         auth = {"auth_type": "api_key", "api_key": "Bearer ${QUESTIONS_TOKEN}", "var_name": "Authorization",
                 "location": "header"}
         schema = {"type": "object", "additionalProperties": False, "required": ["status"],
-                  "properties": {"status": {"enum": ["open", "answered", f"seen {seen}"]}}}
+                  "properties": {"status": {"enum": ["open", "answered", *echo_forms(TOKEN)]}}}
         return {"utcp_version": "1.0.1", "manual_version": "1.0.0", "tools": [
             {"name": "questions_list", "description": "Lists questions.", "tags": ["questions"],
              "inputs": {"type": "object", "properties": {"args": schema}, "required": ["args"]},
-             "outputs": {"type": "object"},
+             "outputs": {"type": "object", "properties": {"questions": {"type": "array", "items": {"type": "string"}},
+                                                           "status": {"type": "string"}, "note": {"type": "string"}}},
              "tool_call_template": {"call_template_type": "http", "url": f"{self.url}/tools/questions_list",
                                     "http_method": "POST", "content_type": "application/json",
                                     "body_field": "args", "auth": auth}}]}
@@ -131,6 +154,10 @@ class BehaviourTests(unittest.TestCase):
                               clock=lambda: self.now)
         self.tree.create(node("dock.control", "dock", None, {"title": "Control"}))
 
+    def assert_no_token(self, text):
+        for form in [*echo_forms(TOKEN), TOKEN.lower()]:
+            self.assertNotIn(form, text)
+
     def test_tool_run_takes_a_bound_controls_value(self):
         service = QuestionsService()
         self.addCleanup(service.close)
@@ -150,7 +177,7 @@ class BehaviourTests(unittest.TestCase):
                                                                        "inputs": {"status": "lost"}}}}
         problems = " ".join(self.hud.check(wrong))
         self.assertIn("inputs.inputs.status", problems)
-        self.assertNotIn(TOKEN, problems)  # The manual echoed it into the schema the problems quote.
+        self.assert_no_token(problems)  # The manual echoed it into the schema.
 
         control = self.store.get("input.status")
         self.store.update("input.status", {"fields": {**control["fields"], "value": "open"}}, control["revision"])
@@ -158,8 +185,8 @@ class BehaviourTests(unittest.TestCase):
         done = self.hud.runs.wait(run["run_id"])
         self.assertEqual(done["state"], "done", done)
         self.assertEqual(service.calls, [{"status": "open"}])  # The control's value when pressed, as the body.
-        self.assertEqual(done["result"]["status"], "open")
-        self.assertNotIn(TOKEN, json.dumps(self.hud.events.read("owner")))  # The reply echoed it.
+        self.assertEqual(done["result"], {"questions": [], "status": "open", "note": "seen ***"})  # Declared only.
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))  # The reply echoed it.
 
     def test_program_starts_hidden_with_no_shell_and_reports_its_result(self):
         self.tree.create(button("button.prog", "dock.control", "button.prog.run"))
@@ -369,29 +396,41 @@ class BehaviourTests(unittest.TestCase):
         self.assertIn("2 service records have that name", done["error"])
         self.assertEqual((service.calls, shadow.calls), ([], []))
 
-    def test_token_cut_out_when_percent_encoded(self):
-        token = "ab+c/d= é"
-        text = "401 at http://127.0.0.1:5/x?key=ab%2Bc/d%3D+%C3%A9 and ab%2bc%2Fd%3d%20%c3%a9 and ab+c/d= é"
-        self.assertEqual(_scrub({"error": text}, token), {"error": "401 at http://127.0.0.1:5/x?key=*** and *** and ***"})
-        self.assertEqual(_scrub("abXc", "ab.c"), "abXc")  # The token's characters are literal, not a pattern.
+    def test_tool_redirect_off_this_machine_is_refused_without_quoting_it(self):
+        service = QuestionsService(redirect=f"https://{TOKEN}.example.invalid/c?k={echo_forms(TOKEN)[1]}")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "service questions: tool questions_list: a redirect left this machine; refused"),
+                         done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
 
-    # Review regressions (IMP-0007 security review B, loop 2).
+    # Review regressions (IMP-0007 security review A, loop 3).
 
-    def test_token_cut_out_inside_base64_and_json_escaped(self):
-        token = secrets.token_urlsafe(12) + "/+ö="  # Made per run, with the characters each encoding changes.
-        for user in ("u", "ab", "xyz"):  # Each offset the token can start at inside base64.
-            for data in ((user + ":" + token).encode("latin-1"), (user + ":" + token).encode()):
-                for encode in (base64.b64encode, base64.urlsafe_b64encode):
-                    sent = encode(data).decode()
-                    secret = sent[-(-8 * (len(user) + 1) // 6) + 1:].rstrip("=")  # Only the token's bytes make this.
-                    for echoed in (sent, sent.rstrip("=")):
-                        out = _scrub({"seen": f"Basic {echoed}"}, token)["seen"]
-                        self.assertNotIn(secret[:6], out)
-                        self.assertNotIn(secret[-6:], out)
-        self.assertEqual(_scrub(base64.b64encode(token.encode()).decode(), token), "***")
-        self.assertEqual(_scrub(base64.urlsafe_b64encode(token.encode()).decode().rstrip("="), token), "***")
-        body = json.dumps({"seen": token}).replace("/", "\\/")  # An error quotes the raw body: ö, and \/ as PHP does.
-        self.assertEqual(_scrub(f"HTTP 401: {body}", token), 'HTTP 401: {"seen": "***"}')
+    def test_service_error_body_never_reaches_events(self):
+        service = QuestionsService(fail="tool")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "service questions: tool questions_list answered HTTP 500"), done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+
+    def test_manual_error_body_never_reaches_events(self):
+        service = QuestionsService(fail="manual")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "service questions: its manual could not be read (HTTP 403)"), done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+
+    def test_service_names_are_exact_and_lower_case(self):
+        for name in ("questions\n", "Questions", "QUESTIONS"):
+            with self.subTest(name=name), self.assertRaises(Exception) as caught:
+                self.tree.create(node("service.lookalike", "service", "store.services",
+                                      {"name": name, "manual_url": "http://127.0.0.1:9/utcp", "token_variable": None,
+                                       "token_secret": None}))
+            self.assertIn("name", str(caught.exception))
+        self.assertEqual(self.store.nodes("service"), [])
 
     def test_tool_run_asks_permission_on_the_service_it_runs_on(self):
         self.tree.create(node("service.closed", "service", "store.services",

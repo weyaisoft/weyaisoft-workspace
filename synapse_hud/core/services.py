@@ -5,10 +5,15 @@ token_variable (the variable the manual's call templates use for the bearer toke
 (the secret holding the token, used by name, or null). A manual or tool URL that is not on this machine (loopback) is
 refused, every request utcp-http makes for the HUD (each redirect hop included) is refused unless it is on this machine,
 and a tool whose call template needs any variable other than the token's is refused, so a manual cannot draw anything
-else out. A secret is read only for a service record the owner wrote himself (owner owner) or the HUD shipped (owner
-synapse): an agent's service record, even one the owner approved, could point a secret at a server the agent runs. The
-token is never put in a run, an event or an error: it is cut out (as written, percent-encoded, JSON-escaped or inside
-base64, as Basic auth sends user:token) of any error text, a tool's schema and its reply. A name two service records share is refused: an agent's record would take the calls.
+else. A secret is read only for a service record the owner wrote himself (owner owner) or the HUD shipped (owner
+synapse): an agent's service record, even one the owner approved, could point a secret at a server the agent runs. A name
+two service records share is refused: an agent's record would take the calls. Names are lower case and exact, so no
+lookalike of a name can be written.
+
+A service may echo the token it is sent, in any encoding, so nothing the service sends reaches a run, an event or an
+error as text: a run's result holds only the fields the tool's output schema declares (what the tool says it
+answers), a failure says only what kind it was and the HTTP status, and a tool's input problems name the input and the
+schema rule, never the schema's own values. The token as written is cut out of the result as a last guard.
 
 Each manual is read with the utcp client (utcp 1.2.0, utcp-http) on first use, again when a behaviour naming it is
 checked "when set" (fresh), and again when its service record changes; calls hold the manual they use, so a newer
@@ -19,22 +24,21 @@ body (as the HUD's own manual and Synapse_Overlay's do).
 from __future__ import annotations
 
 import asyncio
-import base64
 import contextvars
 import ipaddress
-import json
 import logging
 import re
 import threading
 from urllib.parse import unquote, urlsplit
 
+import aiohttp
 from jsonschema import Draft202012Validator
 from referencing import Registry
 
 from .capabilities import Capability, CapabilityError
 
-SERVICE_NAME = r"^[A-Za-z][A-Za-z0-9_]{0,39}$"
-TOOL_NAME = r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+SERVICE_NAME = r"^[a-z][a-z0-9_]{0,39}(?!\n)$"  # (?!\n): Python's $ also matches before a final newline.
+TOOL_NAME = r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}(?!\n)$"
 SECRET_OWNERS = ("owner", "synapse")  # Who may name a secret on a service record (fixed principals, not settings).
 MANUAL_TIMEOUT_S, CALL_TIMEOUT_S = 15, 40  # utcp-http gives up after 10 s on a manual and 30 s on a call.
 RUN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service", "tool", "inputs"],
@@ -66,8 +70,7 @@ class _LoopbackSession:
 
     def request(self, method, url, **kwargs):
         if not loopback(str(url)):
-            raise CapabilityError(f"a redirect left this machine (to {str(urlsplit(str(url)).hostname)[:100]}); "
-                                  f"refused")
+            raise CapabilityError("a redirect left this machine; refused")
         return self.session.request(method, url, **kwargs)
 
     def __getattr__(self, name):
@@ -117,7 +120,8 @@ def input_problems(view, inputs):
         path = list(e.absolute_path)
         if body and path[:1] == [body]:
             path = path[1:]
-        out.append(f"inputs.inputs{''.join(f'.{p}' for p in path)}: {e.message[:300]}")
+        out.append(f"inputs.inputs{''.join(f'.{p}' for p in path)}: does not meet the tool's schema "
+                   f"({e.validator})")  # Its message quotes the schema, which is the service's text.
     return out
 
 
@@ -139,7 +143,7 @@ class Services:
 
     def setup(self, name):
         """(manual_url, token_variable, token) for a service record, or CapabilityError."""
-        if not isinstance(name, str) or not re.match(SERVICE_NAME, name):
+        if not isinstance(name, str) or not re.fullmatch(SERVICE_NAME, name):
             raise CapabilityError(f"{str(name)[:40]!r} is not a service name")
         records = self.records(name)
         if not records:
@@ -195,20 +199,20 @@ class Services:
                 result = await client.register_manual(HttpCallTemplate(name=name, url=url, http_method="GET",
                                                                        auth=auth))
                 if not result.success:
-                    raise CapabilityError(f"service {name}: its manual could not be read: "
-                                          + (result.errors[-1].strip().splitlines()[-1][:300] if result.errors
-                                             else "?"))
+                    raise CapabilityError(f"service {name}: its manual could not be read"
+                                          + _manual_failure(name, result.errors[-1] if result.errors else ""))
                 tools = {}
-                for tool in result.manual.tools:
+                for tool in result.manual.tools:  # Names the manual gives are never quoted: they are its text.
                     template, short = tool.tool_call_template, tool.name.split(".", 1)[1]
                     if template.call_template_type != "http" or not loopback(getattr(template, "url", "")):
-                        raise CapabilityError(f"service {name}: tool {short[:60]} is not on this machine")
+                        raise CapabilityError(f"service {name}: one of its tools is not on this machine")
                     needed = set(await client.get_required_variables_for_registered_tool(tool.name))
                     if needed - allowed:
-                        raise CapabilityError(f"service {name}: tool {short[:60]} needs variables the HUD does not "
+                        raise CapabilityError(f"service {name}: one of its tools needs variables the HUD does not "
                                               f"supply")
-                    tools[short] = tool_view(getattr(template, "body_field", None),
-                                             _scrub(tool.inputs.model_dump(by_alias=True, exclude_none=True), token))
+                    tools[short] = {**tool_view(getattr(template, "body_field", None),
+                                                tool.inputs.model_dump(by_alias=True, exclude_none=True)),
+                                    "outputs": tool.outputs.model_dump(by_alias=True, exclude_none=True)}
                 return client, tools
             except BaseException:
                 await client.close()
@@ -216,11 +220,10 @@ class Services:
 
         try:
             client, tools = self._run(read(), MANUAL_TIMEOUT_S)
-        except CapabilityError as e:
-            raise CapabilityError(_scrub(str(e), token)) from None
-        except Exception as e:  # noqa: BLE001 - utcp's own failures, the token cut out.
-            raise CapabilityError(_scrub(f"service {name}: its manual could not be read: {type(e).__name__}: {e}",
-                                         token)[:400]) from None
+        except CapabilityError:
+            raise
+        except Exception as e:  # noqa: BLE001 - utcp's own failures: their kind only, never their text.
+            raise CapabilityError(f"service {name}: its manual could not be read ({_failure(e)})") from None
         manual = {"client": client, "setup": setup, "tools": tools, "token": token, "users": 1 if hold else 0,
                   "retired": False}
         with self.lock:
@@ -244,7 +247,7 @@ class Services:
 
     def view(self, service, tool, fresh=False):
         """The tool's {schema, body_field}; fresh: read the manual again first (a behaviour being set)."""
-        if not isinstance(tool, str) or not re.match(TOOL_NAME, tool):
+        if not isinstance(tool, str) or not re.fullmatch(TOOL_NAME, tool):
             raise CapabilityError(f"{str(tool)[:40]!r} is not a tool name")
         setup = self.setup(service)
         with self.lock:
@@ -269,14 +272,16 @@ class Services:
         try:
             view = manual["tools"].get(tool)
             if view is None:
-                raise CapabilityError(f"service {service} has no tool {tool}")
+                raise CapabilityError("its manual has no such tool")
             body = {view["body_field"]: inputs} if view["body_field"] else inputs
             reply = self._run(manual["client"].call_tool(f"{service}.{tool}", body), CALL_TIMEOUT_S)
-            return _scrub(reply, manual["token"])  # A service may echo the header it was sent.
-        except CapabilityError:
-            raise
-        except Exception as e:  # noqa: BLE001 - the run's failed state, the token cut out.
-            raise CapabilityError(_scrub(f"{type(e).__name__}: {e}", manual["token"])[:2000]) from None
+            return _scrub(declared(reply, view["outputs"]), manual["token"])
+        except CapabilityError as e:
+            raise CapabilityError(f"service {service}: tool {tool}: {e}") from None
+        except aiohttp.ClientResponseError as e:  # Its status only: the message quotes the server's body.
+            raise CapabilityError(f"service {service}: tool {tool} answered HTTP {int(e.status)}") from None
+        except Exception as e:  # noqa: BLE001 - the run's failed state: its kind only, never its text.
+            raise CapabilityError(f"service {service}: tool {tool} failed ({_failure(e)})") from None
         finally:
             with self.lock:
                 manual["users"] -= 1
@@ -299,15 +304,11 @@ class Services:
 
 
 def _scrub(value, token):
-    """value (text, or JSON-shaped data at any depth, keys too) with the token cut out: as written, percent-encoded (a
-    URL carrying it encodes it however its encoder chose), JSON-escaped (an error quotes the server's raw body) or
-    inside base64 at any offset (Basic auth, which a manual's template may use, sends base64 of user:token)."""
+    """value (text, or JSON-shaped data at any depth, keys too) with the token as written cut out: the last guard."""
     if not token:
         return value
-    if isinstance(token, str):
-        token = re.compile("|".join(["".join(_token_char(ch) for ch in token), *map(re.escape, _base64_forms(token))]))
     if isinstance(value, str):
-        return token.sub("***", value)
+        return value.replace(token, "***")
     if isinstance(value, dict):
         return {_scrub(k, token): _scrub(v, token) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -315,28 +316,77 @@ def _scrub(value, token):
     return value
 
 
-def _token_char(ch):
-    """A pattern for one character of the token: itself or, unless a plain letter or digit, its %XX bytes."""
-    if ch.isascii() and ch.isalnum():
-        return ch
-    forms = [re.escape(ch), "(?i:" + "".join(f"%{b:02x}" for b in ch.encode()) + ")"] + ([r"\+"] if ch == " " else [])
-    escaped = {json.dumps(ch)[1:-1]} | ({"\\/"} if ch == "/" else set())  # JSON's \uXXXX, \" and \\, and \/.
-    forms += ["(?i:" + re.escape(e) + ")" for e in escaped if e != ch]
-    return "(?:" + "|".join(forms) + ")"
+_DROPPED = object()
+_JSON_TYPES = {str: "string", bool: "boolean", int: "integer", float: "number", type(None): "null"}
 
 
-def _base64_forms(token):
-    """The base64 text (standard and URL-safe, padded or not) that carries only the token's bytes, at each of the three
-    offsets it can start at; longest first. Text after the token is not known, so a form ends at the token's last whole
-    character unless the token ends the encoded data, as in user:token. At most one character before it is left."""
-    forms = set()
-    for data in {token.encode("utf-8"), token.encode("latin-1", "ignore")}:  # aiohttp's BasicAuth sends latin-1.
-        for shift in range(3):
-            start, end = -(-8 * shift // 6), 8 * (shift + len(data)) // 6
-            for encode in (base64.b64encode, base64.urlsafe_b64encode):
-                text = encode(b"\0" * shift + data).decode("ascii")
-                forms.update((text[start:], text[start:].rstrip("="), text[start:end]))
-    return sorted((f for f in forms if len(f) >= 4), key=len, reverse=True)
+def declared(value, schema):
+    """value cut down to what schema (a tool's output schema) declares: an object's declared properties, an array's
+    items, a scalar of a declared type or one of its enum/const values; anyOf/oneOf take the first branch that keeps
+    it. Anything undeclared is dropped (None at the top or in an array), so an echo the tool does not declare is never
+    kept. A schema declaring nothing keeps nothing. Each (value, schema) pair is worked out once, so a schema whose
+    branches refer back to themselves costs no more than its size."""
+    seen = {}
+
+    def resolve(node):
+        for _ in range(16):  # Local $refs only, as the tool's schema is checked (nothing is fetched).
+            ref = node.get("$ref") if isinstance(node, dict) else None
+            if not (isinstance(ref, str) and ref.startswith("#")):
+                break
+            node = schema
+            for part in (ref[2:].split("/") if ref != "#" else []):
+                node = node.get(unquote(part).replace("~1", "/").replace("~0", "~")) if isinstance(node, dict) else None
+        return node
+
+    def walk(value, node, depth):
+        key = (id(value), id(node))
+        if key in seen:
+            return seen[key]
+        seen[key] = _DROPPED  # While it is worked out: a branch back to it keeps nothing.
+        node, kept = resolve(node), _DROPPED
+        if isinstance(node, dict) and depth < 64:
+            properties, items, types = node.get("properties"), node.get("items"), node.get("type")
+            types = [types] if isinstance(types, str) else types if isinstance(types, list) else []
+            if isinstance(value, dict) and isinstance(properties, dict):
+                kept = {}
+                for name, sub in properties.items():
+                    if name in value and (v := walk(value[name], sub, depth + 1)) is not _DROPPED:
+                        kept[name] = v
+            elif isinstance(value, list) and isinstance(items, dict):
+                kept = [None if v is _DROPPED else v for v in (walk(x, items, depth + 1) for x in value)]
+            elif type(value) in _JSON_TYPES:
+                json_type = _JSON_TYPES[type(value)]
+                enum = node.get("enum")
+                if (json_type in types or (json_type == "integer" and "number" in types)
+                        or (isinstance(enum, list) and value in enum) or ("const" in node and node["const"] == value)):
+                    kept = value
+            for branch in [b for k in ("anyOf", "oneOf") if isinstance(node.get(k), list) for b in node[k]]:
+                if kept is not _DROPPED:
+                    break
+                kept = walk(value, branch, depth + 1)
+        seen[key] = kept
+        return kept
+
+    kept = walk(value, schema, 0)
+    return None if kept is _DROPPED else kept
+
+
+def _failure(e):
+    """What kind of failure e is, in words that carry none of its text."""
+    if isinstance(e, TimeoutError):
+        return "no answer in time"
+    if isinstance(e, aiohttp.ClientResponseError):
+        return f"HTTP {int(e.status)}"
+    if isinstance(e, aiohttp.ClientConnectionError):
+        return "nothing answered"
+    return type(e).__name__
+
+
+def _manual_failure(name, error):
+    """' (HTTP <status>)' from utcp-http's error for a manual that could not be read, or ''. Only the status digits
+    are read from it, at the place utcp-http puts them; the rest quotes the server."""
+    match = re.match(rf"Error connecting to HTTP provider '{re.escape(name)}': (\d{{3}}), ", error)
+    return f" (HTTP {match.group(1)})" if match else ""
 
 
 class ToolRun:
