@@ -28,6 +28,12 @@ export interface Act {
   set(value: unknown): string | undefined
   // An input's value into its event: why the capsule doesn't take it, or undefined once it is raised.
   enter(value: unknown): Refusal | 'not_started' | undefined
+  // BRN-0124: inside a dialog capsule (src/dialog.tsx), what a text input holds as it is typed, and whether the control
+  // or input can be used now (a Save that is saving, say). Elsewhere neither is given.
+  draft?(value: string): void
+  disabled?: boolean
+  // A dialog's field whose value the dialog refused (src/dialog.tsx); its refusal is the dialog's alert.
+  invalid?: boolean
 }
 
 export function acting(id: string, capsule: Capsule, machines?: BarRuntime): Act {
@@ -110,13 +116,14 @@ export function ControlRenderer(v: RendererView) {
   // The control is drawn in the capsule's heading, where the shell and its menus find every capsule's title.
   const face = (node: ReactNode) => <header className="capsule-heading control-face">{node}</header>
   if (kind === 'button')
-    return face(<button type="button" className="control-button" data-focus-stop="" aria-label={named} {...v.part('label')} onClick={act.press}>
+    return face(<button type="button" className="control-button" data-focus-stop="" aria-label={named} {...v.part('label')} onClick={act.press}
+      disabled={act.disabled} aria-disabled={act.disabled || undefined}>
       {titled ? v.title : <Icon name={v.readSetting('appearance.icon')} title={v.title} part={v.part('icon')} />}</button>)
   if (kind === 'switch') {
     const on = act.value === true
     return face(<span className="control-switch-row">
       <button type="button" role="switch" aria-checked={on} aria-label={named} className="control-switch" data-focus-stop=""
-        onClick={() => setRefusal(act.set(!on))}>
+        disabled={act.disabled} aria-disabled={act.disabled || undefined} onClick={() => setRefusal(act.set(!on))}>
         <span className="control-switch-track" {...v.part('value')}><span className="control-switch-thumb" /></span>
         <span className="control-switch-label" hidden={!titled} {...v.part('label')}>{v.title}</span>
       </button>
@@ -204,12 +211,14 @@ export function InputRenderer(v: RendererView) {
       if (value === undefined) { setRefusal(rule(v.word, v.inputs)); return }
     } else if (kind === 'text') {
       value = raw.trim()
-      if (!value) return
+      // A dialog's field (act.draft) sends what it holds, empty too: its dialog decides (src/dialog.tsx).
+      if (!value && !act.draft) return
     }
     if (enter(value)) { setDraft(undefined); typed.current = false }
   }
   const key = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape' && draft !== undefined) {
+    // In a dialog Escape closes the dialog, draft and all (src/dialog.tsx).
+    if (event.key === 'Escape' && draft !== undefined && !act.draft) {
       event.preventDefault(); setDraft(undefined); setRefusal(undefined); typed.current = false; return
     }
     if (event.key === 'Enter') { event.preventDefault(); commit(event.currentTarget.value); return }
@@ -220,12 +229,12 @@ export function InputRenderer(v: RendererView) {
   const field = <input id={id} type={kind === 'date' ? 'date' : 'text'}
       inputMode={kind === 'number' ? bounds(v.inputs).whole ? 'numeric' : 'decimal' : undefined}
       maxLength={kind === 'text' ? 1024 : undefined} autoComplete="off" spellCheck={kind === 'text'} data-focus-stop=""
-      value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal ? true : undefined}
+      value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal || act.invalid ? true : undefined} disabled={act.disabled}
       aria-describedby={refusal ? `${id}-refusal` : undefined}
       // A pointer opens the calendar, so what changes next is a pick, not typing.
       onPointerDown={() => { typed.current = false }}
       onChange={event => {
-        setDraft(event.target.value); setRefusal(undefined)
+        setDraft(event.target.value); setRefusal(undefined); act.draft?.(event.target.value)
         if (kind === 'date' && !typed.current && event.target.value) commit(event.target.value)
       }} onKeyDown={key} {...v.part('value')} />
   return <span className="input-field" {...v.part('field')}>

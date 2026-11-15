@@ -7,7 +7,7 @@
 // The dialog's own input ports are supplied by the frame from its subject (a context the caller gives, as the capsule
 // schema's context binding says), and the capsules inside it read them through context bindings to those ports. Every
 // word it shows comes from those capsules' text keys, or from the subject's own text; no word is written here.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { bindingOf } from './content'
@@ -15,6 +15,8 @@ import { dialogTarget, settingEntry, text, type AppImage, type DialogTarget } fr
 import { capsuleTitle } from './rename'
 import { FrameContext, type Frame } from './frame'
 import type { Raised } from './keys'
+import type { Act } from './interact'
+import { fill, type Fills } from './words'
 import './dialog.css'
 
 // The capsule an open dialog draws, the capsule it is about, and the capsule whose element takes focus back when it
@@ -89,9 +91,10 @@ export function dialogInput(image: AppImage, dialog: string, facts: (name: strin
   }
 }
 
-// The open dialog, if any. The brand raises capsule-about on the app root; the help action raises capsule-dispatch. A
-// world with no dialog for the target opens nothing. Closing gives focus back to where it was opened from; a live
-// update whose image no longer has the dialog or its subject closes it quietly.
+// The open dialog, if any. The brand raises capsule-about on the app root; the help action raises capsule-dispatch; a
+// capsule's menu raises capsule-dialog with the target and subject. A world with no dialog for the target opens nothing.
+// Closing gives focus back to where it was opened from, or to the capsule the screen names (a hidden capsule's host); a
+// live update whose image no longer has the dialog or its subject closes it quietly.
 export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>) {
   const [open, setOpen] = useState<OpenDialog>()
   useEffect(() => {
@@ -109,13 +112,22 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
       const id = dialogFor(image, 'help')
       if (id && Object.hasOwn(image.capsules, subject)) setOpen({ id, subject, back: subject })
     }
+    const asked = (event: Event) => {
+      const { target, subject } = (event as CustomEvent<DialogAsk>).detail ?? {}
+      const id = target && dialogFor(image, target)
+      if (id && subject && Object.hasOwn(image.capsules, subject)) setOpen({ id, subject, back: subject })
+    }
     element.addEventListener('capsule-about', about)
     element.addEventListener('capsule-dispatch', help)
-    return () => { element.removeEventListener('capsule-about', about); element.removeEventListener('capsule-dispatch', help) }
+    element.addEventListener('capsule-dialog', asked)
+    return () => {
+      element.removeEventListener('capsule-about', about); element.removeEventListener('capsule-dispatch', help)
+      element.removeEventListener('capsule-dialog', asked)
+    }
   }, [image, root, elements])
-  const close = useCallback(() => {
+  const close = useCallback((to?: string) => {
     if (open) {
-      const back = elements.get(open.back)
+      const back = elements.get(to ?? open.back)
       ;(back?.querySelector<HTMLElement>('[data-about-brand]') ?? back)?.focus()
     }
     setOpen(undefined)
@@ -123,6 +135,34 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
   const gone = open !== undefined && (!dialogTarget(image.capsules[open.id]) || !Object.hasOwn(image.capsules, open.subject))
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
   return { open: gone ? undefined : open, close }
+}
+
+// What a capsule's menu raises on the capsule (it bubbles to the app root) to open a dialog about it.
+export interface DialogAsk { target: DialogTarget; subject: string }
+export const askDialog = (element: HTMLElement | undefined, target: DialogTarget, subject: string) =>
+  element?.dispatchEvent(new CustomEvent<DialogAsk>('capsule-dialog', { bubbles: true, detail: { target, subject } }))
+// Whether the image has a dialog capsule for the target, so a menu item that opens it can say it is unavailable.
+export const hasDialog = (image: AppImage, target: DialogTarget) => dialogFor(image, target) !== undefined
+
+// What a control bound to one of the dialog's ports does: a button's press, a switch's set, a field's draft and Enter;
+// and whether it can be used now.
+export interface Control {
+  press?(): void; set?(value: unknown): string | undefined; draft?(value: string): void; enter?(value: unknown): void; disabled?: boolean
+  invalid?: boolean
+}
+// A dialog's screen: values for the dialog's own ports (before the subject's), its controls by port, what a member list
+// bound to a port draws, the port whose control takes focus when it opens, the ports whose capsules describe the dialog
+// (a screen reader says them with its name), the port whose action Enter takes from
+// anywhere but a button or field, what the dialog says aloud (a refusal), and whether it may close now.
+export interface Screen {
+  facts?: (port: string) => unknown
+  controls?: Record<string, Control>
+  members?: Record<string, ReactNode>
+  focus?: string
+  describe?: readonly string[]
+  enter?: string
+  alert?: string
+  busy?: boolean
 }
 
 // The base table's word when the locale's table lacks it or leaves it blank; undefined when neither has it.
@@ -133,29 +173,117 @@ function word(image: AppImage, locale: string, key: string): string | undefined 
   return undefined
 }
 
+// The dialog a capsule is inside: the nearest dialog capsule up its homes.
+export function dialogOf(image: AppImage, id: string): string | undefined {
+  const seen = new Set<string>()
+  for (let at: string | undefined = id; at !== undefined && Object.hasOwn(image.capsules, at) && !seen.has(at); at = image.capsules[at].home?.capsule) {
+    if (dialogTarget(image.capsules[at])) return at
+    seen.add(at)
+  }
+  return undefined
+}
+// A capsule drawn inside an element, found by its id without building a selector from it.
+const drawnIn = (root: HTMLElement, id: string) =>
+  [...root.querySelectorAll<HTMLElement>('[data-capsule-id]')].find(element => element.dataset.capsuleId === id)
+// The dialog port a capsule's port binds to by context, when its container is the dialog.
+function contextPort(image: AppImage, dialog: string, capsule: string, port: string): string | undefined {
+  const binding = bindingOf(image.capsules[capsule], port)
+  return binding?.source.kind === 'context' && container(image, capsule) === dialog ? binding.source.ref : undefined
+}
+
 // A modal dialog in the top layer, so the frame behind it neither moves nor resizes; data-over-frame keeps the frame's
 // bars open while it is (src/frame.tsx). It sits beside the app root, outside every capsule, so the keymap leaves its
-// keys to the browser: Escape and its close button both close it, and the close button has the focus when it opens.
+// keys to the browser: Escape and its close button both close it, and the close button has the focus when it opens
+// unless the screen names a control to focus. Tab and Shift+Tab stay inside it.
 // The close button is named by keys.close (the keymap's close action), from the locale's table or else the base one; a
 // table with neither draws no button rather than make a name up, and Escape still closes it. children is the dialog
-// capsule, drawn by its renderer; the frame inside reads its ports from the subject.
-export function CapsuleDialog({ image, locale, open, frame, style, close, children }: {
-  image: AppImage; locale: string; open: OpenDialog; frame: Frame; style?: CSSProperties; close: () => void; children: ReactNode
+// capsule, drawn by its renderer; the frame inside reads its ports from the screen, then the subject.
+export function CapsuleDialog({ image, locale, open, frame, style, close, screen, children }: {
+  image: AppImage; locale: string; open: OpenDialog; frame: Frame; style?: CSSProperties; close: () => void; screen?: Screen
+  children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const facts = useMemo(() => subjectFacts(image, locale, open.subject), [image, locale, open.subject])
-  const inside = useMemo(() => ({ ...frame, input: dialogInput(image, open.id, facts, frame.input ?? frame.machines?.input) }),
-    [frame, image, open.id, facts])
+  const values = useCallback((port: string) => { const own = screen?.facts?.(port); return own !== undefined ? own : facts(port) }, [screen, facts])
+  const inside = useMemo((): Frame => {
+    const input = dialogInput(image, open.id, values, frame.input ?? frame.machines?.input)
+    return { ...frame, input, inDialog: true,
+      act: capsule => {
+        const port = dialogOf(image, capsule) === open.id ? contextPort(image, open.id, capsule, 'value') : undefined
+        const control = port !== undefined ? screen?.controls?.[port] : undefined
+        if (!control) return frame.act?.(capsule)
+        const act: Act = { press: () => { if (!control.disabled) control.press?.() }, value: input(capsule, 'value'), bound: true,
+          valueType: image.capsules[capsule].ports.find(p => p.name === 'value')?.value_type,
+          set: value => control.set?.(value), enter: value => { control.enter?.(value); return undefined },
+          draft: control.draft, disabled: control.disabled, invalid: control.invalid }
+        return act
+      },
+      title: (capsule, title) => dialogOf(image, capsule) === open.id && /\{\w+\}/.test(title) ? fill(title, Object.fromEntries(
+        image.capsules[capsule].ports.filter(p => p.direction === 'in').map(p => [p.name, input(capsule, p.name) as Fills[string]]))) : title,
+      members: capsule => {
+        const port = dialogOf(image, capsule) === open.id ? contextPort(image, open.id, capsule, 'members') : undefined
+        return port !== undefined ? screen?.members?.[port] : undefined
+      } }
+  }, [frame, image, open.id, values, screen])
+  // The control the screen names takes focus once it is drawn, and again once a refusal is shown (the control was
+  // disabled while the save ran).
+  const focus = screen?.focus, alert = screen?.alert, busy = screen?.busy
+  useEffect(() => {
+    if (focus === undefined || !dialog.current || busy) return
+    const bound = Object.keys(image.capsules).find(id => dialogOf(image, id) === open.id && contextPort(image, open.id, id, 'value') === focus)
+    const element = bound === undefined ? undefined : drawnIn(dialog.current, bound)?.querySelector<HTMLElement>(':is(input, button):not(:disabled)')
+    element?.focus()
+  }, [alert, busy])
+  // The dialog capsule's own title is the dialog's heading, and the drawn capsules bound to the screen's describe ports
+  // are its description, as a screen reader says them on opening. Checked after every draw: a line shows and hides.
+  const describe = screen?.describe
+  useEffect(() => {
+    const at = dialog.current
+    if (!at) return
+    const head = drawnIn(at, open.id)?.querySelector(':scope > .capsule-heading')
+    if (head && !head.hasAttribute('hidden')) { head.setAttribute('role', 'heading'); head.setAttribute('aria-level', '2') }
+    if (!describe?.length) return
+    const ids = Object.keys(image.capsules).filter(id => dialogOf(image, id) === open.id && image.capsules[id].ports
+      .some(port => describe.includes(contextPort(image, open.id, id, port.name) ?? '')))
+      // A text capsule's body, not its hidden title.
+      .map(id => { const drawn = drawnIn(at, id); return drawn?.querySelector<HTMLElement>('.text-body') ?? drawn })
+      .filter((element): element is HTMLElement => !!element)
+      .map((element, n) => element.id || (element.id = `${open.id}-said-${n}`))
+    if (ids.length) at.setAttribute('aria-describedby', ids.join(' ')); else at.removeAttribute('aria-describedby')
+  })
   const name = word(image, locale, 'keys.close')
-  const label = (() => { try { return capsuleTitle(image, locale, open.id) } catch { return undefined } })()
-  // Closed at once, not on the dialog's queued close event, so a key pressed straight after can open it again.
-  const shut = () => { dialog.current?.close(); close() }
+  const label = (() => { try { return inside.title!(open.id, capsuleTitle(image, locale, open.id)) } catch { return undefined } })()
+  // Closed at once, not on the dialog's queued close event, so a key pressed straight after can open it again. A screen
+  // that is saving can't be left: a refusal must still be shown in it.
+  const shut = () => { if (screen?.busy) return; dialog.current?.close(); close() }
+  const keys = (event: KeyboardEvent<HTMLDialogElement>) => {
+    const target = event.target as HTMLElement
+    // Enter takes the screen's action from anywhere but a button, field or link; a switch or checkbox is set with Space.
+    if (event.key === 'Enter' && screen?.enter !== undefined &&
+      !target.closest('button:not([role="switch"]), input:not([type="checkbox"]), select, textarea, a[href]')) {
+      event.preventDefault()
+      const control = screen.controls?.[screen.enter]
+      if (!control?.disabled) control?.press?.()
+      return
+    }
+    if (event.key !== 'Tab') return
+    const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]')]
+      .filter(control => control.getClientRects().length > 0)
+    const edge = event.shiftKey ? controls[0] : controls.at(-1)
+    if (controls.length && document.activeElement === edge) {
+      event.preventDefault()
+      ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
+    }
+  }
   return <dialog ref={dialog} className="capsule-dialog" style={style} data-over-frame="" data-dialog={open.id} aria-label={label}
-    onCancel={event => { event.preventDefault(); shut() }}>
-    {name !== undefined && <button type="button" className="capsule-dialog-close" autoFocus aria-label={name} title={name} onClick={shut}>
+    aria-busy={screen?.busy || undefined} onCancel={event => { event.preventDefault(); shut() }} onKeyDown={keys}>
+    {name !== undefined && <button type="button" className="capsule-dialog-close" autoFocus aria-label={name} title={name} onClick={shut}
+      disabled={screen?.busy}>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
     </button>}
     <FrameContext.Provider value={inside}>{children}</FrameContext.Provider>
+    {screen && <p className="capsule-dialog-said" role="alert">{screen.alert}</p>}
   </dialog>
 }

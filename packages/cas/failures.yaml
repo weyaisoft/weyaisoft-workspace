@@ -603,3 +603,19 @@ failures:
     status: closed
     fix: 'PR 765: core 23 adds the script_text type and renderer; CAS''s Map page shows any script as text and saves an edit as one checked change set that rewrites its capsules, naming the line of any refusal'
     test: {file: app/src/script-text.test.ts, name: 'reads every script CAS and the demo ship back as itself, changing nothing'}
+  - id: FAIL-0075
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A dialog capsule could only show what the frame knew of its subject: no control or field in it could act, no title could carry a value, and no list in it could hold another renderer''s capsules, so Rename, Hide, Save layout and Settings stayed hand-written React screens with English in the code (BRN-0124, issue 752).'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 774: a dialog''s screen supplies values for its ports and a control for each; a button, switch or field bound by context to a dialog port takes that control (press, set, typed value, Enter, disabled, invalid), a group whose members port binds to one draws what the screen lists there, a title fills {port} from its ports, the control the screen names takes focus, Enter takes its action, and the dialog''s title and describing lines are its heading and description; Rename, Hide, Save layout and Settings are the cas.rename, cas.hide, cas.save_layout and cas.settings_dialog capsules'
+    test: {file: app/src/shown.test.tsx, name: 'Don''t ask again saves the person''s lifecycle.ask_before_remove = false beside placement.shown, as one change set'}
+  - id: FAIL-0076
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc refused a switch whose value binds by context (T_CONTROL wants a shared variable), so a switch in a dialog capsule could not be set by the dialog that holds it: Hide''s Don''t ask again could not be a capsule (issue 752).'
+    concerns: {capsule: cas.hide.dont_ask}
+    status: closed
+    fix: 'PR 774: a switch inside a dialog capsule (one up its homes whose placement.target names a dialog) may bind its value by context to one of the dialog''s ports; anywhere else it still needs a shared variable'
+    test: {file: crates/capsule-compiler/tests/dialog_controls.rs, name: 'a_switch_in_a_dialog_binds_by_context_and_outside_one_is_still_refused'}

@@ -8,16 +8,18 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { object, resolvedSetting, setting, text, type AppImage } from './image'
 import { layoutLockReason, moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
 import { MoveContext } from './stacking'
-import { capsuleLabel, renameReason, RenamePanel } from './rename'
+import { capsuleLabel, renameReason } from './rename'
 import { SettingEditContext } from './setting-field'
-import { fieldsFor, noSettingsReason, SettingsPanel } from './settings-dialog'
+import { fieldsFor, noSettingsReason } from './settings-dialog'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
 import { asksBeforeHide, REMOVABLE, saveShown, SHOWN, shownReason } from './shown'
-import { HideConfirm } from './hide-confirm'
+import { drawnHost } from './hide-confirm'
+import { askDialog, hasDialog } from './dialog'
+import type { DialogTarget } from './image'
 import { useFrame } from './frame'
 import type { Raised } from './keys'
-import { LayoutContext, layoutWord, ownLayouts, SaveLayoutPanel } from './layouts'
+import { LayoutContext, layoutWord, ownLayouts } from './layouts'
 import './menu.css'
 import { failure as fault, said, word as wordOf } from './words'
 
@@ -175,10 +177,6 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
   image: AppImage; locale: string; open: Opening; style?: CSSProperties
   elements: ReadonlyMap<string, HTMLElement>; close: () => void; follow: (capsule: string, after?: string) => void
 }) {
-  const [renaming, setRenaming] = useState(false)
-  const [settings, setSettings] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [asking, setAsking] = useState(false)
   const { store } = useContext(SettingEditContext)
   const layouts = useContext(LayoutContext)
   const layer = useRef<HTMLDivElement>(null)
@@ -193,27 +191,32 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
   // The entry opened as a submenu at each level, and the entry to focus after the next draw (its first item when none).
   const [stack, setStack] = useState<number[]>([])
   const focus = useRef<{ level: number; entry?: number }>({ level: 0 })
-  // Hide's save, once at a time; the menu (or Hide's question) stays open until the store keeps it, and shows a refusal
-  // in its place. dontAsk is the question's "Don't ask again".
+  // Hide's save, once at a time; the menu stays open until the store keeps it, and shows a refusal in its place. Hide's
+  // question is the cas.hide dialog capsule (src/hide-confirm.tsx), which saves on its own.
   const [failure, setFailure] = useState<string>()
   const hiding = useRef(false)
-  const hide = useCallback(async (dontAsk = false) => {
+  const hide = useCallback(async () => {
     if (hiding.current || !store) return
     hiding.current = true
     // The drawn capsule it sits in takes focus once it is gone.
-    let host = elements.get(open.capsule)?.parentElement?.closest<HTMLElement>('[data-capsule-id]') ?? null
-    while (host && elements.get(host.dataset.capsuleId!) !== host) host = host.parentElement?.closest<HTMLElement>('[data-capsule-id]') ?? null
+    const host = drawnHost(elements, open.capsule)
     try {
-      await saveShown(store, open.capsule, false, dontAsk)
-      if (host) follow(host.dataset.capsuleId!, open.capsule)
+      await saveShown(store, open.capsule, false, false)
+      if (host) follow(host, open.capsule)
       close()
     } finally { hiding.current = false }
   }, [store, elements, open.capsule, close, follow])
+  // Rename, Settings, Save layout and Hide's question are dialog capsules (src/dialog.tsx, issue 752): the menu closes
+  // and the capsule raises capsule-dialog naming the dialog and itself.
+  const ask = useCallback((target: DialogTarget) => {
+    const element = elements.get(open.capsule)
+    close()
+    askDialog(element, target, open.capsule)
+  }, [elements, open.capsule, close])
   const run = useCallback((action: string) => {
-    if (action === 'rename') { setRenaming(true); return }
-    if (action === 'settings') { setSettings(true); return }
+    if (action === 'rename' || action === 'settings') { ask(action); return }
     if (action === 'hide') {
-      if (asksBeforeHide(image, image.capsules[open.capsule])) setAsking(true)
+      if (asksBeforeHide(image, image.capsules[open.capsule])) ask('hide')
       else hide().catch(error => setFailure(said('cas.hide.failed', { reason: (error as Error).message })))
       return
     }
@@ -222,7 +225,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
     // The same action the keymap raises (keys.ts), so fold.tsx and help.tsx act on it as they do for a key.
     element?.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
       detail: { capsule: open.capsule, target: { kind: 'action', action, capsule: open.capsule } } }))
-  }, [image, elements, open.capsule, close, hide])
+  }, [image, elements, open.capsule, close, hide, ask])
   const moves = useContext(MoveContext)
   // Ticket 2529: a capsule whose pop-out machine runs offers Pop out while docked and Dock while floating; choosing one
   // raises menu.pop_out or menu.dock into that machine. Its words are the cas.menu.pop_out and cas.menu.dock text keys.
@@ -277,19 +280,22 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
         const locked = moves.locked ? layoutLockReason(image, locale) : undefined
         const listed = profile ? ownLayouts(image, profile) : []
         return { label: title, submenu: { owner: submenuOwner, title, entries: [
-          profile ? { label: save, run: () => setSaving(true) } : { label: save, reason: noStore },
+          !profile ? { label: save, reason: noStore } : !hasDialog(image, 'save_layout') ? { label: save, reason: text(image, locale, 'action.unavailable') }
+            : { label: save, run: () => ask('save_layout') },
           ...listed.map((layout): Entry => locked || !layouts ? { label: layout.name, reason: locked ?? text(image, locale, 'action.unavailable') }
             : { label: layout.name, preview: layout.id, run: () => { close(); layouts.apply(layout) } })] } }
       }
       const top = level(image, locale, id as string, capsuleLabel(image, locale, id as string),
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
           swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
-          renameReason: renameReason(image, locale, open.capsule, store),
-          hideReason, settingsReason: fields.length ? undefined : noSettingsReason(image, locale), layouts: layoutsEntry }, [id as string])
+          renameReason: renameReason(image, locale, open.capsule, store) ?? (hasDialog(image, 'rename') ? undefined : text(image, locale, 'action.unavailable')),
+          hideReason: hideReason ?? (asksBeforeHide(image, capsule) && !hasDialog(image, 'hide') ? text(image, locale, 'action.unavailable') : undefined),
+          settingsReason: !fields.length ? noSettingsReason(image, locale) : !hasDialog(image, 'settings') ? text(image, locale, 'action.unavailable') : undefined,
+          layouts: layoutsEntry }, [id as string])
       const extra = popOutEntry()
       return { opens, owner, hideReason, top: extra ? { ...top, entries: [...top.entries, extra] } : top }
     } catch (error) { return { owner, error: (error as Error).message } }
-  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields, popOutEntry, layouts, close])
+  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields, popOutEntry, layouts, close, ask])
   const levels: Level[] = []
   if (model.top) {
     levels.push(model.top)
@@ -303,7 +309,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
   // closed submenu, a dialog or the menu closing draws the person's own layout again.
   const [pointed, setPointed] = useState<{ level: number; index: number }>()
   const at = pointed && pointed.level < levels.length ? levels[pointed.level].entries[pointed.index] : undefined
-  const previewing = at && at !== 'separator' && !at.reason && !renaming && !settings && !saving && !asking ? at.preview : undefined
+  const previewing = at && at !== 'separator' && !at.reason ? at.preview : undefined
   const show = layouts?.preview
   useEffect(() => { show?.(previewing) }, [show, previewing])
   useEffect(() => () => show?.(undefined), [show])
@@ -373,7 +379,6 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
 
   // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
   useEffect(() => {
-    if (renaming || settings || saving || asking) return
     const outside = (event: MouseEvent) => {
       if (layer.current?.contains(event.target as Node)) return
       event.preventDefault()
@@ -381,7 +386,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
     }
     document.addEventListener('mousedown', outside, true)
     return () => document.removeEventListener('mousedown', outside, true)
-  }, [close, renaming, settings, saving, asking])
+  }, [close])
 
   const enter = (n: number, entry: number) => { focus.current = { level: n + 1 }; setStack([...stack.slice(0, n), entry]) }
   const leave = (n: number) => { focus.current = { level: n - 1, entry: stack[n - 1] }; setStack(stack.slice(0, n - 1)) }
@@ -418,12 +423,6 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
     event.stopPropagation()
   }
 
-  if (renaming) return <RenamePanel image={image} locale={locale} capsule={open.capsule} style={style} close={close} />
-  if (settings) return <SettingsPanel image={image} locale={locale} capsule={open.capsule} fields={fields} style={style} close={close} />
-  if (saving) return <SaveLayoutPanel image={image} locale={locale} style={style} close={close} />
-  // A live image redraws the question with the reason Hide has now (the layout locked meanwhile, say), never closes it.
-  if (asking) return <HideConfirm image={image} locale={locale} capsule={open.capsule} style={style}
-    refused={model.error ?? model.hideReason} hide={hide} close={close} />
   // Ticket 2287: every submenu's first entry is Back, so a keyboard-only person can leave it without remembering
   // ArrowLeft. The word comes from the image's text table; an image built before the key existed keeps the fallback.
   const backWord = wordOf(image, locale, 'cas.menu.back')
