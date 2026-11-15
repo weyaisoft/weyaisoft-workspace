@@ -17,7 +17,7 @@ import type { FoldStore } from './fold'
 import { readImage, type AppImage } from './image'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { loadStoredValues } from './store'
+import { loadPersonState, loadStoredValues } from './store'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
 
 const LINE = 'cas.bar.bottom.command', address = { store: STORE, db: DB, profile: PROFILE }
@@ -45,12 +45,15 @@ function Frame({ store, hand, world }: { store: FoldStore; hand?: CommandLines['
   </CommandLineContext.Provider></SettingEditContext.Provider>
 }
 // The line against the store's fake, the runtime module served where the field fetches it, once it can read text.
-async function line() {
-  const fake = fakeStore({ image: cas, revision: 3, values: [stored('cas.floating', 'placement.order', 'personal', 7, { revision: 2 })] })
+// Given a fake, the app opens again on that store as it is now: its revision, values and the profile's person state.
+// who is the store address, whose profile may be a Token, as CAS's are, so the store keeps its state.
+async function line(again?: ReturnType<typeof fakeStore>, who = address) {
+  const fake = again ?? fakeStore({ image: cas, revision: 3, values: [stored('cas.floating', 'placement.order', 'personal', 7, { revision: 2 })] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
-  const values = await loadStoredValues(address, fake.fetch)
-  const store: FoldStore = { address, revision: 3, rows: [], values, refresh: vi.fn(async () => undefined) }
+  const values = await loadStoredValues(who, fake.fetch)
+  const store: FoldStore = { address: who, revision: fake.world.revision, rows: await loadPersonState(who, fake.fetch), values,
+    refresh: vi.fn(async () => undefined) }
   render(<Frame store={store} />)
   const input = screen.getByRole('combobox')
   const type = (text: string) => fireEvent.change(input, { target: { value: text } })
@@ -101,6 +104,20 @@ test('suggestions show under the field as a combobox; the arrows move the active
   expect(fireEvent.keyDown(input, { key: 'Tab' })).toBe(true)
   expect(input).toHaveValue('cas.floating ')
   expect(fake.changeSets()).toEqual([])
+})
+
+// BRN-0139 (issue 734): a suggestion used in saved commands ranks first, and still does once the app opens again.
+test('a suggestion used in saved commands ranks first once the app opens again on the store', async () => {
+  const owner = { ...address, profile: 'owner' }, first = await line(undefined, owner)
+  first.type('cas.floating ')
+  expect(first.options()).toEqual(['reset', 'set'])
+  first.type('cas.floating set setting behaviour.foldable value true')
+  fireEvent.keyDown(first.input, { key: 'Enter' })
+  expect(await screen.findByText(word('cas.command.saved'))).toBeInTheDocument()
+  cleanup()
+  const again = await line(first.fake, owner)
+  again.type('cas.floating ')
+  expect(again.options()).toEqual(['set', 'reset'])
 })
 
 test('Escape closes the suggestions first, then clears the text, and the arrows open them again', async () => {
