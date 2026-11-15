@@ -24,12 +24,21 @@ fn step(capsule: &str, action: &str, setting: &str, value: Option<Json>) -> Step
     Step::Setting { capsule: capsule.into(), action: action.into(), setting: setting.into(), value }
 }
 /// The core catalogue's effects a command can request, in its order (goal 25c): those with a request lifetime.
-const EFFECTS: [&str; 3] = ["notify", "open_capsule", "save_file"];
+const EFFECTS: [&str; 4] = ["notify", "open_capsule", "save_file", "save_to_folder"];
 fn effect(id: &str, ports: Json) -> Step {
     Step::Effect { effect: id.into(), ports: ports.as_object().unwrap().clone() }
 }
 fn refused(at: usize, reason: &str, choices: &[&str]) -> Result<Vec<Step>, CommandRefusal> {
     Err(CommandRefusal { at, reason: reason.into(), choices: choices.iter().map(|c| c.to_string()).collect() })
+}
+/// cas.floating's capability list (core 24): set and reset, and the orders a drawn text capsule takes.
+const FLOATING: [&str; 7] = ["focus", "hide", "move", "rename", "reset", "set", "show"];
+/// The choices where a step starts: the capsules that take an action, by name, then the effects (BRN-0135).
+fn starts() -> Vec<String> {
+    run("").unwrap_err().choices
+}
+fn order(capsule: &str, action: &str, arguments: Json) -> Step {
+    Step::Order { capsule: capsule.into(), action: action.into(), arguments: arguments.as_object().unwrap().clone() }
 }
 /// The settings a command can set on cas.floating: those of a text capsule at policy on with a personal scope.
 fn floating_on() -> Vec<String> {
@@ -50,13 +59,13 @@ fn the_tickets_examples_are_the_table() {
             step("cas.floating", "set", "appearance.opacity", Some(json!(80))),
         ])),
         ("\"Home\" set setting text.name value \"Start\"",
-            refused(0, "3 capsules are titled \"Home\": name one by its id.", &["cas.header.home", "cas.navigation.home", "cas.pages.home"])),
+            refused(0, "4 capsules are titled \"Home\": name one by its id.", &["cas.header.home", "cas.navigation.home", "cas.pages.home", "pair.jot.home"])),
         ("cas.floating set setting placement.order value 2 : reset setting placement.order", Ok(vec![
             step("cas.floating", "set", "placement.order", Some(json!(2))),
             step("cas.floating", "reset", "placement.order", None),
         ])),
         ("cas.nowhere set setting placement.order value 2", refused(0, "No capsule cas.nowhere, and no capsule's id or title contains \"nowhere\".", &[])),
-        ("cas.floating rename value x", refused(1, "cas.floating has no action rename.", &["reset", "set"])),
+        ("cas.floating fly value x", refused(1, "cas.floating has no action fly.", &FLOATING)),
         ("cas.floating set setting placement.colour value 2", refused(3, "No setting placement.colour on cas.floating.", &on)),
         ("cas.floating set setting appearance.opacity value loud", refused(5, "The value must be a whole number from 0 to 100.", &[])),
         ("cas.floating set setting", refused(3, "Incomplete: the next expected token is the setting's id.", &on)),
@@ -143,12 +152,11 @@ fn follow_ups_and_chains() {
         step("cas.floating", "reset", "placement.order", None),
     ]));
     // A trailing or leading colon is an empty step, and so is empty text; the choices are the valid next tokens: every
-    // capsule's id, after a step's ":" its capsule's actions first, then the core catalogue's effects (goal 25c).
-    let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
-    ids.sort();
-    ids.extend(EFFECTS.map(String::from));
+    // capsule that takes an action, after a step's ":" its capsule's actions first, then the core catalogue's effects
+    // (goal 25c).
+    let ids = starts();
     let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
-    let next: Vec<&str> = ["reset", "set"].into_iter().chain(ids.iter().copied()).collect();
+    let next: Vec<&str> = FLOATING.into_iter().chain(ids.iter().copied()).collect();
     assert_eq!(run("cas.floating reset setting text.name :"),
         refused(5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.", &next));
     for empty in [": cas.floating reset setting text.name", "", "   "] {
@@ -158,7 +166,7 @@ fn follow_ups_and_chains() {
 
 #[test]
 fn arguments_come_in_the_catalogues_order_and_nothing_follows_them() {
-    assert_eq!(run("cas.floating"), refused(1, "Incomplete: the next expected token is an action of cas.floating.", &["reset", "set"]));
+    assert_eq!(run("cas.floating"), refused(1, "Incomplete: the next expected token is an action of cas.floating.", &FLOATING));
     assert_eq!(run("cas.floating set"), refused(2, "Incomplete: the next expected token is set's argument setting.", &["setting"]));
     assert_eq!(run("cas.floating set value 2 setting placement.order"), refused(2, "set takes its argument setting here, not value.", &["setting"]));
     assert_eq!(run("cas.floating set setting placement.order"), refused(4, "Incomplete: the next expected token is set's argument value.", &["value"]));
@@ -166,7 +174,7 @@ fn arguments_come_in_the_catalogues_order_and_nothing_follows_them() {
     assert_eq!(run("cas.floating set setting placement.order value 2 value 3"),
         refused(6, "set takes no more arguments: end the command here, or chain a step with \":\".", &[]));
     assert_eq!(run("cas.floating set setting placement.order : reset"), refused(4, "set takes its argument value here, not \":\".", &["value"]));
-    assert_eq!(run("cas.floating \"set\" setting placement.order"), refused(1, "An action is a word, not quoted text.", &["reset", "set"]));
+    assert_eq!(run("cas.floating \"set\" setting placement.order"), refused(1, "An action is a word, not quoted text.", &FLOATING));
     assert_eq!(run("cas.floating set \"setting\" placement.order"), refused(2, "set takes its argument setting here, not setting.", &["setting"]));
     let on = floating_on();
     let on: Vec<&str> = on.iter().map(String::as_str).collect();
@@ -229,24 +237,27 @@ fn the_reply_has_the_abi_shape() {
     assert_eq!(reply(&run("cas.floating set setting placement.order value 2 : reset setting placement.order")),
         json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "placement.order", "value": 2},
             {"capsule": "cas.floating", "action": "reset", "setting": "placement.order"}]}));
-    assert_eq!(reply(&run("cas.floating rename value x")),
-        json!({"refused": {"at": 1, "reason": "cas.floating has no action rename.", "choices": ["reset", "set"]}}));
+    assert_eq!(reply(&run("cas.floating fly value x")),
+        json!({"refused": {"at": 1, "reason": "cas.floating has no action fly.", "choices": FLOATING}}));
+    // BRN-0135: an order lists its arguments by the word each was given.
+    assert_eq!(reply(&run("cas.floating move after cas.bar.bottom : rename to \"Jot\"")),
+        json!({"steps": [{"capsule": "cas.floating", "action": "move", "arguments": {"after": "cas.bar.bottom"}},
+            {"capsule": "cas.floating", "action": "rename", "arguments": {"to": "Jot"}}]}));
 }
 
 /// Goal 5 (REQ-0048): the command bar suggests from the parser's choices, so an incomplete command names the valid next
-/// tokens: every capsule's id where a capsule comes, and a setting's allowed values where its value comes.
+/// tokens: a capsule's name where a capsule comes, and a setting's allowed values where its value comes.
 #[test]
 fn an_incomplete_command_offers_the_valid_next_tokens() {
-    let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
-    ids.sort();
-    ids.extend(EFFECTS.map(String::from));
+    let ids = starts();
     let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
-    assert!(ids.contains(&"cas.floating") && ids.contains(&"cas.header.home"), "{ids:?}");
+    assert!(ids.contains(&"\"Floating note\"") && ids.contains(&"cas.header.home"), "{ids:?}");
+    assert_eq!(&ids[ids.len() - EFFECTS.len()..], &EFFECTS, "the effects come last");
     let first = "Incomplete: the next expected token is a capsule's id or title.";
     assert_eq!(run(""), refused(0, first, &ids));
     assert_eq!(run(": cas.floating reset setting text.name"), refused(0, first, &ids));
     // After a colon the previous capsule's actions come first, then any capsule.
-    let mut next = vec!["reset", "set"];
+    let mut next = FLOATING.to_vec();
     next.extend(&ids);
     assert_eq!(run("cas.floating reset setting text.name :"),
         refused(5, "Incomplete: the next expected token is a capsule, or an action of cas.floating.", &next));
@@ -316,7 +327,8 @@ fn a_reset_with_nothing_held_says_so_at_once() {
 
 /// Goal 16 (REQ-0050, decision matrix_in_app_map): the command bar's suggestions come from the capability matrix. For
 /// every capsule in the CAS image, the actions a command offers after its id are its type's actions_accepted in
-/// capsuleer-schemas/matrix/types.json, in that order.
+/// capsuleer-schemas/matrix/types.json, in that order, but press (BRN-0135), which only a capsule a script's button
+/// trigger names takes.
 #[test]
 fn the_actions_a_command_offers_are_its_types_matrix_row() {
     let matrix: Json = serde_json::from_slice(include_bytes!("../../../capsuleer-schemas/matrix/types.json")).unwrap();
@@ -327,7 +339,9 @@ fn the_actions_a_command_offers_are_its_types_matrix_row() {
     };
     let mut offered = 0;
     for (id, entry) in raw["capsules"].as_object().unwrap() {
-        let actions = row(entry["declaration"]["type"]["id"].as_str().unwrap());
+        let pressable = entry["capabilities"].as_array().unwrap().iter().any(|a| a == "press");
+        let actions: Vec<String> = row(entry["declaration"]["type"]["id"].as_str().unwrap()).into_iter()
+            .filter(|a| a != "press" || pressable).collect();
         let refusal = Session::new(image(), "en-GB").command(id, &Inputs::new()).unwrap_err();
         assert_eq!((refusal.at, &refusal.choices), (1, &actions), "{id}");
         offered += usize::from(!actions.is_empty());
@@ -347,10 +361,7 @@ fn a_focused_capsule_stands_in_for_the_first_steps() {
     assert_eq!(read("set setting placement.order value 2 : reset setting placement.order", Some("cas.floating")),
         (Ok(vec![step("cas.floating", "set", "placement.order", Some(json!(2))), step("cas.floating", "reset", "placement.order", None)]), floating()));
     // Where the first capsule goes, the focused capsule's actions come first, then every capsule, then the effects.
-    let mut ids: Vec<String> = image().capsules().map(str::to_string).collect();
-    ids.sort();
-    ids.extend(EFFECTS.map(String::from));
-    let choices: Vec<String> = ["reset".to_string(), "set".to_string()].into_iter().chain(ids).collect();
+    let choices: Vec<String> = FLOATING.map(String::from).into_iter().chain(starts()).collect();
     assert_eq!(read("", Some("cas.floating")), (Err(CommandRefusal { at: 0,
         reason: "Incomplete: the next expected token is a capsule, or an action of cas.floating.".into(), choices }), floating()));
     // Naming a capsule moves the command onto it as soon as the name is whole; a part of a name leaves it where it was.
@@ -399,4 +410,62 @@ fn an_effect_step_names_its_ports_and_leaves_the_capsule_as_it_was() {
     assert_eq!(capsule_runtime::command::reply(&read("cas.floating set setting appearance.opacity value 60 : notify to owner message cas.command.saved").0),
         json!({"steps": [{"capsule": "cas.floating", "action": "set", "setting": "appearance.opacity", "value": 60}],
             "effects": [{"effect": "notify", "ports": {"to": "owner", "message": "cas.command.saved"}}]}));
+}
+
+/// BRN-0135: where a step starts, each capsule that takes an action is offered once, by its title when that names it
+/// alone and by its id otherwise, and each name offered reads back as that capsule.
+#[test]
+fn every_capsule_offered_where_a_step_starts_reads_back_as_itself() {
+    let offered = starts();
+    let names = &offered[..offered.len() - EFFECTS.len()];
+    let session = Session::new(image(), "en-GB");
+    let mut seen = std::collections::BTreeSet::new();
+    for name in names {
+        let (_, on) = session.command_on(&format!("{name} "), &held(), None);
+        let on = on.unwrap_or_else(|| panic!("{name} names no capsule"));
+        assert!(seen.insert(on.capsule.clone()), "{} offered twice", on.capsule);
+    }
+    let raw: Json = serde_json::from_slice(include_bytes!("../../../app/cas-image.json")).unwrap();
+    let acting = raw["capsules"].as_object().unwrap().values().filter(|c| !c["capabilities"].as_array().unwrap().is_empty()).count();
+    assert_eq!(seen.len(), acting, "each capsule that takes an action is offered");
+    // Titles stand in for ids where they name a capsule alone; a shared title (Home) leaves its capsules by id.
+    assert!(names.contains(&"\"Floating note\"".to_string()) && !names.contains(&"cas.floating".to_string()));
+    assert!(names.contains(&"cas.header.home".to_string()) && !names.contains(&"Home".to_string()));
+}
+
+/// BRN-0135 (core 24): focus, hide, show, press, rename and move are orders on the capsule, chained and followed up as
+/// set and reset are, each taken only by a capsule whose capability list has it.
+#[test]
+fn orders_name_their_capsule_and_arguments() {
+    assert_eq!(run("\"Floating note\" focus : hide : show"), Ok(vec![order("cas.floating", "focus", json!({})),
+        order("cas.floating", "hide", json!({})), order("cas.floating", "show", json!({}))]));
+    // Move takes one of its words, then a capsule by id or title; rename a name of the person's own.
+    for word in ["after", "before", "into", "next_to"] {
+        assert_eq!(run(&format!("cas.floating move {word} \"Workspace status\"")),
+            Ok(vec![order("cas.floating", "move", json!({word: "cas.bar.bottom"}))]), "{word}");
+    }
+    assert_eq!(run("cas.floating move beside cas.bar.bottom"),
+        refused(2, "move takes one of after, before, into, next_to here, not beside.", &["after", "before", "into", "next_to"]));
+    assert_eq!(run("cas.floating move"),
+        refused(2, "Incomplete: the next expected token is move's argument to.", &["after", "before", "into", "next_to"]));
+    let Err(missing) = run("cas.floating move next_to") else { panic!("accepted") };
+    assert_eq!((missing.at, missing.reason.as_str()), (3, "Incomplete: the next expected token is the capsule cas.floating goes next to."));
+    assert!(missing.choices.contains(&"\"Workspace status\"".to_string()), "{:?}", missing.choices);
+    assert!(!missing.choices.contains(&"\"Floating note\"".to_string()), "a capsule isn't offered a place beside itself");
+    assert!(!missing.choices.contains(&"layouts.ann.evening".to_string()), "only drawn capsules are places");
+    assert!(run("cas.floating move after layouts.ann.evening").is_ok(), "an undrawn capsule still names itself; the bar refuses the place");
+    assert_eq!(run("cas.floating move after \"Floating note\"").unwrap_err().reason, "cas.floating can't move after itself.");
+    assert_eq!(run("cas.floating rename to \"Jot pad\""), Ok(vec![order("cas.floating", "rename", json!({"to": "Jot pad"}))]));
+    assert_eq!(run("cas.floating rename to \" \""), refused(3, "A name can't be empty.", &[]));
+    assert_eq!(run("cas.floating rename to"), refused(3, "Incomplete: the next expected token is the name to give cas.floating.", &[]));
+    assert!(run(&format!("cas.floating rename to \"{}\"", "x".repeat(41))).unwrap_err().reason.starts_with("The value doesn't fit text.name: "));
+    // Press only where a script's button trigger names the capsule (Tea's Steep button).
+    assert_eq!(run("cas.pages.tea.steep press"), Ok(vec![order("cas.pages.tea.steep", "press", json!({}))]));
+    assert_eq!(run("cas.floating press"), refused(1, "cas.floating has no action press.", &FLOATING));
+    // Orders and setting steps chain, and the text is on the last capsule named.
+    let (result, on) = Session::new(image(), "en-GB").command_on(
+        "cas.floating focus : move into cas.bar.bottom : set setting appearance.opacity value 60 : cas.pages.tea.steep press", &held(), None);
+    assert_eq!(result, Ok(vec![order("cas.floating", "focus", json!({})), order("cas.floating", "move", json!({"into": "cas.bar.bottom"})),
+        step("cas.floating", "set", "appearance.opacity", Some(json!(60))), order("cas.pages.tea.steep", "press", json!({}))]));
+    assert_eq!(on.map(|on| on.capsule), Some("cas.pages.tea.steep".to_string()));
 }

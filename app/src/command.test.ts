@@ -8,7 +8,7 @@
 // Goal 25c: a command naming effects saves them with its change set as requests awaiting approval, which settle once.
 import { afterEach, expect, test, vi } from 'vitest'
 import cas from '../cas-image.json'
-import { loadEffectRequests, loadStoredValues, saveCommand, saveLasting, settleRequest, withStoredValues, type StoredValue } from './store'
+import { loadEffectRequests, loadStoredValues, saveCommand, saveLasting, settleRequest, withStoredValues, type CommandStep, type StoredValue } from './store'
 import { commandPreview, hiddenRefusal, requestedEffect, runCommand, storedRows, suggestions, usesOf, type CommandParse } from './command'
 import { loadRuntime } from './runtime'
 import { readImage } from './image'
@@ -224,7 +224,7 @@ test('a refused command saves nothing and gives the reason and the choices', asy
   vi.stubGlobal('fetch', fake.fetch)
   const store = { address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }
   expect(await runCommand('"Home" set setting text.name value "Start"', store, 'en-GB', runtime)).toEqual({ refused: {
-    reason: '3 capsules are titled "Home": name one by its id.', choices: ['cas.header.home', 'cas.navigation.home', 'cas.pages.home'] } })
+    reason: '4 capsules are titled "Home": name one by its id.', choices: ['cas.header.home', 'cas.navigation.home', 'cas.pages.home', 'pair.jot.home'] } })
   expect(await runCommand('cas.floating set setting appearance.opacity value loud', store, 'en-GB', runtime)).toEqual({ refused: {
     reason: 'The value must be a whole number from 0 to 100.', choices: [] } })
   expect(fake.changeSets()).toHaveLength(0)
@@ -295,10 +295,13 @@ const parser = async (values: readonly StoredValue[] = []): Promise<CommandParse
 
 test('suggestions are the parser\'s choices for the token being typed, kept by its start, case-insensitively', async () => {
   const parse = await parser()
-  // A partial capsule id, a partial action typed in capitals, and the next token after a space.
-  expect(suggestions('cas.flo', parse)).toEqual({ items: ['cas.floating'], from: 0 })
-  expect(suggestions('cas.floating S', parse)).toEqual({ items: ['set'], from: 13 })
-  expect(suggestions('cas.floating ', parse)).toEqual({ items: ['reset', 'set'], from: 13 })
+  // A partial title (BRN-0135: capsules are offered by the title the shell shows; an id still names one when typed), a
+  // partial action typed in capitals, and the next token after a space.
+  expect(suggestions('"Floating note o', parse)).toEqual({ items: ['"Floating note opacity"'], from: 0 })
+  expect(suggestions('"Floating n', parse).items[0]).toBe('"Floating note"')
+  expect(suggestions('cas.flo', parse)).toEqual({ items: [], from: 0 })
+  expect(suggestions('cas.floating S', parse)).toEqual({ items: ['set', 'show'], from: 13 })
+  expect(suggestions('cas.floating ', parse)).toEqual({ items: ['focus', 'hide', 'move', 'rename', 'reset', 'set', 'show'], from: 13 })
   expect(suggestions('cas.floating set ', parse).items).toEqual(['setting'])
   // A partial setting id: only the capsule's settings at policy on that start with it.
   const settings = suggestions('cas.floating set setting appearance.', parse).items
@@ -314,10 +317,10 @@ test('suggestions are the parser\'s choices for the token being typed, kept by i
   expect(suggestions('cas.floating set setting appearance.opacity value ', parse).items).toEqual([])
   // After a ":", the previous capsule's actions, then any capsule.
   const next = suggestions('cas.floating set setting text.name value x : ', parse).items
-  expect(next.slice(0, 2)).toEqual(['reset', 'set'])
+  expect(next.slice(0, 7)).toEqual(['focus', 'hide', 'move', 'rename', 'reset', 'set', 'show'])
   expect(next).toContain('cas.header.home')
   // Nothing for empty text, a refusal earlier in the text, a finished command, or a token running on from a quote.
-  for (const text of ['', '   ', 'cas.floating rename ', 'cas.nothing ', 'cas.floating set setting text.name value x ', '"Ho', '"Home"x'])
+  for (const text of ['', '   ', 'cas.floating fly ', 'cas.nothing ', 'cas.floating set setting text.name value x ', '"Home"x'])
     expect(suggestions(text, parse).items, text).toEqual([])
   // Without a runtime session nothing is suggested.
   expect(suggestions('cas.flo', undefined).items).toEqual([])
@@ -326,8 +329,10 @@ test('suggestions are the parser\'s choices for the token being typed, kept by i
 // BRN-0139 (issue 734): command-bar ranking follows use.
 test('suggestions come most used first, ties in the parser\'s order, and malformed counts rank nothing', async () => {
   const parse = await parser()
-  expect(suggestions('cas.floating ', parse, undefined, new Map([['set', 3]]))).toEqual({ items: ['set', 'reset'], from: 13 })
-  expect(suggestions('cas.floating ', parse, undefined, new Map([['set', 2], ['reset', 2]])).items).toEqual(['reset', 'set'])
+  expect(suggestions('cas.floating ', parse, undefined, new Map([['set', 3]])))
+    .toEqual({ items: ['set', 'focus', 'hide', 'move', 'rename', 'reset', 'show'], from: 13 })
+  expect(suggestions('cas.floating ', parse, undefined, new Map([['set', 2], ['reset', 2]])).items)
+    .toEqual(['reset', 'set', 'focus', 'hide', 'move', 'rename', 'show'])
   const display = suggestions('cas.floating set setting placement.display value ', parse).items, last = display.at(-1)!
   expect(display.length).toBeGreaterThan(2)
   expect(suggestions('cas.floating set setting placement.display value ', parse, undefined, new Map([[last, 1]])).items)
@@ -347,12 +352,12 @@ test('a saved command counts each suggestion it used, typed or accepted, in its 
   expect(await runCommand('cas.floating set setting behaviour.foldable value true', store, 'en-GB', runtime, undefined, undefined, line))
     .toEqual({ saved: true })
   expect(fake.changeSets()[0].state).toEqual([{ capsule: line, field: 'suggestion_uses', profile: 'owner', replaces_revision: null,
-    value: uses(['cas.floating', 1], ['set', 1], ['setting', 1], ['behaviour.foldable', 1], ['value', 1], ['true', 1]) }])
+    value: uses(['set', 1], ['setting', 1], ['behaviour.foldable', 1], ['value', 1], ['true', 1]) }])
   // The next command adds to the row the store holds now; a choice used for the first time goes before the others with one use.
   expect(await runCommand('cas.floating set setting behaviour.foldable value false', { ...store, revision: 4 }, 'en-GB', runtime,
     undefined, undefined, line)).toEqual({ saved: true })
   expect(fake.changeSets()[1].state).toEqual([{ capsule: line, field: 'suggestion_uses', profile: 'owner', replaces_revision: 1,
-    value: uses(['cas.floating', 2], ['set', 2], ['setting', 2], ['behaviour.foldable', 2], ['value', 2], ['false', 1], ['true', 1]) }])
+    value: uses(['set', 2], ['setting', 2], ['behaviour.foldable', 2], ['value', 2], ['false', 1], ['true', 1]) }])
   // A refused command saves nothing, so counts nothing; a line that isn't the command capsule counts nothing.
   expect(await runCommand('cas.floating rename', { ...store, revision: 5 }, 'en-GB', runtime, undefined, undefined, line)).toHaveProperty('refused')
   expect(fake.changeSets()).toHaveLength(2)
@@ -373,15 +378,15 @@ test('the preview is withStoredValues with the values saving the same steps leav
   const text = 'cas.floating set setting appearance.opacity value 60 : reset setting placement.order : cas.header.home set setting text.name value "Start"'
   const reply = parse(text)!
   if (!('steps' in reply)) throw Error(`refused: ${JSON.stringify(reply)}`)
-  const preview = commandPreview(compiled, before, reply.steps, PROFILE)
+  const preview = commandPreview(compiled, before, reply.steps as CommandStep[], PROFILE)
   expect(preview).toBeDefined()
   expect(preview).not.toEqual(withStoredValues(compiled, before, PROFILE).image)
-  await saveCommand(address, 3, text, reply.steps, before, fake.fetch)
+  await saveCommand(address, 3, text, reply.steps as CommandStep[], before, fake.fetch)
   expect(preview).toEqual(withStoredValues(compiled, await loadStoredValues(address, fake.fetch), PROFILE).image)
   // A later step on a setting wins, as the save's does.
   const twice = parse('cas.floating set setting appearance.opacity value 20 : set setting appearance.opacity value 70')!
   if (!('steps' in twice)) throw Error('refused')
-  expect(commandPreview(compiled, before, twice.steps, PROFILE)).toEqual(commandPreview(compiled, before,
+  expect(commandPreview(compiled, before, twice.steps as CommandStep[], PROFILE)).toEqual(commandPreview(compiled, before,
     [{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 70 }], PROFILE))
   // A reset of a value the profile doesn't hold is refused before anything is sent, so it previews nothing.
   expect(commandPreview(compiled, before, [{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 },
@@ -411,8 +416,8 @@ test('a set and a reset of one setting, in each order, held and not held: the pa
       continue
     }
     if (!('steps' in reply)) throw Error(`${label}: refused ${JSON.stringify(reply)}`)
-    const preview = commandPreview(compiled, before, reply.steps, PROFILE)
-    await saveCommand(address, 3, text, reply.steps, before, fake.fetch)
+    const preview = commandPreview(compiled, before, reply.steps as CommandStep[], PROFILE)
+    await saveCommand(address, 3, text, reply.steps as CommandStep[], before, fake.fetch)
     expect(fake.changeSets(), label).toHaveLength(1)
     expect(preview, label).toEqual(withStoredValues(compiled, await loadStoredValues(address, fake.fetch), PROFILE).image)
   }

@@ -130,6 +130,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # Version 22 adds folder access (BRN-0141): the open_folder, list_folder, read_folder_file and save_to_folder effects and
 # the folder.listed event, a granted folder being a group capsule.
 # Version 23 adds the script_text type and renderer: any script shown, edited and saved as text (BRN-0111).
+# Version 24 adds the focus, hide, move, press, rename and show actions a command can give a capsule, and what an
+# action needs to be in a capsule's capability list (BRN-0135).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -152,7 +154,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  21: "97a98381ac8a2ff36d725f8e2207fea0bcabf79fbe16eade626471e3d316a041",
                  22: "a1dc30e14c11dde5eab4dffcccb4298763da6daf927ff1b6901e3bf21817b792",
                  23: "7a24f87e29845ac4c78bfc07fec378dc747b1bffa3cc0e21dde5da8913ef9832",
-                 27: "5bf7335d7d3a900c8f2d93ddab237e732dea8e7bb4bfc5c113fc9edd755d786f"}
+                 24: "274118a03529722f6d54dff8010ed5fe8df220e22d19a0af7b7d06499cf8a1e6",
+                 27: "ac0190a2003be471e237c9e14fa7bc3467b945d8163449b037c2f72afc28ae1b"}
 
 
 class ShippedCoreTests(unittest.TestCase):

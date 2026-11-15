@@ -209,7 +209,7 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
 
 // Ticket 2748: the floating note's Help lists what it accepts, Reset and Set by their catalogue words, each with how many
 // settings it can change, in the cas.help.actions table, inside a dialog that still fits the viewport.
-for (const width of [1440, 375]) test(`at ${width} px the floating note's Help shows What you can do with Set and Reset`, async () => {
+for (const width of [1440, 375]) test(`at ${width} px the floating note's Help shows What you can do, Set and Reset among it`, async () => {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   await page.bringToFront()
   const errors = []
@@ -230,9 +230,11 @@ for (const width of [1440, 375]) test(`at ${width} px the floating note's Help s
     expect(word('cas.help.can_do')).toBe('What you can do')
     expect(await table.innerText()).toContain(word('cas.help.can_do'))
     const rows = await table.locator('tbody tr').evaluateAll(rows => rows.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)))
-    expect(rows.map(row => row[0])).toEqual(['Reset', 'Set'])
-    expect(rows.map(row => row[2])).toEqual([word('action.reset.help'), word('action.set.help')])
-    for (const row of rows) expect(row[1]).toMatch(/^\d+$/)
+    // Core 24 (BRN-0135): the orders a command can give it too, which change no setting it counts.
+    const actions = ['focus', 'hide', 'move', 'rename', 'reset', 'set', 'show']
+    expect(rows.map(row => row[0])).toEqual(actions.map(action => word(`action.${action}.label`)))
+    expect(rows.map(row => row[2])).toEqual(actions.map(action => word(`action.${action}.help`)))
+    for (const [n, row] of rows.entries()) expect(row[1]).toMatch(['reset', 'set'].includes(actions[n]) ? /^\d+$/ : /^$/)
     const shown = await dialog.evaluate(element => ({ text: element.innerText, box: element.getBoundingClientRect().toJSON(),
       overflow: [element.scrollWidth - element.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth] }))
     expect(shown.text).not.toMatch(/action\.|cas\./)
