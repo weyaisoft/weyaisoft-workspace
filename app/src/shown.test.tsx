@@ -177,6 +177,21 @@ test('Don\'t ask again saves the person\'s lifecycle.ask_before_remove = false b
   expect(source.values?.map(v => [v.capsule, v.setting, v.value]).sort()).toEqual([[NOTE, ASK, false], [NOTE, SHOWN, false]])
 })
 
+test('Hide\'s question saves at the world revision the store has now, not the one it opened at (PR 778 review)', async () => {
+  const { fake, source } = await withStore()
+  await waitFor(() => expect(at(NOTE)).not.toBeNull())
+  fireEvent.click(hideItem())
+  await waitFor(() => expect(question()).not.toBeNull())
+  // Another window renames the note while the question is open: the world moves on and the question's title follows.
+  fake.writeValue(stored(NOTE, 'text.name', 'personal', 'Renamed'))
+  act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
+  await waitFor(() => expect(question()).toHaveAccessibleName(word('cas.hide.title').replace('{title}', 'Renamed')))
+  await confirmHide()
+  await waitFor(() => expect(at(NOTE)).toBeNull())
+  expect(within(document.body).queryAllByRole('alert').map(alert => alert.textContent).filter(Boolean)).toEqual([])
+  expect(source.values?.map(v => [v.setting, v.value]).sort()).toEqual([[SHOWN, false], ['text.name', 'Renamed']])
+})
+
 test('while Hide\'s save runs the question can\'t be left or sent twice; a refusal shows in it and gives focus back to Hide', async () => {
   const { fake, source } = await withStore(undefined, { latency: 200, reply: { apply_change_set: { status: 530,
     body: JSON.stringify({ refusals: [{ code: 'R_WORLD_REVISION', path: 'settings', message: 'Another window changed things.' }] }) } } })

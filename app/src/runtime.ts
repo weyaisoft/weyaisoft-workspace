@@ -23,6 +23,8 @@ export interface ScriptRun {
   chain?: RunChain | null
   // Goal 28e: the content csv_write made in the run, by the SHA-256 of its bytes, for a save_file that names it.
   files?: Record<string, string>
+  // BRN-0130 O1: a traced run's trace, as a machine run's is.
+  trace?: Trace; trace_refused?: { code: string; reason: string }; secret?: boolean
 }
 export type RunChain = Record<string, unknown>
 // What a run asks the host to do: its action, the fixed handler that carries it out (notice, navigate or request) and the
@@ -39,6 +41,8 @@ export type TraceValue = { secret: false; source: unknown; value: unknown } | { 
 export interface TraceStep {
   capsule: string; op: string; exit: string | null | Hidden; error_code: string | null | Hidden
   inputs: Record<string, TraceValue>; outputs: Record<string, TraceValue>
+  // The run's recorded time when the step was taken (BRN-0130 D5), and a log step's level and message key.
+  at?: number; log?: { level: string; message_key: string }
 }
 export interface Trace { schema: string; run_id: string; target: { capsule: string; revision: number }; steps: TraceStep[] }
 // A value for a variable that outlasts a run, which the host keeps where its lifetime says and gives back when it opens a
@@ -83,18 +87,19 @@ export type CommandReply = ({ steps: CommandReplyStep[]; effects?: CommandEffect
 export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
 export interface RuntimeSession {
-  // trace names the run (a dotted id) when the reply should carry its trace.
-  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
-  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
+  // trace names the run (a dotted id) when the reply should carry its trace. at is the run's recorded time, in ms since
+  // 1970, as a script run's is: an action with a rate_limit is counted by it, and a run without one is refused it.
+  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
+  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
   // Runs the script from its trigger step, whose payload ports inputs gives under the trigger's id (goal 14, layout.box).
   // failedBefore says the host shows this script's last failure, so a success clears it (decision capsule_signals).
   // at is the run's recorded time, in ms since 1970: what its timers and clock reads see, and when a timer trigger's
   // timer must be due (goal 28d).
   // files is the content of each file the person picked that the run may read (goal 28e): csv_read reads one only through
   // a handle with its hash, and the run records them with its other inputs.
-  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number, files?: string[]): ScriptRun
+  run(script: string, trigger: string, inputs?: RuntimeInputs, chain?: RunChain, failedBefore?: boolean, at?: number, files?: string[], trace?: string): ScriptRun
   // at is the run's recorded time, in ms since 1970, which a program's time-keeping rules (cycle, timer) read.
-  evaluate(program: string, inputs?: RuntimeInputs, at?: number): Evaluation
+  evaluate(program: string, inputs?: RuntimeInputs, at?: number, trace?: string): Evaluation
   command(text: string, stored?: StoredRow[], focus?: string): CommandReply
   // Goal 15 (decision capsule_signals): each named capsule's token, the hash of its resolved state against the stored
   // values given, or why it has none. The session keeps nothing.
@@ -173,15 +178,15 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       return state === undefined ? [] : [[id, state]]
     }))
     return {
-      start: (machine, inputs, instance, trace) => request<MachineRun>('start_machine', { machine, instance,
-        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      event: (machine, event, inputs, instance, trace) => request<MachineRun>('machine_event', { machine, event, instance,
-        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      run: (script, trigger, inputs, chain, failedBefore, at, files) =>
+      start: (machine, inputs, instance, trace, at) => request<MachineRun>('start_machine', { machine, instance,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
+      event: (machine, event, inputs, instance, trace, at) => request<MachineRun>('machine_event', { machine, event, instance,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
+      run: (script, trigger, inputs, chain, failedBefore, at, files, trace) =>
         request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at }, ...files?.length && { files } }, ...chain && { chain },
-          ...failedBefore && { failed_before: true } }),
-      evaluate: (program, inputs, at) => request<Evaluation>('evaluate', { program,
-        inputs: { ...recorded(inputs), ...at !== undefined && { at } } }),
+          ...failedBefore && { failed_before: true }, ...trace !== undefined && { trace } }),
+      evaluate: (program, inputs, at, trace) => request<Evaluation>('evaluate', { program,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
       command: (text, stored = [], focus) => request<CommandReply>('command', { text, stored, ...focus !== undefined && { focus } }),
       token: (capsules, stored = []) => request<TokenReply>('token', { capsules, stored }),
       starting: (variables, at) => request('starting', { variables, at }),

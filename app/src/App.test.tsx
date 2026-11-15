@@ -534,6 +534,25 @@ test('an address naming no app of the store says so over the launcher app, and A
   }
 })
 
+// PR 780 review: the launcher app drawn for an address naming a missing app runs its own scripts, as its own address does.
+test('the app drawn for an address naming a missing app runs its scripts', async () => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+  try {
+    window.history.replaceState(null, '', '/?app=nope&page=cas.pages.showcase')
+    const { readFile } = await vi.importActual<{ readFile: (path: string) => Promise<Uint8Array> }>('node:fs/promises')
+    const runtime = await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm')
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => new Response(String(url).endsWith('.wasm') ? runtime : JSON.stringify(cas))))
+    render(<App />)
+    const dialog = await screen.findByRole('dialog', { name: "This app isn't in this store" })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'All apps' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Raise a normal alert' }))
+    await screen.findByText('The Gallery raised a normal alert.')
+  } finally {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+  }
+})
+
 // A container whose own content fails (here the navigation bar, its ports malformed) still draws its children below
 // its alert, each in its own boundary.
 test('a failed container still draws its children below its alert', async () => {

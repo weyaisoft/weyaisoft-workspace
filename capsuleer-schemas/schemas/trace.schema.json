@@ -85,6 +85,11 @@
           "capsule": {
             "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
           },
+          "at": {
+            "description": "The run's recorded clock reading, in milliseconds since the epoch, when the step was taken (BRN-0130 D5); absent when the run had no recorded clock.",
+            "type": "integer",
+            "minimum": 0
+          },
           "op": {
             "$ref": "urn:capsuleer:capsule:1#/$defs/OpName"
           },
