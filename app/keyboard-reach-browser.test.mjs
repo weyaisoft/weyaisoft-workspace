@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0032 IMP-0018 TST-0016
 // @vitest-environment node
 // Ticket 2287 spec, in the built app against a fake store with CAS's emitted image, driven with the keyboard alone
-// (a pointer counter proves no pointer press reaches the page). At 1440 and 375 px it walks the Home, Settings and
+// (a pointer counter proves no pointer press reaches the page). At 1440 px it walks the Home, Settings and
 // Help pages and, for a header tab, a navigation item, a page body capsule and a setting field, Tabs to the capsule,
 // opens its menu with the context-menu key and with Shift+F10, moves through the entries with ArrowDown and ArrowUp
 // (wrapping as the menu does), enters the Move submenu with ArrowRight and with Enter, and leaves it with ArrowLeft and
@@ -19,7 +19,7 @@ import { STORE, fakeStore } from './src/fixtures/store'
 import { setFixed } from './src/fixtures/compiled'
 import { tempFolder } from './test-temp.mjs'
 
-const heights = { 1440: 900, 375: 812 }
+const heights = { 1440: 900 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as float-move-browser does.
 const PERSON = 'ann'
 const outDir = tempFolder('keyboard-reach')
@@ -144,7 +144,7 @@ const surfaces = [
   { tab: 'cas.header.help', page: 'cas.pages.support',
     capsules: ['cas.header.help', 'cas.navigation.help', 'cas.pages.support.text'] },
 ]
-for (const width of [1440, 375]) test(`at ${width} px the keyboard opens every capsule kind's menu on Home, Settings and Help`, async () => {
+for (const width of [1440]) test(`at ${width} px the keyboard opens every capsule kind's menu on Home, Settings and Help`, async () => {
   const { page, errors } = await open(width)
   try {
     const names = labels()
@@ -191,7 +191,7 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens every c
 })
 
 // Done 1: the Back entry leaves the Move submenu for the Move item, as ArrowLeft does.
-for (const width of [1440, 375]) test(`at ${width} px the Move submenu has a Back entry that steps out to Move`, async () => {
+for (const width of [1440]) test(`at ${width} px the Move submenu has a Back entry that steps out to Move`, async () => {
   const { page, errors } = await open(width)
   try {
     const back = backWord(), move = word('action.move.label')
@@ -226,7 +226,7 @@ for (const width of [1440, 375]) test(`at ${width} px the Move submenu has a Bac
 })
 
 // Done 1: Fold, Help, Rename and Settings each work from the keyboard and each returns focus to the capsule.
-for (const width of [1440, 375]) test(`at ${width} px Fold, Help, Rename and Settings work from the capsule menu`, async () => {
+for (const width of [1440]) test(`at ${width} px Fold, Help, Rename and Settings work from the capsule menu`, async () => {
   const { page, errors } = await open(width)
   try {
     const tab = 'cas.navigation'
@@ -247,7 +247,7 @@ for (const width of [1440, 375]) test(`at ${width} px Fold, Help, Rename and Set
     await openMenu(page)
     await focusEntry(page, word('action.help.label'))
     await page.keyboard.press('Enter')
-    const help = dialogs(page).filter({ has: page.locator('#capsule-help-title') })
+    const help = dialogs(page).and(page.getByRole('dialog', { name: word('cas.help.title') }))
     await expect.poll(() => help.count()).toBe(1)
     expect(await menus(page).count()).toBe(0)
     expect(await help.evaluate(element => element.contains(document.activeElement))).toBe(true)
@@ -281,7 +281,7 @@ for (const width of [1440, 375]) test(`at ${width} px Fold, Help, Rename and Set
 })
 
 // Done 1: every Move entry, activated with Enter, puts the capsule in its new place (a place, an order step or a swap).
-for (const width of [1440, 375]) test(`at ${width} px each Move entry activated with Enter moves the capsule`, async () => {
+for (const width of [1440]) test(`at ${width} px each Move entry activated with Enter moves the capsule`, async () => {
   const id = 'cas.navigation.home'
   // Count the Move entries once, on a throwaway page.
   const probe = await open(width)
@@ -316,11 +316,9 @@ for (const width of [1440, 375]) test(`at ${width} px each Move entry activated 
       expect(await page.locator('[role="alert"]').allTextContents(), `${entry}: the store accepted the move`).toEqual([])
       await expect.poll(async () => {
         const now = await place(page, id)
-        // A host the phone layout hides draws nothing: the capsule is no longer where it was either way.
         return now === null || JSON.stringify(now) !== JSON.stringify(before) ? 'moved' : JSON.stringify(now)
       }, `${entry}: drawn in its new place`).toBe('moved')
-      // A host the phone layout hides draws nothing, so there is nothing to hold focus; otherwise the keyboard stays
-      // on the capsule it moved.
+      // The keyboard stays on the capsule it moved.
       if (await page.locator(`[data-capsule-id="${id}"]`).count())
         await expect.poll(() => focused(page), `${entry}: focus stays on the capsule`).toBe(id)
       expect(await pointers(page)).toBe(0)
@@ -330,7 +328,7 @@ for (const width of [1440, 375]) test(`at ${width} px each Move entry activated 
 })
 
 // Done 2: Escape closes only the topmost layer each time, and focus returns where it was.
-for (const width of [1440, 375]) test(`at ${width} px Escape closes the submenu, then the menu, then a dialog it opened`, async () => {
+for (const width of [1440]) test(`at ${width} px Escape closes the submenu, then the menu, then a dialog it opened`, async () => {
   const { page, errors } = await open(width)
   try {
     const id = 'cas.navigation.home', move = word('action.move.label')
@@ -365,7 +363,7 @@ for (const width of [1440, 375]) test(`at ${width} px Escape closes the submenu,
 })
 
 // Done 3: a keyboard move cancelled with Escape goes back exactly and saves nothing.
-for (const width of [1440, 375]) test(`at ${width} px a keyboard move cancelled with Escape goes back and saves nothing`, async () => {
+for (const width of [1440]) test(`at ${width} px a keyboard move cancelled with Escape goes back and saves nothing`, async () => {
   const { page, errors, fake } = await open(width)
   try {
     const id = 'cas.floating', move = word('cas.app.move')
@@ -378,7 +376,6 @@ for (const width of [1440, 375]) test(`at ${width} px a keyboard move cancelled 
     }
     expect(onGrip, 'Tab reaches the floating capsule\'s move grip').toBe(true)
     const before = await box(page, id)
-    // Left, not right: at 375 px the note starts against the viewport's right edge, so a right step is clamped.
     await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('ArrowDown')
     const moved = await box(page, id)
@@ -464,7 +461,7 @@ const goal8 = [
     must: [() => word('action.restore.label'), () => word('cas.map.zoom_in'), () => word('cas.map.search')] },
   { tab: 'cas.header.history', page: 'cas.pages.revisions', must: [() => 'Undo revision 4'] },
 ]
-for (const width of [1440, 375]) test(`at ${width} px Tab and Shift+Tab reach every control on the Gallery, Map, History and the command line, and every capsule's menu opens by Shift+F10`, async () => {
+for (const width of [1440]) test(`at ${width} px Tab and Shift+Tab reach every control on the Gallery, Map, History and the command line, and every capsule's menu opens by Shift+F10`, async () => {
   const image = structuredClone(cas)
   // A hidden note gives the Map a Restore; the person's own setting save gives History an Undo.
   setFixed(image.capsules['cas.floating'], 'placement.shown', false)

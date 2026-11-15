@@ -155,27 +155,28 @@ test('runCommand reads the store\'s image through the runtime, saves the steps a
   vi.stubGlobal('fetch', fake.fetch)
   const refresh = vi.fn(async () => undefined)
   const store = { address, revision: 3, rows: [], values: [], refresh }
-  const text = 'cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value "Start"'
+  // A name no other capsule in CAS is titled, so the next command can name the Home tab by it.
+  const text = 'cas.floating set setting appearance.opacity value 60 : cas.header.home set setting text.name value "Dawn"'
   expect(await runCommand(text, store, 'en-GB', runtime)).toEqual({ saved: true })
   expect(fake.changeSets()).toHaveLength(1)
   expect(fake.changeSets()[0].intent).toBe(`Command: ${text}`)
   expect(refresh).toHaveBeenCalledTimes(1)
-  expect(own(await loadStoredValues(address, fake.fetch))).toEqual([['cas.floating', 'appearance.opacity', 60, 1], ['cas.header.home', 'text.name', 'Start', 1]])
-  // The stored name now titles the Home tab, so the next command can name it by Start.
-  expect(await runCommand('Start reset setting text.name', store, 'en-GB', runtime)).toEqual({ saved: true })
+  expect(own(await loadStoredValues(address, fake.fetch))).toEqual([['cas.floating', 'appearance.opacity', 60, 1], ['cas.header.home', 'text.name', 'Dawn', 1]])
+  // The stored name now titles the Home tab, so the next command can name it by Dawn.
+  expect(await runCommand('Dawn reset setting text.name', store, 'en-GB', runtime)).toEqual({ saved: true })
   expect(fake.changeSets()[1].reset).toEqual([{ capsule: 'cas.header.home', setting: 'text.name', scope: 'personal', person: PROFILE, revision: 1 }])
 })
 
-// Goal 25b: the shell last read the store at revision 3, with no values; since then the person named the Home tab Start on
+// Goal 25b: the shell last read the store at revision 3, with no values; since then the person named the Home tab Dawn on
 // another device (revision 4).
 test('Enter on a world that moved since the preview saves only when the command reads to the steps previewed', async () => {
-  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Start')] })
+  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Dawn')] })
   vi.stubGlobal('fetch', fake.fetch)
   const refresh = vi.fn(async () => undefined)
   const store = { address, revision: 3, rows: [], values: [], refresh }
   const parse = await parser()
-  // On the shell's values Start names no capsule, so nothing was previewed; on the latest it names Home.
-  const text = 'Start set setting appearance.opacity value 60'
+  // On the shell's values Dawn names no capsule, so nothing was previewed; on the latest it names Home.
+  const text = 'Dawn set setting appearance.opacity value 60'
   expect(parse(text)).not.toHaveProperty('steps')
   expect(await runCommand(text, store, 'en-GB', runtime, undefined, null)).toEqual({ changed: true })
   expect(fake.changeSets()).toEqual([])

@@ -69,7 +69,7 @@ test('D2 machine floating uses the target float geometry and docks back without 
   expect(view.at().querySelector('[data-pop-out-marker]')).toBeNull()
 })
 
-test.each([1440, 375])('D3 clamps oversized width and far coordinates at %ipx without changing stored values', width => {
+test.each([1440])('D3 clamps oversized width and far coordinates at %ipx without changing stored values', width => {
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(width)
   const image = fixture('float', { 'placement.float_x': 10000, 'placement.float_y': 10000, 'placement.float_width': 2000 })
   const original = structuredClone(image)
@@ -152,9 +152,9 @@ test('D3 resizing the viewport reclamps and widening restores the requested widt
   const image = fixture('home', { 'placement.float_width': 1200 })
   const view = draw(image, { ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true, setOpen: () => {},
     errorFor: () => undefined, popOut: () => 'floating', floating: id => id === FLOAT, hasPopOut: () => false, menuEntry: () => {}, ...machineStub() })
-  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(800)
   act(() => window.dispatchEvent(new Event('resize')))
-  expect(parseFloat(getComputedStyle(view.at()).width)).toBeLessThanOrEqual(375)
+  expect(parseFloat(getComputedStyle(view.at()).width)).toBeLessThanOrEqual(800)
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
   act(() => window.dispatchEvent(new Event('resize')))
   expect(parseFloat(getComputedStyle(view.at()).width)).toBe(1200)

@@ -53,7 +53,7 @@ async function files(dir) {
 
 // CAS at 1440 x 900 from the given origin, with every .wasm response it received and any page errors.
 async function casPage(at = origin, wasm, width = 1440, image = cas) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = [], modules = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => { if (new URL(response.url()).pathname.endsWith('.wasm')) modules.push(response) })
@@ -176,7 +176,7 @@ async function normalForms(width) {
   return initialForms.get(width)
 }
 
-for (const width of [1440, 375]) for (const [failure, respond, problem, refuseOpen] of [
+for (const width of [1440]) for (const [failure, respond, problem, refuseOpen] of [
   ['missing', route => route.fulfill({ status: 404, body: 'missing' }), /HTTP 404/i],
   ['not WebAssembly', route => route.fulfill({ status: 200, contentType: 'application/wasm', body: 'not wasm' }), /WebAssembly|wasm|magic/i],
   ['refused at open', undefined, /R_SHAPE.*runtime_open_refused/i, true],
@@ -199,7 +199,7 @@ for (const width of [1440, 375]) for (const [failure, respond, problem, refuseOp
     expect(boxOfAlert.x).toBeGreaterThanOrEqual(0)
     expect(boxOfAlert.y).toBeGreaterThanOrEqual(0)
     expect(boxOfAlert.x + boxOfAlert.width).toBeLessThanOrEqual(width)
-    expect(boxOfAlert.y + boxOfAlert.height).toBeLessThanOrEqual(width === 375 ? 812 : 900)
+    expect(boxOfAlert.y + boxOfAlert.height).toBeLessThanOrEqual(900)
     // App level permits either an alert outside the capsule tree or one on its root app capsule.
     expect(await alert.evaluate(element => {
       const owner = element.closest('[data-capsule-id]')

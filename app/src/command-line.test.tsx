@@ -264,8 +264,8 @@ test('the command follows the focused capsule, and typing a name moves it onto t
 // Goal 25b: the preview is the text read on the store's current values, so it follows each update the shell reads; an
 // Enter on a world that moved since the preview, where the text reads to other steps, saves nothing and says so.
 test('the preview follows the store, and an Enter on a world that moved since asks for Enter again', async () => {
-  // The shell read the store at revision 3; since then the person named the Home tab Start on another device.
-  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Start')] })
+  // The shell read the store at revision 3; since then the person named the Home tab Dawn on another device.
+  const fake = fakeStore({ image: cas, revision: 4, values: [stored('cas.header.home', 'text.name', 'personal', 'Dawn')] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
   const refresh = vi.fn(async () => undefined)
@@ -274,14 +274,14 @@ test('the preview follows the store, and an Enter on a world that moved since as
   const type = (text: string) => fireEvent.change(input, { target: { value: text } })
   type(' ')
   await waitFor(() => expect(lines.parse).toBeDefined())
-  type('Start set setting appearance.opacity value 60')
+  type('Dawn set setting appearance.opacity value 60')
   expect(lines.preview).toBeUndefined()
   await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.changed')))
   expect(input.getAttribute('aria-describedby')!.split(' ')).toContain(screen.getByRole('status').id)
   expect(fake.changeSets()).toEqual([])
   expect(refresh).toHaveBeenCalledTimes(1)
-  expect(input).toHaveValue('Start set setting appearance.opacity value 60')
+  expect(input).toHaveValue('Dawn set setting appearance.opacity value 60')
   // The shell reads the store again: the preview now shows the command on Home.
   const values = await loadStoredValues(address, fake.fetch)
   rerender(<Frame store={{ address, revision: 4, rows: [], values, refresh }} />)
@@ -290,7 +290,7 @@ test('the preview follows the store, and an Enter on a world that moved since as
   await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
   expect(fake.changeSets()).toHaveLength(1)
-  expect(fake.changeSets()[0].intent).toBe('Command: Start set setting appearance.opacity value 60')
+  expect(fake.changeSets()[0].intent).toBe('Command: Dawn set setting appearance.opacity value 60')
 })
 
 // Issue 746: the line opens its runtime session once the person types, so a command entered at once, as after opening the

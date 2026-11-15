@@ -4,7 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import type { AppImage } from './image'
-import { displays } from './forms'
+import { displays, iconNames } from './forms'
 import { formsImage } from './fixtures/forms'
 import { frameImage } from './fixtures/frame'
 import demo from '../demo-image.json'
@@ -70,7 +70,8 @@ test('an icon name outside the set is the capsule\'s own error, never another gl
   const { at } = draw(formsImage(base, { 'forms.icon': { 'appearance.icon': 'star' } }))
   expect(within(at('forms.icon')!).queryByRole('img')).toBeNull()
   expect(within(at('forms.icon')!).getByRole('alert').textContent)
-    .toBe('appearance.icon must be one of capsule, home, settings, help, notes, activity, reference.')
+    .toBe(`appearance.icon must be one of ${iconNames.join(', ')}.`)
+  expect(iconNames, 'the set the error names holds the glyphs a capsule can ask for').toEqual(expect.arrayContaining(['capsule', 'home', 'settings', 'help', 'notes', 'activity', 'reference']))
   expect(screen.getAllByRole('alert')).toHaveLength(1)
 })
 

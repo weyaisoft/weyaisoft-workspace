@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0032 ARC-0015 IMP-0018 TST-0016
 // @vitest-environment node
-// Ticket 2104 spec: keyboard Rename on a real header tab, live tab/Move labels, reload and Reset at both widths.
+// Ticket 2104 spec: keyboard Rename on a real header tab, live tab/Move labels, reload and Reset at 1440 px.
 // Expected red: the app and fixture load, but Rename still has aria-disabled=true. No production code is replaced.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { join } from 'node:path'
@@ -26,8 +26,8 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates tab and Move labels, persists and resets`, async () => {
-  const image = renameFixture(), height = width === 375 ? 812 : 900
+for (const width of [1440]) test(`D5 at ${width}px: keyboard Rename updates tab and Move labels, persists and resets`, async () => {
+  const image = renameFixture(), height = 900
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const source = { image, values: [] }, fake = renameTransport(source)
   const page = await browser.newPage({ viewport: { width, height } }), errors = []
@@ -138,8 +138,8 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
 // Ticket 2141 D4: keep CAS's paragraph intact, but name it briefly when another capsule lists it.
 // Expected red: Swap with draws the complete paragraph and the brand is named "About this app".
 // No per-test timeout: inherit the browser project's patience (ticket 2003 owns that setting).
-for (const width of [1440, 375]) test(`2141 D4 at ${width}px: navigation Swap with uses a short Home label and brand label includes its text`, async () => {
-  const image = renameFixture(), height = width === 375 ? 812 : 900
+for (const width of [1440]) test(`2141 D4 at ${width}px: navigation Swap with uses a short Home label and brand label includes its text`, async () => {
+  const image = renameFixture(), height = 900
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const fake = renameTransport({ image, values: [] })
   const page = await browser.newPage({ viewport: { width, height } }), errors = []

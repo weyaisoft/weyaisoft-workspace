@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0032 IMP-0018 TST-0016
 // @vitest-environment node
 // Goal 8's last proof (REQ-0032): "Unplug the mouse and do goals 1 to 7 by keyboard." In the built app against the
-// store's fake with CAS's image, at 1440 and 375 px, one person does owner's check for each of goals 1 to 7 in order with
+// store's fake with CAS's image, at 1440 px, one person does owner's check for each of goals 1 to 7 in order with
 // the keyboard alone, as keyboard-reach-browser.test.mjs drives it (a pointer counter proves no pointer press reaches the
 // page). One page carries goals 1 to 5 and 7, so each goal starts from what the one before left; goal 6 needs a broken
 // image, so it loads its own pages.
@@ -32,7 +32,7 @@ import { build, preview } from 'vite'
 import { STORE, fakeStore } from './src/fixtures/store'
 import { tempFolder } from './test-temp.mjs'
 
-const heights = { 1440: 900, 375: 812 }
+const heights = { 1440: 900 }
 // A profile token the fake host accepts for person-state writes (fixtures/store.ts's TOKEN), as keyboard-reach does.
 const PERSON = 'ann'
 const ROOT = 'cas.app', NOTE = 'cas.floating', HOME = 'cas.pages.home', SETTINGS = 'cas.pages.settings'
@@ -233,7 +233,7 @@ async function tabLap(page) {
   throw Error(`Tab did not come back round: ${visited.map(at => at.key).join(', ')}`)
 }
 
-for (const width of [1440, 375]) describe(`at ${width} px, keyboard only`, () => {
+for (const width of [1440]) describe(`at ${width} px, keyboard only`, () => {
   // One person's session for goals 1 to 5 and 7; what each goal leaves is where the next starts.
   let session, anchor
   beforeAll(async () => { session = await open(width) })

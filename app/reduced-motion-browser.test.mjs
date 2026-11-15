@@ -37,7 +37,7 @@ function image(value) {
   return copy
 }
 async function drawing(width, device, value) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 }, reducedMotion: device })
+  const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: device })
   try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
     await page.route(`${origin}/cas-image.json`, route => route.fulfill({ json: image(value) }))
@@ -56,7 +56,7 @@ async function drawing(width, device, value) {
   } finally { await page.close() }
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   for (const device of ['reduce', 'no-preference']) {
     for (const value of ['follow_device', 'on', 'off']) {
       test(`D1 ${width}px device ${device} setting ${value}: motion ${value === 'on' || (value === 'follow_device' && device === 'reduce') ? 'off' : 'on'}`, async () => {

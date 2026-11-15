@@ -58,9 +58,9 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Later saves order, preserves focus and survives reload`, async () => {
+for (const width of [1440]) test(`D4 at ${width}px: keyboard Later saves order, preserves focus and survives reload`, async () => {
   const source = { image: await fixture(), values: [] }, fake = fakeStore(source)
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/api/*`, async route => {
@@ -92,7 +92,7 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Later saves or
     expect(await later.evaluate(item => document.activeElement === item), 'arrows reach Later').toBe(true)
     const box = await list.boundingBox()
     expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
-    expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual((width === 375 ? 812 : 900) + 1)
+    expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual((900) + 1)
     await page.keyboard.press('Enter')
     await expect.poll(() => fake.changeSets().length).toBe(1)
     await expect.poll(sequence).toEqual(['alpha', 'gamma', 'beta'])

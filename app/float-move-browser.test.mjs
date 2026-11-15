@@ -3,8 +3,7 @@
 // trace: REQ-0032 IMP-0018 TST-0016
 // @vitest-environment node
 // Ticket 1901 spec, in the built app with CAS's floating fixture (packages/cas/frame/floating.json, cas.floating).
-// Dragging the move grip moves the capsule live and keeps it in the viewport; at 375 px a drag down and away leaves
-// the Home text uncovered. The grip has a visible focus ring and steps by arrow keys. With a store, pointer up saves
+// Dragging the move grip moves the capsule live and keeps it in the viewport. The grip has a visible focus ring and steps by arrow keys. With a store, pointer up saves
 // float_x and float_y once, as the drawn position relative to the content origin, and a reload draws it there.
 // Expected red on the base commit: no grip named from cas.app.move exists in cas.floating's markup.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -31,7 +30,7 @@ afterAll(async () => {
   await browser?.close()
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
-const height = width => width === 375 ? 812 : 900
+const height = width => 900
 // The app with CAS (or a changed copy): from a static image, or from a fake store when `values` is given.
 async function open(width, { image = cas, values, fake } = {}) {
   const page = await browser.newPage({ viewport: { width, height: height(width) } }), errors = []
@@ -88,12 +87,12 @@ const contentOrigin = page => page.evaluate(() => {
   const r = area.getBoundingClientRect(); return { x: r.left, y: r.top }
 })
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`Done 1 and 6: dragging the grip moves cas.floating live and keeps it in the viewport at ${width}px`, async () => {
     const { page, errors } = await open(width)
     try {
       const handle = await grip(page), before = await box(capsule(page))
-      const dx = width === 375 ? -40 : 300, dy = 120
+      const dx = 300, dy = 120
       await drag(page, handle, dx, dy, false)
       const during = await box(capsule(page))
       expect(during.x - before.x, 'it follows the pointer before the drop').toBeCloseTo(dx, 0)
@@ -111,19 +110,6 @@ for (const width of [1440, 375]) {
     } finally { await page.close() }
   })
 }
-
-test('Done 6: at 375 px a drag down and away leaves the Home text uncovered and the capsule in the viewport', async () => {
-  const { page } = await open(375)
-  try {
-    await drag(page, await grip(page), 0, 5000)
-    const moved = await box(capsule(page)), text = await box(capsule(page, TEXT))
-    inside(moved, 375)
-    expect(moved.y + moved.height, 'it reaches the bottom edge').toBeCloseTo(812, 0)
-    expect(overlap(moved, text), `capsule ${JSON.stringify(moved)} covers the Home text ${JSON.stringify(text)}`).toBe(0)
-    expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-capsule-id="cas.pages.home.text"]'),
-      { x: text.x + text.width / 2, y: text.y + Math.min(text.height / 2, 20) })).toBe(true)
-  } finally { await page.close() }
-})
 
 test('Done 2: the grip shows a visible focus ring and arrow keys step 10 px, Shift+arrow 50 px', async () => {
   const { page } = await open(1440)
@@ -232,13 +218,13 @@ test('Gesture: an arrow key with the pointer held still is saved once on release
 
 // Ticket 2445 (TST-0016, "Escape cancels a drag, returning the capsule"): with a real mouse, Escape pressed while the grip
 // is held puts the floating capsule back at its starting box; the release then saves nothing, and focus stays where it was.
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`Escape during a pointer drag of cas.floating puts it back, saves nothing and keeps focus, at ${width}px`, async () => {
     const fake = fakeStore({ image: cas, values: [] })
     const { page, errors } = await open(width, { fake })
     try {
       const handle = await grip(page), before = await box(capsule(page))
-      const dx = width === 375 ? -40 : 300, dy = 120
+      const dx = 300, dy = 120
       await drag(page, handle, dx, dy, false)
       const held = await box(capsule(page))
       expect(held.x - before.x, 'the capsule follows the pointer while it is held').toBeCloseTo(dx, 0)

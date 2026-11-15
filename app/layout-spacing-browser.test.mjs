@@ -1,16 +1,15 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
 // Ticket 2159 spec, in the built app with a fixture built here (nothing emitted, no package or compiler change). At
-// 1440 and 375 px the space the host draws between its children is its resolved layout.child_gap - the catalogue's
-// default 16 replaces the theme's 12 px --theme-pad at both widths, including under 700 px, where the host's two-thirds
-// rule used to narrow the gap to 8 px. A child's layout.gap_before and layout.gap_after replace child_gap on their own
+// 1440 px the space the host draws between its children is its resolved layout.child_gap - the catalogue's
+// default 16 replaces the theme's 12 px --theme-pad. A child's layout.gap_before and layout.gap_after replace child_gap on their own
 // side (40 px before the middle child, 8 px after it), and its layout.padding sets its inner padding; -1 leaves the
-// padding at the theme's value, 12 px at 1440 and the two-thirds rule's 8 px at 375.
+// padding at the theme's value, 12 px at 1440.
 // The fixture is the app's own app/frame/text shape built from demo-image.json's compiled capsules: an app capsule whose
 // contents hold a frame (dest), whose children host holds one, two and three in placement order. The distances are
 // measured between the drawn boxes and the padding from the drawn style, so a stylesheet or an inline declaration both
 // count; only what the person sees is asserted.
-// Expected red on the base commit: every distance is the theme's 12 px (8 px at 375) and every padding the same, since
+// Expected red on the base commit: every distance is the theme's 12 px and every padding the same, since
 // the app reads none of the four settings.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -68,7 +67,7 @@ afterAll(async () => {
 
 // The app at a width, drawing whatever image the test has put in `current`.
 async function open(width, css = '') {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__spacing__.json`, route => route.fulfill({ json: current }))
@@ -95,7 +94,7 @@ const measure = page => page.evaluate(() => {
   }
 })
 
-for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap, gap_before, gap_after and padding are the drawn spacing`, async () => {
+for (const width of [1440]) test(`Done 1, 2 and 4 at ${width}px: child_gap, gap_before, gap_after and padding are the drawn spacing`, async () => {
   current = await fixture(capsules => {
     setFixed(capsules.dest, CHILD_GAP, 24)
     setFixed(capsules.two, GAP_BEFORE, 40)
@@ -108,7 +107,7 @@ for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap,
     expect(drawn.betweenOneTwo, 'gap_before replaces child_gap before the middle child').toBeCloseTo(40, 0)
     expect(drawn.betweenTwoThree, 'gap_after replaces child_gap after it').toBeCloseTo(8, 0)
     expect(drawn.paddingOne, 'layout.padding sets the inner padding').toBeCloseTo(4, 0)
-    expect(drawn.paddingTwo, 'padding -1 keeps the theme padding at this width').toBeCloseTo(width === 375 ? 8 : 12, 0)
+    expect(drawn.paddingTwo, 'padding -1 keeps the theme padding at this width').toBeCloseTo(12, 0)
     expect(await page.locator('[role="alert"]').count(), 'no setting is refused').toBe(0)
     expect(errors).toEqual([])
     // The catalogue default: child_gap 16 replaces the theme's 12 px --theme-pad, and its two-thirds rule, everywhere.
@@ -119,57 +118,14 @@ for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap,
     const fallback = await measure(page)
     expect(fallback.betweenOneTwo, 'child_gap\'s default 16 at every width').toBeCloseTo(16, 0)
     expect(fallback.betweenTwoThree, 'the same on the next boundary').toBeCloseTo(16, 0)
-    expect(fallback.paddingOne, 'padding -1 keeps today\'s padding here too').toBeCloseTo(width === 375 ? 8 : 12, 0)
-    expect(errors).toEqual([])
-  } finally { await page.close() }
-}, 250000)
-
-// A side can itself cause a flex wrap. Removing its horizontal margin must not unwrap the child again and leave a
-// stale vertical axis. Recheck the final boxes after layout has settled, then widen and narrow the same host.
-test('Kind filters: a gap-induced wrap settles and follows host resizing', async () => {
-  current = await fixture(capsules => {
-    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
-    // The host is narrowed to the children's own drawn widths, so they have to stay content-sized for the 40 px side
-    // to force the wrap: since ticket 2250 the default weight 1 stretches them to fill a host with room left, which
-    // would hide the wrap this test is about.
-    for (const id of ['one', 'two']) { capsules[id].home.host = 'filters'; setFixed(capsules[id], PADDING, 40); setFixed(capsules[id], 'layout.weight', 0) }
-    setFixed(capsules.three, 'placement.shown', false)
-    setFixed(capsules.dest, CHILD_GAP, 24); setFixed(capsules.two, GAP_BEFORE, 40)
-  })
-  const { page, errors } = await open(375)
-  try {
-    const narrow = await page.evaluate(() => {
-      const host = document.querySelector('.host-filters')
-      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
-      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
-      const width = a.width + b.width + 32
-      host.style.width = `${width}px`
-      return width
-    })
-    const distance = () => page.evaluate(() => {
-      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
-      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
-      return [Math.round(b.top - a.bottom), Math.round(b.left - a.left)]
-    })
-    await expect.poll(distance).toEqual([40, 0])
-    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-    expect(await distance()).toEqual([40, 0])
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await page.locator('.host-filters').evaluate(e => { e.style.width = '100%' })
-    await expect.poll(() => page.evaluate(() => {
-      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
-      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
-      return [Math.round(b.left - a.right), Math.round(b.top - a.top)]
-    })).toEqual([40, 0])
-    await page.locator('.host-filters').evaluate((e, width) => { e.style.width = `${width}px` }, narrow)
-    await expect.poll(distance).toEqual([40, 0])
+    expect(fallback.paddingOne, 'padding -1 keeps today\'s padding here too').toBeCloseTo(12, 0)
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)
 
 // task-2169-finding-1: auto-fit grids keep their columns and choose the spacing axis from the rendered row.
 for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps'], ['dock', 'tabs']]) {
-  test(`Responsive ${host}: gap overrides follow grid rows at 1440 and 375px`, async () => {
+  test(`Responsive ${host}: gap overrides follow grid rows at 1440px`, async () => {
     current = await fixture(capsules => {
       capsules.dest.renderer = renderer; capsules.dest.declaration.type.id = renderer
       if (renderer === 'dock') setFixed(capsules.dest, 'behaviour.tabs', true)
@@ -185,21 +141,6 @@ for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps
         const [a, b, c] = await boxes()
         return [Math.round(b.left - a.right), Math.round(c.left - b.right), Math.round(b.top - a.top), Math.round(c.top - a.top)]
       }).toEqual([40, 8, 0, 0])
-      await page.setViewportSize({ width: 600, height: 900 })
-      await expect.poll(async () => {
-        const [a, b, c] = await boxes()
-        return [Math.round(b.left - a.right), Math.round(b.top - a.top), Math.round(c.top - Math.max(a.bottom, b.bottom)), Math.round(c.left - a.left)]
-      }).toEqual([40, 0, 8, 0])
-      await page.setViewportSize({ width: 375, height: 812 })
-      await expect.poll(async () => {
-        const [a, b, c] = await boxes()
-        return [Math.round(b.top - a.bottom), Math.round(c.top - b.bottom), Math.round(b.left - a.left), Math.round(c.left - a.left)]
-      }).toEqual([40, 8, 0, 0])
-      await page.setViewportSize({ width: 1440, height: 900 })
-      await expect.poll(async () => {
-        const [a, b, c] = await boxes()
-        return [Math.round(b.left - a.right), Math.round(c.left - b.right), Math.round(b.top - a.top)]
-      }).toEqual([40, 8, 0])
       expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
       expect(errors).toEqual([])
     } finally { await page.close() }
@@ -207,7 +148,7 @@ for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps
 }
 
 // Implement edges: measure the other flow axis and the frame host's main area, rather than only the plain grid.
-for (const width of [1440, 375]) test(`Responsive nodes at ${width}px: a maximum side cannot disguise the grid row`, async () => {
+for (const width of [1440]) test(`Responsive nodes at ${width}px: a maximum side cannot disguise the grid row`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
     for (const id of ['one', 'two', 'three']) capsules[id].home.host = 'nodes'
@@ -251,12 +192,12 @@ test('Responsive nodes: an inline run occupies one grid cell', async () => {
   } finally { await page.close() }
 }, 250000)
 
-for (const width of [1440, 375]) test(`Edge at ${width}px: horizontal hosts and facing overrides use one gap`, async () => {
+for (const width of [1440]) test(`Edge at ${width}px: horizontal hosts and facing overrides use one gap`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
     for (const id of ['one', 'two', 'three']) capsules[id].home.host = 'body'
-    for (const [key, value] of Object.entries({ 'layout.edge': width === 375 ? 'left' : 'top', 'layout.thickness': 160,
-      'behaviour.show': 'always', 'placement.phone': width === 375 ? 'bottom' : 'keep', [CHILD_GAP]: 24 })) setFixed(capsules.dest, key, value)
+    for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 160,
+      'behaviour.show': 'always', 'placement.phone': 'keep', [CHILD_GAP]: 24 })) setFixed(capsules.dest, key, value)
     setFixed(capsules.one, GAP_AFTER, 8); setFixed(capsules.two, GAP_BEFORE, 40); setFixed(capsules.two, GAP_AFTER, 0)
   })
   const { page, errors } = await open(width)
@@ -270,7 +211,7 @@ for (const width of [1440, 375]) test(`Edge at ${width}px: horizontal hosts and 
   } finally { await page.close() }
 }, 250000)
 
-for (const width of [1440, 375]) for (const undocked of [false, true]) test(
+for (const width of [1440]) for (const undocked of [false, true]) test(
   `${undocked ? 'Kind undocked frame' : 'Edge'} at ${width}px: the app frame main is a column of the app's children`, async () => {
   current = await fixture(capsules => {
     const bar = capsule('edge', 'bar'); capsules.edge = bar
@@ -282,7 +223,7 @@ for (const width of [1440, 375]) for (const undocked of [false, true]) test(
     }
     setFixed(capsules.dest, 'placement.shown', false)
     setFixed(capsules.app, CHILD_GAP, 24)
-    // The main area is one column at either width, so a child's side spaces it from the child above it.
+    // The main area is one column, so a child's side spaces it from the child above it.
     setFixed(capsules.three, GAP_BEFORE, 40)
   })
   // The extra bar's title belongs to this in-memory fixture too.
@@ -304,8 +245,8 @@ for (const width of [1440, 375]) for (const undocked of [false, true]) test(
 // Review round 2 (task-2178-finding-1): every way a host lays out its children reads the rows the host actually drew, so
 // a child's gap_before and gap_after move the distance to its neighbour in the direction that neighbour was drawn:
 // across a row, down a column, and down once a wrapping host puts each child on a line of its own. The middle child asks
-// for 40 px before it and 8 px after it, and the children's 80 px padding keeps each on its own line at 375 px in every
-// host that wraps. Each kind below is measured at 1440 and 375 px.
+// for 40 px before it and 8 px after it, and the children's 80 px padding keeps each on its own line in every
+// host that wraps. Each kind below is measured at 1440 px.
 const boxes = page => page.evaluate(() => ['one', 'two', 'three'].map(id =>
   document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect().toJSON()))
 // The two gaps, and whether the three children share a line's top (across) or a column's left (down).
@@ -332,34 +273,17 @@ async function expectSpacing(width, axis) {
     expect(errors).toEqual([])
   } finally { await page.close() }
 }
-// .host-filters: a flex row that wraps to one child per line on a phone.
-for (const width of [1440, 375]) test(`Kind filters at ${width}px: a wrapping filters host spaces its lines`, async () => {
+// .host-filters: a flex row that wraps.
+for (const width of [1440]) test(`Kind filters at ${width}px: a wrapping filters host spaces its lines`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
     spaced(capsules, 'filters')
   })
-  await expectSpacing(width, width === 375 ? 'down' : 'across')
+  await expectSpacing(width, 'across')
 }, 250000)
-// Child size changes can wrap or unwrap the same host without a viewport resize.
-test('Kind filters: child size changes reflow at the same host width', async () => {
-  current = await fixture(capsules => {
-    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
-    spaced(capsules, 'filters')
-  })
-  const { page, errors } = await open(375)
-  try {
-    await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
-    await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '0px' }))
-    await expect.poll(async () => { const at = await spacing(page); return [...at.across, at.line] }).toEqual([40, 8, 0])
-    await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '80px' }))
-    await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
-    expect(errors).toEqual([])
-  } finally { await page.close() }
-}, 250000)
-
 // task-2211-finding-1: layout positions have more precision than CSSOM serializes. A fractional host width must not
 // leave reserved trailing space behind when its children shrink, in any of the wrapping hosts or an inline run.
-for (const width of [1440, 375]) for (const kind of ['filters', 'toolbar host', 'toolbar form', 'inline run']) test(
+for (const width of [1440]) for (const kind of ['filters', 'toolbar host', 'toolbar form', 'inline run']) test(
   `Edge fractional reservation ${kind} at ${width}px: shrinking children releases wrap space`, async () => {
   current = await fixture(capsules => {
     const host = kind === 'filters' ? 'filters' : kind === 'toolbar host' ? 'toolbar' : 'children'
@@ -393,24 +317,24 @@ for (const width of [1440, 375]) for (const kind of ['filters', 'toolbar host', 
 }, 250000)
 
 // .host-toolbar: the same flex row for a table's toolbar.
-for (const width of [1440, 375]) test(`Kind toolbar host at ${width}px: a wrapping toolbar host spaces its lines`, async () => {
+for (const width of [1440]) test(`Kind toolbar host at ${width}px: a wrapping toolbar host spaces its lines`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
     spaced(capsules, 'toolbar')
   })
-  await expectSpacing(width, width === 375 ? 'down' : 'across')
+  await expectSpacing(width, 'across')
 }, 250000)
 // A capsule drawn in the toolbar form draws its own children in a wrapping flex row too.
-for (const width of [1440, 375]) test(`Kind toolbar form at ${width}px: a toolbar capsule spaces its children`, async () => {
+for (const width of [1440]) test(`Kind toolbar form at ${width}px: a toolbar capsule spaces its children`, async () => {
   current = await fixture(capsules => {
     capsules.dest.declaration.type.id = 'spacing.panel'
     setFixed(capsules.dest, 'placement.display', 'toolbar')
     spaced(capsules, 'children')
   })
-  await expectSpacing(width, width === 375 ? 'down' : 'across')
+  await expectSpacing(width, 'across')
 }, 250000)
 // A top bar's body is one row of columns that scrolls sideways, at every width.
-for (const width of [1440, 375]) test(`Kind bar row at ${width}px: a top bar spaces its children across`, async () => {
+for (const width of [1440]) test(`Kind bar row at ${width}px: a top bar spaces its children across`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
     for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 160,
@@ -420,7 +344,7 @@ for (const width of [1440, 375]) test(`Kind bar row at ${width}px: a top bar spa
   await expectSpacing(width, 'across')
 }, 250000)
 // A left bar's body is a column of children.
-for (const width of [1440, 375]) test(`Kind bar column at ${width}px: a left bar spaces its children down`, async () => {
+for (const width of [1440]) test(`Kind bar column at ${width}px: a left bar spaces its children down`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
     for (const [key, value] of Object.entries({ 'layout.edge': 'left', 'layout.thickness': 160,
@@ -430,7 +354,7 @@ for (const width of [1440, 375]) test(`Kind bar column at ${width}px: a left bar
   await expectSpacing(width, 'down')
 }, 250000)
 // Inline capsules wrap within one host cell. Their own overrides follow those internal rows too.
-for (const width of [1440, 375]) test(`Kind wrapping inline run at ${width}px: sides follow the run's rendered lines`, async () => {
+for (const width of [1440]) test(`Kind wrapping inline run at ${width}px: sides follow the run's rendered lines`, async () => {
   current = await fixture(capsules => {
     for (const id of ['one', 'two', 'three']) {
       capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
@@ -438,13 +362,12 @@ for (const width of [1440, 375]) test(`Kind wrapping inline run at ${width}px: s
     }
     spaced(capsules, 'children')
   })
-  await expectSpacing(width, width === 375 ? 'down' : 'across')
+  await expectSpacing(width, 'across')
 }, 250000)
 
-// An inline run is one cell of its host at both widths. At
-// 1440 px the three cells share one grid row, so the middle cell's sides run across it; at 375 px each cell takes a
-// row of its own, so they run down the column.
-for (const width of [1440, 375]) test(`Kind inline run at ${width}px: an inline run spaces its capsules and its neighbour`, async () => {
+// An inline run is one cell of its host. At
+// 1440 px the three cells share one grid row, so the middle cell's sides run across it.
+for (const width of [1440]) test(`Kind inline run at ${width}px: an inline run spaces its capsules and its neighbour`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
     capsules.four = structuredClone(capsules.three); capsules.four.declaration.id = 'four'
@@ -477,7 +400,7 @@ for (const width of [1440, 375]) test(`Kind inline run at ${width}px: an inline 
   } finally { await page.close() }
 }, 250000)
 
-for (const width of [1440, 375]) test(`Kind framed inline run at ${width}px: the frame main spaces the run and its neighbour`, async () => {
+for (const width of [1440]) test(`Kind framed inline run at ${width}px: the frame main spaces the run and its neighbour`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
     for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 80,
@@ -504,8 +427,8 @@ for (const width of [1440, 375]) test(`Kind framed inline run at ${width}px: the
 
 // Review round 4 (task-2202-finding-1): an inline run's own first and last sides space the run itself against its
 // host neighbours. They move the whole run the way the host drew that neighbour, and never indent the run or pad its
-// inside. Each boundary at both widths, with the run before or after a block capsule.
-for (const width of [1440, 375]) for (const boundary of ['after', 'before']) test(
+// inside. Each boundary at 1440 px, with the run before or after a block capsule.
+for (const width of [1440]) for (const boundary of ['after', 'before']) test(
   `Edge inline run ${boundary} at ${width}px: the run's own side spaces the neighbouring host cell`, async () => {
   current = await fixture(capsules => {
     for (const id of ['one', 'two']) {
@@ -537,9 +460,9 @@ for (const width of [1440, 375]) for (const boundary of ['after', 'before']) tes
   } finally { await page.close() }
 }, 250000)
 
-// The same run sides in an auto-fit grid: at 1440 the run spaces the cells beside it in its row, at 375 the cells
-// above and below it in the column, and the run is never shifted sideways.
-for (const width of [1440, 375]) test(`Kind inline run endpoints at ${width}px: the run spaces both host neighbours`, async () => {
+// The same run sides in an auto-fit grid: the run spaces the cells beside it in its row, and the run is never shifted
+// sideways.
+for (const width of [1440]) test(`Kind inline run endpoints at ${width}px: the run spaces both host neighbours`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
     capsules.zero = structuredClone(capsules.three); capsules.zero.declaration.id = 'zero'

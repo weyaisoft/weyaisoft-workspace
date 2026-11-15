@@ -227,7 +227,7 @@ test('an agent gives an app its own theme, a navigation of pages, text its conte
   expect(await ok('add_theme', { id: 'fern', label: 'Fern', colour_scheme: 'light', tokens: { ...tokens, radius: { kind: 'px', value: 14 } } }))
     .toMatchObject({ version: 2 })
   let held = await readWorld(store)
-  expect([held.themes.get('fern')!.tokens.radius, held.text.get('theme.fern'), held.capsules.get('blank.app').values['appearance.theme']])
+  expect([held.themes.get('fern')!.tokens.radius, held.text.get('theme.fern'), held.capsules.get('blank.app')!.values['appearance.theme']])
     .toEqual([{ kind: 'px', value: 14 }, 'Fern', 'fern'])
   // A theme CAS ships is every person's, so the store refuses to replace it.
   expect((await call('add_theme', { id: 'light', label: 'Mine', tokens })).content[0].text).toMatch(/R_THEME_SHIPPED|ships with CAS/)
@@ -246,7 +246,7 @@ test('an agent gives an app its own theme, a navigation of pages, text its conte
   await ok('set_setting', { capsule: 'blank.home', setting: 'text.intent', value: 'The page the app opens on.' })
   await ok('set_setting', { capsule: 'blank.home', setting: 'text.description', value: 'Opened by the Home tab in the left bar.' })
   held = await readWorld(store)
-  expect(held.capsules.get('blank.nav.home').family).toEqual({ of: 'blank.nav', binding: { kind: 'record', key: 'blank.home' } })
-  expect([held.text.get('blank.home.label.note'), held.capsules.get('blank.home').text.intent, held.capsules.get('blank.home').text.description])
+  expect(held.capsules.get('blank.nav.home')!.family).toEqual({ of: 'blank.nav', binding: { kind: 'record', key: 'blank.home' } })
+  expect([held.text.get('blank.home.label.note'), held.capsules.get('blank.home')!.text.intent, held.capsules.get('blank.home')!.text.description])
     .toEqual(['Note', 'The page the app opens on.', 'Opened by the Home tab in the left bar.'])
 })

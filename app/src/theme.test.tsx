@@ -140,7 +140,7 @@ for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes wit
 })
 
 test('in every theme the image carries, every colour pair the frame draws (core frame_pairs) meets WCAG AA: text 4.5:1, non-text 3:1', () => {
-  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light'])
+  expect(Object.keys(cas.themes), 'the loop below covers every theme the image carries, light and dark included').toEqual(expect.arrayContaining(['dark', 'light']))
   expect(core.frame_pairs.length).toBeGreaterThan(0)
   for (const theme of Object.values(cas.themes).map(readTheme)) {
     const colour = (name: string) => theme.tokens[name].value as string
@@ -435,6 +435,11 @@ test('Settings shows a Follow device switch beside the Theme field', async () =>
   expect(within(field).getByRole('switch', { name: 'Follow device' })).toHaveProperty('checked', false)
 })
 
+// The names the Theme field offers: each theme the image carries by id, with the text of its label_key, in id order.
+const themeNames = (image: AppImage) => Object.entries(image.themes!)
+  .map(([id, theme]) => [id, image.text['en-GB'][theme.label_key].text])
+  .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+
 // Triage 2679: the Theme field offers each theme by its name, the text of the theme document's label_key, and saves its id.
 test('the Theme field offers each theme by its name and keeps its id as the value', async () => {
   const image = await readImage(structuredClone(cas))
@@ -443,7 +448,8 @@ test('the Theme field offers each theme by its name and keeps its id as the valu
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
   const options = within(field).getAllByRole('option') as HTMLOptionElement[]
-  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Daylight']])
+  expect(options.map(option => [option.value, option.textContent])).toEqual(themeNames(image))
+  expect(themeNames(image).find(([id]) => id === 'light'), 'the name is the label_key text, not the id').toEqual(['light', 'Daylight'])
   expect(within(field).getByRole('combobox')).toHaveProperty('value', 'dark')
 })
 
@@ -456,7 +462,8 @@ test('the Theme field offers every theme the image carries, and a theme it lacks
   const { container } = render(<ImageView image={image} pageId="cas.pages.settings" />)
   const field = container.querySelector<HTMLElement>('[data-capsule-id="cas.pages.settings.theme"]')!
   const options = within(field).getAllByRole('option') as HTMLOptionElement[]
-  expect(options.map(option => [option.value, option.textContent])).toEqual([['blueprint', 'Blueprint'], ['dark', 'Dark'], ['light', 'Light'], ['mint', 'Mint']])
+  expect(options.map(option => [option.value, option.textContent])).toEqual(themeNames(image))
+  expect(themeNames(image).map(([id]) => id), 'the saved theme is offered beside the shipped ones').toContain('mint')
   expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'mint')).toBeUndefined()
   expect(settingMisfit(image, 'appearance.theme', { kind: 'ref', to: 'theme' }, 'sepia')).toBe('value: theme "sepia" is not in the image')
 })

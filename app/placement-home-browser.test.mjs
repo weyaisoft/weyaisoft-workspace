@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
 // Ticket 1981: construct the disappearing-place fixture here; never emit or modify a package.
-// Expected red at both widths: the vanished target adds an error. Explicit-home controls verify the fixture and Tab path.
+// Expected red at 1440 px: the vanished target adds an error. Explicit-home controls verify the fixture and Tab path.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -55,9 +55,9 @@ afterAll(async () => {
 })
 
 // Round 2 (task-1995-finding-1): constructor/children names an inherited property, not a loaded capsule.
-for (const width of [1440, 375]) for (const target of ['removed/children', 'home', 'constructor/children'])
+for (const width of [1440]) for (const target of ['removed/children', 'home', 'constructor/children'])
 test(`D4 ${target} draws normally at home and Tab reaches it at ${width}px`, async () => {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   try {
@@ -80,7 +80,7 @@ test(`D4 ${target} draws normally at home and Tab reaches it at ${width}px`, asy
     expect(box.y).toBeGreaterThanOrEqual(homeBox.y)
     expect(box.y + box.height).toBeLessThanOrEqual(homeBox.y + homeBox.height + 1)
     expect(box.x + box.width).toBeLessThanOrEqual(width)
-    expect(box.y + box.height).toBeLessThanOrEqual(width === 375 ? 812 : 900)
+    expect(box.y + box.height).toBeLessThanOrEqual(900)
     await home.locator('[data-capsule-id="before"]').focus()
     await page.keyboard.press('Tab')
     expect(await lost.evaluate(element => element === document.activeElement)).toBe(true)

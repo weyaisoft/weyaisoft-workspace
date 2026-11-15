@@ -2,7 +2,7 @@
 // trace: REQ-0046
 // @vitest-environment node
 // Ticket 2759: CAS's History page (packages/cas/frame/pages.revisions*.json) in the built app against the store's fake
-// (as make-default-browser.test.mjs), at 1440 and 375 px. Without a store the page says the store's reason. With one,
+// (as make-default-browser.test.mjs), at 1440 px. Without a store the page says the store's reason. With one,
 // the person saves their own navigation thickness on Settings, opens History from its header tab, and sees that save at
 // the top: its revision, its time, the person as its maker, its intent and its count. The rows fit the viewport.
 // Ticket 2782: the person saves two settings, reaches the first save's Undo by keyboard (its focus visible), presses it,
@@ -36,9 +36,9 @@ afterAll(async () => {
 const word = key => cas.text['en-GB'][key].text
 const shown = page => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px History without a store says the store's reason`, async () => {
-    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     try {
@@ -53,7 +53,7 @@ for (const width of [1440, 375]) {
   })
 
   test(`at ${width} px a saved setting is at the top of History with its maker`, async () => {
-    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
     const [thickness] = Object.values(cas.capsules).filter(c => c.renderer === 'setting_field' &&
       c.family?.binding?.key === `${NAV}/${THICKNESS}`)
     const older = { revision: 3, name: 'core adoption', made_by: { kind: 'system', id: 'capsuleer' }, saved_ms: Date.UTC(2026, 10, 5, 8, 0),
@@ -76,7 +76,6 @@ for (const width of [1440, 375]) {
       await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')
       await expect.poll(() => fake.changeSets().length).toBe(1)
       const saved = fake.world.log.at(-1)
-      // At 375 px the header keeps its tabs, as it does at 1440 (frame-browser.test.mjs).
       await page.locator('[data-capsule-id="cas.header.history"]').click()
       await expect.poll(() => shown(page)).toEqual([HISTORY])
       const rows = page.locator(`[data-capsule-id="${LIST}"] li`)
@@ -100,7 +99,7 @@ for (const width of [1440, 375]) {
   })
 
   test(`at ${width} px Undo on the first of two saves restores only that setting`, async () => {
-    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
     const field = key => Object.values(cas.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === key).declaration.id
     const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
     await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())

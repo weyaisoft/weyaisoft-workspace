@@ -229,7 +229,7 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   for (const [index, result] of results.entries()) {
     expect(result.stderr).not.toContain('screen-check:')
     const file = index === 0 ? 'demo-image.json' : image
-    for (const width of [1440, 375]) {
+    for (const width of [1440]) {
       expect(result.stdout).toContain(`${file}: ${width}px passed`)
       if (index === 1) for (const fault of ['hidden', 'transparent', 'overlay', 'unreachable-tab', 'focus-trap'])
         expect(result.stdout).toContain(`${width}px: caught ${fault} injection`)

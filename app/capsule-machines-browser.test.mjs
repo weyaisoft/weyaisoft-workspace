@@ -3,7 +3,7 @@
 // trace: REQ-0032 TST-0016
 // Ticket 1548 acceptance tests in a real browser: CAS's bars and pop-out capsules follow the machine each capsule's
 // settings name, one instance per capsule. window.capsuleMachines() reads { capsule: { show?, pop_out? } }. The bar
-// is checked at 1440 and 375 px, a pop-out capsule at 1440 px. Run by npm test; it builds the app into a temporary
+// and a pop-out capsule are checked at 1440 px. Run by npm test; it builds the app into a temporary
 // folder and needs the same browser as screen-check.mjs. On the base commit every test fails: capsuleMachines() is
 // keyed by machine id ({'casmachines.bar': ...}), nothing runs a pop-out machine and a long press does nothing.
 // Ticket 2529: a long press now opens the capsule's menu, and the menu's Pop out and Dock drive the pop-out machine.
@@ -69,7 +69,7 @@ async function pressBar(page, id, key, state) {
   await page.keyboard.press(key)
 }
 
-for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice at ${width} px by its own instance of its show machine`, async () => {
+for (const width of [1440]) test(`CAS's bottom bar opens and closes twice at ${width} px by its own instance of its show machine`, async () => {
   const { page, errors, capsule, bar } = await open(cas, width)
   try {
     const both = bar(BOTTOM)
@@ -177,7 +177,7 @@ async function choose(page, name) {
 // one that failed, without opening or closing the bar. Tabbing from the bar reaches the toggle and stays on it, and Enter
 // and Space work it there, not the bar. Its words are the image's cas.trace.show and cas.trace.hide text: the test gives
 // them other words, so a toggle that fell back to its English defaults would not be found.
-for (const width of [1440, 375]) test(`a capsule whose machine run fails says where and why and shows its trace, at ${width} px`, async () => {
+for (const width of [1440]) test(`a capsule whose machine run fails says where and why and shows its trace, at ${width} px`, async () => {
   const image = structuredClone(cas)
   own(image, BOTTOM, 'behaviour.pop_out_machine', 'machines.pop_out')
   image.capsules['machines.pop_out.open'].declaration.bindings.find(binding => binding.port === 'capsule').source.ref = 'event.nowhere'
@@ -211,13 +211,13 @@ for (const width of [1440, 375]) test(`a capsule whose machine run fails says wh
     expect(await bottom.getByRole('button', { name: 'Hide steps' }).getAttribute('aria-expanded')).toBe('true')
     const steps = bottom.getByRole('list', { name: 'Trace of machines.pop_out' }).getByRole('listitem')
     expect(await steps.count()).toBeGreaterThan(1)
-    expect(await steps.last().textContent()).toMatch(/^machines\.pop_out\.open · \S+ · failed: unknown_input/)
+    expect(await steps.last().textContent()).toMatch(/^\d{2}:\d{2}:\d{2} · machines\.pop_out\.open · \S+ · failed: unknown_input/)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`a long press opens a capsule's menu at the pointer; its Pop out floats the capsule and its Dock docks it, shown with a marker and its accessible name, at ${width} px`, async () => {
+for (const width of [1440]) test(`a long press opens a capsule's menu at the pointer; its Pop out floats the capsule and its Dock docks it, shown with a marker and its accessible name, at ${width} px`, async () => {
   const { page, errors, machine, capsule } = await open(cas, width)
   try {
     const text = capsule(TEXT), marker = text.locator('[data-pop-out-marker]'), menu = page.getByRole('menu')

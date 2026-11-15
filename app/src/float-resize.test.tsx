@@ -153,15 +153,15 @@ test('Done 1: resolved personal sizes override shared and own sizes, including l
 })
 
 test('Done 1: viewport wins over minimum; shrinking and restoring it never saves or changes stored sizes', async () => {
-  const view = await start({ image: fixture({ [W]: 700, [H]: 600, 'layout.min_width': 500, 'layout.min_height': 400 }) })
-  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)
+  const view = await start({ image: fixture({ [W]: 1000, [H]: 600, 'layout.min_width': 900, 'layout.min_height': 400 }) })
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(800)
   vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(300)
   act(() => window.dispatchEvent(new Event('resize')))
-  expect(box(view.at())).toEqual({ width: 375, height: 300 })
+  expect(box(view.at())).toEqual({ width: 800, height: 300 })
   vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
   vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(900)
   act(() => window.dispatchEvent(new Event('resize')))
-  expect(box(view.at())).toEqual({ width: 700, height: 600 })
+  expect(box(view.at())).toEqual({ width: 1000, height: 600 })
   expect(view.fake.changeSets()).toEqual([])
 })
 

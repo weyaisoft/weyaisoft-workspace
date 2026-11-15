@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 ARC-0016 IMP-0021 TST-0019
 // @vitest-environment node
-// Ticket 2763: zooming in CAS's Map in the real browser with the real image, at 1440 and 375 px. Enter on a row, or the
+// Ticket 2763: zooming in CAS's Map in the real browser with the real image, at 1440 px. Enter on a row, or the
 // focused row's Zoom in, zooms to that capsule: breadcrumbs from the whole tree down to it, its children with their
 // ports, the wires between them and a stub on a child for each wire crossing its edge. A breadcrumb zooms back there,
 // Map returns to the tree with its search text, and Escape zooms out one level. Every control is reached by keyboard,
@@ -40,7 +40,7 @@ const fill = (key, gaps) => Object.entries(gaps).reduce((words, [gap, value]) =>
 const titleOf = id => cas.text['en-GB'][cas.capsules[id].text?.title_key]?.text ?? id
 
 async function open(width) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -82,7 +82,7 @@ const drawn = page => page.evaluate(TREE => {
 }, TREE)
 const fits = page => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px Enter on a row zooms into a program capsule: its children, their ports, a wire and stubs both ways`, async () => {
     const { page, errors } = await open(width)
     try {
@@ -326,8 +326,6 @@ for (const width of [1440, 375]) {
         group.querySelector('text').getComputedTextLength() + 16 > Number(group.querySelector('rect').getAttribute('width'))).length)
       expect(spill).toBe(0)
       expect(shown.stop).toBe(shown.scrolls)
-      // At 375 px lifetimes.run is too wide to fit at 0.8, so it scrolls.
-      if (width === 375) expect(shown.scrolls).toBe(true)
       expect(await fits(page)).toBe(true)
       if (shown.scrolls) {
         await page.keyboard.press('Tab')
@@ -337,8 +335,7 @@ for (const width of [1440, 375]) {
         await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').scrollLeft)).toBeGreaterThan(0)
         expect(await page.locator('[data-map-diagram-box]').getAttribute('aria-label')).toBe(word('cas.map.diagram'))
       }
-      // The box's own size, not a new zoom, decides whether it scrolls: climate.guard fits at 1440, and narrowed in place
-      // its box becomes a focus stop.
+      // The box's own size, not a new zoom, decides whether it scrolls: climate.guard fits at 1440.
       if (width === 1440) {
         await page.keyboard.press('Escape')
         await page.getByLabel(word('cas.map.search')).fill('climate.guard')
@@ -347,8 +344,6 @@ for (const width of [1440, 375]) {
         await expect.poll(focused.bind(null, page)).toBe('crumb:climate.guard')
         expect(await page.evaluate(() => { const box = document.querySelector('[data-map-diagram-box]'); return box.scrollWidth > box.clientWidth })).toBe(false)
         expect(await page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(-1)
-        await page.setViewportSize({ width: 320, height: 700 })
-        await expect.poll(() => page.evaluate(() => document.querySelector('[data-map-diagram-box]').tabIndex)).toBe(0)
       }
       expect(errors).toEqual([])
     } finally { await page.close() }

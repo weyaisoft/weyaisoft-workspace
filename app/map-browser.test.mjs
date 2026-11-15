@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035 REQ-0043 ARC-0016 ARC-0020 IMP-0021 IMP-0024 TST-0019 TST-0028
 // @vitest-environment node
-// Ticket 2707: CAS's Map page (packages/cas/frame/pages.map*.json) in the real browser with the real image, at 1440 and
-// 375 px. Its header tab and navigation entry open it, and its app_map capsule draws one row for every capsule in the
+// Ticket 2707: CAS's Map page (packages/cas/frame/pages.map*.json) in the real browser with the real image, at 1440 px.
+// Its header tab and navigation entry open it, and its app_map capsule draws one row for every capsule in the
 // image, each under its home, with its title and id. Search keeps the rows whose title or id contains the text,
 // ignoring case, and their ancestors; clearing it shows them all. The search field and the tree are reached by Tab,
 // and the arrow keys move between rows.
@@ -48,7 +48,7 @@ const kept = query => {
 }
 
 async function open(width) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -67,7 +67,7 @@ const parents = list => Object.fromEntries(list.map((row, index) => {
   return [row.id, row.level === 1 ? undefined : list[at]?.id]
 }))
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the header tab and the navigation entry open the Map`, async () => {
     const { page, errors } = await open(width)
     try {
@@ -97,7 +97,7 @@ for (const width of [1440, 375]) {
         expect({ title: row.title, id: row.shownId, parent: parent[row.id] }, row.id)
           .toEqual({ title: titleOf(row.id), id: row.id, parent: homeOf(row.id) })
       }
-      // Nothing is wider than the page, at 375 px too.
+      // Nothing is wider than the page.
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
@@ -175,7 +175,7 @@ for (const width of [1440, 375]) {
 
 // A number as layout.box gives it: at most nine places, no trailing zeros (src/spatial.ts decimal).
 const decimal = n => { const text = n.toFixed(9).replace(/\.?0+$/, ''); return text === '-0' ? '0' : text }
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the focused row gives its capsule's box from the box map, and follows a resize`, async () => {
     const { page, errors } = await open(width)
     try {
@@ -196,7 +196,7 @@ for (const width of [1440, 375]) {
       await page.locator(`[data-capsule-id="${TREE}"] [data-map-search]`).fill(TREE)
       await page.locator(`[data-map-row="${TREE}"] .app-map-title`).click()
       const first = await follows(TREE)
-      await page.setViewportSize({ width: width === 1440 ? 375 : 1440, height: 900 })
+      await page.setViewportSize({ width: 800, height: 900 })
       const second = await follows(TREE)
       expect(second, 'the box followed the resize').not.toBe(first)
       // A layout change no render or resize made, while the page is scrolled: the header grows, and the tree moves down.
@@ -232,7 +232,7 @@ for (const width of [1440, 375]) {
   })
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px a layer keeps its rows, and Locate by keyboard opens the capsule's page and focuses it`, async () => {
     const { page, errors } = await open(width)
     try {

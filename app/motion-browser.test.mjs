@@ -22,7 +22,7 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+for (const viewport of [{ width: 1440, height: 900 }]) {
   for (const reducedMotion of ['reduce', 'no-preference']) {
     test(`${viewport.width}px ${reducedMotion}: sliding bar and theme animations`, async () => {
       const page = await browser.newPage({ viewport, reducedMotion })

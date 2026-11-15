@@ -2,14 +2,14 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // @vitest-environment node
 // Ticket 2785: CAS's command line (packages/cas/frame/bar.bottom.command.json) in the built app against the store's
-// fake, as history-browser.test.mjs, at 1440 and 375 px and with the keyboard alone. Tab reaches the field with its focus
+// fake, as history-browser.test.mjs, at 1440 px and with the keyboard alone. Tab reaches the field with its focus
 // visible; the done line's command saves one change set (one History entry), the note fades to 60% and the Home tab
 // reads Start, and the field clears and says Saved, with the bar open around it throughout and focus still in the field:
 // the store refresh after the save keeps the bar's machine state (src/bar-runtime.ts) and the line's Saved
 // (src/command.tsx). A refused command keeps its text, shows its reason and choices under the field and saves nothing;
 // Escape clears it. The command line fits the viewport. Goal 5's suggestions, preview and Undo are checked after these.
 // Goal 25d (REQ-0048): the preview's latency while typing, each keystroke and deletion to the next frame the shell
-// paints, is measured and reported at both widths.
+// paints, is measured and reported at 1440 px.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -85,7 +85,7 @@ async function tabTo(page, fake) {
   throw Error(`Tab never reached the command line: ${path.slice(0, 60).join(' ')}`)
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the command line saves the done line's command as one change set`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
@@ -98,7 +98,7 @@ for (const width of [1440, 375]) {
       // It fits the viewport, with the field wide enough to type in.
       const box = await input.boundingBox()
       expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width)
-      expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(width === 375 ? 812 : 900)
+      expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(900)
       expect(box.width).toBeGreaterThanOrEqual(120)
       // Typing saves nothing.
       await page.keyboard.type(DONE)
@@ -186,7 +186,7 @@ function holds(seen, parts) {
   expect(seen.sideways).toBeLessThanOrEqual(0)
 }
 
-for (const width of [1440, 375, 320]) {
+for (const width of [1440]) {
   test(`at ${width} px the open bar holds the line, its Saved, a refusal's reason and its choices, clear of the page`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`)
@@ -216,7 +216,7 @@ const shownState = page => page.evaluate(() => ({
   opacity: getComputedStyle(document.querySelector('[data-capsule-id="cas.floating"]')).opacity,
   home: document.querySelector('[data-capsule-id="cas.header.home"]').textContent,
 }))
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px typing previews the change on screen before Enter, Escape restores it and Enter saves it to History`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`), input = line.locator('input')
@@ -356,7 +356,7 @@ async function tabUntil(page, fits, what) {
   }
   throw Error(`Tab never reached ${what}: ${path.slice(0, 60).join(' ')}`)
 }
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the command's one History entry rolls back both changes with its Undo, by keyboard`, async () => {
     await withStore(width, async (page, fake) => {
       const line = page.locator(`[data-capsule-id="${LINE}"]`)

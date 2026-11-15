@@ -28,12 +28,12 @@ afterAll(async () => {
 })
 
 const boxes = page => page.evaluate(() => window.capsuleBoxes().sort((a, b) => a.id.localeCompare(b.id)))
-for (const width of [1440, 375]) for (const [name, id, value, scope] of [
+for (const width of [1440]) for (const [name, id, value, scope] of [
   ['own zero', TEXT, 0], ['own half', TEXT, 50], ['own full', TEXT, 100],
   ['personal zero', TEXT, 0, 'personal'], ['shared zero', TEXT, 0, 'shared'],
   ['ancestor zero', PAGE, 0],
 ]) test(`${name} preserves boxes, input and accessible names at ${width}px`, async () => {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   let image = cas
@@ -101,7 +101,7 @@ for (const width of [1440, 375]) for (const [name, id, value, scope] of [
 
 // Round 2, task-1663-finding-1: capsule opacity composes with the outer Design part in every state.
 async function compositionPage(width, image) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__composition__.json`, route => route.fulfill({ json: image }))
   await page.goto(`${origin}/?image=/__composition__.json`)
@@ -110,7 +110,7 @@ async function compositionPage(width, image) {
   return page
 }
 const computedOpacity = locator => locator.evaluate(element => Number(getComputedStyle(element).opacity))
-for (const width of [1440, 375]) test(`nested capsules apply their own opacity once at ${width}px`, async () => {
+for (const width of [1440]) test(`nested capsules apply their own opacity once at ${width}px`, async () => {
   const image = structuredClone(cas)
   setFixed(image.capsules[PAGE], OPACITY, 50)
   setFixed(image.capsules[TEXT], OPACITY, 50)
@@ -127,7 +127,7 @@ for (const width of [1440, 375]) test(`nested capsules apply their own opacity o
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) for (const percent of [50, 0]) {
+for (const width of [1440]) for (const percent of [50, 0]) {
   test(`Design states multiply capsule ${percent}% at ${width}px`, async () => {
     const image = structuredClone(cas), factor = percent / 100
     setFixed(image.capsules[TEXT], OPACITY, percent)

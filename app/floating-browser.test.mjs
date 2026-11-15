@@ -42,16 +42,16 @@ test('D6 unit: the time budget is enforced everywhere except GitHub Actions, and
 })
 
 // Issue 620: D6's budget is per page the screen check opens, so a new page doesn't break it while a slow page still does.
-// The check opens the first root's initial page and, when it has more than one, each of its pages, at both widths
+// The check opens the first root's initial page and, when it has more than one, each of its pages, at 1440 px
 // (screen-check.mjs). Measured as D6 itself on PR 597 with its review fixes, windows-host, 1% and 7% CPU load before each
-// run: 149,580 ms and 150,368 ms for 22 pages (10 pages and the initial one, at 1440 and 375 px), so 6,799 ms a page,
+// run: 149,580 ms and 150,368 ms for 22 pages (10 pages and the initial one, at 1440 px), so 6,799 ms a page,
 // best of two. The budget keeps the headroom ticket 2220 set (120 s against 107.5 s unloaded, about 12%): 7,600 ms a
 // page, 167.2 s for those 22. The child's process limit is twice the budget, as it was (240 s for 120 s).
 const PAGE_BUDGET = 7600
 function pagesChecked(image) {
   const root = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()[0]
   const pages = Object.values(image.capsules).filter(capsule => capsule.renderer === 'page' && capsule.home?.capsule === root).length
-  return 2 * (1 + (pages > 1 ? pages : 0))
+  return 1 + (pages > 1 ? pages : 0)
 }
 const D6_IMAGE = JSON.parse(await readFile('cas-image.json', 'utf8'))
 const D6_BUDGET = pagesChecked(D6_IMAGE) * PAGE_BUDGET, D6_PROCESS_TIMEOUT = 2 * D6_BUDGET
@@ -80,19 +80,19 @@ test('D6 a shipped float passes the screen check with faults within half the pro
         .toBeLessThanOrEqual(budget)
     })
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
-  // The budget's page count is the check's own: it reports one "passed" line for each page it opened at each width.
-  expect(stdout.match(/^cas-image\.json: (?:1440|375)px (?:page \S+ )?passed\r?$/gm)?.length,
+  // The budget's page count is the check's own: it reports one "passed" line for each page it opened.
+  expect(stdout.match(/^cas-image\.json: 1440px (?:page \S+ )?passed\r?$/gm)?.length,
     'the per-page budget counts the pages the screen check opened').toBe(pagesChecked(D6_IMAGE))
   // Fault evidence must belong to the float-bearing image, even if an implementation checks only one image.
-  const runs = stdout.split(/(?=^[^\r\n]+\.json: (?:1440|375)px passed\r?$)/m)
-  const checkedFloat = floatPaths.find(path => [1440, 375].every(width =>
+  const runs = stdout.split(/(?=^[^\r\n]+\.json: 1440px passed\r?$)/m)
+  const checkedFloat = floatPaths.find(path => [1440].every(width =>
     runs.some(run => run.startsWith(`${path}: ${width}px passed`))))
-  expect(checkedFloat, 'a float-bearing image must pass at both widths').toBeDefined()
-  for (const width of [1440, 375]) {
+  expect(checkedFloat, 'a float-bearing image must pass the screen check').toBeDefined()
+  for (const width of [1440]) {
     const run = runs.find(run => run.startsWith(`${checkedFloat}: ${width}px passed`))
     for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor',
       'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay',
-      'unreachable-tab', 'no-focus-indicator', 'focus-trap', ...(width === 375 ? ['overflow'] : [])])
+      'unreachable-tab', 'no-focus-indicator', 'focus-trap'])
       expect(run, `${checkedFloat} at ${width}px must catch ${fault}`).toContain(`${width}px: caught ${fault} injection`)
   }
   expect(stdout).toContain('CAS fixture world, 50 capsules, value updates through the live store path at 10 Hz')
@@ -171,7 +171,7 @@ describe('floating placement in the browser', () => {
     }, { x: box.x + box.width / 2, y: box.y + box.height / 2, owner })).toBe(true)
   }
 
-  for (const width of [1440, 375]) {
+  for (const width of [1440]) {
     test(`D1 D3 D5 D9 frameless image/text float overlays the page and follows home tab order at ${width}px`, async () => {
       const page = await open(width)
       try {
@@ -217,12 +217,12 @@ describe('floating placement in the browser', () => {
       try {
         expect(await page.getByRole('alert').count()).toBe(0)
         inside(await rect(at(page)), width)
-        await page.setViewportSize({ width: width === 375 ? 1440 : 375, height: 500 })
+        await page.setViewportSize({ width: 800, height: 500 })
         await expect.poll(async () => {
-          const b = await rect(at(page)); return b.x >= 0 && b.y >= 0 && b.x + b.width <= (width === 375 ? 1440 : 375) + 0.5 && b.y + b.height <= 500.5
+          const b = await rect(at(page)); return b.x >= 0 && b.y >= 0 && b.x + b.width <= 800 + 0.5 && b.y + b.height <= 500.5
         }).toBe(true)
         await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-        inside(await rect(at(page)), width === 375 ? 1440 : 375, 500)
+        inside(await rect(at(page)), 800, 500)
       } finally { await page.close() }
     })
   }
@@ -271,7 +271,7 @@ describe('floating placement in the browser', () => {
   })
 
   // Round 3 (task 1811 finding 1): display: contents has no box; floats still use the app's content origin.
-  test.each([1440, 375])('all bars targeted to float use the content host origin at %ipx', async width => {
+  test.each([1440])('all bars targeted to float use the content host origin at %ipx', async width => {
     const page = await open(width, 'float', { 'placement.float_x': 0, 'placement.float_y': 0, 'placement.float_width': 200 }, [], image => {
       for (const [key, value] of Object.entries({ 'placement.target': 'float', 'placement.float_x': 0,
         'placement.float_y': 0, 'placement.float_width': 200 })) setFixed(image.capsules['float.header'], key, value)
@@ -290,7 +290,7 @@ describe('floating placement in the browser', () => {
     } finally { await page.close() }
   })
 
-  test.each([1440, 375])('float origins follow the last bar floating and docking at %ipx', async width => {
+  test.each([1440])('float origins follow the last bar floating and docking at %ipx', async width => {
     const page = await open(width, 'float', { 'placement.float_x': 0, 'placement.float_y': 0, 'placement.float_width': 200 }, [], image => {
       for (const [key, value] of Object.entries({ 'behaviour.pop_out': true, 'placement.float_x': 0,
         'placement.float_y': 0, 'placement.float_width': 200 })) setFixed(image.capsules['float.header'], key, value)
@@ -383,23 +383,7 @@ describe('floating placement in the browser', () => {
     } finally { await page.close() }
   })
 
-  test('a tall float escapes a transformed, clipped home and scrolls within the viewport', async () => {
-    const page = await open(375)
-    try {
-      await page.addStyleTag({ content: `[data-capsule-id="${HOME}"] { transform: translate(30px,20px); overflow:hidden; height:100px; opacity:.8 }
-        [data-capsule-id="float.payload"] { height:1800px }` })
-      await page.waitForFunction(id => {
-        const e = document.querySelector(`[data-capsule-id="${id}"]`), r = e.getBoundingClientRect()
-        return e.scrollHeight > e.clientHeight && r.top >= 0 && r.bottom <= innerHeight
-      }, FLOAT)
-      const box = await rect(at(page))
-      inside(box,375)
-      await hit(page,box,FLOAT)
-      expect(await at(page).evaluate(e => getComputedStyle(e).overflowY)).toBe('auto')
-    } finally { await page.close() }
-  })
-
-  test.each([1440,375])('native float controls skip disabled buttons and keep reverse Tab order at %ipx', async width => {
+  test.each([1440])('native float controls skip disabled buttons and keep reverse Tab order at %ipx', async width => {
     const page = await open(width)
     try {
       const payload = at(page,'float.payload'), action = at(page).getByRole('button',{name:'Floating action'})

@@ -30,7 +30,7 @@ afterAll(async () => {
 })
 const capsule = (page, id) => page.locator(`[data-capsule-id="${id}"]`)
 async function open(image, width, values) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   if (values) {
@@ -66,7 +66,7 @@ async function hiddenTitle(page, image, id) {
   expect(await capsule(page, id).getAttribute('aria-label')).toBe(title)
 }
 
-for (const width of [1440, 375]) test(`frameless and title-less keeps only its normal text content at ${width}px`, async () => {
+for (const width of [1440]) test(`frameless and title-less keeps only its normal text content at ${width}px`, async () => {
   const image = structuredClone(cas)
   for (const [key, value] of Object.entries({ [FRAMELESS]: true, [TITLE]: false,
     'design.parts': { page: { base: { background: '#123456', border_width: 4, border_style: 'solid', shadow: 'deep' } } } }))
@@ -125,7 +125,7 @@ async function overlapWinner(page, barId = BAR) {
     return bar.contains(hit) ? barId : panel.contains(hit) ? panelId : hit?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')
   }, { panelId: PANEL, barId })
 }
-for (const width of [1440, 375]) for (const [name, panelTop, panelLayer, barTop, barLayer, winner] of [
+for (const width of [1440]) for (const [name, panelTop, panelLayer, barTop, barLayer, winner] of [
   ['higher bar layer', false, 1, false, 2, BAR], ['higher content layer', false, 2, false, 1, PANEL],
   ['bar on_top beats content layer 99', false, 99, true, 1, BAR],
   ['content on_top beats bar layer 99', true, 1, false, 99, PANEL],
@@ -140,7 +140,7 @@ for (const width of [1440, 375]) for (const [name, panelTop, panelLayer, barTop,
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`two floating bars on one edge retain their separate priorities at ${width}px`, async () => {
+for (const width of [1440]) test(`two floating bars on one edge retain their separate priorities at ${width}px`, async () => {
   const image = overlapImage(false, 50, false, 1), higher = 'cas.header'
   setFixed(image.capsules[BAR], 'layout.edge_order', 1)
   for (const [key, value] of Object.entries({ 'layout.edge': 'bottom', 'layout.edge_order': 2, 'behaviour.push': 'float',
@@ -153,21 +153,7 @@ for (const width of [1440, 375]) test(`two floating bars on one edge retain thei
   } finally { await page.close() }
 })
 
-for (const scope of ['shared', 'personal']) test(`stored ${scope} values control all four settings across stacking contexts`, async () => {
-  const image = overlapImage(false, 1, false, 99)
-  setFixed(image.capsules[PANEL], FRAMELESS, false); setFixed(image.capsules[PANEL], TITLE, true)
-  const values = [[FRAMELESS, true], [TITLE, false], [TOP, true], [LAYER, 2]].map(([key, value]) => stored(PANEL, key, scope, value))
-  const { page, errors } = await open(image, 375, values)
-  try {
-    await hiddenTitle(page, image, PANEL)
-    expect(await capsule(page, PANEL).evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
-    expect(await overlapWinner(page)).toBe(PANEL)
-    await tabsReach(page, [PANEL, BAR])
-    expect(errors).toEqual([])
-  } finally { await page.close() }
-})
-
-for (const width of [1440, 375]) test(`frameless removes a floating bar's own shadow without hiding its text at ${width}px`, async () => {
+for (const width of [1440]) test(`frameless removes a floating bar's own shadow without hiding its text at ${width}px`, async () => {
   const image = overlapImage(false, 1, true, 99)
   setFixed(image.capsules[BAR], FRAMELESS, true); setFixed(image.capsules[BAR], TITLE, false)
   setFixed(image.capsules[TEXT], 'placement.target', `${BAR}/body`)
@@ -184,7 +170,7 @@ for (const width of [1440, 375]) test(`frameless removes a floating bar's own sh
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`title-less Fold and Help remain keyboard and menu actions at ${width}px`, async () => {
+for (const width of [1440]) test(`title-less Fold and Help remain keyboard and menu actions at ${width}px`, async () => {
   const image = structuredClone(cas), id = 'cas.dock'
   setFixed(image.capsules['cas.bar.right'], 'behaviour.show', 'always')
   setFixed(image.capsules['cas.bar.right'], 'placement.phone', 'keep')

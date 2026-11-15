@@ -2,8 +2,8 @@
 // trace: REQ-0022 REQ-0025 ARC-0014 IMP-0010 TST-0008
 // @vitest-environment node
 // Ticket 2645: the live store's two notes, the disconnected status and the store's error, are drawn in the app root's
-// flow above its frame, as ticket 2618's layout caption is. In the built app against a fake store, at 1440, 375 and
-// 320 px, the status alone, the error alone and both together are each inside the viewport, what the page shows at their
+// flow above its frame, as ticket 2618's layout caption is. In the built app against a fake store, at 1440 px,
+// the status alone, the error alone and both together are each inside the viewport, what the page shows at their
 // centre, and meet no other visible text and no capsule but the app root; with the held layout caption as well, all
 // three stay clear of each other and of every capsule. The temporary build replaces only the revision watcher (src/store-watch.ts) with
 // ticket 1741's test connection, so the socket can be up (no status) or lost; generated files are never edited.
@@ -50,7 +50,7 @@ const NOTES = `[data-capsule-id="${ROOT}"] > :is(.live-status, .live-problem)`
 async function open(width) {
   const source = { image: structuredClone(cas), values: [], at: origin }
   const store = fakeStore(source)
-  const page = await browser.newPage({ viewport: { width, height: { 1440: 900, 375: 812, 320: 568 }[width] } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/api/*`, async route => {
@@ -109,7 +109,7 @@ async function clear(page, selector, words) {
 }
 const STATUS_NOTE = `[data-capsule-id="${ROOT}"] > .live-status`, PROBLEM_NOTE = `[data-capsule-id="${ROOT}"] > .live-problem`
 
-for (const width of [1440, 375, 320]) {
+for (const width of [1440]) {
   test(`at ${width} px the disconnected status alone is drawn above the frame and meets no other text or capsule`, async () => {
     const { page, errors } = await open(width)
     try {

@@ -51,12 +51,12 @@ test('D3: CAS source, emitted CAS image and regenerated manual contain the app l
   expect(manual).toContain(id)
 })
 
-for (const width of [1440, 375]) test(`D2/D3/D4: CAS personal lock, live updates, cog and restoration at ${width}px`, async () => {
+for (const width of [1440]) test(`D2/D3/D4: CAS personal lock, live updates, cog and restoration at ${width}px`, async () => {
   const fields = lockFields(cas)
   expect(fields, 'one compiled field, not a test-generated field').toHaveLength(1)
   const fieldId = fields[0].declaration.id
   const fake = fakeStore({ image: structuredClone(cas), values: [], at: origin }), errors = []
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),

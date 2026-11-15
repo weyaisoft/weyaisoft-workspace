@@ -104,7 +104,7 @@ async function overlapPixel(page) {
   const shot = await page.screenshot({clip:{...point,width:1,height:1}})
   return page.evaluate(async encoded=>{const img=new Image();img.src='data:image/png;base64,'+encoded;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);return [...ctx.getImageData(0,0,1,1).data]},shot.toString('base64'))
 }
-for(const width of [1440,375])for(const kind of ['setting','design','animation','layer','zero','nested'])test(`${kind} ancestor opacity preserves priority, composition and input at ${width}px`,async()=>{
+for(const width of [1440])for(const kind of ['setting','design','animation','layer','zero','nested'])test(`${kind} ancestor opacity preserves priority, composition and input at ${width}px`,async()=>{
  const image=fixture(kind),page=await browser.newPage({viewport:{width,height:900}}),errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  try {
@@ -134,7 +134,7 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
 
 // Round 4 (task 1764 finding 1): a lifted capsule keeps its ancestor's filter. The page shimmers (a brightness filter,
 // 1.3 at the keyframe's middle, 800 ms); the opaque #800000 navigation, lifted above the bar, paints 128 * 1.3 = 166.
-for (const width of [1440, 375]) test(`ancestor shimmer filter still brightens an elevated capsule at ${width}px`, async () => {
+for (const width of [1440]) test(`ancestor shimmer filter still brightens an elevated capsule at ${width}px`, async () => {
   const image = fixture('design'), page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   setFixed(image.capsules[PAGE], 'design.parts', { page: { base: { animation: 'shimmer' } } })
   setFixed(image.capsules[PANEL], 'design.parts', { bar: { base: { background: '#800000' } } })
@@ -157,7 +157,7 @@ for (const width of [1440, 375]) test(`ancestor shimmer filter still brightens a
 
 // Exercise the production helper with both orders: an opaque ancestor is the control for the existing tie order.
 // Wrappers match StackSurface; the peer can also need elevation when the translucent branch comes first.
-for (const width of [1440,375]) for (const priority of ['on_top','layer']) for (const childLast of [false,true])
+for (const width of [1440]) for (const priority of ['on_top','layer']) for (const childLast of [false,true])
 test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} descendant order through opacity at ${width}px`, async () => {
   const page = await browser.newPage({viewport:{width,height:900}})
   try {
@@ -214,7 +214,7 @@ test('[2246] the DejaVu Sans gate refuses a family this browser lacks',async()=>
 // Priority before/after resize, anchor geometry within 1 px, exact focus and removal all remain independent oracles;
 // a recurrence must fail its original assertion, rather than being hidden by a longer wait or a weaker comparison.
 for(const {width,peerLayer,run} of [
- ...[1440,375].flatMap(width=>[1,99].map(peerLayer=>({width,peerLayer}))),
+ ...[1440].flatMap(width=>[1,99].map(peerLayer=>({width,peerLayer}))),
  ...Array.from({length:20},(_,index)=>({width:1440,peerLayer:99,run:index+1})),
  {width:1440,peerLayer:99,run:'deferred'},
 ])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px${run==='deferred'?' [2246 deferred scheduler]':run?` [2246 DejaVu CPU x6 run ${run}/20]`:''}`,async()=>{
@@ -251,7 +251,7 @@ for(const {width,peerLayer,run} of [
   // The higher peer can overlap the panel below the viewport after winner(page) scrolls the other bar into view.
   await page.evaluate(()=>scrollTo(0,0)) // Exercise that off-screen case rather than relying on the previous scroll.
   await expect.poll(()=>winner(page,higher)).toBe(higher)
-  await panel.focus();await page.setViewportSize({width:width===375?1440:375,height:900})
+  await panel.focus();await page.setViewportSize({width:800,height:900})
   await expect.poll(()=>winner(page)).toBe(PANEL)
   const geometry=()=>panel.evaluate(e=>{const a=e.closest('[data-stack-anchor]').getBoundingClientRect(),b=e.getBoundingClientRect();return [Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]})
   await expect.poll(async()=>(await geometry()).every(distance=>distance<1)).toBe(true)

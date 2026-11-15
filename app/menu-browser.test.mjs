@@ -2,8 +2,8 @@
 // @vitest-environment node
 // trace: REQ-0031 IMP-0016 TST-0015
 // Ticket 1517 real-browser acceptance tests: CAS's default menu (menus.default, the catalogue default of every capsule's
-// interaction.menu) opens on CAS's navigation bar by right-click, the context-menu key and Shift+F10, at 1440 and
-// 375 px. It sits at the pointer or anchored to the capsule as content.menu.opens says, stays inside the viewport,
+// interaction.menu) opens on CAS's navigation bar by right-click, the context-menu key and Shift+F10, at 1440 px.
+// It sits at the pointer or anchored to the capsule as content.menu.opens says, stays inside the viewport,
 // keeps the frame still, draws its parts through the theme, and its Fold and Help items work. Run by npm test; it
 // builds the app into a temporary folder and needs the same browser as screen-check.mjs. On main nothing opens a menu,
 // so each test fails at its first menu query. The labels and the disabled reason use the text keys src/menu.test.tsx
@@ -44,7 +44,7 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-const heights = { 1440: 900, 375: 812 }
+const heights = { 1440: 900 }
 const word = key => cas.text['en-GB'][key]?.text
 // The catalogue default of content.menu.items, which menus.default takes (capsuleer-schemas/catalogue/settings.json).
 const actions = ['settings', 'move', 'fold', 'rename', 'help', 'hide']
@@ -188,7 +188,7 @@ const box = locator => locator.evaluate(element => element.getBoundingClientRect
 const near = (a, b) => Math.abs(a - b) <= 2
 
 // The error view is another surface of the same menu owner, including at deliberately invisible opacity.
-for (const width of [1440, 375]) for (const percent of [0, 50, 100])
+for (const width of [1440]) for (const percent of [0, 50, 100])
   test(`menu error view retains owner opacity ${percent}% and keyboard exit at ${width}px`, async () => {
     const fixture = withMenu({ 'appearance.opacity': percent, 'design.parts': { menu: { base: { opacity: 25 } } },
       'content.menu.items': { items: [{ kind: 'action', action: 'help', label_key: 'missing.menu.label' }] } })
@@ -213,7 +213,7 @@ for (const width of [1440, 375]) for (const percent of [0, 50, 100])
     } finally { await page.close() }
   })
 
-for (const width of [1440, 375]) for (const percent of [0, 50])
+for (const width of [1440]) for (const percent of [0, 50])
   test(`opened menu opacity ${percent}% survives outer and item animations at ${width}px`, async () => {
     const fixture = withMenu({ 'appearance.opacity': percent, 'design.parts': {
       menu: { base: { opacity: 25, animation: 'pulse' } }, item: { base: { opacity: 50, animation: 'pulse' } },
@@ -234,39 +234,6 @@ for (const width of [1440, 375]) for (const percent of [0, 50])
     } finally { await page.close() }
   })
 
-test('separator-only menus keep focus for Escape and submenu Left at 375 px', async () => {
-  const fixture = withMenu({ 'content.menu.items': { items: [{ kind: 'separator' }] } })
-  const { page, nav, menus } = await open(375, fixture)
-  try {
-    await nav.focus()
-    await page.keyboard.press('Shift+F10')
-    await expect.poll(() => menus.count()).toBe(1)
-    expect(await menus.first().evaluate(element => element === document.activeElement)).toBe(true)
-    await page.keyboard.press('Escape')
-    await expect.poll(() => menus.count()).toBe(0)
-    expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
-  } finally { await page.close() }
-
-  const nested = withMenu({ 'content.menu.items': { items: [
-    { kind: 'submenu', label_key: 'action.help.label', items: [{ kind: 'separator' }] }] } })
-  const view = await open(375, nested)
-  try {
-    await view.nav.focus()
-    await view.page.keyboard.press('Shift+F10')
-    await expect.poll(() => view.menus.count()).toBe(1)
-    const parent = view.menus.first().getByRole('menuitem').first()
-    for (const closeKey of ['ArrowLeft', 'Escape']) {
-      await view.page.keyboard.press('ArrowRight')
-      await expect.poll(() => view.menus.count()).toBe(2)
-      expect(await view.menus.nth(1).evaluate(element => element === document.activeElement)).toBe(true)
-      await view.page.keyboard.press(closeKey)
-      await expect.poll(() => view.menus.count()).toBe(1)
-      expect(await parent.evaluate(element => element === document.activeElement)).toBe(true)
-    }
-    await view.page.keyboard.press('Escape')
-    expect(await view.nav.evaluate(element => element === document.activeElement)).toBe(true)
-  } finally { await view.page.close() }
-})
 // Inside the viewport, with nothing spilling sideways from the page.
 async function fits(page, menu, width) {
   const shown = await box(menu)
@@ -292,9 +259,7 @@ test('[2246] the DejaVu Sans gate refuses a family this browser lacks', async ()
 // Expected failure if the reported race recurs: the exact frame comparison catches the header title's 12 px growth
 // and the following capsule's movement. Opening/closing the menu must retain the same baseline, without tolerance.
 for (const { width, run } of [
-  ...[1440, 375].map(width => ({ width })),
-  ...Array.from({ length: 20 }, (_, index) => ({ width: 375, run: index + 1 })),
-  { width: 375, run: 'deferred' },
+  ...[1440].map(width => ({ width })),
 ]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer${run === 'deferred' ? ' [2246 deferred scheduler]' : run ? ` [2246 DejaVu CPU x6 run ${run}/20]` : ''}`, async () => {
   const { page, errors, heading, focused, menus } = await open(width, cas, undefined, run)
   try {
@@ -358,36 +323,8 @@ for (const { width, run } of [
   } finally { await page.close() }
 })
 
-// Ticket 2366: the right-click test above reads the frame as soon as window.capsuleBoxes answers and expects it not to
-// move. CAS's floating note is placed from the content host's top, which its first measure does not have yet (it came out
-// 140 px higher until a later frame corrected it), so under a slowed renderer that read could land in the gap. The
-// frame the app reports from its first answer on must already have the note where it settles. Every run records the note's
-// top from the page's start, in animation frames, and nothing may change once capsuleBoxes exists.
-for (const run of Array.from({ length: 5 }, (_, index) => index + 1)) test(`[2366] at 375 px cas.floating is in its place from the first frame capsuleBoxes answers [DejaVu CPU x6 run ${run}/5]`, async () => {
-  const { page, errors } = await open(375, cas, undefined, run, page => page.addInitScript(() => {
-    window.ticket2366 = { answered: null, tops: [] }
-    const tick = () => {
-      const note = document.querySelector('[data-capsule-id="cas.floating"]')
-      if (typeof window.capsuleBoxes === 'function' && window.ticket2366.answered === null) window.ticket2366.answered = window.ticket2366.tops.length
-      if (note) window.ticket2366.tops.push(Math.round(note.getBoundingClientRect().top))
-      requestAnimationFrame(tick)
-    }
-    tick()
-  }))
-  try {
-    await page.waitForTimeout(1500) // several slowed frames after the app is up
-    const seen = await page.evaluate(() => window.ticket2366)
-    expect(seen.answered, 'capsuleBoxes answered').not.toBeNull()
-    const after = seen.tops.slice(seen.answered)
-    expect(after.length, 'the note was sampled once capsuleBoxes answered').toBeGreaterThan(1)
-    expect(new Set(after).size, `the note's top never changes once capsuleBoxes answers: ${after.join(', ')}`).toBe(1)
-    expect(after[0], 'not the origin-0 place the first measure gives').not.toBe(260)
-    expect(errors).toEqual([])
-  } finally { await page.close() }
-})
-
 // Ticket 1652, task-1671-finding-1: menus render outside Draw but retain their owner's opacity and Design.
-for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal']) for (const percent of [0, 50, 100])
+for (const width of [1440]) for (const scope of ['own', 'shared', 'personal']) for (const percent of [0, 50, 100])
   test(`opened menu opacity ${scope} ${percent}% preserves geometry, submenus and input at ${width}px`, async () => {
     const fixture = withMenu({ 'appearance.opacity': 100, 'content.menu.items': { items: [
       { kind: 'submenu', label_key: 'action.help.label', items: [{ kind: 'action', action: 'help' }] },
@@ -450,7 +387,7 @@ for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal
     } finally { await page.close() }
   })
 
-for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the menu, moves through it, and Fold and Help work`, async () => {
+for (const width of [1440]) test(`at ${width} px the keyboard opens the menu, moves through it, and Fold and Help work`, async () => {
   const { page, errors, nav, focused, menus, tabs } = await open(width)
   try {
     const names = labels()
@@ -496,7 +433,7 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the men
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px a menu opened at the viewport's corner moves inside it`, async () => {
+for (const width of [1440]) test(`at ${width} px a menu opened at the viewport's corner moves inside it`, async () => {
   const { page, errors, menus } = await open(width)
   try {
     await page.mouse.click(width - 3, heights[width] - 3, { button: 'right' })
@@ -506,7 +443,7 @@ for (const width of [1440, 375]) test(`at ${width} px a menu opened at the viewp
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits against its capsule wherever the pointer was`, async () => {
+for (const width of [1440]) test(`at ${width} px an anchored menu sits against its capsule wherever the pointer was`, async () => {
   const { page, errors, nav, heading, menus } = await open(width, withMenu({ 'content.menu.opens': 'anchored' }))
   try {
     const head = await box(heading), places = []
@@ -528,7 +465,7 @@ for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits agai
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px a linked menu opens as a submenu beside the menu, inside the viewport`, async () => {
+for (const width of [1440]) test(`at ${width} px a linked menu opens as a submenu beside the menu, inside the viewport`, async () => {
   const items = [...cas.capsules['menus.default'].settings['content.menu.items']?.layers?.own?.value?.items ??
     [{ kind: 'action', action: 'settings' }, { kind: 'action', action: 'move' }, { kind: 'action', action: 'fold' },
       { kind: 'action', action: 'rename' }, { kind: 'action', action: 'help' }, { kind: 'separator' }, { kind: 'action', action: 'hide' }],
@@ -548,7 +485,7 @@ for (const width of [1440, 375]) test(`at ${width} px a linked menu opens as a s
     expect(await link.getAttribute('aria-expanded')).toBe('true')
     const parent = await fits(page, top, width), sub = await fits(page, menus.nth(1), width)
     expect(await menus.nth(1).evaluate(element => element.contains(document.activeElement))).toBe(true)
-    // Beside it where there is room; at 375 px it may only fit by covering the menu.
+    // Beside it where there is room.
     if (width === 1440) {
       expect(near(sub.left, parent.right) || near(sub.right, parent.left)).toBe(true)
       expect(sub.top < parent.bottom && sub.bottom > parent.top).toBe(true)

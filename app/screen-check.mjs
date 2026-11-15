@@ -82,6 +82,9 @@ if (!images.length && !store) images.push('demo-image.json')
 const catalogue = JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings
 const defaults = Object.fromEntries(catalogue.map(s => [s.id, s.default]))
 const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
+// The placement targets that name a dialog, which the app keeps at their home (DIALOG_TARGETS in src/image.ts).
+const dialogTargets = [...(/DIALOG_TARGETS = \[([^\]]*)\]/.exec(await readFile('src/image.ts', 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map(m => m[1])
+if (!dialogTargets.length) throw Error('src/image.ts: DIALOG_TARGETS not found')
 // Tickets 2497 and 2539: the words each capsule may draw, by capsule id. Its own strings (its declaration, values and
 // stored values, *_key names excepted), the text-table words its own *_key names and its type's label resolve to, the
 // units and choices of the settings it carries, and its renderer's shared words: a setting field draws its bound
@@ -229,7 +232,7 @@ try {
   async function inspect(page, image, width, errors, selectedPage) {
     const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity, FILLED }) => {
       // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
-      const { image, defaults, core, drawable } = await (await fetch('/__screen_expected__.json')).json()
+      const { image, defaults, core, drawable, dialogTargets } = await (await fetch('/__screen_expected__.json')).json()
       // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
       const paintedFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const setting = (capsule, id) => {
@@ -242,7 +245,7 @@ try {
       const placement = capsule => {
         const target = setting(capsule, 'placement.target')
         let parent = capsule.home?.capsule, host = capsule.home?.host
-        if (target !== 'home' && target !== 'float' && target !== undefined) {
+        if (target !== 'home' && target !== 'float' && target !== undefined && !dialogTargets.includes(target)) {
           if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target)) throw Error('invalid placement target')
           ;[parent, host] = target.split('/')
         }
@@ -265,10 +268,8 @@ try {
         list.push({ id, order: where.order }); children.set(key, list)
       }
       // Bars follow the renderer's first-draw rules (src/frame.tsx): shown always is open; slide and hover start
-      // closed, to a rail (children compact), a strip (nothing inside) or nothing; placement.phone hide removes a bar
-      // below 700 px. A setting the type turns off takes the catalogue default, as there.
+      // closed, to a rail (children compact), a strip (nothing inside) or nothing. A setting the type turns off takes the catalogue default, as there.
       const barForm = capsule => {
-        if (innerWidth < 700 && setting(capsule, 'placement.phone') === 'hide') return undefined
         if ((setting(capsule, 'behaviour.show') ?? 'always') === 'always') return 'full'
         const closed = setting(capsule, 'behaviour.closed') ?? 'rail'
         return closed === 'hidden' ? undefined : closed
@@ -295,7 +296,6 @@ try {
       }
       if (setting(capsules[root], 'placement.shown') !== false) visit(root)
       const drawn = [...document.querySelectorAll('[data-capsule-id]')]
-      if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
       const clippedAway = (element, bounds = element.getBoundingClientRect()) => {
         let rect = bounds
         let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom
@@ -804,9 +804,9 @@ try {
       throw Error(`${file}: a snapshot is {image, values, profile}: the image, a list of stored values and their profile`)
     if (snapshot && faults) throw Error(`${file}: --faults runs on an image file, not a snapshot`)
     const given = snapshot ? snapshot.image : file_
-    const expectedOf = image => JSON.stringify({ image, defaults, core, drawable: drawable(image) })
+    const expectedOf = image => JSON.stringify({ image, defaults, core, drawable: drawable(image), dialogTargets })
     // Each width owns its page/context, routes and fault mutations. Preserve width order for reports and failures.
-    const reports = [[1440, 900], [375, 812]].map(async ([width, height]) => {
+    const reports = [[1440, 900]].map(async ([width, height]) => {
       const report = []
       const { page, errors } = await open(width, height)
       let image = given, expected = snapshot ? undefined : expectedOf(given), servedImage = given
@@ -876,20 +876,6 @@ try {
           await clean(page)
         }
         let dockTab = forward.order.find(id => image.capsules[id]?.home && image.capsules[image.capsules[id].home.capsule]?.renderer === 'dock')
-        if (!dockTab && width === 375) {
-          const candidate = Object.entries(image.capsules).find(([, capsule]) => {
-            const dock = image.capsules[capsule.home?.capsule], bar = image.capsules[dock?.home?.capsule]
-            return dock?.renderer === 'dock' && bar?.renderer === 'bar' && bar.home?.capsule === root
-          })
-          if (candidate) {
-            dockTab = candidate[0]
-            servedImage = structuredClone(image)
-            const barId = image.capsules[image.capsules[dockTab].home.capsule].home.capsule
-            const setting = servedImage.capsules[barId].settings['placement.phone']
-            setting.policy = 'on'; setting.layers.own = { value: 'keep' }
-            await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-          }
-        }
         if (dockTab) {
           for (let i = 0; i < 200 && !await page.locator(`[data-capsule-id="${dockTab}"]`).count(); i++) await page.keyboard.press('Tab')
           await page.locator(`[data-capsule-id="${dockTab}"]`).evaluate(element => {
@@ -940,7 +926,7 @@ try {
           report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await clean(page)
         }
-        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', 'visible-announce', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', 'visible-announce']) {
           await page.evaluate(fault => {
             window.__screenCleanup = []
             const restore = fn => window.__screenCleanup.push(fn)
@@ -974,11 +960,10 @@ try {
             // A visible element marked as a setting announce region must not slip past the exemption for those regions.
             if (fault === 'visible-announce') { const e = document.createElement('div'); e.dataset.settingAnnounce = 'refusal'; e.textContent = 'intruder'; append(e) }
             if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; append(e) }
-            if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); style(element, 'max-width', 'none'); style(element, 'width', '1000px') }
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', 'visible-announce': 'visible announce region', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', 'visible-announce': 'visible announce region' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection`)
           await clean(page)

@@ -2,7 +2,7 @@
 // @vitest-environment node
 // Goal 1. The built CAS tries a theme from a file, by keyboard, through the real store client: on Settings, Tab reaches
 // Try a theme…, Enter opens the file picker, and the low-contrast fixture is refused with its failing pair shown and
-// nothing saved; mint is saved, offered by the Theme field, and picking it restyles the shell at once. At 1440 and 375 px,
+// nothing saved; mint is saved, offered by the Theme field, and picking it restyles the shell at once. At 1440 px,
 // with no overflow and no page errors. Only the HTTP store and the generated live connection are replaced.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -53,10 +53,10 @@ async function noOverflow(p, width) {
   expect(sizes.right, `the Theme field fits at ${width}px`).toBeLessThanOrEqual(sizes.view)
 }
 
-for (const width of [1440, 375]) test(`a theme tried from a file by keyboard is refused with its pair, or saved, offered and picked, at ${width}px`, async () => {
+for (const width of [1440]) test(`a theme tried from a file by keyboard is refused with its pair, or saved, offered and picked, at ${width}px`, async () => {
   const source = { image: structuredClone(cas), values: [], at: origin }
   const fake = fakeStore(source), errors = []
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),

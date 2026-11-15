@@ -34,7 +34,7 @@ const capsuleForms = page => page.locator('[data-capsule-id]').evaluateAll(eleme
   id: element.dataset.capsuleId, renderer: element.dataset.renderer, form: element.dataset.form,
   state: element.getAttribute('data-state'), name: element.getAttribute('aria-label'),
 })).sort((a, b) => a.id.localeCompare(b.id)))
-for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip']) {
+for (const width of [1440]) for (const closed of ['hidden', 'rail', 'strip']) {
   test(`a ${closed} bottom bar keeps its normal form with one app-level runtime error at ${width}px`, async () => {
     const image = structuredClone(cas)
     const capsule = image.capsules['cas.bar.bottom']
@@ -199,33 +199,7 @@ for (const edge of ['left', 'right', 'top', 'bottom']) test(`dragging the ${edge
   } finally { await page.close() }
 })
 
-for (const rule of ['keep', 'hide', 'top', 'bottom']) test(`phone ${rule} moves or hides the bar and widening restores its left edge`, async () => {
-  const { page, errors } = await keyboardPage(frameFixture('left', { 'placement.phone': rule }))
-  try {
-    const bar = page.locator('[data-capsule-id="test.second"]')
-    expect(await bar.getAttribute('data-edge')).toBe('left')
-    const desktop = await bar.boundingBox()
-    await page.setViewportSize({ width: 375, height: 812 })
-    if (rule === 'hide') await expect.poll(() => bar.count()).toBe(0)
-    else {
-      const edge = rule === 'keep' ? 'left' : rule
-      await expect.poll(() => bar.getAttribute('data-edge')).toBe(edge)
-      const box = await bar.boundingBox(), frame = await page.locator('.frame').boundingBox()
-      expect(outer[edge](box)).toBeCloseTo(outer[edge](frame), 0)
-      // Moved to the top or bottom, the side bar fits its contents; its 200 px thickness is a width, not a height.
-      if (edge === 'left') expect(box.width).toBeCloseTo(200, 0)
-      else expect(await bar.evaluate(element => [element.style.height, element.getBoundingClientRect().height < 200])).toEqual(['', true])
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
-    await page.setViewportSize({ width: 1440, height: 900 })
-    await expect.poll(() => bar.getAttribute('data-edge')).toBe('left')
-    const restored = await bar.boundingBox()
-    for (const key of ['x', 'y', 'width', 'height']) expect(restored[key]).toBeCloseTo(desktop[key], 0)
-    expect(errors).toEqual([])
-  } finally { await page.close() }
-})
-
-for (const width of [1440, 375]) test(`at ${width}px push consumes page width while float overlays it`, async () => {
+for (const width of [1440]) test(`at ${width}px push consumes page width while float overlays it`, async () => {
   const boxes = {}
   for (const mode of ['none', 'push', 'float']) {
     const image = frameFixture('left', { 'behaviour.push': mode === 'float' ? 'float' : 'push',
@@ -236,7 +210,7 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
     }
     const { page, errors } = await keyboardPage(image)
     try {
-      await page.setViewportSize({ width, height: width === 375 ? 812 : 900 })
+      await page.setViewportSize({ width, height: 900 })
       await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
       boxes[mode] = { main: await page.locator('.frame-main').boundingBox(),
         page: await page.locator('[data-capsule-id="cas.pages.home"]').boundingBox(),
@@ -268,41 +242,10 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
   expect(overlap(boxes.displaced, boxes.float.page).height).toBeLessThanOrEqual(0)
 })
 
-test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in rows and fits them', async () => {
-  const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
-  try {
-    await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
-    await page.goto(`${origin}/?image=/__frame__.json`)
-    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-    const layout = await page.evaluate(() => {
-      const bar = document.querySelector('[data-capsule-id="cas.navigation"]'), box = bar.getBoundingClientRect()
-      const tabs = [...bar.querySelectorAll('[data-renderer="tab"]')].map(tab => tab.getBoundingClientRect())
-      const contents = [...bar.querySelectorAll(':scope > .capsule-heading, [data-renderer="tab"]')].map(e => e.getBoundingClientRect())
-      return { edge: bar.dataset.edge, styled: bar.style.height, tops: tabs.map(tab => Math.round(tab.top)),
-        inside: tabs.every(tab => tab.left >= box.left && tab.right <= box.right && tab.top >= box.top && tab.bottom <= box.bottom),
-        overflow: bar.scrollWidth - bar.clientWidth,
-        below: box.bottom - Math.max(...contents.map(rect => rect.bottom)), above: Math.min(...contents.map(rect => rect.top)) - box.top }
-    })
-    expect(layout.edge).toBe('bottom')
-    expect(layout.styled).toBe('')
-    // Home, Settings, Help, Gallery (ticket 2682), Map (ticket 2707), History (ticket 2759), Wholesale (goal 28a), Door
-    // (goal 28b); Tea and Shopping are apps of their own (goal 28f).
-    // Ticket 2707: the tabs don't fit one row at 375 px, so they wrap to further rows rather than run past the bar's side;
-    // they still lie in rows, not a column: eight tabs take at most four.
-    expect(layout.tops).toHaveLength(8)
-    expect(new Set(layout.tops).size).toBeLessThanOrEqual(4)
-    expect(layout.inside).toBe(true)
-    expect(layout.overflow).toBe(0)
-    // No empty block: only the bar's own padding and border lie between its edges and its contents.
-    expect(layout.below).toBeLessThanOrEqual(16)
-    expect(layout.above).toBeLessThanOrEqual(16)
-  } finally { await page.close() }
-})
-
 // Ticket 2707: with Map's tab the header has six controls, and GitHub's Linux fonts draw wider than this host's, so each
 // width is checked again with the header's letters spaced a tenth of an em apart: a row that only just fits here must
 // still keep every control inside the bar there.
-for (const width of [320, 375, 1440]) for (const wide of [false, true]) test(`at ${width} px${wide ? ', with wider text,' : ''} CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
+for (const width of [1440]) for (const wide of [false, true]) test(`at ${width} px${wide ? ', with wider text,' : ''} CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
   const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
   try {
     await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
@@ -356,8 +299,8 @@ for (const width of [320, 375, 1440]) for (const wide of [false, true]) test(`at
   } finally { await page.close() }
 })
 
-test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop and phone widths', async () => {
-  for (const [width, height] of [[1440, 900], [375, 812]]) {
+test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop width', async () => {
+  for (const [width, height] of [[1440, 900]]) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
     try {
       await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))

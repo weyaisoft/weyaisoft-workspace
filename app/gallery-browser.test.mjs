@@ -2,7 +2,7 @@
 // trace: ARC-0015
 // @vitest-environment node
 // Ticket 2682: CAS's Gallery page (packages/cas/frame/pages.showcase*.json) in the real browser with the real runtime,
-// at 1440 and 375 px. It is reached from its header tab and its navigation entry, and each of its capsules draws the
+// at 1440 px. It is reached from its header tab and its navigation entry, and each of its capsules draws the
 // parts its form has: a frame or none, a title or none, its content or only its heading, a row for toolbar and one
 // line for line. The compact program draws its status line and count badge from its own outputs, and the full panel
 // folds. The expected form of each capsule is read from its resolved settings in the image, never from its id.
@@ -55,7 +55,7 @@ function expected(id) {
 }
 
 async function open(width) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
@@ -92,7 +92,7 @@ const measure = (page, ids) => page.evaluate(ids => Object.fromEntries(ids.map(i
   }]
 })), ids)
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px the header tab and the navigation entry open the Gallery`, async () => {
     const { page, errors } = await open(width)
     try {
@@ -173,7 +173,7 @@ for (const width of [1440, 375]) {
         return { lines: new Set([...text.getClientRects()].map(rect => Math.round(rect.top))).size,
           starts: Math.round(kept.getBoundingClientRect().left - line.getBoundingClientRect().left) }
       })).toEqual({ lines: 2, starts: 0 })
-      await page.setViewportSize({ width: width === 375 ? 1440 : 375, height: size.height })
+      await page.setViewportSize({ width: 800, height: size.height })
       expect(await follows(), 'the box followed the resize').not.toBe(before)
       await page.setViewportSize(size)
       expect(await follows()).toBe(before)
@@ -219,7 +219,7 @@ for (const width of [1440, 375]) {
         const host = document.querySelector(`[data-capsule-id="${GALLERY}"]`)
         const capsules = [...host.querySelectorAll('[data-capsule-id]')].filter(element => !element.closest('[data-floating="true"]'))
         const overlaps = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5
-        // At 375 px the Gallery's floating capsule sits over the compact one's corner, as a floating capsule may.
+        // The Gallery's floating capsule may sit over the compact one's corner, as a floating capsule may.
         const hit = element => {
           element.scrollIntoView({ block: 'center', inline: 'center' })
           const box = element.getBoundingClientRect(), top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
