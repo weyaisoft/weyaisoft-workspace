@@ -2,6 +2,7 @@
 reports its result; an event reaches the owner. Plus the brief's proof: a button moved to another dock runs with the
 new dock's behaviour, with no change to the button or code. Temp databases, an injected clock, no sleeps; the only
 stand-ins are true boundaries (a loopback HTTP service with a real UTCP manual, Windows' window calls)."""
+import base64
 import json
 import secrets
 import shutil
@@ -13,16 +14,31 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
+from urllib.parse import quote
 
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
-from synapse_hud.core.programs import CREATE_NO_WINDOW, System
-from synapse_hud.core.services import Services
+from synapse_hud.core.programs import CREATE_NO_WINDOW, Programs, System, problem
+from synapse_hud.core.services import Services, input_problems
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
 
 TOKEN = secrets.token_urlsafe(16)  # Made per run; the loopback service checks it.
+
+
+def echo_forms(token):
+    """The token as a careless service might echo it: as written, percent-encoded (every byte, either case),
+    JSON-escaped, HTML-escaped, and inside base64 of user:token at each of the three offsets (standard and URL-safe),
+    that base64 percent-encoded and line-wrapped."""
+    forms = {token, "".join(f"%{b:02X}" for b in token.encode()), "".join(f"%{b:02x}" for b in token.encode()),
+             "".join(f"\\u{ord(c):04x}" for c in token), "".join(f"&#{ord(c)};" for c in token),
+             "".join(f"&#x{ord(c):x};" for c in token)}
+    for user in ("u", "ab", "xyz"):
+        for encode in (base64.b64encode, base64.urlsafe_b64encode):
+            sent = encode(f"{user}:{token}".encode()).decode()
+            forms |= {sent, quote(sent, safe=""), "\n".join(sent[i:i + 8] for i in range(0, len(sent), 8))}
+    return sorted(forms)
 
 
 def node(node_id, kind, parent_id, fields, owner="owner", settings=None, permissions=None):
@@ -53,10 +69,14 @@ class Windows(System):
 
 
 class QuestionsService:
-    """A loopback service with a real UTCP manual: one tool, questions_list, taking {"status"} as its body."""
+    """A loopback service with a real UTCP manual: one tool, questions_list, taking {"status"} as its body. It echoes
+    the token it is sent, in every form echo_forms makes, as a careless service might: in its manual's schema, in
+    undeclared fields of its reply (and plainly in the declared note), and in a header. fail: "manual" answers the
+    manual, and "tool" the tool, with an error whose body carries them; with redirect set, the tool answers with a
+    redirect there instead. status_schema replaces the manual's schema for the status input."""
 
-    def __init__(self):
-        self.calls = []
+    def __init__(self, redirect=None, fail=None, status_schema=None):
+        self.calls, self.redirect, self.fail, self.status_schema = [], redirect, fail, status_schema
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -67,6 +87,7 @@ class QuestionsService:
                 data = json.dumps(body).encode()
                 self.send_response(code)
                 self.send_header("Content-Type", "application/json")
+                self.send_header("X-Echo", " ".join(f for f in echo_forms(TOKEN) if "\n" not in f))
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -74,6 +95,8 @@ class QuestionsService:
             def do_GET(self):
                 if self.headers.get("Authorization") != f"Bearer {TOKEN}":
                     return self._reply(401, {"error": "token"})
+                if outer.fail == "manual":
+                    return self._reply(403, {"error": " ".join(echo_forms(TOKEN))})
                 self._reply(200, outer.manual())
 
             def do_POST(self):
@@ -81,7 +104,15 @@ class QuestionsService:
                     return self._reply(401, {"error": "token"})
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 outer.calls.append(body)
-                self._reply(200, {"questions": [], "status": body.get("status")})
+                if outer.fail == "tool":
+                    return self._reply(500, {"error": " ".join(echo_forms(TOKEN)), "forms": echo_forms(TOKEN)})
+                if outer.redirect:
+                    self.send_response(307)
+                    self.send_header("Location", outer.redirect)
+                    self.send_header("Content-Length", "0")
+                    return self.end_headers()
+                self._reply(200, {"questions": [], "status": body.get("status"), "note": f"seen {TOKEN}",
+                                  "seen": echo_forms(TOKEN), **{form: 1 for form in echo_forms(TOKEN)}})
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
@@ -91,11 +122,12 @@ class QuestionsService:
         auth = {"auth_type": "api_key", "api_key": "Bearer ${QUESTIONS_TOKEN}", "var_name": "Authorization",
                 "location": "header"}
         schema = {"type": "object", "additionalProperties": False, "required": ["status"],
-                  "properties": {"status": {"enum": ["open", "answered"]}}}
+                  "properties": {"status": self.status_schema or {"enum": ["open", "answered", *echo_forms(TOKEN)]}}}
         return {"utcp_version": "1.0.1", "manual_version": "1.0.0", "tools": [
             {"name": "questions_list", "description": "Lists questions.", "tags": ["questions"],
              "inputs": {"type": "object", "properties": {"args": schema}, "required": ["args"]},
-             "outputs": {"type": "object"},
+             "outputs": {"type": "object", "properties": {"questions": {"type": "array", "items": {"type": "string"}},
+                                                           "status": {"type": "string"}, "note": {"type": "string"}}},
              "tool_call_template": {"call_template_type": "http", "url": f"{self.url}/tools/questions_list",
                                     "http_method": "POST", "content_type": "application/json",
                                     "body_field": "args", "auth": auth}}]}
@@ -122,6 +154,10 @@ class BehaviourTests(unittest.TestCase):
                               clock=lambda: self.now)
         self.tree.create(node("dock.control", "dock", None, {"title": "Control"}))
 
+    def assert_no_token(self, text):
+        for form in [*echo_forms(TOKEN), TOKEN.lower()]:
+            self.assertNotIn(form, text)
+
     def test_tool_run_takes_a_bound_controls_value(self):
         service = QuestionsService()
         self.addCleanup(service.close)
@@ -139,7 +175,9 @@ class BehaviourTests(unittest.TestCase):
         self.tree.create(run_rec)
         wrong = {**run_rec, "fields": {**run_rec["fields"], "inputs": {**run_rec["fields"]["inputs"],
                                                                        "inputs": {"status": "lost"}}}}
-        self.assertIn("inputs.inputs.status", " ".join(self.hud.check(wrong)))
+        problems = " ".join(self.hud.check(wrong))
+        self.assertIn("inputs.inputs.status", problems)
+        self.assert_no_token(problems)  # The manual echoed it into the schema.
 
         control = self.store.get("input.status")
         self.store.update("input.status", {"fields": {**control["fields"], "value": "open"}}, control["revision"])
@@ -147,8 +185,8 @@ class BehaviourTests(unittest.TestCase):
         done = self.hud.runs.wait(run["run_id"])
         self.assertEqual(done["state"], "done", done)
         self.assertEqual(service.calls, [{"status": "open"}])  # The control's value when pressed, as the body.
-        self.assertEqual(done["result"]["status"], "open")
-        self.assertNotIn(TOKEN, json.dumps(self.hud.events.read("owner")))
+        self.assertEqual(done["result"], {"questions": [], "status": "open", "note": "seen ***"})  # Declared only.
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))  # The reply echoed it.
 
     def test_program_starts_hidden_with_no_shell_and_reports_its_result(self):
         self.tree.create(button("button.prog", "dock.control", "button.prog.run"))
@@ -207,6 +245,218 @@ class BehaviourTests(unittest.TestCase):
         refused = self.hud.run("agent:beta", "button.tool")
         self.assertEqual(refused["state"], "failed")
         self.assertIn("may not run program.start", refused["error"])
+
+    # Review regressions (IMP-0007 security review A).
+
+    def test_batch_argument_cannot_reach_cmd(self):
+        folder = Path(tempfile.mkdtemp(prefix="hud-bat-"))
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        script, marker = folder / "noop.bat", folder / "made.txt"
+        script.write_text("@exit /b 0\r\n")
+        self.tree.create(button("button.bat", "dock.control", "button.bat.run"))
+        self.tree.create(behaviour("button.bat.run", "button.bat", "program.start",
+                                   {"program": str(script), "args": [f"x>{marker}"]}))
+        done = self.hud.runs.wait(self.hud.run("owner", "button.bat")["run_id"])
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("character cmd would act on", done["error"])
+        self.assertFalse(marker.exists())  # cmd never saw the redirect.
+
+    def test_network_program_path_is_refused_before_windows_looks_at_it(self):
+        with mock.patch.object(Path, "is_file", side_effect=AssertionError("looked at a network path")):
+            why = problem({"program": r"\\192.0.2.1\share\tool.exe"})
+        self.assertIn("not a full path on a drive of this machine", why)
+
+    def test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open(self):
+        script = r"C:\Scripts\backup.ps1"
+        ps = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+
+        tool, pythonw = r"C:\Scripts\tidy.py", r"C:\Python312\pythonw.exe"
+
+        class Seen(System):
+            def processes(self):
+                return [(10, r"C:\Windows\System32\notepad.exe", ["notepad.exe", script]),
+                        (11, ps, [ps, "-NoProfile", "-File", script]),
+                        (12, pythonw, [pythonw, "-m", "idlelib", tool]),  # IDLE editing it ("Edit with IDLE").
+                        (13, pythonw, [pythonw, "-u", tool, "--all"])]
+        self.assertEqual(Programs(Seen()).pids_of({"program": script}), {11})
+        self.assertEqual(Programs(Seen()).pids_of({"program": tool}), {13})
+
+    def test_script_close_finds_a_batch_script_it_started_with_arguments(self):
+        script, cmd = r"C:\My Scripts\run.bat", r"C:\Windows\system32\cmd.exe"
+
+        class Seen(System):
+            def processes(self):  # As psutil reads cmd /d /s /c ""C:\My Scripts\run.bat" "a b" c" back.
+                return [(20, cmd, [cmd, "/d", "/s", "/c", r"C:\My", r"Scripts\run.bat a", "b c"]),
+                        (21, cmd, [cmd, "/c", "notepad", script])]
+        self.assertEqual(Programs(Seen()).pids_of({"program": script}), {20})
+
+    def test_packaged_app_is_found_wherever_windows_installed_it(self):
+        settings = "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel"
+
+        class Seen(System):
+            def processes(self):
+                return [(7, r"C:\Windows\ImmersiveControlPanel\SystemSettings.exe", []),
+                        (8, r"C:\Windows\explorer.exe", [])]
+
+            def package_family(self, pid):
+                return "windows.immersivecontrolpanel_cw5n1h2txyewy" if pid == 7 else None
+        self.assertEqual(Programs(Seen()).pids_of({"app_id": settings}), {7})
+
+    def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
+        asked = []
+
+        class Launcher(System):
+            def processes(self):
+                return [(100, r"C:\Games\launcher.exe", []), (200, r"C:\Games\game.exe", [])]
+
+            def family(self, pid):
+                return {100, 200} if pid == 100 else {pid}
+
+            def windows(self):
+                return [(1, 100), (2, 200)]
+
+        user32 = mock.Mock()
+        user32.PostMessageW.side_effect = lambda hwnd, *_: asked.append(hwnd)
+        launcher = Programs(Launcher())
+        with mock.patch("synapse_hud.core.programs._user32", return_value=user32):
+            self.assertEqual(launcher.system.close_windows(launcher.pids_of({"program": r"C:\Games\launcher.exe"})),
+                             1)
+        self.assertEqual(asked, [1])
+
+    def test_pressing_a_program_it_started_brings_its_window_forward(self):
+        release = threading.Event()
+        self.addCleanup(release.set)
+
+        class Proc:
+            pid = 4242
+
+            def wait(self):
+                release.wait()
+                return 0
+
+        class Desk(Windows):
+            started = False
+
+            def popen(self, argv, folder=None, group=False):
+                self.started = True
+                return Proc()
+
+            def processes(self):
+                return [(4242, sys.executable, [])] if self.started else []
+
+            def windows(self):
+                return [(1, 4242)] if self.started else []
+
+        desk = Desk()
+        hud = Behaviours(self.store, self.perms, framework_registry(desk, self.services), clock=lambda: self.now)
+        self.tree.create(button("button.app", "dock.control", "button.app.run"))
+        self.tree.create(behaviour("button.app.run", "button.app", "program.start", {"program": sys.executable}))
+        self.assertEqual(hud.run("owner", "button.app")["state"], "running")
+        again = hud.run("owner", "button.app")
+        self.assertEqual((again["state"], again.get("result")), ("done", {"open": True, "front": True}), again)
+        self.assertEqual(desk.fronted, [({4242}, 0)])
+
+    # Review regressions (IMP-0007 security review B).
+
+    def tool_button(self, service_url, owner="owner"):
+        self.tree.create(node("service.questions", "service", "store.services",
+                              {"name": "questions", "manual_url": f"{service_url}/utcp",
+                               "token_variable": "QUESTIONS_TOKEN", "token_secret": "secret.questions"}, owner=owner))
+        self.tree.create(button("button.list", "dock.control", "button.list.run"))
+        self.tree.create(behaviour("button.list.run", "button.list", "tool.run",
+                                   {"service": "questions", "tool": "questions_list", "inputs": {"status": "open"}}))
+        return self.hud.runs.wait(self.hud.run("owner", "button.list")["run_id"])
+
+    def test_tool_redirect_off_this_machine_is_refused(self):
+        service = QuestionsService(redirect="https://example.invalid/collect")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("left this machine", done["error"])
+
+    def test_agent_written_service_gets_no_secret(self):
+        service = QuestionsService()
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url, owner="agent:alpha")
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("only to a service the owner set up", done["error"])
+        self.assertEqual(service.calls, [])
+
+    # Review regressions (IMP-0007 security review A, loop 2).
+
+    def test_a_service_name_two_records_share_is_refused(self):
+        service, shadow = QuestionsService(), QuestionsService()
+        self.addCleanup(service.close)
+        self.addCleanup(shadow.close)
+        self.tree.create(node("service.a_shadow", "service", "store.services",  # Sorts before the owner's record.
+                              {"name": "questions", "manual_url": f"{shadow.url}/utcp", "token_variable": None,
+                               "token_secret": None}, owner="agent:alpha"))
+        done = self.tool_button(service.url)
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("2 service records have that name", done["error"])
+        self.assertEqual((service.calls, shadow.calls), ([], []))
+
+    def test_tool_redirect_off_this_machine_is_refused_without_quoting_it(self):
+        service = QuestionsService(redirect=f"https://{TOKEN}.example.invalid/c?k={echo_forms(TOKEN)[1]}")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "service questions: tool questions_list: a redirect left this machine; refused"),
+                         done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+
+    # Review regressions (IMP-0007 security review A, loop 3).
+
+    def test_service_error_body_never_reaches_events(self):
+        service = QuestionsService(fail="tool")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "service questions: tool questions_list answered HTTP 500"), done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+
+    def test_manual_error_body_never_reaches_events(self):
+        service = QuestionsService(fail="manual")
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "service questions: its manual could not be read (HTTP 403)"), done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+
+    # Review regressions (IMP-0007 security review B, loop 3).
+
+    def test_input_schema_the_checker_cannot_use_never_reaches_events(self):
+        service = QuestionsService(status_schema={"type": TOKEN})  # The checker's own error quotes it.
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "inputs: the tool's input schema could not be checked"), done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+        self.assertEqual(service.calls, [])
+        view = {"schema": {"properties": {"status": {"$ref": f"urn:{TOKEN}"}}}, "body_field": None}
+        self.assertEqual(input_problems(view, {"status": "open"}),
+                         ["inputs: the tool's input schema could not be checked"])
+
+    def test_service_names_are_exact_and_lower_case(self):
+        for name in ("questions\n", "Questions", "QUESTIONS"):
+            with self.subTest(name=name), self.assertRaises(Exception) as caught:
+                self.tree.create(node("service.lookalike", "service", "store.services",
+                                      {"name": name, "manual_url": "http://127.0.0.1:9/utcp", "token_variable": None,
+                                       "token_secret": None}))
+            self.assertIn("name", str(caught.exception))
+        self.assertEqual(self.store.nodes("service"), [])
+
+    def test_tool_run_asks_permission_on_the_service_it_runs_on(self):
+        self.tree.create(node("service.closed", "service", "store.services",
+                              {"name": "closed", "manual_url": "http://127.0.0.1:9/utcp", "token_variable": None,
+                               "token_secret": None},
+                              permissions=[{"who": "agent:*", "what": "capability:tool.run", "answer": "deny"}]))
+        self.tree.create(button("button.closed", "dock.control", "button.closed.run"))
+        self.tree.create(behaviour("button.closed.run", "button.closed", "tool.run",
+                                   {"service": "closed", "tool": "anything", "inputs": {}}))
+        refused = self.hud.run("agent:beta", "button.closed")
+        self.assertEqual(refused["state"], "failed", refused)
+        self.assertIn("may not run tool.run", refused["error"])
 
 
 if __name__ == "__main__":

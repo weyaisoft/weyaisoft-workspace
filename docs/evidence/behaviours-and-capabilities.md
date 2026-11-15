@@ -74,9 +74,108 @@ read without the cascade. Every one failed.
 - The open-state scan that lights a program's button while it has a window, and the trusted ask window, are live
   workers of the service and window host (IMP-0010, IMP-0012); this ticket gives them `Programs.open_pids()`,
   `Runs.of()` and `View`.
-- Bringing a window to the front, WM_CLOSE, packaged-app activation and ending a script's tree were not exercised
-  live (they act on the owner's desktop); they are ports of Synapse_Overlay's working calls, for the VM proof.
+- The desktop actions are proven in a VM, not on the owner's desktop (below).
 - No secrets store exists yet (REQ-0011): `Services` takes a `secret(name)` reader, and a service whose token is
   not readable fails in plain words.
 - Switching layout on start or front (REQ-0007) waits for layouts (REQ-0054), as a later capability input.
 - Runs, events and the view are in memory: a restart starts them empty.
+
+## Security review A (fixes, regression tests)
+
+Each fix has one test in `tests/test_behaviours.py`; each test was run against the code before the fix and failed.
+
+- A `.bat` or `.cmd` script's arguments reached cmd's own parser: `x>file` created or overwrote a file (seen live on
+  this PC, hidden, in scratch). Characters cmd acts on (`" & | < > ^ % ! ( )`, line breaks) are now refused, and the
+  command line is built for `cmd /d /s /c` with quoting, so paths and arguments with spaces work
+  (`test_batch_argument_cannot_reach_cmd`).
+- A network or device program or folder path (`\host\share\x.exe`) made Windows connect out just to check the file;
+  only full paths on a drive of this machine are accepted, checked before anything touches the disk
+  (`test_network_program_path_is_refused_before_windows_looks_at_it`). `cmd.exe`, `powershell.exe` and
+  `taskkill.exe` are run by their full path in the system folder, never searched for.
+- Closing a script matched any process with the file on its command line (an editor with it open) and ended its tree;
+  now only its interpreter. The tree is taken once as processes bound to their start time and the forced end uses
+  psutil's kill, so a pid Windows has given to another process is never ended
+  (`test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open`).
+- Open state and Close used the program's whole process family, so closing a launcher asked every game it started to
+  close; now the program's own processes only
+  (`test_close_asks_only_the_programs_own_windows_not_what_it_started`).
+- tool.run resolved permission on the element only; it now also resolves it on the service record it runs on, so a
+  rule on a service applies (`test_tool_run_asks_permission_on_the_service_it_runs_on`).
+- Found in the VM: pressing a program the HUD itself started, with its window open, failed with "already starting or
+  running; it has no window" instead of bringing it forward; the open check now comes first
+  (`test_pressing_a_program_it_started_brings_its_window_forward`).
+- Found in the VM: a packaged app installed outside `WindowsApps` (Settings, from `C:\Windows\ImmersiveControlPanel`)
+  was started but never found again, so it never showed open and Close did nothing; its processes are now found by
+  their package family name (`GetPackageFamilyName`) (`test_packaged_app_is_found_wherever_windows_installed_it`).
+
+`.venv/Scripts/python.exe -m unittest -f tests.test_behaviours`: `Ran 11 tests ... OK`.
+
+## Security review B (fixes, regression tests)
+
+Each test below was run against the code before its fix and failed.
+
+- A tool's reply, and the manual's tool schemas the "when set" problems quote, were not scrubbed for the service's
+  token: a service that echoed its Authorization header put the token into the run's events. Both are scrubbed now, at
+  any depth (`test_tool_run_takes_a_bound_controls_value`, whose test service now echoes the header).
+- utcp-http followed a loopback tool's redirect to any https host, sending the inputs there. Every request utcp-http
+  makes for the HUD, each redirect hop included, is now refused unless it is on this machine
+  (`test_tool_redirect_off_this_machine_is_refused`).
+- An approved agent-written service record could name any secret with a loopback manual URL, sending that secret to a
+  server the agent runs. A secret is now read only for a service record owned by `owner` (written by the owner himself;
+  the tool server sets the owner from the verified caller) or `synapse` (shipped)
+  (`test_agent_written_service_gets_no_secret`).
+- Closing a `.py` script matched IDLE editing it (`pythonw -m idlelib file`) and would have ended it; and a `.bat` or
+  `.cmd` started with arguments, or with a space in its path, was never found (psutil splits cmd's `/s /c ""...""`
+  line apart), so Close did nothing. A script's processes are now those whose command line runs it: cmd's `/c`
+  command starts with it, PowerShell's `-File` names it, Python's script argument is it
+  (`test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open`,
+  `test_script_close_finds_a_batch_script_it_started_with_arguments`). Checked live on this PC, hidden, in scratch: a
+  `.bat` in a folder with a space, started with `two words` and `plain` as `program.start` starts it, was found by its
+  `cmd.exe` alone and Close ended cmd, conhost and ping.
+- BRN-0005: the `program` setting's front_wait_s and end_wait_s and `events_kept` are read from the cascade (the
+  behaviour kind's defaults) with no copies in code, and which nodes are elements comes from each kind record's
+  capabilities, not a list of kind names.
+
+`.venv/Scripts/python.exe -m unittest -f tests.test_behaviours`: `Ran 14 tests ... OK`.
+
+## Security review A, loop 2 (fixes, regression tests)
+
+Each test below was run against the code before its fix and failed.
+
+- Service records were found by name with no check that the name was theirs alone: an agent's record with the same
+  name and an id that sorts first (`service.a_shadow`) took the owner's button's calls, sending its inputs to the agent's
+  server (the test run before the fix shows the call reaching the agent's manual). A name two or more service records
+  share is now refused, and the run's permission check covers every record of that name
+  (`test_a_service_name_two_records_share_is_refused`).
+- The token scrub cut out only the token as written: a URL carrying it (a tool whose template puts it in the query or
+  path, quoted in an HTTP error's text) holds it percent-encoded, as aiohttp encodes it (`+` as `%2B`, a space as `+`).
+  The scrub now also cuts out every percent-encoded form (`test_token_cut_out_when_percent_encoded`).
+- Checked, no change: the redirect guard's URL reading against yarl's (the parser aiohttp sends with) on 32 crafted
+  URLs (backslashes, `@`, `#`, tabs, decimal, octal and hex IPs, `0.0.0.0`, `localhost.`, IPv4-mapped IPv6): every URL
+  the guard passes, yarl reads as loopback or refuses. The manual read, the tool call and an OAuth2 token request all
+  go through the one wrapped function. Script matching was run through Windows' own argument splitting
+  (`CommandLineToArgvW`) on the exact lines `program.start` builds (`.bat` and `.cmd` with and without arguments and
+  spaces, `.ps1`, `.py`): Close finds each.
+
+## VM proof (Cua Windows VM on linux-host)
+
+`synhud-win-7`: Windows Server 2022 (build 20348), Cua image `ghcr.io/trycua/windows:2022`, QEMU, 4 CPUs, 8 GB,
+Python 3.12.8 and psutil 7.2.2 in the guest. The harness ran the branch's `synapse_hud/core/programs.py` unchanged
+(only its `Capability` import stood in) through `program.start` and `program.close` with a small run context, in the
+desktop session. The VM was deleted afterwards (`cua sb rm -f`; gone from `cua sb list`, no VM folder, no QEMU
+process).
+
+| Action | Result | What showed it |
+| --- | --- | --- |
+| Bring a program's window to the front | Pass | Charmap started with `start: front` took the foreground; Notepad started in front of it; pressing Charmap again reported `done {open: true, front: true}`, Charmap was the foreground again and no second copy started. |
+| Ask its windows to close | Pass | Charmap (started by an earlier run, found by its path) was asked (`asked: 1`) and exited by itself with code 0. Notepad with unsaved text was asked and stayed running, showing "Do you want to save changes to Untitled?". |
+| Start a packaged app | Pass | Settings by its app ID started (pid of `SystemSettings.exe`) with a window; pressed again it was found by app ID and brought forward; Close asked its window (`asked: 1`), the window went and the process ended. |
+| End a script's process tree | Pass | `tree.ps1` (PowerShell starting a hidden `ping`) ran with no window of its own; only its PowerShell process matched, not the Notepad that had the file open. Close asked the tree's four processes to end (the `ping` child went on the ask), waited `end_wait_s` (3 s), then ended the two left, PowerShell among them (exit code 15); all were gone and Notepad was untouched. |
+| `.bat` quoting and refusal | Pass | `echo args.bat` (space in the path) with `two words`, `a,b`, `plain` received `[two words][a,b][plain]`; an argument with `>` was refused. |
+
+Evidence is in ignored scratch, not in Git, under `temp/vm-imp-0007/`: the run logs `vm_proof_log.txt` (front, close,
+script and a first app run against a Settings left open) and `vm_proof_app.txt` (the clean app run); in-guest
+screenshots `guest/front_1_notepad_in_front.png`, `guest/front_2_charmap_brought_forward.png`,
+`guest/close_unsaved_notepad_asks.png`, `guest/app_settings_started.png`, `guest/script_running_hidden.png`; Cua
+screenshots `cua_after_<step>.png` and `cua_front_final.png` with the matching QEMU screendump
+`qemu_front_final.png`; and the harness in `harness/`.

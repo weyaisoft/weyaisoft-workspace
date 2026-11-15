@@ -20,7 +20,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "pattern": "^[a-z][a-z0-9_]{0,39}(?!\\n)$",
           "description": "The service's name, also its manual's name."
         },
         "manual_url": {
