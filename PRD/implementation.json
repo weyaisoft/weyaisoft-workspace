@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 118,
+  "revision": 119,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37999,11 +37999,11 @@
     },
     {
       "id": "IMP-0108",
-      "revision": 7,
+      "revision": 8,
       "kind": "task",
       "title": "Review 15 section 4: the guides for email sending, codes and links, email and password, and the ten providers",
       "description": "Builds the guides for ARC-0092, ARC-0094, ARC-0095, ARC-0100, ARC-0105, ARC-0107 and ARC-0108 as built (REQ-0156, REQ-0158, REQ-0160, REQ-0166, REQ-0172, REQ-0173, REQ-0174). docs/email.md (new): the sender, with an example for a plain function and for a Convex action, the message and its types, memorySender and the development mailbox page, the limits, what stays out, and the plain statement that signing in by email code is not NIST-grade (NIST SP 800-63B-4: email shall not be used for out-of-band authentication) and why it is offered. docs/email-password.md (new): the emailAuth and password settings, the 15-character default, the breached-password check and what happens when the service is unreachable, throttling and the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, the spike's result on Convex, and what stays out. docs/providers.md: the ten presets with their variables and options, Apple's team key and paid membership, Microsoft's tenant, the confirm items and their sources, and that nothing is discovered at run time. docs/security-model.md, docs/configuration.md, docs/command-line.md (the pepper in init), docs/server.md, docs/convex.md and docs/upgrading.md (SQLite schema versions 4 and 5) say what changed. Review 15 section 5 adds to the guides: docs/email.md says what a code or link does for an unknown address with signUp false (the same answer and no mail) and with signUp true (the sign-up, with no password), that a new code voids the earlier unused ones for that address and purpose, that expiresAt is absent only on existing_account_notice, and that the optional address field of the invitation forms, OrganizationProfile's and the admin page's, shows only when publicConfig's emailDelivery is true, which means email.sender is configured, and is delivery only, that the app's own server-side createInvitation sends no email, that with only emailAuth.code or only emailAuth.link on a sign-in message carries only that one and the challenge holds only the hash of what was sent, that /email/sign-in/code never looks up the account and does the same work for every address, so a known address does not answer later than an unknown one, because a job holding only the challenge id decides, makes the code and the link token and calls the sender (gap 1's sign-up, reset and verify-address routes use the same job, and the two invitation routes send in the request), that a send failure is logged as email.send_failed and not retried, so the person presses \"Send a new code\", that /email/verify takes sign-in purposes only, ignores any bearer token and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on, while /email/verify-link is mounted while emailAuth.link is on, and that a new email user's display name is the local part of the address as normalised, in lower case, which the user can change in UserProfile's Name section; docs/email-password.md says that every emailAuth boolean defaults to false, that the password settings apply only when emailAuth.password is true, that the iteration count is fixed by core at 600,000 and never a setting and a stored hash above 2,000,000 is refused, and that a reset or change ends the other sessions with the reason credential_changed, that /email/sign-up exists only when both emailAuth.password and emailAuth.signUp are on, that sign-up still hashes the password for every address before it inserts, and that the sign-up, verify-address and reset messages always carry a code, the sign_up message carrying a link only when emailAuth.link is on, and (review 15 section 5, the last seven parts) that a user has one email address and /email/add on a user who has one is a change of address, with the password moved, the old account removed and the other sessions ended; the routes and when each is mounted, as ARC-0103 lists them; that a person who signs in only by email confirms identity at /email/reverify/password or by a code sent to their address, at /email/reverify/code and /email/reverify/verify, and that the dialog offers passkey, password, providers, email code in that order; that the 100th failed password in a row turns the password off and emails the person, that only a reset or a password change by a signed-in person who has confirmed their identity turns it back on and that no admin can, and that the sign-in refusal is the generic one either way; that one confirmation covers one change and is used up when the change starts, a new /email/add voiding the user's earlier verify-address challenges, while removals keep using the recent window; that every refused password sign-in does the same work for every address; that publicConfig carries password: { minLength, breachCheck } only while emailAuth.password is on, and that those two values are not secret; and the buckets, 10 failed passwords per address per 15 minutes, 30 per client address and 10 sign-ups an hour per client address; docs/providers.md says Microsoft's tid rule for each tenant option and that Apple's team id and key id are options while its client id and private key are variables, that x()'s provider id is twitter, which is the callback path to register at X and the variable prefix, while the function is x() and the button reads X, and that slack() keys the account on sub alone, quoting Slack's users.identity sentence \"User IDs are now globally unique. Unless you are in an Enterprise organization, the same user on two unrelated workspaces will have different user IDs.\" as the reason. Review 15 section 5 (the job and the icon) also adds: docs/email.md and docs/convex.md show the two lines of set-up for the email job on Convex, `export const emailJob = createEmailJob(components.evoauth, { config })` in a file such as convex/auth.ts and `emailJob: internal.auth.emailJob` in the registerRoutes call, and say that registerRoutes refuses a missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on, even when only emailAuth.password is on, naming emailJob and every flag that is on; docs/email.md says that a send is bounded at 30 seconds and which adapter gives what: on the Node server the sender function is given an AbortSignal, and on Convex the job and the HTTP action stop waiting at 30 seconds but the app's sender action cannot be cancelled and is passed deadline, the time in milliseconds since the epoch at which Evo Auth stops waiting, to set its own request timeout; that retries cover the job's storage steps and never the send, so a crash between the hash write and the send loses that one message and \"Send a new code\" covers it; that on Convex a scheduled action runs at most once, so a storage failure inside the job loses that message, an accepted limit of that adapter; and that verify-address is the message /email/add sends. docs/email.md and docs/convex.md also say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender (review 15 section 5). docs/providers.md says how an app sets a provider's icon with its shape, \"mark\" (the default), \"square\" or \"full\", what each draws, that apple() and gitlab() use \"square\" and google() \"full\", and that an app's own whole-tile PNG should set shape: \"full\", because with no shape it is drawn as a mark. Depends on: IMP-0101, IMP-0103, IMP-0106, IMP-0107. Paths it may change: docs/email.md (new), docs/email-password.md (new), docs/providers.md, docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/server.md, docs/convex.md, docs/upgrading.md. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0177.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -38194,7 +38194,23 @@
           "review_note": "Read ARC-0092 r4: gitlab() sets the shape \"square\" beside apple(), and the other named presets set none. This item was brought in line in the same pass."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/email.md",
+          "check": "pnpm check:snippets and pnpm check:docs on the merged tree, 15 November 2026: both exit 0",
+          "result": "pass"
+        },
+        {
+          "path": "docs/email-password.md",
+          "check": "read by the lead against the built routes and rulings; pnpm check:snippets on the merged tree: exit 0",
+          "result": "pass"
+        },
+        {
+          "path": "docs/providers.md",
+          "check": "reviewer A checked each of the twelve providers' id, options and variables against packages/core/src/providers on the branch commit 9e7a740a",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -38223,6 +38239,10 @@
         {
           "revision": 7,
           "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): when /email/verify is mounted; the guide's statements for the last seven parts."
+        },
+        {
+          "revision": 8,
+          "summary": "Built on branch t3/review15-guides and merged into main on 15 November 2026 (merge commit 2a5fe050), reviewed at normal size by reviewer A against the code. New guides docs/email.md and docs/email-password.md; docs/providers.md extended to the twelve named functions; docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/server.md, docs/convex.md, docs/upgrading.md and docs/rotating-secrets.md updated; docs/react.md was already right. The lead read the password guide and ran pnpm build, pnpm check:docs and pnpm check:snippets on the merged tree; the reviewer's pnpm lint and pnpm test:core test/config ran on the branch commit and were not rerun. Fixed in review: the emailAuth.password row of packages/core/src/config/definition.ts, and the generated reference that repeats it, said evo-auth-server init generates the pepper; there is no such command, and evo-auth init writes it with or without --server. Where this item's text is behind the code: it says expiresAt is absent only on existing_account_notice; the code also leaves it off password_disabled, and the guide says both. Not checked: third-party facts (the NIST wording, Slack's users.identity sentence, each provider's own documentation) were taken from the code comments and the reviews, not re-read from the live pages; the Convex action sample in docs/email.md and the registerRoutes lines use the app's generated modules and are plain blocks the snippet check does not run."
         }
       ]
     },
@@ -42285,11 +42305,11 @@
     },
     {
       "id": "TST-0177",
-      "revision": 6,
+      "revision": 7,
       "kind": "user_check",
       "title": "Guides: the sender, the NIST statement, the pepper, the password rules and the ten providers are written down",
       "description": "Review 15 sections 1 to 3 name what the docs must say: signing in by email code is not NIST-grade, replacing the pepper makes every user reset, the providers' confirmed details and Apple's paid membership. It is read by the lead against the guides, like TST-0153; pnpm check:docs and pnpm check:snippets pass.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -42398,8 +42418,8 @@
         {
           "id": "IMP-0108",
           "relation": "depends_on",
-          "reviewed_revision": 7,
-          "review_note": "Read IMP-0108 r7: the guides' statements cover the last seven parts of section 5. This item's own text does not state what changed."
+          "reviewed_revision": 8,
+          "review_note": "Read IMP-0108 r8: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0156",
@@ -42408,7 +42428,23 @@
           "review_note": "Read REQ-0156 r4: gitlab() sets the shape \"square\" beside apple(), and the other named presets keep the default \"mark\". This item was brought in line in the same pass."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/email.md",
+          "check": "the sender, the message types and the NIST statement are written down; pnpm check:snippets on the merged tree, 15 November 2026: exit 0",
+          "result": "pass"
+        },
+        {
+          "path": "docs/email-password.md",
+          "check": "the pepper, the password rules, throttling and the turn-off are written down; read by the lead",
+          "result": "pass"
+        },
+        {
+          "path": "docs/providers.md",
+          "check": "the named providers with their variables and options are written down; checked by reviewer A against the code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -42433,6 +42469,10 @@
         {
           "revision": 6,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The email job's refusal covers emailAuth.password': the first step checks the guide says the refusal covers emailAuth.password and names every flag. paragraph 'Three marks whose official files do not fit: the official PNG, scaled down': the third step checks the guide says apple() and gitlab() use \"square\". paragraph 'Four points from the build and review of the email screens' (point 4): the first step checks the guide's sentence on the development mailbox."
+        },
+        {
+          "revision": 7,
+          "summary": "Checked on 15 November 2026: reviewer A read IMP-0108's list of statements and found each in the guide it names, and checked the guides' claims against the code (routes and when each is mounted, message types, buckets, the 100-failure turn-off, the hash numbers, the breach check's timeout, the email cookie, the Convex email job, the server's schema version 5, the pepper in init and check, and each provider's id, options and variables). The lead ran pnpm check:docs and pnpm check:snippets on the merged tree and read docs/email-password.md."
         }
       ],
       "steps": [
