@@ -671,10 +671,13 @@ with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 ### Dialogs
 <!-- trace: BRN-0124 -->
 
-A capsule whose `placement.target` is `about` or `help` is a dialog (`src/dialog.tsx`): it is never drawn in its home's
-host, and while it is open the frame draws it by its own renderer in a modal dialog beside the app root, outside every
-capsule, so the keymap leaves its keys to the browser. `about` opens from the app's brand, about the app drawn; `help`
-opens from the `help` action, about the capsule it targets. The platform's own About and Help dialogs are in
+A capsule whose `placement.target` is `about`, `help`, `rename`, `hide`, `save_layout` or `settings` is a dialog
+(`src/dialog.tsx`): it is never drawn in its home's host, and while it is open the frame draws it by its own renderer
+in a modal dialog beside the app root, outside every capsule, so the keymap leaves its keys to the browser. `about`
+opens from the app's brand, about the app drawn; `help` opens from the `help` action, about the capsule it targets;
+the other four open from a capsule's menu (Rename, Hide when it asks first, Layouts > Save layout, Settings), about
+that capsule. The platform's own dialogs (`cas.about`, `cas.help`, `cas.rename`, `cas.hide`, `cas.save_layout`,
+`cas.settings_dialog`) are in
 `capsuleer-schemas/platform/`, part of the baseline every world holds (crates/capsule-store/build.rs, capc's default
 world), with their words in the catalogue text; a store loaded before them gains them on its next refresh
 (`scripts/dev_store.py` platform_capsules). A world with no such capsule opens nothing. The capsule the
@@ -687,6 +690,20 @@ the same way. The dialog uses the theme and fits the viewport; focus moves to it
 (the base table's when the locale lacks it; with neither there is no button, and Escape still closes it). Escape or
 the close button returns focus to where it was opened from. The frame and open bars stay in place while it is open
 (`data-over-frame`).
+
+Rename, Hide, Save layout and Settings each have a screen (`src/dialog-screens.tsx`, with the screens in
+`src/rename.tsx`, `src/hide-confirm.tsx`, `src/layouts.tsx` and `src/settings-dialog.tsx`): what the person typed and
+why it can't be done, given to the dialog's ports before the subject's, and what each control does. A button, switch or
+text field inside the dialog whose `value` port binds by `context` to one of the dialog's ports is that port's control:
+a button takes its action and is disabled while the action can't run, a switch sets it (capc lets a switch bind by
+context only inside a dialog, FAIL-0079), a field holds what is typed, is marked invalid while its value is refused,
+and Enter in it takes its action. A group whose `members` port binds to one draws what the screen lists there
+(Settings' setting fields, each by its own renderer). A dialog capsule's title fills each `{port}` from its ports
+(`cas.hide.title` is "Hide {title}?"). Inside a dialog Tab moves from control to control (its capsules aren't focus
+stops), the screen's control takes focus on opening and again after a refusal, Enter outside a button or field takes
+the screen's main action, the dialog's title is its heading, its describing lines (Hide's "You can bring it back from
+the Map.") its description, and a refusal is spoken through a hidden alert. While a save runs the dialog can't be
+closed.
 
 ### Fold
 <!-- trace: REQ-0029 ARC-0015 IMP-0015 -->
@@ -755,13 +772,13 @@ a click closes that submenu and returns focus to the item that opened it, as Lef
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 
-Settings opens a modal named for the capsule's resolved shown name, listing its bound setting-field capsules
-(`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is disabled with `cas.setting.none`
-("No settings for this capsule"). The fields scroll within the viewport while Close stays visible. Close or Escape
-returns focus to the current capsule, and the frame and open bars keep their positions.
+Settings opens the `cas.settings_dialog` capsule (see Dialogs) named for the capsule's resolved shown name, listing
+its bound setting-field capsules (`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is
+disabled with `cas.setting.none` ("No settings for this capsule"). Close or Escape returns focus to the current
+capsule, and the frame and open bars keep their positions.
 
-Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
-English fallbacks for missing or blank labels. Save trims the name and writes one personal
+Rename opens the `cas.rename` dialog capsule with the capsule's current shown title; its words are the image's
+`cas.rename.*` text. Save trims the name and writes one personal
 `text.name` value through the store; names over 40 UTF-8 bytes are refused before saving. Reset removes just the
 profile's personal name, revealing the next layer. Cancel and Escape discard the draft and return focus to the
 capsule. Rename is unavailable without a store or when the setting's policy forbids a personal value; the menu

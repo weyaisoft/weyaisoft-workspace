@@ -5,6 +5,7 @@
 // trace: REQ-0040
 // trace: REQ-0030 ARC-0015 IMP-0017
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
+import type { Act } from './interact'
 import { dialogTarget, setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
@@ -46,6 +47,13 @@ export interface Frame {
   // own ports, and its capsules' context bindings to them, come from the dialog's subject; every other port from the
   // machines.
   input?: (capsule: string, port: string) => unknown
+  // BRN-0124: inside a dialog, what a control or input bound to one of the dialog's ports does, a capsule's title with
+  // the dialog's values filled in, and the capsules a member list draws (src/dialog.tsx).
+  act?: (capsule: string) => Act | undefined
+  title?: (capsule: string, title: string) => string
+  members?: (capsule: string) => ReactNode | undefined
+  // Inside a dialog (src/dialog.tsx) a capsule is not a focus stop of its own: Tab goes from control to control.
+  inDialog?: boolean
 }
 // The value bound to a capsule's input port: the open dialog's, else the machines'.
 export const portInput = (frame: Frame, capsule: string, port: string) =>

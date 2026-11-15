@@ -23,8 +23,8 @@ import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, fra
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, pageNamed, portInput, useFrame, useFrameState, type Form, type Frame } from './frame'
-import { CapsuleDialog, useDialog } from './dialog'
-import './panel.css'
+import { useDialog } from './dialog'
+import { OpenDialog } from './dialog-screens'
 // trace: TST-0018
 import { FoldContext, foldable, useFolds, type Folds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
@@ -527,9 +527,12 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
     <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><StoreStateContext.Provider value={states}>
     <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} />
-      {/* BRN-0124: an open dialog capsule (About, Help) beside the app root, outside every capsule (src/dialog.tsx). */}
-      {dialog.open && <CapsuleDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
-        frame={frame} style={theme.style} close={dialog.close}><Draw id={dialog.open.id} ancestors={[root]} /></CapsuleDialog>}
+      {/* BRN-0124: an open dialog capsule (About, Help, Rename, Hide, Save layout, Settings) beside the app root, outside
+          every capsule, with its screen (src/dialog.tsx, src/dialog-screens.tsx). */}
+      {dialog.open && <OpenDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
+        frame={frame} style={theme.style} close={dialog.close} root={root} elements={elements.current}
+        follow={menu.follow}>
+        <Draw id={dialog.open.id} ancestors={[root]} /></OpenDialog>}
     </ThemeShapeContext.Provider>
     </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
@@ -816,7 +819,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     if (!Object.hasOwn(registry, renderer) || !RendererComponent || !contract)
       throw failure('cas.render.unknown', { renderer })
     if (!object(capsule.settings) || !object(capsule.declaration.type)) throw failure('cas.render.fields')
-    const title = capsuleTitle(image, locale, id)
+    const title = frame.title?.(id, capsuleTitle(image, locale, id)) ?? capsuleTitle(image, locale, id)
     const content = capsule.declaration.content
     if (content !== undefined && !object(content)) throw failure('cas.render.content')
     // As the capsule schema has it: props and nothing else.
@@ -931,6 +934,12 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         tracks={tracks}>
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
+    // BRN-0124: a member list inside a dialog (src/dialog.tsx) draws what its dialog's screen lists there (Settings'
+    // fields) in its first host.
+    const members = frame.members?.(id), first = hostsFor(capsule)[0]
+    if (members !== undefined && first !== undefined)
+      hosts[first] = <div className={`capsule-host host-${first}`} data-host={first} style={{ display: 'grid',
+        gap: `${numberSetting(capsule, 'layout.child_gap', 16)}px` }}>{members}</div>
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(renderer, form), opacity: capsuleOpacity(capsule) })
     // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
@@ -950,7 +959,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         locate={renderer === 'app_map' ? locate : undefined}
         world={renderer === 'history' || renderer === 'command' || renderer === 'script_text' ? { image, locale } : undefined}
         apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
-        act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
+        act={renderer === 'control' || renderer === 'input' ? frame.act?.(id) ?? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
@@ -998,7 +1007,8 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
     const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
-    const state = capsuleState({ error: alerted, stale: storeState.stale, loading: overdue,
+    // A capsule in a dialog shows the dialog's values, not the store's, so it is never stale or loading (src/dialog.tsx).
+    const state = capsuleState({ error: alerted, stale: !frame.inDialog && storeState.stale, loading: !frame.inDialog && overdue,
       empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length,
         readsPorts(capsule.renderer) ? portInput(frame, id, 'rows') : undefined) })
     useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
@@ -1016,7 +1026,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
     let title: string | undefined
-    try { title = capsuleTitle(image, locale, id) } catch { /* Content reports a missing title inside its boundary. */ }
+    try { title = capsuleTitle(image, locale, id); title = frame.title?.(id, title) ?? title } catch { /* Content reports a missing title inside its boundary. */ }
     // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
     // alerts are still drawn and announced inside the icon.
     const { shape, problem } = shapeOf(capsule, form, alerted && !gaveWay)
@@ -1035,7 +1045,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
       data-floating={floats ? 'true' : undefined} data-capsule-state={shownState} aria-busy={state === 'loading' ? true : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined} data-shape={outline}
       data-place-contents={placeContents(setting(capsule, 'layout.place_contents'))}
-      data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
+      data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={frame.inDialog ? -1 : 0}
       aria-label={floating ? `${title ?? ''} (${word(image, locale, floatingLabel)})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...sized, ...extra.style, ...framelessStyle(capsule),
         ...(numberSetting(capsule, 'layout.padding', -1) >= 0 ? { padding: numberSetting(capsule, 'layout.padding', -1) } : {}),

@@ -226,10 +226,11 @@ export function resolveProps(id: string, contract: Contract, supplied: unknown):
 }
 
 export interface Placement { parent: string; host: string; order: number }
-// BRN-0124: a capsule whose placement.target is about or help is a dialog the frame draws over everything while it is
-// open (src/dialog.tsx), never in its home's host: about opens from the app's brand, about the app drawn; help opens
-// from the keymap's help action, about the capsule it was raised on.
-export const DIALOG_TARGETS = ['about', 'help'] as const
+// BRN-0124: a capsule whose placement.target names a dialog is one the frame draws over everything while it is open
+// (src/dialog.tsx), never in its home's host: about opens from the app's brand, about the app drawn; help opens from
+// the keymap's help action, about the capsule it was raised on; rename, hide, save_layout and settings open from a
+// capsule's menu, about that capsule.
+export const DIALOG_TARGETS = ['about', 'help', 'rename', 'hide', 'save_layout', 'settings'] as const
 export type DialogTarget = typeof DIALOG_TARGETS[number]
 export function dialogTarget(capsule: Capsule | undefined): DialogTarget | undefined {
   const target = capsule && setting(capsule, 'placement.target')
@@ -244,7 +245,7 @@ export function placement(capsule: Capsule): Placement | undefined {
   // A float keeps its logical home (and keyboard position), but no longer occupies a layout box there; nor does a dialog.
   if (!keepsHome(target)) {
     if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target))
-      throw failure('cas.placement.target')
+      throw failure('cas.placement.target', { dialogs: DIALOG_TARGETS.join(', ') })
     ;[parent, host] = target.split('/')
   }
   if (!parent || !host) return undefined
