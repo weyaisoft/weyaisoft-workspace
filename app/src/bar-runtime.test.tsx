@@ -223,6 +223,31 @@ test('a refresh whose runtime fails to load keeps the machines on screen, and th
   hook.unmount()
 })
 
+// BRN-0130 J5 (PR 769 review): notify has a rate_limit, which a run with no recorded time fails closed on, so a machine
+// run is recorded at the time it ran, as a script run is. Here the pop-out machine's action takes notify: the notes dock
+// still pops out, with no error.
+test('a machine whose action takes a rate-limited effect still runs', async () => {
+  const image = structuredClone(compiled) as unknown as { capsules: Record<string, Record<string, any>> }
+  const notify = image.capsules['cas.pages.showcase.alerts.raise.tell_urgent'].ports
+  for (const id of ['machines.pop_out.open', 'casmachines.popout.open']) {
+    const step = image.capsules[id]
+    step.execution.op.action = step.declaration.logic.op.action = 'notify'
+    // Both ports read the capsule's id, the one context value that is text, so to takes message's dotted-key type.
+    step.ports = structuredClone(notify)
+    step.ports.find((p: { name: string }) => p.name === 'to').value_type = notify.find((p: { name: string }) => p.name === 'message').value_type
+    step.declaration.bindings = ['to', 'message'].map(port => ({ port, source: { kind: 'context', ref: 'event.capsule' } }))
+  }
+  vi.stubGlobal('fetch', fetches)
+  const given = image as unknown as AppImage
+  const hook = renderHook(() => useBarRuntime(given, 'en-GB', given))
+  await waitFor(() => expect(hook.result.current.ready).toBe(true))
+  act(() => { hook.result.current.draw(NOTES) })
+  act(() => { hook.result.current.menuEntry(NOTES, 'pop_out') })
+  expect(hook.result.current.errorFor(NOTES)).toBeUndefined()
+  expect(hook.result.current.floating(NOTES)).toBe(true)
+  hook.unmount()
+})
+
 // Goal 6 (REQ-0036): a malformed capsule (here a source path the app-image schema refuses, which the renderer never
 // reads) is left out of the runtime session on its own. Capsule logic keeps running for every other capsule, so the
 // bottom bar still opens through its machine, and the runtime's refusal shows on that capsule alone, never on the app.

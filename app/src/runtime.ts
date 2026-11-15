@@ -82,9 +82,10 @@ export type CommandReply = ({ steps: CommandReplyStep[]; effects?: CommandEffect
 export type StoredRow = [string, string, string, unknown]
 export interface TokenReply { tokens: Record<string, string>; refused: Record<string, { code: string; reason: string }> }
 export interface RuntimeSession {
-  // trace names the run (a dotted id) when the reply should carry its trace.
-  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
-  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string): MachineRun
+  // trace names the run (a dotted id) when the reply should carry its trace. at is the run's recorded time, in ms since
+  // 1970, as a script run's is: an action with a rate_limit is counted by it, and a run without one is refused it.
+  start(machine: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
+  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string, trace?: string, at?: number): MachineRun
   // Runs the script from its trigger step, whose payload ports inputs gives under the trigger's id (goal 14, layout.box).
   // failedBefore says the host shows this script's last failure, so a success clears it (decision capsule_signals).
   // at is the run's recorded time, in ms since 1970: what its timers and clock reads see, and when a timer trigger's
@@ -172,10 +173,10 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
       return state === undefined ? [] : [[id, state]]
     }))
     return {
-      start: (machine, inputs, instance, trace) => request<MachineRun>('start_machine', { machine, instance,
-        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
-      event: (machine, event, inputs, instance, trace) => request<MachineRun>('machine_event', { machine, event, instance,
-        inputs: recorded(inputs), ...trace !== undefined && { trace } }),
+      start: (machine, inputs, instance, trace, at) => request<MachineRun>('start_machine', { machine, instance,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
+      event: (machine, event, inputs, instance, trace, at) => request<MachineRun>('machine_event', { machine, event, instance,
+        inputs: { ...recorded(inputs), ...at !== undefined && { at } }, ...trace !== undefined && { trace } }),
       run: (script, trigger, inputs, chain, failedBefore, at, files) =>
         request<ScriptRun>('run', { script, trigger, inputs: { ...recorded(inputs), ...at !== undefined && { at }, ...files?.length && { files } }, ...chain && { chain },
           ...failedBefore && { failed_before: true } }),

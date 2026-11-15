@@ -348,8 +348,10 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           Object.keys(definition.states).length !== contracts[kind].length ||
           !contracts[kind].every(state => Object.hasOwn(definition.states as object, state)))
         throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
-      checked(session.start(machine, inputsFor(machine, id), id, traced()), id, kind,
-        again(scratch => scratch.start(machine, inputsFor(machine, id), id)))
+      // Recorded at the wall clock's time, as a script run is; made again, at the same time.
+      const at = now()
+      checked(session.start(machine, inputsFor(machine, id), id, traced(), at), id, kind,
+        again(scratch => scratch.start(machine, inputsFor(machine, id), id, undefined, at)))
       active.set(id, { ...active.get(id), [kind]: machine })
     } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
   }
@@ -383,12 +385,13 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     snapshot = undefined
     // A person's event is an input no raised run caused, so the layout runs after it start fresh chains.
     chains.clear()
-    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced()), id, kind, again((scratch, kept) => {
-      scratch.start(machine, inputsFor(machine, id), id)
-      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id)
+    const at = now()
+    checked(session.event(machine, event, inputsFor(machine, id, allowed), id, traced(), at), id, kind, again((scratch, kept) => {
+      scratch.start(machine, inputsFor(machine, id), id, undefined, at)
+      if (had !== undefined && scratch.state(machine, id) !== had) scratch.event(machine, reach[kind](had), inputsFor(machine, id), id, undefined, at)
       if (scratch.state(machine, id) !== had || !scratch.keep) return undefined
       scratch.keep(kept)
-      return scratch.event(machine, event, inputsFor(machine, id, allowed), id)
+      return scratch.event(machine, event, inputsFor(machine, id, allowed), id, undefined, at)
     }))
   }
   // A program's own interface outputs, evaluated once for this session, or a timed program's once a tick. The app draws
