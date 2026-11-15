@@ -74,32 +74,25 @@ class PageScale(unittest.TestCase):
     def test_the_page_draws_at_the_windows_own_scale_whatever_the_text_size(self):
         """At 150% with Windows' text size at 110% WebView2 drew the page at 1.65 device px per page px while the host
         placed, sized and matched clicks at 1.5: docks were cut off and real clicks ignored (the owner's PC; reproduced
-        in the VM). The page's scale is pinned to the window's, and put back when WebView2 changes it."""
+        in the VM). The page's scale is pinned to the window's, WebView2's own tracking is off (it would set the product
+        again), and the page follows when the window's scale changes (another monitor, or the scaling changed)."""
         from types import SimpleNamespace
         from unittest import mock
 
         from synapse_hud.host import host as host_module
 
-        class Event:  # A .NET event as pythonnet shows it: handlers added with +=.
-            def __init__(self):
-                self.handlers = []
-
-            def __iadd__(self, handler):
-                self.handlers.append(handler)
-                return self
-
-        controller = SimpleNamespace(RasterizationScale=1.65, RasterizationScaleChanged=Event())
+        controller = SimpleNamespace(RasterizationScale=1.65, ShouldDetectMonitorScaleChanges=True)
         window = host_module.Window(SimpleNamespace(log=lambda line: None), "hud.control")
         self.addCleanup(window.close)
         window.hwnd = 1
+        scale = [1.5]
         with mock.patch.object(host_module, "_controller", return_value=controller), \
-                mock.patch.object(host_module.win32, "scale", return_value=1.5):
+                mock.patch.object(host_module.win32, "scale", side_effect=lambda hwnd: scale[0]):
             window.pin_scale(object())
-            self.assertEqual(controller.RasterizationScale, 1.5)
-            controller.RasterizationScale = 1.65  # WebView2 again, on a monitor or text size change.
-            for handler in controller.RasterizationScaleChanged.handlers:
-                handler(None, None)
-            self.assertEqual(controller.RasterizationScale, 1.5)
+            self.assertEqual((controller.RasterizationScale, controller.ShouldDetectMonitorScaleChanges), (1.5, False))
+            scale[0] = 1.25
+            window.keep_scale()
+            self.assertEqual(controller.RasterizationScale, 1.25)
 
 
 class AsksAndEdit(unittest.TestCase):
