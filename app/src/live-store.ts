@@ -18,7 +18,7 @@ import { schemaDigests } from './schema-digest'
 import type { FoldStore } from './fold'
 import { watchRevision, type RevisionRow, type Watcher } from './store-watch'
 import { prepareChecks } from './precheck'
-import { callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
+import { callStore, loadLasting, loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, resolvedSettings, type StoreAddress,
   type StoredValueError } from './store'
 
 export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
@@ -130,6 +130,8 @@ class Live {
   private compiled?: AppImage
   private started = new Map<string, number>()
   private waiting: WaitingType[] = []
+  // BRN-0120: each capsule's settings as the stored values resolve them, kept between live updates by their revisions.
+  private readonly resolved = resolvedSettings()
   // refresh() callers, each waiting for a read that reaches the revision the store reported when it was asked.
   private waiters: { target: Revision; resolve: (store?: FoldStore) => void }[] = []
   private forced = false
@@ -234,7 +236,7 @@ class Live {
       }
       const [rows, lasting] = await Promise.all([loadPersonState(this.address, this.fetcher), loadLasting(this.address, this.fetcher)])
       if (this.disposed) return
-      const applied = withStoredValues(compiled, values, this.address.profile)
+      const applied = this.resolved(compiled, values, this.address.profile)
       const loaded = BigInt(revision)
       // The first read reflects the revision its image row names; a later one the revision it was started for.
       const reached = target && !first ? target : { world: loaded, image: loaded }

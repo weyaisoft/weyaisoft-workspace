@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.probe.reading",
+  "type": {
+    "id": "variable",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.probe.reading.title",
+    "help_key": "cas.pages.wholesale.probe.reading.help",
+    "intent": "Hold the roaster probe's latest reading.",
+    "description": "A world variable the probe's feed writes: the drum temperature in degrees Celsius, or none when the feed has no reading."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale.probe",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "variable",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "decimal",
+          "unit": "none"
+        }
+      },
+      "value": null,
+      "audience": "shared",
+      "lifetime": "world"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}
