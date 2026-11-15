@@ -7,8 +7,8 @@ refused, every request utcp-http makes for the HUD (each redirect hop included) 
 and a tool whose call template needs any variable other than the token's is refused, so a manual cannot draw anything
 else out. A secret is read only for a service record the owner wrote himself (owner owner) or the HUD shipped (owner
 synapse): an agent's service record, even one the owner approved, could point a secret at a server the agent runs. The
-token is never put in a run, an event or an error: it is cut out (as written or percent-encoded) of any error text, a
-tool's schema and its reply. A name two service records share is refused: an agent's record would take the calls.
+token is never put in a run, an event or an error: it is cut out (as written, percent-encoded, JSON-escaped or inside
+base64, as Basic auth sends user:token) of any error text, a tool's schema and its reply. A name two service records share is refused: an agent's record would take the calls.
 
 Each manual is read with the utcp client (utcp 1.2.0, utcp-http) on first use, again when a behaviour naming it is
 checked "when set" (fresh), and again when its service record changes; calls hold the manual they use, so a newer
@@ -19,8 +19,10 @@ body (as the HUD's own manual and Synapse_Overlay's do).
 from __future__ import annotations
 
 import asyncio
+import base64
 import contextvars
 import ipaddress
+import json
 import logging
 import re
 import threading
@@ -297,12 +299,13 @@ class Services:
 
 
 def _scrub(value, token):
-    """value (text, or JSON-shaped data at any depth, keys too) with the token cut out, as written or percent-encoded
-    (a URL carrying it, as in an error's text, encodes it however its encoder chose)."""
+    """value (text, or JSON-shaped data at any depth, keys too) with the token cut out: as written, percent-encoded (a
+    URL carrying it encodes it however its encoder chose), JSON-escaped (an error quotes the server's raw body) or
+    inside base64 at any offset (Basic auth, which a manual's template may use, sends base64 of user:token)."""
     if not token:
         return value
     if isinstance(token, str):
-        token = re.compile("".join(_token_char(ch) for ch in token))
+        token = re.compile("|".join(["".join(_token_char(ch) for ch in token), *map(re.escape, _base64_forms(token))]))
     if isinstance(value, str):
         return token.sub("***", value)
     if isinstance(value, dict):
@@ -317,7 +320,23 @@ def _token_char(ch):
     if ch.isascii() and ch.isalnum():
         return ch
     forms = [re.escape(ch), "(?i:" + "".join(f"%{b:02x}" for b in ch.encode()) + ")"] + ([r"\+"] if ch == " " else [])
+    escaped = {json.dumps(ch)[1:-1]} | ({"\\/"} if ch == "/" else set())  # JSON's \uXXXX, \" and \\, and \/.
+    forms += ["(?i:" + re.escape(e) + ")" for e in escaped if e != ch]
     return "(?:" + "|".join(forms) + ")"
+
+
+def _base64_forms(token):
+    """The base64 text (standard and URL-safe, padded or not) that carries only the token's bytes, at each of the three
+    offsets it can start at; longest first. Text after the token is not known, so a form ends at the token's last whole
+    character unless the token ends the encoded data, as in user:token. At most one character before it is left."""
+    forms = set()
+    for data in {token.encode("utf-8"), token.encode("latin-1", "ignore")}:  # aiohttp's BasicAuth sends latin-1.
+        for shift in range(3):
+            start, end = -(-8 * shift // 6), 8 * (shift + len(data)) // 6
+            for encode in (base64.b64encode, base64.urlsafe_b64encode):
+                text = encode(b"\0" * shift + data).decode("ascii")
+                forms.update((text[start:], text[start:].rstrip("="), text[start:end]))
+    return sorted((f for f in forms if len(f) >= 4), key=len, reverse=True)
 
 
 class ToolRun:

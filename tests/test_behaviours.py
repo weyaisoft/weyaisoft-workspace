@@ -2,6 +2,7 @@
 reports its result; an event reaches the owner. Plus the brief's proof: a button moved to another dock runs with the
 new dock's behaviour, with no change to the button or code. Temp databases, an injected clock, no sleeps; the only
 stand-ins are true boundaries (a loopback HTTP service with a real UTCP manual, Windows' window calls)."""
+import base64
 import json
 import secrets
 import shutil
@@ -373,6 +374,24 @@ class BehaviourTests(unittest.TestCase):
         text = "401 at http://127.0.0.1:5/x?key=ab%2Bc/d%3D+%C3%A9 and ab%2bc%2Fd%3d%20%c3%a9 and ab+c/d= é"
         self.assertEqual(_scrub({"error": text}, token), {"error": "401 at http://127.0.0.1:5/x?key=*** and *** and ***"})
         self.assertEqual(_scrub("abXc", "ab.c"), "abXc")  # The token's characters are literal, not a pattern.
+
+    # Review regressions (IMP-0007 security review B, loop 2).
+
+    def test_token_cut_out_inside_base64_and_json_escaped(self):
+        token = secrets.token_urlsafe(12) + "/+ö="  # Made per run, with the characters each encoding changes.
+        for user in ("u", "ab", "xyz"):  # Each offset the token can start at inside base64.
+            for data in ((user + ":" + token).encode("latin-1"), (user + ":" + token).encode()):
+                for encode in (base64.b64encode, base64.urlsafe_b64encode):
+                    sent = encode(data).decode()
+                    secret = sent[-(-8 * (len(user) + 1) // 6) + 1:].rstrip("=")  # Only the token's bytes make this.
+                    for echoed in (sent, sent.rstrip("=")):
+                        out = _scrub({"seen": f"Basic {echoed}"}, token)["seen"]
+                        self.assertNotIn(secret[:6], out)
+                        self.assertNotIn(secret[-6:], out)
+        self.assertEqual(_scrub(base64.b64encode(token.encode()).decode(), token), "***")
+        self.assertEqual(_scrub(base64.urlsafe_b64encode(token.encode()).decode().rstrip("="), token), "***")
+        body = json.dumps({"seen": token}).replace("/", "\\/")  # An error quotes the raw body: ö, and \/ as PHP does.
+        self.assertEqual(_scrub(f"HTTP 401: {body}", token), 'HTTP 401: {"seen": "***"}')
 
     def test_tool_run_asks_permission_on_the_service_it_runs_on(self):
         self.tree.create(node("service.closed", "service", "store.services",
