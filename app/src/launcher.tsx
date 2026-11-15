@@ -12,7 +12,7 @@ import { appOf, setting, text, type AppImage } from './image'
 
 export { appOf }
 import type { RendererView } from './renderers'
-import { activeTheme, themeStyle, type Theme } from './theme'
+import { activeTheme, fonts, themeStyle, type Theme } from './theme'
 
 export interface AppTile {
   id: string; name: string; purpose: string; icon: string; current: boolean; href: string
@@ -52,8 +52,6 @@ const colour = (theme: Theme, token: string, fallback: string) => {
   const value = theme.tokens[token]?.value
   return typeof value === 'string' ? value : fallback
 }
-const fonts: Record<string, string> = { inter: 'Inter, system-ui, sans-serif', system: 'system-ui, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }
 
 // The launcher's tiles. An app whose theme or icon can't be read still gets a tile, in the image's default theme and the
 // capsule mark, so one broken app never hides the others.

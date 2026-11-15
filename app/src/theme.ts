@@ -13,8 +13,10 @@ export interface Theme {
 
 // The named values a theme or a Design value may take are closed lists (theme.schema.json, design.schema.json).
 // What each one draws is the engine's.
-const fonts: Record<string, string> = { inter: 'Inter, system-ui, sans-serif', system: 'system-ui, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }
+// inter and serif draw the faces CAS ships (src/fonts.css), so a theme looks the same on every machine; system and mono
+// are the machine's own.
+export const fonts: Record<string, string> = { inter: 'Inter, system-ui, sans-serif', system: 'system-ui, sans-serif',
+  serif: '"Source Serif 4", Georgia, "Times New Roman", serif', mono: 'ui-monospace, Consolas, monospace' }
 const shadows: Record<string, string> = { none: 'none', standard: '0 1px 3px rgb(0 0 0 / 0.45)',
   deep: '0 8px 24px rgb(0 0 0 / 0.55)', glow: '0 0 12px currentColor' }
 const animations: Record<string, string> = { none: 'none', pulse: 'capsule-pulse 1.6s ease-in-out infinite',
