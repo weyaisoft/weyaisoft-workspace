@@ -125,7 +125,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # effects open_file and save_file, the file.opened event, the csv_read and csv_write ops, and a set step's error_code
 # and error_reason, so its catch can say why (goal 28e). Version 19 gives the app type its logic host and adds the
 # launcher type (goal 28f). Version 20 lets a page take placement.order, so it is ordered among the capsules that share
-# its parent like any other (#688); the rest of placement stays locked for a page.
+# its parent like any other (#688); the rest of placement stays locked for a page. Version 21 gives a variable its
+# as_of, the day its starting value was written for, so seeded dates move to today until the variable is set (#742).
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -144,7 +145,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  17: "ad7106a114f9ac5035e342e16d8f56d6d9b910e1ac44ec38ed59e042248b2202",
                  18: "9d80a703f2cbfb8fba594f4472491b0926f9095a833443b479fc330669144328",
                  19: "1b95e207e1366dd0fd5c1ae26f883136a6d927020ffa76be156112c678bc7c4c",
-                 20: "065fbf0e527fadb2c806ce15ac3b4e53ebb4374fc525c2a50f9c1b2cbe292114"}
+                 20: "065fbf0e527fadb2c806ce15ac3b4e53ebb4374fc525c2a50f9c1b2cbe292114",
+                 21: "97a98381ac8a2ff36d725f8e2207fea0bcabf79fbe16eade626471e3d316a041"}
 
 
 class ShippedCoreTests(unittest.TestCase):

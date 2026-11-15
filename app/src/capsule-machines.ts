@@ -262,6 +262,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const { clocks = new Map<string, ProgramClock>(), now = Date.now, lasting, effects: handle, woke, app } = host
   // Each timed program's clock, started at its first session; a hidden one whose runs_hidden isn't true stops it.
   const timings = timing(image), timed = timedPrograms(image), paused = new Set<string>(), wall = now()
+  // #742: whether any variable's starting value is written as of a day, so programs read it at the time now.
+  const dated = Object.values(image.capsules).some(c => c.declaration.logic?.op?.as_of !== undefined)
   for (const [program, { wall: walled }] of timings) {
     let clock = clocks.get(program)
     if (!clock) clocks.set(program, clock = { origin: wall, paused: 0 })
@@ -402,7 +404,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
   const evaluate = (program: string): Record<string, unknown> => {
     try {
       const clock = timed.has(program) ? clocks.get(program) : undefined
-      if (!clock) return session.evaluate(program).outputs ?? {}
+      // A program reading a variable with as_of reads it at the time now (#742), so its dates stand where today puts them.
+      if (!clock) return session.evaluate(program, {}, dated ? now() : undefined).outputs ?? {}
       if (!replayed.has(program)) { replayed.add(program); session.evaluate(program, {}, clock.origin) }
       const evaluation = session.evaluate(program, {}, timeOf(clock))
       // A program's own timer is kept as a script's is, so a new session or a reload keeps its phase (goal 28d).
@@ -472,7 +475,11 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (binding?.source.kind === 'output') return output(...outputRef(binding.source.ref))
     if (binding?.source.kind !== 'variable') return undefined
     const variable = binding.source.ref
-    return shared.has(variable) ? shared.get(variable) : image.capsules[variable]?.declaration.logic?.op?.value
+    if (shared.has(variable)) return shared.get(variable)
+    const op = image.capsules[variable]?.declaration.logic?.op
+    // #742: a starting value written as of a day has its dates moved to today, by the runtime that runs it.
+    if (op?.as_of === undefined || !session.starting) return op?.value
+    return session.starting([variable], now()).values[variable]
   }
   // Each script that starts on an event, with its trigger step, found once for the session; and each that starts on a
   // button trigger, by the capsule it names. An event trigger hears the event only from the capsules it names (from).

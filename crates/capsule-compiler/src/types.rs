@@ -1799,6 +1799,14 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     &mut values,
                 );
             }
+            // A variable's as_of is the day its starting value was written for, in its zone (#742): a calendar date
+            // and a zone the pinned tzdata has, so the runtime can move the value's dates to today.
+            if name == "variable" && o.get("as_of").is_some() {
+                for (field, kind) in [("date", "date"), ("zone", "zone")] {
+                    let at = format!("{op_path}.as_of.{field}");
+                    value(w, schemas, &json!({ "kind": kind }), &o["as_of"][field], id, &at, errors, &mut values);
+                }
+            }
             let timeout = if name == "effect" {
                 Some("logic.effect_timeout_ms")
             } else if EVENT_WAITS.contains(&name) {

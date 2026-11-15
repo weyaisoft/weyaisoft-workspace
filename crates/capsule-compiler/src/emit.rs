@@ -253,6 +253,10 @@ fn residual(
     if o.get("value").is_some() {
         typed(w, &o["value_type"], &o["value"], "/declaration/logic/op/value", &mut found)
     }
+    // A variable's as_of names the zone its starting value's dates move in (#742), whose rules the image pins.
+    if let Some(zone) = o["as_of"]["zone"].as_str() {
+        found.zones.insert(zone.into());
+    }
     refs
 }
 fn digest(schemas: &Schemas, kinds: &BTreeSet<String>) -> Result<String, Diagnostic> {
