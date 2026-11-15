@@ -3,7 +3,7 @@
   "parent_id": "hud.notifications",
   "kind": "button",
   "label": "Hide everything",
-  "description": "Hides every dock but this one until you press it again (it then reads Show everything).",
+  "description": "Hides every dock but Notifications, or shows them again.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -18,12 +18,14 @@
       "off": {
         "label": "Hide everything",
         "icon": "icon.hide",
-        "look": "normal"
+        "look": "normal",
+        "tooltip": "Hides every dock but this one; press again to show them."
       },
       "on": {
         "label": "Show everything",
         "icon": "icon.show",
-        "look": "normal"
+        "look": "normal",
+        "tooltip": "Shows every dock again."
       }
     }
   },

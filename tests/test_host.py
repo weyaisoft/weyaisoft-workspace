@@ -1063,7 +1063,8 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual(host.wanted(), ["hud.notifications"], logged)
         state = model["view"]["states"][hide]
         self.assertEqual((state, model["nodes"][hide]["fields"]["states"][state]),
-                         ("on", {"label": "Show everything", "icon": "icon.show", "look": "normal"}))
+                         ("on", {"label": "Show everything", "icon": "icon.show", "look": "normal",
+                                "tooltip": "Shows every dock again."}))
         self.assertIn("icon.show", model["assets"])  # Drawn, not its first letter.
         self.assertEqual(model["problems"], [])
         self.assertEqual(sorted(Host(self.store, self.perms, Behaviours(self.store, self.perms, self.hud.registry),
