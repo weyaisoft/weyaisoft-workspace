@@ -9,7 +9,7 @@
 import { type ReactNode, act, createElement } from "react";
 import { vi } from "vitest";
 
-import { SignIn, UserProfile } from "../../src/components/index.js";
+import { UserProfile } from "../../src/components/index.js";
 import { useReverification } from "../../src/index.js";
 import { type Localization, defaultLocalization as en } from "../../src/localization/index.js";
 import type { PublicConfig } from "../../src/provider/index.js";
@@ -32,7 +32,6 @@ const QR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d=
 const STARTED = ok({ secret: DIGIT_KEY, uri: URI, qrSvg: QR });
 const CODES = ["10234-56789", "21345-67890", "32456-78901", "43567-89012", "54678-90123", "65789-01234", "76890-12345", "87901-23456", "98012-34567", "09123-45678"];
 const CODE = "654321";
-const SIGNED_IN = ok({ accessToken: "a.b.c", expiresAt: NOW + 900_000, redirect: "/" });
 const REVERIFIED = ok({ done: true, accessToken: "a.b.c", expiresAt: NOW + 300_000 });
 const NEEDS_CONFIRMING = refused(403, "reverification_required");
 const FAILED = refused(500, "server_error");
