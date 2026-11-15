@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 113,
+  "revision": 114,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37336,14 +37336,14 @@
         {
           "id": "REQ-0170",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0170 r1: SignIn's password step, SignUp and the reset screens."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0171",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0171 r1: the profile's sections and the admin block."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "ARC-0104",
@@ -39729,14 +39729,14 @@
         {
           "id": "REQ-0170",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0170 r1: SignIn's password step, SignUp and the reset screens."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0171",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0171 r1: the profile sections and the admin block."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0104",
@@ -39859,14 +39859,14 @@
         {
           "id": "REQ-0170",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0170 r1: the sign-in, sign-up and reset screens."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0171",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0171 r1: the profile sections and the admin page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0104",
@@ -39979,14 +39979,14 @@
         {
           "id": "REQ-0170",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0170 r1: the screens this compares with the mockup."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0170 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0171",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0171 r1: the sections and the admin block."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0104",
