@@ -41,7 +41,8 @@ class FakeCapture:
         for i, t in enumerate(job["sheet"]["tiles"]):
             nodes = {nid: [10, i * 100 + 10, 34, 34] for f in t["frames"] for nid in f["model"]["nodes"]}
             tiles.append({"caption": t["caption"], "box": [0, i * 100, 400, 90], "nodes": nodes, "problems": []})
-        return {"png": PNG + json.dumps(len(tiles)).encode(), "width": 400, "height": 100 * len(tiles),
+        png = PNG + json.dumps([t["caption"] for t in tiles]).encode()  # One image per sheet, as a capture makes.
+        return {"png": png, "width": 400, "height": 100 * len(tiles),
                 "report": {"tiles": tiles, "problems": []}}
 
 
@@ -154,6 +155,47 @@ class RenderTests(unittest.TestCase):
         status, body = self.tool("render", {"nodes": ["tool.describe"]}, self.alpha)
         self.assertEqual((status, body["error"].split(":")[0]), (400, "not_for_kind"), body)
         self.assertEqual(len(self.capture.jobs), 0)
+
+    def test_a_render_checks_every_node_it_draws_and_a_pin_the_commenter_may_not_see(self):
+        # Review A (IMP-0011): a deny on one key of a dock was skipped when the dock was drawn whole.
+        key = self.store.get("hud.control.theme")
+        self.store.update(key["id"], {"permissions": [{"who": "agent:beta", "what": "*", "answer": "deny"}]},
+                          key["revision"])
+        status, body = self.tool("render", {"nodes": ["hud.control"]}, self.beta)
+        self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
+        self.assertEqual(len(self.capture.jobs), 0)
+        # alpha may draw it; beta may not pin a comment to the key it is refused.
+        status, made = self.tool("render", {"nodes": ["hud.control"]}, self.alpha)
+        self.assertEqual(status, 200, made)
+        status, saved = self.tool("render_save", {"render": made["render"]}, self.alpha)
+        self.assertEqual(status, 200, saved)
+        status, body = self.tool("render_comment", {"render": made["render"], "text": "x",
+                                                    "pin": {"node": "hud.control.theme"}}, self.beta)
+        self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
+        self.assertEqual([c for c in self.store.children(made["render"]) if c["kind"] == "comment"], [])
+
+    def test_render_limits_are_data_and_unsaved_images_do_not_pile_up(self):
+        # Review A (IMP-0011): any agent could ask for unbounded tiles or monitor pixels, and every unsaved image
+        # stayed on disk for good.
+        style = self.store.get("style.render")
+        options = {**style["fields"]["options"], "limits": {"tiles": 4, "pixels": 4_000_000, "unsaved": 2}}
+        self.store.update(style["id"], {"fields": {**style["fields"], "options": options}}, style["revision"])
+        status, body = self.tool("render", {"nodes": ["hud.control"], "themes": ["*"]}, self.alpha)
+        self.assertEqual((status, body["error"].split(":")[0]), (400, "refused"), body)
+        status, body = self.tool("render", {"scene": True, "monitor": {"width": 3840, "height": 2160}}, self.alpha)
+        self.assertEqual((status, body["error"].split(":")[0]), (400, "refused"), body)
+        self.assertEqual(len(self.capture.jobs), 0)
+        made = []
+        for states in (["normal"], ["hover"], ["edit"]):
+            status, body = self.tool("render", {"nodes": ["hud.control"], "states": states}, self.alpha)
+            self.assertEqual(status, 200, body)
+            made.append(body)
+        self.assertFalse(Path(made[0]["image"]["path"]).exists())  # The oldest unsaved image is gone...
+        status, body = self.tool("render_save", {"render": made[0]["render"]}, self.alpha)
+        self.assertEqual(status, 404, body)  # ...and can no longer be saved.
+        self.assertTrue(Path(made[2]["image"]["path"]).is_file())
+        status, body = self.tool("render_save", {"render": made[1]["render"]}, self.alpha)
+        self.assertEqual(status, 200, body)
 
 
 if __name__ == "__main__":

@@ -434,7 +434,13 @@ class Tools:
     def render_make(self, call):
         a = call.args
         named = set(a.get("nodes") or []) | {a[k] for k in ("compare", "saved") if a.get(k)}
-        touched = [self.node(call, node_id) for node_id in self.renders.touches(a)]
+        touched = []
+        for node_id in self.renders.touches(a):
+            node = self.store.get(node_id)
+            if node is None or not self.visible(call.caller, node):  # Never the id of a node the caller cannot see.
+                raise Refused(404, "not_found", f"no node {node_id!r}" if node_id in named
+                              else "the render would draw nodes you cannot see")
+            touched.append(node)
         for node in touched:
             if node["id"] in named:
                 self.kind_allows(call, node)
@@ -455,9 +461,15 @@ class Tools:
         return {"answer": "allow", **self.renders.save(call.caller, call.args, home["id"])}
 
     def _saved_render(self, call):
+        """The saved render's permission, and for a comment pinned to an element, that element's too: a comment is
+        never pinned to a node the caller may not see."""
         node = self.node(call, call.args["render"])
         self.kind_allows(call, node)
-        return self.permit(call, [node["id"]], [call.permission])
+        nodes = [node["id"]]
+        pinned = (call.args.get("pin") or {}).get("node")
+        if pinned and self.store.get(pinned) is not None:  # An element since deleted is only a place in the image.
+            nodes.append(self.node(call, pinned)["id"])
+        return self.permit(call, nodes, [call.permission])
 
     def render_label(self, call):
         return self._saved_render(call) or {"answer": "allow", **self.renders.label(call.caller, call.args)}

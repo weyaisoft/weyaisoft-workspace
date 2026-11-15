@@ -10,7 +10,7 @@ read (its `scene_snapshot` capture call).
 
 - **Off-screen capture with WebView2 itself** (`synapse_hud/core/capture.py`). Each render runs
   `python -m synapse_hud.core.capture FOLDER` as a hidden child process (`CREATE_NO_WINDOW`). The child locks the
-  foreground (`LockSetForegroundWindow`, unlocked when it ends), opens one pywebview window created hidden as a tool
+  foreground (`LockSetForegroundWindow`) only until pywebview's first show of the new window is over (review A), opens one pywebview window created hidden as a tool
   window (`WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`), shows it without activation at -32000, -32000, sizes the page to the
   sheet (DevTools `Emulation.setDeviceMetricsOverride`, at the monitor's scale) and captures it with
   `Page.captureScreenshot` from the surface, beyond the window's viewport. The temp folder holds only copies of the
@@ -30,11 +30,13 @@ read (its `scene_snapshot` capture call).
   (cut-off and clipped content, overlaps, leaving the tile, missing icons, icon contrast below 3:1 and text below
   4.5:1 over what is really under it). Problems are always reported, drawn when the layer is on. Before and after
   (`compare`) sets two renders side by side and outlines the changed areas on both. Text over a theme's gradient
-  header (a background image) is not measured by colour and is not reported.
+  header is measured against each of the gradient's colour stops (review A); only text over a picture (`url()`) is
+  not measured.
 - **Everything that can change is data.** `style.render` (store.styles) holds every colour, size and font the page
   uses, which view each state name stands for (normal, hover, pressed, menu, tooltip, edit; any other name is a
   button state), the problem rules and selectors, how a change is found (cell, threshold, join, pad), the save store,
-  the default monitor, columns, capture timeout, the icon dock, the page's words and the time zone shown (Europe/London).
+  the default monitor, columns, capture timeout, the limits (`limits`: 256 tiles and 50,000,000 pixels per render, 20
+  unsaved renders kept per caller; review A), the icon dock, the page's words and the time zone shown (Europe/London).
   `render.css` names no colour or size of its own.
 - **Records.** `store.renders` holds saved renders and their images (asset records `<render>.image` and, after a
   comparison, `<render>.compare`). `kind.render` gained `tiles` (where each tile and element sits), `problems`,
@@ -82,7 +84,8 @@ render window taking the foreground as its handle was made; the foreground lock 
 ### TST-0016 sheet (for the owner's check)
 
 `render-tool/tst16-sheet.png`: the Control dock in normal, hover and edit across all 21 themes (63 tiles), ids and
-bounds on, no problems found. Saved with labels `tst-0016` and `control dock` and a comment pinned to the Theme key;
+bounds on. The implementor's run found no problems; review A's rerun, with text over gradient headers measured,
+reports two edit-mode titles: Acrylic Night 3.12:1 and Rosé Pine Dawn 4.41:1 (theme data, for triage). Saved with labels `tst-0016` and `control dock` and a comment pinned to the Theme key;
 `render-tool/tst16-saved-view.png` is the saved render as the tool shows it, with the labels and the pinned comment.
 Made before any record was changed, so it shows the shipped dock.
 
@@ -94,5 +97,34 @@ Impeccable detector on `render.html`, `render.css`, `render.js`: 0 anti-patterns
 - BRN-0018's later layers (tree outline, inputs and outputs, token sources, allowed per agent, hidden elements,
   monitor map) are only noted.
 - the owner's own TST-0016 check on his PC waits for IMP-0014.
-- Rosé Pine Dawn's edit-mode title measured 4.41:1 before the gradient rule (its title sits over a background image);
-  it is no longer measured by colour. Worth a theme check in triage.
+- Acrylic Night's (3.12:1) and Rosé Pine Dawn's (4.41:1) edit-mode titles over their gradient headers: theme data,
+  for triage.
+
+## Review A (security size, round 1)
+
+Fixes, each with a regression test in `tests/test_render.py` that failed on the old code (all but the capture ones):
+
+- A render checks the tool's permission on every node it draws: the dock and branch an element is drawn in and all a
+  dock, element or scene dock holds. A deny on one key no longer leaks through a render of its dock.
+- Nodes drawn but not visible to the caller (a sealed store's entries) are refused without naming them.
+- A comment pinned to an element needs the commenter's permission on that element too.
+- Limits are data (`style.render` options `limits`): tiles per render and a scene's monitor pixels are refused before
+  capture; the capture child refuses an image over the pixel limit before WebView2 captures it; each caller keeps its
+  newest 20 unsaved renders, and older ones are dropped with their image files unless a record or a kept render still
+  uses them.
+- The foreground lock is held only until pywebview's first show of the window is over (the form's `Shown` event),
+  then released; the unlock in `finally` stays.
+
+Proof in a Cua Windows VM on linux-host (`synhud-imp11-ra`, Windows Server 2022, WebView2 157.0.4341.60 from
+Microsoft's bootstrapper, signature `Valid`; deleted afterwards), sampling every 5 ms from another process whether the
+system-wide lock was free during a two-tile render:
+
+| | Render | Lock held | Foreground changed |
+| --- | --- | --- | --- |
+| Before (02cb759 + main) | 3.73 s | 0.09 s to 3.41 s, the whole render | no |
+| After | 1.65 s | 0.09 s to 0.57 s, until the window's first show | no |
+
+A process holding the lock and then killed (as a crash or `capture()`'s timeout kills a hung child) no longer holds
+it: another process could take the lock straight after. With `limits.pixels` set to 1000 the child refused the
+624 x 249 sheet. `tests/visual/render_tool_vm.py` rerun on the fixed code: every call 200, no new window on the screen,
+the foreground never changed.

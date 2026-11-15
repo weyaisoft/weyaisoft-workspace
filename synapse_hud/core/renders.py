@@ -10,15 +10,18 @@ measurements (ids, bounds, gaps, alignment guides, problems), and before and aft
 
 Everything that can change is data: the style record style.render holds the sheet's look, the layer colours and sizes,
 which view each state name stands for, the problem rules, how a change is found, the store renders are saved in and
-the defaults (monitor size, columns). A render the caller has not saved is kept here until render_save saves it as a
-render record with its image as an asset record (and, after a comparison, the side-by-side image too); labels and
-comments are written to the saved records. Nothing here checks permissions: the tool layer does that first.
+the defaults (monitor size, columns) and the limits (tiles and pixels per render, unsaved renders kept per caller). A
+render the caller has not saved is kept here until render_save saves it as a render record with its image as an asset
+record (and, after a comparison, the side-by-side image too), or until the caller's newer unsaved renders push it out
+and its image files are deleted; labels and comments are written to the saved records. Nothing here checks
+permissions: the tool layer does that first.
 """
 from __future__ import annotations
 
 import base64
 import json
 import secrets
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -56,6 +59,8 @@ class Renders:
         self.capture = capture
         self.tree = Tree(store)
         self.made = {}  # Render id -> what render_save writes, until it is saved.
+        self.kept = {}  # Caller -> [(render id or None, [image files])], oldest first, until saved or dropped.
+        self.lock = threading.Lock()
 
     # The style record.
 
@@ -69,19 +74,34 @@ class Renders:
     # What a render touches (the tool layer checks each for the caller first).
 
     def touches(self, args):
-        """Every node a render draws or reads, in order: the subjects with a store's entries, the scene's docks, the
-        themes and the saved renders it compares with or shows."""
+        """Every node a render draws or reads, in order: the subjects, then everything drawn with them (a store's
+        entries, the dock and branch an element is drawn in, all a dock or element holds, the scene's docks and all
+        they hold), the themes and the saved renders it compares with or shows."""
         out = []
         for node_id in args.get("nodes") or []:
             out.append(node_id)
             node = self._get(node_id)
             if node["kind"] == "store":
-                out += [c["id"] for c in self.store.children(node_id) if self._drawable(c) or c["kind"] == "asset"]
+                for c in self.store.children(node_id):
+                    if self._drawable(c) or c["kind"] == "asset":
+                        out += self._drawn(c)
+            else:
+                out += self._drawn(node)
         if args.get("scene"):
-            out += [d["id"] for d in drawing.shown_docks(self.store)]
+            for d in drawing.shown_docks(self.store):
+                out += [n["id"] for n in self.tree.subtree(d["id"])]
         out += self.themes(args)
         out += [args[k] for k in ("compare", "saved") if args.get(k)]
         return list(dict.fromkeys(out))
+
+    def _drawn(self, node):
+        """The nodes a tile of node draws: an icon alone; else its dock down to it, and all it holds."""
+        if node["kind"] == "asset":
+            return [node["id"]]
+        path = self.tree.path(node["id"])
+        docks = [i for i, n in enumerate(path) if n["kind"] == "dock"]
+        above = [n["id"] for n in path[docks[-1]:-1]] if docks else []
+        return above + [n["id"] for n in self.tree.subtree(node["id"])]
 
     def themes(self, args):
         asked = args.get("themes") or [theme_in_use(self.store)["id"]]
@@ -123,12 +143,20 @@ class Renders:
             nodes += [i["subject"] for i in items if i["subject"] not in nodes]
         if not tiles:
             raise RenderError("there is nothing to draw: name docks, elements, a store or its icons, or the scene")
+        limits = o["limits"]
+        if len(tiles) > limits["tiles"]:
+            raise RenderError(f"{len(tiles)} tiles is more than one render draws ({limits['tiles']}, style.render "
+                              f"options.limits.tiles): ask for fewer subjects, states or themes")
+        if args.get("scene") and monitor["width"] * monitor["height"] * monitor["scale"] ** 2 > limits["pixels"]:
+            raise RenderError(f"a {monitor['width']} x {monitor['height']} monitor at scale {monitor['scale']} is more "
+                              f"pixels than one render draws ({limits['pixels']}, style.render options.limits.pixels)")
         columns = args.get("columns") or (len(states) if len(states) > 1 else min(len(tiles), o["columns"]))
         names = ", ".join(nodes[:3]) + (f" and {len(nodes) - 3} more" if len(nodes) > 3 else "")
         title = args.get("title") or (f"{names}: {len(states)} state{'s' * (len(states) != 1)} in "
                                       f"{len(themes)} theme{'s' * (len(themes) != 1)}")
         note = "Layers: " + (", ".join(layers) if layers else (o.get("words") or {}).get("nothing", "none"))
         job = {"mode": "sheet", "style": st, "title": title, "note": note, "scale": monitor["scale"],
+               "max_pixels": limits["pixels"],
                "sheet": {"columns": columns, "layers": layers, "storyboard": "storyboard" in layers, "tiles": tiles}}
         subject = {"nodes": nodes, "states": list(states), "themes": themes, "layers": layers,
                    "scene": bool(args.get("scene")), "compare": args.get("compare")}
@@ -299,7 +327,7 @@ class Renders:
         st = self.style()
         timeout = st["options"]["capture_timeout_s"]
         if args.get("saved"):
-            return self._show_saved(args["saved"], st, timeout)
+            return self._show_saved(caller, args["saved"], st, timeout)
         job, subject = self.plan(args)
         shot = self.capture(job, timeout)
         scale = job["scale"]
@@ -316,7 +344,7 @@ class Renders:
             before = self._saved(args["compare"])
             before_png = self._image_bytes(before["fields"]["image"])
             words = st["options"]["words"]
-            cjob = {"mode": "compare", "style": st, "scale": scale,
+            cjob = {"mode": "compare", "style": st, "scale": scale, "max_pixels": st["options"]["limits"]["pixels"],
                     "title": f"{words['before']} and {words['after'].lower()}: {', '.join(subject['nodes'])}",
                     "note": "", "compare": {
                         "before": {"src": _data_url(before_png), "caption": f"{words['before']}: {before['id']}",
@@ -327,10 +355,30 @@ class Renders:
             compare_sha = self.store.add_file(cshot["png"])
             reply["compare_image"] = self._image(compare_sha, cshot)
             reply["changes"] = [[round(v, 1) for v in box] for box in cshot["report"]["changes"]]
-        self.made[render_id] = {"caller": caller, "subject": subject, "made_at": made_at.isoformat(timespec="seconds"),
-                                "image": sha, "compare_image": compare_sha, "tiles": tiles, "problems": problems,
-                                "title": job["title"], "note": job["note"]}
+        with self.lock:
+            self.made[render_id] = {"caller": caller, "subject": subject,
+                                    "made_at": made_at.isoformat(timespec="seconds"), "image": sha,
+                                    "compare_image": compare_sha, "tiles": tiles, "problems": problems,
+                                    "title": job["title"], "note": job["note"]}
+            self._keep(caller, render_id, [sha, compare_sha], st)
         return reply
+
+    def _keep(self, caller, render_id, files, st):
+        """Keep the caller's newest unsaved images (style.render options.limits.unsaved); older ones are dropped and
+        their files deleted unless a record or another kept render still uses them. Called holding self.lock."""
+        kept = self.kept.setdefault(caller, [])
+        kept.append((render_id, [f for f in files if f]))
+        while len(kept) > st["options"]["limits"]["unsaved"]:
+            old_id, old_files = kept.pop(0)
+            self.made.pop(old_id, None)
+            used = {f for k in self.kept.values() for _, fs in k for f in fs}
+            used |= {(a["fields"].get("source") or {}).get("file") for a in self.store.nodes("asset")}
+            for sha in old_files:
+                if sha not in used:
+                    try:
+                        self.store.file_path(sha).unlink()
+                    except OSError:
+                        pass
 
     def _tile_report(self, tile, scale):
         def px(box):
@@ -358,7 +406,7 @@ class Renders:
         except OSError:
             raise RenderError(f"the image file of {asset_id} is missing") from None
 
-    def _show_saved(self, render_id, st, timeout):
+    def _show_saved(self, caller, render_id, st, timeout):
         """A saved render as the owner sees it: its image with its labels and its comments pinned on it."""
         rec = self._saved(render_id)
         f = rec["fields"]
@@ -375,12 +423,15 @@ class Renders:
             comments.append({"n": n, "text": c["fields"]["text"], "by": c["fields"]["by"], "at": c["fields"]["at"],
                              "pin": shown, "node": (pin or {}).get("node")})
         scale = 1
-        job = {"mode": "saved", "style": st, "scale": scale, "title": rec["label"], "note": rec["description"],
+        job = {"mode": "saved", "style": st, "scale": scale, "max_pixels": st["options"]["limits"]["pixels"],
+               "title": rec["label"], "note": rec["description"],
                "saved": {"src": _data_url(png), "id": render_id, "labels": f["labels"], "by": f["made_by"],
                          "at": f["made_at"], "width": f["subject"]["width"], "height": f["subject"]["height"],
                          "comments": comments}}
         shot = self.capture(job, timeout)
         sha = self.store.add_file(shot["png"])
+        with self.lock:
+            self._keep(caller, None, [sha], st)
         return {"render": render_id, "image": self._image(sha, shot), "compare_image": None, "saved": True,
                 "subject": f["subject"], "tiles": f.get("tiles") or [], "problems": f.get("problems") or [],
                 "changes": []}
@@ -396,6 +447,10 @@ class Renders:
     # Saving, labels and comments.
 
     def save(self, caller, args, store_id):
+        with self.lock:  # An image is not dropped while its render is being saved.
+            return self._save(caller, args, store_id)
+
+    def _save(self, caller, args, store_id):
         made = self.made.get(args["render"])
         if made is None or (made["caller"] != caller and caller != OWNER):
             raise NotFound(f"no unsaved render {args['render']} of yours; render it again")
@@ -426,6 +481,8 @@ class Renders:
                            "compare_image": f"{render_id}.compare" if made["compare_image"] else None,
                            "tiles": made["tiles"], "problems": [p[:500] for p in made["problems"]]}})
         del self.made[render_id]
+        for k in self.kept.values():
+            k[:] = [e for e in k if e[0] != render_id]
         return {"saved": render_id, "store": store_id, "image": f"{render_id}.image",
                 "compare_image": done["fields"]["compare_image"], "labels": labels, "revision": done["revision"]}
 

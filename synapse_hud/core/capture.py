@@ -3,10 +3,10 @@ own capture, so the image comes from the same engine as the live window, with no
 
 capture(job, timeout_s) copies the render page (render.html, render.js, render.css) and the drawing engine (draw.js,
 draw.css) into a new temp folder with the job as job.js, and runs `python -m synapse_hud.core.capture FOLDER` as a
-hidden child process (CREATE_NO_WINDOW). The child locks the foreground (LockSetForegroundWindow, unlocked when it ends), then
-opens one pywebview window, created hidden as a tool window (WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, set before pywebview
-first shows it) and shown without activation at -32000, -32000: it never becomes the foreground window, has no taskbar
-or Alt+Tab tile and is on no monitor, but WebView2 draws it. When the page has drawn (window.RENDER), the
+hidden child process (CREATE_NO_WINDOW). The child opens one pywebview window, created hidden as a tool window
+(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, set before pywebview first shows it, with the foreground locked only until that
+first show is over; see main) and shown without activation at -32000, -32000: it never becomes the foreground window,
+has no taskbar or Alt+Tab tile and is on no monitor, but WebView2 draws it. When the page has drawn (window.RENDER), the
 child sizes the page to the sheet (DevTools Emulation.setDeviceMetricsOverride, at the monitor's scale) and captures
 it (Page.captureScreenshot from the surface, beyond the window's viewport), writes out.png and report.json and closes.
 The temp folder is removed afterwards. The window, the process and the folder last only as long as one render.
@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -112,6 +113,10 @@ def _run(win, folder):
         if result.get("error"):
             raise CaptureError(result["error"])
         width, height, scale = int(result["width"]), int(result["height"]), float(result["scale"])
+        most = int(win.evaluate_js("window.JOB.max_pixels || 0"))
+        if not 0 < width * height * scale * scale <= most:
+            raise CaptureError(f"a {round(width * scale)} x {round(height * scale)} image is more pixels than one "
+                               f"render draws ({most}, style.render options.limits.pixels)")
         _cdp(win, "Emulation.setDeviceMetricsOverride",
              {"width": width, "height": height, "deviceScaleFactor": scale, "mobile": False})
         shot = _cdp(win, "Page.captureScreenshot",
@@ -130,20 +135,31 @@ def _run(win, folder):
 def main(folder):
     import ctypes
     user32 = ctypes.windll.user32
-    # WinForms makes a new form the foreground window as its handle is made, before any hook runs, when this process
-    # may set the foreground (it was started by the foreground process). Locking first stops that; a process without
-    # that right cannot take the foreground anyway, and its lock call simply fails.
-    locked = user32.LockSetForegroundWindow(LSFW_LOCK)
+    # pywebview's hidden start shows the new form (at opacity 0) and hides it again; when this process may set the
+    # foreground (started by the foreground process, or no input for the foreground lock timeout) that show makes it
+    # the foreground window. Locking first stops that; a process without that right cannot take the foreground anyway,
+    # and its lock call simply fails. The lock is system-wide, so it is held only until that first show is over (the
+    # form's Shown event): from then on the window is a non-activating tool window shown without activation, and
+    # the owner's own programs can come forward while the render draws. Windows drops the lock if this process dies.
+    locked = bool(user32.LockSetForegroundWindow(LSFW_LOCK))
+    held = threading.Lock()
+
+    def unlock():
+        nonlocal locked
+        with held:
+            if locked:
+                locked = False
+                user32.LockSetForegroundWindow(LSFW_UNLOCK)
+    folder = Path(folder)
     try:
         import webview
-        folder = Path(folder)
         win = webview.create_window("Synapse HUD render", url=(folder / "render.html").as_uri(), x=OFF_SCREEN,
                                     y=OFF_SCREEN, width=640, height=480, hidden=True, focus=False, frameless=True)
         win.events.before_show += _tool_window
+        win.events.shown += unlock
         webview.start(_run, (win, folder))
     finally:
-        if locked:
-            user32.LockSetForegroundWindow(LSFW_UNLOCK)
+        unlock()
     return 0 if (folder / "out.png").exists() else 1
 
 

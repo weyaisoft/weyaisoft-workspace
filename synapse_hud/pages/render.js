@@ -75,25 +75,37 @@
     return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
   }
   function ratio(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
-  // The flat colours under e, from the stage down; a key's tint is laid over its fill. null when something under e
-  // is an image (a theme's gradient header), which colours alone cannot measure.
+  // The colours under e, from the stage down, each layer a list of the colours it may be at that spot: a flat colour,
+  // or a gradient's colour stops (a theme's gradient header); a key's tint is laid over its fill. null when something
+  // under e is a picture (url()), which colours cannot measure.
   function backs(e, stop) {
     var layers = [];
     for (var n = e; n && n.nodeType === 1 && n !== stop; n = n.parentElement) {
-      var cs = getComputedStyle(n), key = n.classList.contains("key");
-      if (cs.backgroundImage !== "none" && !key) return null;
-      layers.unshift.apply(layers, [cs.backgroundColor].concat(key ? keyTint(n) : []));
+      var cs = getComputedStyle(n), key = n.classList.contains("key"), mine = [[cs.backgroundColor]];
+      if (cs.backgroundImage !== "none" && !key) {
+        var stops = cs.backgroundImage.match(/\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^()]*\)/g);
+        if (/url\(/.test(cs.backgroundImage) || !stops) return null;
+        mine.push(stops);
+      }
+      layers.unshift.apply(layers, mine.concat(key ? keyTint(n).map(function (c) { return [c]; }) : []));
     }
     return layers;
   }
-  // The worst contrast of e's colour over what lies under it, over each of the desk's colours (the desk is a gradient).
+  function picks(layers, fn) {  // fn(flat colours) for every pick of one colour per layer.
+    (function go(i, picked) {
+      if (i === layers.length) return fn(picked);
+      layers[i].forEach(function (c) { go(i + 1, picked.concat([c])); });
+    })(0, []);
+  }
+  // The worst contrast of e's colour over what lies under it, over each of the desk's colours (the desk is a gradient)
+  // and each colour stop of a gradient under it.
   function worst(e, stage) {
     var fg = getComputedStyle(e).color, layers = backs(e, stage), cs = getComputedStyle(stage), low = Infinity;
     if (layers === null) return Infinity;
     var desk = stage.classList.contains("light") ? ["--r-desk-light-1", "--r-desk-light-2", "--r-desk-light-3"] : ["--r-desk-1", "--r-desk-2", "--r-desk-3"];
     desk.forEach(function (v) {
       var d = cs.getPropertyValue(v).trim();
-      low = Math.min(low, ratio(paint(d, layers.concat([fg])), paint(d, layers)));
+      picks(layers, function (flat) { low = Math.min(low, ratio(paint(d, flat.concat([fg])), paint(d, flat))); });
     });
     return low;
   }
