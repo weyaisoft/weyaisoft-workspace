@@ -752,24 +752,26 @@ console.log(draws);
 
     def test_control_and_notifications_sit_on_the_layout_grid_from_settings(self):
         """Synapse_Overlay layouts/desk.json: cell cog-size (32) plus frame 12, gap 8, the cog group at cog-corner
-        (top_right) inset cog-offset (12); the control dock at cell 0 spanning 10, the bell at cell 10 spanning 3. Here
-        the grid is the dock kind's grid setting and each dock's cell its placement.grid; the HUD had fixed seed numbers
-        (-16, 16 and the bell beside Control)."""
+        (top_right) inset cog-offset (12); the control dock at cell 0. Here the grid is the dock kind's grid setting and
+        Control's cell its placement.grid; the HUD had fixed seed numbers (-16, 16). The bell sits right beside Control,
+        the grid's gap apart, at any Control width (the HUD's Control fits only its shown buttons, so a grid cell of its
+        own left the bell 134 px away)."""
         control, bell = (self.hud.tree.settings(d)["values"] for d in ("hud.control", "hud.notifications"))
         self.assertEqual(control["grid"], {"cell": 32, "frame": 12, "gap": 8, "corner": "top_right", "inset": 12})
         self.assertEqual(control["placement"]["grid"], {"at": 0, "row": 0, "span": 10})
-        self.assertEqual(bell["placement"]["grid"], {"at": 10, "row": 0, "span": 3})
-        self.assertIsNone(bell["placement"]["beside"])
+        self.assertIsNone(bell["placement"]["grid"])
+        self.assertEqual(bell["placement"]["beside"], {"dock": "hud.control", "gap": bell["grid"]["gap"]})
         self.assertEqual(control["keep"], {"edge_parts": 3})
         work = MONITORS[1]["work"]
         for s in (1.0, 1.5):  # A scaling change: the same page px insets, at the new scale.
-            c = place.dock_rect(control["placement"], work, [386, 44], s, grid=control["grid"])
-            b = place.dock_rect(bell["placement"], work, [120, 44], s, grid=bell["grid"])
-            self.assertEqual((c[0] + c[2], c[1]), (work[2] - round(12 * s), round(12 * s)))
-            self.assertEqual((b[0] + b[2], b[1]), (work[2] - round(532 * s), round(12 * s)))
+            for width in (386, 252):
+                c = place.dock_rect(control["placement"], work, [width, 44], s, grid=control["grid"])
+                b = place.dock_rect(bell["placement"], work, [120, 44], s, c, bell["grid"])
+                self.assertEqual((c[0] + c[2], c[1]), (work[2] - round(12 * s), round(12 * s)))
+                self.assertEqual((b[0] + b[2], b[1]), (c[0] - round(8 * s), c[1]))
         # A changed grid setting moves them: data, not code.
-        moved = place.dock_rect(bell["placement"], work, [120, 44], 1.0, grid={**bell["grid"], "cell": 40})
-        self.assertEqual(moved[0] + moved[2], work[2] - (12 + 10 * 60))
+        moved = place.dock_rect(control["placement"], work, [386, 44], 1.0, grid={**control["grid"], "inset": 20})
+        self.assertEqual(moved[0] + moved[2], work[2] - 20)
 
     def test_in_edit_mode_a_dock_of_buttons_keeps_its_row_where_it_was(self):
         """Synapse_Overlay host.py fit: the window grows up by the toolbar, so the row stays; with no room above it in

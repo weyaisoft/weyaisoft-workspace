@@ -12,11 +12,13 @@
   },
   "settings": {
     "placement": {
-      "grid": {
-        "at": 10,
-        "row": 0,
-        "span": 3
-      }
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8
+      },
+      "offset_x": 0,
+      "offset_y": 0
     }
   },
   "permissions": []
