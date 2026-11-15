@@ -12,7 +12,9 @@ run appends one line to the Fleet event log (bootstrap/EVENTS.md): the decision 
 the command text. After the verdict, an allowed call also gets the pre-tool reminders (reminders.py beside this
 file, when present; bootstrap/REMINDERS.md), which may hand the call back once with the reminder as the reason;
 the PostToolUse, PostCompact and UserPromptSubmit events go to them alone (the last to name skills the owner's
-message calls for), and an unblocked Stop goes to them after the hard lines.
+message calls for), and a Stop goes to them for the final reply's skill check (one block shared with the hard
+lines) and, when nothing blocked, for the record of handed-back calls not made again. A sub-agent start that runs gets the
+brief header (brief_header.md beside this file) added to the start of its brief, in the same output.
 Every Stop then goes to the turn-end reflection question (reflections.py beside this file, when present;
 bootstrap/REFLECTIONS.md), which may block the stop once to ask the agent why something in the turn happened.
 A project's own copy of this file stays silent for an event the PC's installed copy is registered to answer, so
@@ -1272,6 +1274,30 @@ def stdin_multiprocessing(command, tool, host):
     return None
 
 
+INTERPRETER = re.compile(r'(?:python|pypy)[0-9.]*|py|node')
+RUNS_SOMETHING = ('-c', '-m', '-e', '-p', '--eval', '--print', '-', '-h', '-?', '--help', '-V', '-v', '--version',
+                  '--check', '-i', '--interactive')
+
+
+def bare_interpreter(command, tool, host):
+    """Stopped on every host: python or node with no script, no code and nothing fed to it opens an interactive
+    prompt. A tool call cannot type into it, and with no console Python's prompt fails and retries without end,
+    writing errors until the disk is full. A value-taking flag such as -X utf8 reads as a script here: a miss."""
+    items = commands(without_heredoc_bodies(command), tool == 'PowerShell')
+    if '<' in code_only(command, tool == 'PowerShell'):
+        return None  # Input redirected or a here-string: something is fed to it.
+    fed = False
+    for item in items:
+        name, args, stage = item['name'], item['args'], item['stage']
+        if name and INTERPRETER.fullmatch(name) and not fed and stage.get('heredoc') is None and \
+                all(a.startswith('-') and a.lower() not in RUNS_SOMETHING for a in args):
+            return Stop('%s with no script starts an interactive prompt, which a tool call cannot use: on Windows it '
+                        'fails and retries without end, filling the disk with errors. Give it a script file, -c "code" '
+                        'or -m module.' % name)
+        fed = bool(stage.get('piped'))
+    return None
+
+
 VERBS = ('Add', 'Clear', 'Compare', 'Compress', 'ConvertFrom', 'ConvertTo', 'Copy', 'Disable', 'Enable', 'Expand',
          'Export', 'Find', 'ForEach', 'Format', 'Get', 'Group', 'Import', 'Install', 'Invoke', 'Join', 'Measure', 'Move',
          'New', 'Out', 'Pop', 'Push', 'Read', 'Register', 'Remove', 'Rename', 'Resolve', 'Restart', 'Select', 'Set',
@@ -1341,6 +1367,7 @@ def bash_in_powershell(command, tool, host):
 ADVICE = [
     (long_command, 'always'),
     (stdin_multiprocessing, 'always'),
+    (bare_interpreter, 'always'),
     (powershell_in_bash, 'failure'),
     (backslash_path, 'failure'),
     (bash_in_powershell, 'failure'),
@@ -1467,33 +1494,53 @@ def rules_target(path, removal=False):
     return False
 
 
+SHARE_READERS = ('grep', 'rg', 'cat', 'head', 'tail', 'less', 'more', 'findstr', 'select-string', 'get-content',
+                 'type', 'git', 'gh')
+# Functions of the rules module that write the rules folder for the share with the home PC.
+SHARE_CODE = re.compile(r'share[_-]serve|\bshare\s*\(|keep_state|save_json|republish')
+
+
 def runs_rules_hook(item):
     """Whether a command runs the owner rules' prompt-hook entry point, the only path that approves a rule: the module
-    under any name with prompt-hook, the Codex adapter that runs it, or Python or Node code that calls it."""
+    under any name with prompt-hook, the Codex adapter that runs it, or Python or Node code that calls it or a function
+    that decides. Also the share with the home PC, whose receiving side (share-serve) takes a state to merge: any
+    command but a reader that names share-serve (ssh to the home included), the module run with share, or code that
+    calls the share functions."""
     name, args = item['name'] or '', item['args']
     runs_python = bool(PYTHON.fullmatch(name)) or name.endswith('.py') or name in RUN_WRAPPERS
     if runs_python and 'prompt-hook' in args:
         return True
+    if name.lower() not in SHARE_READERS and any('share-serve' in a for a in args):
+        return True
+    if runs_python and 'share' in args and any(re.search(r'owner[_-]rules', a) for a in [name, *args]):
+        return True
     if name in ('node', 'bun', 'deno') and any(base_name(a) == 'owner_rules_hook.cjs' for a in args):
         return True
     runs_code = bool(PYTHON.fullmatch(name)) or name == 'node'  # Else a heredoc written to a file.
-    return any((runs_code or 'owner_rules' in text) and re.search(r'prompt[_-]hook|owner_decides', text)
-               for _, text in inline_code(item))
+    return any(((runs_code or 'owner_rules' in text) and re.search(r'prompt[_-]hook|(?:owner|plain)_decides', text))
+               or ('owner_rules' in text and SHARE_CODE.search(text)) for _, text in inline_code(item))
 
 
 AGENT_CLIS = ('claude', 'codex', 'gemini', 'opencode', 'aider', 'cursor-agent', 'qwen', 'goose', 'amp', 'crush')
-DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+rules?[ \t]+#?\d', re.I | re.M)  # As owner_rules.DECISION.
-OWNER_WORDS = ('Only the owner writes "approve rule N" or "reject rule N": a session started with those words would '
-               'take them as his. Show him the proposal and let him reply.')
+# As owner_rules.DECISION, on any line: "approve rule 7", and "approve 7" with no word rule.
+DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+(?:rules?[ \t]+)?#?\d', re.I | re.M)
+# A first line that opens with a plain approval or rejection ("yes, I approve that", "approved"): wider than
+# owner_rules.PLAIN, so whatever that reads as the owner's decision is blocked here.
+PLAIN_LINE = re.compile(r'^[ \t]*(?:(?:yes|yeah|yep|yup|ok|okay|sure|i|fucking|bloody)\W+)*(?:approved?|reject(?:ed)?)\b', re.I)
+OWNER_WORDS = ('Only the owner approves or rejects a rule ("approve N", or a plain "yes, I approve that"): a session '
+               'started with those words would take them as his. Show him the proposal and let him reply.')
 
 
 def passes_decision(item):
     """Whether a command hands an agent CLI (claude -p, codex exec, ...) a message with a line that starts with the
-    owner's approval words: that session's prompt hook would take them as the owner's."""
+    owner's approval words, or that opens with a plain approval: that session's prompt hook would take them as the
+    owner's."""
     following = program(item['next']['words'])[0] if item['next'] else None
     if (item['name'] or '') not in AGENT_CLIS and following not in AGENT_CLIS:
         return False
-    return any(DECISION_LINE.search(text) for text in item['args'] + [item['stage']['heredoc'] or ''] if text)
+    texts = [text for text in item['args'] + [item['stage']['heredoc'] or ''] if text]
+    first = [next((line for line in text.splitlines() if line.strip()), '') for text in texts]
+    return any(DECISION_LINE.search(text) for text in texts) or any(PLAIN_LINE.match(line) for line in first)
 
 
 IN_PLACE = {'sed': re.compile(r'-[nErsuz]*i\S*|--in-place\S*'), 'perl': re.compile(r'-[pnlaswE0-9]*i\S*')}
@@ -1724,10 +1771,15 @@ def respond(event, host):
     if event.get('is_interrupt'):
         return None, None
     if kind == 'Stop':
+        # One hand-back at most: a hard line and the skills the reply calls for (reminders.replied, once per turn)
+        # share the same block, in that order, and the reflection question waits for a later stop.
         blocks = check_stop(event)
-        if blocks:
-            return ({'decision': 'block', 'reason': 'Fleet hard line (' + blocks[0][0] + '): ' + blocks[0][1]},
-                    {'decision': 'block', 'lines': [line for line, _ in blocks]})
+        named = reminder('replied', event, host)
+        reasons = ['Fleet hard line (' + blocks[0][0] + '): ' + blocks[0][1]] if blocks else []
+        reasons += [named] if named else []
+        if reasons:
+            return ({'decision': 'block', 'reason': '\n\n'.join(reasons)},
+                    {'decision': 'block', 'lines': [line for line, _ in blocks]} if blocks else None)
         return None, None
     blocks = check_tool(event, host) if kind == 'PreToolUse' else []
     names, text, stops = advise(event, host)
@@ -1752,10 +1804,71 @@ def respond(event, host):
         reason = '\n\n'.join(part for part in (extra, text) if part)
         return ({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                         'permissionDecisionReason': reason}}, advice)
+    # A sub-agent start that runs gets the brief header (bootstrap/REMINDERS.md), in the same one output.
+    output = {'hookEventName': kind}
+    updated = with_brief_header(event, host) if kind == 'PreToolUse' else None
+    if updated:
+        output['updatedInput'] = updated
+        if host == 'codex':  # Codex takes a rewritten input only with allow; Claude keeps its own permission flow.
+            output['permissionDecision'] = 'allow'
     if text or extra:
-        context = '\n\n'.join(part for part in (text, extra) if part)
-        return {'hookSpecificOutput': {'hookEventName': kind, 'additionalContext': context}}, advice
-    return None, advice
+        output['additionalContext'] = '\n\n'.join(part for part in (text, extra) if part)
+    return ({'hookSpecificOutput': output} if len(output) > 1 else None), advice
+
+
+BRIEF_HEADER_FILE = 'brief_header.md'
+BRIEF_HEADER_KEY = 'FLEET_BRIEF_HEADER'
+BRIEF_KEYS = {'Agent': 'prompt', 'Task': 'prompt', 'spawn_agent': 'message', 'mcp__t3-code__delegate_task': 'task'}
+
+
+def brief_header_off(cwd):
+    """FLEET_BRIEF_HEADER=off (or 0, false, no), read like FLEET_REMINDERS: environment, project .env, master.env."""
+    value = os.environ.get(BRIEF_HEADER_KEY) or ''
+    module = events_module()
+    if not value and module:
+        root = module.git_root(cwd)
+        value = ((module.read_env(os.path.join(root, '.env')) if root else {}).get(BRIEF_HEADER_KEY)
+                 or module.master_env().get(BRIEF_HEADER_KEY) or '')
+    return str(value).strip().lower() in ('off', '0', 'false', 'no')
+
+
+def with_brief_header(event, host):
+    """The tool input with the brief header (brief_header.md beside this file) at the start of a sub-agent brief, or
+    None to leave the call as it is: not a launch tool, switched off, no brief, no readable header, or a brief that
+    already starts with it. Logs whether it added the header or found it there, never the brief. Never raises."""
+    started = time.perf_counter()
+    try:
+        tool_name = str(event.get('tool_name') or '')
+        key = BRIEF_KEYS.get(tool_name if tool_name.startswith('mcp__') else tool_name.rsplit('__', 1)[-1])
+        tool_input = event.get('tool_input')
+        if not key or not isinstance(tool_input, dict) or not isinstance(tool_input.get(key), str):
+            return None
+        if brief_header_off(str(event.get('cwd') or os.getcwd())):
+            return None
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), BRIEF_HEADER_FILE)
+        if not os.path.isfile(path):
+            return None  # A copy of this hook without the header (a project's own) leaves briefs alone.
+        try:
+            with open(path, encoding='utf-8-sig') as stream:
+                header = stream.read().replace('\r\n', '\n').strip()
+        except (OSError, ValueError):
+            header = ''
+        if not header:
+            log_event('brief-header', 'PreToolUse', 'failed', 'header-unreadable',
+                      'The brief header file could not be read; the brief was left as it is', hook_input=event,
+                      host=host, started=started, detail={'field': key})
+            return None
+        brief = tool_input[key]
+        if brief.replace('\r\n', '\n').lstrip().startswith(header):
+            log_event('brief-header', 'PreToolUse', 'nothing', 'already-present',
+                      'The brief already starts with the header', hook_input=event, host=host, started=started,
+                      detail={'field': key})
+            return None
+        log_event('brief-header', 'PreToolUse', 'injected', 'added', 'Added the header to the start of the brief',
+                  hook_input=event, host=host, started=started, detail={'field': key})
+        return dict(tool_input, **{key: header + '\n\n' + brief})
+    except Exception:
+        return None
 
 
 HOOK_TOKEN = re.compile(r"'[^']*'|\"[^\"]*\"|[^\s'\"]+")
