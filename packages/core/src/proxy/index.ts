@@ -101,7 +101,8 @@ export function createAuthProxy<C = unknown>(
   const jar = createCookies(config);
   const { names } = jar;
   // Every cookie an auth endpoint sets or reads: the session cookies, and the sign-in cookies of an OAuth attempt, its
-  // form_post callback, a passkey ceremony and an email challenge.
+  // form_post callback, a passkey ceremony, an email challenge and a sign-in waiting for its second step. A cookie
+  // missing here is neither forwarded nor relayed, so the step that reads it back never sees it.
   const cookieNames: ReadonlySet<string> = new Set([
     names.session,
     names.refresh,
@@ -109,6 +110,7 @@ export function createAuthProxy<C = unknown>(
     names.oauth,
     names.passkey,
     names.email,
+    names.signin,
     jar.formUserName,
   ]);
   const render = (code: ErrorCode): Response =>

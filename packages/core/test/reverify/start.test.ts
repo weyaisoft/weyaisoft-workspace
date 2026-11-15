@@ -35,8 +35,8 @@ import { reads, reverifyStorage, writes } from "./support.js";
 const GRACE = 30;
 const REDIRECT_URI = "https://app.example.com/auth/github/callback";
 
-async function signedIn(): Promise<{ world: World; browser: Browser }> {
-  const world = await createWorld({ grace: GRACE });
+async function signedIn(secondFactor = false): Promise<{ world: World; browser: Browser }> {
+  const world = await createWorld({ grace: GRACE, secondFactor });
   return { world, browser: await signIn(world) };
 }
 
@@ -90,9 +90,9 @@ function expectRevokedForReuse(world: World, browser: Browser, added: { type: st
   for (const event of added) expect(event).toMatchObject({ userId: browser.userId, sessionId: browser.sessionId });
 }
 
-describe("TST-0190: reverifyStart refuses a user with a second factor", () => {
+describe("TST-0190: while secondFactor.enabled is on, reverifyStart refuses a user with a second factor", () => {
   it("refuses the current token, with nothing written, once the user has a confirmed authenticator, and not for an unconfirmed one", async () => {
-    const { world, browser } = await signedIn();
+    const { world, browser } = await signedIn(true);
     const factor = (confirmedAt?: number) =>
       world.adapter.transact(async (tx) => {
         for (const row of await tx.query("secondFactors", "by_userId_kind", { eq: [browser.userId, "totp"] })) await tx.delete("secondFactors", row._id);
@@ -125,7 +125,7 @@ describe("reverifyStart: accepted with nothing written", () => {
     const result = await start(world, browser.uat, [browser.refresh]);
     expect(result.outcome).toStrictEqual({ outcome: "accepted" });
     expect(result.writes).toEqual([]);
-    expect(result.reads).toEqual(["query sessions by_sessionId", "get users", "query secondFactors by_userId_kind"]);
+    expect(result.reads).toEqual(["query sessions by_sessionId", "get users"]);
     expect(result.events).toEqual([]);
     expect(snapshot(world)).toBe(before);
     expectNoLimiter(world);
@@ -140,7 +140,7 @@ describe("reverifyStart: accepted with nothing written", () => {
       expect(result.candidates).toHaveLength(1);
       expect(result.outcome).toStrictEqual({ outcome: "accepted" });
       expect(result.writes).toEqual([]);
-      expect(result.reads).toEqual(["query sessions by_sessionId", "get users", "query secondFactors by_userId_kind"]);
+      expect(result.reads).toEqual(["query sessions by_sessionId", "get users"]);
     }
     expect(snapshot(world)).toBe(before);
     expectNoLimiter(world);
