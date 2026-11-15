@@ -504,6 +504,19 @@ A capsule the frame draws in full is expected in its `placement.display` form, a
 form draws a body (full, plain, toolbar). Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
 both widths.
 
+## Words
+<!-- trace: BRN-0124 -->
+
+No word CAS shows is written in app code; code holds text keys (BRN-0124). `src/words.ts` gives a key's words: the
+image's text table for the locale, else the shipped catalogue (`capsuleer-schemas/catalogue/text.en-GB.json`, which
+every world's store holds). Code with no image at hand (a store reply, a runtime load, a change set's intent) says its
+words from the catalogue with `said` or throws them with `failure`. A key neither has shows the catalogue's
+`cas.text.missing_key` naming it, never a made-up word. A capsule's own title and body keys still go through `text`,
+which refuses a missing key. `src/no-english.test.ts` reads every source file in `src/` but tests with the TypeScript
+parser and fails on JSX text, or a string that reads as words (two plain words, one beside a `{placeholder}`, or one
+capitalised word that is not a key or event name), and on any key said through `words.ts` that the catalogue lacks.
+Strings only compared (the store's own refusal words its replies are read by), patterns and CSS are not words.
+
 ## Registry and input contracts
 
 `src/renderers.tsx` contains the registry the engine actually uses: one component for each of the 17 catalogue
