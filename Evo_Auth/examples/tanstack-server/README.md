@@ -77,6 +77,14 @@ You need Node 26.3 or later and pnpm 10.
    name GitHub gives you; the line at the top says the last webhook was `user.created`. The page reads the app's own
    table when it loads and when you press Refresh.
 
+To sign in by email instead, type an address on the sign-in card and choose Continue. The example sends no email: its
+sender is a development mailbox, which keeps each message in the app's memory. Open `http://localhost:3010/mailbox`
+(Mailbox in the header) to read the six-digit code or open the link.
+
+The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example
+opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set
+`email.sender` in `shared/auth-config.ts` to a real sender.
+
 To see a row go, delete your account on the profile page (`/profile`, Delete account; you confirm with GitHub first).
 The server sends `user.deleted` and the row leaves the users page; sign in again to come back as a new user.
 

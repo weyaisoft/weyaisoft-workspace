@@ -25,17 +25,29 @@
 // which stamp the session) and then goes to the redirect; if the prompt is cancelled or the server refuses, it stays with
 // "Try again" and "Cancel", and Cancel goes to the redirect unconfirmed, where the hub answers the client
 // login_required. With nobody signed in it goes to the redirect as it is, where the hub decides again.
+//
+// Signing in by email (ARC-0104, REQ-0163, PRD/mockups/REQ-0163.html), shown only as publicConfig's emailAuth says; an
+// older publicConfig without emailAuth reads as off and the card is as before. With emailAuth.code or emailAuth.link on,
+// the card ends with "or" and an address field; Continue asks the server for a message (POST /email/sign-in/code) and
+// the card becomes the code step, or, with only the link on, the step that says a link was sent (emailSignIn.tsx).
+// While the request is out the provider buttons are held, as they are while a passkey prompt shows. On load SignIn
+// takes evo_email_link out of the address bar; with emailAuth.link on it shows the link's page, whose button is the
+// only thing that sends the token.
 
-import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { ROOT_CLASS, usePartClass, useVariablesRef } from "../appearance/index.js";
 import { SignInButton } from "../controls/index.js";
 import { navigation } from "../controls/navigate.js";
 import { currentRedirect, isRelativeRedirect } from "../controls/redirect.js";
 import { signInWithText, useLocalization } from "../localization/index.js";
+import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
+import { requestEmailSignIn } from "../email/api.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
 import { useAuthContext } from "../provider/index.js";
+import { EmailIcon } from "./emailIcons.js";
+import { EmailCodeStep, EmailLinkPage, EmailLinkSentStep, takeEmailLinkToken } from "./emailSignIn.js";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
 
 export interface SignInProps {
@@ -44,6 +56,9 @@ export interface SignInProps {
 }
 
 type PasskeyState = "idle" | "waiting" | "refused";
+
+/** The step after the address: the code to type, or the link-only message. */
+type EmailStep = { readonly kind: "code" | "link"; readonly address: string };
 
 /** What the page's own address asks of the card: a way back, whether it is a re-confirmation, and whether a sign-in failed. */
 interface PageLink {
@@ -69,12 +84,19 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
   const { isLoaded, isSignedIn, publicConfig, localization } = useAuthContext();
   const [supported, setSupported] = useState(false);
   const [link, setLink] = useState<PageLink | null>(null);
+  // The email link's token, taken from the address once per mount and held in memory only.
+  const emailToken = useRef<string | null | undefined>(undefined);
+  const [landing, setLanding] = useState<string | null>(null);
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
     setSupported(passkeysSupported());
     setLink(readPageLink());
+    if (emailToken.current === undefined) {
+      emailToken.current = takeEmailLinkToken();
+      setLanding(emailToken.current);
+    }
     return () => {
       mounted.current = false;
     };
@@ -85,6 +107,18 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
   }
   if (!isLoaded || isSignedIn) return null;
   const given = redirect !== undefined && isRelativeRedirect(redirect) ? redirect : undefined;
+  if (landing !== null && publicConfig.emailAuth.link) {
+    return (
+      <EmailLinkPage
+        basePath={publicConfig.basePath}
+        token={landing}
+        back={given ?? link?.back ?? null}
+        codeOn={publicConfig.emailAuth.code}
+        mounted={mounted}
+        onLeave={() => setLanding(null)}
+      />
+    );
+  }
   return (
     <SignInCard
       redirect={redirect ?? link?.back ?? undefined}
@@ -115,14 +149,32 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
   const text = useLocalization();
   const rootRef = useVariablesRef();
   const titleId = useId();
+  const emailId = useId();
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const [state, setState] = useState<PasskeyState>("idle");
   const [triedPasskey, setTriedPasskey] = useState(false);
+  const [address, setAddress] = useState("");
+  const [addressError, setAddressError] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [emailRefusal, setEmailRefusal] = useState<string | null>(null);
+  const [step, setStep] = useState<EmailStep | null>(null);
+  const [cameBack, setCameBack] = useState(false);
+  const { code: codeOn, link: linkOn } = publicConfig.emailAuth;
+  const emailOn = codeOn || linkOn;
   const waiting = state === "waiting";
-  const refusal = state === "refused" ? text.passkeySignInFailed : returnedFailed && !triedPasskey ? text.signInFailed : null;
+  const held = waiting || sending;
+  const refusal =
+    state === "refused" ? text.passkeySignInFailed : emailRefusal !== null ? emailRefusal : returnedFailed && !triedPasskey && !cameBack ? text.signInFailed : null;
+
+  // Back from a step, the address field has the focus again, with the address kept for correcting.
+  useEffect(() => {
+    if (step === null && cameBack) emailInputRef.current?.focus();
+  }, [step, cameBack]);
 
   const startPasskey = (): void => {
-    if (waiting) return;
+    if (held) return;
     setTriedPasskey(true);
+    setEmailRefusal(null);
     setState("waiting");
     void signInWithPasskey(publicConfig.basePath).then((result) => {
       if (!mounted.current) return;
@@ -135,10 +187,53 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
     });
   };
 
-  // A provider's sign-in is held while the browser shows the passkey prompt.
+  // A provider's sign-in is held while the browser shows the passkey prompt or the email request is out.
   const holdWhileWaiting = (event: MouseEvent<HTMLButtonElement>): void => {
-    if (waiting) event.preventDefault();
+    if (held) event.preventDefault();
   };
+
+  const sendEmail = async (event: FormEvent): Promise<void> => {
+    event.preventDefault();
+    if (held) return;
+    const typed = address.trim();
+    if (!looksLikeAddress(typed)) {
+      setAddressError(true);
+      emailInputRef.current?.focus();
+      return;
+    }
+    setAddressError(false);
+    setEmailRefusal(null);
+    setState("idle");
+    setSending(true);
+    const result = await requestEmailSignIn(publicConfig.basePath, typed);
+    if (!mounted.current) return;
+    setSending(false);
+    if (result.ok) {
+      rememberAddress(typed);
+      setStep({ kind: codeOn ? "code" : "link", address: typed });
+      return;
+    }
+    if (result.error === "email_address") {
+      setAddressError(true);
+      emailInputRef.current?.focus();
+    } else setEmailRefusal(result.error === "rate_limited" ? text.emailRateLimited : text.emailSendFailed);
+  };
+
+  const leaveStep = (): void => {
+    forgetAddress();
+    setCameBack(true);
+    setStep(null);
+  };
+
+  if (step !== null) {
+    return step.kind === "code" ? (
+      <EmailCodeStep basePath={publicConfig.basePath} address={step.address} back={back} linkOn={linkOn} mounted={mounted} onBack={leaveStep} />
+    ) : (
+      <EmailLinkSentStep basePath={publicConfig.basePath} address={step.address} mounted={mounted} onBack={leaveStep} />
+    );
+  }
+
+  const hasList = publicConfig.providers.length > 0 || offerPasskey;
 
   return (
     <div ref={rootRef} className={`${ROOT_CLASS} ${part("card")}`} role="group" aria-labelledby={titleId}>
@@ -153,10 +248,11 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
           <span>{refusal}</span>
         </p>
       ) : null}
+      {hasList ? (
       <ul className={part("providerList")}>
         {publicConfig.providers.map((provider, index) => (
           <li key={provider.id}>
-            <SignInButton provider={provider.id} redirect={redirect} className={part("providerButton")} aria-disabled={waiting ? true : undefined} onClick={holdWhileWaiting}>
+            <SignInButton provider={provider.id} redirect={redirect} className={part("providerButton")} aria-disabled={held ? true : undefined} onClick={holdWhileWaiting}>
               <ProviderTile index={index} label={provider.label} />
               <span>{signInWithText(localization, text, provider)}</span>
               <Icon name="chevronRight" size={14} />
@@ -165,7 +261,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
         ))}
         {offerPasskey ? (
           <li>
-            <button type="button" className={part("providerButton")} aria-disabled={waiting ? true : undefined} aria-busy={waiting ? true : undefined} onClick={startPasskey}>
+            <button type="button" className={part("providerButton")} aria-disabled={held ? true : undefined} aria-busy={waiting ? true : undefined} onClick={startPasskey}>
               <PasskeyTile />
               <span>{waiting ? text.passkeyWaiting : text.signInWithPasskey}</span>
               <Icon name={waiting ? "spinner" : "chevronRight"} size={14} />
@@ -173,6 +269,64 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
           </li>
         ) : null}
       </ul>
+      ) : null}
+      {emailOn ? (
+        <>
+          {hasList ? (
+            <div role="separator" data-evo-divider="">
+              <span />
+              {text.emailOr}
+              <span />
+            </div>
+          ) : null}
+          <form data-evo-email-form="" noValidate onSubmit={(event) => void sendEmail(event)}>
+            <div className={part("field")}>
+              <label className={part("fieldLabel")} htmlFor={emailId}>
+                {text.emailLabel}
+              </label>
+              <span data-evo-input-icon="">
+                <EmailIcon name="mail" />
+                <input
+                  ref={emailInputRef}
+                  id={emailId}
+                  className={part("input")}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck={false}
+                  placeholder={text.emailPlaceholder}
+                  value={address}
+                  readOnly={sending}
+                  aria-invalid={addressError ? true : undefined}
+                  aria-describedby={addressError ? `${emailId}-help` : undefined}
+                  onChange={(event) => {
+                    setAddress(event.target.value);
+                    if (addressError) setAddressError(false);
+                  }}
+                />
+              </span>
+              {addressError ? (
+                <p className={part("fieldHelp")} id={`${emailId}-help`} data-evo-error="">
+                  <Icon name="alertCircle" size={13} />
+                  <span>{text.emailInvalid}</span>
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="submit"
+              className={part("button")}
+              data-evo-kind="primary"
+              data-evo-size="lg"
+              aria-disabled={held ? true : undefined}
+              aria-busy={sending ? true : undefined}
+            >
+              {sending ? <Icon name="spinner" size={14} /> : null}
+              {sending ? (codeOn ? text.emailSendingCode : text.emailSendingLink) : text.emailContinue}
+            </button>
+          </form>
+        </>
+      ) : null}
       {waiting ? (
         <p role="status" className={part("notice")} data-evo-wait-note="">
           <Icon name="info" />

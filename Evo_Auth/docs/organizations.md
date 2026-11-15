@@ -24,7 +24,7 @@ You need two GitHub accounts, one per person, each in its own browser or private
 
 Either person can choose Personal in the switcher at any point, and the home page and Settings follow.
 
-The settings page shows how to guard your own data. `<Protect>` hides the form from anyone whose role lacks the permission. `convex/settings.ts` checks the same permission with `requireMembership` on every read and write, because anyone can call a Convex function directly. The example's `onInvitationCreated` is an internal action that runs after the invitation is stored. It sends nothing, because the inviter copies the link, and it neither logs nor stores the link. An app that emails invitations calls its mail service from that action. It never passes the link to `ctx.scheduler`, because scheduled functions keep their arguments.
+The settings page shows how to guard your own data. `<Protect>` hides the form from anyone whose role lacks the permission. `convex/settings.ts` checks the same permission with `requireMembership` on every read and write, because anyone can call a Convex function directly. The example's `onInvitationCreated` is an internal action that runs after the invitation is stored. It sends nothing and neither logs nor stores the link. When the inviter types an address on the invitation form, Evo Auth itself sends the link through the app's `email.sender`, which in the example is the development mailbox; an app with a real sender gets the same message from its mail service. It never passes the link to `ctx.scheduler`, because scheduled functions keep their arguments.
 
 ### What the browser cases prove
 
@@ -40,7 +40,7 @@ The settings page shows how to guard your own data. `<Protect>` hides the form f
 - a slug someone else already took is refused under the slug field, and nothing is created;
 - an invitation link opened a second time says "This invitation link doesn't work".
 
-They do not cover real GitHub sign-in, because a fake provider stands in for it, or sending an invitation by email, because the example sends nothing. Leaving, revoking an invitation, editing or deleting an organisation, and the admin page's own actions are covered by the React package's unit tests, not by these cases.
+They do not cover real GitHub sign-in, because a fake provider stands in for it, or sending an invitation by email, which the browser cases do not exercise. Leaving, revoking an invitation, editing or deleting an organisation, and the admin page's own actions are covered by the React package's unit tests, not by these cases.
 
 ## Hooks
 
@@ -91,7 +91,7 @@ Each renders nothing while organisations are off, and all but `AcceptInvitation`
 What the person may do comes from the permissions the server lists for their role now, never from the role's name:
 
 - **Members** lists everyone with their join date and role. With `org:memberships:manage`, each row has a role menu and Remove, except the person's own row. Anyone can leave.
-- **Invitations**, with `org:invitations:manage`: the open invitations with their role, who made them and when they expire, each with Revoke, and Create invitation, which takes a role and an expiry of 1, 7, 14 or 30 days. The new link is shown once, with a copy control, and kept nowhere: not in storage, not in an address, not in a log.
+- **Invitations**, with `org:invitations:manage`: the open invitations with their role, who made them and when they expire, each with Revoke, and Create invitation, which takes a role and an expiry of 1, 7, 14 or 30 days and, while `publicConfig` says `emailDelivery: true` (the server has an `email.sender`), an optional address. With an address the server also emails the link there; the address is for delivery only and plays no part in who may accept. The new link is shown once either way, with a copy control, and kept nowhere: not in storage, not in an address, not in a log.
 - **Settings**: the name, slug and image with `org:profile:manage`, and Delete with `org:profile:delete`.
 
 A person whose role holds none of these sees the members read-only and can leave.
@@ -127,7 +127,7 @@ While organisations are on, `AdminPanel` adds an Organisations section beside Us
 
 - the organisations in creation order, 100 a page, with next and previous;
 - one organisation's members with their join date, its open invitations, its details and its public metadata (read-only);
-- Add member, by user id with a role; a role menu and Remove on each member; Create invitation and Revoke; and Delete organisation;
+- Add member, by user id with a role; a role menu and Remove on each member; Create invitation, with the same optional address while `emailDelivery` is true, and Revoke; and Delete organisation;
 - on a user's page, the organisations they belong to, with their role and Remove.
 
 The admin may act on any organisation whatever their own role in it, and may give any role. The server still keeps the last-manager rule, and the panel says so in a sentence when a change is refused for it. Delete asks for a recent confirmation with the provider, as banning a user does: the page keeps the admin's id, the organisation's id and a nonce in this tab's `sessionStorage` under `evo-auth:admin-organization-pending`, and the address back carries only `evo_reverified=admin-org-{nonce}`.
@@ -223,6 +223,14 @@ Every word comes from `defaultLocalization`, overridden by key in the provider's
 | `orgExpiryOneDay` | 1 day |
 | `orgExpiryDays` | {count} days |
 | `orgInviteExpiryHelp` | If no one uses it, the link stops working on {date}. |
+| `orgInviteLedeEmail` | You get a link to share. The first person to open it and sign in joins {name} with this role. |
+| `orgInviteTo` | Send the invitation to |
+| `orgInviteToOptional` | Optional |
+| `orgInviteToHelp` | We email the link to this address as well as showing it to you. Whoever opens the link can join, whatever address they sign in with. |
+| `orgInviteToInvalid` | Enter a full address, like name@example.com, or leave it empty. |
+| `orgLinkSentTitle` | Sent to {address} |
+| `orgLinkSentBody` | The email holds this link. It's also shown here once, so copy it now if you want to send it another way. |
+| `orgSentTo` | Sent to |
 | `orgInviteSubmit` | Create link |
 | `orgInviting` | Creating… |
 | `orgInviteFailed` | Couldn't create the invitation. Try again. |

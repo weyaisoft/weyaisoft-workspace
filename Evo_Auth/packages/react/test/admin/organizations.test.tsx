@@ -61,8 +61,8 @@ async function openOrgPanel(config: PublicConfig = ORG_CONFIG): Promise<HTMLElem
 }
 
 /** Opens the Organisations section, then Harbour Lights. */
-async function openHarbour(): Promise<HTMLElement> {
-  const root = await openOrgPanel();
+async function openHarbour(config: PublicConfig = ORG_CONFIG): Promise<HTMLElement> {
+  const root = await openOrgPanel(config);
   routes.current.on("GET", "/admin/organizations", listPage([HARBOUR, KESTREL]));
   await click(button(root, "Organisations"));
   routes.current.on("GET", "/admin/organization", fullOrganization());
@@ -262,6 +262,38 @@ describe("one organisation", () => {
     await click(button(dialog() as HTMLElement, "Revoke invitation"));
     expect(bodies("/admin/organization/invitations/revoke")).toEqual([{ organizationId: ORG, invitationId: "inv_1" }]);
     expect(text($(root, "[data-evo-toast-region]"))).toBe("Invitation revoked.");
+  });
+
+  it("offers no address field while the server sends no email, and a publicConfig without emailDelivery is the same", async () => {
+    const root = await openHarbour();
+    await click(button(root, "Create invitation"));
+    expect(dialog()?.querySelector("input[type=email]")).toBeNull();
+  });
+
+  it("with emailDelivery, an optional address goes with the create request when filled, none when empty, and the link is shown either way", async () => {
+    const root = await openHarbour({ ...ORG_CONFIG, emailDelivery: true });
+    const url = `https://app.example.com/invite?evo_invitation=${"Ab3_".repeat(10)}xY-`;
+    await click(button(root, "Create invitation"));
+    const field = dialog()?.querySelector<HTMLInputElement>("input[type=email]");
+    expect(text(dialog()?.querySelector(`label[for="${field?.id}"]`))).toBe("Send the invitation toOptional");
+    await setValue(field, " lena.marsh@example.test ");
+    routes.current.on("POST", "/admin/organization/invitations/create", ok({ invitation: NEW_INVITE, url }));
+    routes.current.on("GET", "/admin/organization", fullOrganization());
+    await click(button(dialog() as HTMLElement, "Create link"));
+    expect(text(dialog()?.querySelector("output"))).toBe(url);
+    expect(text(dialog()?.querySelector(".evo-banner b"))).toBe("Sent to lena.marsh@example.test");
+    await click(button(dialog() as HTMLElement, "Done"));
+
+    await click(button(root, "Create invitation"));
+    routes.current.on("POST", "/admin/organization/invitations/create", ok({ invitation: NEW_INVITE, url }));
+    routes.current.on("GET", "/admin/organization", fullOrganization());
+    await click(button(dialog() as HTMLElement, "Create link"));
+    expect(text(dialog()?.querySelector("output"))).toBe(url);
+    expect(text(dialog()?.querySelector(".evo-banner b"))).toBe("Copy it now. It's shown only once.");
+    expect(bodies("/admin/organization/invitations/create")).toEqual([
+      { organizationId: ORG, role: "member", expiresInSeconds: 7 * 86_400, email: "lena.marsh@example.test" },
+      { organizationId: ORG, role: "member", expiresInSeconds: 7 * 86_400 },
+    ]);
   });
 });
 

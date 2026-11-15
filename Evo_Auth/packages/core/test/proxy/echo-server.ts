@@ -42,6 +42,11 @@ export const EVO_SET_COOKIES = [
   "__Secure-evo_refresh=sid.1.nonce.mac; Max-Age=2592000; Path=/auth; Secure; HttpOnly; SameSite=Lax",
   "__Host-evo_uat=1700000000.AAAAAAAAAAAAAAAAAAAAAA; Max-Age=2592000; Path=/; Secure; SameSite=Lax",
 ] as const;
+/** What /auth/sign-in-cookies sets: the email challenge's cookie and the form_post callback's, as core writes them. */
+export const SIGN_IN_SET_COOKIES = [
+  "__Host-evo_email=600.sealed-challenge; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Lax",
+  "__Host-evo_formuser=1700000060.sealed-user; Max-Age=60; Path=/; Secure; HttpOnly; SameSite=Lax",
+] as const;
 export const OTHER_SET_COOKIES = [
   "app_theme=dark; Path=/",
   "evo_session=devmode-name; Path=/",
@@ -108,6 +113,11 @@ export async function startEchoServer(): Promise<EchoServer> {
         res.setHeader("Set-Cookie", [EVO_SET_COOKIES[0], OTHER_SET_COOKIES[0], EVO_SET_COOKIES[1], ...OTHER_SET_COOKIES.slice(1), EVO_SET_COOKIES[2]]);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON_BODY);
+        return;
+      case "/auth/sign-in-cookies":
+        res.setHeader("Set-Cookie", [...SIGN_IN_SET_COOKIES, OTHER_SET_COOKIES[0]]);
+        res.writeHead(303, { Location: "/auth/apple/callback?code=c&state=s" });
+        res.end();
         return;
       case "/auth/redirect302":
         res.writeHead(302, { Location: "https://provider.example/authorize?client_id=abc&state=x%2Fy&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth%2Fcallback" });
