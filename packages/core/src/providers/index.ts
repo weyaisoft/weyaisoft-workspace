@@ -17,6 +17,10 @@ export {
   type OidcSettings,
   type OidcTokenAuth,
 } from "./oidc.js";
+export { discord } from "./discord.js";
+export { facebook } from "./facebook.js";
+export { spotify } from "./spotify.js";
+export { x } from "./x.js";
 export type {
   AuthorizationUrlInput,
   ExchangeCodeInput,

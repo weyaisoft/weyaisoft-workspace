@@ -278,6 +278,37 @@ export const config = validateConfig({ publicUrl: "https://app.example.com/auth"
 
 The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, so its type decides how it is drawn (the `light` picture's type, when the two differ): a PNG is a whole tile, as Google's sign-in square is, and fills the tile's square, so draw it square with its own margin and corner; an SVG is a mark, as GitHub's is, drawn at the size of a tile's letter, centred on a plain tile with an outline, so draw it square with little or no margin.
 
+## discord(), facebook(), x() and spotify()
+
+Four more named providers, each `oauth2()` with the service's settings written out: its three addresses, its scopes and its profile map are fixed in code, so a config cannot point sign-in elsewhere. None takes an option. Nothing is looked up when one is made or when it runs. Each finds the account by the service's own user id alone; an email is shown, never used to find or link a user.
+
+```ts mount=node
+import { discord, facebook, spotify, validateConfig, x } from "@evo-auth/core";
+
+export default validateConfig({
+  publicUrl: "https://app.example.com/auth",
+  providers: [discord(), facebook(), x(), spotify()],
+});
+```
+
+For each, register an app with the service, add `https://app.example.com/auth/{id}/callback` (your `publicUrl` followed by `/{id}/callback`) as its redirect address, and set the two variables where the auth endpoints run (see [The client id and secret](#the-client-id-and-secret)). Each button shows the first letter of its name: none of the four brands' own pages allows its mark on a sign-in button, so none is shipped (see `TRADEMARKS.md`).
+
+### discord()
+
+Create an application in the Discord developer portal, and under OAuth2 add the redirect address with id `discord`. Variables: `EVO_AUTH_DISCORD_CLIENT_ID` and `EVO_AUTH_DISCORD_CLIENT_SECRET`. It asks for the scopes `identify` and `email`, and reads `/users/@me`: the id, the username as the login, the display name when set, the email and its verified flag. The avatar address is built from the id and the avatar hash, `https://cdn.discordapp.com/avatars/{id}/{avatar}.png`, and left out for an account with no avatar.
+
+### facebook()
+
+Create an app in Meta for Developers, add Facebook Login, and add the redirect address with id `facebook` under its valid OAuth redirect URIs. Variables: `EVO_AUTH_FACEBOOK_CLIENT_ID` (the app id) and `EVO_AUTH_FACEBOOK_CLIENT_SECRET` (the app secret). It asks for the `email` permission beside the always-granted public profile, and reads Graph `/me?fields=id,name,email,picture` at the version written in its addresses, `v27.0`. The id is the app-scoped id. Facebook sends no email for an account without a valid address, and has no login name or verified flag, so those are left out. The picture address expires.
+
+### x()
+
+Create a project and app in the X developer console, turn on OAuth 2.0 user authentication for a web app (confidential client), and add the redirect address with id `twitter`. The function is `x()` and the button reads X, but its provider id is `twitter` (an id is at least two characters), so the redirect address to register at X is `{publicUrl}/twitter/callback`, and the variable prefix is `EVO_AUTH_TWITTER`. Variables: `EVO_AUTH_TWITTER_CLIENT_ID` and `EVO_AUTH_TWITTER_CLIENT_SECRET`. It asks for `users.read` and `tweet.read`, authenticates the token request with HTTP Basic as X requires of a confidential client, and reads `/2/users/me` with `user.fields=profile_image_url`: the id, the handle as the login, the name and the picture. It asks for no email.
+
+### spotify()
+
+Create an app in the Spotify developer dashboard and add the redirect address with id `spotify`. Variables: `EVO_AUTH_SPOTIFY_CLIENT_ID` and `EVO_AUTH_SPOTIFY_CLIENT_SECRET`. It asks for `user-read-email` and reads `/v1/me`. The account is found by `account_id`, which Spotify gives as the immutable identifier and says to use for linking (its `id` is not for that); the `id` is kept as the login, for display only. A profile without `account_id` is refused as any failed sign-in is. The display name when set and the email are read too; Spotify says the email is unverified, so it is stored as not verified. No avatar is read.
+
 ## What a provider object is
 
 A provider is a plain object with six members, and two optional ones, `endpoints` and `icon`. Its type is `Provider`, exported from `@evo-auth/core`.

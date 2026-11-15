@@ -19,6 +19,10 @@ export { github } from "./providers/github.js";
 export { google } from "./providers/google.js";
 export { oauth2 } from "./providers/oauth2.js";
 export { evoHub, oidc } from "./providers/oidc.js";
+export { discord } from "./providers/discord.js";
+export { facebook } from "./providers/facebook.js";
+export { spotify } from "./providers/spotify.js";
+export { x } from "./providers/x.js";
 export type {
   AuthorizationUrlInput,
   ExchangeCodeInput,

@@ -29,6 +29,7 @@ import type {
   ExchangeCodeResult,
   FetchProfileResult,
   OAuth2Provider,
+  ProviderIcon,
   ProviderProfile,
   ProviderTokens,
 } from "./types.js";
@@ -167,9 +168,49 @@ function fillTemplate(parts: readonly TemplatePart[], body: Readonly<Record<stri
   return out;
 }
 
+/**
+ * What only a preset inside this package can add to oauth2() (review 15 section 3): fixed query parameters on the
+ * user-info request, for a service whose profile call must name its fields (Facebook's Graph `fields`, X's
+ * `user.fields`), which the endpoint rule keeps out of the configured address; and the provider's mark. Not an option of
+ * oauth2(), so an app cannot reach it.
+ */
+export interface OAuth2PresetRules {
+  readonly userinfoQuery: readonly (readonly [string, string])[];
+  readonly icon: ProviderIcon | null;
+}
+
+/**
+ * The three addresses of a named preset. A preset's own factory passes the service's real ones; the provider tests pass
+ * a fake's. Each follows the endpoint rule (no query), so a preset's user-info query is a rule, not part of the address.
+ */
+export interface OAuth2PresetEndpoints {
+  readonly authorizationEndpoint: string;
+  readonly tokenEndpoint: string;
+  readonly userinfoEndpoint: string;
+}
+
+/** The four presets take no option: a TypeError naming the factory and the member for any object passed, as github() does. */
+export function noPresetOptions(caller: string, options: unknown): void {
+  if (options !== undefined) optionChecks(caller).readPlain("options", options, []);
+}
+
+const PLAIN_RULES: OAuth2PresetRules = Object.freeze({ userinfoQuery: Object.freeze([]), icon: null });
+
 /** Builds a provider from configuration. Throws a TypeError naming the first bad option, never its value. */
 export function oauth2(options: OAuth2Options): OAuth2Provider {
-  const given = checks.readPlain("options", options, OPTIONS);
+  return buildOauth2(checks.readPlain("options", options, OPTIONS), PLAIN_RULES);
+}
+
+/**
+ * Builds a named OAuth 2 preset (discord(), facebook(), x(), spotify()): the same provider oauth2() builds from the
+ * given settings, which go through the same checks, plus the preset's rules. Private to this package: not exported
+ * from the provider module's index or the package.
+ */
+export function oauth2Preset(settings: OAuth2Options, rules: OAuth2PresetRules): OAuth2Provider {
+  return buildOauth2(checks.readPlain("options", settings, OPTIONS), rules);
+}
+
+function buildOauth2(given: Record<string, unknown>, rules: OAuth2PresetRules): OAuth2Provider {
   const id = checks.id(given["id"]);
   const label = checks.label(given["label"]);
   const [authorizationEndpoint, tokenEndpoint, userinfoEndpoint] = ENDPOINTS.map((name) => checks.endpoint(name, given[name])) as [
@@ -197,6 +238,8 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
   const userIdPath = paths.providerUserId as readonly string[];
   const scope = scopes.join(" ");
   const basic = tokenAuth === "client_secret_basic";
+  // A preset's fixed query goes on the user-info address; without one the configured address is used as it was written.
+  const userinfoUrl = rules.userinfoQuery.length === 0 ? userinfoEndpoint : withQuery(userinfoEndpoint, rules.userinfoQuery);
 
   const authorizationUrl = (input: AuthorizationUrlInput): string => {
     const args = requireObject("authorizationUrl: input", input);
@@ -246,7 +289,7 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
 
   const fetchProfile = async (tokens: ProviderTokens): Promise<FetchProfileResult> => {
     const accessToken = requireText("fetchProfile: tokens.accessToken", requireObject("fetchProfile: tokens", tokens)["accessToken"]);
-    const body = await requestJsonObject(userinfoEndpoint, {
+    const body = await requestJsonObject(userinfoUrl, {
       method: "GET",
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json", "User-Agent": USER_AGENT },
     });
@@ -280,5 +323,13 @@ export function oauth2(options: OAuth2Options): OAuth2Provider {
     exchangeCode,
     fetchProfile,
     endpoints: Object.freeze([authorizationEndpoint, tokenEndpoint, userinfoEndpoint]),
+    ...(rules.icon === null ? {} : { icon: rules.icon }),
   });
+}
+
+/** The address with the pairs added to its query, in order. */
+function withQuery(address: string, pairs: readonly (readonly [string, string])[]): string {
+  const url = new URL(address);
+  for (const [name, value] of pairs) url.searchParams.set(name, value);
+  return url.href;
 }
