@@ -328,6 +328,8 @@ export const config = validateConfig({ publicUrl: "https://app.example.com/auth"
 
 The icon is only ever the source of an `<img>` with an empty alternative text, beside the provider's name: it is never written into the page as markup, so an SVG cannot run script. Every provider's tile weighs the same, so its type decides how it is drawn (the `light` picture's type, when the two differ): a PNG is a whole tile, as Google's sign-in square is, and fills the tile's square, so draw it square with its own margin and corner; an SVG is a mark, as GitHub's is, drawn at the size of a tile's letter, centred on a plain tile with an outline, so draw it square with little or no margin.
 
+An icon may also say `shape: "square"` when its artwork brings its own square, as Apple's does: the tile then draws it to fill the tile, masked to the tile's rounded corners and outlined. Leave it out, or write `shape: "mark"`, for the drawing above; `validateConfig` refuses any other value.
+
 ## discord(), facebook(), x() and spotify()
 
 Four more named providers, each `oauth2()` with the service's settings written out: its three addresses, its scopes and its profile map are fixed in code, so a config cannot point sign-in elsewhere. None takes an option. Nothing is looked up when one is made or when it runs. Each finds the account by the service's own user id alone; an email is shown, never used to find or link a user.

@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 import { ConfigError, validateConfig } from "../../src/config/index.js";
 import { AuthError } from "../../src/errors/index.js";
 import { chooserPage, hubPagePolicy } from "../../src/hub/page.js";
-import { evoHub, github, google, oauth2, oidc, type Provider } from "../../src/providers/index.js";
+import { apple, evoHub, github, google, oauth2, oidc, type Provider } from "../../src/providers/index.js";
 import { APPLE_ICON, GITHUB_ICON, GOOGLE_ICON } from "../../src/providers/logos.js";
 import { publicConfig } from "../../src/public-config/index.js";
 
@@ -83,7 +83,18 @@ describe("validateConfig and a provider's icon", () => {
     ]);
   });
 
-  const SHAPE = { setting: "providers[0].icon", problem: "must be an object with light and, optionally, dark (provider acme)" };
+  it("keeps shape mark or square and refuses any other value", () => {
+    const checked = config([acme({ icon: { light: SVG, shape: "square" } }), acme({ id: "beta", icon: { light: SVG, dark: PNG, shape: "mark" } })]);
+    expect(checked.providers.map((provider) => provider.icon)).toEqual([
+      { light: SVG, shape: "square" },
+      { light: SVG, dark: PNG, shape: "mark" },
+    ]);
+    for (const shape of ["round", "Square", "", 1, null]) {
+      expect(issuesOf([acme({ icon: { light: SVG, shape } })])).toEqual([{ setting: "providers[0].icon.shape", problem: 'must be "mark" or "square" (provider acme)' }]);
+    }
+  });
+
+  const SHAPE = { setting: "providers[0].icon", problem: "must be an object with light and, optionally, dark and shape (provider acme)" };
   it.each([
     ["a bare string", SVG, SHAPE],
     ["null", null, SHAPE],
@@ -121,11 +132,13 @@ describe("which providers carry an icon", () => {
 
 describe("publicConfig and the hub page carry the icon", () => {
   it("puts each provider's icon in its entry, and none for a provider without one", () => {
-    const browser = publicConfig(config([github(), acme()]));
+    const browser = publicConfig(config([github(), acme(), apple({ teamId: "TEAMID1234", keyId: "KEYID56789" })]));
     expect(browser.providers).toEqual([
       { id: "github", label: "GitHub", icon: GITHUB_ICON },
       { id: "acme", label: "Acme" },
+      { id: "apple", label: "Apple", icon: APPLE_ICON },
     ]);
+    expect(browser.providers[2]?.icon?.shape).toBe("square");
   });
 
   it("draws an icon as <img> sources inside the page's policy, and the letter tile otherwise", async () => {
@@ -138,7 +151,9 @@ describe("publicConfig and the hub page carry the icon", () => {
         { label: "Acme", href: "/auth/acme/start" },
         { label: "Light only", href: "/auth/light/start", icon: { light: `data:image/svg+xml,"${quoted}` } },
         { label: "Google", href: "/auth/google/start", icon: GOOGLE_ICON },
-        { id: "apple", label: "Apple", href: "/auth/apple/start", icon: APPLE_ICON },
+        { label: "Apple", href: "/auth/apple/start", icon: APPLE_ICON },
+        { label: "Own mark", href: "/auth/apple/start", icon: { light: APPLE_ICON.light, shape: "mark" } },
+        { label: "Own square", href: "/auth/tile/start", icon: { light: SVG, shape: "square" } },
       ],
       cancelHref: "https://notes.example.com/auth/evo/callback?error=access_denied",
     });
@@ -147,9 +162,12 @@ describe("publicConfig and the hub page carry the icon", () => {
     // Equal weight (review 14 section 15.5): GitHub's SVG is a mark on a plain tile, Google's PNG fills its tile.
     expect(tiles[0]?.className).toBe("ptile plogo pmark");
     expect(tiles[3]?.className).toBe("ptile plogo");
-    // Apple's SVG draws its own square, so its tile masks and outlines it (review 15 section 5).
-    expect(tiles[4]?.className).toBe("ptile plogo pbadge");
+    // The icon's shape alone draws a square (review 15 section 5): Apple's, and another provider's square; Apple's own
+    // artwork given as a mark is a mark.
+    expect(tiles[4]?.className).toBe("ptile plogo psquare");
     expect(tiles[4]?.querySelector("img")?.getAttribute("src")).toBe(APPLE_ICON.light);
+    expect(tiles[5]?.className).toBe("ptile plogo pmark");
+    expect(tiles[6]?.className).toBe("ptile plogo psquare");
     expect([...(tiles[0]?.querySelectorAll("img") ?? [])].map((img) => [img.className, img.getAttribute("src"), img.getAttribute("alt")])).toEqual([
       ["plight", GITHUB_ICON.light, ""],
       ["pdark", GITHUB_ICON.dark, ""],

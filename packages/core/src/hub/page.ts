@@ -27,7 +27,6 @@ import type { ProviderIcon } from "../providers/types.js";
  * picture is a data: URI validateConfig accepted, written only as an <img> source.
  */
 export interface HubPageProvider {
-  readonly id?: string | undefined;
   readonly label: string;
   readonly href: string;
   readonly icon?: ProviderIcon | undefined;
@@ -247,9 +246,9 @@ code { font-family: var(--evo-font-family-mono); }
 .plogo > img { grid-area: 1 / 1; display: block; width: 100%; height: 100%; object-fit: contain; }
 .pmark { background: var(--evo-color-bg); box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
 .pmark > img { width: 1em; height: 1em; }
-.pbadge { position: relative; overflow: hidden; }
-.pbadge > img { position: absolute; top: -13.6364%; left: -13.6364%; width: 127.2727%; height: 127.2727%; max-width: none; }
-.pbadge::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
+.psquare { position: relative; overflow: hidden; }
+.psquare > img { position: absolute; top: -13.6364%; left: -13.6364%; width: 127.2727%; height: 127.2727%; max-width: none; }
+.psquare::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.25px var(--evo-color-border-strong); }
 .plogo > .pdark { display: none; }
 @media (prefers-color-scheme: dark) {
   .plogo > .plight:not(:only-child) { display: none; }
@@ -399,9 +398,9 @@ function providerTile(provider: HubPageProvider, index: number): string {
   }
   const dark = icon.dark === undefined ? "" : `<img class="pdark" src="${escapeHtml(icon.dark)}" alt="">`;
   // Equal weight (review 14 section 15.5): a PNG is a whole tile and fills it; an SVG is a mark, drawn at a letter's size
-  // on a plain tile. The light picture's type decides, except for Apple's SVG, which draws its own square: the tile masks
-  // it to its corner radius and outlines it (review 15 section 5).
-  const kind = icon.light.startsWith("data:image/png") ? "plogo" : provider.id === "apple" ? "plogo pbadge" : "plogo pmark";
+  // on a plain tile. The light picture's type decides, except for an icon whose shape is "square", such as Apple's, which
+  // draws its own square: the tile masks it to its corner radius and outlines it (review 15 section 5).
+  const kind = icon.shape === "square" ? "plogo psquare" : icon.light.startsWith("data:image/png") ? "plogo" : "plogo pmark";
   return `<span class="ptile ${kind}" aria-hidden="true"><img class="plight" src="${escapeHtml(icon.light)}" alt="">${dark}</span>`;
 }
 
