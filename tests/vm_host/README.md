@@ -23,7 +23,8 @@ Evidence from the last run: `docs/evidence/window-host.md`.
    and `fg` steps, then `ROUNDS=150 LAG=0 bash rawclick.sh VMNAME`. `bash meddle.sh VMNAME` (push `meddle.py` to
    `C:/hud/meddle.py` first) has another program in the guest click right after a hardware click and move the cursor
    during hardware drags on QEMU's tablet and its PS/2 mouse (`qclick.py ... --rel DX DY`); `rawprobe.py` logs each
-   raw mouse report's point and data.
+   raw mouse report's point and data. `bash lostrelease.sh VMNAME` drags with Ctrl+Alt+Del or Alt+Tab pressed while
+   the button is down (`qhold.py`) and checks the dock stops where the hand left it.
 5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.

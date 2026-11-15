@@ -128,6 +128,21 @@ and `rawclick.sh` on build e66a65f, WebView2 157.0.4341.60 from Microsoft's sign
   on Approve ignored, hardware clicks accepted. 150% (a reboot) was not rerun: the matching's scale arithmetic did
   not change.
 
+## Review A loop 3: a drag whose release the HUD never sees (fresh Windows VM)
+
+Run with `tests/vm_host/host/lostrelease.sh` (hardware input through QEMU, `qhold.py`) on build 26ad00b, WebView2
+157.0.4341.60 from Microsoft's signed bootstrapper; output in `window-host/a3-run.txt`.
+
+- A hardware drag of the Programs bar by -200,-100, then Ctrl+Alt+Del with the button still down (the secure
+  desktop, as the lock screen: `a3-cad-up-qemu.png`), let go there, Esc, then the pointer moved 300 px right with no
+  button: the dock moved -200,-100 and stayed (`a3-lost-ctrl-alt-delete-qemu.png`). The same with Alt+Tab: -200,-100.
+- Fixed: raw input stopping mid-drag (the dragged dock hidden while no other HUD window shows) reset the total of real
+  moves, so the dock jumped back by every move seen before the drag and that was written back. Unit test only: under
+  the default permissions an agent's hide needs an ask, and the ask surface keeps raw input on.
+- Review B loop 2's `meddle.sh` checks rerun on this build: the same results (Edit once; the tablet drag -300,-100
+  despite a 233 px made-up move; the PS/2 drag back -442 after a 444 control despite a 381 px made-up move;
+  SetCursorPos still counted, triage).
+
 ## What was not checked here
 
 - TST-0014 and TST-0011 are the owner's checks on his PC (IMP-0014). Only their automated equivalents ran here.
