@@ -96,7 +96,7 @@ Adding or changing an address, and setting or changing a password, first need a 
 - `POST {basePath}/email/reverify/password` takes `{ "password" }`. It never accepts a password that is turned off, and a wrong one counts as a failed sign-in.
 - `POST {basePath}/email/reverify/code` takes `{}` and sends a `reverify` code to the person's own address. `POST {basePath}/email/reverify/verify` takes `{ "code" }` in the session that asked, with five tries.
 
-A person with a confirmed authenticator is the exception: the password, a provider and an emailed code are refused for them, and they confirm with a passkey, an authenticator code or a backup code (see [Two-step sign-in](second-factor.md#confirming-identity)).
+While `secondFactor.enabled` is on, a person with a confirmed authenticator is the exception: the password, a provider and an emailed code are refused for them, and they confirm with a passkey, an authenticator code or a backup code (see [Two-step sign-in](second-factor.md#confirming-identity)).
 
 The dialog in `UserProfile` offers what the person has, in this order: a passkey, their password, a provider, an emailed code. One confirmation covers one change. It is used up when the change starts, so of two changes sent together on one confirmation the second answers `reverification_required`, and a new `/email/add` voids the user's earlier `verify_address` challenges. Removing a passkey or unlinking an account does not use it up: removals keep using the recent window (`reverification.maxAgeSeconds`).
 

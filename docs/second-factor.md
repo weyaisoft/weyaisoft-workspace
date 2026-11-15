@@ -30,7 +30,7 @@ export default validateConfig({
 
 [The reference](reference/configuration.md#secondfactor) has the limits. `publicConfig` carries `secondFactor: { enabled, required }`, and only while `enabled` is on.
 
-Turning `enabled` off again stops the routes (they answer the generic 404) and stops enforcing every second factor already set up: those users sign in with the first factor alone. `evo-auth-server check` prints a `WARNING:` line with the number of such users and still exits `0`, because turning the setting off can be deliberate and a failing check would block a deploy with no way to say so (see [The command line](command-line.md#evo-auth-server)).
+Turning `enabled` off again stops the routes (they answer the generic 404) and stops enforcing every second factor already set up: those users sign in with the first factor alone, and confirm their identity for a sensitive action as anyone without a factor does: a password, a provider and an emailed code work for them again. Their factors stay stored and are enforced again when the setting is turned back on. `evo-auth-server check` prints a `WARNING:` line with the number of such users and still exits `0`, because turning the setting off can be deliberate and a failing check would block a deploy with no way to say so (see [The command line](command-line.md#evo-auth-server)). Remove leftover factors with `evo-auth-server users second-factor remove` or the server API's `removeSecondFactor` (see [Recovery](#recovery)); the admin route is not mounted while the setting is off.
 
 ## The key
 
@@ -143,9 +143,9 @@ The user's next sign-in is one factor again, or, under `required`, set-up again.
 
 ## Confirming identity
 
-A user with a confirmed authenticator confirms their identity for a sensitive action with a passkey, an authenticator code or a backup code, and with nothing else. A password, a provider and an emailed code are refused for them: each would be weaker than signing in.
+While `enabled` is on, a user with a confirmed authenticator confirms their identity for a sensitive action with a passkey, an authenticator code or a backup code, and with nothing else. A password, a provider and an emailed code are refused for them: each would be weaker than signing in.
 
-`POST {basePath}/second-factor/reverify` takes `{ "method": "authenticator" | "backup_code", "code": "…" }` from a signed-in session. It answers `{ done: true, accessToken, expiresAt }` and, like every JSON route that confirms identity, needs the caller's own refresh cookie (see [React](react.md#recent-confirmation-in-your-own-actions)). It answers `404 not_found` for a user with no confirmed authenticator, and counts only the two limits above, not `self_service`. A wrong code is `400 invalid_request` with the reason `wrong_code`. A code that already confirmed is wrong too: it works once, as at sign-in. Asking for an emailed confirmation code (`POST {basePath}/email/reverify/code`) is answered with the existing `no_email_account` refusal for such a user, and nothing is sent.
+`POST {basePath}/second-factor/reverify` takes `{ "method": "authenticator" | "backup_code", "code": "…" }` from a signed-in session. It answers `{ done: true, accessToken, expiresAt }` and, like every JSON route that confirms identity, needs the caller's own refresh cookie (see [React](react.md#recent-confirmation-in-your-own-actions)). It answers `404 not_found` for a user with no confirmed authenticator, and counts only the two limits above, not `self_service`. A wrong code is `400 invalid_request` with the reason `wrong_code`. A code that already confirmed is wrong too: it works once, as at sign-in. Asking for an emailed confirmation code (`POST {basePath}/email/reverify/code`) is answered with the existing `no_email_account` refusal for such a user, and nothing is sent. With `enabled` off a leftover factor restricts nothing (see [Switch it on](#switch-it-on)).
 
 Turning on and replacing an authenticator, and making new backup codes, use the confirmation up. Turning off keeps it. Your own actions are separate: see [Recent confirmation in your own actions](react.md#recent-confirmation-in-your-own-actions).
 

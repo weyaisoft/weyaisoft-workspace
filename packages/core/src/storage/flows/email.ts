@@ -46,7 +46,7 @@ import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
 import { recentlyVerified, requireMaxAge } from "./passkey.js";
-import { hasSecondFactor } from "./second-factor.js";
+import { confirmsOnlyBySecondFactor } from "./second-factor.js";
 import { readReplaced, signInWithProfile } from "./signin.js";
 
 /** The provider id of an email account (review 15 section 2): its subject is the normalised address. */
@@ -305,9 +305,9 @@ export async function startReverifyCode(tx: Transaction, sessionId: string, emai
   if (session === undefined || !usable(user) || !sessionIsLive(user, session, tx.now())) return { outcome: "not_live" };
   const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, emailLower], limit: 1 });
   if (account === undefined || account.userId !== user._id) return { outcome: "no_email_account" };
-  // An emailed code does not confirm a user with a second factor (ARC-0120): no code is sent, and the answer is the one
-  // for a user this way is not open to.
-  if (await hasSecondFactor(tx, user._id)) return { outcome: "no_email_account" };
+  // While secondFactor.enabled is on, an emailed code does not confirm a user with a second factor (ARC-0120): no code is
+  // sent, and the answer is the one for a user this way is not open to.
+  if (await confirmsOnlyBySecondFactor(tx, user._id, caller)) return { outcome: "no_email_account" };
   return insertChallenge(tx, "reverify", emailLower, checkedBinding, { userId: user._id, sessionId: id });
 }
 

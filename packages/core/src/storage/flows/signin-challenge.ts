@@ -38,7 +38,7 @@ import type { SecondFactorPolicy, Transaction } from "../transaction.js";
 import { EMAIL_PROVIDER } from "./email.js";
 import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
 import { hitRateLimit } from "./ratelimit.js";
-import { SECOND_FACTOR_KIND, acceptTotpStep, confirmSecondFactor, consumeBackupCode } from "./second-factor.js";
+import { SECOND_FACTOR_KIND, acceptTotpStep, confirmSecondFactor, consumeBackupCode, policyOf } from "./second-factor.js";
 import { readReplaced, startSignedInSession } from "./signin.js";
 
 /** How long a pending challenge lives: ten minutes (ARC-0116). */
@@ -93,17 +93,6 @@ export function readPendingSlot(pending: unknown, caller: string): PendingSlot |
     bindingHash: requireBindingHash(source.bindingHash, `${caller}: pending`),
     redirect,
   };
-}
-
-/** The settings the decision reads; an operation that signs in refuses to run without them, so no sign-in skips it. */
-function policyOf(tx: Transaction, caller: string): SecondFactorPolicy {
-  const policy = (tx.settings as { readonly secondFactor?: unknown }).secondFactor;
-  if (policy === null || typeof policy !== "object") throw fault(caller, "settings.secondFactor", "{ enabled, required, passkeys }");
-  const { enabled, required, passkeys } = policy as Record<string, unknown>;
-  if (typeof enabled !== "boolean" || typeof required !== "boolean" || typeof passkeys !== "boolean") {
-    throw fault(caller, "settings.secondFactor", "{ enabled, required, passkeys } of booleans");
-  }
-  return { enabled, required, passkeys };
 }
 
 /** Compares two hashes of the same length without stopping at the first difference. */
