@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 23,
+ "version": 24,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -7359,6 +7359,52 @@
     {"name": "value", "values": "setting_value"}
    ],
    "change": "A change set that stores the value as the capsule's own, as the setting field does."
+  },
+  {
+   "id": "focus",
+   "purpose": "Bring the capsule into view and give it keyboard focus.",
+   "arguments": [],
+   "needs": {"drawn": true},
+   "change": "No setting changes: once the command's change set is saved, the shell shows the capsule's page and moves keyboard focus to it."
+  },
+  {
+   "id": "hide",
+   "purpose": "Hide the capsule for the person, as its menu's Hide does.",
+   "arguments": [],
+   "needs": {"settings_on": ["placement.shown"], "drawn": true},
+   "change": "A change set that stores the person's own placement.shown false for the capsule, as Hide does, refused where Hide is."
+  },
+  {
+   "id": "move",
+   "purpose": "Move the capsule beside another capsule, or into one, as its menu's Move does.",
+   "arguments": [
+    {"name": "to", "values": "capsule", "words": ["after", "before", "into", "next_to"]}
+   ],
+   "needs": {"settings_on": ["placement.target", "placement.order"], "drawn": true},
+   "change": "A change set that stores the person's own placement.target and placement.order for the capsule, and the order of each capsule it moves past, as Move, Earlier and Later do, refused where they are."
+  },
+  {
+   "id": "press",
+   "purpose": "Press the capsule, as a click on it does: the scripts whose button trigger names it run.",
+   "arguments": [],
+   "needs": {"drawn": true, "pressable": true},
+   "change": "No setting changes: once the command's change set is saved, the capsule is pressed in the live session."
+  },
+  {
+   "id": "rename",
+   "purpose": "Give the capsule a name of the person's own, as Rename does.",
+   "arguments": [
+    {"name": "to", "values": "title"}
+   ],
+   "needs": {"settings_on": ["text.name"], "drawn": true},
+   "change": "A change set that stores the person's own text.name for the capsule, as Rename does, refused where Rename is."
+  },
+  {
+   "id": "show",
+   "purpose": "Show a capsule the person hid, as the Map's Restore does.",
+   "arguments": [],
+   "needs": {"settings_on": ["placement.shown"], "drawn": true},
+   "change": "A change set that stores the person's own placement.shown true for the capsule, as Restore does."
   }
  ],
  "capsules": [

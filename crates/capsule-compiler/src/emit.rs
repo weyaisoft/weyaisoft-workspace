@@ -482,10 +482,25 @@ fn default_layers(definition: &Value, source: &Value) -> Value {
         "global_override":{"store":"override","source":scopes}})
 }
 /// Whether a capsule accepts a catalogue action: every argument takes one of its settings or a setting's value, and so
-/// needs a setting its type's policy leaves on (`on` counts them); an action with no arguments needs none. The
-/// capability matrix lists a type's actions by the same rule (goal 16, REQ-0050).
-pub(super) fn accepts(action: &Value, on: usize) -> bool {
-    list(&action["arguments"]).iter().all(|arg| matches!(s(&arg["values"]), "settings_on" | "setting_value") && on > 0)
+/// needs a setting its type's policy leaves on (`on` counts them), or another capsule or a capsule's name, which any
+/// image has; an action with no arguments needs none. BRN-0135 (core 24): the action's needs hold too - each setting
+/// it writes at policy on (`policy_on`), a type with a renderer (`drawn`) and a capsule a script's button trigger names
+/// (`pressable`). The capability matrix lists a type's actions by the same rule (goal 16, REQ-0050).
+pub(super) fn accepts(action: &Value, on: usize, policy_on: &dyn Fn(&str) -> bool, drawn: bool, pressable: bool) -> bool {
+    let needs = &action["needs"];
+    list(&action["arguments"]).iter().all(|arg| match s(&arg["values"]) {
+        "settings_on" | "setting_value" => on > 0,
+        "capsule" | "title" => true,
+        _ => false,
+    }) && list(&needs["settings_on"]).iter().all(|id| policy_on(s(id)))
+        && (needs["drawn"] != true || drawn)
+        && (needs["pressable"] != true || pressable)
+}
+/// The capsules a script's button trigger names (IMP-0005): each takes a press.
+fn pressable(w: &World) -> BTreeSet<String> {
+    w.table("capsule").values().map(|e| &e.value["logic"]["op"])
+        .filter(|op| op["name"] == "trigger" && op["on"] == "button")
+        .filter_map(|op| op["ref"].as_str().map(str::to_string)).collect()
 }
 pub(super) fn build(
     w: &World,
@@ -643,6 +658,7 @@ fn build_inner(
     }
     if !package_settings.is_empty() { image["settings"] = Value::Object(package_settings); }
     let mut capsules = Vec::with_capacity(w.table("capsule").len());
+    let pressed = pressable(w);
     for (id, entry) in w.table("capsule") {
         let c = &entry.value;
         let tid = s(&c["type"]["id"]);
@@ -830,7 +846,10 @@ fn build_inner(
         out["settings"] = Value::Object(settings.into_iter().collect());
         // Decision 6 (ticket 2748): the sorted ids of the catalogue's actions the capsule accepts. Their allowed values
         // stay in the image's settings and the catalogue; none are copied here.
-        out["capabilities"] = json!(w.table("action").iter().filter(|(_, a)| accepts(&a.value, on)).map(|(id, _)| id).collect::<Vec<_>>());
+        let policy_on = |setting: &str| policy(t, setting) == "on";
+        out["capabilities"] = json!(w.table("action").iter()
+            .filter(|(_, a)| accepts(&a.value, on, &policy_on, !t["renderer"].is_null(), pressed.contains(id)))
+            .map(|(id, _)| id).collect::<Vec<_>>());
         capsules.push((id.clone(), out));
         match s(&w.op(c)["name"]) {
             "program" => image["programs"][id] = program(w, c)?,
@@ -1115,10 +1134,11 @@ mod tests {
             );
             for (id, entry) in entries(&image["capsules"]) {
                 assert_eq!(entry["declaration"], w.table("capsule")[id].value);
-                // Ticket 2748: set and reset when the capsule's type has a setting at policy on, else none.
+                // Ticket 2748: set and reset when the capsule's type has a setting at policy on, else neither.
                 let t = w.get("type", s(&entry["declaration"]["type"]["id"])).unwrap();
                 let on = w.table("setting").keys().any(|key| policy(t, key) == "on");
-                assert_eq!(entry["capabilities"], if on { json!(["reset", "set"]) } else { json!([]) }, "{fixture}: {id}");
+                let listed = |action: &str| list(&entry["capabilities"]).iter().any(|a| a == action);
+                assert_eq!((listed("reset"), listed("set")), (on, on), "{fixture}: {id}");
                 assert_eq!(entry["capabilities"], expected["capsules"][id]["capabilities"], "{fixture}: {id}");
                 if entry["family"].is_object() {
                     for p in list(&entry["family"]["provides"]) {
@@ -1273,17 +1293,22 @@ mod tests {
     #[test]
     fn capabilities_list_the_actions_whose_arguments_have_values() {
         // Ticket 2748, decision 6: set and reset each need a setting at policy on; a locked or off one gives them none.
+        // BRN-0135 (core 24): an order needs each setting it writes at policy on (hide and show placement.shown, move
+        // placement.target and placement.order, rename text.name) and a drawn type; focus needs only the latter.
         let docs = documents(&["package-acme", "text.en-GB"]);
         let mut w = world(&docs);
         let schemas = schemas();
         let (id, e) = w.table("capsule").iter().next().unwrap();
         let (id, tid) = (id.clone(), s(&e.value["type"]["id"]).to_string());
+        assert!(w.get("type", &tid).unwrap()["renderer"].is_string(), "{tid} is drawn");
         for (policy, expected) in [
-            (json!({"*": "on"}), json!(["reset", "set"])),
-            (json!({"*": "off", "layout.width": "on"}), json!(["reset", "set"])),
-            (json!({"*": "off"}), json!([])),
-            (json!({"*": "locked"}), json!([])),
-            (json!({"*": "off", "layout.width": "locked"}), json!([])),
+            (json!({"*": "on"}), json!(["focus", "hide", "move", "rename", "reset", "set", "show"])),
+            (json!({"*": "off", "layout.width": "on"}), json!(["focus", "reset", "set"])),
+            (json!({"*": "on", "placement.shown": "locked", "placement.order": "off"}), json!(["focus", "rename", "reset", "set"])),
+            (json!({"*": "off", "placement.shown": "on"}), json!(["focus", "hide", "reset", "set", "show"])),
+            (json!({"*": "off"}), json!(["focus"])),
+            (json!({"*": "locked"}), json!(["focus"])),
+            (json!({"*": "off", "layout.width": "locked"}), json!(["focus"])),
         ] {
             w.tables.get_mut("type").unwrap().get_mut(&tid).unwrap().value["policy"] = policy.clone();
             let image = build(&w, &docs, &schemas).unwrap_or_else(|e| panic!("{policy}: {e:?}"));
@@ -1294,7 +1319,13 @@ mod tests {
         actions.get_mut("set").unwrap().value["arguments"][1]["values"] = json!("elsewhere");
         actions.get_mut("reset").unwrap().value["arguments"] = json!([]);
         let image = build(&w, &docs, &schemas).unwrap();
-        assert_eq!(image["capsules"][&id]["capabilities"], json!(["reset"]));
+        assert_eq!(image["capsules"][&id]["capabilities"], json!(["focus", "reset"]));
+        // Press needs a capsule a script's button trigger names, and a drawn one.
+        let press = &w.table("action")["press"].value;
+        let on = |_: &str| true;
+        assert!(accepts(press, 1, &on, true, true));
+        assert!(!accepts(press, 1, &on, true, false));
+        assert!(!accepts(press, 1, &on, false, true));
     }
     #[test]
     fn descriptor_positions_follow_the_schemas() {
