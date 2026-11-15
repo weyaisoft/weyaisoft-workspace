@@ -1,0 +1,76 @@
+{
+  "id": "kind.toggle",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "toggle",
+  "description": "An on or off control.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "allOf": [
+        {
+          "$ref": "urn:synapse-hud:kind:button#/$defs/face"
+        }
+      ],
+      "properties": {
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": [
+        "label",
+        "value"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu",
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [
+      {
+        "name": "toggle",
+        "description": "Flips the value."
+      }
+    ],
+    "inputs": [
+      {
+        "name": "value",
+        "description": "Sets the value.",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "name": "changed",
+        "description": "The new value, sent to the element's owner.",
+        "schema": {
+          "type": "boolean"
+        }
+      }
+    ],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

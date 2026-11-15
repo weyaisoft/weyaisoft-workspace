@@ -1,0 +1,67 @@
+{
+  "id": "kind.store",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "store",
+  "description": "A reusable library holding entries of the kinds it names, used by id.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "entry_kinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+              }
+            ]
+          }
+        },
+        "fallback": {
+          "$ref": "urn:synapse-hud:node#/$defs/node_ref",
+          "description": "Shown for a missing entry."
+        },
+        "sealed": {
+          "type": "boolean",
+          "description": "Entries are used by name, never read by agents."
+        }
+      },
+      "required": [
+        "entry_kinds",
+        "fallback",
+        "sealed"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [],
+    "top_level": true,
+    "holds": [
+      "*"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

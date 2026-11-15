@@ -1,0 +1,74 @@
+{
+  "id": "kind.tool",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "tool",
+  "description": "A tool record: name, input and output schemas, the kinds it works on, the permission it needs and the capability it calls; the UTCP manual is generated from these.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "urn:synapse-hud:node#/$defs/name"
+        },
+        "input_schema": {
+          "$ref": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "output_schema": {
+          "$ref": "https://json-schema.org/draft/2020-12/schema"
+        },
+        "works_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+              }
+            ]
+          }
+        },
+        "permission": {
+          "type": "string",
+          "pattern": "^(action|tool|capability):[a-z][a-z0-9_.]{0,63}$"
+        },
+        "capability": {
+          "$ref": "urn:synapse-hud:node#/$defs/name"
+        }
+      },
+      "required": [
+        "name",
+        "input_schema",
+        "output_schema",
+        "works_on",
+        "permission",
+        "capability"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

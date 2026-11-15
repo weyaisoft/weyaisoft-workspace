@@ -1,0 +1,371 @@
+"""The node and record store (ARC-0003, REQ-0002, REQ-0011): one SQLite database, WAL, one connection per Store.
+
+Every node is one row of the nodes table: the envelope as columns (id, parent_id, kind, label, description, order,
+owner, revision, lifetime) and a JSON body with its fields, setting overrides and permissions. Kinds, stores, assets,
+tools, providers, principals, renders and comments are nodes too, so adding to the HUD is adding records.
+
+- Every write is checked against the kinds (kinds.py) in the same transaction; a refused write changes nothing. A
+  write to a kind record re-checks every node, so a kind can never be changed under nodes it would break.
+- Edits carry the revision they read; a stale one is refused with the current record (StaleRevision).
+- MIGRATIONS only move forward; a database written by a later build is refused (NewerDatabase), left as it was.
+- load_seed() loads data/seed (one record per file) on first start and whenever the shipped set changes. A shipped
+  record is added when new, updated when it changed and the owner has not changed it since, and otherwise left alone;
+  one he deleted is not brought back. Each row keeps the hash of the shipped record it was last loaded from.
+- Asset files sit in the assets folder named by the SHA-256 of their content (add_file()).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+from .kinds import KIND_ID, Kinds
+
+ROOT = Path(__file__).resolve().parents[2]
+RUNTIME = ROOT / "runtime"
+DB_PATH = RUNTIME / "hud.db"
+ASSETS = RUNTIME / "assets"
+SEED = ROOT / "data" / "seed"
+
+ENVELOPE = ("id", "parent_id", "kind", "label", "description", "order", "owner", "lifetime")
+BODY = ("fields", "settings", "permissions")
+DEFAULTS = {"parent_id": None, "label": "", "order": 0, "lifetime": None, "fields": {}, "settings": {},
+            "permissions": []}
+
+MIGRATIONS = [  # MIGRATIONS[n] takes the schema from version n to n + 1. Append only; never edit a shipped step.
+    """
+    CREATE TABLE nodes (id TEXT PRIMARY KEY,
+                        parent_id TEXT REFERENCES nodes (id) DEFERRABLE INITIALLY DEFERRED,
+                        kind TEXT NOT NULL, label TEXT NOT NULL, description TEXT NOT NULL, "order" INTEGER NOT NULL,
+                        owner TEXT NOT NULL, revision INTEGER NOT NULL, lifetime TEXT, body TEXT NOT NULL,
+                        seed_hash TEXT, created REAL NOT NULL, updated REAL NOT NULL);
+    CREATE INDEX nodes_by_parent ON nodes (parent_id, "order");
+    CREATE INDEX nodes_by_kind ON nodes (kind);
+    CREATE TABLE seed_removed (id TEXT PRIMARY KEY);
+    CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    """,
+]
+
+
+class StoreError(RuntimeError):
+    pass
+
+
+class NewerDatabase(StoreError):
+    pass
+
+
+class RecordInvalid(StoreError):
+    def __init__(self, errors):
+        self.errors = list(errors)
+        super().__init__("; ".join(self.errors))
+
+
+class StaleRevision(StoreError):
+    def __init__(self, current):
+        self.current = current
+        super().__init__(f"{current['id']} is at revision {current['revision']}; reread it and try again")
+
+
+class NotFound(StoreError):
+    pass
+
+
+def dumps(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True, allow_nan=False)
+
+
+def normalise(record):
+    """A record with every envelope and body key present (defaults filled), revision dropped."""
+    rec = {k: v for k, v in record.items() if k != "revision"}
+    for key, default in DEFAULTS.items():
+        rec.setdefault(key, json.loads(json.dumps(default)))
+    return rec
+
+
+def content_hash(record):
+    rec = normalise(record)
+    return hashlib.sha256(dumps({k: rec.get(k) for k in ENVELOPE + BODY}).encode("utf-8")).hexdigest()
+
+
+def _row_record(row):
+    body = json.loads(row["body"])
+    rec = {k: row[k] for k in ENVELOPE}
+    rec["lifetime"] = json.loads(row["lifetime"]) if row["lifetime"] is not None else None
+    rec.update({k: body[k] for k in BODY})
+    rec["revision"] = row["revision"]
+    return rec
+
+
+def _columns(rec):
+    return (rec["parent_id"], rec["kind"], rec["label"], rec["description"], rec["order"], rec["owner"],
+            None if rec["lifetime"] is None else dumps(rec["lifetime"]), dumps({k: rec[k] for k in BODY}))
+
+
+def seed_errors(records):
+    """Every error in a set of shipped records on its own, before any of it is loaded."""
+    records = [normalise(r) for r in records]
+    return Kinds([r for r in records if r.get("kind") == "kind"]).check_all(records)
+
+
+class Store:
+    def __init__(self, path=DB_PATH, assets=ASSETS):
+        self.path, self.assets = Path(path), Path(assets)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(str(self.path), check_same_thread=False, isolation_level=None)
+        self.db.row_factory = sqlite3.Row
+        self.lock = threading.RLock()
+        try:
+            self.db.execute("PRAGMA journal_mode=WAL")
+            self.db.execute("PRAGMA foreign_keys=ON")
+            self._migrate()
+            self.kinds = self._load_kinds(self.db)
+        except BaseException:
+            self.db.close()  # A refused database is left as it was, and not held open.
+            raise
+
+    def close(self):
+        with self.lock:
+            self.db.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    @contextmanager
+    def tx(self):
+        """One transaction: committed when the block ends, rolled back if it raises. Nested use joins the outer one."""
+        with self.lock:
+            if self.db.in_transaction:
+                yield self.db
+                return
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                yield self.db
+            except BaseException:
+                self.db.execute("ROLLBACK")
+                raise
+            try:
+                self.db.execute("COMMIT")
+            except sqlite3.IntegrityError as exc:  # A deferred foreign key: a parent that is missing or still held.
+                self.db.execute("ROLLBACK")
+                raise StoreError(f"refused: {exc}") from exc
+
+    def _migrate(self):
+        with self.tx() as db:
+            db.execute("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
+            row = db.execute("SELECT version FROM schema_version").fetchone()
+            current = row["version"] if row else 0
+            if current > len(MIGRATIONS):
+                raise NewerDatabase(f"{self.path} is at schema version {current}; this build knows up to "
+                                    f"{len(MIGRATIONS)}")
+            for step in MIGRATIONS[current:]:
+                for statement in step.split(";"):
+                    if statement.strip():
+                        db.execute(statement)
+            if row is None:
+                db.execute("INSERT INTO schema_version (version) VALUES (?)", (len(MIGRATIONS),))
+            else:
+                db.execute("UPDATE schema_version SET version = ?", (len(MIGRATIONS),))
+
+    def schema_version(self):
+        with self.lock:
+            return self.db.execute("SELECT version FROM schema_version").fetchone()["version"]
+
+    # Reading.
+
+    def get(self, node_id):
+        with self.lock:
+            row = self.db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
+            return _row_record(row) if row else None
+
+    def children(self, parent_id):
+        with self.lock:
+            rows = self.db.execute('SELECT * FROM nodes WHERE parent_id IS ? ORDER BY "order", id', (parent_id,))
+            return [_row_record(r) for r in rows]
+
+    def nodes(self, kind=None):
+        with self.lock:
+            if kind is None:
+                rows = self.db.execute("SELECT * FROM nodes ORDER BY id")
+            else:
+                rows = self.db.execute("SELECT * FROM nodes WHERE kind = ? ORDER BY id", (kind,))
+            return [_row_record(r) for r in rows]
+
+    def kind(self, name):
+        return self.get("kind." + name)
+
+    def check(self):
+        """Every error in the store as it stands; [] when every record is valid."""
+        with self.lock:
+            records = [_row_record(r) for r in self.db.execute("SELECT * FROM nodes")]
+            return Kinds([r for r in records if r["kind"] == "kind"]).check_all(records)
+
+    # Writing.
+
+    def create(self, record):
+        """Add a new node at revision 1; returns it as stored."""
+        rec = normalise(record)
+        with self.tx() as db:
+            if db.execute("SELECT 1 FROM nodes WHERE id = ?", (rec.get("id"),)).fetchone():
+                raise StoreError(f"{rec['id']} already exists")
+            kinds = self._checked(db, rec, adding=True)
+            now = time.time()
+            db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, lifetime, body, '
+                       'revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL, ?, ?)',
+                       (rec["id"], *_columns(rec), now, now))
+            kinds = self._recheck_kinds(db, rec, kinds)
+        self.kinds = kinds
+        return self.get(rec["id"])
+
+    def update(self, node_id, changes, revision):
+        """Change a node read at `revision`; changes replace whole keys (fields, settings and so on)."""
+        if "id" in changes and changes["id"] != node_id:
+            raise StoreError("a node's id cannot change")
+        with self.tx() as db:
+            current = self._current(db, node_id, revision)
+            rec = normalise({**current, **changes})
+            kinds = self._checked(db, rec)
+            db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, "order" = ?, owner = ?, '
+                       'lifetime = ?, body = ?, revision = revision + 1, updated = ? WHERE id = ? AND revision = ?',
+                       (*_columns(rec), time.time(), node_id, revision))
+            kinds = self._recheck_kinds(db, rec, kinds, was_kind=current["kind"] == "kind")
+        self.kinds = kinds
+        return self.get(node_id)
+
+    def delete(self, node_id, revision):
+        """Remove a node read at `revision`. Refused while it has children or, for a kind, nodes of that kind."""
+        with self.tx() as db:
+            current = self._current(db, node_id, revision)
+            if db.execute("SELECT 1 FROM nodes WHERE parent_id = ?", (node_id,)).fetchone():
+                raise StoreError(f"{node_id} still holds other nodes")
+            if current["kind"] == "kind" and db.execute("SELECT 1 FROM nodes WHERE kind = ?",
+                                                        (node_id[len("kind."):],)).fetchone():
+                raise StoreError(f"{node_id} still has nodes of its kind")
+            if db.execute("SELECT seed_hash FROM nodes WHERE id = ?", (node_id,)).fetchone()["seed_hash"]:
+                db.execute("INSERT OR IGNORE INTO seed_removed (id) VALUES (?)", (node_id,))
+            db.execute("DELETE FROM nodes WHERE id = ?", (node_id,))
+            kinds = self._load_kinds(db) if current["kind"] == "kind" else self.kinds
+        self.kinds = kinds
+
+    def _current(self, db, node_id, revision):
+        row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
+        if row is None:
+            raise NotFound(f"no node {node_id!r}")
+        if row["revision"] != revision:
+            raise StaleRevision(_row_record(row))
+        return _row_record(row)
+
+    def _checked(self, db, rec, adding=False):
+        """Check one record before it is written; a kind record is checked against the kind set it would make."""
+        kinds = self.kinds
+        if rec.get("kind") == "kind":
+            others = [r for r in self._kind_records(db) if r["id"] != rec.get("id")]
+            kinds = Kinds(others + [rec])
+        errors = kinds.errors(rec)
+        parent = rec.get("parent_id")
+        if not errors and parent is not None and not db.execute("SELECT 1 FROM nodes WHERE id = ?",
+                                                                 (parent,)).fetchone():
+            errors.append(f"parent_id: no node {parent!r}")
+        if errors:
+            raise RecordInvalid(errors)
+        return kinds
+
+    def _recheck_kinds(self, db, rec, kinds, was_kind=False):
+        """After a kind record changes, every node must still fit; otherwise the write is refused."""
+        if rec["kind"] != "kind" and not was_kind:
+            return kinds
+        kinds = self._load_kinds(db)
+        errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
+        if errors:
+            raise RecordInvalid(errors)
+        return kinds
+
+    def _kind_records(self, db):
+        return [_row_record(r) for r in db.execute("SELECT * FROM nodes WHERE kind = 'kind'")]
+
+    def _load_kinds(self, db):
+        return Kinds(self._kind_records(db))
+
+    # Shipped records.
+
+    def load_seed(self, seed=SEED):
+        """Load data/seed when it changed since the last load. Returns what happened to each record."""
+        seed = Path(seed)
+        files = sorted(seed.rglob("*.json"))
+        digest = hashlib.sha256()
+        records = {}
+        for f in files:
+            raw = f.read_bytes()
+            digest.update(f.relative_to(seed).as_posix().encode("utf-8") + b"\0" + raw + b"\0")
+            rec = normalise(json.loads(raw.decode("utf-8")))
+            if rec.get("id") in records:
+                raise RecordInvalid([f"{f.relative_to(seed).as_posix()}: id {rec.get('id')!r} shipped twice"])
+            records[rec.get("id")] = rec
+        errors = seed_errors(records.values())
+        if errors:
+            raise RecordInvalid(errors)
+        report = {"added": [], "updated": [], "kept": [], "unchanged": []}
+        with self.tx() as db:
+            known = db.execute("SELECT value FROM meta WHERE key = 'seed_digest'").fetchone()
+            if known and known["value"] == digest.hexdigest():
+                return report
+            removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
+            now = time.time()
+            for node_id, rec in records.items():
+                shipped = content_hash(rec)
+                row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
+                if row is None:
+                    if node_id in removed:
+                        report["kept"].append(node_id)
+                        continue
+                    db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, lifetime, '
+                               'body, revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, '
+                               '?, ?)', (node_id, *_columns(rec), shipped, now, now))
+                    report["added"].append(node_id)
+                elif row["seed_hash"] == shipped:
+                    report["unchanged"].append(node_id)
+                elif row["seed_hash"] is not None and content_hash(_row_record(row)) == row["seed_hash"]:
+                    db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, "order" = ?, '
+                               'owner = ?, lifetime = ?, body = ?, revision = revision + 1, seed_hash = ?, updated = ? '
+                               'WHERE id = ?', (*_columns(rec), shipped, now, node_id))
+                    report["updated"].append(node_id)
+                else:
+                    report["kept"].append(node_id)  # the owner changed it (or made his own with this id): his wins.
+            kinds = self._load_kinds(db)
+            errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
+            if errors:
+                raise RecordInvalid(errors)
+            db.execute("INSERT INTO meta (key, value) VALUES ('seed_digest', ?) "
+                       "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (digest.hexdigest(),))
+        self.kinds = kinds
+        return report
+
+    # Asset files.
+
+    def add_file(self, data):
+        """Keep an asset file's bytes in the assets folder under the SHA-256 of its content; returns the hash."""
+        sha = hashlib.sha256(data).hexdigest()
+        target = self.assets / sha
+        if not target.exists():
+            self.assets.mkdir(parents=True, exist_ok=True)
+            part = target.with_name(f"{sha}.{os.getpid()}.part")
+            part.write_bytes(data)
+            os.replace(part, target)
+        return sha
+
+    def file_path(self, sha):
+        if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+            raise StoreError(f"not a SHA-256: {sha!r}")
+        return self.assets / sha
+
+
+__all__ = ["Store", "StoreError", "NewerDatabase", "RecordInvalid", "StaleRevision", "NotFound", "KIND_ID",
+           "content_hash", "normalise", "seed_errors"]

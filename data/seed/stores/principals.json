@@ -1,0 +1,20 @@
+{
+  "id": "store.principals",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Agents and providers",
+  "description": "Who may connect; tokens kept only as hashes.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "principal",
+      "provider"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

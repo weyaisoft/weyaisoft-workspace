@@ -1,0 +1,127 @@
+"""TST-0002 Store and kinds (IMP-0005): shipped records validate; a record breaking its kind's schema is refused; a
+stale revision is refused; a newer database is refused. Plus the two store contracts later tickets lean on: a seed
+upgrade never overwrites the owner's change, and a new kind is only a new record. Every test uses a temp database."""
+import json
+import shutil
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from synapse_hud.core.store import (MIGRATIONS, SEED, NewerDatabase, RecordInvalid, StaleRevision, Store,
+                                    seed_errors)
+
+SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin arrive with IMP-0008.
+    "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
+    "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
+    "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot"}
+
+DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
+        "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}
+BUTTON = {"id": "button.t3", "parent_id": "dock.programs", "kind": "button", "label": "T3 Code",
+          "description": "Starts T3 Code or brings it to the front.", "owner": "owner",
+          "fields": {"label": "T3 Code", "icon": None, "tooltip": "T3 Code", "does": "Starts T3 Code.",
+                     "states": {"idle": {"label": "T3 Code"}, "open": {"label": "T3 Code (open)"}}},
+          "permissions": [{"who": "agent:*", "what": "action:press", "answer": "ask"}]}
+
+
+class StoreAndKinds(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="hud-store-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.store = Store(self.tmp / "hud.db", assets=self.tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.report = self.store.load_seed()
+
+    def test_shipped_records_validate(self):
+        files = sorted(SEED.rglob("*.json"))
+        self.assertEqual(seed_errors(json.loads(f.read_text(encoding="utf-8")) for f in files), [])
+        self.assertEqual(len(self.report["added"]), len(files))
+        self.assertEqual(self.store.check(), [])
+        self.assertEqual({k["id"][5:] for k in self.store.nodes("kind")}, SHIPPED_KINDS)
+        self.assertEqual(self.store.load_seed()["added"], [])  # Same shipped set: nothing loaded again.
+
+    def test_record_breaking_its_kind_is_refused(self):
+        self.store.create(DOCK)
+        bad = {
+            "field of the wrong type": {**BUTTON, "fields": {**BUTTON["fields"], "label": 5}},
+            "field the kind does not have": {**BUTTON, "fields": {**BUTTON["fields"], "colour": "red"}},
+            "unknown kind": {**BUTTON, "kind": "gauge"},
+            "setting no kind declares": {**BUTTON, "settings": {"glow": True}},
+            "setting of the wrong type": {**BUTTON, "settings": {"orientation": "diagonal"}},
+            "permission loosened past its shape": {**BUTTON, "permissions": [{"who": "agent:*", "what": "*",
+                                                                             "answer": "maybe"}]},
+            "missing parent": {**BUTTON, "parent_id": "dock.nowhere"},
+        }
+        for name, record in bad.items():
+            with self.subTest(name), self.assertRaises(RecordInvalid):
+                self.store.create(record)
+        self.assertIsNone(self.store.get("button.t3"))
+        kind = self.store.kind("button")  # A kind change that would break a stored node is refused too.
+        self.store.create(BUTTON)
+        tighter = json.loads(json.dumps(kind["fields"]))
+        tighter["schema"]["$defs"]["face"]["properties"]["tooltip"] = {"type": "null"}
+        with self.assertRaises(RecordInvalid):
+            self.store.update("kind.button", {"fields": tighter}, kind["revision"])
+        self.assertEqual(self.store.kind("button")["revision"], kind["revision"])
+
+    def test_stale_revision_is_refused(self):
+        self.store.create(DOCK)
+        first = self.store.create(BUTTON)
+        second = self.store.update("button.t3", {"label": "T3"}, first["revision"])
+        self.assertEqual(second["revision"], first["revision"] + 1)
+        with self.assertRaises(StaleRevision) as caught:
+            self.store.update("button.t3", {"label": "Stale"}, first["revision"])
+        self.assertEqual(caught.exception.current["label"], "T3")
+        with self.assertRaises(StaleRevision):
+            self.store.delete("button.t3", first["revision"])
+        self.assertEqual(self.store.get("button.t3")["label"], "T3")
+
+    def test_newer_database_is_refused(self):
+        self.store.close()
+        db = sqlite3.connect(self.tmp / "hud.db")
+        db.execute("UPDATE schema_version SET version = ?", (len(MIGRATIONS) + 1,))
+        db.commit()
+        db.close()
+        with self.assertRaises(NewerDatabase):
+            Store(self.tmp / "hud.db", assets=self.tmp / "assets")
+        db = sqlite3.connect(self.tmp / "hud.db")
+        self.assertEqual(db.execute("SELECT version FROM schema_version").fetchone()[0], len(MIGRATIONS) + 1)
+        db.close()
+
+    def test_seed_upgrade_keeps_owner_changes(self):
+        mine = self.store.get("store.assets")
+        self.store.update("store.assets", {"label": "My icons"}, mine["revision"])
+        gone = self.store.get("store.templates")
+        self.store.delete("store.templates", gone["revision"])
+        seed = self.tmp / "seed"
+        shutil.copytree(SEED, seed)
+        for name, label in (("assets", "Asset library"), ("principals", "Who connects"),
+                            ("templates", "Templates v2")):
+            path = seed / "stores" / f"{name}.json"
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            path.write_text(json.dumps({**rec, "label": label}), encoding="utf-8")
+        report = self.store.load_seed(seed)
+        self.assertEqual(report["updated"], ["store.principals"])
+        self.assertEqual(sorted(report["kept"]), ["store.assets", "store.templates"])
+        self.assertEqual(self.store.get("store.assets")["label"], "My icons")
+        self.assertEqual(self.store.get("store.principals")["label"], "Who connects")
+        self.assertIsNone(self.store.get("store.templates"))
+
+    def test_new_kind_is_only_a_new_record(self):
+        gauge = json.loads(json.dumps(self.store.kind("status")))
+        gauge.update(id="kind.gauge", label="gauge", description="A dial showing a value between limits.")
+        gauge["fields"]["schema"]["properties"] = {"text": {"type": "string"}, "maximum": {"type": "number"}}
+        gauge["fields"]["schema"]["required"] = ["maximum"]
+        self.store.create(gauge)
+        self.store.create(DOCK)
+        made = self.store.create({"id": "gauge.cpu", "parent_id": "dock.programs", "kind": "gauge",
+                                  "description": "CPU load.", "owner": "agent:t3-123",
+                                  "fields": {"label": "CPU", "maximum": 100, "value": 42}})
+        self.assertEqual(made["revision"], 1)
+        with self.assertRaises(RecordInvalid):
+            self.store.create({**made, "id": "gauge.gpu", "fields": {"label": "GPU"}})
+
+
+if __name__ == "__main__":
+    unittest.main()

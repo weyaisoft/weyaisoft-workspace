@@ -1,0 +1,23 @@
+{
+  "id": "store.templates",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Templates",
+  "description": "The empty dock, button and menu that new ones copy.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "dock",
+      "button",
+      "menu",
+      "menu_entry",
+      "behaviour"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}
