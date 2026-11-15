@@ -686,8 +686,10 @@ def world_package(rows, loaded):
     """What was built in a world, from its owner tables, as a seed's files {name: document}: every capsule, text entry
     and theme whose source document isn't one of `loaded` (the names world_documents gives: the store's baseline and
     the world's folders), so the seed and every change set made since. Each capsule is written at revision 1, as a
-    seed puts it new; text is one document per locale; a theme is held at its newest version. Values people saved in
-    Settings and the values variables hold for a person stay out: a world seeded from it starts as it was built."""
+    seed puts it new; text is one document per locale, holding the entries those capsules and themes name (a change set
+    can't remove text, so a deleted capsule's text stays in the store); a theme is held at its newest version. Values
+    people saved in Settings and the values variables hold for a person stay out: a world seeded from it starts as it
+    was built."""
     loaded = set(loaded)
     documents = {row["ordinal"]: row for row in rows["document"]}
     own = lambda row: documents[row["document"]]["name"] not in loaded
@@ -695,12 +697,6 @@ def world_package(rows, loaded):
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
         if own(row):
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
-    text = {}
-    for row in sorted(rows["text_entry"], key=lambda row: (row["locale"], row["key"])):
-        if own(row):
-            text.setdefault(row["locale"], {})[row["key"]] = row["value"]
-    for locale, entries in text.items():
-        files[f"text.{locale}.json"] = {"schema": "capsuleer/text@1", "locale": locale, "entries": entries}
     themes = {}
     for row in rows["document"]:
         if row["name"] in loaded or not row["active"]:
@@ -710,6 +706,21 @@ def world_package(rows, loaded):
             themes[doc["id"]] = doc
     for theme_id, doc in themes.items():
         files[f"theme.{theme_id}.json"] = doc
+    named = set()
+
+    def strings(value):
+        if isinstance(value, str):
+            named.add(value)
+        elif isinstance(value, (dict, list)):
+            for item in value.values() if isinstance(value, dict) else value:
+                strings(item)
+    strings(list(files.values()))
+    text = {}
+    for row in sorted(rows["text_entry"], key=lambda row: (row["locale"], row["key"])):
+        if own(row) and row["key"] in named:
+            text.setdefault(row["locale"], {})[row["key"]] = row["value"]
+    for locale, entries in text.items():
+        files[f"text.{locale}.json"] = {"schema": "capsuleer/text@1", "locale": locale, "entries": entries}
     return files
 
 

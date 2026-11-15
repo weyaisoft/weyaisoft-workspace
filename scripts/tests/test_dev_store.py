@@ -381,7 +381,8 @@ class DevStoreTests(unittest.TestCase):
 
     def test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back(self):
         """What an agent built in a running world (its capsules, text and themes, not what the world loads) is written as
-        a seed folder, and seeding a new world from that folder puts the same capsules, text and themes in again."""
+        a seed folder, and seeding a new world from that folder puts the same capsules, text and themes in again. Text
+        no exported capsule or theme names (a deleted capsule's) stays out."""
         capsule = lambda id, revision, **more: {"schema": "capsuleer/capsule@1", "id": id, "type": {"id": "text", "version": 1},
                                                 "revision": revision, **more}
         theme = lambda version, accent: {"schema": "capsuleer/theme@1", "id": "fern", "version": version, "label_key": "theme.fern",
@@ -403,7 +404,8 @@ class DevStoreTests(unittest.TestCase):
             "text_entry": [
                 {"locale": "en-GB", "key": "cas.word", "value": "Word", "document": 1},
                 {"locale": "en-GB", "key": "blank.first.title", "value": "Good morning", "document": 3},
-                {"locale": "en-GB", "key": "theme.fern", "value": "Fern", "document": 7}],
+                {"locale": "en-GB", "key": "theme.fern", "value": "Fern", "document": 7},
+                {"locale": "en-GB", "key": "blank.gone.title", "value": "A deleted capsule's title", "document": 4}],
             "world": [{"revision": 4}], "setting_value": []}
         files = dev_store.world_package(rows, ["capsuleer-schemas/catalogue/core.json", "capsuleer-schemas/themes/light.json"])
         self.assertEqual(sorted(files), ["blank.app.json", "blank.first.json", "text.en-GB.json", "theme.fern.json"])
