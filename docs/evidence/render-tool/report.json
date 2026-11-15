@@ -22,7 +22,7 @@
     "title": "TST-0016: the Control dock in three states across every theme"
    },
    "status": 200,
-   "seconds": 5.6,
+   "seconds": 6.0,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -35,7 +35,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074204-90a3d3",
+    "render": "render.20261115-083706-7042ed",
     "saved": false,
     "subject": {
      "nodes": [
@@ -87,7 +87,7 @@
   {
    "tool": "render_save",
    "args": {
-    "render": "render.20261115-074204-90a3d3",
+    "render": "render.20261115-083706-7042ed",
     "labels": [
      "tst-0016",
      "control dock"
@@ -103,7 +103,7 @@
    },
    "reply": {
     "answer": "allow",
-    "saved": "render.20261115-074204-90a3d3",
+    "saved": "render.20261115-083706-7042ed",
     "store": "store.renders",
     "labels": [
      "tst-0016",
@@ -115,7 +115,7 @@
   {
    "tool": "render_comment",
    "args": {
-    "render": "render.20261115-074204-90a3d3",
+    "render": "render.20261115-083706-7042ed",
     "text": "The Theme key: same size and gap in every theme.",
     "pin": {
      "node": "hud.control.theme"
@@ -130,8 +130,8 @@
    },
    "reply": {
     "answer": "allow",
-    "comment": "render.20261115-074204-90a3d3.comment.1",
-    "render": "render.20261115-074204-90a3d3",
+    "comment": "render.20261115-083706-7042ed.comment.1",
+    "render": "render.20261115-083706-7042ed",
     "pin": {
      "node": "hud.control.theme"
     },
@@ -141,10 +141,10 @@
   {
    "tool": "render",
    "args": {
-    "saved": "render.20261115-074204-90a3d3"
+    "saved": "render.20261115-083706-7042ed"
    },
    "status": 200,
-   "seconds": 2.2,
+   "seconds": 2.6,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -157,7 +157,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074204-90a3d3",
+    "render": "render.20261115-083706-7042ed",
     "saved": true,
     "subject": {
      "compare": null,
@@ -232,7 +232,7 @@
     "title": "TST-0009: Control and Scripts docks, three states, two themes"
    },
    "status": 200,
-   "seconds": 1.8,
+   "seconds": 2.0,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -245,7 +245,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "saved": false,
     "subject": {
      "nodes": [
@@ -298,14 +298,14 @@
   {
    "tool": "render_save",
    "args": {
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "labels": [
      "before"
     ],
     "label": "TST-0009 sheet before the change"
    },
    "status": 200,
-   "seconds": 0.0,
+   "seconds": 0.1,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -313,7 +313,7 @@
    },
    "reply": {
     "answer": "allow",
-    "saved": "render.20261115-074208-f2fbc3",
+    "saved": "render.20261115-083711-6c76da",
     "store": "store.renders",
     "labels": [
      "before"
@@ -324,7 +324,7 @@
   {
    "tool": "render_comment",
    "args": {
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "text": "Recorder has no icon: its first letter shows.",
     "pin": {
      "node": "spec.scripts.recorder",
@@ -340,8 +340,8 @@
    },
    "reply": {
     "answer": "allow",
-    "comment": "render.20261115-074208-f2fbc3.comment.1",
-    "render": "render.20261115-074208-f2fbc3",
+    "comment": "render.20261115-083711-6c76da.comment.1",
+    "render": "render.20261115-083711-6c76da",
     "pin": {
      "node": "spec.scripts.recorder",
      "tile": 3
@@ -352,7 +352,7 @@
   {
    "tool": "render_comment",
    "args": {
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "text": "Theme key, checked in Midnight.",
     "pin": {
      "node": "hud.control.theme"
@@ -367,8 +367,8 @@
    },
    "reply": {
     "answer": "allow",
-    "comment": "render.20261115-074208-f2fbc3.comment.2",
-    "render": "render.20261115-074208-f2fbc3",
+    "comment": "render.20261115-083711-6c76da.comment.2",
+    "render": "render.20261115-083711-6c76da",
     "pin": {
      "node": "hud.control.theme"
     },
@@ -399,10 +399,10 @@
      "sources"
     ],
     "title": "TST-0009: after the change",
-    "compare": "render.20261115-074208-f2fbc3"
+    "compare": "render.20261115-083711-6c76da"
    },
    "status": 200,
-   "seconds": 3.8,
+   "seconds": 4.2,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -420,7 +420,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074210-ba6b34",
+    "render": "render.20261115-083713-02aff1",
     "saved": false,
     "subject": {
      "nodes": [
@@ -444,7 +444,7 @@
       "sources"
      ],
      "scene": false,
-     "compare": "render.20261115-074208-f2fbc3",
+     "compare": "render.20261115-083711-6c76da",
      "width": 1622,
      "height": 1577
     },
@@ -528,7 +528,7 @@
   {
    "tool": "render_save",
    "args": {
-    "render": "render.20261115-074210-ba6b34",
+    "render": "render.20261115-083713-02aff1",
     "labels": [
      "after"
     ],
@@ -543,7 +543,7 @@
    },
    "reply": {
     "answer": "allow",
-    "saved": "render.20261115-074210-ba6b34",
+    "saved": "render.20261115-083713-02aff1",
     "store": "store.renders",
     "labels": [
      "after"
@@ -554,7 +554,7 @@
   {
    "tool": "render_label",
    "args": {
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "add": [
      "dock v1"
     ]
@@ -568,7 +568,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "labels": [
      "before",
      "dock v1"
@@ -579,7 +579,7 @@
   {
    "tool": "render",
    "args": {
-    "saved": "render.20261115-074208-f2fbc3"
+    "saved": "render.20261115-083711-6c76da"
    },
    "status": 200,
    "seconds": 1.7,
@@ -595,7 +595,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074208-f2fbc3",
+    "render": "render.20261115-083711-6c76da",
     "saved": true,
     "subject": {
      "compare": null,
@@ -668,7 +668,7 @@
     "title": "Storyboard: pressing T3 Code, then its menu"
    },
    "status": 200,
-   "seconds": 1.6,
+   "seconds": 1.7,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -681,7 +681,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074216-3c8b04",
+    "render": "render.20261115-083718-47de31",
     "saved": false,
     "subject": {
      "nodes": [
@@ -730,7 +730,7 @@
     "title": "The whole scene at 1920 x 1080"
    },
    "status": 200,
-   "seconds": 1.8,
+   "seconds": 2.1,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -743,7 +743,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074217-07ba69",
+    "render": "render.20261115-083720-ae2165",
     "saved": false,
     "subject": {
      "nodes": [
@@ -801,7 +801,7 @@
     "title": "Every icon in store.assets"
    },
    "status": 200,
-   "seconds": 1.6,
+   "seconds": 1.9,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -814,7 +814,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074219-b6bdcf",
+    "render": "render.20261115-083722-151c4d",
     "saved": false,
     "subject": {
      "nodes": [
@@ -882,7 +882,7 @@
     "title": "Content and marks with bounds"
    },
    "status": 200,
-   "seconds": 1.5,
+   "seconds": 1.8,
    "screen": {
     "new_windows_on_screen": [],
     "foreground_changed": false,
@@ -895,7 +895,7 @@
    },
    "reply": {
     "answer": "allow",
-    "render": "render.20261115-074220-af2257",
+    "render": "render.20261115-083724-6d1d2c",
     "saved": false,
     "subject": {
      "nodes": [

@@ -84,8 +84,9 @@ render window taking the foreground as its handle was made; the foreground lock 
 ### TST-0016 sheet (for the owner's check)
 
 `render-tool/tst16-sheet.png`: the Control dock in normal, hover and edit across all 21 themes (63 tiles), ids and
-bounds on. The implementor's run found no problems; review A's rerun, with text over gradient headers measured,
-reports two edit-mode titles: Acrylic Night 3.12:1 and Rosé Pine Dawn 4.41:1 (theme data, for triage). Saved with labels `tst-0016` and `control dock` and a comment pinned to the Theme key;
+bounds on. Review A's rerun, with text over gradients measured, reported two edit-mode titles (Acrylic Night 3.12:1,
+Rosé Pine Dawn 4.41:1); review B's fix (`t-title-fg`, below) leaves the sheet with no problems. Saved with labels
+`tst-0016` and `control dock` and a comment pinned to the Theme key;
 `render-tool/tst16-saved-view.png` is the saved render as the tool shows it, with the labels and the pinned comment.
 Made before any record was changed, so it shows the shipped dock.
 
@@ -97,8 +98,6 @@ Impeccable detector on `render.html`, `render.css`, `render.js`: 0 anti-patterns
 - BRN-0018's later layers (tree outline, inputs and outputs, token sources, allowed per agent, hidden elements,
   monitor map) are only noted.
 - the owner's own TST-0016 check on his PC waits for IMP-0014.
-- Acrylic Night's (3.12:1) and Rosé Pine Dawn's (4.41:1) edit-mode titles over their gradient headers: theme data,
-  for triage.
 
 ## Review A (security size, round 1)
 
@@ -128,3 +127,37 @@ A process holding the lock and then killed (as a crash or `capture()`'s timeout 
 it: another process could take the lock straight after. With `limits.pixels` set to 1000 the child refused the
 624 x 249 sheet. `tests/visual/render_tool_vm.py` rerun on the fixed code: every call 200, no new window on the screen,
 the foreground never changed.
+
+## Review B (security size, round 1)
+
+Fixes, each with a regression test in `tests/test_render.py` that failed on the old code, except the visual one:
+
+- **What is checked is what is drawn.** `Renders.touches()` now plans the render and the tool layer checks the
+  tool's permission on every node in that plan, then `make()` draws the same plan. Beyond review A's subtree check
+  this covers an open menu's entries (they sit under the default menu records in `store.templates` and menus held by
+  ancestors, not under the dock: a deny on `menu.dock.lock` leaked through a render in the `menu` state), every icon
+  drawn, the theme's skin, the nodes the wiring and sources layers name, and, for a saved render shown or compared
+  with, its images and every node drawn in it that still exists (a saved render no longer shows another agent what
+  that agent may not see). The named nodes are checked first, so planning never words a node out of sight.
+- **Unsaved renders' images end with the service.** `Store.drop_unused_files()` deletes, at service start, every file
+  in the assets folder no asset record names (an unsaved render's image, a deleted asset's file, a cut-short write);
+  asset records are what hold files. The per-caller eviction uses the same `files_in_use()`.
+- **Edit-mode title contrast (theme data).** The title takes a new token `t-title-fg` in `style.theme`: `t-accent-fg`
+  moved further toward the theme's ink until it also reads 4.5:1 over the frame as it can look: `raised` blended 35%
+  into `surface` for glass (its sheen and what shows through), `raised` for light themes (the frame dimmed by what
+  shows through), else `surface`. Acrylic Night's title goes from #a5b4fc to #e4e6fe, Rosé Pine Dawn's from #91687b to
+  #7d607a, Paper's from #b4532a to #a64e29; the other 18 themes keep theirs. Before and after, same tiles:
+  `render-tool/l7-title-before-after.png` (left before, right after; Acrylic Night, Paper, Rosé Pine Dawn).
+
+Checked and left as it was: one caller's unsaved renders cannot push out another's (kept per caller); an image still
+named by an asset record or another kept render is never deleted; the foreground lock ends at the window's first show,
+in `finally`, or when the child dies (review A's VM run), and `capture()` kills a child that outlives the timeout, so
+the lock cannot outlive the render; the pixel limit counts device pixels (CSS size times the monitor scale squared)
+in planning and in the child.
+
+Proof in a Cua Windows VM on linux-host (`synhud-imp11-rb`, Windows Server 2022, WebView2 157.0.4341.60 from
+Microsoft's Evergreen bootstrapper, signature `Valid`, pywebview 6.2.1; deleted afterwards):
+`tests/visual/render_tool_vm.py` on 247f2ce, every call 200, no new window on the screen, the foreground never changed.
+The TST-0016 sheet and its saved view, the TST-0009 saved view and before-and-after image and `report.json` were
+replaced; the other images came out byte for byte the same. TST-0016 now reports no problems; TST-0009 still finds
+Recorder's missing icon and the scene the test docks' overlaps, as intended.
