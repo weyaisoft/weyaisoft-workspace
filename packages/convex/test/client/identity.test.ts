@@ -228,7 +228,7 @@ describe("TST-0192: requireRecentVerification on Convex reads vat from the ident
     }
   });
 
-  it("returns inside the window, at maxAgeSeconds exactly, and throws { code, maxAgeSeconds } one second past it or without vat", async () => {
+  it("returns inside the window, at maxAgeSeconds exactly, throws { code, maxAgeSeconds } one second past it or without vat, and { code: unauthenticated } with no evo-auth identity", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       vi.setSystemTime(NOW_MS);
@@ -239,8 +239,9 @@ describe("TST-0192: requireRecentVerification on Convex reads vat from the ident
       const refused = { refused: { code: "reverification_required", maxAgeSeconds: 300 } };
       expect(await requireRecent(world, at(301), 300)).toEqual(refused);
       expect(await requireRecent(world, identity, 300)).toEqual(refused);
-      expect(await requireRecent(world, undefined, 300)).toEqual(refused);
-      expect(await requireRecent(world, { ...at(0), issuer: OTHER_ISSUER }, 300)).toEqual(refused);
+      const unauthenticated = { refused: { code: "unauthenticated" } };
+      expect(await requireRecent(world, undefined, 300)).toEqual(unauthenticated);
+      expect(await requireRecent(world, { ...at(0), issuer: OTHER_ISSUER }, 300)).toEqual(unauthenticated);
     } finally {
       vi.useRealTimers();
     }

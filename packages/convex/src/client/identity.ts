@@ -140,16 +140,18 @@ export async function getEvoIdentity(ctx: IdentityCtx, config: AuthConfig): Prom
 /**
  * For an app's own sensitive action (ARC-0121, REQ-0187): returns when the caller's token carries a verification no more
  * than `maxAgeSeconds` old, and otherwise throws a ConvexError whose data is { code: "reverification_required",
- * maxAgeSeconds }, a caller with no evo-auth identity included. useReverification in @evo-auth/react opens the
- * confirm-identity dialog on it and calls again. maxAgeSeconds is a whole number from 60 to 3600, the bounds of
- * reverification.maxAgeSeconds; another value is a TypeError naming it, as is a config validateConfig did not return.
- * It reads the token's claim and writes nothing, so it never uses the confirmation up.
+ * maxAgeSeconds }; a caller with no evo-auth identity gets { code: "unauthenticated" }, as from requireMembership
+ * (review 16 section 17 point 6). useReverification in @evo-auth/react opens the confirm-identity dialog on the first
+ * and calls again. maxAgeSeconds is a whole number from 60 to 3600, the bounds of reverification.maxAgeSeconds; another
+ * value is a TypeError naming it, as is a config validateConfig did not return. It reads the token's claim and writes
+ * nothing, so it never uses the confirmation up.
  */
 export async function requireRecentVerification(ctx: IdentityCtx, config: AuthConfig, options: RecentVerificationOptions): Promise<void> {
   requireValidatedConfig(config);
   // The bounds are checked before the identity is read, so a fault in the app's code shows whoever calls.
   recentVerification(null, options);
   const identity = await getEvoIdentity(ctx, config);
+  if (identity === null) throw new ConvexError({ code: "unauthenticated" });
   const result = recentVerification(identity, options);
   if (!result.ok) throw new ConvexError({ code: result.error, maxAgeSeconds: result.maxAgeSeconds });
 }
