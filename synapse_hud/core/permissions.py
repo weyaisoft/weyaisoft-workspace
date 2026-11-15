@@ -4,16 +4,18 @@ Rules are data: each node's `permissions` list holds {who, what, answer} records
 the rules every node starts from sit on the permission defaults node (BASE, data/seed/stores/permissions.json).
 
 Answering who may do what on a node: the rules on BASE and then on each node from the top down to the node are read.
-On one node, the most specific rule that matches the caller and the action wins (an exact 'what' over a wildcard over
+BASE's answer (deny when none of its rules match, or when BASE is missing) is where every node starts. On one node, the most specific rule that matches the caller and the action wins (an exact 'what' over a wildcard over
 '*', then an exact 'who' over a wildcard over 'everyone'; a tie goes to the stricter answer), so the defaults can ask by
 default and still let some actions through at once. Down the tree the strictest answer so far stands (deny over ask
 over allow): a child can tighten what it inherits but never loosen it, and a moved node gets no more than its new
-parent allows. No matching rule anywhere is deny.
+parent allows. A rule below can never turn BASE's deny into ask or allow.
 
 Ask: request() opens an ask for the owner, who answers on the trusted surface (IMP-0010). approve() takes only the owner's
-answer and returns a grant once: a random token of which only the SHA-256 is kept, bound to the caller, the action and
-the canonical-JSON SHA-256 of the inputs, lapsing after grant_lapse_s (5 minutes by default) and spent by its first
-matching use. A call that does not match (another caller, action or inputs) is refused and does not spend it. Asks end
+answer and returns a grant once: a random token of which only the SHA-256 is kept, bound to the caller, the action, the
+node as it was when asked (its id and the SHA-256 of its record, so after a move, an edit or with another node under
+the same id it no longer fits) and the canonical-JSON SHA-256 of the inputs, lapsing after grant_lapse_s (5 minutes by
+default, on a monotonic clock so a change to the PC's time cannot stretch it) and spent by its first matching use. A
+call that does not match (another caller, action, node or inputs) is refused and does not spend it. Asks end
 unanswered after ask_timeout_s. Both times are settings read from BASE only, so no subtree can stretch them.
 
 Approval modes, per caller: ask (the default) or bypass, in which an ask answer is allowed without asking (deny still
@@ -31,7 +33,7 @@ import threading
 import time
 from typing import NamedTuple
 
-from .store import NotFound, StoreError, dumps
+from .store import NotFound, StoreError, content_hash, dumps
 from .tree import Tree
 
 BASE = "store.permissions"
@@ -86,11 +88,11 @@ def _node_rule(rules, caller, action):
 
 
 class Permissions:
-    def __init__(self, store, clock=time.time, token=lambda: secrets.token_urlsafe(32)):
+    def __init__(self, store, clock=time.monotonic, token=lambda: secrets.token_urlsafe(32)):
         self.store, self.tree, self.clock, self.token = store, Tree(store), clock, token
         self.lock = threading.Lock()
-        self.asks = {}  # ask_id -> {caller, action, node_id, inputs_sha256, expires}
-        self.grants = {}  # SHA-256 of the token -> {caller, action, inputs_sha256, expires}
+        self.asks = {}  # ask_id -> {caller, action, node_id, node_sha256, inputs_sha256, expires}
+        self.grants = {}  # SHA-256 of the token -> {caller, action, node_id, node_sha256, inputs_sha256, expires}
         self.modes = {}  # caller -> "bypass" (absent: ask)
 
     # Answers.
@@ -100,14 +102,14 @@ class Permissions:
         _check(caller, action)
         nodes = [n for n in self.tree.path(node_id) if n["id"] != BASE]
         base = self.store.get(BASE)
-        if base is not None:
-            nodes.insert(0, base)
-        decision = Decision("deny", None, None)
-        found = False
+        rule = _node_rule(base["permissions"], caller, action) if base is not None else None
+        if rule is None:
+            return Decision("deny", None, None)  # Nothing below may loosen the defaults' deny.
+        decision = Decision(rule["answer"], BASE, dict(rule))
         for node in nodes:
             rule = _node_rule(node["permissions"], caller, action)
-            if rule is not None and (not found or STRICTNESS[rule["answer"]] > STRICTNESS[decision.answer]):
-                decision, found = Decision(rule["answer"], node["id"], dict(rule)), True
+            if rule is not None and STRICTNESS[rule["answer"]] > STRICTNESS[decision.answer]:
+                decision = Decision(rule["answer"], node["id"], dict(rule))
         return decision
 
     def request(self, caller, action, node_id, inputs, grant=None):
@@ -116,15 +118,16 @@ class Permissions:
         decision = self.resolve(caller, action, node_id)
         if decision.answer != "ask":
             return decision
-        digest = inputs_sha256(inputs)
-        if grant is not None and self._redeem(grant, caller, action, digest):
+        digest, node_digest = inputs_sha256(inputs), content_hash(self.store.get(node_id))
+        if grant is not None and self._redeem(grant, caller, action, node_id, node_digest, digest):
             return decision._replace(answer="allow", via="grant")
         if self.approval_mode(caller) == "bypass":
             return decision._replace(answer="allow", via="bypass")
         ask_id = "ask-" + secrets.token_hex(8)
         with self.lock:
             self._expire()
-            self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "inputs_sha256": digest,
+            self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "node_sha256": node_digest,
+                                 "inputs_sha256": digest,
                                  "expires": self.clock() + self._setting("ask_timeout_s")}
         return decision._replace(ask_id=ask_id)
 
@@ -146,8 +149,8 @@ class Permissions:
             if ask is None:
                 raise NotFound(f"no pending ask {ask_id!r}")
             token = self.token()
-            self.grants[_sha(token)] = {"caller": ask["caller"], "action": ask["action"],
-                                        "inputs_sha256": ask["inputs_sha256"],
+            self.grants[_sha(token)] = {"caller": ask["caller"], "action": ask["action"], "node_id": ask["node_id"],
+                                        "node_sha256": ask["node_sha256"], "inputs_sha256": ask["inputs_sha256"],
                                         "expires": self.clock() + self._setting("grant_lapse_s")}
         return token
 
@@ -190,14 +193,16 @@ class Permissions:
 
     # Inside.
 
-    def _redeem(self, token, caller, action, digest):
+    def _redeem(self, token, caller, action, node_id, node_digest, digest):
         if not isinstance(token, str):
             return False
         key = _sha(token)
         with self.lock:
             self._expire()
             grant = self.grants.get(key)
-            if grant is None or (grant["caller"], grant["action"], grant["inputs_sha256"]) != (caller, action, digest):
+            bound = (tuple(grant[k] for k in ("caller", "action", "node_id", "node_sha256", "inputs_sha256"))
+                     if grant else None)
+            if bound != (caller, action, node_id, node_digest, digest):
                 return False  # A mismatched call does not spend it.
             del self.grants[key]
             return True
