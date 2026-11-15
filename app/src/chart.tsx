@@ -90,6 +90,9 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
   let lo = Math.min(...all), hi = Math.max(...all)
   if (range !== 'fit' || kind === 'bar') { lo = Math.min(0, lo); hi = Math.max(0, hi) }
   const steps = ticks(lo, hi)
+  // The first series' value type: a percent unit is written after each y axis number, as the values themselves show it.
+  const unitOf = fields.get(series[0]) as ValueType | undefined
+  const yText = (step: number): Part[] => [...compact(step, say), ...unitOf?.unit === 'percent' ? [{ text: '%' }] : []]
   lo = Math.min(lo, steps[0]); hi = Math.max(hi, steps[steps.length - 1])
   const plotW = Math.max(0, width - PAD.left - PAD.right), plotH = Math.max(0, height - PAD.top - PAD.bottom)
   const n = points.length, slot = n ? plotW / n : 0
@@ -109,11 +112,12 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
     if (xType?.kind === 'timestamp' && typeof v === 'number') return { data: short ? [{ text: hours.format(new Date(v)) }] : shownParts(v, xType, say) }
     return { data: shownParts(v, xType, say) }
   }
-  // An x label: a month in the table's words, or the point's own value marked as a filled value.
+  // An x label: a month in the table's words, or the point's own value marked as a filled value. Centred on its point,
+  // except a line's or area's last, which sits on the plot's right edge and so ends there instead of running past it.
   const xText = (i: number, at: { x: number; y: number }) => {
-    const label = xLabel(i)
-    return 'word' in label ? <text key={i} x={at.x} y={at.y} textAnchor="middle">{label.word}</text>
-      : <text key={i} x={at.x} y={at.y} textAnchor="middle" data-filled="">{drawn(label.data, true)}</text>
+    const label = xLabel(i), anchor = kind !== 'bar' && n > 1 && i === n - 1 ? 'end' : 'middle'
+    return 'word' in label ? <text key={i} x={at.x} y={at.y} textAnchor={anchor}>{label.word}</text>
+      : <text key={i} x={at.x} y={at.y} textAnchor={anchor} data-filled="">{drawn(label.data, true)}</text>
   }
   const tipLabel = (i: number) => { const label = xLabel(i, false); return 'word' in label ? label.word : <span data-filled="">{drawn(label.data)}</span> }
   const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(plotW / 64))))
@@ -126,7 +130,6 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
     setHover(at >= 0 && at < n ? at : undefined)
   }
   const crosshair = view.readSetting('content.chart.crosshair') !== false && hover !== undefined
-  const unitOf = fields.get(series[0]) as ValueType | undefined
   const barW = kind === 'bar' ? Math.max(2, Math.min(28, (slot * 0.72) / series.length)) : 0
   return <div className="chart-view">
     {legend}
@@ -137,7 +140,7 @@ export function Chart({ view, height: set }: { view: RendererView; height: numbe
           {steps.map(step => <line key={step} x1={PAD.left} x2={PAD.left + plotW} y1={yAt(step)} y2={yAt(step)} />)}
         </g>
         <g className="chart-axis" {...view.part('axis')}>
-          {steps.map(step => <text key={step} x={PAD.left - 8} y={yAt(step)} dy="0.32em" textAnchor="end" data-filled="">{drawn(compact(step, say), true)}</text>)}
+          {steps.map(step => <text key={step} x={PAD.left - 8} y={yAt(step)} dy="0.32em" textAnchor="end" data-filled="">{drawn(yText(step), true)}</text>)}
           {points.map((_, i) => i % every === 0 && xText(i, { x: xAt(i), y: PAD.top + plotH + 18 }))}
         </g>
         {series.map((field, s) => kind === 'bar'
