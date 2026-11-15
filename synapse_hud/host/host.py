@@ -348,14 +348,14 @@ class Window:
         with self.lock:
             if seq != self.blur_seq or not self.focused:
                 return
-            self.focused = False
+            self.focused = self.hover = False
+            win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
             prev, self.prev = self.prev, 0
-            if not self.over:
-                self.hover = False
-                win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
             gave = win32.foreground() == self.hwnd and win32.give_foreground(prev)
-            if self.over:  # Still under the pointer: the next click may focus it again (Synapse_Overlay panel.html's
-                self.prev = prev  # field blur says field on again), and gives focus back to the same window.
+            if self.over:  # Still under the pointer: the next click may focus it again, as Synapse_Overlay's field
+                self.hover, self.prev = True, prev  # blur says field on again after focus_off. Taken off afresh: left
+                win32.set_ex(self.hwnd, remove=win32.WS_EX_NOACTIVATE)  # off, the next click activated it 1 time in 3
+                # in the VM; put on and off again as here, 4 in 4.
         self.host.log(f"{self.node_id}: field blurred; foreground given back {gave}"
                       + ("; the field is still under the pointer" if self.over else ""))
 

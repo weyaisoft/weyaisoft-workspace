@@ -198,12 +198,13 @@ class FieldFocus(unittest.TestCase):
 
             window.field(True)
             focus_and_blur()  # Tab: the pointer is still over the field.
-            self.assertEqual(calls, [("remove", win32.WS_EX_NOACTIVATE), ("give", notepad)])
+            off, on = ("remove", win32.WS_EX_NOACTIVATE), ("add", win32.WS_EX_NOACTIVATE)
+            self.assertEqual(calls, [off, on, ("give", notepad), off])  # Given back, then able to take focus afresh.
             self.assertTrue(window.hover)
             focus_and_blur()  # The next click focuses it again; Escape gives focus back to Notepad again.
-            self.assertEqual(calls[2:], [("give", notepad)])
+            self.assertEqual(calls[4:], [on, ("give", notepad), off])
             window.field(False)  # The pointer leaves: it can no longer take focus.
-            self.assertEqual(calls[3:], [("add", win32.WS_EX_NOACTIVATE)])
+            self.assertEqual(calls[7:], [on])
             del calls[:]
             window.field(True)
             front[0] = own
