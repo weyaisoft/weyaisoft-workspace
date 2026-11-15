@@ -92,6 +92,20 @@ class Placement(unittest.TestCase):
         self.assertEqual(place.size(small, [60, 40], 1.5, bar=False), [150, 88])
         self.assertEqual(place.limits(small, True), (200, 40, 20000, 20000))
 
+    def test_the_page_draws_a_dock_at_least_its_limits_so_it_sits_where_it_was_placed(self):
+        """VM at 150%: Programs with only T3 Code, in edit mode, was placed as 300 px wide (bar_min_width 200) but the
+        page drew it at its own 142 page px, so it sat 43 px left of centre with a bar narrower than 200. The page is
+        told the least size, so what it draws is the size the dock was placed at."""
+        settings = {"title_bar": "edit_mode", "placement": {"anchor": "bottom", "offset_y": -24},
+                    "frame": {"min_width": 80, "min_height": 40, "bar_min_width": 200}}
+        work, bar = [0, 0, 1280, 740], place.bar_shows(settings, True)
+        size = place.size(settings, [142, 76], 1.5, bar)
+        dock = place.dock_rect(settings["placement"], work, size, 1.5)
+        self.assertEqual(dock, [490, 590, 300, 114])
+        frame = place.frame(dock, work, 1.5, {}, size, place.limits(settings, bar)[:2])
+        self.assertEqual(frame["min"], {"width": 200, "height": 40})
+        self.assertNotIn("size", frame)  # Not a kept size: the dock still grows with what it holds.
+
 
 class Patch(unittest.TestCase):
     def test_no_activation_patch_matches_the_installed_pywebview(self):

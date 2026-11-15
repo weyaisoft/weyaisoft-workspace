@@ -640,11 +640,11 @@ class Host:
         monitors = win32.monitors()
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
-        size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale,
-                          place.bar_shows(settings, self.view.edit))
+        bar = place.bar_shows(settings, self.view.edit)
+        size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
         dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
                                             beside=self._beside(placement)), work)
-        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size)
+        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, place.limits(settings, bar)[:2])
         moved, window.dock = dock != window.dock, dock
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))
