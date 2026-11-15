@@ -385,6 +385,8 @@ export interface EmailLinkPageProps {
   readonly back: string | null;
   /** Whether codes are on too, so the other-browser message can offer typing the code. */
   readonly codeOn: boolean;
+  /** The app's name for the title, publicConfig's appName; null shows the page's host name. */
+  readonly appName: string | null;
   readonly mounted: { readonly current: boolean };
   /** Leaves the link's page for the sign-in card. */
   readonly onLeave: () => void;
@@ -393,14 +395,15 @@ export interface EmailLinkPageProps {
 type LinkPhase = "ready" | "finishing" | "other" | "dead";
 
 /** The page a sign-in link opens: one button that sends the token, then the other-browser or no-longer-works message. */
-export function EmailLinkPage({ basePath, token, back, codeOn, mounted, onLeave }: EmailLinkPageProps): ReactNode {
+export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted, onLeave }: EmailLinkPageProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const titleId = useId();
   const [phase, setPhase] = useState<LinkPhase>("ready");
   const [refusal, setRefusal] = useState<string | null>(null);
   const [address] = useState(recalledAddress);
-  const [site] = useState(() => window.location.hostname);
+  const [host] = useState(() => window.location.hostname);
+  const site = appName ?? host;
 
   const press = async (): Promise<void> => {
     if (phase !== "ready") return;

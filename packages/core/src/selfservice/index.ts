@@ -148,6 +148,8 @@ export interface Context {
 export interface Caller {
   readonly sessionId: string;
   readonly userId: string;
+  /** The name claim of the caller's access token, as a message from them shows it. */
+  readonly name: string;
   readonly session: SessionDoc;
 }
 
@@ -264,7 +266,7 @@ export async function checkCaller(c: Context, claims: AccessTokenClaims): Promis
   const outcome = await c.storage.checkSession(claims.sid);
   if (outcome?.outcome !== "live") return null;
   if (outcome.userId !== claims.sub || outcome.session?.sessionId !== claims.sid) return null;
-  return { sessionId: claims.sid, userId: outcome.userId, session: outcome.session };
+  return { sessionId: claims.sid, userId: outcome.userId, name: claims.name, session: outcome.session };
 }
 
 /** One self_service hit for the caller's session: null when admitted, otherwise the rate_limited refusal. */

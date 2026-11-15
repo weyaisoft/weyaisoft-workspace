@@ -49,6 +49,16 @@ describe("TST-0121: fields the package does not know", () => {
     }
   });
 
+  it("read appName as the server sent it, as unset when null or absent, and refuse any other value by name", () => {
+    expect(checkPublicConfig({ ...NEWER, appName: "Fernhill" }).appName).toBe("Fernhill");
+    expect(checkPublicConfig({ ...NEWER, appName: null }).appName).toBeNull();
+    const { appName: _appName, ...older } = { ...NEWER, appName: "Fernhill" };
+    expect(checkPublicConfig(older).appName).toBeNull();
+    for (const value of ["", 7, "Fern\nhill", "z".repeat(65), { name: "Fernhill" }]) {
+      expect(() => checkPublicConfig({ ...NEWER, appName: value })).toThrow(new TypeError("AuthProvider: publicConfig.appName must be null or text of 1 to 64 characters with no control character"));
+    }
+  });
+
   it("read organizations as off when absent or off, and keep each role's key and label alone (ARC-0090)", () => {
     const off = { enabled: false, roles: [] };
     expect(checkPublicConfig(NEWER).organizations).toEqual(off);

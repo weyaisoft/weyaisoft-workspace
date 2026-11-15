@@ -203,6 +203,11 @@ const badCases: BadCase[] = [
   { name: "basePath with a space", config: withSetting("basePath", "/au th"), setting: "basePath" },
   { name: "appId empty", config: withSetting("appId", ""), setting: "appId" },
   { name: "appId with a newline", config: withSetting("appId", "zq-sentinel\napp"), setting: "appId", value: "zq-sentinel" },
+  { name: "appName empty", config: withSetting("appName", ""), setting: "appName" },
+  { name: "appName not a string", config: withSetting("appName", 7), setting: "appName" },
+  { name: "appName with a newline", config: withSetting("appName", "Zq Sentinel\nApp"), setting: "appName", value: "Zq Sentinel" },
+  { name: "appName with a C1 control character", config: withSetting("appName", "Zq Sentinel\u0085"), setting: "appName", value: "Zq Sentinel" },
+  { name: "appName of 65 characters", config: withSetting("appName", "z".repeat(65)), setting: "appName" },
   { name: "cookie prefix upper case", config: withSetting("cookies.prefix", "ZqEvo"), setting: "cookies.prefix", value: "ZqEvo" },
   { name: "cookie prefix with a dash", config: withSetting("cookies.prefix", "zq-evo"), setting: "cookies.prefix", value: "zq-evo" },
   { name: "cookie prefix empty", config: withSetting("cookies.prefix", ""), setting: "cookies.prefix" },
@@ -416,6 +421,7 @@ describe("TST-0057 configuration validator", () => {
       publicUrl: "https://app.example.com/auth",
       basePath: "/auth",
       appId: "https://app.example.com",
+      appName: null,
       cookies: { prefix: "evo", devMode: false },
       allowedOrigins: ["https://app.example.com"],
       allowedRedirectOrigins: ["https://app.example.com"],
@@ -686,5 +692,17 @@ describe("redirect-target settings follow the redirect module's rule", () => {
       expect(() => new Response(null, { status: 302, headers: { location: fallback.target } })).not.toThrow();
     }
     expect(validated).toBe(accepted.length);
+  });
+});
+
+describe("appName (review 15 section 5)", () => {
+  it("is null until given, and kept as given from 1 to 64 characters, counted as code points", () => {
+    expect(validateConfig(base()).appName).toBeNull();
+    for (const name of ["F", "Fernhill", "Café Ōsaka 🌿", "z".repeat(64), "🌿".repeat(64)]) expect(validateConfig(withSetting("appName", name)).appName, name).toBe(name);
+  });
+
+  it("refuses an unreadable value with a plain message that does not quote it", () => {
+    const error = refusal(withSetting("appName", "Fern\u0007hill"));
+    expect(error.issues).toEqual([{ setting: "appName", problem: "must be text of 1 to 64 characters with no control character" }]);
   });
 });

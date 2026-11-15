@@ -8,6 +8,7 @@ const EXPECTED_SETTINGS = [
   "publicUrl",
   "basePath",
   "appId",
+  "appName",
   "cookies.prefix",
   "cookies.devMode",
   "allowedOrigins",

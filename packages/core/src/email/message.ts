@@ -4,11 +4,14 @@
 // override could break them:
 //   - every message has a plain-text part: an override that gives empty text is replaced by the built-in text;
 //   - the code never goes in the subject: an overriding subject that holds the code is replaced by the built-in subject;
-//   - display names (the site's name, an organisation's name) are escaped in the HTML;
+//   - display names (the app's name, an organisation's name, the inviter's name) are escaped in the HTML;
 //   - the only link is the `url` the caller gives, the app's own signInUrl with the link token or the invitation page;
 //   - no image, pixel or style from another site, and no password, ever;
 //   - no message says whether an address has an account, apart from existing_account_notice, sent to that address.
 // An override is the app's own function and must escape what it puts in its HTML.
+// The built-in HTML follows the approved mockup's E states (PRD/mockups/REQ-0163.html, review 15 section 5): one shared
+// frame (the app's name over a rule, a heading, a sentence, the code in a box, the button, the address written out,
+// the expiry and a closing line), which each type fills with its own words.
 
 /** The six message types (review 15 section 1). */
 export const EMAIL_MESSAGE_TYPES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password", "existing_account_notice", "invitation"] as const);
@@ -45,7 +48,7 @@ export type EmailSender = (message: EmailMessage, options: { readonly signal: Ab
 /** What a template is given to write one message from. */
 export interface EmailTemplateContext {
   readonly type: EmailMessageType;
-  /** The app's name in the message: the host name of publicUrl. Text, not HTML. */
+  /** The app's name in the message: the appName setting, or the host name of publicUrl while it is unset. Text, not HTML. */
   readonly siteName: string;
   readonly to: string;
   readonly code?: string;
@@ -56,6 +59,8 @@ export interface EmailTemplateContext {
   readonly expiresInMinutes?: number;
   /** The organisation an invitation is for. Text, not HTML. */
   readonly organizationName?: string;
+  /** The display name of the person who made the invitation, when it is known. Text, not HTML. */
+  readonly inviterName?: string;
 }
 
 /** One template's parts; each that is given replaces the built-in part of the same name, and only that one. */
@@ -82,13 +87,14 @@ export interface EmailMessageInput {
   readonly expiresAt?: number;
   readonly now: number;
   readonly organizationName?: string;
+  readonly inviterName?: string;
 }
 
 const HTML_ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 
-/** The app's name in a message: publicUrl's host name. */
-export function siteNameOf(publicUrl: string): string {
-  return new URL(publicUrl).hostname;
+/** The app's name in a message: the appName setting when it is set, otherwise publicUrl's host name. */
+export function siteNameOf(publicUrl: string, appName?: string | null): string {
+  return appName ?? new URL(publicUrl).hostname;
 }
 
 /** Text made safe inside HTML, in an element or a quoted attribute. */
@@ -96,29 +102,107 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character] as string);
 }
 
-interface Parts {
+/**
+ * One message in words, before it is drawn: what a type supplies to the shared frame. Every member is text, not HTML;
+ * the frame escapes it. The code, the link and the expiry come from the context, so a type writes only its own words.
+ */
+interface Words {
   readonly subject: string;
-  readonly lines: readonly string[];
-  /** The line that introduces the link, when the message carries one. */
-  readonly linkLine?: string;
+  readonly heading: string;
+  /** What to do: with a code, how to use it; without one, how to use the link. */
+  readonly lead: string;
+  /** The line above the button when the message carries no code, such as the notice's "To use it, sign in:". */
+  readonly linkIntro?: string;
+  /** The button's words, when the message carries a link. */
+  readonly button: string;
+  /** What stops working, for the expiry sentence: "The code and the link", "The invitation". */
+  readonly expiring?: string;
+  /** The last line: why the email came and what to do if it was not asked for. */
   readonly closing: string;
 }
 
-function codeAndLink(context: EmailTemplateContext, doing: string): Pick<Parts, "lines" | "linkLine"> {
-  const lines: string[] = [];
-  if (context.code !== undefined) lines.push(`Enter this code ${doing}:`);
-  return {
-    lines,
-    ...(context.url === undefined
-      ? {}
-      : { linkLine: context.code === undefined ? `Open this link ${doing}, in the browser where you asked for it:` : "Or open this link in the browser where you asked for it:" }),
-  };
+const IGNORE = "If you didn’t ask for this, you can ignore this email.";
+
+/** What a message's code and link are called in its expiry sentence. */
+function codeAndLinkName(context: EmailTemplateContext): string {
+  if (context.code !== undefined && context.url !== undefined) return "The code and the link";
+  return context.code !== undefined ? "The code" : "The link";
 }
 
-function expiry(context: EmailTemplateContext, what: string): string {
-  const minutes = context.expiresInMinutes ?? 0;
-  const verb = what.includes(" and ") ? "" : "s";
-  return `${what} work${verb} once and expire${verb} in ${duration(minutes)}.`;
+/** The words of each type (review 15 section 5, PRD/mockups/REQ-0163.html states E2 to E5). */
+function wordsOf(context: EmailTemplateContext): Words {
+  const app = context.siteName;
+  const coded = context.code !== undefined;
+  const expiring = codeAndLinkName(context);
+  switch (context.type) {
+    case "sign_in": {
+      const needs = coded && context.url !== undefined ? "the code or the link" : coded ? "the code" : "the link";
+      return {
+        subject: coded ? `Your ${app} sign-in code` : `Sign in to ${app}`,
+        heading: coded ? `Your ${app} sign-in code` : `Your ${app} sign-in link`,
+        lead: coded ? `Enter this code on the ${app} sign-in page to finish signing in.` : `Open this link in the browser where you asked to sign in to ${app}.`,
+        button: `Sign in to ${app}`,
+        expiring,
+        closing: `${IGNORE} Nobody can sign in without ${needs}.`,
+      };
+    }
+    case "sign_up":
+      return {
+        subject: `Your ${app} sign-up code`,
+        heading: `Finish creating your ${app} account`,
+        lead: coded ? `Enter this code on the ${app} sign-in page to finish creating your account.` : `Open this link in the browser where you asked to create your ${app} account.`,
+        button: "Finish creating your account",
+        expiring,
+        closing: IGNORE,
+      };
+    case "verify_address":
+      return {
+        subject: `Confirm your email address for ${app}`,
+        heading: "Confirm your email address",
+        lead: coded ? `Enter this code in ${app} to confirm this address is yours.` : `Open this link in the browser where you added this address to ${app}, to confirm it is yours.`,
+        button: "Confirm this address",
+        expiring,
+        closing: IGNORE,
+      };
+    case "reset_password":
+      return {
+        subject: `Reset your ${app} password`,
+        heading: `Reset your ${app} password`,
+        lead: coded ? `Enter this code on the ${app} sign-in page to choose a new password.` : `Open this link in the browser where you asked to reset your ${app} password.`,
+        button: "Choose a new password",
+        expiring,
+        closing: `${IGNORE} Your password stays as it is.`,
+      };
+    case "existing_account_notice":
+      return {
+        subject: `Your ${app} account already exists`,
+        heading: "You already have an account",
+        lead: `Someone tried to create a ${app} account with this address. There is already an account for it, so nothing was created.`,
+        linkIntro: "To use it, sign in:",
+        button: `Sign in to ${app}`,
+        closing: "If this wasn’t you, you can ignore this email. Nothing has changed on your account.",
+      };
+    case "invitation": {
+      const organization = context.organizationName ?? "an organisation";
+      const inviter = context.inviterName?.trim() ? context.inviterName : null;
+      const invited = inviter === null ? `You’ve been invited to join ${organization} on ${app}.` : `${inviter} invited you to join ${organization} on ${app}.`;
+      return {
+        subject: `You’re invited to join ${organization} on ${app}`,
+        heading: `Join ${organization}`,
+        lead: `${invited} Open the invitation, then sign in to join.`,
+        button: "Open the invitation",
+        expiring: "The invitation",
+        closing: "If you weren’t expecting this, you can ignore this email.",
+      };
+    }
+  }
+}
+
+/** The expiry sentence, relative because the server does not know the reader's time zone (review 15 section 5). */
+function expirySentence(context: EmailTemplateContext, words: Words): string | null {
+  if (words.expiring === undefined || context.expiresInMinutes === undefined) return null;
+  const verb = words.expiring.includes(" and ") ? "work" : "works";
+  return `${words.expiring} ${verb} once, for ${duration(context.expiresInMinutes)} after this email was sent.`;
 }
 
 /** A number of minutes in words: minutes up to two hours, then hours up to two days, then days, rounded down. */
@@ -129,55 +213,109 @@ function duration(minutes: number): string {
   return unit(Math.floor(minutes / 1_440), "day");
 }
 
-/** The built-in wording of each type, as text; the HTML is made from the same parts. */
-function builtIn(context: EmailTemplateContext): Parts {
-  const site = context.siteName;
-  const what = context.code !== undefined && context.url !== undefined ? "The code and the link" : context.code !== undefined ? "The code" : "The link";
-  switch (context.type) {
-    case "sign_in":
-      return { subject: `Sign in to ${site}`, ...codeAndLink(context, `to sign in to ${site}`), closing: `${expiry(context, what)} If you did not ask to sign in, you can ignore this email.` };
-    case "sign_up":
-      return { subject: `Confirm your email address for ${site}`, ...codeAndLink(context, `to confirm your email address for ${site}`), closing: `${expiry(context, what)} If you did not ask to sign up, you can ignore this email.` };
-    case "verify_address":
-      return { subject: `Confirm your email address for ${site}`, ...codeAndLink(context, `to confirm this email address for ${site}`), closing: `${expiry(context, what)} If you did not ask for this, you can ignore this email.` };
-    case "reset_password":
-      return { subject: `Reset your password for ${site}`, ...codeAndLink(context, `to reset your password for ${site}`), closing: `${expiry(context, what)} If you did not ask to reset your password, you can ignore this email; your password has not changed.` };
-    case "existing_account_notice":
-      return {
-        subject: `Your account at ${site}`,
-        lines: [`Someone asked to sign up at ${site} with this email address, which already has an account.`],
-        ...(context.url === undefined ? {} : { linkLine: "To sign in, open:" }),
-        closing: "If this was not you, you can ignore this email.",
-      };
-    case "invitation": {
-      const organization = context.organizationName ?? "an organisation";
-      return {
-        subject: `You are invited to join ${organization} on ${site}`,
-        lines: [`You have been invited to join ${organization} on ${site}.`],
-        ...(context.url === undefined ? {} : { linkLine: "To accept, open this link and sign in:" }),
-        closing: `${expiry(context, "The invitation")} If you did not expect it, you can ignore this email.`,
-      };
-    }
-  }
+/** The line above the button: after a code, the link is the other way in; without one, the type's own line, if any. */
+function linkIntroOf(context: EmailTemplateContext, words: Words): string | undefined {
+  return context.code !== undefined ? "Or open this link in the same browser:" : words.linkIntro;
 }
 
-function builtInText(context: EmailTemplateContext, parts: Parts): string {
-  const out: string[] = [...parts.lines];
+/** The line above the address written out. A sign-in style link works only in the browser that asked for it. */
+function fallbackOf(context: EmailTemplateContext): string {
+  const where = context.type === "invitation" || context.type === "existing_account_notice" ? "your browser" : "that browser";
+  return `If the button doesn’t work, copy this into ${where}:`;
+}
+
+function builtInText(context: EmailTemplateContext, words: Words): string {
+  const out: string[] = [context.siteName, "", words.heading, "", words.lead];
   if (context.code !== undefined) out.push("", context.code);
-  if (parts.linkLine !== undefined && context.url !== undefined) out.push("", parts.linkLine, context.url);
-  out.push("", parts.closing);
+  if (context.url !== undefined) out.push("", linkIntroOf(context, words) ?? `${words.button}:`, context.url);
+  const expiry = expirySentence(context, words);
+  if (expiry !== null) out.push("", expiry);
+  out.push("", words.closing);
   return `${out.join("\n")}\n`;
 }
 
-function builtInHtml(context: EmailTemplateContext, parts: Parts): string {
-  const out: string[] = parts.lines.map((line) => `<p>${escapeHtml(line)}</p>`);
-  if (context.code !== undefined) out.push(`<p style="font-size:24px;letter-spacing:4px"><strong>${escapeHtml(context.code)}</strong></p>`);
-  if (parts.linkLine !== undefined && context.url !== undefined) {
-    const href = escapeHtml(context.url);
-    out.push(`<p>${escapeHtml(parts.linkLine)}<br><a href="${href}">${href}</a></p>`);
+// The frame every type is drawn in (review 15 section 5): inline styles only and a table layout, because several mail
+// clients drop style blocks and Outlook draws only tables reliably; light only, in colours whose contrast survives a
+// mail client's own dark inversion; at most 560 px wide. The colours are the approved look's light tokens, the button
+// the primary button's colour. Each piece escapes what it is given.
+
+const FONT = "'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif";
+const MONO = "'Cascadia Mono',Consolas,'SF Mono',Menlo,monospace";
+const INK = "#1b1a18";
+const MUTED = "#5f5d57";
+const RULE = "#e6e4df";
+const WELL = "#f7f6f4";
+const PAPER = "#ffffff";
+const PRIMARY = "#2f48c9";
+const ON_PRIMARY = "#ffffff";
+const LINK = "#2a40b4";
+const TEXT = `font-family:${FONT};color:${INK};`;
+const QUIET = `margin:12px 0 0;font-family:${FONT};font-size:14px;line-height:21px;color:${MUTED};overflow-wrap:anywhere;`;
+const TABLE = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
+
+/** One row of the frame's column. */
+function row(content: string, style = ""): string {
+  return style === "" ? `<tr><td>${content}</td></tr>` : `<tr><td style="${style}">${content}</td></tr>`;
+}
+
+function header(appName: string): string {
+  return row(escapeHtml(appName), `${TEXT}font-size:15px;line-height:22px;font-weight:700;padding:0 0 16px;border-bottom:1px solid ${RULE};overflow-wrap:anywhere;`);
+}
+
+function heading(text: string): string {
+  return row(`<h1 style="margin:20px 0 0;${TEXT}font-size:20px;line-height:26px;font-weight:700;letter-spacing:-0.01em;overflow-wrap:anywhere;">${escapeHtml(text)}</h1>`);
+}
+
+function paragraph(text: string, top = 12): string {
+  return row(`<p style="margin:${top}px 0 0;${TEXT}font-size:15px;line-height:23px;overflow-wrap:anywhere;">${escapeHtml(text)}</p>`);
+}
+
+function quiet(text: string): string {
+  return row(`<p style="${QUIET}">${escapeHtml(text)}</p>`);
+}
+
+function codeBox(code: string): string {
+  // The left padding balances the letter spacing after the last digit, so the code sits in the middle.
+  const cell = `padding:12px 0 10px 10px;background-color:${WELL};border:1px solid ${RULE};border-radius:10px;font-family:${MONO};font-size:30px;line-height:38px;font-weight:700;letter-spacing:10px;color:${INK};`;
+  return row(`<table ${TABLE} width="100%" style="margin-top:16px;border-collapse:separate;"><tr><td align="center" style="${cell}">${escapeHtml(code)}</td></tr></table>`);
+}
+
+function button(text: string, url: string): string {
+  const link = `<a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 20px;font-family:${FONT};font-size:14px;line-height:20px;font-weight:700;color:${ON_PRIMARY};text-decoration:none;border-radius:8px;">${escapeHtml(text)}</a>`;
+  return row(`<table ${TABLE} style="margin-top:10px;"><tr><td style="background-color:${PRIMARY};border-radius:8px;">${link}</td></tr></table>`);
+}
+
+function fallback(text: string, url: string): string {
+  const address = `<a href="${escapeHtml(url)}" style="display:block;margin-top:6px;font-family:${MONO};font-size:12px;line-height:18px;color:${LINK};text-decoration:none;word-break:break-all;overflow-wrap:anywhere;">${escapeHtml(url)}</a>`;
+  return row(`<p style="${QUIET}">${escapeHtml(text)}${address}</p>`);
+}
+
+function footer(text: string): string {
+  const rule = `padding:14px 0 0;border-top:1px solid ${RULE};font-family:${FONT};font-size:13px;line-height:20px;color:${MUTED};overflow-wrap:anywhere;`;
+  return `${row("", "height:20px;font-size:0;line-height:0;")}${row(escapeHtml(text), rule)}`;
+}
+
+function builtInHtml(context: EmailTemplateContext, words: Words): string {
+  const rows = [header(context.siteName), heading(words.heading), paragraph(words.lead)];
+  if (context.code !== undefined) rows.push(codeBox(context.code));
+  if (context.url !== undefined) {
+    const intro = linkIntroOf(context, words);
+    if (intro !== undefined) rows.push(paragraph(intro, 20));
+    rows.push(button(words.button, context.url), fallback(fallbackOf(context), context.url));
   }
-  out.push(`<p>${escapeHtml(parts.closing)}</p>`);
-  return `<!doctype html><html><body>${out.join("")}</body></html>`;
+  const expiry = expirySentence(context, words);
+  if (expiry !== null) rows.push(quiet(expiry));
+  rows.push(footer(words.closing));
+  return [
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"></head>',
+    `<body style="margin:0;padding:0;background-color:${PAPER};">`,
+    `<table ${TABLE} width="100%" style="background-color:${PAPER};"><tr><td align="center" style="padding:28px 32px 24px;">`,
+    `<table ${TABLE} width="100%" style="max-width:496px;">`,
+    ...rows,
+    "</table>",
+    "</td></tr></table>",
+    "</body></html>",
+  ].join("\n");
 }
 
 /** Whole minutes left, rounded up, at least 1. */
@@ -204,15 +342,16 @@ export function buildEmailMessage(input: EmailMessageInput, templates: EmailTemp
     ...(input.url === undefined ? {} : { url: input.url }),
     ...(expiresAt === undefined ? {} : { expiresAt, expiresInMinutes: minutesLeft(expiresAt, input.now) }),
     ...(input.organizationName === undefined ? {} : { organizationName: input.organizationName }),
+    ...(input.inviterName === undefined ? {} : { inviterName: input.inviterName }),
   });
-  const parts = builtIn(context);
+  const words = wordsOf(context);
   const override = templates?.[input.type];
-  let subject = override?.subject === undefined ? parts.subject : String(override.subject(context));
+  let subject = override?.subject === undefined ? words.subject : String(override.subject(context));
   // The code never goes in the subject, which a locked screen shows.
-  if (input.code !== undefined && subject.includes(input.code)) subject = parts.subject;
-  let text = override?.text === undefined ? builtInText(context, parts) : String(override.text(context));
-  if (text.trim() === "") text = builtInText(context, parts);
-  const html = override?.html === undefined ? builtInHtml(context, parts) : String(override.html(context));
+  if (input.code !== undefined && subject.includes(input.code)) subject = words.subject;
+  let text = override?.text === undefined ? builtInText(context, words) : String(override.text(context));
+  if (text.trim() === "") text = builtInText(context, words);
+  const html = override?.html === undefined ? builtInHtml(context, words) : String(override.html(context));
   return Object.freeze({
     type: input.type,
     to: input.to,

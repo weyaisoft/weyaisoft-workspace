@@ -227,6 +227,7 @@ interface Context {
 interface Caller {
   readonly sessionId: string;
   readonly userId: string;
+  readonly name: string;
   readonly session: SessionDoc;
 }
 
@@ -327,7 +328,7 @@ async function checkCaller(c: Context, claims: AccessTokenClaims): Promise<Calle
   const outcome = await c.storage.checkSession(claims.sid);
   if (outcome?.outcome !== "live") return null;
   if (outcome.userId !== claims.sub || outcome.session?.sessionId !== claims.sid) return null;
-  return { sessionId: claims.sid, userId: outcome.userId, session: outcome.session };
+  return { sessionId: claims.sid, userId: outcome.userId, name: claims.name, session: outcome.session };
 }
 
 /** One hit on admin_read or admin_write for the caller's session: null when admitted, otherwise the refusal. */
@@ -957,7 +958,7 @@ async function organizationInvitation(c: Context, route: AdminRouteName, request
         c.logger,
       );
       if (address !== undefined) {
-        const sent = { to: address, url: link.url, organizationName: created.organization.name, expiresAt: created.invitation.expiresAt };
+        const sent = { to: address, url: link.url, organizationName: created.organization.name, inviterName: caller.name, expiresAt: created.invitation.expiresAt };
         await sendInvitationEmail(c.sendEmail, c.config, sent, c.clock, c.logger);
       }
       return success({ invitation: invitationView(created.invitation), url: link.url });
