@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0058
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table''s sort mark sat before the label on number columns and after it on the rest, small and faint, and every cell took tabular figures, so Fiddle-leaf fig showed a gap round its hyphen.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 720: the mark follows the label on every column at 11 px and 0.6 opacity, and only number cells take tabular figures'
+    test: {file: app/table-look-browser.test.mjs, name: 'every column''s sort mark follows its label and is plain to see; only number cells take tabular figures'}
