@@ -21,6 +21,8 @@ const BEFORE = [
   "defaultLocalization",
   "useAuth",
   "usePasskeys",
+  // The hook that reopens a refused action behind the confirm-identity dialog (ARC-0121, IMP-0113).
+  "useReverification",
   "useSessions",
   "useUser",
   ...ORGANIZATION_EXPORTS,
