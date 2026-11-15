@@ -115,8 +115,12 @@ def input_problems(view, inputs):
     body = view["body_field"]
     out = []
     validator = Draft202012Validator(view["schema"], registry=Registry())
-    for e in sorted(validator.iter_errors({body: inputs} if body else inputs),
-                    key=lambda e: list(map(str, e.absolute_path))):
+    try:
+        errors = sorted(validator.iter_errors({body: inputs} if body else inputs),
+                        key=lambda e: list(map(str, e.absolute_path)))
+    except Exception:  # noqa: BLE001 - an unknown type or a $ref nothing answers: its text quotes the schema.
+        return ["inputs: the tool's input schema could not be checked"]
+    for e in errors:
         path = list(e.absolute_path)
         if body and path[:1] == [body]:
             path = path[1:]

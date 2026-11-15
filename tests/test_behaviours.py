@@ -20,7 +20,7 @@ from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
 from synapse_hud.core.programs import CREATE_NO_WINDOW, Programs, System, problem
-from synapse_hud.core.services import Services
+from synapse_hud.core.services import Services, input_problems
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
 
@@ -73,10 +73,10 @@ class QuestionsService:
     the token it is sent, in every form echo_forms makes, as a careless service might: in its manual's schema, in
     undeclared fields of its reply (and plainly in the declared note), and in a header. fail: "manual" answers the
     manual, and "tool" the tool, with an error whose body carries them; with redirect set, the tool answers with a
-    redirect there instead."""
+    redirect there instead. status_schema replaces the manual's schema for the status input."""
 
-    def __init__(self, redirect=None, fail=None):
-        self.calls, self.redirect, self.fail = [], redirect, fail
+    def __init__(self, redirect=None, fail=None, status_schema=None):
+        self.calls, self.redirect, self.fail, self.status_schema = [], redirect, fail, status_schema
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -122,7 +122,7 @@ class QuestionsService:
         auth = {"auth_type": "api_key", "api_key": "Bearer ${QUESTIONS_TOKEN}", "var_name": "Authorization",
                 "location": "header"}
         schema = {"type": "object", "additionalProperties": False, "required": ["status"],
-                  "properties": {"status": {"enum": ["open", "answered", *echo_forms(TOKEN)]}}}
+                  "properties": {"status": self.status_schema or {"enum": ["open", "answered", *echo_forms(TOKEN)]}}}
         return {"utcp_version": "1.0.1", "manual_version": "1.0.0", "tools": [
             {"name": "questions_list", "description": "Lists questions.", "tags": ["questions"],
              "inputs": {"type": "object", "properties": {"args": schema}, "required": ["args"]},
@@ -422,6 +422,20 @@ class BehaviourTests(unittest.TestCase):
         self.assertEqual((done["state"], done["error"]),
                          ("failed", "service questions: its manual could not be read (HTTP 403)"), done)
         self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+
+    # Review regressions (IMP-0007 security review B, loop 3).
+
+    def test_input_schema_the_checker_cannot_use_never_reaches_events(self):
+        service = QuestionsService(status_schema={"type": TOKEN})  # The checker's own error quotes it.
+        self.addCleanup(service.close)
+        done = self.tool_button(service.url)
+        self.assertEqual((done["state"], done["error"]),
+                         ("failed", "inputs: the tool's input schema could not be checked"), done)
+        self.assert_no_token(json.dumps(self.hud.events.read("owner")))
+        self.assertEqual(service.calls, [])
+        view = {"schema": {"properties": {"status": {"$ref": f"urn:{TOKEN}"}}}, "body_field": None}
+        self.assertEqual(input_problems(view, {"status": "open"}),
+                         ["inputs: the tool's input schema could not be checked"])
 
     def test_service_names_are_exact_and_lower_case(self):
         for name in ("questions\n", "Questions", "QUESTIONS"):
