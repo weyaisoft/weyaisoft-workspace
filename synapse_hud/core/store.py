@@ -12,7 +12,8 @@ tools, providers, principals, renders and comments are nodes too, so adding to t
 - MIGRATIONS only move forward; a database written by a later build is refused (NewerDatabase), left as it was.
 - load_seed() loads data/seed (one record per file) on first start and whenever the shipped set changes. A shipped
   record is added when new, updated when it changed and the owner has not changed it since, and otherwise left alone;
-  one he deleted is not brought back. Each row keeps the hash of the shipped record it was last loaded from.
+  one he deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing.
+  Each row keeps the hash of the shipped record it was last loaded from.
 - Asset files sit in the assets folder named by the SHA-256 of their content (add_file()).
 """
 from __future__ import annotations
@@ -118,6 +119,7 @@ def seed_errors(records):
 class Store:
     def __init__(self, path=DB_PATH, assets=ASSETS):
         self.path, self.assets = Path(path), Path(assets)
+        self.seed = SEED  # The shipped records last loaded (load_seed): what a dock's Reset goes back to.
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(self.path), check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
@@ -343,6 +345,7 @@ class Store:
     def load_seed(self, seed=SEED):
         """Load data/seed when it changed since the last load. Returns what happened to each record."""
         seed = Path(seed)
+        self.seed = seed
         files = sorted(seed.rglob("*.json"))
         digest = hashlib.sha256()
         records = {}
@@ -356,7 +359,7 @@ class Store:
         errors = seed_errors(records.values())
         if errors:
             raise RecordInvalid(errors)
-        report = {"added": [], "updated": [], "kept": [], "unchanged": []}
+        report = {"added": [], "updated": [], "kept": [], "unchanged": [], "removed": []}
         with self.lock:
             with self.tx() as db:
                 known = db.execute("SELECT value FROM meta WHERE key = 'seed_digest'").fetchone()
@@ -384,6 +387,7 @@ class Store:
                         report["updated"].append(node_id)
                     else:
                         report["kept"].append(node_id)  # the owner changed it (or made his own with this id): his wins.
+                report["removed"] = self._drop_unshipped(db, records)
                 kinds = self._load_kinds(db)
                 errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
                 if errors:
@@ -392,6 +396,32 @@ class Store:
                            "ON CONFLICT (key) DO UPDATE SET value = excluded.value", (digest.hexdigest(),))
             self.kinds = kinds
             return report
+
+    @staticmethod
+    def _drop_unshipped(db, records):
+        """Shipped records no longer shipped go, so a retired menu entry or behaviour is not left behind: each one
+        the owner has not changed since it was loaded and that holds nothing (children first). One he changed stays."""
+        gone = []
+        while True:
+            rows = [r for r in db.execute("SELECT * FROM nodes WHERE seed_hash IS NOT NULL").fetchall()
+                    if r["id"] not in records and content_hash(_row_record(r)) == r["seed_hash"]
+                    and not db.execute("SELECT 1 FROM nodes WHERE parent_id = ?", (r["id"],)).fetchone()]
+            if not rows:
+                return sorted(gone)
+            for r in rows:
+                db.execute("DELETE FROM nodes WHERE id = ?", (r["id"],))
+                gone.append(r["id"])
+
+    def shipped(self, node_id):
+        """The record data/seed ships as node_id (the folder last loaded), or None."""
+        for f in sorted(Path(self.seed).rglob("*.json")):
+            try:
+                rec = json.loads(f.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(rec, dict) and rec.get("id") == node_id:
+                return normalise(rec)
+        return None
 
     # Asset files.
 

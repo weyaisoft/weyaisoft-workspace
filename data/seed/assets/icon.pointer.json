@@ -1,0 +1,18 @@
+{
+  "id": "icon.pointer",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Pointer",
+  "description": "Pointer icon: a mouse pointer, 24 units, for Clicks pass through.",
+  "order": 41,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 3l12 9-5.5 1.2L15 20l-2.4 1-2.5-6.6L6 18z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

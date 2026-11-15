@@ -11,7 +11,8 @@ other nodes a run acts on (a setting it changes, a dock it opens), whose permiss
 element's, `prepare(ctx)`: checks that need the outside world (a tool's own schema from its manual, a program's file),
 returning problems, and `run(ctx)`: does the work and reports through ctx.report (behaviours.py). The framework's own
 capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode, remove a
-node, move a node among its siblings or to another parent, put a dock back to its fitted size); starting, restarting and closing programs and scripts are in programs.py, running
+node, move a node among its siblings or to another parent, reset a dock's window, open or close a dock, say a feature
+is not built yet); starting, restarting and closing programs and scripts are in programs.py, running
 a service's tool is in services.py, and filling a dock with the apps used most is in apps.py.
 """
 from __future__ import annotations
@@ -158,9 +159,19 @@ def _removable(store, node_id):
     return node
 
 
+def _unlocked(store, node_id, doing):
+    """Refuse when node_id is a locked dock or sits in one: a locked dock is not added to, reordered or emptied
+    (Synapse_Overlay docks.py: "the dock is locked: ask to unlock it first")."""
+    from .tree import Tree
+    if Tree(store).locked(node_id):
+        node = store.get(node_id) or {}
+        raise CapabilityError(f"{node.get('label') or node_id} is in a locked dock: unlock it to {doing}")
+
+
 def _remove(ctx):
     from .tree import Tree
     node = _removable(ctx.store, ctx.inputs["target"])
+    _unlocked(ctx.store, node["id"], "remove it")
     tree = Tree(ctx.store)
     removed = [n["id"] for n in tree.subtree(node["id"])]
     tree.delete(node["id"], node["revision"])  # A shipped node removed is never brought back (store.seed_removed).
@@ -175,7 +186,8 @@ def _reorder(ctx):
         node = store.get(target)
         if node is None or node["parent_id"] is None:
             raise CapabilityError(f"{target} has no siblings to move among")
-        row = [n for n in store.children(node["parent_id"]) if n["kind"] == node["kind"]]
+        _unlocked(store, target, "move it")
+        row =[n for n in store.children(node["parent_id"]) if n["kind"] == node["kind"]]
         at = next(i for i, n in enumerate(row) if n["id"] == target)
         to = at + ctx.inputs["step"]
         if not 0 <= to < len(row):
@@ -204,7 +216,9 @@ def _move(ctx):
             raise CapabilityError(f"a {node['kind']} cannot be moved")
         if node["parent_id"] == to:
             raise CapabilityError(f"{node['label'] or target} is already in {parent['label'] or to}")
-        row = [n["order"] for n in store.children(to) if n["kind"] == node["kind"]]
+        _unlocked(store, target, "move it")
+        _unlocked(store, to, "move anything into it")
+        row =[n["order"] for n in store.children(to) if n["kind"] == node["kind"]]
         tree = Tree(store)
         tree.move(target, to, node["revision"], order=max(row, default=-1) + 1)
         top = tree.path(to)[0]["id"]
@@ -212,29 +226,90 @@ def _move(ctx):
     ctx.report("done", result={"moved": target, "to": to})
 
 
-def _reset_size(ctx):
-    """A dock back to fitting what it holds: the size the owner gave it by its corner (its own sizing setting) is
-    cleared, so the cascade gives it the kind's fit again. A locked dock keeps its size, as it keeps its place."""
+RESET_SETTINGS = ("placement", "sizing")  # Where the dock sits and the size given by its corner, whole.
+RESET_FRAME = ("opacity", "locked", "click_through")  # And these keys of its frame.
+
+
+def _reset_dock(ctx):
+    """Synapse_Overlay's Reset (style.FrameStore.reset, hub.frame_reset): the owner's changes to the dock's window are
+    undone. Its place, the size he gave it by its corner, its opacity, lock and clicks pass through go back to how the
+    dock was shipped (data/seed); a dock not shipped goes back to what it inherits. A locked dock is left as it is."""
     from .tree import Tree
     store, target = ctx.store, ctx.inputs["target"]
     for _ in range(3):  # Another write between the read and this one: read again.
         dock = store.get(target)
         if dock is None or dock["kind"] != "dock":
             raise CapabilityError(f"{target} is not a dock")
-        if (Tree(store).settings(target)["values"].get("frame") or {}).get("locked"):
-            raise CapabilityError(f"{dock['label'] or target} is locked: unlock it to reset its size")
-        if "sizing" not in dock["settings"]:
+        if Tree(store).locked(target):
+            raise CapabilityError(f"{dock['label'] or target} is locked: unlock it to reset it")
+        shipped = (store.shipped(target) or {}).get("settings") or {}
+        settings = _copy(dock["settings"])
+        for key in RESET_SETTINGS:
+            if key in shipped:
+                settings[key] = _copy(shipped[key])
+            else:
+                settings.pop(key, None)
+        frame, shipped_frame = settings.get("frame") or {}, shipped.get("frame") or {}
+        for key in RESET_FRAME:
+            if key in shipped_frame:
+                frame[key] = shipped_frame[key]
+            else:
+                frame.pop(key, None)
+        if frame:
+            settings["frame"] = frame
+        else:
+            settings.pop("frame", None)
+        if settings == dock["settings"]:
             ctx.report("done", result={"target": target, "reset": False})
             return
-        settings = _copy(dock["settings"])
-        del settings["sizing"]
         try:
             store.update(target, {"settings": settings}, dock["revision"])
         except StaleRevision:
             continue
         ctx.report("done", result={"target": target, "reset": True})
         return
-    raise CapabilityError(f"{target} kept changing; its size was not reset")
+    raise CapabilityError(f"{target} kept changing; it was not reset")
+
+
+def set_shown(store, view, dock_id, mode):
+    """Open or close one of the owner's docks, kept across restarts (show.held_hidden), as Synapse_Overlay's dock x
+    (docks.dismiss) and the Docks list's Open and Close (docks.set_shown) do. mode: open, close or toggle. A dock
+    that may not be closed (show.closable false: the control dock) is refused. Returns whether it is open now."""
+    from .tree import Tree
+    for _ in range(3):
+        dock = store.get(dock_id)
+        if dock is None or dock["kind"] != "dock" or dock["parent_id"] is not None:
+            raise CapabilityError(f"{dock_id} is not one of the docks")
+        show = Tree(store).settings(dock_id)["values"].get("show") or {}
+        closed = bool(show.get("held_hidden"))
+        close = (not closed) if mode == "toggle" else mode == "close"
+        if close and show.get("closable") is False:
+            raise CapabilityError(f"{dock['label'] or dock_id} cannot be closed")
+        if close != closed:
+            settings = _copy(dock["settings"])
+            settings.setdefault("show", {})["held_hidden"] = close
+            try:
+                store.update(dock_id, {"settings": settings}, dock["revision"])
+            except StaleRevision:
+                continue
+        if not close:
+            view.show([dock_id], "show")  # Opened: shown now, even one hidden by Hide everything.
+        return not close
+    raise CapabilityError(f"{dock_id} kept changing; it was not opened or closed")
+
+
+def _set_shown(ctx):
+    ctx.report("done", result={"target": ctx.inputs["target"],
+                               "open": set_shown(ctx.store, ctx.view, ctx.inputs["target"], ctx.inputs["mode"])})
+
+
+def _not_built(ctx):
+    """A button whose feature is not built yet: its owner is told (event feature.not_built, as before) and the run
+    says so; it never reports done."""
+    values = {"feature": ctx.inputs["feature"], "message": ctx.inputs["message"]}
+    ctx.events.post(ctx.element["owner"], {"type": "event", "event": "feature.not_built",
+                                           "element": ctx.element["id"], "caller": ctx.caller, "values": values})
+    ctx.report("failed", error=ctx.inputs["message"], not_built=True)
 
 
 SEND_EVENT = Capability(
@@ -290,13 +365,27 @@ MOVE = Capability(
      "properties": {"target": NODE_ID, "to": NODE_ID}},
     _move, targets=lambda inputs, element: [inputs["target"], inputs["to"]])
 
-RESET_SIZE = Capability(
-    "dock.reset_size", "Puts a dock back to fitting what it holds, clearing the size the owner gave it; a locked dock "
-    "is left as it is.",
+RESET = Capability(
+    "dock.reset", "Undoes the owner's changes to a dock's window: its place, size, opacity, lock and clicks pass through "
+    "go back to how it was shipped; a locked dock is left as it is.",
     {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
-    _reset_size, targets=lambda inputs, element: [inputs["target"]])
+    _reset_dock, targets=lambda inputs, element: [inputs["target"]])
 
-FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT, REMOVE, REORDER, MOVE, RESET_SIZE)
+SET_SHOWN = Capability(
+    "dock.set_shown", "Opens or closes one of the docks, kept across restarts (open, close, or toggle: open a closed "
+    "one, close an open one); a dock that may not be closed is refused.",
+    {"type": "object", "additionalProperties": False, "required": ["target", "mode"],
+     "properties": {"target": NODE_ID, "mode": {"enum": ["open", "close", "toggle"]}}},
+    _set_shown, targets=lambda inputs, element: [inputs["target"]])
+
+NOT_BUILT = Capability(
+    "feature.not_built", "For a button whose feature is not built yet: tells its owner and fails, saying so.",
+    {"type": "object", "additionalProperties": False, "required": ["feature", "message"],
+     "properties": {"feature": {"type": "string", "minLength": 1, "maxLength": 200},
+                    "message": {"type": "string", "minLength": 1, "maxLength": 500}}},
+    _not_built)
+
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT, REMOVE, REORDER, MOVE, RESET, SET_SHOWN, NOT_BUILT)
 
 
 def framework_registry(programs=None, services=None, apps=None):

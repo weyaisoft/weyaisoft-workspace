@@ -181,14 +181,14 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(status, 200, made)
         status, saved = self.tool("render_save", {"render": made["render"]}, self.alpha)
         self.assertEqual(status, 200, saved)
-        for node_id in ("menu.dock.lock", "hud.control.theme"):
+        for node_id in ("menu.dock.opacity", "hud.control.theme"):
             node = self.store.get(node_id)
             self.store.update(node_id, {"permissions": [{"who": "agent:beta", "what": "*", "answer": "deny"}]},
                               node["revision"])
         jobs = len(self.capture.jobs)
         status, body = self.tool("render", {"nodes": ["hud.notifications"], "states": ["menu"]}, self.beta)
-        self.assertEqual((status, body["error"]), (403, "denied: agent:beta may not tool:render on menu.dock.lock "
-                                                       "(refused at menu.dock.lock)"), body)
+        self.assertEqual((status, body["error"]), (403, "denied: agent:beta may not tool:render on menu.dock.opacity "
+                                                       "(refused at menu.dock.opacity)"), body)
         for args in ({"saved": made["render"]}, {"nodes": ["hud.notifications"], "compare": made["render"]}):
             status, body = self.tool("render", args, self.beta)
             self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)

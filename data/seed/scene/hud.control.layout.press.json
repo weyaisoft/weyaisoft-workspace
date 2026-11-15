@@ -8,13 +8,10 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "feature.not_built",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "Layout",
-        "message": "Layout is not built yet."
-      }
+      "feature": "Layout",
+      "message": "Layout is not built yet."
     }
   },
   "settings": {},

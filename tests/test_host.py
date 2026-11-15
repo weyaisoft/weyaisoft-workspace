@@ -628,30 +628,239 @@ console.log(draws);
         self.assertEqual(run["state"], "waiting")  # An agent asks the owner first.
         self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
 
-    def test_reset_size_puts_a_resized_dock_back_to_fit(self):
-        """Reset size (menu.dock.reset) only sent an event nothing handled. The owner's real click clears the size he gave
-        the dock by its corner, so it fits what it holds again, as the old overlay's Reset forgot his frame; a locked
-        dock keeps its size."""
+    def _choose(self, host, now, window, node, entry, real=True, **extra):
+        """the owner's real click (or, real False, a page message with no real click) on a menu entry of node."""
+        window.model = host.model_for(window)
+        if real:
+            self._click(host, now, now[0] + 5, window)
+        host.on_message(window, {"type": "choose", "node": node, "entry": entry, "pointer": True, "x": 100, "y": 50,
+                                 **extra})
+
+    @staticmethod
+    def _entries(model, node):
+        return [e["id"] for s in model["menus"][node]["sections"] for e in s["entries"]]
+
+    def test_the_opacity_slider_sets_the_docks_opacity_from_20_to_100_in_steps_of_5(self):
+        """fix/dock-controls item 2: the owner moved Opacity in a dock's menu and nothing changed. The page looked for a
+        node on the slider (menu entries have none) and the host's choose acted only on toggles and behaviours.
+        Synapse_Overlay's Opacity (menus.json: 20 to 100 % by 5) sets the frame's opacity when the slider is let go;
+        so does this, on his real mouse only."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        opacity = lambda: host.settings("hud.programs")["frame"]["opacity"]  # noqa: E731
+        self._choose(host, now, window, "hud.programs", "menu.dock.opacity", value=0.55)
+        self.assertEqual(opacity(), 0.55, logged)
+        for wrong in (0.53, 0.15, 1.05, "0.5", True, None):  # Off its steps or outside 20-100 %: nothing changes.
+            self._choose(host, now, window, "hud.programs", "menu.dock.opacity", value=wrong)
+            self.assertEqual(opacity(), 0.55, wrong)
+        self._choose(host, now, window, "hud.programs", "menu.dock.opacity", real=False, value=0.3)
+        self.assertEqual(opacity(), 0.55)  # No real mouse release: nothing.
+        self._choose(host, now, window, "hud.programs", "menu.dock.opacity", value=0.2)
+        shown = next(e for s in host.model_for(window)["menus"]["hud.programs"]["sections"] for e in s["entries"]
+                     if e["id"] == "menu.dock.opacity")
+        self.assertEqual((opacity(), shown["shown"]), (0.2, "20%"))
+
+    def test_the_page_says_a_sliders_value_when_it_is_let_go_and_keeps_the_menu_open(self):
+        """fix/dock-controls item 2, the page's half: on release the slider sends its value with where the mouse came
+        up (the host matches that to the owner's real release); the click that follows is not a choice and leaves the
+        menu open, as Synapse_Overlay's menu stays open; the value shows as it moves."""
+        out = self._page("""
+openMenu();
+const row = {dataset: {entry: "menu.dock.opacity", type: "slider"}}, shown = {textContent: ""};
+const range = {value: "0.55", dataset: {scale: "100", unit: "%"}, parentNode: {querySelector: () => shown},
+               matches: (s) => s === "input[type=range]", closest: (s) => s === "[data-entry]" ? row : null};
+handlers.input({target: range});
+docHandlers.pointerup({isTrusted: true, pointerType: "mouse", clientX: 40, clientY: 60, timeStamp: 1000});
+handlers.change({target: range, isTrusted: true, timeStamp: 1010});
+handlers.click({target: range, isTrusted: true, detail: 1, clientX: 40, clientY: 60});
+console.log(JSON.stringify({shown: shown.textContent, chose: posts.filter((p) => p.type === "choose"),
+                            menu: draws[draws.length - 1].menu}));
+""")
+        self.assertEqual(out, {"shown": "55%", "menu": "hud.programs",
+                               "chose": [{"type": "choose", "node": "hud.programs", "entry": "menu.dock.opacity",
+                                          "value": 0.55, "pointer": True, "x": 40, "y": 60}]})
+
+    def test_the_title_bars_more_button_opens_the_docks_menu(self):
+        """fix/dock-controls item 1: the ⋯ on a dock's title bar did nothing (the page sent control menu; the host
+        acts only on lock and close). As Synapse_Overlay's ⋯ (host.py popup), it opens the dock's menu, and shuts it
+        when pressed again; opening a menu acts for no one, as a right-click does."""
+        out = self._page("""
+const bar = target({"[data-control]": {dataset: {control: "menu"}}, "[data-node]": {dataset: {node: "hud.programs"}}});
+const click = () => handlers.click({target: bar, isTrusted: true, detail: 1, clientX: 5, clientY: 5});
+click(); const opened = draws[draws.length - 1].menu;
+click(); const shut = draws[draws.length - 1].menu || null;
+console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter((t) => t !== "drawn")}));
+""")
+        self.assertEqual(out, {"opened": "hud.programs", "shut": None, "sent": ["ready", "menu"]})
+
+    def _page(self, body):
+        """Runs hud.js under Node with a stand-in DOM, then body; returns what body printed, as JSON."""
+        import json
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const handlers = {}, docHandlers = {}, posts = [], draws = [];
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { docHandlers[t] = f; }};
+globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => posts.push(m)}}};
+globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};
+globalThis.SynapseDraw = {draw: (c, m) => { draws.push(m.view); return {root: el()}; }};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const target = (map) => ({closest: (s) => map[s] || null, matches: () => false});
+window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": {sections: []}}}, 1);
+const openMenu = () => handlers.contextmenu({preventDefault() {},
+  target: target({"[data-node]": {dataset: {node: "hud.programs"}}})});
+""" + body
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout.strip().splitlines()[-1])
+
+    def test_clicks_pass_through_is_in_the_dock_menu_and_lets_clicks_through(self):
+        """fix/dock-controls item 3: the dock menu had no Clicks pass through though the host honours the setting.
+        It is Synapse_Overlay's click_through toggle (menus.json); the owner's click turns it on and the dock's window
+        lets clicks through (off again in edit mode, so the dock can still be reached)."""
         now = [100.0]
         host = self._host(now, [500, 300, 386, 120])
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
-        sized = {"mode": "resizable", "size": {"width": 640, "height": 90}}
+        self.assertIn("menu.dock.click_through", self._entries(host.model_for(window), "hud.programs"))
+        self.assertFalse(host.wants_click_through(window))
+        self._choose(host, now, window, "hud.programs", "menu.dock.click_through")
+        self.assertIs(host.settings("hud.programs")["frame"]["click_through"], True)
+        self.assertTrue(host.wants_click_through(window))
+        self.hud.view.set_edit("on")
+        self.assertFalse(host.wants_click_through(window))
 
-        def reset():
+    def test_a_docks_x_keeps_it_closed_across_restarts_until_docks_opens_it(self):
+        """fix/dock-controls item 4: × only hid the dock until the HUD restarted. As Synapse_Overlay's dock x
+        (docks.dismiss), it stays closed until the Docks list opens it again; the control dock has no x and is not in
+        the list (panel.html: the cog is never closed)."""
+        from synapse_hud.core.behaviours import Behaviours
+        from synapse_hud.host.host import Host
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+
+        def restarted():
+            return Host(self.store, self.perms, Behaviours(self.store, self.perms, self.hud.registry), self.answers)
+
+        def click(window, message, at):
             window.model = host.model_for(window)
-            self._click(host, now, now[0] + 5, window)
-            host.on_message(window, {"type": "choose", "node": "hud.programs", "entry": "menu.dock.reset",
-                                     "pointer": True, "x": 100, "y": 50})
+            self._click(host, now, at, window)
+            host.on_message(window, {"pointer": True, "x": 100, "y": 50, **message})
 
-        host.set_setting("hud.programs", "sizing", sized)
+        programs = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        click(programs, {"type": "control", "node": "hud.programs", "control": "close"}, 105.0)
+        self.assertNotIn("hud.programs", host.wanted(), logged)
+        self.assertNotIn("hud.programs", restarted().wanted())
+        control = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        model = host.model_for(control)
+        close = next(c for c in model["styles"]["dock"]["options"]["title_bar"] if c["id"] == "close")
+        self.assertEqual((close["when"], model["nodes"]["hud.control"]["settings"]["show"]["closable"]),
+                         ("show.closable", False))  # The page draws no x on the control dock.
+        click(control, {"type": "control", "node": "hud.control", "control": "close"}, 110.0)
+        self.assertIn("hud.control", restarted().wanted())  # A close sent for it anyway does nothing.
+        click(control, {"type": "press", "node": "hud.control.docks"}, 115.0)
+        host.sync_opened()
+        control.model = host.model_for(control)
+        self.assertEqual(control.model["view"]["open"]["node"], "hud.control.docks")
+        listed = next(e for s in control.model["menus"]["hud.control.docks"]["sections"] for e in s["entries"]
+                      if e["id"] == "hud.control.docks.menu.list")
+        self.assertEqual([(o["id"], o["state"]) for o in listed["options"]],
+                         [("hud.notifications", "Close"), ("hud.programs", "Open")])
+        self._click(host, now, 120.0, control)
+        host.on_message(control, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
+                                  "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
+        self.assertIn("hud.programs", host.wanted(), logged)
+        self.assertIn("hud.programs", restarted().wanted())
+
+    def test_a_locked_dock_offers_and_allows_only_what_the_overlays_lock_allows(self):
+        """fix/dock-controls item 5: locking a dock left every menu entry working. Synapse_Overlay's lock
+        (docks.py): a locked dock is not moved, resized, reset, added to, reordered or emptied; its slots offer only
+        Start and the open program's lines, its window section stays. Left out of the menus and refused when asked
+        anyway: from a menu drawn before the lock, a behaviour run, or an agent's tools."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        t3 = "hud.programs.t3code"
+        before = self._entries(host.model_for(window), t3)
+        window.model = host.model_for(window)  # Drawn unlocked.
         host.set_setting("hud.programs", "frame.locked", True)
-        reset()
-        self.assertEqual(host.settings("hud.programs")["sizing"], sized)
+        model = host.model_for(window)
+        self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),
+                         ["hud.programs.t3code.menu.left", "hud.programs.t3code.menu.right",
+                          "hud.programs.t3code.menu.start", "menu.button.move", "menu.button.remove"])
+        self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
+        self.assertEqual(self._entries(model, "hud.programs"),
+                         ["menu.dock.show_as", "menu.dock.opacity", "menu.dock.click_through"])  # No Reset.
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "choose", "node": t3, "entry": "menu.button.remove", "pointer": True,
+                                 "x": 100, "y": 50})
+        self.assertIsNotNone(self.store.get(t3), logged)
+        for node, to in ((t3, "hud.control"), ("hud.control.theme", "hud.programs")):  # Emptied, added to.
+            run = self.hud.run(OWNER, "menu.button.move", subject=node, choice=to)
+            self.assertEqual(run["state"], "failed")
+            self.assertIn("locked", run["error"])
+            with self.assertRaises(Refused) as refused:
+                self.tools.call("agent:alpha", "move", {"node": node, "parent_id": to})
+            self.assertEqual(refused.exception.code, "locked")
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+
+    def test_the_dock_menu_is_the_overlays_and_reset_undoes_every_change_to_its_window(self):
+        """fix/dock-controls item 6: the dock menu is Synapse_Overlay's (menus.json): its dock section, then the
+        window section with Opacity, Clicks pass through and Reset; the lock is the title bar's. Reset forgot only the
+        size; as the overlay's Reset (style.FrameStore.reset, hub.frame_reset) it undoes the place, size, opacity,
+        lock and clicks pass through, back to the dock as shipped, and is refused while the dock is locked."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        menu = host.model_for(window)["menus"]["hud.programs"]
+        self.assertEqual([(s["id"], s["label"], [e["id"] for e in s["entries"]]) for s in menu["sections"]],
+                         [("dock", "Dock", ["menu.dock.show_as"]),
+                          ("window", "Window", ["menu.dock.opacity", "menu.dock.click_through", "menu.dock.reset"])])
+        self.assertIsNone(self.store.get("menu.dock.lock"))
+        shipped = self.store.get("hud.programs")["settings"]
+        changed = {"placement": {**shipped["placement"], "anchor": "bottom_left", "offset_x": 40, "offset_y": -60},
+                   "sizing": {"mode": "resizable", "size": {"width": 640, "height": 90}},
+                   "frame": {"opacity": 0.5, "click_through": True, "locked": True}}
+        for key, value in changed.items():
+            host.set_setting("hud.programs", key, value)
+        run = self.hud.run(OWNER, "menu.dock.reset", subject="hud.programs")
+        self.assertEqual((run["state"], self.store.get("hud.programs")["settings"]), ("failed", changed))
         host.set_setting("hud.programs", "frame.locked", False)
-        reset()
-        self.assertNotIn("sizing", self.store.get("hud.programs")["settings"])
+        self._choose(host, now, window, "hud.programs", "menu.dock.reset")
+        self.assertEqual(self.store.get("hud.programs")["settings"], shipped, logged)
         self.assertEqual(host.settings("hud.programs")["sizing"], {"mode": "fit"})
         self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
+
+    def test_a_button_whose_feature_is_not_built_says_so_never_done(self):
+        """fix/dock-controls item 7: Cameras, Layout and the other buttons not built yet logged "done" on the owner's
+        click. Their press now says the feature is not built yet (feature.not_built: the owner is told, the run
+        fails with the reason); no shipped button still reports a not-built feature as done."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        window.model = host.model_for(window)
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "press", "node": "hud.control.cameras", "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(logged[-1], "hud.control: pressed hud.control.cameras: failed Cameras is not built yet.")
+        self.assertEqual([b["id"] for b in self.store.nodes("behaviour")
+                          if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
+        not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
+                     if b["fields"]["capability"] == "feature.not_built"]
+        self.assertEqual(len(not_built), 9)
+        for button in not_built:
+            self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 
     def test_a_press_on_another_window_closes_an_open_menu(self):
         """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked

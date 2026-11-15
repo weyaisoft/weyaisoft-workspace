@@ -17,7 +17,8 @@
     "shows": "{dock}",
     "picks": {
       "kind": "dock"
-    }
+    },
+    "unlocked_only": true
   },
   "settings": {},
   "permissions": []

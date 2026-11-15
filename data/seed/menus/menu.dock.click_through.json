@@ -1,0 +1,19 @@
+{
+  "id": "menu.dock.click_through",
+  "parent_id": "menu.dock",
+  "kind": "menu_entry",
+  "label": "Clicks pass through",
+  "description": "The dock menu's Clicks pass through entry (Synapse_Overlay's click_through).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "window",
+    "entry_type": "toggle",
+    "label": "Clicks pass through",
+    "icon": "icon.pointer",
+    "setting": "frame.click_through"
+  },
+  "settings": {},
+  "permissions": []
+}

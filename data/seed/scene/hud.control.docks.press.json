@@ -2,19 +2,15 @@
   "id": "hud.control.docks.press",
   "parent_id": "hud.control.docks",
   "kind": "behaviour",
-  "label": "Docks (not built yet)",
-  "description": "Says that Docks is not built yet.",
+  "label": "Docks",
+  "description": "Opens the docks list beside the Docks button.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "open",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "Docks",
-        "message": "Docks is not built yet."
-      }
+      "target": "hud.control.docks.menu"
     }
   },
   "settings": {},

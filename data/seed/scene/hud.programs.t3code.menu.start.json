@@ -16,7 +16,8 @@
     "values": {
       "on": "background",
       "off": "front"
-    }
+    },
+    "unlocked_only": true
   },
   "settings": {},
   "permissions": []

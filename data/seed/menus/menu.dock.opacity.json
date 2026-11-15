@@ -8,7 +8,7 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "section": "dock",
+    "section": "window",
     "entry_type": "slider",
     "label": "Opacity",
     "icon": "icon.theme",

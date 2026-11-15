@@ -266,6 +266,10 @@
           },
           "held_hidden": {
             "type": "boolean"
+          },
+          "closable": {
+            "type": "boolean",
+            "description": "Whether the owner may close the dock (its title bar's x, and its line in the Docks list). Closed is held_hidden, kept until Docks opens it again. Synapse_Overlay's control dock is never closed."
           }
         }
       },
@@ -348,7 +352,8 @@
         "when": "always",
         "hotkey": null,
         "hide_under_pointer": false,
-        "held_hidden": false
+        "held_hidden": false,
+        "closable": true
       },
       "keep_above": false,
       "title_bar": "edit_mode",
