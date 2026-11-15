@@ -92,6 +92,9 @@ class PushTests(unittest.TestCase):
         tip = self.commit('Logic can show and hide a table')
         with self.assertRaisesRegex(RecordError, 'branch fix/shown-port .* adds no entry'):
             self.push('fix/shown-port', tip)
+        # git push origin HEAD names the local ref HEAD; the branch is the remote ref it lands on.
+        with self.assertRaisesRegex(RecordError, 'branch fix/shown-port .* adds no entry'):
+            failure_log.pre_push(self.repo, [f'HEAD {tip} refs/heads/fix/shown-port {"0" * 40}'])
         self.write(failure_log.LOG, ENTRY)
         self.push('fix/shown-port', self.commit('Log the shown port fault'))
 

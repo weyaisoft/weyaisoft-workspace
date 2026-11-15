@@ -134,10 +134,11 @@ def pre_push(root, lines):
         parts = line.split()
         if len(parts) != 4 or ZERO.match(parts[1]):
             continue
-        local_ref, tip = parts[0], parts[1]
+        tip, remote_ref = parts[1], parts[2]
         main = main or default_branch(root)
         base = git(root, 'merge-base', main, tip).strip()
-        branch = local_ref.removeprefix('refs/heads/')
+        # The branch as pushed: git push origin HEAD names the local ref HEAD, never the branch.
+        branch = remote_ref.removeprefix('refs/heads/')
         if base != tip:
             check_range(root, base, tip, branch)
 
