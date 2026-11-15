@@ -26,8 +26,12 @@ import './dialog.css'
 // focus back when it closes.
 export interface OpenDialog { id: string; subject: string; back: string; facts?: Record<string, unknown>; opener?: HTMLElement }
 
-// The first capsule, by id, that is a dialog with the target, so the same image always opens the same one.
+// The first capsule, by id, that is a dialog with the target, so the same image always opens the same one. A file save's
+// approval is only the platform's own cas.file_save: a capsule an app makes with that target never stands in for it.
+const PLATFORM_ONLY: Partial<Record<DialogTarget, string>> = { file_save: 'cas.file_save' }
 export function dialogFor(image: AppImage, target: DialogTarget): string | undefined {
+  const only = PLATFORM_ONLY[target]
+  if (only !== undefined) return Object.hasOwn(image.capsules, only) && dialogTarget(image.capsules[only]) === target ? only : undefined
   return Object.keys(image.capsules).sort().find(id => dialogTarget(image.capsules[id]) === target)
 }
 

@@ -70,15 +70,16 @@ function setUp(address?: { store: string; db: string; profile: string }) {
 const open = { action: 'open_file', ports: { capsule: known('app.script'), accept: known('.csv,text/csv') } }
 
 // The whole app, as a person has it: CAS's image, from the store when one is given, else the page's own.
-const casImage = async () => {
+const casImage = async (change?: (image: AppImage) => void) => {
   const image = structuredClone(cas) as unknown as AppImage
+  change?.(image)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   return image
 }
-async function app(store?: FakeStore) {
+async function app(store?: FakeStore, change?: (image: AppImage) => void) {
   if (store) window.history.replaceState(null, '', storeQuery())
   else {
-    const image = await casImage()
+    const image = await casImage(change)
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(image), { headers: { 'content-type': 'application/json' } })))
   }
   render(<App />)
@@ -183,6 +184,20 @@ test('save_file waits for approval of a preview; Approve writes to the file chos
   fireEvent(await screen.findByRole('dialog', { name: /Save this file/ }), new Event('cancel', { cancelable: true }))
   await waitFor(() => expect(saving()).toBeNull())
   expect(saver).toHaveBeenCalledTimes(1)
+})
+
+test('a capsule an app makes with the file_save target is never the save approval; the platform dialog is', async () => {
+  const hash = await contentHash(WRITTEN)
+  const file = { name: 'expenses.csv', type: 'text/csv', size: WRITTEN.length, hash }
+  // Its id sorts before cas.file_save, so as the first dialog with the target it would stand in for the approval.
+  const { hand } = await app(undefined, image => {
+    const made = structuredClone(image.capsules['cas.file_save'])
+    image.capsules['acme.save'] = { ...made, declaration: { ...made.declaration, id: 'acme.save' } }
+  })
+  hand({ action: 'save_file', ports: { file: known(file) }, files: { [hash]: WRITTEN } })
+  const preview = await screen.findByRole('dialog', { name: /Save this file\? expenses.csv/ })
+  expect(preview).toHaveAttribute('data-dialog', 'cas.file_save')
+  expect(within(preview).getAllByRole('cell').map(c => c.textContent)).toEqual(['-12.50', '2026-11-01', 'Smith, J', 'TX1'])
 })
 
 test('choosing no file once the save is approved writes nothing and ends the save failed', async () => {
