@@ -864,6 +864,11 @@ def settle(args, data_dir):
     return args
 
 
+def world_app_address(args):
+    """The address scripts/cas.py opens the app at for the world `args` settled on: that world's own app port."""
+    return app_address(args.port, args.db, args.profile, app=f"http://127.0.0.1:{WORLD_PORTS[args.world][1]}/")
+
+
 def world_flag(world):
     """The option that starts `world` with scripts/cas.py: none for CAS's, --blank for the blank one."""
     return "" if world == "cas" else " --blank" if world == "blank" else f" --world {world}"
@@ -1258,7 +1263,7 @@ def run(args):
     # The app gets the store's access key from scripts/cas.py only; one started with `npm run dev` is refused.
     print(f"Open CAS against the store with scripts/cas.py{world_flag(args.world)} --data-dir {args.data_dir}, "
           "which starts the app with the store's access key; it then answers at:")
-    print(app_address(args.port, args.db, args.profile))
+    print(world_app_address(args))
     return 0
 
 

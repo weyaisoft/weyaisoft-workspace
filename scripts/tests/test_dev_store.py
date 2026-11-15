@@ -427,6 +427,8 @@ class DevStoreTests(unittest.TestCase):
             args = dev_store.parse_args(argv)
             self.assertEqual((args.world, args.db, args.data_dir.name, args.blank, args.port), (world, db, folder, world == "blank", port), argv)
         self.assertEqual(dev_store.parse_args(["--world", "demo", "--port", "4000"]).port, 4000)
+        self.assertEqual(dev_store.world_app_address(dev_store.parse_args(["--world", "demo"])),
+                         "http://127.0.0.1:5373/?store=http://127.0.0.1:3499&db=capsuleer-demo&profile=owner")
         with self.assertRaises(SystemExit):
             dev_store.parse_args(["--blank", "--world", "demo"])
 
