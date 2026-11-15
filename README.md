@@ -83,6 +83,15 @@ to open; `--world demo --stop` stops it. Its four pages sit behind one navigatio
 - **Preferences**: **Holiday mode** shows a notice at the top of Today; **Days between rounds** is a number with less and
   more buttons.
 
+Screenshots at 1440 by 900, taken with `app/shots.mjs` from a clean clone opened with the command above:
+
+| | |
+|---|---|
+| ![Today](docs/manual/img/fernhouse-today-1440.png) Today | ![Today after Mark round done](docs/manual/img/fernhouse-round-done-1440.png) Today, round done |
+| ![Plants](docs/manual/img/fernhouse-plants-1440.png) Plants | ![Plants with care tips shown](docs/manual/img/fernhouse-tips-1440.png) Plants, care tips shown |
+| ![Journal](docs/manual/img/fernhouse-journal-1440.png) Journal | ![Journal after adding two notes and reloading](docs/manual/img/fernhouse-notes-after-reload-1440.png) Journal, two new notes after a reload |
+| ![Preferences](docs/manual/img/fernhouse-preferences-1440.png) Preferences | ![Today with Holiday mode on](docs/manual/img/fernhouse-holiday-1440.png) Today, Holiday mode on |
+
 Every page change writes `?page=` to the address, so Back, Forward and reload work. Values you set are saved for your
 profile; to start again from the package, stop it and run `scripts/dev_store.py --world demo --reset --data-dir temp/cas-demo`,
 then `scripts/cas.py --world demo`. To change it, set `CAS_WORLD=demo` in `.mcp.json`'s `env` and ask an agent; export
