@@ -123,6 +123,39 @@
             ],
             "description": "The dock this one sits beside in a row, so it moves as that dock grows or shrinks: on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom, gap page pixels apart; the offsets then move it from there. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
           },
+          "grid": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "row"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20
+                  },
+                  "row": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20
+                  },
+                  "span": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16
+                  }
+                }
+              }
+            ],
+            "description": "The dock's cell on the layout grid (the grid setting), as Synapse_Overlay's layout places the control dock (settings-cog) and the bell: at cells along the edge and row cells in from grid.corner, span cells wide (the control dock 10, the bell 3; ranges as overlay-layout.v1's group_slot). The dock sits in its region's corner, so its anchor is grid.corner and the region's insets its offsets; its own offsets then move it from there. A move in edit mode takes it off the grid (its place is then its own); Reset puts it back."
+          },
           "pin": {
             "anyOf": [
               {
@@ -166,6 +199,63 @@
                 ]
               }
             ]
+          }
+        }
+      },
+      "grid": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cell",
+          "frame",
+          "gap",
+          "corner",
+          "inset"
+        ],
+        "description": "The layout grid docks with placement.grid sit on, as Synapse_Overlay's layout (layouts/desk.json, layout.py region): a cell is cell plus frame page px square, cells gap apart, the first inset in from corner. Ranges as the overlay's: cell is its cog-size (24 to 48), inset its cog-offset (4 to 48), corner its cog-corner, frame and gap overlay-layout.v1's px (0 to 7680).",
+        "properties": {
+          "cell": {
+            "type": "integer",
+            "minimum": 24,
+            "maximum": 48
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7680
+          },
+          "gap": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7680
+          },
+          "corner": {
+            "enum": [
+              "top_right",
+              "top_left",
+              "bottom_right",
+              "bottom_left"
+            ]
+          },
+          "inset": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 48
+          }
+        }
+      },
+      "keep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edge_parts"
+        ],
+        "description": "How a dock let go in edit mode is kept, as Synapse_Overlay's style.frame_region: on each axis from the edge whose outer 1/edge_parts of the work area holds its centre (its gap to that edge), else from the middle (its centre's offset). The overlay uses thirds (3).",
+        "properties": {
+          "edge_parts": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 10
           }
         }
       },
@@ -339,7 +429,18 @@
         "offset_y": 0,
         "region": null,
         "beside": null,
+        "grid": null,
         "pin": null
+      },
+      "grid": {
+        "cell": 32,
+        "frame": 12,
+        "gap": 8,
+        "corner": "top_right",
+        "inset": 12
+      },
+      "keep": {
+        "edge_parts": 3
       },
       "orientation": "row",
       "item_style": "icons",

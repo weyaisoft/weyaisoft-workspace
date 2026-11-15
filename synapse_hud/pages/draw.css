@@ -19,6 +19,9 @@
   border: var(--t-edge) solid var(--k-edge, var(--t-line)); border-radius: var(--t-radius);
   backdrop-filter: blur(var(--t-blur)) saturate(var(--t-saturate)); box-shadow: var(--t-shadow); }
 .dock .row { display: flex; align-items: flex-start; gap: var(--d-gap); padding: var(--d-pad); }
+.dock.tool > .row { align-self: flex-start; }  /* Its title bar above it never widens or moves the row. */
+.dock.tool.at-right > .row { align-self: flex-end; }
+.dock.tool > .tbar { box-sizing: border-box; }
 .dock[data-orientation=column] > .row { flex-direction: column; align-items: stretch; }
 .dock .dock { box-shadow: none; }
 .dock.layer { background: none; border: 0; box-shadow: none; backdrop-filter: none; }

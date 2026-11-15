@@ -12,9 +12,11 @@
   },
   "settings": {
     "placement": {
-      "anchor": "top_right",
-      "offset_x": -16,
-      "offset_y": 16
+      "grid": {
+        "at": 0,
+        "row": 0,
+        "span": 10
+      }
     },
     "show": {
       "closable": false

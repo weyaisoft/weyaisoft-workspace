@@ -215,6 +215,12 @@ def rect(hwnd):
     return [r.left, r.top, r.right - r.left, r.bottom - r.top]
 
 
+def cursor():
+    """Where the cursor is (device px), (0, 0) if Windows cannot say."""
+    pt = wt.POINT()
+    return (pt.x, pt.y) if user32.GetCursorPos(ctypes.byref(pt)) else (0, 0)
+
+
 def root(hwnd):
     """The top-level window a window belongs to (a WebView2 page draws in child windows of its form), or 0."""
     return (user32.GetAncestor(H(hwnd), GA_ROOT) or 0) if hwnd else 0

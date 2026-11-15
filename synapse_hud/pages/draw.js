@@ -94,6 +94,8 @@
         grp.appendChild(b);
       });
       tb.appendChild(grp); d.appendChild(tb);
+      // A dock of buttons: the bar sits above its row, which keeps its own size and side (Synapse_Overlay's toolbar).
+      if (!(s.sizing || {}).resizable) d.classList.add("tool");
     }
     var row = el("div", "row");
     kids.forEach(function (k) { row.appendChild(node(ctx, k.id)); });
