@@ -68,10 +68,12 @@ test('an event no script starts on runs nothing and says nothing', () => withSes
 // layout.box that keeps the box reported for it, and a status line that gives that box. Built by the renderer's own
 // payload builder, run by the built runtime.
 const WHERE = 'cas.pages.showcase.where'
-function whereBox(image, box, id = WHERE) {
+// Kept between visits, the capsule the where-it-is capsule names, is measured too when its box is given.
+function whereBox(image, box, id = WHERE, kept) {
   const point = { x: 0, y: 0 }
-  return layoutBoxes(image, [{ id, box, centre: point, corners: { topLeft: point, topRight: point, bottomRight: point, bottomLeft: point } }],
-    { width: 1440, height: 900 })[0]
+  const drawn = (id, box) => ({ id, box, centre: point, corners: { topLeft: point, topRight: point, bottomRight: point, bottomLeft: point } })
+  return layoutBoxes(image, [drawn(id, box), ...(kept ? [drawn('cas.pages.showcase.kept', kept)] : [])], { width: 1440, height: 900 })
+    .find(payload => payload.capsule === id)
 }
 // A Gallery entry is drawn only where its home puts it: an order with no home places nothing (the signals showcase, UI
 // check of goal 15d).
@@ -80,21 +82,27 @@ test('every Gallery entry has its place in the Gallery', () => {
   expect(entries.map(([id]) => id)).toEqual(expect.arrayContaining(['cas.pages.showcase.where', 'cas.pages.showcase.signals']))
   for (const [id, c] of entries) expect(c.declaration.home, id).toEqual({ capsule: 'cas.pages.showcase', host: 'main' })
 })
-test('the showcase capsule that knows where it is shows the box layout.box reports for it, and follows it', () => {
+// BRN-0133: and its box as fractions of the window, rounded to two places, and where Kept between visits, the capsule it
+// names, sits against it.
+test('the showcase capsule that knows where it is shows its box, its share of the screen and where the capsule it names is, and follows them', () => {
   const machines = startCapsuleMachines(runtime, cas)
+  const beside = (above, distance) => `Kept between visits: above ${above}, left of false, inside false, overlapping false, ${distance} px away`
   try {
     expect(cas.capsules[WHERE].declaration.values['behaviour.spatial']).toBe(true)
-    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 300, height: 48 }))
+    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 300, height: 48 }, WHERE, { x: 10, y: -43.5, width: 300, height: 48 }))
     expect(machines.scriptFailures).toEqual({})
-    expect(machines.status(WHERE)).toBe('At 10, 20.5 px, 300 × 48 px')
+    expect(machines.status(WHERE)).toBe(`At 10, 20.5 px, 300 × 48 px; 0.01, 0.02, 0.21 × 0.05 of the screen\n${beside(true, 16)}`)
     // A resize moves it: the next payload is what the line shows.
-    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 280, height: 64 }), true)
-    expect(machines.status(WHERE)).toBe('At 10, 20.5 px, 280 × 64 px')
+    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 280, height: 64 }, WHERE, { x: 10, y: -43.5, width: 280, height: 48 }), true)
+    expect(machines.status(WHERE)).toBe(`At 10, 20.5 px, 280 × 64 px; 0.01, 0.02, 0.19 × 0.07 of the screen\n${beside(true, 16)}`)
+    // Kept between visits moved below it: the relation follows.
+    machines.raise('layout.box', whereBox(cas, { x: 10, y: 20.5, width: 280, height: 64 }, WHERE, { x: 10, y: 100.5, width: 280, height: 48 }))
+    expect(machines.status(WHERE)).toBe(`At 10, 20.5 px, 280 × 64 px; 0.01, 0.02, 0.19 × 0.07 of the screen\n${beside(false, 16)}`)
     // Another capsule's box leaves it alone.
     const other = structuredClone(cas)
     setFixed(other.capsules['cas.pages.showcase.kept'], 'behaviour.spatial', true)
     machines.raise('layout.box', whereBox(other, { x: 1, y: 2, width: 3, height: 4 }, 'cas.pages.showcase.kept'))
-    expect(machines.status(WHERE)).toBe('At 10, 20.5 px, 280 × 64 px')
+    expect(machines.status(WHERE)).toBe(`At 10, 20.5 px, 280 × 64 px; 0.01, 0.02, 0.19 × 0.07 of the screen\n${beside(false, 16)}`)
     expect(machines.scriptFailures).toEqual({})
   } finally { machines.close() }
 })

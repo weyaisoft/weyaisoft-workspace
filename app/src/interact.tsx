@@ -218,9 +218,9 @@ export function InputRenderer(v: RendererView) {
     if (event.key === 'Enter') { event.preventDefault(); commit(event.currentTarget.value); return }
     if (event.key !== 'Tab' && event.key !== 'Shift') typed.current = true
   }
-  return <span className="input-field" {...v.part('field')}>
-    <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
-    <input id={id} type={kind === 'date' ? 'date' : 'text'}
+  // A text or number field's own send button (submit_key), which sends what is typed as Enter does.
+  const submit = (kind === 'text' || kind === 'number') && typeof v.inputs.submit_key === 'string' ? v.inputs.submit_key : undefined
+  const field = <input id={id} type={kind === 'date' ? 'date' : 'text'}
       inputMode={kind === 'number' ? bounds(v.inputs).whole ? 'numeric' : 'decimal' : undefined}
       maxLength={kind === 'text' ? 1024 : undefined} autoComplete="off" spellCheck={kind === 'text'} data-focus-stop=""
       value={draft ?? current} aria-label={titled ? undefined : v.title} aria-invalid={refusal ? true : undefined}
@@ -231,6 +231,11 @@ export function InputRenderer(v: RendererView) {
         setDraft(event.target.value); setRefusal(undefined)
         if (kind === 'date' && !typed.current && event.target.value) commit(event.target.value)
       }} onKeyDown={key} {...v.part('value')} />
+  return <span className="input-field" {...v.part('field')}>
+    <label htmlFor={id} hidden={!titled} {...v.part('label')}>{v.title}</label>
+    {submit === undefined ? field : <span className="input-row">{field}
+      <button type="button" className="input-submit" data-focus-stop="" onClick={() => commit(draft ?? current)}>{v.word(submit)}</button>
+    </span>}
     {refused}
   </span>
 }
