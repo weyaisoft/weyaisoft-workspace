@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 108,
+  "revision": 109,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -40374,11 +40374,11 @@
     },
     {
       "id": "TST-0174",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Preset marks: each is the official file, at most 8 KB, drawn at equal weight, or the letter tile, with the source and rule recorded",
       "description": "Layer: core and React. Proves: REQ-0175 (ARC-0109). How: read every preset's icon constant; run validateConfig with each preset; render the sign-in tiles; read TRADEMARKS.md and logos.ts. Passes when: each mark is a data:image/svg+xml or data:image/png URI of at most 8 KB that validateConfig accepts and that is byte for byte the downloaded official file; each preset without a mark shows the letter tile; TRADEMARKS.md names the owner of each mark, and logos.ts records the source and the rule for every preset, with or without a mark; the tiles read at about the same size. Written by IMP-0106 for the six OpenID Connect presets and extended by IMP-0107 for the four OAuth 2 presets.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -40478,11 +40478,26 @@
           "review_note": "Read IMP-0107 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/preset-marks.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/icons.tsx",
+          "check": "the twelve tiles rendered in three engines, light and dark, in a virtual machine on the Ubuntu server, 15 November 2026, with pixel counts against the earlier renders",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0106 and IMP-0107 and merged: packages/core/test/providers/preset-marks.test.ts pins each shipped mark byte for byte against the downloaded official file, its size and validateConfig's acceptance, and the letter tile for a preset without a mark. The twelve tiles were then rendered side by side in a virtual machine on the Ubuntu server, in Chromium, Firefox and WebKit, light and dark, three times on 15 November 2026. The first render showed eleven tiles reading as one set and Apple's out of line (a bare black apple in light, a sharp black square in dark). The spec's author ruled, in review 15 section 5: apple() ships Apple's logo-only SVG, the white artwork in both themes, drawn so its 44 by 44 square fills the tile, masked to the tile's radius with the tile's outline; and the icon's shape is a closed list of three values, mark (the default), square (Apple's) and full (Google's, drawn edge to edge exactly as it is), so no tile is drawn from an image format or a provider id. Built on branch t3/apple-tile (head e7c1141d, three commits) and merged; the pinned mark is now Apple's SVG. The third render, by reviewer B, compared tile regions pixel by pixel: Google's tile differs by 0 pixels from the first render and Apple's by 0 from the re-render after the SVG, in all three engines and both themes; the other ten differ by 0 from that re-render. The lead looked at the Chromium crops in light and dark and the WebKit dark card: Apple's tile has its outline in light and is a white rounded tile in dark, in line with the others, and Google's is unchanged. The lead ran on the merged code (temp/merge-apple-tile.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1 (one unrelated command-line test timed out on the first run and passed on rerun, then the whole package passed), pnpm test:react --bail 1 without public-config-core.test.ts, pnpm check:docs, pnpm check:snippets, pnpm lint and node tests/acceptance/exports/check-exports.mjs, all exit 0. That one React file fails on main since the email merge, for a reason outside this change: core's public config gained emailAuth and emailDelivery and React's type does not have them yet, which IMP-0102 builds. A change for an app that passes its own whole-tile PNG without a shape: it is now drawn as a small mark, and docs/providers.md tells such an app to set shape full. The renders and pixel counts are kept in the lead's scratch (temp/review15-presets-render/ and its after-apple and after-shape folders)."
         }
       ]
     },
