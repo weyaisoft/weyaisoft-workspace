@@ -25,7 +25,22 @@ export interface FakeGithubProfile {
   readonly avatar_url: string | null;
 }
 
+/**
+ * A named OAuth 2 service whose quirk the fake reproduces (review 15 section 3), set with the `quirk` option. The paths
+ * stay GitHub's; a test hands the preset those addresses.
+ * - discord: the profile answer is whatever the test lays over it with setExtraClaims alone (no GitHub members), so it can
+ *   hold Discord's id, username, global_name, avatar hash, email and verified.
+ * - facebook: the token request must carry the client secret in the body, never HTTP Basic (Graph takes it as a parameter);
+ *   the profile answer, again the test's own, holds email and picture only when the `fields` query names them.
+ * - x: the token request must authenticate by HTTP Basic and the body is refused for a secret in the form (X rejects
+ *   client_secret_post); the profile answer, the test's own, holds data.profile_image_url only when `user.fields` names it.
+ * - spotify: the token request must authenticate by HTTP Basic; the profile answer is the test's own.
+ */
+export type FakePresetQuirk = "discord" | "facebook" | "x" | "spotify";
+
 export interface FakeGithubOptions {
+  /** The service whose quirk to reproduce; GitHub's own behaviour when left out. */
+  readonly quirk?: FakePresetQuirk;
   /** The OAuth app's client id; a fixed fake value by default. */
   readonly clientId?: string;
   /** The OAuth app's client secret; a fresh random value by default (read it back from the handle). */
@@ -117,6 +132,8 @@ export interface FakeGithub {
   readonly tokenRequests: readonly TokenRequest[];
   /** The method and path of every request received, oldest first. */
   readonly requests: readonly ReceivedRequest[];
+  /** The query of every profile request that was answered with a profile, oldest first. */
+  readonly userQueries: readonly URLSearchParams[];
 }
 
 interface StoredCode {
@@ -184,6 +201,8 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
   const tokens = new Set<string>();
   const requests: AuthorizeRequest[] = [];
   const failures: Record<FakeGithubStep, string[]> = { authorize: [], token: [], user: [] };
+  const userQueryLog: URLSearchParams[] = [];
+  const quirk = options.quirk;
   const sockets = new Set<Socket>();
   let server: Server | undefined;
   let urls: FakeGithubUrls | undefined;
@@ -269,6 +288,9 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     if (clientAuth === "both" || clientAuth === "none" || !idOk || !secretOk) {
       return refuse("incorrect_client_credentials", "The client_id and/or client_secret passed are incorrect.");
     }
+    // A service that takes one method only refuses the other, as X refuses client_secret_post and Graph refuses Basic.
+    const only = quirk === "x" || quirk === "spotify" ? "basic" : quirk === "facebook" ? "post" : null;
+    if (only !== null && clientAuth !== only) return refuse("invalid_client", `the fake ${quirk} takes client authentication by ${only} only`);
     if (stored === undefined || !fresh) return refuse("bad_verification_code", "The code passed is incorrect or expired.");
     if (form.get("redirect_uri") !== stored.request.redirectUri) {
       return refuse("redirect_uri_mismatch", "The redirect_uri MUST match the authorize request's redirect_uri.");
@@ -289,10 +311,28 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     response.end();
   }
 
-  /** The /user answer: the profile with the extra claims laid over it. */
-  const userBody = (): Record<string, unknown> => ({ ...profile, ...extraClaims });
+  /** The names a comma-separated query parameter lists. */
+  const listed = (query: URLSearchParams, name: string): string[] => (query.get(name) ?? "").split(",").filter((item) => item !== "");
 
-  function user(request: IncomingMessage, response: ServerResponse): void {
+  /**
+   * The /user answer: the profile with the extra claims laid over it. A quirk's answer is the extra claims alone, cut to
+   * what the request's fields parameter names where the service only sends what it is asked for.
+   */
+  function userBody(query: URLSearchParams = new URLSearchParams()): Record<string, unknown> {
+    if (quirk === undefined) return { ...profile, ...extraClaims };
+    const body = structuredClone(extraClaims) as Record<string, unknown>;
+    if (quirk === "facebook") {
+      const fields = listed(query, "fields");
+      for (const name of Object.keys(body)) if (name !== "id" && name !== "name" && !fields.includes(name)) delete body[name];
+    }
+    if (quirk === "x" && !listed(query, "user.fields").includes("profile_image_url")) {
+      const data = body["data"];
+      if (typeof data === "object" && data !== null) delete (data as Record<string, unknown>)["profile_image_url"];
+    }
+    return body;
+  }
+
+  function user(request: IncomingMessage, response: ServerResponse, query: URLSearchParams): void {
     const failure = takeFailure("user");
     if (failure === "unauthorized") return sendJson(response, 401, { message: "Bad credentials" });
     if (failure === "server_error") return send(response, 500, "text/plain; charset=utf-8", "internal error");
@@ -305,7 +345,8 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     const header = String(request.headers.authorization ?? "");
     const presented = header.startsWith("Bearer ") ? header.slice("Bearer ".length) : "";
     if (!tokens.has(presented)) return sendJson(response, 401, { message: "Bad credentials" });
-    sendJson(response, 200, userBody());
+    userQueryLog.push(query);
+    sendJson(response, 200, userBody(query));
   }
 
   /** The redirect target answers as the endpoint would have, so a client that followed the redirect would succeed. */
@@ -324,7 +365,7 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     if (url.pathname === REDIRECT_TARGET_PATH) return redirected(request, response);
     if (request.method === "GET" && url.pathname === AUTHORIZE_PATH) return authorize(url, response);
     if (request.method === "POST" && url.pathname === TOKEN_PATH) return token(request, response);
-    if (request.method === "GET" && url.pathname === USER_PATH) return user(request, response);
+    if (request.method === "GET" && url.pathname === USER_PATH) return user(request, response, url.searchParams);
     send(response, 404, "text/plain; charset=utf-8", "not found");
   }
 
@@ -388,6 +429,9 @@ export function createFakeGithub(options: FakeGithubOptions = {}): FakeGithub {
     },
     get requests() {
       return received;
+    },
+    get userQueries() {
+      return userQueryLog;
     },
   };
 }
