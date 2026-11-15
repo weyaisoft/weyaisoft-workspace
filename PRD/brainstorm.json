@@ -1036,7 +1036,7 @@
   },
   {
    "id": "BRN-0139",
-   "revision": 2,
+   "revision": 3,
    "kind": "idea",
    "title": "Named ordering settings where a real decision exists, not one generic priority",
    "description": "Archived as BRN-0039 (kind product_idea). owner asked whether a capsule should have a priority setting and or weights. The lead's answer (wwud) - not one generic priority field, which would mean different things in different places and drift upward as everyone sets high. Instead, named settings where an ordering decision is real, each with one meaning, a small range and ties broken by capsule id - a layout weight (a capsule's share of free space in its row or column) and a collapse order (which capsules give way first when space runs short, as at 375 px), both in CAS; and an attention level (quiet, normal, urgent) for alerts, once something in the shell raises them. Loading order follows visibility and command-bar ranking follows use, both derived rather than set. Run order across scripts stays fixed (cause, then capsule id) so replays match; a run priority would invite starvation and is left out unless a need appears, then with ageing.",
@@ -1061,6 +1061,10 @@
     {
      "revision": 2,
      "summary": "Evidence added: alerts carry an attention level. attention.level (quiet, normal or urgent, default normal) is a setting in catalogue 13 with that one meaning; an alert takes the level of the capsule it is about, urgent alerts show first in a frame tinted in the loss colour and are announced at once, normal ones show as before and are announced when the reader is free, quiet ones are listed muted below the rest and not announced, and alerts at the same level go in capsule id order. The Gallery's Alerts panel raises one at each level. Layout weight and collapse order were checked and work as described, ties broken by capsule id. Command-bar ranking by use (issue 734) and a loading order derived from visibility (issue 735, the world loads in one read) are not built."
+    },
+    {
+     "revision": 3,
+     "summary": "Evidence added: command-bar ranking follows use (issue 734). The command line's suggestions come most used first, ties in the parser's order. Each suggestion a saved command used, typed or accepted, counts once more in the command capsule's person-lifetime state field suggestion_uses, saved in the command's own change set, so the count is the person's own, outlasts a reload and needs no setting. A loading order derived from visibility (issue 735, the world loads in one read) is still not built."
     }
    ],
    "evidence": [
@@ -1102,6 +1106,26 @@
     {
      "path": "scripts/tests/test_setting_catalogue_versions.py",
      "check": "python -B -m unittest -f scripts.tests.test_setting_catalogue_versions: 9 tests OK; catalogue 13, with attention.level since 13, matches its ledger hash and every release is kept.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/command-rank-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store capsuleer-dev, a fresh profile ann), branch t3/command-bar-rank-by-use, Home page with the bottom bar open, the command line holding \"cas.floating \": before any use the suggestions are reset, set, the parser's order.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/command-rank-after-reload.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store capsuleer-dev, a fresh profile ann), branch t3/command-bar-rank-by-use, Home page with the bottom bar open, the command line holding \"cas.floating \": after two saved commands that used set (cas.floating set setting appearance.opacity value 95, then 100) and a reload, the suggestions are set, reset; the store's person_state row for ann holds set with 2 uses.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/command-rank-counts-not-recency.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store capsuleer-dev, a fresh profile ann), branch t3/command-bar-rank-by-use, Home page with the bottom bar open, the command line holding \"cas.floating \": after a further saved command that used reset (cas.floating reset setting appearance.opacity) and a reload, set (2 uses) still comes before reset (1 use): the order follows the count, not the latest use.",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/command.test.ts",
+     "check": "npm test -- --bail 1 src/command.test.ts src/command-line.test.tsx (from app/), skipping the two command.test.ts tests that fail on main as well: 34 tests passed, including suggestions come most used first, ties in the parser's order; a saved command counts each suggestion it used in its own change set, a refused one counts nothing; and a suggestion used in saved commands ranks first once the app opens again on the store.",
      "result": "pass"
     }
    ]

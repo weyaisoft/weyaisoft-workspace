@@ -3087,7 +3087,7 @@ pub mod capsule {
         OpCacheName = r#""cache""#
     );
 
-    /// A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime.
+    /// A named value, read through its value output (by wire) or by a variable binding. local: only inside the program or script it lives in. shared: anywhere. value is its starting value; only set steps in one script change it at runtime. as_of (core 21, #742) is the day the starting value was written for, in a zone: until something sets the variable, every date and timestamp in its starting value is moved by the whole days from that day to the day it is read, in that zone, so seeded data keeps its place relative to today.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct OpVariable {
@@ -3101,11 +3101,24 @@ pub mod capsule {
         pub lifetime: Lifetime,
         #[serde(rename = "audience")]
         pub audience: Audience,
+        #[serde(rename = "as_of", default, deserialize_with = "crate::present")]
+        pub as_of: Option<OpVariableAsOf>,
     }
 
     json_const!(
         OpVariableName = r#""variable""#
     );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct OpVariableAsOf {
+        /// YYYY-MM-DD, a valid calendar date.
+        #[serde(rename = "date")]
+        pub date: String,
+        /// A zone the pinned tzdata has, such as Europe/London, or UTC.
+        #[serde(rename = "zone")]
+        pub zone: String,
+    }
 
     /// Runs a program or script by reference, either pinned to an exact revision or following the component's latest. Its ports are exactly that component's interface ports.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]

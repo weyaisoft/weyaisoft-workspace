@@ -1,0 +1,34 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.now",
+ "type": {
+  "id": "rule",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707735608
+ },
+ "text": {
+  "title_key": "blank.watering-round.now.title",
+  "intent": "Give the time the round is marked done.",
+  "description": "The current time, saved as the last round when the round is marked done."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "clock"
+  }
+ }
+}

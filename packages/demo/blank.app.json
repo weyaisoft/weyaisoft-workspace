@@ -1,0 +1,32 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.app",
+ "type": {
+  "id": "app",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "blank.app.title",
+  "help_key": "blank.app.help",
+  "purpose_key": "blank.app.purpose",
+  "intent": "The root of Fernhouse, a plant-care app: what each plant needs today, the collection, a care journal and preferences.",
+  "description": "Fernhouse, built by an agent through the agent tool from a blank world: a left navigation with four pages (Today, Plants, Journal, Preferences), the Fernhouse theme, and scripts that mark a watering round done, save journal notes and show a holiday notice."
+ },
+ "values": {
+  "appearance.show_title": false,
+  "appearance.theme": "fernhouse",
+  "layout.locked": true
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "cap-dev"
+  },
+  "created_ms": 1794614400000
+ }
+}

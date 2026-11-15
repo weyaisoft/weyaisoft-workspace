@@ -1,0 +1,137 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.moisture",
+ "type": {
+  "id": "chart",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707868517
+ },
+ "text": {
+  "title_key": "blank.today.moisture.title",
+  "intent": "Show how the thirsty plants dried out over two weeks.",
+  "description": "A line chart of daily soil moisture for the calathea, the maidenhair fern and the fiddle-leaf fig; each jump is a watering."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 5,
+  "behaviour.foldable": false,
+  "content.chart.height": 260,
+  "content.chart.range": "all",
+  "content.chart.max_lines": 3,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   },
+   "legend": {
+    "base": {
+     "font_size": 13,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "kind": "line",
+   "x": "day",
+   "y": [
+    "calathea",
+    "fern",
+    "fig"
+   ],
+   "label_keys": {
+    "day": "blank.today.moisture.label.day",
+    "calathea": "blank.today.moisture.label.calathea",
+    "fern": "blank.today.moisture.label.fern",
+    "fig": "blank.today.moisture.label.fig"
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "calathea": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      },
+      "fern": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      },
+      "fig": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      }
+     },
+     "required": [
+      "day",
+      "calathea",
+      "fern",
+      "fig"
+     ]
+    },
+    "max_items": 60
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.soil-moisture-2"
+   }
+  }
+ ]
+}

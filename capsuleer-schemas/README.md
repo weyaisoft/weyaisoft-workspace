@@ -314,6 +314,7 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [page-order.json](examples/valid/page-order.json) | A page ordered after the panel beside it by its placement.order, which a page takes from core 20 (#688) |
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
 | [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |
+| [variable-as-of-zone.json](examples/invalid/variable-as-of-zone.json) | A variable's as_of (core 21, #742) names a zone the pinned tzdata release doesn't have |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
 ## Named layouts

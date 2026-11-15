@@ -3019,6 +3019,11 @@
   "path": ".capsules[0].ports[1].value_type",
   "message": "cache ports sharing T must have the same value type"
  },
+ "variable-as-of-zone.json": {
+  "code": "T_VALUE",
+  "path": ".put[0].capsule.logic.op.as_of.zone",
+  "message": "zone Mars/Olympus is not in tzdata 2026f"
+ },
  "variable-local-binding.json": {
   "code": "L_LOCAL_BINDING",
   "path": ".capsules[2].bindings[0]",
