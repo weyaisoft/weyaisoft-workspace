@@ -74,6 +74,17 @@ test('stored values that change no machine input keep the machines on screen', a
   hook.unmount()
 })
 
+test('a trace shows each step\'s time in UK time and a log step\'s message in words', async () => {
+  const { MachineTrace } = await import('./machine-trace')
+  const at = Date.UTC(2026, 10, 15, 9, 30, 5)
+  const trace = { schema: 'capsuleer/trace@1', run_id: 'qa.run', target: { capsule: 'qa.s', revision: 1 }, steps: [
+    { capsule: 'qa.s.note', op: 'log', exit: 'next', error_code: null, inputs: {}, outputs: {}, at, log: { level: 'info', message_key: 'qa.note' } }] }
+  const view = render(<MachineTrace trace={trace} words={key => key === 'qa.note' ? 'Checking the stock' : key} />)
+  act(() => { view.getByRole('button').click() })
+  expect(view.getByRole('list').textContent).toContain('09:30:05 · qa.s.note · log · next')
+  expect(view.getByRole('list').textContent).toContain('logged info: Checking the stock')
+})
+
 // Goal 27d (TST-0020): the store re-emits its image after every save, so a refresh brings a new compiled image with the
 // same source; the machines on screen keep running. A new machine name, or a timed program a hidden capsule now pauses,
 // opens a new session.
@@ -511,4 +522,25 @@ test('the runtime runs an image whose machines, rules and script steps are kept 
   expect(hook.result.current.leftOut ?? {}).toEqual({})
   act(() => { hook.result.current.draw(BOTTOM); hook.result.current.setOpen(BOTTOM, true) })
   expect(hook.result.current.isOpen(BOTTOM)).toBe(true)
+})
+
+// BRN-0130 O1: a script run that fails shows its failure on the capsule that started it, with the run's trace: the Trace
+// panel's Order more logs a note, finds no stock and fails, and its trace lists each step it took, the log step's
+// message, the values read and the recorded time.
+test('a failed script run keeps its trace beside its failure on the capsule that started it', async () => {
+  vi.stubGlobal('fetch', fetches)
+  const ORDER = 'cas.pages.showcase.trace.order'
+  const hook = renderHook(({ image, from }) => useBarRuntime(image, 'en-GB', from), { initialProps: { image: compiled, from: compiled } })
+  await waitFor(() => expect(hook.result.current.ready).toBe(true))
+  expect(hook.result.current.traceFor?.(ORDER)).toBeUndefined()
+  act(() => { hook.result.current.press?.(ORDER) })
+  expect(hook.result.current.errorFor(ORDER)).toContain('There is no stock left, so nothing was ordered')
+  const trace = hook.result.current.traceFor?.(ORDER)
+  expect(trace?.target.capsule).toBe('cas.pages.showcase.trace.run')
+  expect(trace?.steps.map(step => [step.capsule.split('.').pop(), step.exit, step.error_code])).toEqual([
+    ['pressed', 'next', null], ['note', 'next', null], ['enough', 'else', null], ['refuse', null, 'refused']])
+  expect(trace?.steps[1].log).toEqual({ level: 'info', message_key: 'cas.pages.showcase.trace.run.note.message' })
+  expect(trace?.steps[2].inputs.when).toMatchObject({ secret: false, value: false })
+  expect(trace?.steps.every(step => typeof step.at === 'number')).toBe(true)
+  hook.unmount()
 })

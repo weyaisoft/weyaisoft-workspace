@@ -247,6 +247,9 @@ export interface CapsuleMachines {
   // the value doesn't fit the variable.
   setVariable(id: string, value: unknown): void
   scriptFailures: Record<string, Record<string, string>>
+  // BRN-0130 O1: the trace of each script's failed run, by capsule then script, beside its failure; none when a secret
+  // decided the run, since the trace withholds what the failure would say.
+  scriptTraces: Record<string, Record<string, Trace>>
   // Goal 15: the capsule's token from this session against the stored values given, or undefined when the runtime
   // refuses it or the session has closed (decision capsule_signals).
   token(capsule: string, stored: StoredRow[]): string | undefined
@@ -502,6 +505,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     if (heard === listeners && Array.isArray(op!.from)) sources.set(trigger!, op!.from)
   }
   const scriptFailures: Record<string, Record<string, string>> = {}
+  const scriptTraces: Record<string, Record<string, Trace>> = {}
   function raise(event: string, payload: { capsule: string } & Record<string, unknown>, fresh = false, files?: string[]) {
     const hearing = (listeners.get(event) ?? []).filter(([, trigger]) => sources.get(trigger)?.includes(payload.capsule) ?? true)
     return runScripts(hearing, event, payload, fresh, undefined, undefined, files)
@@ -517,7 +521,8 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
       // A failure, or a success clearing one the app shows, changes the capsule's status signal, so either keeps the
       // chain going (decision capsule_signals). A run the runtime refuses gives back no chain, so the one it was handed
       // is kept: a capsule whose runs are refused and succeed by turns still stops at its chain budget.
-      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at, files) }
+      // Every run is traced, as a machine's is, so a failed one can show where and why (BRN-0130 O1).
+      try { run = session.run(script, trigger, inputs(trigger), chains.get(id)?.get(script), scriptFailures[id]?.[script] !== undefined, at, files, traced()) }
       catch (cause) { said = `The script ${script} could not run on ${event}: ${(cause as Error).message}` }
       if (run?.chain && typeof run.chain === 'object') (chains.get(id) ?? chains.set(id, new Map()).get(id)!).set(script, run.chain)
       else if (run) chains.get(id)?.delete(script)
@@ -537,10 +542,15 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
         try { handle?.(run.effects, id, run.files) }
         catch (cause) { said = `${said ? `${said} ` : ''}The app could not take the effects the script ${script} asked for on ${event}: ${(cause as Error).message}` }
       }
+      delete scriptTraces[id]?.[script]
       if (said === undefined) {
         delete scriptFailures[id]?.[script]
         if (scriptFailures[id] && !Object.keys(scriptFailures[id]).length) delete scriptFailures[id]
-      } else (scriptFailures[id] ??= {})[script] = said
+      } else {
+        (scriptFailures[id] ??= {})[script] = said
+        if (run?.failure != null && run.trace && !run.secret) (scriptTraces[id] ??= {})[script] = run.trace
+      }
+      if (scriptTraces[id] && !Object.keys(scriptTraces[id]).length) delete scriptTraces[id]
     }
     return scripts.length
   }
@@ -633,7 +643,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }))
     if (refused) throw Error(`${refused.code}: ${refused.reason}`)
   }
-  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures,
+  return { bindings, errors, failures, leftOut: session.leftOut ?? {}, draw, status, count, input, state, retake, raise, scriptFailures, scriptTraces,
     pressed, pressable: id => buttons.has(id), enter, setVariable,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
