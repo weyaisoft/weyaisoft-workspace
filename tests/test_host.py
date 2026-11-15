@@ -49,6 +49,17 @@ class Placement(unittest.TestCase):
         self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
                                      [300, 60])["size"], {"width": 300, "height": 60})
 
+    def test_the_window_sits_on_the_dock_to_the_device_pixel(self):
+        """VM at 150%: Programs let go flush right in edit mode at x 1067 (213 wide) showed at 1066, a pixel short of
+        the edge: the dock's place went to the page in whole page px (711) and came back as 1066.5, rounded down. The
+        window is placed from the dock's own device rect, plus how far the page's box reaches beyond it."""
+        work, dock = [0, 0, 1280, 740], [1067, 626, 213, 114]
+        frame = place.frame(dock, work, 1.5, {}, dock[2:])
+        drawn = {"x": frame["x"], "y": frame["y"], "width": 142, "height": 76, "frame": frame}
+        self.assertEqual(place.from_page(drawn, work, 1.5, dock), dock)
+        above = {**drawn, "y": frame["y"] - 200, "height": 276}  # A menu opened above it: the dock stays put.
+        self.assertEqual(place.from_page(above, work, 1.5, dock), [1067, 626 - 300, 213, 414])
+
     def test_a_dock_beside_another_follows_it_as_it_grows(self):
         """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
         dock, which sat at a fixed offset. Placed beside Control, it moves along instead, gap apart."""
@@ -438,6 +449,42 @@ console.log(draws);
         moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 20, 0, 1.0)
         self.assertEqual(written[0][2]["offset_x"], moved["offset_x"])
 
+    def test_a_dock_let_go_flush_to_an_edge_stays_there_after_edit_mode(self):
+        """the owner's PC: the Programs dock (bottom anchor) dragged flush to the top in edit mode sat 48 px lower once
+        edit mode was off: the title bar had made it taller, and without it the dock kept its bottom edge. Let go flush
+        against any edge, it stays flush there with the title bar and without it."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work = MONITORS[1]["work"]  # [0, 0, 1280, 760]
+        edit, normal = [300, 120], [240, 72]  # The dock with its title bar (wider for its title and controls) and without.
+        for move, edge in (((0, -900), 1), ((0, 900), 1), ((-900, 0), 0), ((900, 0), 0)):
+            placement = self.hud.tree.settings("hud.programs")["values"]["placement"]
+            start = place.inside(place.dock_rect(placement, work, edit), work)
+            now = [100.0]
+            host = self._host(now, start)
+            self.hud.view.set_edit("on")
+            host.clicks = win32.Clicks(clock=lambda: now[0])
+            window = SimpleNamespace(ask=False, node_id="hud.programs", hwnd=1, dock=list(start), closed=False,
+                                     dragging=False, drawn=None)
+            host.clicks.record(False, 600, 600, ["down"])  # His press on the title bar.
+            steps = [lambda: host.clicks.record(False, 600 + move[0], 600 + move[1]),
+                     lambda: host.clicks.record(False, 600 + move[0], 600 + move[1], ["up"])]
+            written = []
+            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                                   (steps.pop(0)() or len(steps) > 0)), \
+                    mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                    mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+                host.drag(window, "move")
+            moved = {**placement, **written[0][2]}
+            for size in (edit, normal):
+                rect = place.inside(place.dock_rect(moved, work, size), work)
+                at = 0 if move[edge] < 0 else work[2 + edge] - size[edge]
+                self.assertEqual(rect[edge], at, f"moved {move}, size {size}: {moved}")
+
     def test_a_raw_mouse_report_with_no_device_is_injected(self):
         """SendInput and mouse_event reach Raw Input with no device handle; a mouse's own report names its device.
         Only the primary button counts (the right one when the buttons are swapped); moves alone are no click."""
@@ -484,6 +531,28 @@ console.log(draws);
         host.on_message(window, {"type": "choose", "node": "hud.control.theme",  # A made-up click picks nothing.
                                  "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
         self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
+
+    def test_a_toggle_over_a_named_setting_sets_its_on_and_off_values(self):
+        """the owner's PC: choosing Start in the background on T3 Code's menu crashed (False is not one of background,
+        front). A toggle entry with values sets the setting to its on or off value; the menu shows it on or off."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        entry = "hud.programs.t3code.menu.start"
+
+        def shown():
+            window.model = host.model_for(window)
+            menu = window.model["menus"]["hud.programs.t3code"]
+            return next(e["value"] for s in menu["sections"] for e in s["entries"] if e["id"] == entry)
+
+        start = lambda: self.hud.tree.settings("hud.programs.t3code")["values"]["program"]["start"]  # noqa: E731
+        self.assertEqual((start(), shown()), ("background", True))
+        for at, want in ((105.0, ("front", False)), (110.0, ("background", True))):
+            self._click(host, now, at, window)
+            host.on_message(window, {"type": "choose", "node": "hud.programs.t3code", "entry": entry, "pointer": True,
+                                     "x": 100, "y": 50})
+            self.assertEqual((start(), shown()), want, logged)
 
     def test_a_press_on_another_window_closes_an_open_menu(self):
         """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked

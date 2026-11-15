@@ -31,6 +31,11 @@ Evidence from the last run: `docs/evidence/window-host.md`.
    let go on Edit, and a click through a click-through dock (`meddle.py post` posts a click straight to that dock's
    page). `movepoints.py` (push to `C:/hud/movepoints.py`, start hidden with `pythonw`) logs each raw report against
    the `GetMouseMovePointsEx` history while it moves the cursor with SetCursorPos and mouse_event.
+   `./g.sh run textsize 110` sets Windows' text size. `bash fresh.sh ZIP LABEL` puts a build in the guest with a fresh
+   database and starts it. `bash edges.sh PREFIX EX EY_OFF EY_ON bottom left right top` (push `rects.py` to
+   `C:/hud/rects.py` first) turns edit mode on with a hardware click on Edit (EX, EY_OFF; EY_ON while on), drags
+   Programs by its title bar past each edge, turns edit mode off and prints the HUD's window rects in device pixels
+   each time (`docs/evidence/hud-drag-toggle/`).
 5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.
