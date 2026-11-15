@@ -222,19 +222,25 @@ const PROFILE_ENTRY_KEYS = ["action", "expiresAt", "me", "nonce"];
 
 /**
  * A pending action of the profile: deleting the account, connecting or disconnecting the account at a provider, adding
- * a passkey, or removing one by its id.
+ * a passkey, removing one by its id, or changing or removing the email address or setting or changing the password.
  */
 export type ProfileAction =
   | { readonly kind: "delete" }
   | { readonly kind: "link" | "unlink"; readonly provider: string }
   | { readonly kind: "passkey-add" }
-  | { readonly kind: "passkey-remove"; readonly id: string };
+  | { readonly kind: "passkey-remove"; readonly id: string }
+  | { readonly kind: "email-change" }
+  | { readonly kind: "email-remove" }
+  | { readonly kind: "password-change" };
 
 /** The action as stored: delete, link.{provider}, unlink.{provider}, passkey-add or passkey-remove.{id}. */
 function actionName(action: ProfileAction): string {
   switch (action.kind) {
     case "delete":
     case "passkey-add":
+    case "email-change":
+    case "email-remove":
+    case "password-change":
       return action.kind;
     case "passkey-remove":
       return `passkey-remove.${action.id}`;
@@ -253,6 +259,7 @@ const PASSKEY_ID = /^[\x21-\x7e]{1,64}$/;
 function actionOf(name: unknown): ProfileAction | null {
   if (name === "delete") return { kind: "delete" };
   if (name === "passkey-add") return { kind: "passkey-add" };
+  if (name === "email-change" || name === "email-remove" || name === "password-change") return { kind: name };
   if (typeof name === "string" && name.startsWith("passkey-remove.")) {
     const id = name.slice("passkey-remove.".length);
     return PASSKEY_ID.test(id) ? { kind: "passkey-remove", id } : null;

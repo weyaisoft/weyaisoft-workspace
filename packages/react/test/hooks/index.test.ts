@@ -20,6 +20,7 @@ describe("index", () => {
         "SignedIn",
         "SignedOut",
         "SignIn",
+        "SignUp",
         "UserButton",
         "UserProfile",
         "defaultLocalization",

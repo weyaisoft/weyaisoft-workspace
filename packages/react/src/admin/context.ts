@@ -49,6 +49,14 @@ export function labelOf(config: PublicConfig, id: string): string {
   return config.providers.find((provider) => provider.id === id)?.label ?? id;
 }
 
+/**
+ * The name an account's provider is shown by: the configured label, "Email" (the admin text's emailAccount) for the
+ * email account, which no provider entry lists, and otherwise the id.
+ */
+export function accountLabelOf(config: PublicConfig, id: string, emailLabel: string): string {
+  return id === "email" && !config.providers.some((provider) => provider.id === id) ? emailLabel : labelOf(config, id);
+}
+
 /** A provider's place in the public config, which picks its tile colour; -1 when the config does not list it. */
 export function placeOf(config: PublicConfig, id: string): number {
   return config.providers.findIndex((provider) => provider.id === id);

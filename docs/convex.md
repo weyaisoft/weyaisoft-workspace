@@ -98,8 +98,9 @@ Every name and rule is on the [generated reference](reference/configuration.md#e
 | `EVO_AUTH_PUBLIC_KEYS` | yes, before the first push | yes |
 | `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET` (for each enabled provider, the pair) | yes | no |
 | `EVO_AUTH_PROXY_SECRET` | yes, unless `cookies.devMode` is on | yes |
+| `EVO_AUTH_PASSWORD_PEPPER` | yes, while `emailAuth.password` is on (the example has it on) | no |
 
-Values come from `evo-auth init` (the master secret) and `evo-auth keys generate` (the two key variables), both into `.env.local`. The proxy secret is not made by a command; see [Rotating secrets](rotating-secrets.md#making-a-secret).
+Values come from `evo-auth init` (the master secret and the password pepper) and `evo-auth keys generate` (the two key variables), both into `.env.local`. The proxy secret is not made by a command; see [Rotating secrets](rotating-secrets.md#making-a-secret).
 
 Set a Convex variable with `npx convex env set NAME` and give the value on standard input, never as an argument, so it stays out of the process list and the shell history. `evo-auth keys generate --convex` and `evo-auth keys rotate --convex` do that for the key variables.
 
@@ -239,7 +240,7 @@ The JWKS body at `{publicUrl}/.well-known/jwks.json` is fixed when `createAuth` 
 
 ## Signing in by email in the example
 
-`examples/tanstack-convex` has email sign-in on, by a six-digit code and by a link. It sends no email: `email.sender` is `internal.devMailbox.send` (`convex/devMailbox.ts`), a development mailbox that keeps each message in a table, and the app's Mailbox page (`http://localhost:3000/mailbox`, in the header in development) shows them live. Each email is shown as it would arrive: the app's name (`appName: "Example app"` in `shared/auth-config.ts`) over a rule, a heading, the code in a box, a sign-in button and the link written out, with the plain-text part a click away.
+`examples/tanstack-convex` has email sign-in on, by a six-digit code, by a link and by a password, with sign-up at `/sign-up`. It sends no email: `email.sender` is `internal.devMailbox.send` (`convex/devMailbox.ts`), a development mailbox that keeps each message in a table, and the app's Mailbox page (`http://localhost:3000/mailbox`, in the header in development) shows them live. Each email is shown as it would arrive: the app's name (`appName: "Example app"` in `shared/auth-config.ts`) over a rule, a heading, the code in a box, a sign-in button and the link written out, with the plain-text part a click away.
 
 The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set `email.sender` to a real sender: an internal action of your own that calls your mail service.
 

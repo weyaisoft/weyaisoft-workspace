@@ -13,7 +13,8 @@ import { describe, expect, it } from "vitest";
 const read = (relative: string): string => readFileSync(new URL(relative, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 /** Variables the example requires beyond those the auth role requires. */
-const REQUIRED_BY_EXAMPLE: ReadonlySet<string> = new Set(["EVO_AUTH_PROXY_SECRET"]);
+// The password pepper too: the example has emailAuth.password on, and createAuth refuses to start without it then.
+const REQUIRED_BY_EXAMPLE: ReadonlySet<string> = new Set(["EVO_AUTH_PROXY_SECRET", "EVO_AUTH_PASSWORD_PEPPER"]);
 
 /**
  * The ids of the providers the example's config lists, upper-cased as the reference's credential pattern

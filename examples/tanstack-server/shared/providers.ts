@@ -6,3 +6,8 @@
 import { github } from "@evo-auth/core";
 
 export const providers = [github()];
+
+// Have I Been Pwned's password list is the other outside service the example calls: with passwordBreachCheck true, a new
+// password is checked against it (password.breachCheck in shared/auth-config.ts). A test copy turns it off here, so a
+// test sends nothing to the service.
+export const passwordBreachCheck = true;

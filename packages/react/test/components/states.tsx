@@ -29,6 +29,7 @@ import {
   settle,
 } from "./setup.js";
 import { type OrgData, ORG_STATES } from "./orgStates.js";
+import { EMAIL_PASSWORD_STATES } from "./emailPasswordStates.js";
 import { REGISTER_OPTIONS, REVERIFY_OPTIONS, SIGN_IN_OPTIONS, assertion, fake, held, registration, supportPasskeys, throws } from "./webauthn.js";
 
 /** What a state is rendered with: the user's data and the provider's options. */
@@ -106,7 +107,8 @@ async function profileWithTwo(data: StateData): Promise<Rendered> {
 }
 
 /** The Connect button of the second provider, in the section after the linked accounts. */
-const connectButton = (root: ParentNode): HTMLElement => root.querySelectorAll(".evo-section")[1]?.querySelector("button") as HTMLElement;
+// The first Connect control: a row of the Connect section, which (unlike a linked account's row) has no linked date.
+const connectButton = (root: ParentNode): HTMLElement => [...root.querySelectorAll(".evo-account-row")].find((row) => row.querySelector("time") === null)?.querySelector("button") as HTMLElement;
 /** The Disconnect button of the first account. */
 const disconnectButton = (root: ParentNode): HTMLElement => root.querySelector(".evo-account-row button") as HTMLElement;
 
@@ -661,6 +663,7 @@ export const STATES: Readonly<Record<string, (data: StateData) => Promise<Render
   },
 
   ...ORG_STATES,
+  ...EMAIL_PASSWORD_STATES,
 };
 
 export const STATE_NAMES = Object.keys(STATES);

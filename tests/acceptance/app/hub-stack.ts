@@ -46,12 +46,14 @@ import {
   CONFIG_FILE,
   EXAMPLE_DIR,
   INHERITED,
+  NO_BREACH_CHECK,
   OIDC_AVATAR_URL,
   OIDC_PROVIDER,
   SWAPPED_FILE,
   VITE_BIN,
   deployCopy,
   differingFiles,
+  newPepper,
   refuses,
   startWhenPortFree,
 } from "./stack.js";
@@ -136,7 +138,7 @@ function hubProviderLines(github: { readonly loginBase: string; readonly apiBase
 }
 
 function providersModule(imports: readonly string[], lines: readonly string[]): string {
-  return [...imports, "", "export const providers = [", ...lines.map((line) => `  ${line}`), "];", ""].join("\n");
+  return [...imports, "", "export const providers = [", ...lines.map((line) => `  ${line}`), "];", NO_BREACH_CHECK, ""].join("\n");
 }
 
 /** A scratch copy of the example, under its ignored dist folder, with these files written; refused if anything else differs. */
@@ -387,8 +389,10 @@ async function startHubStackOnce(appKind: HubAppKind, hubProviders: HubProviders
       recordStarted(`${label} convex backend`, [{ pid: backend.pid, ppid: 0, name: "convex-local-backend.exe", created: backend.created, image: backend.image, commandLine: "" }]);
     });
     await part(`${label} deployment`, async () => {
-      for (const value of Object.values(variables)) run.keepSecret(value);
-      for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
+      // The example signs in with passwords, which need a pepper of the deployment's own.
+      const withPepper = { ...variables, EVO_AUTH_PASSWORD_PEPPER: newPepper() };
+      for (const value of Object.values(withPepper)) run.keepSecret(value);
+      for (const [name, value] of Object.entries(withPepper)) await run.setEnv(name, value);
       site.copy = makeCopy(`${site.name.replace(" ", "-")}-`, files);
       await deployCopy(run, site.copy.path);
     });
