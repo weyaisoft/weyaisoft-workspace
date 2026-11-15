@@ -2963,10 +2963,13 @@ pub mod capsule {
     pub struct OpWait {
         #[serde(rename = "name")]
         pub name: OpWaitName,
-        #[serde(rename = "event")]
-        pub event: super::value_types::DottedId,
+        #[serde(rename = "event", default, deserialize_with = "crate::present")]
+        pub event: Option<super::value_types::DottedId>,
         #[serde(rename = "timeout_ms", default, deserialize_with = "crate::present")]
         pub timeout_ms: Option<crate::Integer>,
+        /// Core 26 (BRN-0130): a wait that names no event waits this long, then takes next. It names an event or a duration_ms, not both, and a duration wait has no timeout_ms.
+        #[serde(rename = "duration_ms", default, deserialize_with = "crate::present")]
+        pub duration_ms: Option<crate::Integer>,
     }
 
     json_const!(
@@ -3057,6 +3060,12 @@ pub mod capsule {
         pub name: OpScriptName,
         #[serde(rename = "max_effects")]
         pub max_effects: crate::Integer,
+        /// Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+        #[serde(rename = "on_retrigger", default, deserialize_with = "crate::present")]
+        pub on_retrigger: Option<OpScriptOnRetrigger>,
+        /// Core 26: the most runs of a parallel script at once; only with on_retrigger parallel, which needs it.
+        #[serde(rename = "max_parallel", default, deserialize_with = "crate::present")]
+        pub max_parallel: Option<crate::Integer>,
         #[serde(rename = "files", default, deserialize_with = "crate::present")]
         pub files: Option<Vec<OpScriptFilesItem>>,
     }
@@ -3064,6 +3073,19 @@ pub mod capsule {
     json_const!(
         OpScriptName = r#""script""#
     );
+
+    /// Core 26 (BRN-0130, research T5): what a trigger does while a run of this script is under way. queue (the default) keeps it until the run ends, within logic.queue_length and logic.queue_policy; drop drops it; restart cancels the run under way (its finally path and undos run, and it ends cancelled) and starts again; parallel starts it beside the others, up to max_parallel at once, then queues. Only a script that writes nothing (no set, state_set, timer or stateful rule, in it or a script it calls) may run in parallel.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum OpScriptOnRetrigger {
+        #[serde(rename = "queue")]
+        Queue,
+        #[serde(rename = "drop")]
+        Drop,
+        #[serde(rename = "restart")]
+        Restart,
+        #[serde(rename = "parallel")]
+        Parallel,
+    }
 
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
     pub enum OpScriptFilesItem {

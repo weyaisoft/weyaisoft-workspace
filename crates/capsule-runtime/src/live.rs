@@ -139,9 +139,10 @@ pub struct LiveReport {
     pub chain: Option<Chain>,
     /// Why a dropped or refused trigger didn't run.
     pub reason: Option<Runtime>,
-    /// A finished run that waited: the events and effect completions it recorded and the time its recording reached,
-    /// so the host can make the same run again with Session::run.
-    pub recorded: Option<(Vec<(String, i64, Json)>, Vec<(String, i64, Json)>, i64)>,
+    /// A finished or cancelled run: when it started (a queued run starts after its trigger came), the events and effect
+    /// completions it recorded and the time its recording reached, so the host can make the same run again with
+    /// Session::run.
+    pub recorded: Option<(i64, Vec<(String, i64, Json)>, Vec<(String, i64, Json)>, i64)>,
 }
 
 /// A live run as the host lists it.
@@ -484,7 +485,7 @@ impl Session<'_> {
         let cancelled = cancel && matches!(&run.failure, Some(Runtime::Error { code, .. }) if code == CANCELLED);
         let mut out = report(&p, if cancelled { LiveState::Cancelled } else { LiveState::Finished });
         out.chain = chain;
-        out.recorded = (!first).then(|| (p.inputs.events.clone(), p.inputs.completions.clone(), p.until));
+        out.recorded = p.inputs.at.map(|at| (at, p.inputs.events.clone(), p.inputs.completions.clone(), p.until));
         out.run = Some(run);
         reports.push(out);
     }

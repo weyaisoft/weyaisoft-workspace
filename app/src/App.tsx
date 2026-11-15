@@ -49,6 +49,7 @@ import { AppMissing, appTiles, openingApp } from './launcher'
 import './fonts.css'
 import './style.css'
 import { MachineTrace } from './machine-trace'
+import { LiveRuns } from './live-runs'
 import { useEffectHandlers } from './effect-handlers'
 import { useLocate } from './locate'
 import { sizeStyle } from './sizes'
@@ -1058,6 +1059,11 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
           hide={image.text[locale]?.['cas.trace.hide']?.text} />}
+        {frame.machines?.runsFor && <LiveRuns runs={frame.machines.runsFor(id)} dropped={frame.machines.droppedFor?.(id) ?? 0}
+          cancel={run => frame.machines?.cancelRun?.(run)}
+          title={step => { try { return capsuleTitle(image, locale, step) } catch { return step } }}
+          words={{ waiting: image.text[locale]?.['cas.run.waiting']?.text, queued: image.text[locale]?.['cas.run.queued']?.text,
+            cancel: image.text[locale]?.['cas.run.cancel']?.text, dropped: image.text[locale]?.['cas.run.dropped']?.text }} />}
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>

@@ -1,0 +1,64 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.runs.ask",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.runs.ask.title",
+    "help_key": "cas.tests.showcase.runs.ask.help",
+    "intent": "Check cas.pages.showcase.runs.ask.script.",
+    "description": "A test of cas.pages.showcase.runs.ask.script on a press of its button."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.runs.ask.script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [],
+    "triggers": [
+      {
+        "capsule": "cas.pages.showcase.runs.ask.script.pressed",
+        "payload": {
+          "capsule": "cas.pages.showcase.runs.ask.press"
+        }
+      }
+    ],
+    "expect": {
+      "writes": {
+        "cas.pages.showcase.runs.ask.line.said": "The answer came while the run waited."
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    },
+    "recording": {
+      "at": 1794700800000,
+      "events": [
+        {
+          "event": "gesture.press",
+          "at": 1794700800100,
+          "payload": {
+            "capsule": "cas.pages.showcase.runs.ask.answer"
+          }
+        }
+      ]
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}
