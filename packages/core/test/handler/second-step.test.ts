@@ -464,6 +464,25 @@ describe("set-up during sign-in under secondFactor.required (ARC-0117; review 16
     expect([liveSessions(t.world), challenges(t.world)]).toEqual([1, 0]);
   });
 
+  it("start and confirm each count self_service keyed on the challenge's user, a wrong code nothing more; past the limit both are 429", async () => {
+    const t = await stepWorld({ required: true });
+    const browser = new Browser(t.world);
+    expect((await signUp(t, browser)).status).toBe(200);
+    const key = bucketKey("self_service", userIdOf(t.world));
+    const count = () => t.world.adapter.dump("rateLimits").find((row) => row.key === key)?.count;
+    const { secret } = (await bodyOf(await send(browser, "/second-factor/totp/start"))) as { secret: string };
+    expect(count()).toBe(1);
+    expect(await reasonOf(await send(browser, "/second-factor/totp/confirm", { code: await wrongCode(t.world, secret) }))).toBe("wrong_code");
+    expect(count()).toBe(2);
+    // Fill the rest of the bucket (30 in 600 seconds): the next start and a right code are refused, nothing stored.
+    for (let hit = 2; hit < 30; hit += 1) await t.world.adapter.hitRateLimit(key, 30, 600);
+    const started = await send(browser, "/second-factor/totp/start");
+    expect([started.status, (await bodyOf(started)).error, started.headers.get("Retry-After") !== null]).toEqual([429, "rate_limited", true]);
+    const confirmed = await send(browser, "/second-factor/totp/confirm", { code: await codeFor(t.world, secret) });
+    expect([confirmed.status, (await bodyOf(confirmed)).error]).toEqual([429, "rate_limited"]);
+    expect([t.world.adapter.dump("secondFactors")[0]?.confirmedAt, liveSessions(t.world), challenges(t.world)]).toEqual([undefined, 0, 1]);
+  });
+
   it("a verify step's pending cookie does not open set-up", async () => {
     const t = await stepWorld({ required: true });
     const browser = new Browser(t.world);

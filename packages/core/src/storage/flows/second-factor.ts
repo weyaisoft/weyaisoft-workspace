@@ -47,7 +47,7 @@ import { recordEvent } from "./audit.js";
 import { EMAIL_NOTICE_LIFETIME_MS, EMAIL_PROVIDER, ensureEmailChallengeSweep } from "./email.js";
 import { sessionIsLive } from "./match.js";
 import { recentlyVerified, requireMaxAge } from "./passkey.js";
-import { revokeForRemovedCredential } from "./revoke.js";
+import { cancelPendingSignIns, revokeForRemovedCredential } from "./revoke.js";
 
 /** The one kind of second factor a row holds today: an authenticator app's codes. */
 export const SECOND_FACTOR_KIND = "totp";
@@ -302,6 +302,7 @@ export async function confirmSecondFactor(
   }
   if (hashes !== null || row.pendingSecretSealed !== sealed || !stillPending(row.pendingCreatedAt, now)) return REFUSED;
   await tx.patch("secondFactors", row._id, { secretSealed: sealed, lastUsedStep: matched, pendingSecretSealed: undefined, pendingCreatedAt: undefined });
+  await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "second_factor_replaced", userId: user._id });
   if (sends) await startNotice(tx, user._id, "authenticator_replaced");
   return { outcome: "replaced" };

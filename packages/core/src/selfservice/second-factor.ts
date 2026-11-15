@@ -14,7 +14,8 @@
 // in place of a session: a request with no Authorization header whose cookie names such a challenge sets up the
 // challenge's user's authenticator, and a right code at confirm confirms it and completes the sign-in in one storage
 // operation, answering with the ten backup codes, the session cookies, the access token and the redirect the challenge
-// kept. No other route takes the pending cookie. A cookie that is missing, will not open or is another browser's is the
+// kept. Each start and confirm counts one self_service hit keyed on the challenge's user (review 16 section 17 point 2).
+// No other route takes the pending cookie. A cookie that is missing, will not open or is another browser's is the
 // generic 404, as at the second step's own routes.
 //
 // The otpauth label (review 16 section 16 point 1) is the email account's address, then the display name, then the
@@ -46,6 +47,7 @@ import {
   SELF_SERVICE_CACHE_CONTROL,
   checkCaller,
   countSelfService,
+  countSelfServiceFor,
   guarded,
   hasExactly,
   readContext,
@@ -217,8 +219,9 @@ interface SetUpChallenge {
 /**
  * Whether this request is set-up during sign-in: null when it is not (an Authorization header, no pending cookie, or set-up
  * during sign-in not wired), so the session path runs as before; the challenge when the cookie names a live one that
- * asks to set up; otherwise the refusal: the generic 404 for a cookie that will not open, another browser's or one that
- * asks to verify, challenge_expired for an expired one.
+ * asks to set up, after one self_service hit keyed on its user; otherwise the refusal: the generic 404 for a cookie that
+ * will not open, another browser's or one that asks to verify, challenge_expired for an expired one, 429 rate_limited
+ * past the self_service limit.
  */
 async function duringSignIn(run: Run, request: Request): Promise<SetUpChallenge | Response | null> {
   const during = run.pending;
@@ -231,6 +234,10 @@ async function duringSignIn(run: Run, request: Request): Promise<SetUpChallenge 
   if (read?.outcome === "mismatch") return refuse(run.c, "not_found");
   if (read?.outcome !== "found") throw new Error("readSignInChallenge gave an outcome the storage interface does not name");
   if (read.pending.step !== "set_up") return refuse(run.c, "not_found");
+  // Start and confirm each count one self_service hit keyed on the challenge's user, so the storage writes are bounded;
+  // a wrong code at confirm counts nothing more (review 16 section 17 point 2).
+  const limited = await countSelfServiceFor(run.c, read.pending.userId);
+  if (limited !== null) return limited;
   return { challengeId: opened.challengeId, bindingHash: opened.bindingHash, pending: read.pending, during };
 }
 

@@ -314,9 +314,11 @@ export async function completePasswordReset(
   const outcome = await signInWithProfile(tx, emailProfile(proven.emailLower, user), subject, agent, toReplace, sessionId, nonceHash, pending, "reset");
   if (outcome.outcome !== "signed_in" && outcome.outcome !== "second_factor") return outcome;
   const stored = await storePassword(tx, account, newHash);
-  // With a second step pending no session was made, so every session of the user ends here (review 16 section 14 point 12).
+  // With a second step pending no session was made, so every session of the user ends here (review 16 section 14 point 12),
+  // and every pending sign-in of the user is cancelled but the one this reset has just made (section 17 point 1).
   const [issued] = outcome.outcome === "signed_in" ? await tx.query("sessions", "by_sessionId", { eq: [outcome.sessionId], limit: 1 }) : [];
-  await revokeForRemovedCredential(tx, user._id, issued ?? null, undefined, "credential_changed");
+  const made = outcome.outcome === "second_factor" ? outcome.pending.challengeId : undefined;
+  await revokeForRemovedCredential(tx, user._id, issued ?? null, undefined, "credential_changed", made);
   await recordEvent(tx, { type: stored === "set" ? "password_set" : "password_reset", userId: user._id });
   await tx.delete("emailChallenges", proven._id);
   return outcome;

@@ -30,6 +30,17 @@ function requireNonEmptyString(value: unknown, caller: string, name: string): as
   if (typeof value !== "string" || value.length === 0) throw new TypeError(`${caller}: ${name} must be a non-empty string`);
 }
 
+/**
+ * Cancels every pending sign-in of a user (review 16 section 17 point 1): deletes the user's signInChallenges rows, read
+ * through by_userId, but `keep`, the challenge id a reset under a pending second step has just made. Every operation
+ * that ends a user's sessions for a credential or access reason calls it in the same operation, since a pending sign-in
+ * belongs to no session and could be an intruder's. A later step on a deleted challenge finds none: `expired`.
+ */
+export async function cancelPendingSignIns(tx: Transaction, userId: string, keep?: string): Promise<void> {
+  const pending = await tx.query("signInChallenges", "by_userId", { eq: [userId] });
+  for (const row of pending) if (row.challengeId !== keep) await tx.delete("signInChallenges", row._id);
+}
+
 /** The admin's id an admin route passes, or undefined; checked before any read like the other arguments. */
 export function requireActor(value: unknown, caller: string): asserts value is string | undefined {
   if (value !== undefined) requireNonEmptyString(value, caller, "actorUserId");
@@ -79,6 +90,7 @@ export async function revokeAllSessions(tx: Transaction, userId: string, actorUs
   if (user === null || user.deletedAt !== undefined) return { outcome: "not_found" };
   const now = tx.now();
   await tx.patch("users", user._id, { revokedAllAt: now, updatedAt: now });
+  await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "revoke_all" }, actorUserId);
   await userUpdatedSlot(tx, "revokeAllSessions", user._id);
   return { outcome: "revoked" };
@@ -94,7 +106,8 @@ export async function revokeAllSessions(tx: Transaction, userId: string, actorUs
  * still live. It calls no webhook slot: the removal calls it once afterwards, so the user.updated it sends carries the
  * new revokedAllAt. A password reset or change calls it with reason credential_changed (review 15 section 5), sparing
  * the caller's session or the one the reset just issued, and calls no slot afterwards: a password change sends no
- * webhook.
+ * webhook. Every pending sign-in of the user is cancelled too (cancelPendingSignIns), but `keepChallengeId`, the challenge
+ * a reset under a pending second step has just made (review 16 section 17 point 1).
  */
 export async function revokeForRemovedCredential(
   tx: Transaction,
@@ -102,10 +115,12 @@ export async function revokeForRemovedCredential(
   spared: SessionDoc | null,
   actorUserId?: string,
   reason: "credential_removed" | "credential_changed" = "credential_removed",
+  keepChallengeId?: string,
 ): Promise<void> {
   const now = tx.now();
   await tx.patch("users", userId, { revokedAllAt: now, updatedAt: now });
   if (spared !== null) await tx.patch("sessions", spared._id, { sparedAt: now });
+  await cancelPendingSignIns(tx, userId, keepChallengeId);
   await recordEvent(tx, { type: "session_revoked", userId, reason }, actorUserId);
 }
 
@@ -129,6 +144,7 @@ export async function deleteUserStart(tx: Transaction, userId: string, actorUser
   if (user.deletedAt !== undefined) return { outcome: "already_deleted" };
   const now = tx.now();
   await tx.patch("users", user._id, { deletedAt: now, updatedAt: now });
+  await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "user_deleted", userId: user._id }, actorUserId);
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "delete" }, actorUserId);
   const onUserDeleted = tx.hooks.onUserDeleted;

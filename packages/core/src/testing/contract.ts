@@ -3979,10 +3979,13 @@ export function runStorageContract(
         "set-up on a verify row",
       );
       same((await challengeRows(adapter))[0]?.attempts, 0, "and counts nothing");
-      await adapter.banUser(ada.userId);
-      same((await secondStep(adapter, third, { method: "backup_code", hash: hashes[1] as string, notify: true }, ada.userId)).outcome, "user_refused", "a banned user");
       same(await adapter.cancelSignInChallenge(third.challengeId, third.bindingHash), { outcome: "cancelled" }, "cancel");
       same(await challengeRows(adapter), [], "the row deleted");
+      // A user banned after their first factor: the ban cancels the step, so the step finds nothing (section 17 point 1).
+      const fourth = slotOf();
+      await firstFactor(adapter, ada.accountId, fourth);
+      await adapter.banUser(ada.userId);
+      same((await secondStep(adapter, fourth, { method: "backup_code", hash: hashes[1] as string, notify: true }, ada.userId)).outcome, "expired", "a banned user");
     });
 
     contractCase("TST-0189: under required a user with nothing sets up during sign-in, and the confirming code signs in", CHALLENGE_FLOWS, async () => {
@@ -4036,6 +4039,157 @@ export function runStorageContract(
       same((await sessionsOf(adapter, ada.userId)).length, sessionsBefore, "no new session");
       same((await rows(adapter, "emailChallenges")).some((row) => row.purpose === "reset_password"), false, "the reset challenge used up");
     });
+
+    contractCase(
+      "TST-0187: every operation that ends a user's sessions for a credential or access reason cancels that user's pending sign-ins, and a reset under a pending step keeps the one it made",
+      [
+        ...CHALLENGE_FLOWS,
+        ...EMAIL_FLOWS,
+        "completePasswordReset",
+        "changePassword",
+        "removeSecondFactor",
+        "banUser",
+        "revokeAllSessions",
+        "deleteUserStart",
+        "unlinkAccount",
+        "removePasskey",
+        "startAddEmail",
+        "completeAddEmail",
+      ],
+      async () => {
+        const adapter = createAdapter(twoStep());
+        const admin = await signIn(adapter);
+        let next = 0;
+        /** A new user with a password and an authenticator, and the account's address. */
+        const person = async () => {
+          next += 1;
+          const address = `user${next}@example.com`;
+          const signed = await passwordUser(adapter, address);
+          const factor = await enrolled(adapter, signed);
+          return { ...signed, address, ...factor };
+        };
+        type Person = Awaited<ReturnType<typeof person>>;
+        /** A first factor that stops at the second step: the slot its cookie would carry. */
+        const pendingFor = async (who: Person) => {
+          const slot = slotOf();
+          same((await firstFactor(adapter, who.accountId, slot, who.address)).outcome, "second_factor", `${who.address}'s first factor`);
+          return slot;
+        };
+        /** The user has no pending row left, and a step on the old challenge finds none. */
+        const cancelled = async (who: Person, slot: ReturnType<typeof slotOf>, what: string) => {
+          same((await challengeRows(adapter)).filter((row) => row.userId === who.userId), [], `${what}: the user's pending rows`);
+          same(await secondStep(adapter, slot, { method: "backup_code", hash: who.hashes[0] as string, notify: false }, who.userId), { outcome: "expired" }, `${what}: a step on the old challenge`);
+        };
+        // Another user's pending sign-in, which none of the operations below may touch.
+        const bystander = await person();
+        const theirs = await pendingFor(bystander);
+
+        const changer = await person();
+        const changing = await pendingFor(changer);
+        await reverified(adapter, changer.sessionId);
+        same(await adapter.changePassword(changer.sessionId, passwordHashOf("C"), CHANGE_WINDOW_SECONDS), { outcome: "changed" }, "a password change");
+        await cancelled(changer, changing, "a password change");
+
+        const removers = [
+          ["the person's own removal of the second factor", (who: Person) => ({ sessionId: who.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS })],
+          ["an admin's removal of the second factor", (who: Person) => ({ userId: who.userId, actorUserId: admin.userId })],
+          ["the command line's removal of the second factor", (who: Person) => ({ userId: who.userId, actorUserId: null })],
+        ] as const;
+        for (const [what, removerOf] of removers) {
+          const who = await person();
+          const slot = await pendingFor(who);
+          await reverified(adapter, who.sessionId);
+          same(await adapter.removeSecondFactor(removerOf(who), false), { outcome: "removed" }, what);
+          await cancelled(who, slot, what);
+        }
+
+        const replacer = await person();
+        await reverified(adapter, replacer.sessionId);
+        const newSecret = sealedSecret();
+        same(await adapter.startSecondFactor({ sessionId: replacer.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, newSecret), { outcome: "started", replacing: true }, "a replacement started");
+        const replacing = await pendingFor(replacer);
+        same(await adapter.confirmSecondFactor(replacer.userId, newSecret, 2000, null, false), { outcome: "replaced" }, "the authenticator replaced");
+        await cancelled(replacer, replacing, "a replaced authenticator");
+
+        const banned = await person();
+        const banning = await pendingFor(banned);
+        same(await adapter.banUser(banned.userId, admin.userId), { outcome: "banned" }, "a ban");
+        await cancelled(banned, banning, "a ban");
+
+        for (const [what, actor] of [
+          ["revoke-all by the person or the command line", undefined],
+          ["revoke-all by an admin", admin.userId],
+        ] as const) {
+          const who = await person();
+          const slot = await pendingFor(who);
+          same(await adapter.revokeAllSessions(who.userId, actor), { outcome: "revoked" }, what);
+          await cancelled(who, slot, what);
+        }
+
+        const deleted = await person();
+        const deleting = await pendingFor(deleted);
+        same((await adapter.deleteUserStart(deleted.userId)).outcome, "started", "a user deletion");
+        await cancelled(deleted, deleting, "a user deletion");
+
+        const unlinker = await person();
+        await adapter.transact((tx) =>
+          tx.insert("accounts", { userId: unlinker.userId, provider: "github", providerUserId: "gh-unlink", linkedAt: tx.now(), login: "gh-unlink", loginLower: "gh-unlink", emailVerified: false }),
+        );
+        const unlinking = await pendingFor(unlinker);
+        same(await adapter.unlinkAccount(unlinker.userId, { provider: "github", providerUserId: "gh-unlink" }, unlinker.sessionId), { outcome: "unlinked" }, "an unlink");
+        await cancelled(unlinker, unlinking, "an unlink");
+
+        const keyHolder = await person();
+        const keyId = await adapter.transact((tx) => tx.insert("passkeys", passkeyRow(keyHolder.userId, randomHash(), tx.now())));
+        const keying = await pendingFor(keyHolder);
+        await reverified(adapter, keyHolder.sessionId);
+        same(await adapter.removePasskey({ sessionId: keyHolder.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, keyId), { outcome: "removed" }, "a passkey removed");
+        await cancelled(keyHolder, keying, "a passkey removed");
+
+        const mover = await person();
+        const moveBinding = base64urlEncode(randomBytes(16));
+        await reverified(adapter, mover.sessionId);
+        const moveStarted = await adapter.startAddEmail(mover.sessionId, "moved@example.com", moveBinding, CHANGE_WINDOW_SECONDS);
+        check(moveStarted.outcome === "started", "the address change starts");
+        const moveSent = await sendPasswordChallenge(adapter, moveStarted, moveBinding, false);
+        const moving = await pendingFor(mover);
+        same(
+          await adapter.completeAddEmail({ kind: "code", challengeId: moveSent.challengeId, binding: moveSent.binding, codeHash: moveSent.codeHash, purposes: ["verify_address"] }, mover.sessionId),
+          { outcome: "changed" },
+          "an address change",
+        );
+        await cancelled(mover, moving, "an address change");
+
+        // A reset that completes under a pending second step: the old pending sign-in goes, the one the reset made stays.
+        const resetter = await person();
+        const before = await pendingFor(resetter);
+        const resetBinding = base64urlEncode(randomBytes(16));
+        const resetStarted = await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: resetter.address, binding: resetBinding });
+        check(resetStarted.outcome === "started", "the reset challenge");
+        const resetSent = await sendPasswordChallenge(adapter, resetStarted, resetBinding, false);
+        const made = slotOf(null);
+        const reset = await adapter.completePasswordReset(
+          { kind: "code", ...resetSent, purposes: ["reset_password"] },
+          passwordHashOf("R"),
+          await accountSubject("email", resetter.address),
+          "contract-agent",
+          null,
+          newSessionId(),
+          await nonceHash(newNonce()),
+          made,
+        );
+        same(reset.outcome, "second_factor", "the reset leads to the step");
+        same((await challengeRows(adapter)).filter((row) => row.userId === resetter.userId).map((row) => row.challengeId), [made.challengeId], "only the reset's own challenge is left");
+        same(await secondStep(adapter, before, { method: "backup_code", hash: resetter.hashes[0] as string, notify: false }, resetter.userId), { outcome: "expired" }, "a step on the old challenge");
+        same(
+          (await secondStep(adapter, made, { method: "backup_code", hash: resetter.hashes[0] as string, notify: false }, resetter.userId)).outcome,
+          "signed_in",
+          "the reset's own challenge completes",
+        );
+
+        same((await challengeRows(adapter)).map((row) => row.challengeId), [theirs.challengeId], "another user's pending sign-in untouched");
+      },
+    );
 
     contractCase("TST-0187: no view, event or notice row holds a challenge's binding hash, and notice rows last 7 days while a code row keeps 10 minutes", [...CHALLENGE_FLOWS, ...EMAIL_FLOWS], async () => {
       const adapter = createAdapter(twoStep());
