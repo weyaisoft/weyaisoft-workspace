@@ -20,6 +20,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import best_match
+from jsonschema_specifications import REGISTRY as SPECIFICATIONS  # The meta-schemas jsonschema itself resolves.
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
@@ -135,6 +136,12 @@ class Kinds:
             for i, name in enumerate(fields.get(key, [])):
                 if name != ANY and name not in self.by_name:
                     out.append(f"fields/{key}/{i}: unknown kind {name!r}")
+        resolver = self.registry.combine(SPECIFICATIONS).resolver(base_uri=kind_urn(kind_name(rec["id"])))
+        for ref in sorted(set(_refs(fields.get("schema")))):  # A kind another kind's schema uses cannot go.
+            try:
+                resolver.lookup(ref)
+            except Exception:
+                out.append(f"fields/schema: {ref} refers to a kind or definition that is not in the store")
         return out
 
     def placement_errors(self, rec, parent):
@@ -189,6 +196,19 @@ def _kind_refs(value):
     if isinstance(value, list):
         return set().union(*(_kind_refs(v) for v in value))
     return set()
+
+
+def _refs(schema):
+    """Every $ref in a schema."""
+    if isinstance(schema, dict):
+        for key, value in schema.items():
+            if key == "$ref" and isinstance(value, str):
+                yield value
+            else:
+                yield from _refs(value)
+    elif isinstance(schema, list):
+        for value in schema:
+            yield from _refs(value)
 
 
 def _names(kinds):
