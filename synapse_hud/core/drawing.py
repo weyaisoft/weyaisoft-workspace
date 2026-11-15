@@ -48,7 +48,8 @@ class StyleError(ValueError):
 
 def model(store, root_id, view=None, theme=None):
     """Everything the page needs to draw root_id (a dock) and what it holds, in the view given: states, values and
-    forced looks per node, edit mode, the open menu and tooltip, and still (no animation, for renders). theme: a theme
+    forced looks per node, edit mode, the open menu and tooltip, still (no animation, for renders) and omit (node ids
+    left out with what they hold). theme: a theme
     record's id to draw in instead of the theme in use (the render tool's themes); nothing is written."""
     tree = Tree(store)
     root = store.get(root_id)
@@ -67,11 +68,12 @@ def model(store, root_id, view=None, theme=None):
     skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
     problems = []
 
+    omit = set((view or {}).get("omit") or ())  # Not drawn, nor what they hold (keys Hide everything hides).
     drawn, order = {}, [root]
     while order:
         node = order.pop(0)
         kind = kinds.get(node["kind"])
-        if not kind or not kind["fields"].get("render") or node["kind"] == "menu":
+        if not kind or not kind["fields"].get("render") or node["kind"] == "menu" or node["id"] in omit:
             continue
         settings = tree.settings(node["id"])["values"]
         kids = [c for c in store.children(node["id"])]

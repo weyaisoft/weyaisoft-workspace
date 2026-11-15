@@ -533,10 +533,25 @@ class Host:
             values = self.tree.settings(dock["id"])["values"]
             show = values.get("show") or {}
             if not show.get("held_hidden") and self.view.shown(dock["id"]) \
-                    and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above"))) \
+                    and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above")), self._ids) \
                     and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    def _ids(self, node_id):
+        try:
+            return [n["id"] for n in self.tree.path(node_id)]
+        except (NotFound, StoreError):
+            return [node_id]
+
+    def hidden_keys(self, dock_id):
+        """What Hide everything hides inside a dock it leaves shown (every key but the one that brings them back, as
+        the hide behaviour's keep says): not drawn, so the dock fits to what is left."""
+        if self.view.everything is None:
+            return []
+        keep_above = bool(self.settings(dock_id).get("keep_above"))
+        return [n["id"] for n in self.tree.subtree(dock_id)[1:]
+                if self.view.hidden_by_everything(n["id"], keep_above, self._ids)]
 
     def _draws_something(self, dock_id):
         """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
@@ -571,6 +586,9 @@ class Host:
         on = {"edit": self.view.edit, "hide_everything": self.view.everything is not None}
         states = {b: ("on" if on[cap] else "off") for b, cap in self._state_buttons(on).items()}
         view = {"edit": self.view.edit, "states": states}
+        omit = self.hidden_keys(window.node_id)
+        if omit:
+            view["omit"] = omit
         if window.frame:
             view["frame"] = window.frame
         if window.node_id in self.opens:

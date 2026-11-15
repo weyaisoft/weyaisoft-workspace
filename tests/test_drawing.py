@@ -140,6 +140,19 @@ class Drawing(unittest.TestCase):
         found = re.findall(r"(?<![\w-])\d*\.?\d+(?:px|ms|s|rem)\b|#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", css)
         self.assertEqual([f for f in found if f != "#000"], [])  # #000 is only the gradient border's alpha mask.
 
+    def test_key_icons_follow_the_overlays_rule_as_data(self):
+        """fix/hide-collapse-icons: Synapse_Overlay draws a key's icon at 0.6 of the key (panel.html .it .ic,
+        img.sl: calc(var(--cog) * .6)) in its category colour, accent for a dock (.it{color:var(--cat)}); the HUD drew a
+        fixed 18 px in ink. Both are style record values the page multiplies and uses; a label stays ink."""
+        from synapse_hud.pages import PAGES
+        m = drawing.model(self.store, "hud.control")
+        self.assertEqual((m["vars"]["--d-icon-scale"], m["vars"]["--d-key"]), ("0.6", "34px"))
+        self.assertNotIn("--d-icon", m["vars"])
+        self.assertEqual(m["styles"]["button"]["looks"]["normal"]["vars"]["--k-icon"], "var(--t-accent)")
+        self.assertEqual(m["vars"]["--b-label-ink"], "var(--t-ink)")
+        css = (PAGES / "draw.css").read_text(encoding="utf-8")
+        self.assertIn(".key .ic { font-size: calc(var(--d-key) * var(--d-icon-scale));", css)
+
     def test_a_record_change_changes_what_is_drawn(self):
         dock = self.store.get("style.dock")
         fields = copy.deepcopy(dock["fields"])
