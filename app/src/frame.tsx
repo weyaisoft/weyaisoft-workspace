@@ -79,8 +79,29 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
     if (page && previousPages.includes(page) && !pages.includes(page))
       setChosen({ from: pageId, page: pageId && pages.includes(pageId) ? pageId : pages[0] })
   }
-  return { root, pages, page, phone, machines,
-    choosePage: next => setChosen({ from: pageId, page: next }),
+  // Issue 703: the shown page is a page change in the address, as in a web app. Choosing another page records it as
+  // ?page= in a new history entry (the parameter the app opens on, so a reload or a shared link shows it), and the
+  // browser's Back and Forward show the page their entry names, or the first page for an entry with none.
+  const now = useRef({ page, pageId, pages })
+  now.current = { page, pageId, pages }
+  useEffect(() => {
+    const returned = () => {
+      const asked = new URLSearchParams(window.location.search).get('page')
+      const { pageId: from, pages: shown } = now.current
+      setChosen({ from, page: asked !== null && shown.includes(asked) ? asked : shown[0] })
+    }
+    window.addEventListener('popstate', returned)
+    return () => window.removeEventListener('popstate', returned)
+  }, [])
+  const choosePage = useCallback((next: string) => {
+    if (next !== now.current.page) {
+      const address = new URL(window.location.href)
+      address.searchParams.set('page', next)
+      window.history.pushState(window.history.state, '', address)
+    }
+    setChosen({ from: now.current.pageId, page: next })
+  }, [])
+  return { root, pages, page, phone, machines, choosePage,
     open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
     thickness: sizes?.thickness ?? thickness, resize: sizes?.resize ?? ((bar, px) => setThickness(previous => ({ ...previous, [bar]: px }))),
