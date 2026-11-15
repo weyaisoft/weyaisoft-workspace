@@ -1,0 +1,140 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.alerts.raise",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.showcase.alerts.raise.title",
+    "help_key": "cas.pages.showcase.alerts.raise.help",
+    "intent": "Raise an alert from the Alerts button pressed.",
+    "description": "Starts on any of the three Alerts buttons and takes the notify effect with that button's message, so the alert is about the button and shows at its attention level."
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 3
+    }
+  },
+  "flow": [
+    {
+      "from": "cas.pages.showcase.alerts.raise.quiet_pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.alerts.raise.tell_quiet"
+    },
+    {
+      "from": "cas.pages.showcase.alerts.raise.tell_quiet",
+      "exit": "next",
+      "to": "cas.pages.showcase.alerts.raise.end"
+    },
+    {
+      "from": "cas.pages.showcase.alerts.raise.normal_pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.alerts.raise.tell_normal"
+    },
+    {
+      "from": "cas.pages.showcase.alerts.raise.tell_normal",
+      "exit": "next",
+      "to": "cas.pages.showcase.alerts.raise.end"
+    },
+    {
+      "from": "cas.pages.showcase.alerts.raise.urgent_pressed",
+      "exit": "next",
+      "to": "cas.pages.showcase.alerts.raise.tell_urgent"
+    },
+    {
+      "from": "cas.pages.showcase.alerts.raise.tell_urgent",
+      "exit": "next",
+      "to": "cas.pages.showcase.alerts.raise.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.alerts.raise.quiet_message",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.alerts.raise.tell_quiet",
+        "port": "message"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.alerts.raise.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.alerts.raise.tell_quiet",
+        "port": "to"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.alerts.raise.normal_message",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.alerts.raise.tell_normal",
+        "port": "message"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.alerts.raise.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.alerts.raise.tell_normal",
+        "port": "to"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.alerts.raise.urgent_message",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.alerts.raise.tell_urgent",
+        "port": "message"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.alerts.raise.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.alerts.raise.tell_urgent",
+        "port": "to"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

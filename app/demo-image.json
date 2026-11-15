@@ -2,7 +2,7 @@
  "built_against": {
   "core": 20,
   "schema_index": "e9a7908235110337c25b338948bc91cf5277bd25f3102803eeae14d03de1b267",
-  "setting_catalogue": 12
+  "setting_catalogue": 13
  },
  "capsules": {
   "acme.heatmap.main": {
@@ -8433,6 +8433,9 @@
    "cas.about.schema_index": {"source":{"path":"/entries/cas.about.schema_index","text":"en-GB"},"text":"Schema index"},
    "cas.about.setting_catalogue": {"source":{"path":"/entries/cas.about.setting_catalogue","text":"en-GB"},"text":"Setting catalogue"},
    "cas.about.title": {"source":{"path":"/entries/cas.about.title","text":"en-GB"},"text":"About"},
+   "cas.alert.level.quiet": {"source":{"path":"/entries/cas.alert.level.quiet","text":"en-GB"},"text":"Quiet"},
+   "cas.alert.level.urgent": {"source":{"path":"/entries/cas.alert.level.urgent","text":"en-GB"},"text":"Urgent"},
+   "cas.alert.quiet_list": {"source":{"path":"/entries/cas.alert.quiet_list","text":"en-GB"},"text":"Quiet alerts"},
    "cas.app.move": {"source":{"path":"/entries/cas.app.move","text":"en-GB"},"text":"Move (drag, or press the arrow keys)"},
    "cas.app.resize": {"source":{"path":"/entries/cas.app.resize","text":"en-GB"},"text":"Resize"},
    "cas.chart.label": {"source":{"path":"/entries/cas.chart.label","text":"en-GB"},"text":"{title}: {series} by {x}"},
@@ -9005,6 +9008,8 @@
    "setting.attention.attachable.label": {"source":{"path":"/entries/setting.attention.attachable.label","text":"en-GB"},"text":"Attachable"},
    "setting.attention.edge_highlight.help": {"source":{"path":"/entries/setting.attention.edge_highlight.help","text":"en-GB"},"text":"Edge highlight (attention): on or off. It can be set for everyone or just for you."},
    "setting.attention.edge_highlight.label": {"source":{"path":"/entries/setting.attention.edge_highlight.label","text":"en-GB"},"text":"Edge highlight"},
+   "setting.attention.level.help": {"source":{"path":"/entries/setting.attention.level.help","text":"en-GB"},"text":"How strongly an alert this capsule raises asks for attention: quiet lists it without interrupting, normal shows it, urgent shows it first and prominently and announces it at once to screen readers. Default normal. Alerts show urgent first, then normal, then quiet; alerts at the same level go in capsule id order."},
+   "setting.attention.level.label": {"source":{"path":"/entries/setting.attention.level.label","text":"en-GB"},"text":"Attention level"},
    "setting.attention.quiet_from_min.help": {"source":{"path":"/entries/setting.attention.quiet_from_min.help","text":"en-GB"},"text":"Quiet from min (attention): a whole number from 0 to 1439, in count. It can be set for everyone or just for you."},
    "setting.attention.quiet_from_min.label": {"source":{"path":"/entries/setting.attention.quiet_from_min.label","text":"en-GB"},"text":"Quiet from min"},
    "setting.attention.quiet_to_min.help": {"source":{"path":"/entries/setting.attention.quiet_to_min.help","text":"en-GB"},"text":"Quiet to min (attention): a whole number from 0 to 1439, in count. It can be set for everyone or just for you."},

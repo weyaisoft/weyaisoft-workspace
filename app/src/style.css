@@ -125,6 +125,13 @@ body { margin: 0; }
 .layout-caption, .live-problem, .live-status { flex: none; margin: 0 0 8px; padding: 6px 12px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); }
 .live-problem { color: var(--theme-loss); }
 .effect-notice { display: flex; align-items: baseline; gap: 8px; }
+/* BRN-0139: an alert's attention level (src/effect-handlers.tsx). Urgent comes first, framed and tinted in the loss
+   colour with its level named; normal is the plain strip; quiet is a muted line in a list below the rest, unframed. */
+.effect-notice-level { flex: none; font-weight: 600; }
+.effect-notice-urgent { padding: 10px 14px; border-color: var(--theme-loss); background: color-mix(in srgb, var(--theme-loss) 8%, var(--theme-surface)); font-weight: 600; }
+.effect-notice-urgent .effect-notice-level { color: var(--theme-loss); }
+.effect-notice-quiet-list { flex: none; margin: 0 0 8px; padding: 0 12px; list-style: none; color: var(--theme-text_2); font-size: 0.875em; }
+.effect-notice-quiet { padding: 2px 0; }
 /* Goal 28e: a file save waiting for approval, with a preview of what it writes. */
 .file-save { display: grid; gap: 6px; }
 .file-save > p { margin: 0; }

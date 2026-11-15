@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 5,
+ "revision": 6,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -1005,7 +1005,7 @@
   },
   {
    "id": "BRN-0139",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "Named ordering settings where a real decision exists, not one generic priority",
    "description": "Archived as BRN-0039 (kind product_idea). owner asked whether a capsule should have a priority setting and or weights. The lead's answer (wwud) - not one generic priority field, which would mean different things in different places and drift upward as everyone sets high. Instead, named settings where an ordering decision is real, each with one meaning, a small range and ties broken by capsule id - a layout weight (a capsule's share of free space in its row or column) and a collapse order (which capsules give way first when space runs short, as at 375 px), both in CAS; and an attention level (quiet, normal, urgent) for alerts, once something in the shell raises them. Loading order follows visibility and command-bar ranking follows use, both derived rather than set. Run order across scripts stays fixed (cause, then capsule id) so replays match; a run priority would invite starvation and is left out unless a need appears, then with ageing.",
@@ -1026,9 +1026,54 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0039 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added: alerts carry an attention level. attention.level (quiet, normal or urgent, default normal) is a setting in catalogue 13 with that one meaning; an alert takes the level of the capsule it is about, urgent alerts show first in a frame tinted in the loss colour and are announced at once, normal ones show as before and are announced when the reader is free, quiet ones are listed muted below the rest and not announced, and alerts at the same level go in capsule id order. The Gallery's Alerts panel raises one at each level. Layout weight and collapse order were checked and work as described, ties broken by capsule id. Command-bar ranking by use (issue 734) and a loading order derived from visibility (issue 735, the world loads in one read) are not built."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "evidence/BRN-0139/gallery-alerts-panel.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/alert-attention-levels, Gallery page: the Alerts panel, with its line of text and one button per level, Raise a quiet alert, Raise a normal alert and Raise an urgent alert.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/alert-quiet.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/alert-attention-levels, Gallery page: after Raise a quiet alert, the alert is a muted, unframed line marked Quiet at the top of the app, in a list named Quiet alerts that is not a live region.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/alert-normal.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/alert-attention-levels, Gallery page: after Raise a normal alert, the alert is the plain framed strip at the top of the app (role status).",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/alert-urgent.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/alert-attention-levels, Gallery page: after Raise an urgent alert, the alert is framed and tinted in the loss colour, marked Urgent in that colour, in bold (role alert, announced at once).",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0139/alerts-all-levels.png",
+     "check": "app/shots.mjs at 1440x900 against the built app served from the server host (no store; the bundled CAS image), branch t3/alert-attention-levels, Gallery page: after pressing quiet, normal and urgent in that order, the urgent alert shows first, then the normal one, then the quiet one listed below.",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/effect-handlers.test.tsx",
+     "check": "npm test -- src/effect-handlers.test.tsx --bail 1 (from app/): 1 file, 9 tests passed, including an alert shows at the attention level of its capsule (urgent alerts are role alert and come first in capsule id order, normal is role status, quiet is a named list with no live region, below the rest).",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/layout-weight.test.tsx",
+     "check": "npx vitest run --configLoader runner --bail 1 src/layout-weight.test.tsx src/collapse-order.test.tsx (from app/): 2 files, 35 tests passed; layout.weight shares free space with ties allocated by capsule id (distributeWeight, app/src/App.tsx) and layout.collapse_order gives way lowest first, later id first on a tie (collapseSequence, app/src/forms.tsx).",
+     "result": "pass"
+    },
+    {
+     "path": "scripts/tests/test_setting_catalogue_versions.py",
+     "check": "python -B -m unittest -f scripts.tests.test_setting_catalogue_versions: 9 tests OK; catalogue 13, with attention.level since 13, matches its ledger hash and every release is kept.",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0140",

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { BarRuntime, HandedEffect } from './bar-runtime'
 import { useFileEffects } from './file-effects'
-import type { AppImage } from './image'
+import { setting, type AppImage } from './image'
 import type { SignalControls } from './signals'
 import type { StoreAddress } from './store'
 
@@ -15,24 +15,28 @@ import type { StoreAddress } from './store'
 // A navigate, notice or signals effect given no usable value (a secret, or one the runtime doesn't know) says so rather
 // than guessing, as does a signals effect naming a capsule the image hasn't got.
 // Dismissing a notice hands focus to the next notice's Dismiss, else the previous one's, else the app root.
+// BRN-0139: a notice takes the attention.level of the capsule the run was about: urgent shows first, framed in the loss
+// colour and announced at once (role alert); normal shows as before (role status, announced when the reader is free);
+// quiet is listed muted, below the rest, and never announced. Same level, capsule id order; same capsule, oldest first.
 // files opens a file the person picks and keeps a file save waiting for their approval of its preview, in the store at
 // address when there is one (goal 28e, src/file-effects.tsx); the saves waiting show above the notices, and
 // requestsChanged is told when one settles.
 export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppImage, locale: string, pages: string[],
   choosePage: (page: string) => void, elements: Map<string, HTMLElement>, root?: string,
   signals?: SignalControls, address?: StoreAddress, requestsChanged?: () => void): ReactNode {
-  const [notices, setNotices] = useState<{ key: number; text: string }[]>([])
+  const [notices, setNotices] = useState<Notice[]>([])
   const [focus, setFocus] = useState<{ id: string; key: number }>()
   const keys = useRef(0)
   const now = useRef({ image, locale, pages, choosePage, signals })
   now.current = { image, locale, pages, choosePage, signals }
   const word = (key: string) => now.current.image.text[now.current.locale]?.[key]?.text ?? key
-  const said = (text: string) => setNotices(previous => [...previous, { key: ++keys.current, text }])
-  const files = useFileEffects(runtime, address, (key, fallback) => now.current.image.text[now.current.locale]?.[key]?.text ?? fallback, said, requestsChanged)
+  const said = (text: string, capsule = '') => setNotices(previous => [...previous,
+    { key: ++keys.current, text, capsule, level: levelOf(now.current.image, capsule) }])
+  const files = useFileEffects(runtime, address, (key, fallback) => now.current.image.text[now.current.locale]?.[key]?.text ?? fallback, text => said(text), requestsChanged)
   const filesNow = useRef(files)
   filesNow.current = files
   useEffect(() => runtime?.onEffect?.((effect: HandedEffect) => {
-    const notice = said
+    const notice = (text: string) => said(text, effect.capsule)
     const known = (port: string) => { const given = effect.ports[port]; return given?.state === 'known' && typeof given.value === 'string' ? given.value : undefined }
     const target = known('capsule'), message = known('message')
     if (effect.handler === 'navigate') {
@@ -52,18 +56,42 @@ export function useEffectHandlers(runtime: BarRuntime | undefined, image: AppIma
   useEffect(() => { if (focus) elements.get(focus.id)?.focus() }, [focus, elements])
   const dismiss = word('cas.effect.dismiss')
   const buttons = useRef(new Map<number, HTMLButtonElement>())
+  const ordered = [...notices].sort(byAttention)
   const close = (key: number) => {
-    const order = notices.map(notice => notice.key), at = order.indexOf(key)
+    const order = ordered.map(notice => notice.key), at = order.indexOf(key)
     const next = order[at + 1] ?? order[at - 1]
     if (next !== undefined) buttons.current.get(next)?.focus()
     else if (root) elements.get(root)?.focus()
     setNotices(previous => previous.filter(notice => notice.key !== key))
   }
-  const shown = notices.length ? notices.map(({ key, text }) =>
-    <p key={key} role="status" className="live-status effect-notice">{text}
-      <button type="button" className="effect-notice-dismiss" aria-label={dismiss} title={dismiss}
-        ref={element => { if (element) buttons.current.set(key, element); else buttons.current.delete(key) }}
-        onClick={() => close(key)}>×</button>
-    </p>) : undefined
+  const row = ({ key, text, level }: Notice) => <>
+    {level !== 'normal' && <span className="effect-notice-level">{word(`cas.alert.level.${level}`)}</span>}
+    <span className="effect-notice-text">{text}</span>
+    <button type="button" className="effect-notice-dismiss" aria-label={dismiss} title={dismiss}
+      ref={element => { if (element) buttons.current.set(key, element); else buttons.current.delete(key) }}
+      onClick={() => close(key)}>×</button>
+  </>
+  const loud = ordered.filter(notice => notice.level !== 'quiet'), quiet = ordered.filter(notice => notice.level === 'quiet')
+  const shown = notices.length ? <>
+    {loud.map(notice => <p key={notice.key} role={notice.level === 'urgent' ? 'alert' : 'status'}
+      className={`live-status effect-notice effect-notice-${notice.level}`} data-attention={notice.level}>{row(notice)}</p>)}
+    {quiet.length > 0 && <ul className="effect-notice-quiet-list" aria-label={word('cas.alert.quiet_list')}>
+      {quiet.map(notice => <li key={notice.key} className="effect-notice effect-notice-quiet" data-attention="quiet">{row(notice)}</li>)}
+    </ul>}
+  </> : undefined
   return files.panel || shown ? <>{files.panel}{shown}</> : undefined
+}
+
+// BRN-0139: how strongly a notice asks for attention, from the attention.level of the capsule it is about; a notice
+// about no capsule, or a capsule the image hasn't got, is normal.
+export type Attention = 'quiet' | 'normal' | 'urgent'
+interface Notice { key: number; text: string; capsule: string; level: Attention }
+const RANK: Record<Attention, number> = { urgent: 0, normal: 1, quiet: 2 }
+export function levelOf(image: AppImage, capsule: string): Attention {
+  const found = capsule && Object.hasOwn(image.capsules, capsule) ? setting(image.capsules[capsule], 'attention.level') : undefined
+  return found === 'quiet' || found === 'urgent' ? found : 'normal'
+}
+// Urgent first, then normal, then quiet; at the same level, capsule id order; from the same capsule, oldest first.
+export function byAttention(a: { key: number; capsule: string; level: Attention }, b: typeof a): number {
+  return RANK[a.level] - RANK[b.level] || (a.capsule < b.capsule ? -1 : a.capsule > b.capsule ? 1 : 0) || a.key - b.key
 }

@@ -139,8 +139,11 @@ export async function shots({ out, url, image, timeout, visits }, run) {
   // playwright-core brings no browser; its own message ends in a box naming another package's installer, so the line
   // that says what is missing comes first and points at the setup step (README.md, Setup).
   const chrome = process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1'
+  // A running app on the server host (--url at its LAN address) is not a secure context, so the page would have no
+  // crypto.subtle; Chrome treats that one origin as secure, as it does localhost.
+  const secure = url ? [`--unsafely-treat-insecure-origin-as-secure=${new URL(url).origin}`] : []
   browser = await chromium.launch({ headless: true, handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false,
-    ...(chrome ? { channel: 'chrome' } : {}) }).catch(error => {
+    args: secure, ...(chrome ? { channel: 'chrome' } : {}) }).catch(error => {
     throw Error(`no browser to take screenshots with (${error.message.split('\n')[0]}); ${chrome ? 'install Google Chrome'
       : 'run `npx playwright-core install --with-deps --only-shell chromium` in app/'} (README.md, Setup)`)
   })

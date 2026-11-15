@@ -17,16 +17,24 @@ afterEach(() => { cleanup(); history.replaceState(null, '', '/') })
 beforeEach(async () => vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto))
 const words: Record<string, string> = {
   'app.saved': 'Your report was saved',
+  'app.backup': 'Backup finished',
+  'app.disk': 'Disk almost full',
+  'cas.alert.level.quiet': 'Quiet',
+  'cas.alert.level.urgent': 'Urgent',
+  'cas.alert.quiet_list': 'Quiet alerts',
   'cas.effect.awaits_approval': "This needs an approval the app can't give yet, so it hasn't run:",
   'cas.effect.cannot_run': "The app can't run this action:",
   'cas.effect.dismiss': 'Dismiss',
   'cas.effect.no_value': "This action was given nothing the app can use, so it hasn't run:",
 }
-const image = { capsules: { 'app.thing': {}, 'app.other': {} },
+// BRN-0139: each capsule's attention.level, as its own value.
+const level = (value: string) => ({ settings: { 'attention.level': { policy: 'on', layers: { own: { value } } } } })
+const image = { capsules: { 'app.thing': {}, 'app.other': {}, 'app.calm': level('quiet'), 'app.fire': level('urgent'),
+  'app.alarm': level('urgent'), 'app.plain': level('normal') },
   text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) => [key, { text }])) } } as unknown as AppImage
 const known = (value: string) => ({ state: 'known', value })
-const effect = (handler: string, action: string, ports: HandedEffect['ports']): HandedEffect =>
-  ({ step: `${action}.step`, action, handler, ports, moves_money: false, needs_approval: handler === 'request', compensation_of: null, capsule: 'app.thing' })
+const effect = (handler: string, action: string, ports: HandedEffect['ports'], capsule = 'app.thing'): HandedEffect =>
+  ({ step: `${action}.step`, action, handler, ports, moves_money: false, needs_approval: handler === 'request', compensation_of: null, capsule })
 
 function setUp(signals?: SignalControls) {
   const takers = new Set<(effect: HandedEffect) => void>()
@@ -47,6 +55,25 @@ test('a notice shows its text key\'s words until it is dismissed', () => {
   expect(screen.getByRole('status')).toHaveTextContent('Your report was saved')
   fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
   expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('an alert shows at the attention level of its capsule: urgent first and announced at once, quiet listed unannounced', () => {
+  const { hand } = setUp()
+  const notify = (message: string, capsule: string) => hand(effect('notice', 'notify', { to: known('me'), message: known(message) }, capsule))
+  notify('app.backup', 'app.calm')
+  notify('app.saved', 'app.plain')
+  notify('app.disk', 'app.fire')
+  notify('app.saved', 'app.alarm')
+  // Urgent before normal, and urgent alerts in capsule id order (app.alarm before app.fire), whatever came first.
+  expect(screen.getAllByRole('alert').map(alert => alert.textContent)).toEqual(['UrgentYour report was saved×', 'UrgentDisk almost full×'])
+  expect(screen.getAllByRole('alert')[1].compareDocumentPosition(screen.getByRole('status')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getByRole('status')).toHaveTextContent('Your report was saved')
+  expect(screen.getByRole('status')).not.toHaveTextContent('Urgent')
+  // Quiet is in a list below the rest, named but not a live region, so nothing is announced.
+  const quiet = screen.getByRole('list', { name: 'Quiet alerts' })
+  expect(quiet).toHaveTextContent('QuietBackup finished')
+  expect(quiet.closest('[role=status], [role=alert], [aria-live]')).toBeNull()
+  expect(screen.getByRole('status').compareDocumentPosition(quiet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 })
 
 test('navigate shows the page a capsule is, and focuses any other capsule', () => {

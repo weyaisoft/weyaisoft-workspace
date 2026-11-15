@@ -30,6 +30,7 @@
   "appearance.theme_rules",
   "attention.attachable",
   "attention.edge_highlight",
+  "attention.level",
   "attention.quiet_from_min",
   "attention.quiet_to_min",
   "attention.repeat_s",
@@ -192,6 +193,10 @@
   {
    "version": 12,
    "sha256": "d8b46ffb753973be8a442678f92789887f0b9db16d8f2f81d2eadb6ce0b42eff"
+  },
+  {
+   "version": 13,
+   "sha256": "68205d59ef9c5de1f4ae884da238afbb586aee26a5a7fbac589fe55622cc2349"
   }
  ]
 }
