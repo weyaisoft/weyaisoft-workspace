@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0057
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A status line could not start a new line, so a capsule giving two facts (where it is, and where the capsule it names is) had one long line that wrapped wherever it ran out of room, leaving a lone "16 px away" at 1440 px.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 732: the status line keeps a line break written in its text (white-space: pre-line), so the where-it-is relation has a line of its own'
+    test: {file: app/gallery-browser.test.mjs, name: 'each Gallery capsule draws the parts its form has'}
