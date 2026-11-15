@@ -1,0 +1,69 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.where.high_rounded",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.where.high_rounded.title",
+    "help_key": "cas.pages.showcase.where.high_rounded.help",
+    "intent": "Round the fraction’s height.",
+    "description": "The height of the stored fraction, rounded half to even to 0.01."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.where",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "round",
+      "quantum": "0.01",
+      "mode": "half_even"
+    }
+  },
+  "ports": [
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "ratio"
+      }
+    },
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "ratio"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}
