@@ -39,7 +39,7 @@
           {
             "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" hard-lines",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       },
@@ -48,7 +48,7 @@
           {
             "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" prose",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
@@ -60,7 +60,7 @@
           {
             "type": "command",
             "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" hard-lines",
-            "timeout": 5
+            "timeout": 15
           }
         ]
       }
@@ -76,5 +76,6 @@
         ]
       }
     ]
-  }
+  },
+  "skillListingBudgetFraction": 0.04
 }
