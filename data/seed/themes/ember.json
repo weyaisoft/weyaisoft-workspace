@@ -1,0 +1,78 @@
+{
+  "id": "theme.ember",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Ember",
+  "description": "The Ember theme: TA's Ember stack monitor: matte layers, colour only as signal.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "TA's Ember stack monitor: matte layers, colour only as signal",
+    "palette": {
+      "surface": "#0d0a0a",
+      "raised": "#1d1414",
+      "ink": "#f5e9e6",
+      "muted": "#b39b96",
+      "line": "#3d2222",
+      "accent": "#ff3b30",
+      "accent_2": "#ff9500",
+      "on_accent": "#1a0402",
+      "ok": "#34c759",
+      "warn": "#ffd60a",
+      "bad": "#ff453a",
+      "info": "#64d2ff"
+    },
+    "categories": {
+      "interview": "#ff3b30",
+      "practice": "#ff9500",
+      "study": "#ffd60a",
+      "pc": "#64d2ff"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 0.97,
+      "blur": 0,
+      "noise": 0.05,
+      "highlight": 0.03
+    },
+    "shape": {
+      "radius": 6,
+      "control_radius": 4,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "deep",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Bahnschrift",
+      "mono": "Cascadia Mono",
+      "heading_case": "uppercase",
+      "heading_tracking": 0.08,
+      "heading_weight": 600,
+      "label_style": "caps"
+    },
+    "controls": {
+      "button": "ghost",
+      "active": "underline"
+    },
+    "density": 0.95,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/ember.json",
+      "schema_version": 2,
+      "sha256": "f03afb69f4f7e96c1ae6c8eb39d08af49352701068ce6cc094466e48bb0d7247"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

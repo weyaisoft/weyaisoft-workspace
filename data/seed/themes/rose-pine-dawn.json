@@ -1,0 +1,79 @@
+{
+  "id": "theme.rose-pine-dawn",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Rosé Pine Dawn",
+  "description": "The Rosé Pine Dawn theme: Rosé Pine Dawn: warm paper, soft serif headings.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": true,
+    "inspired_by": "Rosé Pine Dawn: warm paper, soft serif headings",
+    "palette": {
+      "surface": "#fffaf3",
+      "raised": "#f2e9e1",
+      "ink": "#575279",
+      "muted": "#797593",
+      "line": "#dfdad9",
+      "accent": "#d7827e",
+      "accent_2": "#907aa9",
+      "on_accent": "#fffaf3",
+      "ok": "#56949f",
+      "warn": "#ea9d34",
+      "bad": "#b4637a",
+      "info": "#286983"
+    },
+    "categories": {
+      "interview": "#286983",
+      "practice": "#ea9d34",
+      "study": "#907aa9",
+      "pc": "#56949f"
+    },
+    "material": {
+      "kind": "paper",
+      "opacity": 0.95,
+      "blur": 8,
+      "noise": 0.07,
+      "highlight": 0.6
+    },
+    "shape": {
+      "radius": 12,
+      "control_radius": 8,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "soft",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Sitka Display",
+      "mono": "Cascadia Mono",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 600,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "outline",
+      "active": "fill"
+    },
+    "density": 1.1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/rose-pine-dawn.json",
+      "schema_version": 2,
+      "sha256": "328a762cfe0045c5806bb4ebfa1b39ee843f24722a5e7b97fdd508dad008ffc9"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

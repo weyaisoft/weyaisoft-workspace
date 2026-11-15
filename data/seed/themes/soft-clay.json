@@ -1,0 +1,78 @@
+{
+  "id": "theme.soft-clay",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Soft Clay",
+  "description": "The Soft Clay theme: Neumorphic soft UI kits.",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": true,
+    "inspired_by": "Neumorphic soft UI kits",
+    "palette": {
+      "surface": "#e4e8ef",
+      "raised": "#e4e8ef",
+      "ink": "#2f3a4c",
+      "muted": "#6b7689",
+      "line": "#cfd5df",
+      "accent": "#5b6cff",
+      "accent_2": "#ff7a59",
+      "on_accent": "#ffffff",
+      "ok": "#22a06b",
+      "warn": "#d97706",
+      "bad": "#e5484d",
+      "info": "#3b82f6"
+    },
+    "categories": {
+      "interview": "#5b6cff",
+      "practice": "#ff7a59",
+      "study": "#a855f7",
+      "pc": "#22a06b"
+    },
+    "material": {
+      "kind": "soft",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 20,
+      "control_radius": 14,
+      "border": 0,
+      "border_style": "none",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "neu",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Segoe UI Variable Display",
+      "mono": "Cascadia Mono",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "neu",
+      "active": "fill"
+    },
+    "density": 1.15,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/soft-clay.json",
+      "schema_version": 2,
+      "sha256": "773d094b199082b1c8d876cf9f30dbf4dc71d3ffab3b149346241a286690d64c"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

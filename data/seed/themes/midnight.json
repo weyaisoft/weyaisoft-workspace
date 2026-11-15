@@ -1,0 +1,82 @@
+{
+  "id": "theme.midnight",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Midnight glass",
+  "description": "The Midnight glass theme: imported from the old overlay's v1 theme.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": false,
+    "palette": {
+      "surface": "#141a26",
+      "raised": "#222b3d",
+      "ink": "#e8ecf4",
+      "muted": "#9aa6bd",
+      "line": "#2f3a52",
+      "accent": "#7ca2ff",
+      "accent_2": "#7ca2ff",
+      "on_accent": "#141a26",
+      "ok": "#6fd38a",
+      "warn": "#ff7b7b",
+      "bad": "#ff7b7b",
+      "info": "#7ca2ff"
+    },
+    "categories": {
+      "interview": "#5ad1e6",
+      "practice": "#7ca2ff",
+      "study": "#c49bff",
+      "pc": "#ffb35c",
+      "tools": "#6fd38a",
+      "apps": "#e8ecf4"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 12,
+      "control_radius": 7.2,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable",
+      "heading": "Segoe UI Variable",
+      "mono": "Consolas",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/midnight.json",
+      "schema_version": 1,
+      "sha256": "2b84bcf10201a157ab0552af6cdf5e84630e9726c58885b618f697f519b71959",
+      "unmapped": {
+        "code": "#1c2333"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

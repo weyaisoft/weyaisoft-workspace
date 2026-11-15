@@ -1,0 +1,79 @@
+{
+  "id": "theme.fluent-mica",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Fluent Mica",
+  "description": "The Fluent Mica theme: Windows 11 Mica and Fluent controls.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Windows 11 Mica and Fluent controls",
+    "palette": {
+      "surface": "#202020",
+      "raised": "#2d2d2d",
+      "ink": "#ffffff",
+      "muted": "#a0a0a0",
+      "line": "#3d3d3d",
+      "accent": "#4cc2ff",
+      "accent_2": "#a78bfa",
+      "on_accent": "#00223a",
+      "ok": "#6ccb5f",
+      "warn": "#fce100",
+      "bad": "#ff99a4",
+      "info": "#60cdff"
+    },
+    "categories": {
+      "interview": "#4cc2ff",
+      "practice": "#ff9f6b",
+      "study": "#b79cff",
+      "pc": "#6ccb5f"
+    },
+    "material": {
+      "kind": "mica",
+      "opacity": 0.84,
+      "blur": 40,
+      "saturate": 1.4,
+      "noise": 0.04,
+      "highlight": 0.08
+    },
+    "shape": {
+      "radius": 8,
+      "control_radius": 5,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "float",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Segoe UI Variable Display",
+      "mono": "Cascadia Mono",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 600,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "ghost",
+      "active": "underline"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/fluent-mica.json",
+      "schema_version": 2,
+      "sha256": "5e024cba6598311f70a943cf01b05440e3833a4fb265392e78c042654ad3001b"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

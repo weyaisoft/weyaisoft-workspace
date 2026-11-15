@@ -1,0 +1,15 @@
+{
+  "id": "skin.soft-clay",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Soft Clay",
+  "description": "The Soft Clay skin: the soft-clay theme.",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.soft-clay"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "skin.rose-pine-dawn",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Rosé Pine Dawn",
+  "description": "The Rosé Pine Dawn skin: the rose-pine-dawn theme.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.rose-pine-dawn"
+  },
+  "settings": {},
+  "permissions": []
+}

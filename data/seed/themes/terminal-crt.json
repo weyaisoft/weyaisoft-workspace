@@ -1,0 +1,77 @@
+{
+  "id": "theme.terminal-crt",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Terminal CRT",
+  "description": "The Terminal CRT theme: Green phosphor terminals and cool-retro-term.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Green phosphor terminals and cool-retro-term",
+    "palette": {
+      "surface": "#020b05",
+      "raised": "#06180b",
+      "ink": "#9dffb0",
+      "muted": "#46b562",
+      "line": "#14532d",
+      "accent": "#39ff6a",
+      "accent_2": "#ffb000",
+      "on_accent": "#021006",
+      "ok": "#39ff6a",
+      "warn": "#ffb000",
+      "bad": "#ff4d4d",
+      "info": "#5cf2ff"
+    },
+    "categories": {
+      "interview": "#39ff6a",
+      "practice": "#ffb000",
+      "study": "#5cf2ff",
+      "pc": "#9dffb0"
+    },
+    "material": {
+      "kind": "crt",
+      "opacity": 0.93,
+      "blur": 2,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 3,
+      "control_radius": 2,
+      "border": 1,
+      "border_style": "glow",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0.8
+    },
+    "type": {
+      "ui": "Cascadia Mono",
+      "heading": "Cascadia Mono",
+      "mono": "Cascadia Mono",
+      "heading_case": "lowercase",
+      "heading_tracking": 0.02,
+      "heading_weight": 700,
+      "label_style": "mono"
+    },
+    "controls": {
+      "button": "outline",
+      "active": "invert"
+    },
+    "density": 0.95,
+    "effects": {
+      "scanlines": true,
+      "grid": false,
+      "text_glow": 0.8,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/terminal-crt.json",
+      "schema_version": 2,
+      "sha256": "62aa554ea07770e58f77025d1df98c632c08da708dc89bd6f3bca5e59d0e01c2"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,81 @@
+{
+  "id": "theme.graphite",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Graphite",
+  "description": "The Graphite theme: imported from the old overlay's v1 theme.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": false,
+    "palette": {
+      "surface": "#202020",
+      "raised": "#2d2d2d",
+      "ink": "#f3f3f3",
+      "muted": "#a7a7a7",
+      "line": "#3a3a3a",
+      "accent": "#60cdff",
+      "accent_2": "#60cdff",
+      "on_accent": "#202020",
+      "ok": "#6ccb5f",
+      "warn": "#ff99a4",
+      "bad": "#ff99a4",
+      "info": "#60cdff"
+    },
+    "categories": {
+      "interview": "#60cdff",
+      "practice": "#ff9f6b",
+      "study": "#b79cff",
+      "pc": "#6ccb5f",
+      "apps": "#f3f3f3"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 8,
+      "control_radius": 4.8,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable",
+      "heading": "Segoe UI Variable",
+      "mono": "Consolas",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/graphite.json",
+      "schema_version": 1,
+      "sha256": "a9d87ad5279ec270072d108d0d6ff83e4f1b9dbcaca7d11393933d800134a968",
+      "unmapped": {
+        "code": "#191919"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

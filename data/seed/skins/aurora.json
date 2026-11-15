@@ -1,0 +1,29 @@
+{
+  "id": "skin.aurora",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Aurora",
+  "description": "The Aurora skin: the aurora theme with changes for some parts.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "panel": {
+        "opacity": 0.9
+      },
+      "dock": {
+        "opacity": 0.9
+      },
+      "hud": {
+        "opacity": 0.85
+      },
+      "launcher": {
+        "opacity": 0.93
+      }
+    },
+    "theme": "theme.aurora"
+  },
+  "settings": {},
+  "permissions": []
+}

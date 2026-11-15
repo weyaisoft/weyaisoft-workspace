@@ -1,0 +1,15 @@
+{
+  "id": "skin.catppuccin",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Catppuccin Mocha",
+  "description": "The Catppuccin Mocha skin: the catppuccin theme.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.catppuccin"
+  },
+  "settings": {},
+  "permissions": []
+}

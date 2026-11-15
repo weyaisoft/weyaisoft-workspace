@@ -1,0 +1,15 @@
+{
+  "id": "skin.high-contrast",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "High contrast",
+  "description": "The High contrast skin: the high-contrast theme.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.high-contrast"
+  },
+  "settings": {},
+  "permissions": []
+}

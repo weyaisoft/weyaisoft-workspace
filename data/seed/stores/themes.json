@@ -1,0 +1,20 @@
+{
+  "id": "store.themes",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Themes",
+  "description": "The theme tokens: every theme and skin. Its theme setting is the theme in use.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "theme",
+      "skin"
+    ],
+    "fallback": "theme.fluent-mica",
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

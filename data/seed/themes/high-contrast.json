@@ -1,0 +1,77 @@
+{
+  "id": "theme.high-contrast",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "High contrast",
+  "description": "The High contrast theme: Windows contrast themes: black, white, yellow.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Windows contrast themes: black, white, yellow",
+    "palette": {
+      "surface": "#000000",
+      "raised": "#000000",
+      "ink": "#ffffff",
+      "muted": "#e0e0e0",
+      "line": "#ffffff",
+      "accent": "#ffff00",
+      "accent_2": "#00ffff",
+      "on_accent": "#000000",
+      "ok": "#3ff23f",
+      "warn": "#ffff00",
+      "bad": "#ff6b6b",
+      "info": "#00ffff"
+    },
+    "categories": {
+      "interview": "#00ffff",
+      "practice": "#ffff00",
+      "study": "#ff99ff",
+      "pc": "#3ff23f"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 2,
+      "control_radius": 2,
+      "border": 2,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI",
+      "heading": "Segoe UI Black",
+      "mono": "Consolas",
+      "heading_case": "uppercase",
+      "heading_tracking": 0.04,
+      "heading_weight": 900,
+      "label_style": "caps"
+    },
+    "controls": {
+      "button": "outline",
+      "active": "invert"
+    },
+    "density": 1.05,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/high-contrast.json",
+      "schema_version": 2,
+      "sha256": "7dc3af9ade20fbec6b29205276555901247e161631db1f663ae0ed6bc41f2c29"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
