@@ -9,7 +9,9 @@
 // the session and refresh cookies are never set in different results; nothing is computed from a value the commit did
 // not return. The pipeline builds no Response: each route owns its status, body and other headers, and reads
 // everything it must send from the result. A passkey sign-in (ARC-0077) commits through passkeySignIn instead of
-// completeSignIn, with the assertion the route verified, and from the commit on is a sign-in like any other.
+// completeSignIn, with the assertion the route verified, and from the commit on is a sign-in like any other. So do a
+// password sign-in (passwordSignIn, with the password the route verified outside storage) and a password reset
+// (completePasswordReset, with the reset code's proof and the new password's hash) (ARC-0100, ARC-0103).
 
 import { type AuthConfig, isValidatedConfig } from "../config/validate.js";
 import type { AuthCookieJar } from "../cookies/index.js";
@@ -22,12 +24,15 @@ import { accountSubject } from "../ratelimit/index.js";
 import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } from "../secrets/index.js";
 import type {
   CompleteEmailSignInOutcome,
+  CompletePasswordResetOutcome,
   CompleteSignInOutcome,
+  EmailCodeProof,
   EmailProof,
   ExchangeRefreshOutcome,
   IssuedSession,
   PasskeyAssertion,
   PasskeySignInOutcome,
+  PasswordSignInOutcome,
   ReplacedSession,
   SignInProfile,
   Storage,
@@ -101,7 +106,35 @@ export interface EmailSignInOperation {
   readonly replaced: ReplacedSession | null;
 }
 
-export type IssueOperation = RotationOperation | SignInOperation | PasskeySignInOperation | EmailSignInOperation;
+/**
+ * A password sign-in (ARC-0100): the email account and the stored value the route verified the password against, the new
+ * hash when that value was made with older parameters (or null), the sign_in_account subject accountSubject("email",
+ * address), the request's user agent and the session named in uat to replace, or null.
+ */
+export interface PasswordSignInOperation {
+  readonly kind: "password_sign_in";
+  readonly accountId: string;
+  readonly verifiedHash: string;
+  readonly rehash: string | null;
+  readonly accountSubject: string;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+}
+
+/**
+ * A password reset (ARC-0103): the reset code's proof from the email cookie, the new password's hash, the sign_in_account
+ * subject the cookie carried, the request's user agent and the session named in uat to replace, or null.
+ */
+export interface PasswordResetOperation {
+  readonly kind: "password_reset";
+  readonly proof: EmailCodeProof;
+  readonly hash: string;
+  readonly accountSubject: string;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+}
+
+export type IssueOperation = RotationOperation | SignInOperation | PasskeySignInOperation | EmailSignInOperation | PasswordSignInOperation | PasswordResetOperation;
 
 /** Tokens were issued: the three signed-in cookies, and what POST {basePath}/token answers with. */
 export interface IssuedResult {
@@ -230,7 +263,11 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
         ? (["passkeySignIn", "revokeSession"] as const)
         : kind === "email_sign_in"
           ? (["completeEmailSignIn", "revokeSession"] as const)
-          : (["completeSignIn", "revokeSession"] as const);
+          : kind === "password_sign_in"
+            ? (["passwordSignIn", "revokeSession"] as const)
+            : kind === "password_reset"
+              ? (["completePasswordReset", "revokeSession"] as const)
+              : (["completeSignIn", "revokeSession"] as const);
   for (const name of operations) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   if (cookies === null || typeof cookies !== "object") throw fault("ctx.cookies", "the jar createCookies returned");
   requireFunction((cookies as Record<string, unknown>).signedIn, "ctx.cookies.signedIn");
@@ -265,6 +302,23 @@ type Operation =
       readonly proof: EmailProof;
       readonly signUp: boolean;
       readonly accountSubject: string | null;
+      readonly userAgent: string;
+      readonly replaced: ReplacedSession | null;
+    }
+  | {
+      readonly kind: "password_sign_in";
+      readonly accountId: string;
+      readonly verifiedHash: string;
+      readonly rehash: string | null;
+      readonly accountSubject: string;
+      readonly userAgent: string;
+      readonly replaced: ReplacedSession | null;
+    }
+  | {
+      readonly kind: "password_reset";
+      readonly proof: EmailCodeProof;
+      readonly hash: string;
+      readonly accountSubject: string;
       readonly userAgent: string;
       readonly replaced: ReplacedSession | null;
     };
@@ -347,7 +401,34 @@ function readOperation(op: IssueOperation): Operation {
     const userAgent = requireString(email.userAgent, "op.userAgent");
     return { kind, proof, signUp, accountSubject, userAgent, replaced: readReplaced(email.replaced) };
   }
-  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in or email_sign_in");
+  if (kind === "password_sign_in") {
+    const password = op as PasswordSignInOperation;
+    const rehash: unknown = password.rehash;
+    if (rehash !== null && typeof rehash !== "string") throw fault("op.rehash", "a string or null");
+    return {
+      kind,
+      accountId: requireString(password.accountId, "op.accountId"),
+      verifiedHash: requireString(password.verifiedHash, "op.verifiedHash"),
+      rehash,
+      accountSubject: requireString(password.accountSubject, "op.accountSubject"),
+      userAgent: requireString(password.userAgent, "op.userAgent"),
+      replaced: readReplaced(password.replaced),
+    };
+  }
+  if (kind === "password_reset") {
+    const reset = op as PasswordResetOperation;
+    const proof = readEmailProof(reset.proof);
+    if (proof.kind !== "code") throw fault("op.proof.kind", "code");
+    return {
+      kind,
+      proof,
+      hash: requireString(reset.hash, "op.hash"),
+      accountSubject: requireString(reset.accountSubject, "op.accountSubject"),
+      userAgent: requireString(reset.userAgent, "op.userAgent"),
+      replaced: readReplaced(reset.replaced),
+    };
+  }
+  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in, email_sign_in, password_sign_in or password_reset");
   const signIn = op as SignInOperation;
   const given: unknown = signIn.profile;
   if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
@@ -427,7 +508,13 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
 
   // (2) Commit: exactly one storage operation, given only ids and hashes. A throw is a storage failure: transient,
   // with no cookie (unavailable, ARC-0026).
-  let committed: ExchangeRefreshOutcome | CompleteSignInOutcome | PasskeySignInOutcome | CompleteEmailSignInOutcome;
+  let committed:
+    | ExchangeRefreshOutcome
+    | CompleteSignInOutcome
+    | PasskeySignInOutcome
+    | CompleteEmailSignInOutcome
+    | PasswordSignInOutcome
+    | CompletePasswordResetOutcome;
   try {
     committed =
       operation.kind === "rotation"
@@ -444,7 +531,28 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
                 newSessionId(),
                 newNonceHash,
               )
-            : await storage.completeSignIn(
+            : operation.kind === "password_sign_in"
+              ? await storage.passwordSignIn(
+                  operation.accountId,
+                  operation.verifiedHash,
+                  operation.rehash,
+                  operation.accountSubject,
+                  operation.userAgent,
+                  operation.replaced,
+                  newSessionId(),
+                  newNonceHash,
+                )
+              : operation.kind === "password_reset"
+                ? await storage.completePasswordReset(
+                    operation.proof,
+                    operation.hash,
+                    operation.accountSubject,
+                    operation.userAgent,
+                    operation.replaced,
+                    newSessionId(),
+                    newNonceHash,
+                  )
+                : await storage.completeSignIn(
               operation.profile,
               signInSubject as string,
               operation.userAgent,

@@ -97,7 +97,7 @@ describe("TST-0156: email messages and the sender", () => {
     const fn = (): undefined => undefined;
     const github = { id: "github", kind: "oauth2", label: "GitHub", authorizationUrl: fn, exchangeCode: fn, fetchProfile: fn };
     const base = { publicUrl: "https://app.example.com/auth", providers: [github] };
-    for (const name of ["code", "link", "signUp"] as const) {
+    for (const name of ["code", "link", "signUp", "password"] as const) {
       const result = checkConfig({ ...base, emailAuth: { [name]: true } });
       expect(result.ok, name).toBe(false);
       if (!result.ok) expect(result.issues).toEqual([{ setting: `emailAuth.${name}`, problem: "needs email.sender, the function that sends the email" }]);

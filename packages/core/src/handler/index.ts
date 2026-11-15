@@ -66,6 +66,8 @@ import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } fro
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
 import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
+import { PASSWORD_STORAGE_OPERATIONS, type PasswordRouteName, handlePassword } from "../email/password-routes.js";
+import { NAME_STORAGE_OPERATIONS, handleAccountName } from "../selfservice/name.js";
 import type { Storage } from "../storage/index.js";
 import type { AccessTokenVerifier } from "../tokens/index.js";
 import { type RefreshRouteContext, signOutRoute, tokenRoute } from "./refresh.js";
@@ -122,6 +124,8 @@ export interface HandlerPieces {
   readonly jwks: string;
   /** The derived keys: one shared promise. */
   readonly keys: () => Promise<DerivedKeys>;
+  /** The decoded EVO_AUTH_PASSWORD_PEPPER while emailAuth.password is true (createAuth refuses without it), else null. */
+  readonly pepper: Uint8Array | null;
 }
 
 /** Every storage operation a route behind the handler calls. */
@@ -141,6 +145,7 @@ export const HANDLER_STORAGE_OPERATIONS = Object.freeze([
   "checkSession",
   "linkAccount",
   "unlinkAccount",
+  ...NAME_STORAGE_OPERATIONS,
 ] as const satisfies readonly (keyof Storage)[]);
 
 const PRIVATE_NO_STORE = "private, no-store";
@@ -202,9 +207,14 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const passkeyRoutes = config.passkeys.enabled;
   // With organisations off the organisation paths are not in the table: every method on them is not found.
   const organizationRoutes = config.organizations.enabled;
-  // With both email sign-in settings off the email paths are not in the table: every method on them is not found.
-  const emailRoutes = Object.freeze({ code: config.emailAuth.code, link: config.emailAuth.link });
-  const anyEmailRoute = emailRoutes.code || emailRoutes.link;
+  // With every email setting off the email paths are not in the table: every method on them is not found.
+  const emailRoutes = Object.freeze({
+    code: config.emailAuth.code,
+    link: config.emailAuth.link,
+    password: config.emailAuth.password,
+    signUp: config.emailAuth.signUp,
+  });
+  const anyEmailRoute = emailRoutes.code || emailRoutes.link || emailRoutes.password;
   // The sender every request uses unless the host adapter gives one: email.sender when it is a function.
   const configSender = typeof config.email.sender === "function" ? (config.email.sender as EmailSender) : undefined;
   const needsSender = config.email.sender !== null && configSender === undefined;
@@ -219,6 +229,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(anyEmailRoute ? EMAIL_STORAGE_OPERATIONS : []),
+      ...(emailRoutes.password ? PASSWORD_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -316,6 +327,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleDeleteAccount(request, selfService());
       case "unlink":
         return handleUnlinkAccount(request, selfService());
+      case "accountName":
+        return handleAccountName(request, selfService());
       case "link":
         return handleLinkStart(request, { ...selfService(), provider: provider as OAuth2Provider, secrets, flowKey, cookies });
       case "hubAuthorize":
@@ -360,6 +373,24 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "emailVerifyLink": {
         if (keys.emailKey === undefined) throw new Error("auth.handler: the email-challenge key was not derived");
         return handleEmail(route.name satisfies EmailRouteName, request, { ...selfService(), storage, cookies, flowKey, emailKey: keys.emailKey, pipeline });
+      }
+      case "emailSignUp":
+      case "emailSignInPassword":
+      case "emailResetRequest":
+      case "emailResetComplete":
+      case "emailPasswordChange":
+      case "emailAdd":
+      case "emailAddVerify": {
+        if (keys.emailKey === undefined || pieces.pepper === null) throw new Error("auth.handler: the email-challenge key or the pepper is missing");
+        return handlePassword(route.name satisfies PasswordRouteName, request, {
+          ...selfService(),
+          storage,
+          cookies,
+          flowKey,
+          emailKey: keys.emailKey,
+          pipeline,
+          pepper: pieces.pepper,
+        });
       }
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());
