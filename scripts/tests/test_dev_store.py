@@ -420,11 +420,13 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual([entry["capsule"] for entry in change["put"]], [files["blank.app.json"], files["blank.first.json"]])
         self.assertEqual((change["text"], change["themes"]), ({"en-GB": files["text.en-GB.json"]["entries"]}, [theme(2, "#2c6a4c")]))
 
-    def test_a_world_other_than_cas_gets_a_store_and_data_folder_of_its_own(self):
-        for argv, world, db, folder in ((["--world", "demo"], "demo", "capsuleer-demo", "dev-store-demo"),
-                                        (["--blank"], "blank", "capsuleer-blank", "dev-store-blank"), ([], "cas", "capsuleer-dev", "dev-store")):
+    def test_a_world_other_than_cas_gets_a_store_and_data_folder_of_its_own_and_the_demo_its_own_ports(self):
+        for argv, world, db, folder, port in ((["--world", "demo"], "demo", "capsuleer-demo", "dev-store-demo", 3499),
+                                              (["--blank"], "blank", "capsuleer-blank", "dev-store-blank", 3299),
+                                              ([], "cas", "capsuleer-dev", "dev-store", 3299)):
             args = dev_store.parse_args(argv)
-            self.assertEqual((args.world, args.db, args.data_dir.name, args.blank), (world, db, folder, world == "blank"), argv)
+            self.assertEqual((args.world, args.db, args.data_dir.name, args.blank, args.port), (world, db, folder, world == "blank", port), argv)
+        self.assertEqual(dev_store.parse_args(["--world", "demo", "--port", "4000"]).port, 4000)
         with self.assertRaises(SystemExit):
             dev_store.parse_args(["--blank", "--world", "demo"])
 

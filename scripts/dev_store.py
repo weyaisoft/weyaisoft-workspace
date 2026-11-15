@@ -204,6 +204,9 @@ BLANK = "packages/blank/"
 # demo: Fernhouse, a plant-care app an agent built through the agent tool from the blank world, exported with --export.
 DEMO = "packages/demo/"
 WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank": ((), None, BLANK), "demo": ((), None, DEMO)}
+# Each world's default ports: its store's and (scripts/cas.py) its app's. The demo has its own, so it opens beside CAS's
+# world, which README Setup starts, with no options.
+WORLD_PORTS = {"cas": (3299, 5173), "blank": (3299, 5173), "demo": (3499, 5373)}
 BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
@@ -813,8 +816,9 @@ def _port(text):
 def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
     """The shared store options, also used by the CAS launcher without its own copy of their validation."""
     parser = argparse.ArgumentParser(description=description or __doc__.split("\n\n")[0])
-    parser.add_argument("--port", type=_port_below_top, default=3299,
-                        help="the backend's port on 127.0.0.1 (default 3299); its HTTP actions take the next one")
+    parser.add_argument("--port", type=_port_below_top,
+                        help="the backend's port on 127.0.0.1 (default 3299, or 3499 for the demo world); its HTTP actions "
+                             "take the next one")
     parser.add_argument("--blank", action="store_true",
                         help=f"a blank world (packages/blank/: one capsule) in a store of its own, {BLANK_DB} in "
                              "<data-dir>-blank unless --db or --data-dir say otherwise; the same as --world blank")
@@ -851,6 +855,8 @@ def settle(args, data_dir):
         raise SystemExit(f"--blank and --world {args.world} name two worlds; give one")
     args.world = "blank" if args.blank else args.world or "cas"
     args.blank = args.world == "blank"
+    if args.port is None:
+        args.port = WORLD_PORTS[args.world][0]
     if args.db is None:
         args.db = "capsuleer-dev" if args.world == "cas" else f"capsuleer-{args.world}"
     if args.data_dir is None:
