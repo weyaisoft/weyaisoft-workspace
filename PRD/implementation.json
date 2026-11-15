@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 101,
+  "revision": 102,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37532,11 +37532,11 @@
     },
     {
       "id": "IMP-0107",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4 step 4: the four OAuth 2 presets with their fakes and marks",
       "description": "Builds: ARC-0108, and its share of ARC-0109 and ARC-0110 (REQ-0174, REQ-0175). discord(), facebook(), x() and spotify(), each a root export of core, with its endpoints and profile map written in code, its credentials by the naming rule, and every item marked confirm settled from the provider's own documentation with the source recorded; one fake provider mode per preset that reproduces its quirk (Discord's avatar URL built from the id and the hash, Facebook's Graph fields, X's PKCE and profile path, Spotify's profile) and a sign-in test per preset that checks the mapped profile; and each brand's official mark downloaded from the brand's own page, its usage rules read, and shipped unmodified as a data URI of at most 8 KB, or the letter tile with the source and the rule recorded in TRADEMARKS.md and beside the constant in logos.ts. Build order (review 15 section 4, REQ-0176): IMP-0105 to IMP-0107 (gap 5) touch provider files only and run alongside IMP-0100 to IMP-0104; the machinery IMP-0105 comes before the presets IMP-0106 and IMP-0107, which do not depend on each other. Depends on: IMP-0105. Paths it may change: packages/core/src/providers/**, packages/core/test/**, TRADEMARKS.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core test/providers passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the machinery was reviewed with IMP-0105 and the author rated each preset's map as a normal review (review 15 section 3). Tests it writes: TST-0175, and the four marks added to TST-0174. TST-0176, the owner's check, is his own and blocks nothing.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -37654,11 +37654,21 @@
           "review_note": "Read IMP-0105 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/oauth2-presets.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 4 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built on 2026-11-15 and merged (branch head d6edd6ab): discord(), facebook(), x() and spotify() as root exports of core, each a small file beside github() built through a package-private oauth2Preset(), which adds a fixed user-info query (Facebook's fields, X's user.fields) and the mark to what oauth2() builds; oauth2() itself behaves as before. Settled from each provider's own documentation, with the addresses in each file's header: Discord API v10 with the avatar address built from the id and the hash; Facebook Graph v27.0, the token call sent as a POST form so the secret is not in an address; X with Basic auth, the profile from /2/users/me and no email asked; Spotify from /v1/me. Rulings of review 15 section 5 built by reviewer A: spotify() keys the account on account_id, with id as the login for display only, the email never marked verified, and a profile without account_id refused with no fallback; x() keeps the provider id twitter (callback {publicUrl}/twitter/callback, variables EVO_AUTH_TWITTER_CLIENT_ID and EVO_AUTH_TWITTER_CLIENT_SECRET), the function is x() and the button reads X. None of the four ships a mark: the brands' pages do not allow it on a sign-in button without permission or could not be read, so each shows the letter tile, with the source, date and rule in logos.ts and TRADEMARKS.md; nothing was downloaded. Review: normal size; reviewer A fixed the two rulings in d6edd6ab and found nothing else; reviewer B read that commit and answered Clean. Checks the lead ran on the merged code, all exit 0 (temp/merge-oauth2-presets.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1, pnpm check:docs, pnpm check:snippets, pnpm lint, node tests/acceptance/exports/check-exports.mjs. No browser run and no real provider: whether each service accepts the PKCE S256 challenge core always sends, and Facebook's token call as a POST, is not proven. Triage, not fixed: packages/core/src/providers/oauth2.ts oauth2Preset cannot map a member of a list, so Spotify's avatar is not read; packages/core/src/providers/facebook.ts Graph v27.0 is pinned and will age; packages/core/test-support/fake-github.ts the fake that serves the four quirks bears GitHub's name; Facebook's picture.data.url shape is inferred and the address expires."
         }
       ]
     },
@@ -37843,8 +37853,8 @@
         {
           "id": "IMP-0107",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0107 r1: the four presets as built."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0107 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -40194,8 +40204,8 @@
         {
           "id": "IMP-0107",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0107 r1: builds the four marks and extends this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0107 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -40208,11 +40218,11 @@
     },
     {
       "id": "TST-0175",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The four OAuth 2 presets each sign in against their own fake and map the profile",
       "description": "Layer: core, with one fake OAuth 2 provider mode per preset. Proves: REQ-0174 (ARC-0108, ARC-0110). How: run the provider conformance suite and a sign-in for discord(), facebook(), x() and spotify(), each against the fake that reproduces its quirk. Passes when: every preset signs in and creates a session; discord()'s avatar URL is built from the id and the avatar hash; facebook() asks for the fields id, name, email and picture; x() sends a PKCE challenge, reads its profile from /2/users/me and asks for no email; spotify() reads /v1/me; each finds the account by (provider, providerUserId) only and keeps an email as display data. Written by IMP-0107.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -40302,15 +40312,25 @@
         {
           "id": "IMP-0107",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0107 r1: the task that builds the presets and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0107 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/oauth2-presets.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0107 and merged: packages/core/test/providers/oauth2-presets.test.ts signs in with each of the four against the fake's mode for it and checks the mapped profile, including Spotify keyed on account_id and refused without it. The lead ran pnpm test:core --bail 1 on the merged code, exit 0 (temp/merge-oauth2-presets.log)."
         }
       ]
     },
@@ -40422,8 +40442,8 @@
         {
           "id": "IMP-0107",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0107 r1: the four presets as built."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0107 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
