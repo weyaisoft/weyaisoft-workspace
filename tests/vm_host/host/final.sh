@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # IMP-0010 final VM run on one build, from a fresh database: TST-0007, TST-0014 (automated), menu without focus,
 # field focus, edit-mode move written back, capture exclusion after a window is shown again.
-cd ~/synhud-imp10 || exit 1
+cd "$(dirname "$0")" || exit 1; export VM=${VM:-synhud-imp10}
 G=./g.sh
 step() { echo; echo "=== $*"; }
 step "fresh start: database removed, tokens issued again"
 $G run svc stop
-timeout 120 env PATH=$HOME/.local/bin:$PATH CUA_TELEMETRY_ENABLED=off cua sb exec -i synhud-imp10 -- powershell.exe -NoProfile -Command "Remove-Item -Force C:/hud/app/runtime/* -ErrorAction SilentlyContinue; Remove-Item -Force C:/hud/grant.txt -ErrorAction SilentlyContinue; 'runtime emptied'" </dev/null | tail -1
+timeout 120 env PATH=$HOME/.local/bin:$PATH CUA_TELEMETRY_ENABLED=off cua sb exec -i $VM -- powershell.exe -NoProfile -Command "Remove-Item -Force C:/hud/app/runtime/* -ErrorAction SilentlyContinue; Remove-Item -Force C:/hud/grant.txt -ErrorAction SilentlyContinue; 'runtime emptied'" </dev/null | tail -1
 $G run tokens
 step "TST-0007 a: the HUD starts hidden while typing goes into Notepad"
 $G run focusnotepad
@@ -60,14 +60,14 @@ $G run hover 900 650
 step "edit mode: the owner's click on Edit, a drag of the Programs bar, written to its record"
 $G run agent owner describe "node=hud.programs" | cut -c1-170
 $G run focusnotepad
-python3 qclick.py synhud-imp10 938 38  # Real input: an in-guest click on a dock acts as nobody.
+python3 qclick.py $VM 938 38  # Real input: an in-guest click on a dock acts as nobody.
 sleep 2
 $G shot 25-edit
-python3 qclick.py synhud-imp10 610 677 --to 310 577
+python3 qclick.py $VM 610 677 --to 310 577
 $G run fgnow
 $G run agent owner describe "node=hud.programs" | cut -c1-170
 $G shot 26-moved
-python3 qclick.py synhud-imp10 938 70
+python3 qclick.py $VM 938 70
 sleep 2
 $G run huds | grep programs
 $G shot 27-edit-off
@@ -82,7 +82,7 @@ $G shot 28-ask
 $G run cap cap28-ask 491 307
 $G run agent owner answer "ask_id=$ASK"
 step "TST-0014: a hardware click on Approve (through QEMU; in-guest clicks are injected and never answer); the grant works once; again it is refused"
-python3 qclick.py synhud-imp10 545 388; sleep 1.5
+python3 qclick.py $VM 545 388; sleep 1.5
 $G run fgnow
 $G run agent alpha answer "ask_id=$ASK"
 $G run agent alpha answer "ask_id=$ASK"
@@ -94,7 +94,7 @@ step "the ask window shown again stays out of captures"
 $G run huds | grep ask
 $G shot 29-ask-again
 $G run cap cap29-ask-again 491 307
-python3 qclick.py synhud-imp10 545 430
+python3 qclick.py $VM 545 430
 sleep 1
 step "a dock put away and shown again by an agent (its raise) stays out of captures"
 $G run agent owner act "node=hud.notifications,action=hide"
