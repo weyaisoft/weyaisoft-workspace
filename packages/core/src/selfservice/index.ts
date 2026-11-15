@@ -283,8 +283,16 @@ export async function checkCaller(c: Context, claims: AccessTokenClaims): Promis
 
 /** One self_service hit for the caller's session: null when admitted, otherwise the rate_limited refusal. */
 export async function countSelfService(c: Context, caller: Caller): Promise<Response | null> {
+  return countSelfServiceFor(c, caller.sessionId);
+}
+
+/**
+ * One self_service hit keyed on `subject`: the caller's session, or the challenge's user for set-up during sign-in
+ * (review 16 section 17 point 2). Null when admitted, otherwise the rate_limited refusal.
+ */
+export async function countSelfServiceFor(c: Context, subject: string): Promise<Response | null> {
   const { limit, windowSeconds } = c.config.rateLimits.self_service;
-  const answer = await c.storage.hitRateLimit(bucketKey("self_service", caller.sessionId), limit, windowSeconds);
+  const answer = await c.storage.hitRateLimit(bucketKey("self_service", subject), limit, windowSeconds);
   if (answer?.outcome === "rate_limited") return refuse(c, "rate_limited", answer.retryAfterSeconds);
   if (answer?.outcome !== "allowed") throw new Error("hitRateLimit gave an outcome the storage interface does not name");
   return null;

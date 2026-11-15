@@ -420,6 +420,8 @@ export function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
       return flows.sweepEmailChallenges(tx);
     case "sweepSecondFactors":
       return flows.sweepSecondFactors(tx);
+    case "sweepSignInChallenges":
+      return flows.sweepSignInChallenges(tx);
     case "sendEmailChallenge":
       throw new Error("the email job is not a storage operation: the job runner runs it with its emailJob option");
     default:

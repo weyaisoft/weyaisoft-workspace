@@ -75,6 +75,8 @@ export function defaultStorageSettings(): StorageSettings {
     authEventsRetentionSeconds: settingDefault("authEvents.retentionSeconds"),
     signInAccountLimit: bucketDefault("sign_in_account"),
     sessionRefreshLimit: bucketDefault("session_refresh"),
+    // secondFactor.enabled, secondFactor.required and passkeys.enabled are off by default.
+    secondFactor: { enabled: false, required: false, passkeys: false },
   };
 }
 
@@ -427,6 +429,8 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
               return flow.sweepEmailChallenges(tx);
             case "sweepSecondFactors":
               return flow.sweepSecondFactors(tx);
+            case "sweepSignInChallenges":
+              return flow.sweepSignInChallenges(tx);
             default:
               throw new Error("jobs.runNext: the job names no storage operation");
           }

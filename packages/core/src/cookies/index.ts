@@ -18,6 +18,8 @@ export interface CookieNames {
   readonly passkey: string;
   /** The email challenge's sealed id, binding and bucket subject (ARC-0095): the browser that asked for a code. */
   readonly email: string;
+  /** The pending sign-in's sealed challenge id and binding (ARC-0116): the browser that passed the first factor. */
+  readonly signin: string;
 }
 
 /** What sign-in, the handshake and POST {basePath}/token write: session, refresh and uat together. */
@@ -47,6 +49,8 @@ export interface ReadCookies {
   readonly passkey: string | null;
   /** The email cookie (ARC-0095). */
   readonly email: string | null;
+  /** The pending sign-in cookie (ARC-0116). */
+  readonly signin: string | null;
   readonly refresh: readonly string[];
 }
 
@@ -107,6 +111,10 @@ export interface AuthCookieJar {
   email(sealedChallenge: string): string;
   /** The cleared email cookie. */
   clearEmail(): string;
+  /** The pending sign-in cookie holding a challenge's sealed id and binding, Max-Age 600 (ARC-0116). */
+  signin(sealedChallenge: string): string;
+  /** The cleared pending sign-in cookie. */
+  clearSignin(): string;
   /** Reads the auth cookies of a Cookie header (null or absent: no cookies). */
   read(header: string | null | undefined): ReadCookies;
   /** The refresh values carrying the session id in uat, with no storage lookup (REQ-0081 H1, H2). */
@@ -148,6 +156,8 @@ const PASSKEY_MAX_AGE = 120;
 export const FORM_USER_MAX_AGE = 60;
 /** The email cookie's life: the challenge's own, 10 minutes (review 15 section 1). */
 const EMAIL_MAX_AGE = 600;
+/** The pending sign-in cookie's life: the challenge's own, 10 minutes (ARC-0116). */
+const SIGNIN_MAX_AGE = 600;
 
 // RFC 6265 cookie-octet: visible ASCII except double quote, comma, semicolon and backslash. Anything else in a
 // value is refused rather than encoded, so a bug upstream cannot add an attribute.
@@ -220,6 +230,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     oauth: `${host}${prefix}_oauth`,
     passkey: `${host}${prefix}_passkey`,
     email: `${host}${prefix}_email`,
+    signin: `${host}${prefix}_signin`,
   });
 
   const session: CookieSpec = { name: names.session, path: "/", httpOnly: true };
@@ -240,6 +251,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     return found;
   }
   const emailSpec: CookieSpec = { name: names.email, path: "/", httpOnly: true };
+  const signinSpec: CookieSpec = { name: names.signin, path: "/", httpOnly: true };
 
   // Values reaching here are checked or built by this module; clearing writes an empty value.
   function write(spec: CookieSpec, value: string, maxAge: number): string {
@@ -280,7 +292,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
         const value = trimSpaceTab(pair.slice(eq + 1));
         if (name === names.refresh) {
           refreshValues.push(value);
-        } else if (name === names.session || name === names.uat || name === names.oauth || name === names.passkey || name === names.email) {
+        } else if (name === names.session || name === names.uat || name === names.oauth || name === names.passkey || name === names.email || name === names.signin) {
           counts.set(name, (counts.get(name) ?? 0) + 1);
           values.set(name, value);
         }
@@ -293,6 +305,7 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
       oauth: single(names.oauth),
       passkey: single(names.passkey),
       email: single(names.email),
+      signin: single(names.signin),
       refresh: Object.freeze(refreshValues),
     });
   }
@@ -341,6 +354,8 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     carriesFormUser: (header: string | null | undefined): boolean => formUserValues(header).length > 0,
     email: (sealedChallenge: string): string => write(emailSpec, requireValue(sealedChallenge, "the sealed challenge"), EMAIL_MAX_AGE),
     clearEmail: (): string => clear(emailSpec),
+    signin: (sealedChallenge: string): string => write(signinSpec, requireValue(sealedChallenge, "the sealed challenge"), SIGNIN_MAX_AGE),
+    clearSignin: (): string => clear(signinSpec),
     read,
     refreshCandidates,
     verifiedCandidates,

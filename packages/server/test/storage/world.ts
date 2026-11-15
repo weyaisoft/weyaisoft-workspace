@@ -85,6 +85,7 @@ export async function createWorld(options: { readonly storage?: (storage: Storag
     authEventsRetentionSeconds: config.authEvents.retentionSeconds,
     signInAccountLimit: config.rateLimits.sign_in_account,
     sessionRefreshLimit: config.rateLimits.session_refresh,
+    secondFactor: { enabled: config.secondFactor.enabled, required: config.secondFactor.required, passkeys: config.passkeys.enabled },
   };
   const path = freshPath();
   const adapter = openAdapter({ now: () => Date.now() }, path);

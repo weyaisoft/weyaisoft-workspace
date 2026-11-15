@@ -47,6 +47,7 @@
 import { answerReverified, callerRefresh } from "../selfservice/reverified.js";
 import { boundUserAgent } from "../oauth/callback.js";
 import { issueSession } from "../pipeline/index.js";
+import { pendingAnswer } from "../second-factor/pending.js";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../passwords/hash.js";
 import { checkPassword } from "../passwords/rules.js";
 import { accountSubject, bucketKey } from "../ratelimit/index.js";
@@ -244,6 +245,10 @@ async function signInPassword(run: PasswordRun, request: Request): Promise<Respo
       case "issued":
         run.c.logger("password.signed_in");
         return success({ accessToken: result.accessToken, expiresAt: result.expiresAt }, [...result.setCookie]);
+      case "pending":
+        // A second step applies (ARC-0117): no token, only the pending cookie and the step, built as the GET builds it.
+        run.c.logger("password.second_factor");
+        return success({ secondFactor: pendingAnswer(result.pending) }, [...result.setCookie]);
       case "transient":
         return result.code === "rate_limited" ? refuse(run.c, "rate_limited", result.retryAfterSeconds) : refuse(run.c, result.code);
       case "refused":
@@ -319,6 +324,11 @@ async function resetComplete(run: PasswordRun, request: Request): Promise<Respon
     case "issued":
       run.c.logger("password.reset");
       return success({ accessToken: result.accessToken, expiresAt: result.expiresAt }, [...result.setCookie, run.cookies.clearEmail()]);
+    case "pending":
+      // The password is saved and the other sessions ended; this browser is signed in only after the second step
+      // (review 16 section 14 point 12).
+      run.c.logger("password.reset_second_factor");
+      return success({ secondFactor: pendingAnswer(result.pending) }, [...result.setCookie, run.cookies.clearEmail()]);
     case "refused":
       return codeRefused(run, "challenge_refused");
     case "transient":

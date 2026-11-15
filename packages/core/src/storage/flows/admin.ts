@@ -37,7 +37,7 @@ import type { IndexRange, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { EMAIL_PROVIDER } from "./email.js";
 import { sessionIsLive } from "./match.js";
-import { requireActor } from "./revoke.js";
+import { cancelPendingSignIns, requireActor } from "./revoke.js";
 import { secondFactorView } from "./second-factor.js";
 import { LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT } from "./session.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
@@ -135,8 +135,9 @@ async function userUpdated(tx: Transaction, caller: string, userId: string): Pro
  * Bans a user (ARC-0013, ARC-0036). No user row, or a user marked deleted, is `not_found`. A user already banned is
  * `banned` with nothing written and nothing recorded: the first ban time stands. Otherwise one user-row write sets
  * bannedAt, revokedAllAt and updatedAt to now, which ends every session of the user at once through sessionIsLive, and
- * the operation records user_banned and session_revoked (the user id, no session id, reason ban). It reads and writes
- * no session row, so the cost is the same whatever the number of sessions. `userId` must be a non-empty string;
+ * the operation cancels every pending sign-in of the user (cancelPendingSignIns) and records user_banned and
+ * session_revoked (the user id, no session id, reason ban). It reads and writes no session row, so the cost is the same
+ * whatever the number of sessions. `userId` must be a non-empty string;
  * anything else is a TypeError naming it, before any read. `actorUserId`, which only an admin route passes, is written
  * on both events as the admin who acted.
  */
@@ -149,6 +150,7 @@ export async function banUser(tx: Transaction, userId: string, actorUserId?: str
   if (user.bannedAt !== undefined) return { outcome: "banned" };
   const now = tx.now();
   await tx.patch("users", user._id, { bannedAt: now, revokedAllAt: now, updatedAt: now });
+  await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "user_banned", userId: user._id }, actorUserId);
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "ban" }, actorUserId);
   await userUpdatedSlot(tx, "banUser", user._id);

@@ -44,10 +44,10 @@ import type {
 import type { EmailChallengePurpose, SecondFactorDoc, SessionDoc, UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
-import { EMAIL_CHALLENGE_LIFETIME_MS, EMAIL_PROVIDER, ensureEmailChallengeSweep } from "./email.js";
+import { EMAIL_NOTICE_LIFETIME_MS, EMAIL_PROVIDER, ensureEmailChallengeSweep } from "./email.js";
 import { sessionIsLive } from "./match.js";
 import { recentlyVerified, requireMaxAge } from "./passkey.js";
-import { revokeForRemovedCredential } from "./revoke.js";
+import { cancelPendingSignIns, revokeForRemovedCredential } from "./revoke.js";
 
 /** The one kind of second factor a row holds today: an authenticator app's codes. */
 export const SECOND_FACTOR_KIND = "totp";
@@ -170,8 +170,8 @@ type NoticePurpose = Extract<
 /**
  * Starts a second-factor notice inside the operation that made the change (ARC-0094, ARC-0119): when the user has an
  * email account, a row of the notice's purpose for its address, with no code, no link and an empty binding, so no proof
- * matches it, and the email job scheduled with its id. Nothing when the user has no email account. It voids no earlier
- * row: each change is told of.
+ * matches it, lasting EMAIL_NOTICE_LIFETIME_MS (7 days, review 16 section 16 point 3), and the email job scheduled with
+ * its id. Nothing when the user has no email account. It voids no earlier row: each change is told of.
  */
 async function startNotice(tx: Transaction, userId: string, purpose: NoticePurpose, codesLeft?: number): Promise<void> {
   const held = await tx.query("accounts", "by_userId", { eq: [userId], limit: USER_ACCOUNTS_LIMIT });
@@ -184,7 +184,7 @@ async function startNotice(tx: Transaction, userId: string, purpose: NoticePurpo
     attempts: 0,
     binding: "",
     ...(codesLeft === undefined ? {} : { codesLeft }),
-    expiresAt: tx.now() + EMAIL_CHALLENGE_LIFETIME_MS,
+    expiresAt: tx.now() + EMAIL_NOTICE_LIFETIME_MS,
   });
   await tx.schedule(0, { operation: "sendEmailChallenge", challengeId });
   await ensureEmailChallengeSweep(tx);
@@ -312,6 +312,7 @@ export async function confirmSecondFactor(
   }
   if (hashes !== null || row.pendingSecretSealed !== sealed || !stillPending(row.pendingCreatedAt, now)) return REFUSED;
   await tx.patch("secondFactors", row._id, { secretSealed: sealed, lastUsedStep: matched, pendingSecretSealed: undefined, pendingCreatedAt: undefined });
+  await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "second_factor_replaced", userId: user._id });
   if (sends) await startNotice(tx, user._id, "authenticator_replaced");
   return { outcome: "replaced" };

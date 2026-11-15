@@ -44,7 +44,7 @@ import {
 } from "../storage/index.js";
 // The passkey operations' input types are not names of the storage entry: an adapter needs only the record and
 // answer types (ARC-0076, ARC-0077).
-import type { EmailProof, PasskeyAssertion, PasskeyRegistration } from "../storage/operations.js";
+import type { EmailProof, PasskeyAssertion, PasskeyRegistration, SecondStepProof } from "../storage/operations.js";
 import { prefixRange } from "../storage/records.js";
 
 /** The test functions the suite needs; vitest's describe and it fit. */
@@ -448,6 +448,16 @@ export function runStorageContract(
           secretSealed: base64urlEncode(randomBytes(55)),
           lastUsedStep: null,
           backupCodeHashes: [],
+          createdAt: now,
+        }),
+        signInChallenges: await tx.insert("signInChallenges", {
+          challengeId: "c".repeat(22),
+          userId: "users:1",
+          firstFactor: "password",
+          bindingHash: "b".repeat(43),
+          attempts: 0,
+          setupOnly: false,
+          expiresAt: now + 1,
           createdAt: now,
         }),
       }));
@@ -3832,6 +3842,469 @@ export function runStorageContract(
         await refused(adapter.reverifyWithSecondFactor(ada.sessionId, { method: "sms", code: "123456" } as never, true), "a method other than authenticator or backup_code");
       },
     );
+    // ---- the second step at sign-in (TST-0187, TST-0189, ARC-0116 to ARC-0118; review 16 sections 2, 5, 6 and 13 to 16) ----
+
+    const CHALLENGE_FLOWS: readonly OperationName[] = [
+      ...SECOND_FACTOR_FLOWS,
+      "readSignInChallenge",
+      "completeSignInChallenge",
+      "cancelSignInChallenge",
+      "sweepSignInChallenges",
+      "passwordSignIn",
+    ];
+    /** secondFactor.enabled on, with passkeys on, and required as given. */
+    const twoStep = (required = false): StorageContractOptions => ({ settings: { secondFactor: { enabled: true, required, passkeys: true } } });
+    /** The slot a route gives a first factor's sign-in: a challenge id, a binding's hash and the redirect. */
+    const slotOf = (redirect: string | null = "/after") => ({ challengeId: newSessionId(), bindingHash: randomHash(), redirect });
+    /** The two second-factor buckets a wrong attempt counts in, for one user and one address. */
+    const stepBuckets = (userId: string) => [
+      { key: `second_factor_user:${userId}`, limit: 10, windowSeconds: 900 },
+      { key: "second_factor_address:contract-address", limit: 30, windowSeconds: 900 },
+    ];
+    /** A password sign-in of the account with a slot: the first factor of most of the cases below. */
+    const firstFactor = async (adapter: StorageContractAdapter, accountId: string, slot: ReturnType<typeof slotOf>, address = "ada@example.com") =>
+      adapter.passwordSignIn(accountId, CONTRACT_PASSWORD_HASH, null, await accountSubject("email", address), "contract-agent", null, newSessionId(), await nonceHash(newNonce()), slot);
+    /** The second step, with a fresh session id and nonce. */
+    const secondStep = async (adapter: StorageContractAdapter, slot: ReturnType<typeof slotOf>, proof: SecondStepProof, userId: string, sessionId = newSessionId()) =>
+      adapter.completeSignInChallenge(slot.challengeId, slot.bindingHash, proof, stepBuckets(userId), "contract-agent", null, sessionId, await nonceHash(newNonce()));
+    const challengeRows = (adapter: StorageContractAdapter) => rows(adapter, "signInChallenges");
+    const sessionsOf = async (adapter: StorageContractAdapter, userId: string) => (await rows(adapter, "sessions")).filter((row) => row.userId === userId);
+    const signInEventsOf = async (adapter: StorageContractAdapter, userId: string) =>
+      (await rows(adapter, "authEvents")).filter((event) => event.userId === userId && event.type === "sign_in").length;
+
+    always("TST-0187: keeps one signInChallenges row per challenge id and reads it through each index", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      const row = (challengeId: string, userId: string, expiresAt: number) => ({
+        challengeId,
+        userId,
+        firstFactor: "password" as const,
+        bindingHash: "b".repeat(43),
+        attempts: 0,
+        setupOnly: false,
+        expiresAt,
+        createdAt: now,
+      });
+      await adapter.transact(async (tx) => {
+        await tx.insert("signInChallenges", row("a".repeat(22), "users:1", now + 10));
+        await tx.insert("signInChallenges", row("b".repeat(22), "users:2", now + 5));
+      });
+      await refused(adapter.transact((tx) => tx.insert("signInChallenges", row("a".repeat(22), "users:3", now + 1))), "a second row with one challenge id");
+      const read = await adapter.transact(async (tx) => [
+        (await tx.query("signInChallenges", "by_challengeId", { eq: ["b".repeat(22)] })).map((each) => each.userId),
+        (await tx.query("signInChallenges", "by_userId", { eq: ["users:1"] })).map((each) => each.challengeId),
+        (await tx.query("signInChallenges", "by_expiresAt", { lte: now + 5 })).map((each) => each.userId),
+      ]);
+      same(read, [["users:2"], ["a".repeat(22)], ["users:2"]], "the reads through by_challengeId, by_userId and by_expiresAt");
+    });
+
+    contractCase("TST-0189: the one decision: off signs in as before; on asks a user with an authenticator, not one with a passkey alone; required asks everyone", CHALLENGE_FLOWS, async () => {
+      // Off: a sign-in with a slot is a session, and no row is made.
+      const off = createAdapter({});
+      const plain = await passwordUser(off, "ada@example.com");
+      await enrolled(off, plain);
+      same((await firstFactor(off, plain.accountId, slotOf())).outcome, "signed_in", "secondFactor.enabled off");
+      same(await challengeRows(off), [], "no challenge while it is off");
+
+      // On: a passkey alone signs in; an authenticator is asked for, with the passkey offered beside it.
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const bob = await passwordUser(adapter, "bob@example.com");
+      await adapter.transact((tx) => tx.insert("passkeys", passkeyRow(bob.userId, randomHash(), tx.now())));
+      same((await firstFactor(adapter, bob.accountId, slotOf(), "bob@example.com")).outcome, "signed_in", "a passkey alone does not turn two-step on");
+      await enrolled(adapter, ada);
+      const sessionsBefore = (await sessionsOf(adapter, ada.userId)).length;
+      const eventsBefore = await signInEventsOf(adapter, ada.userId);
+      const slot = slotOf();
+      const asked = await firstFactor(adapter, ada.accountId, slot);
+      check(asked.outcome === "second_factor", `a user with an authenticator: expected second_factor, got ${asked.outcome}`);
+      same(
+        [asked.pending.challengeId, asked.pending.step, asked.pending.methods, asked.pending.firstFactor, asked.pending.email],
+        [slot.challengeId, "verify", ["authenticator", "backup_code"], "password", "ada@example.com"],
+        "the pending challenge",
+      );
+      same([(await sessionsOf(adapter, ada.userId)).length, await signInEventsOf(adapter, ada.userId)], [sessionsBefore, eventsBefore], "no session and no sign_in event");
+      const [stored] = await challengeRows(adapter);
+      // Measured against the row's own creation time: an adapter's clock may move on between the call and this read.
+      same([asked.pending.expiresAt, (stored?.expiresAt ?? 0) - (stored?.createdAt ?? 0)], [stored?.expiresAt, 600_000], "ten minutes from the first factor");
+      same(
+        [stored?.userId, stored?.firstFactor, stored?.attempts, stored?.redirect, stored?.setupOnly, stored?.bindingHash === slot.bindingHash],
+        [ada.userId, "password", 0, "/after", false, true],
+        "the stored row",
+      );
+      await adapter.transact((tx) => tx.insert("passkeys", passkeyRow(ada.userId, randomHash(), tx.now())));
+      const both = await adapter.readSignInChallenge(slot.challengeId, slot.bindingHash);
+      same(both.outcome === "found" ? both.pending.methods : both.outcome, ["authenticator", "backup_code", "passkey"], "the passkey offered beside the authenticator");
+      // A sign-in that needs a step and gives no slot is a fault: nothing is written.
+      const before = (await rows(adapter, "signInChallenges")).length;
+      await refused(adapter.passwordSignIn(ada.accountId, CONTRACT_PASSWORD_HASH, null, await accountSubject("email", "ada@example.com"), "contract-agent", null, newSessionId(), await nonceHash(newNonce())), "no slot");
+      same((await rows(adapter, "signInChallenges")).length, before, "no row without a slot");
+
+      // Required: a passkey alone asks for the passkey; nothing at all asks for set-up.
+      const strict = createAdapter(twoStep(true));
+      const carol = await signIn(strict, profile()).catch(() => null);
+      check(carol === null, "under required a sign-in with no slot is refused");
+      const dora = await strict.completeSignIn(profile(), await subjectOf(profile()), "contract-agent", null, newSessionId(), await nonceHash(newNonce()), slotOf(null));
+      check(dora.outcome === "second_factor", `a provider user with nothing: expected second_factor, got ${dora.outcome}`);
+      same([dora.pending.step, dora.pending.methods, dora.pending.firstFactor, dora.pending.email, dora.pending.login], ["set_up", ["authenticator"], "provider", null, "contract-user"], "set-up for a user with nothing");
+      const [doraRow] = await challengeRows(strict);
+      same([doraRow?.setupOnly, doraRow?.provider, doraRow?.redirect], [true, "github", undefined], "the set-up row");
+      await strict.transact((tx) => tx.insert("passkeys", passkeyRow(dora.pending.userId, randomHash(), tx.now())));
+      const again = await strict.completeSignIn(profile(), await subjectOf(profile()), "contract-agent", null, newSessionId(), await nonceHash(newNonce()), slotOf());
+      same(again.outcome === "second_factor" ? again.pending.step : again.outcome, "set_up", "another new user under required");
+    });
+
+    contractCase("TST-0187: the read and the second step refuse another browser without counting, and an expired challenge; the sweep removes it", CHALLENGE_FLOWS, async () => {
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const { secretSealed } = await enrolled(adapter, ada);
+      const slot = slotOf();
+      await firstFactor(adapter, ada.accountId, slot);
+      same(await adapter.readSignInChallenge(slot.challengeId, randomHash()), { outcome: "mismatch" }, "another browser's binding");
+      same(await adapter.readSignInChallenge(newSessionId(), slot.bindingHash), { outcome: "expired" }, "an unknown id");
+      same(await secondStep(adapter, { ...slot, bindingHash: randomHash() }, { method: "authenticator", secretSealed, step: null }, ada.userId), { outcome: "mismatch" }, "a step from another browser");
+      same((await challengeRows(adapter))[0]?.attempts, 0, "another browser counts no attempt");
+      same((await rows(adapter, "rateLimits")).length, (await rows(adapter, "rateLimits")).filter((row) => !row.key.startsWith("second_factor")).length, "and hits no bucket");
+      same(await adapter.cancelSignInChallenge(slot.challengeId, randomHash()), { outcome: "not_found" }, "another browser cannot cancel");
+      // To the row's own expiry, ten minutes after it was written: an adapter's clock may have moved on since the call.
+      const [written] = await challengeRows(adapter);
+      same(written === undefined ? null : written.expiresAt - written.createdAt, 600_000, "a challenge lasts ten minutes");
+      adapter.clock.advance((written?.expiresAt ?? 0) - adapter.clock.now());
+      same(await adapter.readSignInChallenge(slot.challengeId, slot.bindingHash), { outcome: "expired" }, "after ten minutes");
+      same(await secondStep(adapter, slot, { method: "authenticator", secretSealed, step: 2000 }, ada.userId), { outcome: "expired" }, "a right code after ten minutes");
+      same((await rows(adapter, "cleanupJobs")).some((row) => row.key === "signin_challenges_sweep"), true, "the sweep started when the row was made");
+      same(swept(await adapter.sweepSignInChallenges()), ["swept", 1, false], "the sweep");
+      same(await challengeRows(adapter), [], "swept");
+      same((await rows(adapter, "cleanupJobs")).some((row) => row.key === "signin_challenges_sweep"), false, "the guard cleared with none left");
+    });
+
+    contractCase("TST-0187: a wrong step counts on the row and in both buckets, the fifth voids it, and the password's count is untouched", CHALLENGE_FLOWS, async () => {
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const { secretSealed } = await enrolled(adapter, ada);
+      const slot = slotOf();
+      await firstFactor(adapter, ada.accountId, slot);
+      const wrongs = [
+        { method: "authenticator", secretSealed, step: null },
+        { method: "backup_code", hash: randomHash(), notify: true },
+        { method: "backup_code", hash: null, notify: true },
+        { method: "authenticator", secretSealed, step: 999 },
+      ] as const;
+      for (const [index, wrong] of wrongs.entries()) {
+        same(await secondStep(adapter, slot, wrong, ada.userId), { outcome: "wrong_code", retryAfterSeconds: null }, `wrong attempt ${index + 1}`);
+        same((await challengeRows(adapter))[0]?.attempts, index + 1, `the count after attempt ${index + 1}`);
+      }
+      const counts = async () =>
+        (await rows(adapter, "rateLimits")).filter((row) => row.key.startsWith("second_factor")).map((row) => [row.key.split(":")[0], row.count]);
+      same(await counts(), [["second_factor_user", 4], ["second_factor_address", 4]], "both buckets count each wrong attempt alike");
+      same(await secondStep(adapter, slot, { method: "passkey", assertion: null }, ada.userId), { outcome: "too_many_attempts" }, "the fifth, a refused passkey response");
+      same(await challengeRows(adapter), [], "the fifth voids the row");
+      same(await secondStep(adapter, slot, { method: "authenticator", secretSealed, step: 5000 }, ada.userId), { outcome: "expired" }, "a sixth request finds none");
+      same([(await passwordOf(adapter, ada.accountId))?.failedCount, (await factorRows(adapter, ada.userId)).length], [0, 1], "no turn-off and no password failure");
+    });
+
+    contractCase("TST-0187: a right code completes in one operation: the row deleted, the session made once, the redirect kept, and the code used up", CHALLENGE_FLOWS, async () => {
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const { secretSealed } = await enrolled(adapter, ada);
+      const slot = slotOf("/dashboard?tab=1");
+      await firstFactor(adapter, ada.accountId, slot);
+      const sessionId = newSessionId();
+      const events = await signInEventsOf(adapter, ada.userId);
+      const done = await secondStep(adapter, slot, { method: "authenticator", secretSealed, step: 1001 }, ada.userId, sessionId);
+      check(done.outcome === "signed_in", `the right code: expected signed_in, got ${done.outcome}`);
+      same([done.sessionId, done.userId, done.generation, done.redirect], [sessionId, ada.userId, 0, "/dashboard?tab=1"], "the session and the redirect");
+      same([await challengeRows(adapter), await live(adapter, sessionId), await signInEventsOf(adapter, ada.userId)], [[], true, events + 1], "the row gone, the session live, sign_in once");
+      // The same code on a new challenge is a replay.
+      const next = slotOf();
+      await firstFactor(adapter, ada.accountId, next);
+      same(await secondStep(adapter, next, { method: "authenticator", secretSealed, step: 1001 }, ada.userId), { outcome: "wrong_code", retryAfterSeconds: null }, "a code used before");
+      // Of two correct requests at once, one makes a session.
+      const both = await Promise.all([
+        secondStep(adapter, next, { method: "authenticator", secretSealed, step: 1002 }, ada.userId),
+        secondStep(adapter, next, { method: "authenticator", secretSealed, step: 1003 }, ada.userId),
+      ]);
+      same(both.map((each) => each.outcome).sort(), ["expired", "signed_in"], "two correct requests make one session");
+      same(await adapter.cancelSignInChallenge(next.challengeId, next.bindingHash), { outcome: "not_found" }, "nothing left to cancel");
+    });
+
+    contractCase("TST-0187: a backup code completes with its notice, a passkey completes for its own user only, a banned user is refused, and cancel deletes", CHALLENGE_FLOWS, async () => {
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const bob = await passwordUser(adapter, "bob@example.com");
+      const { hashes } = await enrolled(adapter, ada);
+      const slot = slotOf();
+      await firstFactor(adapter, ada.accountId, slot);
+      same((await secondStep(adapter, slot, { method: "backup_code", hash: hashes[0] as string, notify: true }, ada.userId)).outcome, "signed_in", "a backup code");
+      same((await noticesOf(adapter, ada.userId)).filter((notice) => notice[0] === "backup_code_used"), [["backup_code_used", "ada@example.com", true, 9]], "its notice with the count left");
+
+      // A passkey: another user's, or a counter that went back, is a wrong attempt; the user's own completes.
+      const own = randomHash();
+      const others = randomHash();
+      await adapter.transact(async (tx) => {
+        await tx.insert("passkeys", passkeyRow(ada.userId, own, tx.now()));
+        await tx.insert("passkeys", passkeyRow(bob.userId, others, tx.now()));
+      });
+      const assertion = (credentialIdHash: string, signCount: number, userHandle: string | null) => ({ credentialIdHash, signCount, backupEligible: true, backedUp: false, userHandle });
+      const second = slotOf();
+      await firstFactor(adapter, ada.accountId, second);
+      same((await secondStep(adapter, second, { method: "passkey", assertion: assertion(others, 9, bob.userId) }, ada.userId)).outcome, "wrong_code", "another user's passkey");
+      same((await secondStep(adapter, second, { method: "passkey", assertion: assertion(own, 9, bob.userId) }, ada.userId)).outcome, "wrong_code", "another user's handle");
+      same((await secondStep(adapter, second, { method: "passkey", assertion: assertion(own, 3, ada.userId) }, ada.userId)).outcome, "wrong_code", "a counter that went back");
+      same((await secondStep(adapter, second, { method: "passkey", assertion: assertion(own, 9, ada.userId) }, ada.userId)).outcome, "signed_in", "the user's own passkey");
+
+      // A set-up proof for a row that asks to verify changes nothing.
+      const third = slotOf();
+      await firstFactor(adapter, ada.accountId, third);
+      same(
+        await secondStep(adapter, third, { method: "set_up", secretSealed: sealedSecret(), step: 1, backupCodeHashes: backupHashes(), notify: false }, ada.userId),
+        { outcome: "wrong_step" },
+        "set-up on a verify row",
+      );
+      same((await challengeRows(adapter))[0]?.attempts, 0, "and counts nothing");
+      same(await adapter.cancelSignInChallenge(third.challengeId, third.bindingHash), { outcome: "cancelled" }, "cancel");
+      same(await challengeRows(adapter), [], "the row deleted");
+      // A user banned after their first factor: the ban cancels the step, so the step finds nothing (section 17 point 1).
+      const fourth = slotOf();
+      await firstFactor(adapter, ada.accountId, fourth);
+      await adapter.banUser(ada.userId);
+      same((await secondStep(adapter, fourth, { method: "backup_code", hash: hashes[1] as string, notify: true }, ada.userId)).outcome, "expired", "a banned user");
+    });
+
+    contractCase("TST-0189: under required a user with nothing sets up during sign-in, and the confirming code signs in", CHALLENGE_FLOWS, async () => {
+      const adapter = createAdapter(twoStep(true));
+      const slot = slotOf("/welcome");
+      const who = profile();
+      const first = await adapter.completeSignIn(who, await subjectOf(who), "contract-agent", null, newSessionId(), await nonceHash(newNonce()), slot);
+      check(first.outcome === "second_factor", `expected second_factor, got ${first.outcome}`);
+      const userId = first.pending.userId;
+      same(
+        await secondStep(adapter, slot, { method: "authenticator", secretSealed: sealedSecret(), step: 1 }, userId),
+        { outcome: "wrong_step" },
+        "a code to verify on a set-up row",
+      );
+      const secretSealed = sealedSecret();
+      same(await adapter.startSecondFactor({ userId }, secretSealed), { outcome: "started", replacing: false }, "set-up started for the challenge's user");
+      same(
+        (await secondStep(adapter, slot, { method: "set_up", secretSealed: sealedSecret(), step: 7, backupCodeHashes: backupHashes(), notify: false }, userId)).outcome,
+        "setup_refused",
+        "a secret that is not the one waiting",
+      );
+      const sessionId = newSessionId();
+      const done = await secondStep(adapter, slot, { method: "set_up", secretSealed, step: 7, backupCodeHashes: backupHashes(), notify: false }, userId, sessionId);
+      same(done.outcome === "signed_in" ? [done.sessionId, done.redirect] : done.outcome, [sessionId, "/welcome"], "the confirming code signs in");
+      same([(await factorRows(adapter, userId))[0]?.confirmedAt !== undefined, await challengeRows(adapter)], [true, []], "the factor confirmed, the row gone");
+    });
+
+    contractCase("TST-0187: a reset with a second step saves the password and ends every session, and signs nobody in", [...CHALLENGE_FLOWS, ...EMAIL_FLOWS, "completePasswordReset"], async () => {
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      await enrolled(adapter, ada);
+      const binding = base64urlEncode(randomBytes(16));
+      const started = await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: "ada@example.com", binding });
+      check(started.outcome === "started", "the reset challenge");
+      const sent = await sendPasswordChallenge(adapter, started, binding, false);
+      const newHash = passwordHashOf("N");
+      const slot = slotOf(null);
+      const sessionsBefore = (await sessionsOf(adapter, ada.userId)).length;
+      const reset = await adapter.completePasswordReset(
+        { kind: "code", ...sent, purposes: ["reset_password"] },
+        newHash,
+        await accountSubject("email", "ada@example.com"),
+        "contract-agent",
+        null,
+        newSessionId(),
+        await nonceHash(newNonce()),
+        slot,
+      );
+      same([reset.outcome, reset.outcome === "second_factor" ? reset.pending.firstFactor : null], ["second_factor", "reset"], "the reset leads to the step");
+      same([(await passwordOf(adapter, ada.accountId))?.hash === newHash, await live(adapter, ada.sessionId)], [true, false], "the password saved, the other session ended");
+      same((await sessionsOf(adapter, ada.userId)).length, sessionsBefore, "no new session");
+      same((await rows(adapter, "emailChallenges")).some((row) => row.purpose === "reset_password"), false, "the reset challenge used up");
+    });
+
+    contractCase(
+      "TST-0187: every operation that ends a user's sessions for a credential or access reason cancels that user's pending sign-ins, and a reset under a pending step keeps the one it made",
+      [
+        ...CHALLENGE_FLOWS,
+        ...EMAIL_FLOWS,
+        "completePasswordReset",
+        "changePassword",
+        "removeSecondFactor",
+        "banUser",
+        "revokeAllSessions",
+        "deleteUserStart",
+        "unlinkAccount",
+        "removePasskey",
+        "startAddEmail",
+        "completeAddEmail",
+      ],
+      async () => {
+        const adapter = createAdapter(twoStep());
+        const admin = await signIn(adapter);
+        let next = 0;
+        /** A new user with a password and an authenticator, and the account's address. */
+        const person = async () => {
+          next += 1;
+          const address = `user${next}@example.com`;
+          const signed = await passwordUser(adapter, address);
+          const factor = await enrolled(adapter, signed);
+          return { ...signed, address, ...factor };
+        };
+        type Person = Awaited<ReturnType<typeof person>>;
+        /** A first factor that stops at the second step: the slot its cookie would carry. */
+        const pendingFor = async (who: Person) => {
+          const slot = slotOf();
+          same((await firstFactor(adapter, who.accountId, slot, who.address)).outcome, "second_factor", `${who.address}'s first factor`);
+          return slot;
+        };
+        /** The user has no pending row left, and a step on the old challenge finds none. */
+        const cancelled = async (who: Person, slot: ReturnType<typeof slotOf>, what: string) => {
+          same((await challengeRows(adapter)).filter((row) => row.userId === who.userId), [], `${what}: the user's pending rows`);
+          same(await secondStep(adapter, slot, { method: "backup_code", hash: who.hashes[0] as string, notify: false }, who.userId), { outcome: "expired" }, `${what}: a step on the old challenge`);
+        };
+        // Another user's pending sign-in, which none of the operations below may touch.
+        const bystander = await person();
+        const theirs = await pendingFor(bystander);
+
+        const changer = await person();
+        const changing = await pendingFor(changer);
+        await reverified(adapter, changer.sessionId);
+        same(await adapter.changePassword(changer.sessionId, passwordHashOf("C"), CHANGE_WINDOW_SECONDS), { outcome: "changed" }, "a password change");
+        await cancelled(changer, changing, "a password change");
+
+        const removers = [
+          ["the person's own removal of the second factor", (who: Person) => ({ sessionId: who.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS })],
+          ["an admin's removal of the second factor", (who: Person) => ({ userId: who.userId, actorUserId: admin.userId })],
+          ["the command line's removal of the second factor", (who: Person) => ({ userId: who.userId, actorUserId: null })],
+        ] as const;
+        for (const [what, removerOf] of removers) {
+          const who = await person();
+          const slot = await pendingFor(who);
+          await reverified(adapter, who.sessionId);
+          same(await adapter.removeSecondFactor(removerOf(who), false), { outcome: "removed" }, what);
+          await cancelled(who, slot, what);
+        }
+
+        const replacer = await person();
+        await reverified(adapter, replacer.sessionId);
+        const newSecret = sealedSecret();
+        same(await adapter.startSecondFactor({ sessionId: replacer.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, newSecret), { outcome: "started", replacing: true }, "a replacement started");
+        const replacing = await pendingFor(replacer);
+        same(await adapter.confirmSecondFactor(replacer.userId, newSecret, 2000, null, false), { outcome: "replaced" }, "the authenticator replaced");
+        await cancelled(replacer, replacing, "a replaced authenticator");
+
+        const banned = await person();
+        const banning = await pendingFor(banned);
+        same(await adapter.banUser(banned.userId, admin.userId), { outcome: "banned" }, "a ban");
+        await cancelled(banned, banning, "a ban");
+
+        for (const [what, actor] of [
+          ["revoke-all by the person or the command line", undefined],
+          ["revoke-all by an admin", admin.userId],
+        ] as const) {
+          const who = await person();
+          const slot = await pendingFor(who);
+          same(await adapter.revokeAllSessions(who.userId, actor), { outcome: "revoked" }, what);
+          await cancelled(who, slot, what);
+        }
+
+        const deleted = await person();
+        const deleting = await pendingFor(deleted);
+        same((await adapter.deleteUserStart(deleted.userId)).outcome, "started", "a user deletion");
+        await cancelled(deleted, deleting, "a user deletion");
+
+        const unlinker = await person();
+        await adapter.transact((tx) =>
+          tx.insert("accounts", { userId: unlinker.userId, provider: "github", providerUserId: "gh-unlink", linkedAt: tx.now(), login: "gh-unlink", loginLower: "gh-unlink", emailVerified: false }),
+        );
+        const unlinking = await pendingFor(unlinker);
+        same(await adapter.unlinkAccount(unlinker.userId, { provider: "github", providerUserId: "gh-unlink" }, unlinker.sessionId), { outcome: "unlinked" }, "an unlink");
+        await cancelled(unlinker, unlinking, "an unlink");
+
+        const keyHolder = await person();
+        const keyId = await adapter.transact((tx) => tx.insert("passkeys", passkeyRow(keyHolder.userId, randomHash(), tx.now())));
+        const keying = await pendingFor(keyHolder);
+        await reverified(adapter, keyHolder.sessionId);
+        same(await adapter.removePasskey({ sessionId: keyHolder.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, keyId), { outcome: "removed" }, "a passkey removed");
+        await cancelled(keyHolder, keying, "a passkey removed");
+
+        const mover = await person();
+        const moveBinding = base64urlEncode(randomBytes(16));
+        await reverified(adapter, mover.sessionId);
+        const moveStarted = await adapter.startAddEmail(mover.sessionId, "moved@example.com", moveBinding, CHANGE_WINDOW_SECONDS);
+        check(moveStarted.outcome === "started", "the address change starts");
+        const moveSent = await sendPasswordChallenge(adapter, moveStarted, moveBinding, false);
+        const moving = await pendingFor(mover);
+        same(
+          await adapter.completeAddEmail({ kind: "code", challengeId: moveSent.challengeId, binding: moveSent.binding, codeHash: moveSent.codeHash, purposes: ["verify_address"] }, mover.sessionId),
+          { outcome: "changed" },
+          "an address change",
+        );
+        await cancelled(mover, moving, "an address change");
+
+        // A reset that completes under a pending second step: the old pending sign-in goes, the one the reset made stays.
+        const resetter = await person();
+        const before = await pendingFor(resetter);
+        const resetBinding = base64urlEncode(randomBytes(16));
+        const resetStarted = await adapter.startEmailChallenge({ purpose: "reset_password", emailLower: resetter.address, binding: resetBinding });
+        check(resetStarted.outcome === "started", "the reset challenge");
+        const resetSent = await sendPasswordChallenge(adapter, resetStarted, resetBinding, false);
+        const made = slotOf(null);
+        const reset = await adapter.completePasswordReset(
+          { kind: "code", ...resetSent, purposes: ["reset_password"] },
+          passwordHashOf("R"),
+          await accountSubject("email", resetter.address),
+          "contract-agent",
+          null,
+          newSessionId(),
+          await nonceHash(newNonce()),
+          made,
+        );
+        same(reset.outcome, "second_factor", "the reset leads to the step");
+        same((await challengeRows(adapter)).filter((row) => row.userId === resetter.userId).map((row) => row.challengeId), [made.challengeId], "only the reset's own challenge is left");
+        same(await secondStep(adapter, before, { method: "backup_code", hash: resetter.hashes[0] as string, notify: false }, resetter.userId), { outcome: "expired" }, "a step on the old challenge");
+        same(
+          (await secondStep(adapter, made, { method: "backup_code", hash: resetter.hashes[0] as string, notify: false }, resetter.userId)).outcome,
+          "signed_in",
+          "the reset's own challenge completes",
+        );
+
+        same((await challengeRows(adapter)).map((row) => row.challengeId), [theirs.challengeId], "another user's pending sign-in untouched");
+      },
+    );
+
+    contractCase("TST-0187: no view, event or notice row holds a challenge's binding hash, and notice rows last 7 days while a code row keeps 10 minutes", [...CHALLENGE_FLOWS, ...EMAIL_FLOWS], async () => {
+      const adapter = createAdapter(twoStep());
+      const ada = await passwordUser(adapter, "ada@example.com");
+      // An expiry is checked against the clock read before and after the call that wrote it, with a second's allowance:
+      // an adapter may give a function a time a little past the test's clock (convex-test's runs a millisecond ahead).
+      const lasts = (expiresAt: number | undefined, lifetime: number, before: number, after: number): boolean =>
+        expiresAt !== undefined && expiresAt - lifetime >= before && expiresAt - lifetime <= after + 1_000;
+      const beforeEnrol = adapter.clock.now();
+      const { secretSealed } = await enrolled(adapter, ada);
+      const afterEnrol = adapter.clock.now();
+      const [enabledNotice] = (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "second_factor_enabled");
+      same(lasts(enabledNotice?.expiresAt, 7 * 24 * 3_600_000, beforeEnrol, afterEnrol), true, "a notice row lasts 7 days");
+      const beforeStart = adapter.clock.now();
+      const started = await adapter.startEmailChallenge({ purpose: "sign_in", emailLower: "ada@example.com", binding: base64urlEncode(randomBytes(16)) });
+      same(lasts(started.outcome === "started" ? started.expiresAt : undefined, 600_000, beforeStart, adapter.clock.now()), true, "a code row lasts 10 minutes");
+      const beforeFailures = adapter.clock.now();
+      for (let failure = 0; failure < 100; failure += 1) await failOnce(adapter, ada.accountId);
+      const afterFailures = adapter.clock.now();
+      const [disabled] = (await rows(adapter, "emailChallenges")).filter((row) => row.purpose === "password_disabled");
+      same(lasts(disabled?.expiresAt, 7 * 24 * 3_600_000, beforeFailures, afterFailures), true, "the password_disabled notice lasts 7 days");
+      const fresh = await passwordUser(adapter, "bob@example.com");
+      await enrolled(adapter, fresh);
+      const slot = slotOf();
+      await firstFactor(adapter, fresh.accountId, slot, "bob@example.com");
+      await secondStep(adapter, slot, { method: "authenticator", secretSealed, step: null }, fresh.userId);
+      const read = await adapter.readSignInChallenge(slot.challengeId, slot.bindingHash);
+      const secrets = [slot.bindingHash];
+      scanFor(JSON.stringify([read, await adapter.getSelf(fresh.sessionId), await adapter.adminGetUser(fresh.userId)]), secrets, "a view");
+      scanFor(JSON.stringify(await rows(adapter, "authEvents")), secrets, "an event");
+      scanFor(JSON.stringify(await rows(adapter, "emailChallenges")), secrets, "a notice row");
+    });
 
     contractCase("TST-0164: setDisplayName sets the name, records no auth event, and refuses a name a person may not set", ["setDisplayName", ...SIGN_IN_FLOWS], async () => {
       const adapter = createAdapter({});
