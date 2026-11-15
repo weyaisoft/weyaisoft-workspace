@@ -76,6 +76,28 @@ describe("createAuth refuses at the call", () => {
     throw new Error("expected createAuth to refuse");
   }
 
+  it("with secondFactor.enabled refuses to start without EVO_AUTH_SECOND_FACTOR_KEY, naming it and no value, and starts with it (ARC-0111)", async () => {
+    const { env } = await createTestConfig();
+    const config = validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], secondFactor: { enabled: true } });
+    let thrown: unknown;
+    try {
+      createAuth(config, fromEnv(env, "auth"));
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(SecretsError);
+    expect((thrown as SecretsError).issues.map((issue) => issue.variable)).toEqual(["EVO_AUTH_SECOND_FACTOR_KEY"]);
+    for (const value of Object.values(env)) expect((thrown as Error).message).not.toContain(value);
+    const withKey = { ...env, EVO_AUTH_SECOND_FACTOR_KEY: base64urlEncode(new Uint8Array(32).fill(0x5f)) };
+    expect(() => createAuth(config, fromEnv(withKey, "auth"))).not.toThrow();
+  });
+
+  it("with secondFactor.enabled off does not require the second-factor key, and starts with or without it", async () => {
+    const { config, env } = await createTestConfig();
+    expect(() => createAuth(config, fromEnv(env, "auth"))).not.toThrow();
+    expect(() => createAuth(config, fromEnv({ ...env, EVO_AUTH_SECOND_FACTOR_KEY: base64urlEncode(new Uint8Array(32).fill(0x5f)) }, "auth"))).not.toThrow();
+  });
+
   const HUB = "https://auth.example.com/auth";
 
   it("starts with an evoHub() provider and no EVO_AUTH_EVO_* variable", async () => {

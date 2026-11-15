@@ -108,6 +108,10 @@ export interface DerivedKeys {
   readonly addressKey: CryptoKey;
   /** deriveEmailChallengeKey: hashes email codes and link tokens (ARC-0095); made only while an email route is listed. */
   readonly emailKey?: CryptoKey;
+  /** deriveSecondFactorSecretKey: seals and opens authenticator secrets (ARC-0112); made only while secondFactor.enabled is on. */
+  readonly secondFactorSecretKey?: CryptoKey;
+  /** deriveBackupCodeKey: hashes backup codes (ARC-0114); made only while secondFactor.enabled is on. */
+  readonly backupCodeKey?: CryptoKey;
 }
 
 /** What createAuth builds once and the handler reads on every request. Nothing in it comes from a request. */
