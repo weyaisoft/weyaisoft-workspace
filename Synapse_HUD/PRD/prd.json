@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 14,
+  "revision": 16,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -3533,6 +3533,279 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 14 November 2026 after the read-back by area."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0065",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "OBS controls and the virtual camera",
+      "description": "Synapse controls OBS Studio through obs-websocket protocol 5, built into OBS 28 and later (Tools > WebSocket Server Settings; default ws://127.0.0.1:4455). OBS access is a named code capability; its address is a setting and its password is a sealed secret used by name. Shown live on a streaming dock (REQ-0004) whose buttons (REQ-0005) are data: streaming on or off, recording on, off or paused, the scene in use and a pick of scenes, mute of each audio source, and OBS Virtual Camera on or off with its state. Stopping streaming or recording never stops the virtual camera: only its own button or tool does, because OBS Virtual Camera carries the phone cameras into the owner's web browsers. OBS not running, or its WebSocket server off, is said plainly on the dock and nothing else is affected; Synapse reconnects by itself when OBS comes back. Tool records obs_status and obs_act (REQ-0009); an agent starting or stopping a stream, a recording or the virtual camera needs the owner's Approve (REQ-0008). Source: github.com/obsproject/obs-websocket docs/generated/protocol.md (requests StartStream, StopStream, StartRecord, StopRecord, PauseRecord, SetCurrentProgramScene, SetInputMute, StartVirtualCam, StopVirtualCam, GetVirtualCamStatus), checked 15 November 2026.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0022"
+      ],
+      "links": [
+        {
+          "id": "BRN-0022",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "the owner asked for streaming controls in OBS."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The streaming dock is a dock."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Its controls are buttons."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Agents need Approve to start or stop outputs."
+        },
+        {
+          "id": "REQ-0009",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "obs_status and obs_act are tool records."
+        },
+        {
+          "id": "REQ-0068",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The virtual camera carries the phone cameras."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 15 November 2026 from the owner's pitch (BRN-0022); for his read-back. Not built until the framework is done."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back (\"approved\"). Built after the framework."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0066",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Capture setting: a dock can be shown in screen captures",
+      "description": "Every dock has a capture setting, hidden (the default) or visible, held as data on the dock kind and cascading like every setting (BRN-0007). Hidden keeps the dock's window out of screen captures and recordings, as now (REQ-0048); visible lets OBS, Teams, screen recorders and screenshots see it. Capture is decided per window, so the setting belongs to a dock: one element that must show while the rest stays hidden goes in a dock of its own. The owner changes it from the dock's right-click menu (REQ-0006) or by record, with no restart; an agent making a dock visible needs his Approve (REQ-0008). The trusted ask surface and any dock showing a sealed secret are capture-locked: always hidden, whatever the setting. Windows refuses to turn capture exclusion on after a window is layered (IMP-0003); if turning it off is refused too, the host remakes that dock's window with the new setting in the same place, which the build checks in the Windows VM first.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0022"
+      ],
+      "links": [
+        {
+          "id": "BRN-0022",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "the owner asked for any HUD element to be capturable."
+        },
+        {
+          "id": "REQ-0004",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "A dock setting."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Changed from the dock menu."
+        },
+        {
+          "id": "REQ-0008",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Agents need Approve."
+        },
+        {
+          "id": "REQ-0048",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Today every HUD window is withheld from captures."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 15 November 2026 from the owner's pitch (BRN-0022); for his read-back. Not built until the framework is done."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back (\"approved\"). Built after the framework."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0067",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Docks as OBS browser sources",
+      "description": "Any dock can be added to OBS as a browser source without screen capture: Synapse serves the dock's page on its loopback port at an address with a token of its own, drawn by the same drawing path as on screen (REQ-0015), with a see-through background and live updates. The owner copies the address from the dock's right-click menu; revoking the token ends that source. The dock can stay hidden from captures on his desktop while it shows in OBS, so he chooses per OBS scene what goes out, and nothing reaches OBS Virtual Camera by accident. Capture-locked docks (REQ-0066) offer no address.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0022"
+      ],
+      "links": [
+        {
+          "id": "BRN-0022",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "A way to put HUD docks in a stream without capturing the screen."
+        },
+        {
+          "id": "REQ-0015",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "One drawing path for screen, renders and OBS."
+        },
+        {
+          "id": "REQ-0052",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Loopback only, token per source."
+        },
+        {
+          "id": "REQ-0066",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Capture-locked docks offer no address."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 15 November 2026 from the owner's pitch (BRN-0022); for his read-back. Not built until the framework is done."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back (\"approved\"). Built after the framework."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0068",
+      "revision": 2,
+      "kind": "requirement",
+      "title": "Cameras OBS holds, and camera picture-in-picture",
+      "description": "A camera has one owner at a time (REQ-0064). A camera OBS already holds, such as a phone camera OBS carries into the browsers through OBS Virtual Camera, is never taken from OBS: its camera window shows it through OBS, from the OBS Virtual Camera device or that OBS source. Any camera window (REQ-0039) can be shown picture-in-picture as an output dock (REQ-0063), placed and framed like any dock, and set visible to captures (REQ-0066) when the owner wants it in a recording or stream.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0006",
+        "BRN-0007",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0022"
+      ],
+      "links": [
+        {
+          "id": "BRN-0022",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "the owner asked for cameras as picture-in-picture."
+        },
+        {
+          "id": "REQ-0039",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Camera windows."
+        },
+        {
+          "id": "REQ-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Picture-in-picture output docks."
+        },
+        {
+          "id": "REQ-0064",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "One owner per camera."
+        },
+        {
+          "id": "REQ-0066",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Picture-in-picture docks can be visible to captures."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Drafted 15 November 2026 from the owner's pitch (BRN-0022); for his read-back. Not built until the framework is done."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back (\"approved\"). Built after the framework."
         }
       ],
       "evidence": []
