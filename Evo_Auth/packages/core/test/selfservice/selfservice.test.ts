@@ -79,6 +79,8 @@ describe("GET /me", () => {
       },
       accounts: [{ provider: "github", providerUserId: account?.providerUserId, login: account?.login, linkedAt: account?.linkedAt }],
       session: { id: a.sessionId, expiresAt: session.expiresAt },
+      // Present with secondFactor.enabled off too, with no enabledAt while there is no authenticator (ARC-0122).
+      secondFactor: { authenticator: false, backupCodesRemaining: 0 },
     });
   });
 
@@ -96,6 +98,8 @@ describe("GET /me", () => {
           user: { ...self.user, privateMetadata: { [PRIVATE_MARKER]: PRIVATE_MARKER }, internalNote: extra },
           accounts: self.accounts.map((account) => ({ ...account, email: extra, emailLower: extra, provider: account.provider })),
           session: { ...self.session, userAgent: extra, currentNonceHashes: [extra] },
+          // A second factor handed back with its sealed secret: only the view's fields leave.
+          secondFactor: { ...self.secondFactor, secretSealed: extra },
         };
       },
     };
@@ -108,6 +112,7 @@ describe("GET /me", () => {
       user: { id: a.userId, displayName: USER.displayName, avatarUrl: USER.avatarUrl, publicMetadata: USER.publicMetadata, createdAt: user?.createdAt },
       accounts: [{ provider: "github", providerUserId: account?.providerUserId, login: account?.login, linkedAt: account?.linkedAt }],
       session: { id: a.sessionId, expiresAt: sessionRow(world, a.sessionId).expiresAt },
+      secondFactor: { authenticator: false, backupCodesRemaining: 0 },
     });
     const text = flatten(captured);
     expect(text).not.toContain(PRIVATE_MARKER);

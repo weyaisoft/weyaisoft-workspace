@@ -38,6 +38,7 @@ import { recordEvent } from "./audit.js";
 import { EMAIL_PROVIDER } from "./email.js";
 import { sessionIsLive } from "./match.js";
 import { requireActor } from "./revoke.js";
+import { secondFactorView } from "./second-factor.js";
 import { LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT } from "./session.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
 
@@ -334,6 +335,7 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
       expiresAt: session.expiresAt,
       userAgent: session.userAgent,
     },
+    secondFactor: await secondFactorView(tx, user._id),
   };
 }
 
@@ -589,6 +591,7 @@ export async function adminGetUser(tx: Transaction, userId: string): Promise<Adm
         ? { passwordSet: passwords[index] !== undefined, passwordDisabled: passwords[index] !== undefined && passwords[index]?.disabledAt !== undefined }
         : {}),
     })),
+    secondFactor: await secondFactorView(tx, user._id),
   };
 }
 

@@ -476,6 +476,8 @@ describe("getSelf", () => {
         expiresAt: session.expiresAt,
         userAgent: session.userAgent,
       },
+      // No authenticator: no enabledAt and no codes (ARC-0122).
+      secondFactor: { authenticator: false, backupCodesRemaining: 0 },
     });
     expect(calls.filter((call) => call.kind !== "get" && call.kind !== "query")).toEqual([]);
     expect(on(calls, "accounts")).toEqual([{ kind: "query", table: "accounts", index: "by_userId", limit: SELF_ACCOUNTS_LIMIT, rows: 1 }]);

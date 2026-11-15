@@ -188,6 +188,27 @@ describe("fromEnv with a complete environment", () => {
     expectRefused(() => fromEnv(same, "auth"), [PEPPER], same);
   });
 
+  it("reads the second-factor key only from its variable, null when unset, a fresh copy each call, and refuses a bad one by name (ARC-0111)", () => {
+    const KEY = "EVO_AUTH_SECOND_FACTOR_KEY";
+    expect(fromEnv(complete, "auth").secondFactorKey()).toBeNull();
+    const key = base64urlEncode(new Uint8Array(32).fill(0x5f));
+    const secrets = fromEnv(envWith({ [KEY]: key }), "auth");
+    const first = secrets.secondFactorKey();
+    expect(first).toEqual(new Uint8Array(32).fill(0x5f));
+    first?.fill(0);
+    expect(secrets.secondFactorKey()).toEqual(new Uint8Array(32).fill(0x5f));
+    expect(secrets.secondFactorKey()).not.toBe(secrets.secondFactorKey());
+    for (const bad of ["not base64url!", base64urlEncode(new Uint8Array(31).fill(0x5f)), `${key}=`]) {
+      const env = envWith({ [KEY]: bad });
+      expectRefused(() => fromEnv(env, "auth"), [KEY], env);
+    }
+    const sameAsMaster = envWith({ [KEY]: complete[MASTER] as string });
+    expectRefused(() => fromEnv(sameAsMaster, "auth"), [KEY], sameAsMaster);
+    const pepper = base64urlEncode(new Uint8Array(32).fill(0x2a));
+    const sameAsPepper = envWith({ EVO_AUTH_PASSWORD_PEPPER: pepper, [KEY]: pepper });
+    expectRefused(() => fromEnv(sameAsPepper, "auth"), [KEY], sameAsPepper);
+  });
+
   it("roles render and proxy require only their own variable", () => {
     expect(isRenderSecrets(fromEnv({ [PUBLIC]: complete[PUBLIC] }, "render"))).toBe(true);
     expect(isProxySecrets(fromEnv({ [PROXY]: complete[PROXY] }, "proxy"))).toBe(true);

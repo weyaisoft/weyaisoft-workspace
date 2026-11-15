@@ -120,6 +120,11 @@ export interface MeBody {
     readonly passwordDisabled?: boolean;
   }[];
   readonly session: { readonly id: string; readonly expiresAt: number };
+  /**
+   * The person's second factor (ARC-0122): whether an authenticator is confirmed, the backup codes left and, only while
+   * there is one, enabledAt, when it was first confirmed. Present whether or not secondFactor.enabled is on.
+   */
+  readonly secondFactor: { readonly authenticator: boolean; readonly backupCodesRemaining: number; readonly enabledAt?: number };
 }
 
 /** One entry of GET /sessions. */
@@ -407,7 +412,8 @@ async function readRevokeBody(request: Request): Promise<string | null> {
  * GET {basePath}/me: the caller's user, linked accounts and session, built field by field from getSelf. 200
  * {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, providerUserId, login,
  * linkedAt}], session: {id, expiresAt}}, times in milliseconds since the epoch; the email account alone also carries
- * passwordSet, passwordChangedAt (or null) and passwordDisabled (review 15 section 5, the five points, point 2); privateMetadata, an email and anything
+ * passwordSet, passwordChangedAt (or null) and passwordDisabled (review 15 section 5, the five points, point 2); then
+ * secondFactor: {authenticator, backupCodesRemaining, enabledAt with an authenticator} (ARC-0122); privateMetadata, an email and anything
  * of an auth event are never read into the body. Refusals: 401
  * unauthenticated, 429 rate_limited (self_read per address, with Retry-After), 401 session_ended, 503 unavailable.
  * The handler has already matched the method and path.
@@ -426,7 +432,7 @@ export async function handleMe(request: Request, ctx: SelfServiceContext): Promi
     if (self?.outcome !== "found" || self.user.id !== caller.userId || self.session.sessionId !== caller.sessionId) {
       return refuse(c, "session_ended");
     }
-    const { user, accounts, session } = self;
+    const { user, accounts, session, secondFactor } = self;
     const body: MeBody = {
       user: {
         id: user.id,
@@ -449,6 +455,11 @@ export async function handleMe(request: Request, ctx: SelfServiceContext): Promi
           : {}),
       })),
       session: { id: session.sessionId, expiresAt: session.expiresAt },
+      secondFactor: {
+        authenticator: secondFactor.authenticator === true,
+        backupCodesRemaining: secondFactor.backupCodesRemaining,
+        ...(typeof secondFactor.enabledAt === "number" ? { enabledAt: secondFactor.enabledAt } : {}),
+      },
     };
     return success(body);
   });

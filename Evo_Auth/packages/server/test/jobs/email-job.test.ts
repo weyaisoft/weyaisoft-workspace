@@ -105,6 +105,46 @@ describe("the email job on SQLite", () => {
   });
 });
 
+describe("the second factor's notices through the server's job (TST-0198, review 16 section 15 point 5)", () => {
+  it("sends a used backup code's notice with the count fixed when the code was used, even after the factor is removed", async () => {
+    const clock = createMemoryClock();
+    const path = freshPath();
+    const adapter = closeAfter(openAdapter(clock, path));
+    const storage = adapter.operations(context());
+    const messages: EmailMessage[] = [];
+    const sender = async (message: EmailMessage): Promise<void> => void messages.push(message);
+    // Obviously fake fixed bytes.
+    const setup = await makeSetup({
+      config: { email: { sender }, secondFactor: { enabled: true } },
+      env: { EVO_AUTH_SECOND_FACTOR_KEY: Buffer.alloc(32, 0x5f).toString("base64url") },
+    });
+    const auth = createAuth(setup.config, setup.secrets, { clock: () => clock.now() });
+    const runner = createJobRunner({ storage: adapter, context: context(), logger: () => undefined, emailJob: (challengeId) => auth.sendEmailChallenge(challengeId, { storage }) });
+    closeAfter({ close: () => runner.stop() });
+    const hash = (fill: number) => Buffer.alloc(32, fill).toString("base64url");
+    const userId = await adapter.transact(context(), async (tx) => {
+      const now = tx.now();
+      const id = await tx.insert("users", { displayName: "Ada", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
+      await tx.insert("accounts", { userId: id, provider: "email", providerUserId: "ada@example.com", login: "ada@example.com", linkedAt: now, emailLower: "ada@example.com" });
+      await tx.insert("secondFactors", { userId: id, kind: "totp", secretSealed: "s".repeat(74), lastUsedStep: 1, confirmedAt: now, backupCodeHashes: [hash(1), hash(2), hash(3)], createdAt: now });
+      return id;
+    });
+
+    expect(await storage.consumeBackupCode(userId, hash(2), true)).toEqual({ outcome: "used", remaining: 2 });
+    // The factor goes before the job runs; the notice still goes, with the count of when the code was used.
+    expect(await storage.removeSecondFactor({ userId, actorUserId: null }, false)).toEqual({ outcome: "removed" });
+    expect(emailJobs(path)).toHaveLength(1);
+    await runner.start();
+    await runner.step();
+    expect(messages.map((message) => [message.type, message.to, message.subject])).toEqual([
+      ["backup_code_used", "ada@example.com", "A backup code was used for your app.example.com account"],
+    ]);
+    expect(messages[0]?.text).toContain("2 codes are left.");
+    expect(messages[0]?.url).toBe("https://app.example.com/sign-in");
+    expect(emailJobs(path)).toEqual([]);
+  });
+});
+
 describe("the email job through createServer", () => {
   it("answers the code route while the sender is held, then mails a code that signs in", async () => {
     const messages: EmailMessage[] = [];

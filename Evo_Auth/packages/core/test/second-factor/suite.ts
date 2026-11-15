@@ -130,6 +130,30 @@ export function defineSecondFactorSuite(runtime: string): void {
         );
       });
 
+      it("cuts the issuer and the label to 64 UTF-8 bytes each on a code-point boundary, keeping the issuer prefix", () => {
+        const bytes = (text: string) => new TextEncoder().encode(text).length;
+        const parts = (uri: string) => {
+          const match = /^otpauth:\/\/totp\/([^:?]*):([^?]*)\?secret=[A-Z2-7]+&issuer=([^&]*)&algorithm=SHA1&digits=6&period=30$/.exec(uri);
+          if (match === null) throw new Error("not an otpauth URI");
+          return { prefix: decodeURIComponent(match[1]!), label: decodeURIComponent(match[2]!), issuer: decodeURIComponent(match[3]!) };
+        };
+        // Exactly 64 bytes stays whole; 65 loses the last character.
+        const sixtyFour = "a".repeat(64);
+        expect(parts(otpauthUri({ issuer: sixtyFour, label: sixtyFour, secretBase32 }))).toEqual({ prefix: sixtyFour, label: sixtyFour, issuer: sixtyFour });
+        expect(parts(otpauthUri({ issuer: `${sixtyFour}b`, label: `${sixtyFour}b`, secretBase32 }))).toEqual({ prefix: sixtyFour, label: sixtyFour, issuer: sixtyFour });
+        // A four-byte character that would straddle byte 64 is left out whole, never split.
+        const straddle = `${"a".repeat(62)}\u{1F600}z`;
+        const cut = parts(otpauthUri({ issuer: straddle, label: `${"é".repeat(31)}\u{1F600}`, secretBase32 }));
+        expect(cut.issuer).toBe("a".repeat(62));
+        expect(cut.prefix).toBe(cut.issuer);
+        expect(cut.label).toBe(`${"é".repeat(31)}`);
+        expect([bytes(cut.issuer), bytes(cut.label)]).toEqual([62, 62]);
+        // A long email address keeps its first 64 bytes, behind the issuer prefix.
+        const address = `${"ann.o'brien".repeat(10)}@example.com`;
+        const long = parts(otpauthUri({ issuer: "Acme", label: address, secretBase32 }));
+        expect(long).toEqual({ prefix: "Acme", label: address.slice(0, 64), issuer: "Acme" });
+      });
+
       it("refuses an empty or malformed issuer or label and a secret that is not unpadded base32", () => {
         expect(() => otpauthUri({ issuer: "", label: "a", secretBase32 })).toThrow(TypeError);
         expect(() => otpauthUri({ issuer: "a", label: "\uD800", secretBase32 })).toThrow(TypeError);

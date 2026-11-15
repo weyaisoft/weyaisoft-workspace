@@ -121,6 +121,8 @@ export interface Setup {
 export interface SetupOptions {
   readonly proxy?: boolean;
   readonly config?: Partial<AuthConfigInput>;
+  /** Variables laid over the generated environment. */
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 /** A generated environment, its secrets and a validated production config with the fake provider. */
@@ -136,6 +138,7 @@ export async function makeSetup(options: SetupOptions = {}): Promise<Setup> {
   };
   const proxySecret = options.proxy === true ? randomText(32) : undefined;
   if (proxySecret !== undefined) env["EVO_AUTH_PROXY_SECRET"] = proxySecret;
+  Object.assign(env, options.env);
   const config = validateConfig({ publicUrl: PUBLIC_URL, providers: [fake.provider], ...options.config });
   return { fake, config, secrets: fromEnv(env, "auth"), proxySecret };
 }

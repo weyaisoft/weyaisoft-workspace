@@ -15,8 +15,9 @@
 // with passwords off too, since an address can be added while any email sign-in setting is on. For `none` (a voided,
 // expired or already sent challenge, or an address that gets nothing) the job ends: nothing written, nothing sent,
 // nothing logged. For `notice` it sends the notice the claim names, which carries no code and no link of its own: the
-// existing_account_notice (a sign-up for an address that has an account) or password_disabled (a password turned off
-// after 100 failed sign-ins in a row). For `send` it builds the message and hands it to the sender, outside any
+// existing_account_notice (a sign-up for an address that has an account), password_disabled (a password turned off
+// after 100 failed sign-ins in a row) or one of the four second-factor notices (review 16 sections 13 to 15), whose
+// wording and count of codes left the claim reads from the row. For `send` it builds the message and hands it to the sender, outside any
 // transaction, under deliverEmail's 30 s bound. A failed or timed-out send is logged as
 // email.send_failed and not retried: the person asks for a new code. A throw from the storage operation reaches the
 // host, which may run the job again; since the hashes are written once, a rerun after they were written sends nothing.
@@ -84,7 +85,9 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
       throw new TypeError(`${CALLER}: context.sendEmail must be given when email.sender is not a function (the Convex email job gives it)`);
     }
     const emailKey = await pieces.emailKey();
-    if (emailKey === null) throw new TypeError(`${CALLER}: the email job runs only while emailAuth.password, emailAuth.code or emailAuth.link is true`);
+    if (emailKey === null) {
+      throw new TypeError(`${CALLER}: the email job runs only while emailAuth.password, emailAuth.code, emailAuth.link or secondFactor.enabled is true`);
+    }
     const jobStorage = storage as EmailJobContext["storage"];
 
     const { link } = config.emailAuth;
@@ -99,13 +102,27 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
     const siteName = siteNameOf(config.publicUrl, config.appName);
     let input: EmailMessageInput;
     if (found.outcome === "notice") {
-      // A notice carries a plain link to the sign-in page and nothing that expires.
-      input = { type: found.type, to: found.emailLower, siteName, url: absoluteLink(config.publicUrl, config.signInUrl), now: clock() };
-    } else {
-      const sendsCode = found.purpose === "sign_in" ? config.emailAuth.code : true;
-      const sendsLink = found.purpose === "sign_in" || found.purpose === "sign_up" ? link : false;
+      // A notice carries a plain link to the sign-in page, but second_factor_enabled carries none (review 16 section 14
+      // point 16), and nothing that expires. A second-factor notice also carries its wording or its count of codes left.
       input = {
-        type: found.purpose,
+        type: found.type,
+        to: found.emailLower,
+        siteName,
+        ...(found.type === "second_factor_enabled" ? {} : { url: absoluteLink(config.publicUrl, config.signInUrl) }),
+        ...("wording" in found ? { wording: found.wording } : {}),
+        ...("codesLeft" in found ? { codesLeft: found.codesLeft } : {}),
+        now: clock(),
+      };
+    } else {
+      // Only a purpose whose message carries a code or a link is sent; a notice's purpose is claimed as a notice.
+      const purpose = found.purpose;
+      if (purpose !== "sign_in" && purpose !== "sign_up" && purpose !== "verify_address" && purpose !== "reset_password" && purpose !== "reverify") {
+        throw unnamed("claimEmailChallenge");
+      }
+      const sendsCode = purpose === "sign_in" ? config.emailAuth.code : true;
+      const sendsLink = purpose === "sign_in" || purpose === "sign_up" ? link : false;
+      input = {
+        type: purpose,
         to: found.emailLower,
         siteName,
         ...(sendsCode ? { code } : {}),

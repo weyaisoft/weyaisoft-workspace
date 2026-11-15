@@ -213,10 +213,21 @@ export function plainPolicy(policy: OrganizationPolicy): PlainPolicy {
 
 /**
  * The server API's storage operations over a binding: exactly the AuthApiStorage names, each calling the component
- * function of the same name and returning its outcome unchanged.
+ * function of the same name and returning its outcome unchanged. `emailJob` makes the handle of the app's email job
+ * action, which removeSecondFactor needs when it is to queue its notice (email.sender set); without it that call is
+ * refused with a TypeError before anything is written.
  */
-export function serverOperations(component: EvoAuthComponent, binding: Binding): AuthApiStorage {
+export function serverOperations(component: EvoAuthComponent, binding: Binding, emailJob?: () => Promise<string>): AuthApiStorage {
   const { mutations, queries } = component;
+  const noticeJob = async (notify: boolean): Promise<string | null> => {
+    if (notify !== true) return null;
+    if (emailJob === undefined) {
+      throw new TypeError(
+        "createAuthApi: removeSecondFactor queues a notice while email.sender is set, so it needs the app's email job: give createAuthApi emailJob, such as internal.auth.emailJob",
+      );
+    }
+    return emailJob();
+  };
   return Object.freeze({
     getUser: (userId) => binding.query(queries.getUser, { userId }),
     listUsers: (cursor, limit) => binding.query(queries.listUsers, { cursor, limit }),
@@ -227,6 +238,11 @@ export function serverOperations(component: EvoAuthComponent, binding: Binding):
     setPublicMetadata: (userId, metadata) => binding.mutate("setPublicMetadata", mutations.setPublicMetadata, { userId, metadata }),
     setPrivateMetadata: (userId, metadata) => binding.mutate("setPrivateMetadata", mutations.setPrivateMetadata, { userId, metadata }),
     deleteUserStart: (userId) => binding.mutate("deleteUserStart", mutations.deleteUserStart, { userId }),
+    removeSecondFactor: async (remover, notify) =>
+      binding.mutate("removeSecondFactor", mutations.removeSecondFactor, {
+        remover: "sessionId" in remover ? { sessionId: remover.sessionId, maxAgeSeconds: remover.maxAgeSeconds } : { userId: remover.userId, actorUserId: remover.actorUserId },
+        emailJob: await noticeJob(notify),
+      }),
     createOrganization: (actor, createdBy, input, policy) =>
       binding.mutate("createOrganization", mutations.createOrganization, {
         actor: plainActor(actor),

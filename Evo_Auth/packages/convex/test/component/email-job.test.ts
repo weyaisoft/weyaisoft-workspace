@@ -21,4 +21,21 @@ describe("the email job on the Convex component", () => {
     const [row] = await adapter.dump("emailChallenges");
     expect(Object.keys(row ?? {}).filter((key) => !key.startsWith("_")).sort()).toEqual(["attempts", "binding", "emailLower", "expiresAt", "purpose"]);
   });
+
+  it("schedules a used backup code's notice with its id alone, the count of codes left fixed on the row (review 16 section 15 point 5)", async () => {
+    const adapter = createComponentAdapter();
+    const hash = (fill: number) => Buffer.alloc(32, fill).toString("base64url");
+    const userId = await adapter.transact(async (tx) => {
+      const now = tx.now();
+      const id = await tx.insert("users", { displayName: "Ada", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
+      await tx.insert("accounts", { userId: id, provider: "email", providerUserId: "ada@example.com", login: "ada@example.com", linkedAt: now, emailLower: "ada@example.com" });
+      await tx.insert("secondFactors", { userId: id, kind: "totp", secretSealed: "s".repeat(74), lastUsedStep: 1, confirmedAt: now, backupCodeHashes: [hash(1), hash(2), hash(3)], createdAt: now });
+      return id;
+    });
+    expect(await adapter.consumeBackupCode(userId, hash(2), true)).toEqual({ outcome: "used", remaining: 2 });
+    const [row] = await adapter.dump("emailChallenges");
+    expect([row?.purpose, row?.codesLeft, row?.codeHash, row?.linkHash]).toEqual(["backup_code_used", 2, undefined, undefined]);
+    const emailJobs = (await adapter.jobRows()).filter((job) => job.state.kind === "pending" && job.name === "emails:job");
+    expect(emailJobs.map((job) => job.args)).toEqual([[{ challengeId: row?._id }]]);
+  });
 });

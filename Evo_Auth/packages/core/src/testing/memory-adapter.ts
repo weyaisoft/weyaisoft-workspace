@@ -425,6 +425,8 @@ export function createMemoryAdapter(options: MemoryAdapterOptions = {}): MemoryA
               return flow.sweepInvitations(tx);
             case "sweepEmailChallenges":
               return flow.sweepEmailChallenges(tx);
+            case "sweepSecondFactors":
+              return flow.sweepSecondFactors(tx);
             default:
               throw new Error("jobs.runNext: the job names no storage operation");
           }

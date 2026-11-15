@@ -162,7 +162,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
   it("shows user detail with isAdmin, the accounts and no privateMetadata key", async () => {
     const { world, admin, target } = fixture;
     const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
-    expect(Object.keys(detail).sort()).toEqual(["accounts", "isAdmin", "user"]);
+    expect(Object.keys(detail).sort()).toEqual(["accounts", "isAdmin", "secondFactor", "user"]);
     expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
     // The account gains emailVerified (false: this one has no email) beside the three fields it had.
     expect(detail.accounts).toEqual([{ provider: "github", login: target.login, emailVerified: false, linkedAt: expect.any(Number) }]);
@@ -177,11 +177,14 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     world.replace("adminGetUser", async () => ({
       user: { ...row, id: target.userId, bannedAt: null },
       accounts: [{ provider: "github", login: target.login, linkedAt: 1, providerUserId: "leak", userId: target.userId }],
+      // The second factor as a storage that hands back too much would: only the three view fields leave.
+      secondFactor: { authenticator: true, backupCodesRemaining: 3, enabledAt: 5, secretSealed: PRIVATE_MARKER },
     }));
     try {
       const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
       expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
       expect(Object.keys((detail.accounts as object[])[0] as object).sort()).toEqual(["emailVerified", "linkedAt", "login", "provider"]);
+      expect(detail.secondFactor).toEqual({ authenticator: true, backupCodesRemaining: 3, enabledAt: 5 });
       expect(JSON.stringify(detail)).not.toContain(PRIVATE_MARKER);
     } finally {
       world.replace("adminGetUser", undefined);
@@ -196,6 +199,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
         { provider: "email", login: "t@example.test", email: "t@example.test", emailVerified: true, linkedAt: 1, passwordSet: true, passwordDisabled: true, hash: PRIVATE_MARKER },
         { provider: "github", login: target.login, linkedAt: 2, passwordSet: true, passwordDisabled: false },
       ],
+      secondFactor: { authenticator: false, backupCodesRemaining: 0 },
     }));
     try {
       const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);

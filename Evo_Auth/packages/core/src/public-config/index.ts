@@ -49,6 +49,12 @@ export interface PublicConfig {
    */
   readonly password?: { readonly minLength: number; readonly breachCheck: boolean };
   /**
+   * Two-step sign-in (ARC-0111, REQ-0188): the two booleans of the secondFactor setting, present only while
+   * secondFactor.enabled is true and absent otherwise (the key is left out), so an absent member means the second factor
+   * is off. An older React ignores it (ARC-0070).
+   */
+  readonly secondFactor?: { readonly enabled: boolean; readonly required: boolean };
+  /**
    * True when email.sender is configured, so React offers what needs email, such as the address field of the invitation
    * form (review 15 section 5: emailDelivery). The sender itself never reaches the browser.
    */
@@ -84,6 +90,9 @@ export function publicConfig(config: AuthConfig): PublicConfig {
       code: config.emailAuth.code, link: config.emailAuth.link, signUp: config.emailAuth.signUp }),
     ...(config.emailAuth.password
       ? { password: Object.freeze({ minLength: config.password.minLength, breachCheck: config.password.breachCheck }) }
+      : {}),
+    ...(config.secondFactor.enabled
+      ? { secondFactor: Object.freeze({ enabled: true, required: config.secondFactor.required }) }
       : {}),
     emailDelivery: config.email.sender !== null,
     appName: config.appName,

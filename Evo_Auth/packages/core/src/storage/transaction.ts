@@ -45,6 +45,7 @@ export type ScheduledJob =
   | { readonly operation: "organizationCleanupBatch"; readonly organizationId: string }
   | { readonly operation: "sweepInvitations" }
   | { readonly operation: "sweepEmailChallenges" }
+  | { readonly operation: "sweepSecondFactors" }
   | { readonly operation: "sendEmailChallenge"; readonly challengeId: string };
 
 export interface Transaction extends OperationContext {

@@ -514,7 +514,7 @@ describe("TST-0093: GET /me", () => {
     const response = await w.api(a, "/me", { method: "GET" });
     expect(response.status).toBe(200);
     const body = (await response.json()) as Record<string, Record<string, unknown> & { accounts?: never }> & { accounts: Record<string, unknown>[] };
-    expect(Object.keys(body).sort()).toEqual(["accounts", "session", "user"]);
+    expect(Object.keys(body).sort()).toEqual(["accounts", "secondFactor", "session", "user"]);
     expect(Object.keys(body.user ?? {}).sort()).toEqual(["avatarUrl", "createdAt", "displayName", "id", "publicMetadata"]);
     expect(Object.keys(body.session ?? {}).sort()).toEqual(["expiresAt", "id"]);
     for (const account of body.accounts) expect(Object.keys(account).sort()).toEqual(["linkedAt", "login", "provider", "providerUserId"]);

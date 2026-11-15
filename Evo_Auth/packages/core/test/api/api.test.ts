@@ -10,7 +10,8 @@ import { createAuthApi, LIST_USERS_PAGE_LIMIT, type AuthApiStorage } from "../..
 import { newNonce, newSessionId, nonceHash } from "../../src/crypto/index.js";
 import { accountSubject } from "../../src/ratelimit/index.js";
 import type { UserDoc } from "../../src/storage/index.js";
-import { createMemoryAdapter } from "../../src/testing/index.js";
+import { createMemoryAdapter, memorySender } from "../../src/testing/index.js";
+import { createTestConfig } from "../../test-support/index.js";
 import { addAccount, addSessions, addUser, createFixture, liveSessions, snapshot, userRow } from "../revoke/support.js";
 import { createWorld, refreshBrowser, signIn } from "../session/support.js";
 import { DOUBLE_USER, eventsSince, storageDouble } from "./support.js";
@@ -40,6 +41,7 @@ describe("createAuthApi", () => {
     expect(await api.setPublicMetadata("u1", { plan: "pro", seats: 2 })).toEqual({ outcome: "updated" });
     expect(await api.setPrivateMetadata("u1", { stripeId: "cus_1" })).toEqual({ outcome: "updated" });
     expect(await api.deleteUser("u1")).toEqual({ outcome: "started" });
+    expect(await api.removeSecondFactor("u1")).toEqual({ outcome: "removed" });
     await api.getUser("u1");
     await api.listUsers({ cursor: "c", limit: 5 });
 
@@ -51,9 +53,24 @@ describe("createAuthApi", () => {
       { operation: "setPublicMetadata", args: ["u1", { plan: "pro", seats: 2 }] },
       { operation: "setPrivateMetadata", args: ["u1", { stripeId: "cus_1" }] },
       { operation: "deleteUserStart", args: ["u1"] },
+      // No actor, as the command line removes; no notice without the config to say a sender is set.
+      { operation: "removeSecondFactor", args: [{ userId: "u1", actorUserId: null }, false] },
       { operation: "getUser", args: ["u1"] },
       { operation: "listUsers", args: ["c", 5] },
     ]);
+  });
+
+  it("asks removeSecondFactor for its notice only when the config given says email.sender is set", async () => {
+    const withSender = await createTestConfig({ config: { email: { sender: memorySender() } } });
+    const withoutSender = await createTestConfig();
+    for (const [config, notify] of [
+      [withSender.config, true],
+      [withoutSender.config, false],
+    ] as const) {
+      const { storage, calls } = storageDouble();
+      expect(await createAuthApi(storage, config).removeSecondFactor("u1")).toEqual({ outcome: "removed" });
+      expect(calls).toEqual([{ operation: "removeSecondFactor", args: [{ userId: "u1", actorUserId: null }, notify] }]);
+    }
   });
 
   it("returns a user with id and both metadata objects, and passes the page cursor through", async () => {
