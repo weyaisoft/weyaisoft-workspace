@@ -31,8 +31,10 @@ HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 def parse_args(argv):
     # Let dev_store validate its own options and keep its defaults and naming rules in one place.
     parser = dev_store.argument_parser(description=__doc__.split("\n\n")[0], data_dir=ROOT / "temp/cas", reset=False)
-    parser.add_argument("--app-port", type=dev_store._port, default=5173)
+    parser.add_argument("--app-port", type=dev_store._port, help="the app's port (default 5173, or 5373 for the demo world)")
     args = dev_store.settle(parser.parse_args(argv), ROOT / "temp/cas")
+    if args.app_port is None:
+        args.app_port = dev_store.WORLD_PORTS[args.world][1]
     args.data_dir = args.data_dir.resolve()
     if args.app_port in (args.port, args.port + 1):
         parser.error("the app port must differ from the store's port and the next one (its HTTP actions)")
