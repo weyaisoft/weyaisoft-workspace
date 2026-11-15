@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useReverification } from "../../src/index.js";
 import { defaultLocalization as en, formatMessage } from "../../src/localization/index.js";
 import type { PublicConfig } from "../../src/provider/index.js";
-import { makeToken, signedIn } from "../provider/fakes.js";
+import { SID_B, makeToken, signedIn } from "../provider/fakes.js";
 import { mountProvided } from "../hooks/harness.js";
 import { CONFIG, NOW, SID_1, api, click, installComponents, ok, settle } from "./setup.js";
 
@@ -102,5 +102,24 @@ describe("the provider's confirm-identity dialog", () => {
     await settle();
     expect(result).toBe(REFUSED);
     expect(fn).toHaveBeenCalledTimes(1);
+  });
+  it("does not take a token for another session from the answer, and refreshes instead", async () => {
+    const fn = vi.fn<() => Promise<unknown>>().mockResolvedValueOnce(REFUSED).mockResolvedValueOnce({ ok: true, value: "done" });
+    const wrapped = await provided(fn);
+    api.current.on("GET", "/me", me({ authenticator: true, backupCodesRemaining: 9 }));
+    let result: unknown;
+    await act(async () => {
+      void wrapped().then((value) => (result = value));
+    });
+    await settle();
+    await click(choiceButtons()[0] as HTMLElement);
+    await type(dialog()?.querySelector("input[autocomplete=one-time-code]") ?? null, "123456");
+    api.current.on("POST", "/second-factor/reverify", ok({ done: true, accessToken: makeToken({ ttl: 300, sid: SID_B }), expiresAt: NOW + 300_000 }));
+    const fresh = makeToken({ ttl: 300 });
+    api.current.on("POST", "/token", ok({ accessToken: fresh, expiresAt: NOW + 300_000 }));
+    await click(dialog()?.querySelector(".evo-dialog-footer button[type=submit]") ?? null);
+    await settle();
+    expect(api.current.count("POST", "/token")).toBe(1);
+    expect(result).toEqual({ ok: true, value: "done" });
   });
 });

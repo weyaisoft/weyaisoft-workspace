@@ -378,9 +378,10 @@ export class TokenManager {
     const claims = readClaims(accessToken);
     const held = this.#token;
     if (claims === null || held === null) return false;
-    this.#offset = receivedAt - claims.iat * 1000;
-    const token = timeToken(claims, receivedAt, this.#offset);
+    const offset = receivedAt - claims.iat * 1000;
+    const token = timeToken(claims, receivedAt, offset);
     if (token.sub !== held.sub || token.sid !== held.sid || token.exp < held.exp) return false;
+    this.#offset = offset;
     this.#adopt(token);
     this.#broadcast({ type: "token", accessToken: token.value });
     return true;

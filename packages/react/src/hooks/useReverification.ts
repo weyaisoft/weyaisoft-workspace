@@ -5,8 +5,9 @@
 // (core's Node helper, passed through the app's own server function) or throws an error whose data carries that code
 // (the ConvexError of @evo-auth/convex's helper), it asks the confirm-identity dialog to open with the app's title and
 // description, and once the person has confirmed, with the token the host has made current (the one the confirmation
-// answered, or a refresh), it calls fn once more. That second result is returned as it is, a throw included. Anything else from the first call is returned
-// or thrown unchanged, and a dialog closed without a confirmation returns the first refusal.
+// answered, or a refresh), it calls fn once more. That second result is returned as it is, a throw included. Anything
+// else from the first call is returned or thrown unchanged, and a dialog closed without a confirmation returns the first
+// refusal.
 //
 // The dialog is the existing confirm-identity dialog, whose host AuthProvider renders once (review 16 section 17 point
 // 11): it shows the title and description as plain text, never as markup, and the neutral defaults without them, and
@@ -14,7 +15,6 @@
 // open, so the first refusal is returned as it is.
 
 import { createContext, useCallback, useContext, useRef } from "react";
-
 
 /** The app's text for the dialog; each is shown as plain text, and a default stands in for one left out. */
 export interface UseReverificationOptions {
