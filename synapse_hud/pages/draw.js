@@ -48,57 +48,8 @@
       if (!s.getAttribute("viewBox")) s.setAttribute("viewBox", "0 0 24 24");
       return s;
     }
-    if (a.image && IMAGE.test(a.image)) {
-      var img = el("img", "i"); img.alt = "";
-      img.addEventListener("load", function () { crisp(img); });
-      img.src = a.image;
-      return img;
-    }
+    if (a.image && IMAGE.test(a.image)) { var img = el("img", "i"); img.alt = ""; img.src = a.image; return img; }
     return null;
-  }
-  // The browser shrinks an image drawn smaller than its own size with a soft filter, which blurs an app icon (seen at
-  // 150%: a 64 px icon in 27 device px looked no sharper than a 32 px one). Once laid out, the icon is redrawn at
-  // exactly its device-pixel size, each pixel the average of the source pixels it covers, so it lands 1:1.
-  function crisp(img) {
-    var d = window.devicePixelRatio || 1, r = img.getBoundingClientRect(), sw = img.naturalWidth, sh = img.naturalHeight;
-    if (!r.width || !r.height || !sw || !sh) return;
-    var k = Math.min(r.width * d / sw, r.height * d / sh), w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
-    if (w === sw && h === sh) return;
-    var c = document.createElement("canvas"); c.width = sw; c.height = sh;
-    var g = c.getContext("2d");
-    if (!g) return;
-    g.drawImage(img, 0, 0);
-    var src = g.getImageData(0, 0, sw, sh).data;
-    c.width = w; c.height = h; g = c.getContext("2d");
-    var out = g.createImageData(w, h);
-    out.data.set(resample(src, sw, sh, w, h));
-    g.putImageData(out, 0, 0);
-    img.src = c.toDataURL("image/png");
-  }
-  // RGBA pixels (sw x sh) resampled to w x h by area: each new pixel is the average of the source area it covers,
-  // weighted by alpha so transparent edges do not darken.
-  function weights(s, t) {
-    var out = [], f = s / t;
-    for (var i = 0; i < t; i++) {
-      var a = i * f, b = a + f, row = [];
-      for (var j = Math.floor(a); j < Math.min(s, Math.ceil(b)); j++) row.push([j, Math.min(b, j + 1) - Math.max(a, j)]);
-      out.push(row);
-    }
-    return out;
-  }
-  function resample(src, sw, sh, w, h) {
-    var wx = weights(sw, w), wy = weights(sh, h), out = new Uint8ClampedArray(w * h * 4);
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-      var r = 0, g = 0, b = 0, al = 0, area = 0;
-      wy[y].forEach(function (py) { wx[x].forEach(function (px) {
-        var wt = py[1] * px[1], o = (py[0] * sw + px[0]) * 4, aw = wt * src[o + 3];
-        r += src[o] * aw; g += src[o + 1] * aw; b += src[o + 2] * aw; al += aw; area += wt;
-      }); });
-      var o2 = (y * w + x) * 4;
-      if (al > 0) { out[o2] = r / al; out[o2 + 1] = g / al; out[o2 + 2] = b / al; }
-      out[o2 + 3] = area > 0 ? al / area : 0;
-    }
-    return out;
   }
   function icSpan(ctx, id) { var sp = el("span", "ic"), s = icon(ctx, id); if (s) sp.appendChild(s); return sp; }
   function style(ctx, kind) { return ctx.model.styles[kind] || {looks: {}, options: {}}; }
@@ -497,5 +448,5 @@
     return {root: root, overlay: overlay};
   }
 
-  window.SynapseDraw = {draw: draw, render: RENDER, resample: resample};
+  window.SynapseDraw = {draw: draw, render: RENDER};
 })();
