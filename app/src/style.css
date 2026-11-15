@@ -14,7 +14,8 @@ body { margin: 0; }
 /* The theme: the app root carries color-scheme and one --theme-<token> custom property per token of the image's theme
    (src/theme.ts). These rules draw every capsule from those tokens; a capsule's design.parts restyle its own parts. */
 [data-capsule-id] { min-width: 0; max-width: 100%; padding: var(--theme-pad); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); overflow-wrap: anywhere; }
-[data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
+/* The ring shows for keyboard focus, as every control's does, not for a click on a capsule such as a navigation tab. */
+[data-capsule-id]:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
 /* Goal 22: a capsule's shape, its own appearance.shape or the theme's shape token (rounded is the rule above). A clipped
    shape cuts only its corners, so the focus ring above, drawn inside the edge, stays visible along every side. A
    frameless capsule draws no frame, so it keeps its content's corners. */
