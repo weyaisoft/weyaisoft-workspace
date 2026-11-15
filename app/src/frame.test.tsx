@@ -9,7 +9,7 @@ import type { AppImage, Capsule } from './image'
 
 let width = 1440
 beforeEach(() => { width = 1440; vi.spyOn(window, 'innerWidth', 'get').mockImplementation(() => width) })
-afterEach(() => { cleanup(); vi.restoreAllMocks() })
+afterEach(() => { cleanup(); vi.restoreAllMocks(); history.replaceState(null, '', '/') })
 
 type Values = Parameters<typeof frameImage>[0]
 function draw(values?: Values, pageId?: string) {
@@ -305,6 +305,25 @@ test('header tabs and navigation switch the shown page, and only the selected pa
   expect(ids(container).filter(id => id?.startsWith('cas.pages.'))).toEqual(['cas.pages.home', 'cas.pages.home.text'])
   cleanup()
   expect(pages.filter(page => draw(undefined, 'cas.pages.support').at(page))).toEqual(['cas.pages.support'])
+})
+
+// Issue 703: choosing a page is a page change, recorded in the address (?page=, which a reload or shared link opens), so
+// the browser's Back and Forward return to the page before and after it.
+test('choosing a page records it in the address, and Back and Forward show the page they return to', async () => {
+  const { at } = draw()
+  const shown = () => pages.filter(page => at(page))
+  const entries = history.length
+  fireEvent.click(at('cas.header.tab1')!)
+  expect(new URLSearchParams(location.search).get('page')).toBe('cas.pages.settings')
+  // Choosing the page already shown adds no entry.
+  fireEvent.click(at('cas.navigation.tab1')!)
+  expect(history.length).toBe(entries + 1)
+  const traverse = (go: () => void) => act(() => new Promise<void>(done => { addEventListener('popstate', () => done(), { once: true }); go() }))
+  await traverse(() => history.back())
+  expect(shown()).toEqual(['cas.pages.home'])
+  expect(at('cas.header.tab0')!.getAttribute('aria-current')).toBe('page')
+  await traverse(() => history.forward())
+  expect(shown()).toEqual(['cas.pages.settings'])
 })
 
 test('a tab bound to a record that is not a placed page stays a plain tab', () => {
