@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "synapse-hud": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "bridge/start.mjs"
+      ],
+      "env": {
+        "SYNAPSE_HUD_TOKEN": "${SYNAPSE_HUD_TOKEN:-}",
+        "SYNAPSE_HUD_IDENTITY_ENV": "T3CODE_THREAD_ID,HERDR_ENV,HERDR_PANE_ID,HERDR_WORKSPACE_ID,CLAUDECODE",
+        "T3CODE_THREAD_ID": "${T3CODE_THREAD_ID:-}",
+        "HERDR_ENV": "${HERDR_ENV:-}",
+        "HERDR_PANE_ID": "${HERDR_PANE_ID:-}",
+        "HERDR_WORKSPACE_ID": "${HERDR_WORKSPACE_ID:-}",
+        "CLAUDECODE": "${CLAUDECODE:-}"
+      }
+    }
+  }
+}

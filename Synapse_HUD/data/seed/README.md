@@ -17,6 +17,9 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
 - `tools/`: the tool records (`tool.<name>`, REQ-0009) the UTCP manual and the matrix are generated from. A new tool is
   a new file here, plus code only for a capability that does not exist yet.
 - `config/`: the service's config record (`config.service`: port, allowed web pages, manual version, request limits).
+- `providers/`: one provider record per agent host (`provider.<name>` in `store.principals`, REQ-0010): T3 Code, herdr,
+  Claude Code and Codex, each saying how its agent is identified, how the owner's answer reaches it (or none) and how its
+  status is read. Adding a host is a new file here, plus adapter code only where the host needs one.
 - `surfaces/`: Synapse's own surfaces in the sealed `store.surfaces`, which agents can neither see nor change: the
   trusted ask window (`hud.ask`) the window host draws for each ask, with its wording and its Approve and Refuse buttons.
 

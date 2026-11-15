@@ -1,0 +1,26 @@
+{
+  "manual_call_templates": [
+    {
+      "name": "hud",
+      "call_template_type": "http",
+      "http_method": "GET",
+      "url": "http://127.0.0.1:8850/utcp",
+      "content_type": "application/json",
+      "auth": {
+        "auth_type": "api_key",
+        "api_key": "Bearer ${SYNAPSE_HUD_TOKEN}",
+        "var_name": "Authorization",
+        "location": "header"
+      },
+      "headers": {
+        "X-Synapse-Identity": "${SYNAPSE_HUD_IDENTITY}"
+      }
+    }
+  ],
+  "tool_repository": {
+    "tool_repository_type": "in_memory"
+  },
+  "tool_search_strategy": {
+    "tool_search_strategy_type": "tag_and_description_word_match"
+  }
+}

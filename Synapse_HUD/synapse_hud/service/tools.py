@@ -4,8 +4,8 @@ A tool is a record of the tool kind in store.tools: name, description, input and
 the permission it needs and the capability it calls. Tools.call(caller, name, args) finds the record, checks args
 against its input schema (nothing is ever fetched), and runs the capability it names from CAPABILITIES; a new tool
 record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix;
-answer: the owner's answer to the caller's own ask (with the grant, once, when he approved); the render tools
-(core/renders.py): render, render_save, render_label and render_comment.
+the render tools (core/renders.py): render, render_save, render_label and render_comment; and answer: the owner's answer to
+the caller's own ask (with the grant, once, when he approved).
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -85,9 +85,9 @@ class Tools:
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
                              "node.create": self.create, "node.move": self.move, "node.delete": self.delete,
-                             "matrix.read": self.matrix, "ask.answer": self.ask_answer, "render.make": self.render_make,
-                             "render.save": self.render_save, "render.label": self.render_label,
-                             "render.comment": self.render_comment}
+                             "matrix.read": self.matrix, "ask.answer": self.ask_answer,
+                             "render.make": self.render_make, "render.save": self.render_save,
+                             "render.label": self.render_label, "render.comment": self.render_comment}
 
     # Records.
 

@@ -1,0 +1,43 @@
+{
+  "id": "provider.herdr",
+  "parent_id": "store.principals",
+  "kind": "provider",
+  "label": "herdr",
+  "description": "An agent in a herdr pane: identified by HERDR_ENV with HERDR_PANE_ID and HERDR_WORKSPACE_ID, and its repo; the owner's answer is held until herdr agent get reports the agent idle or done (herdr does not queue a prompt), then sent with herdr agent prompt; its status is read with herdr agent get.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "herdr",
+    "identity_env": [
+      "HERDR_ENV",
+      "HERDR_PANE_ID",
+      "HERDR_WORKSPACE_ID"
+    ],
+    "target_env": "HERDR_PANE_ID",
+    "target_pattern": "[A-Za-z0-9][A-Za-z0-9:_.-]{0,99}",
+    "command": {
+      "env": null,
+      "argv": [
+        "herdr"
+      ]
+    },
+    "answer_capability": "herdr.agent_prompt",
+    "status_capability": "herdr.agent_get",
+    "status_map": {
+      "idle": "done",
+      "done": "done",
+      "working": "working",
+      "blocked": "waiting",
+      "unknown": "unknown"
+    },
+    "ready_statuses": [
+      "done"
+    ],
+    "answer_text": "[Synapse HUD] the owner {answer} ask {ask_id} from agent {agent}. If you are {agent}, call the answer tool with ask_id {ask_id} to collect it.",
+    "timeout_s": 30,
+    "recheck_s": 5
+  },
+  "settings": {},
+  "permissions": []
+}
