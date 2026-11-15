@@ -80,7 +80,8 @@ class Tree:
     def create_from_template(self, template_id, new_id, parent_id, owner, label=None):
         """Copy a template (a node in the templates store) and everything under it. The copy's root gets new_id and
         sits under parent_id; each node under it gets new_id plus the part of its id after the template's id (or
-        new_id.<its id> when its id does not start with the template's). Returns the new root."""
+        new_id.<its id> when its id does not start with the template's). A field that names a node inside the
+        template names that node's copy. Returns the new root."""
         if not any(n["id"] == "store.templates" for n in self.path(template_id)[:-1]):
             raise StoreError(f"{template_id} is not a template (templates sit in store.templates)")
         nodes = self.subtree(template_id)
@@ -92,6 +93,7 @@ class Tree:
         with self.store.tx():
             for node in nodes:
                 copy = {k: _copy(v) for k, v in node.items() if k != "revision"}
+                copy["fields"] = _repoint(copy["fields"], ids)
                 copy.update(id=ids[node["id"]], owner=owner,
                             parent_id=parent_id if node["id"] == template_id else ids[node["parent_id"]])
                 if node["id"] == template_id and label is not None:
@@ -115,6 +117,18 @@ class Tree:
                 self.store.delete(node_id, revision)  # Raises StaleRevision with the current record.
             for node in reversed(nodes):  # Children before parents.
                 self.store.delete(node["id"], node["revision"])
+
+
+def _repoint(value, ids):
+    """A copied node's fields with every reference to a node inside the template (a string that is exactly its id)
+    pointed at that node's copy, so a copied button runs its own copied behaviour."""
+    if isinstance(value, str):
+        return ids.get(value, value)
+    if isinstance(value, dict):
+        return {k: _repoint(v, ids) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_repoint(v, ids) for v in value]
+    return value
 
 
 def _leaves(value, path=()):

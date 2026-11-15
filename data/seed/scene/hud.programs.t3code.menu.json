@@ -4,7 +4,7 @@
   "kind": "menu",
   "label": "T3 Code menu",
   "description": "The program entries the T3 Code button adds to the button menu.",
-  "order": 3,
+  "order": 6,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

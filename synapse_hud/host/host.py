@@ -769,8 +769,8 @@ class Host:
             now = drawing._at(self.settings(node["id"]), f["setting"])
             self.set_setting(node["id"], f["setting"], not now)
         elif f.get("behaviour"):
-            run = self.behaviours.run(OWNER, entry_id)
-            self.log(f"{window.node_id}: chose {entry_id}: {run.get('state')}")
+            run = self.behaviours.run(OWNER, entry_id, subject=node["id"])
+            self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: {run.get('state')}")
 
     def control(self, window, message):
         control = message.get("control")

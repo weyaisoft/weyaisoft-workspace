@@ -1,0 +1,19 @@
+{
+  "id": "template.program_button.menu.right",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Move right",
+  "description": "The {name} menu's Move right entry.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Move right",
+    "icon": "icon.move",
+    "behaviour": "template.program_button.right"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -11,6 +11,8 @@ Inputs are data, and any value in them, at any depth, may instead be bound:
 - {"$setting": "<setting>[.<key>...]"}: the setting as the cascade resolves it at the element (tree.py). A behaviour
   bound this way takes its dock's setting: a button moved to another dock runs with that dock's setting, with no
   change to the button, its behaviour or code.
+- {"$subject": "id"}: the id of the node whose menu the entry was chosen from (a shared entry such as the button
+  menu's Remove acts on the button it was opened for). Only a run from a menu has one; anywhere else it cannot be read.
 
 check() is the check "when set" (the tools layer calls it before writing a behaviour or an element that names one,
 IMP-0012): the capability exists, the element's kind may use it, bindings are well formed and name real controls and
@@ -41,7 +43,7 @@ from .store import NotFound
 from .tree import Tree
 
 TERMINAL = ("done", "failed", "cancelled")
-BINDINGS = ("$control", "$setting")
+BINDINGS = ("$control", "$setting", "$subject")
 EVENTS_NODE = "store.principals"  # Events belong to owners, who are principals: their settings resolve here.
 
 
@@ -264,9 +266,10 @@ class Behaviours:
                 out.append(node)
         return out
 
-    def bind(self, element, inputs):
+    def bind(self, element, inputs, subject=None):
         """(inputs with every binding replaced by its value, top-level keys whose binding could not be read, problems).
-        element None: nothing is read (a behaviour not yet under an element), only the bindings' shapes are checked."""
+        element None: nothing is read (a behaviour not yet under an element), only the bindings' shapes are checked.
+        subject: the node a menu was opened for, which {"$subject": "id"} reads; None leaves that binding unread."""
         problems, unresolved = [], set()
         controls = {c["id"]: c for c in self.controls(element)} if element else {}
         settings = None
@@ -280,9 +283,14 @@ class Behaviours:
                 if set(value) != {key} or not isinstance(ref, str) or not ref:
                     problems.append(f"{where}: a binding is exactly {{\"{key}\": \"<name>\"}}")
                     return value
-                if element is None:
+                if key == "$subject" and ref != "id":
+                    problems.append(f"{where}: $subject reads only \"id\"")
+                    return value
+                if element is None or (key == "$subject" and subject is None):
                     unresolved.add(path[0])
                     return value
+                if key == "$subject":
+                    return subject
                 if key == "$control":
                     control = controls.get(ref)
                     if control is None:
@@ -353,16 +361,19 @@ class Behaviours:
 
     # When run.
 
-    def run(self, caller, node_id, grant=None):
-        """Run node_id's behaviour for caller (owner, agent:<id>, provider:<id>, screen:<id>). Returns the run as it
-        stands when this returns: running (started; its result follows as events), waiting (an ask for the owner, with
-        ask_id), done or failed. The node that is not there, or not runnable, raises (nothing to report to)."""
+    def run(self, caller, node_id, grant=None, subject=None):
+        """Run node_id's behaviour for caller (owner, agent:<id>, provider:<id>, screen:<id>); subject is the node
+        whose menu node_id was chosen from, if any. Returns the run as it stands when this returns: running (started;
+        its result follows as events), waiting (an ask for the owner, with ask_id), done or failed. The node that is not
+        there, or not runnable, raises (nothing to report to)."""
         element, behaviour = self.target(node_id)
         name = behaviour["fields"].get("capability")
         run_id = self.runs.new(caller, element, behaviour, name)
         try:
             cap = self._capability(behaviour, element)
-            inputs, _, problems = self.bind(element, behaviour["fields"].get("inputs"))
+            inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"), subject)
+            problems += [f"inputs.{k}: names the node a menu was opened for, and this run is from no menu"
+                         for k in sorted(unresolved)]
             problems += cap.problems(inputs)
             if problems:
                 return self.runs.report(run_id, "failed", error="; ".join(problems))
@@ -385,6 +396,27 @@ class Behaviours:
         except Exception as e:  # noqa: BLE001 - whatever stops a run is its failed state, said to the owner.
             return self.runs.report(run_id, "failed", error=str(e)[:2000])
         return self.runs.get(run_id)
+
+    def run_at_start(self, caller, wait_s=None):
+        """Run each behaviour marked at_start "once" (on an element) for caller, in order; once its run is done the
+        record is removed, so it never runs again (a shipped one is not brought back). One that failed, or did not
+        finish, stays for the next start. Returns {behaviour id: final run}."""
+        out = {}
+        for beh in sorted(self.store.nodes("behaviour"), key=lambda b: (b["order"], b["id"])):
+            if beh["fields"].get("at_start") != "once":
+                continue
+            try:
+                run = self.run(caller, beh["id"])
+            except Exception as e:  # noqa: BLE001 - not runnable here: it stays, and the next start tries again.
+                out[beh["id"]] = {"state": "failed", "error": str(e)[:2000]}
+                continue
+            run = self.runs.wait(run["run_id"], wait_s)
+            if run["state"] == "done":
+                current = self.store.get(beh["id"])
+                if current is not None:
+                    self.store.delete(beh["id"], current["revision"])
+            out[beh["id"]] = run
+        return out
 
     def cancel(self, run_id):
         """Cancel a run that has not finished: a waiting one is dropped; a running one is told (its capability decides

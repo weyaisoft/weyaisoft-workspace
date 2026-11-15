@@ -381,7 +381,9 @@
       "delete",
       "render"
     ],
-    "capabilities": [],
+    "capabilities": [
+      "dock.fill_most_used"
+    ],
     "render": "dock"
   },
   "settings": {},
