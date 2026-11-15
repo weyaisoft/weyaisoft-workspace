@@ -1944,6 +1944,16 @@
   color: var(--evo-color-text);
 }
 
+/* A quiet control that removes something: muted until hovered, then the danger colour. */
+:where(.evo-admin-button[data-evo-variant="danger-quiet"]) {
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-admin-button[data-evo-variant="danger-quiet"]:not([disabled], [aria-disabled="true"]):hover) {
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-danger);
+}
+
 :where(.evo-admin-button[data-evo-variant="danger"]) {
   background: var(--evo-color-danger-solid);
   box-shadow: var(--evo-shadow-inset), var(--evo-shadow-xs);
@@ -3685,6 +3695,11 @@
 :where(.evo-admin-account[data-evo-passkey]) {
   grid-template-columns: 32px minmax(0, 1fr) 28px;
   align-items: start;
+}
+
+/* The Two-step sign-in card's row: its Remove has a word as well as the icon, so its column takes the button's width. */
+:where(.evo-admin-account[data-evo-passkey][data-evo-two-step-row]) {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
 }
 
 :where(.evo-admin-account[data-evo-passkey] [data-evo-account-top] > b) {

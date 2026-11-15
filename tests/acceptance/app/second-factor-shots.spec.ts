@@ -69,15 +69,28 @@ async function answerOnce(page: Page, path: string, status: number, body: unknow
   await page.route(atAuth(path), (route) => route.fulfill({ status, contentType: "application/json", headers, body: JSON.stringify(body) }), { times: 1 });
 }
 
-/** Rewrites the JSON a GET route answers, each time, until the returned function removes the rewrite. */
+/**
+ * Rewrites the JSON a GET route answers, each time, until the returned function removes the rewrite. Removing needs
+ * the same matcher the route was added with, so it is made once. A request still inside the handler when it is
+ * removed belongs to a page that has moved on, so its failure is not reported.
+ */
 async function rewriteJson(page: Page, path: string, edit: (body: Record<string, unknown>) => unknown): Promise<() => Promise<void>> {
+  const matcher = atAuth(path);
+  let removed = false;
   const handler = async (route: Route): Promise<void> => {
     if (route.request().method() !== "GET") return route.continue();
-    const response = await route.fetch();
-    await route.fulfill({ response, json: edit((await response.json()) as Record<string, unknown>) });
+    try {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: edit((await response.json()) as Record<string, unknown>) });
+    } catch (error) {
+      if (!removed) throw error;
+    }
   };
-  await page.route(atAuth(path), handler);
-  return () => page.unroute(atAuth(path), handler);
+  await page.route(matcher, handler);
+  return async () => {
+    removed = true;
+    await page.unroute(matcher, handler);
+  };
 }
 
 const reason = (value: string): { error: string; reason: string } => ({ error: "invalid_request", reason: value });
