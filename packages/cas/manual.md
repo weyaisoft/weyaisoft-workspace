@@ -3510,6 +3510,13 @@
 - Intent: Check an item typed with nothing picked is added.
 - Description: Milk typed in the Item field runs through the add path: the list is kept, the next id counted and the field cleared.
 
+### cas.tests.showcase.alerts_raise
+
+- Type: test
+- Title: Raise an alert
+- Intent: Check an Alerts button raises its alert.
+- Description: Urgent pressed takes the notify effect, stubbed here, and ends.
+
 ### cas.tests.showcase.compact
 
 - Type: test
@@ -3747,6 +3754,13 @@
 - Title: Order picked test
 - Intent: Check selecting a row in the orders table sets the order in focus to that row's order number.
 - Description: Selecting the second row, order AR-1141, sets the selected order to AR-1141, which the summary names.
+
+### cas.tests.wholesale.probe
+
+- Type: test
+- Title: Roaster probe test
+- Intent: Check the roaster probe's line asks for the probe to be checked when no reading has come.
+- Description: With no reading the probe program gives the stale line, which says to check the probe.
 
 ### shop.app
 

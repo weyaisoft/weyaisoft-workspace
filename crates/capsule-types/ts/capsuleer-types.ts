@@ -2662,6 +2662,10 @@ export namespace core_schema {
      * How long an approval request stays open; 3600000 (one hour) when absent.
      */
     request_lifetime_ms?: number;
+    /**
+     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+     */
+    rate_limit?: EffectActionRateLimit;
   }
 
   /**
@@ -2671,6 +2675,14 @@ export namespace core_schema {
     name: value_types.Token;
     value_type: value_types.PortType;
     purpose?: string;
+  }
+
+  /**
+   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+   */
+  export interface EffectActionRateLimit {
+    count: number;
+    per_ms: number;
   }
 
   /**

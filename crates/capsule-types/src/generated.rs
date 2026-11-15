@@ -4143,6 +4143,9 @@ pub mod core_schema {
         /// How long an approval request stays open; 3600000 (one hour) when absent.
         #[serde(rename = "request_lifetime_ms", default, deserialize_with = "crate::present")]
         pub request_lifetime_ms: Option<crate::Integer>,
+        /// At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+        #[serde(rename = "rate_limit", default, deserialize_with = "crate::present")]
+        pub rate_limit: Option<EffectActionRateLimit>,
     }
 
     /// A parameter an effect action takes: an input of the effect step, required and needing a wire or binding. Only an effect action's parameter may be a secret, which is how an action declares that it consumes one.
@@ -4155,6 +4158,16 @@ pub mod core_schema {
         pub value_type: super::value_types::PortType,
         #[serde(rename = "purpose", default, deserialize_with = "crate::present")]
         pub purpose: Option<String>,
+    }
+
+    /// At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct EffectActionRateLimit {
+        #[serde(rename = "count")]
+        pub count: crate::Integer,
+        #[serde(rename = "per_ms")]
+        pub per_ms: crate::Integer,
     }
 
     /// An action a capsule can accept: its id, what it's for, its arguments and the change set it makes.
