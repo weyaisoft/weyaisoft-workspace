@@ -14,7 +14,10 @@ body { margin: 0; }
 /* The theme: the app root carries color-scheme and one --theme-<token> custom property per token of the image's theme
    (src/theme.ts). These rules draw every capsule from those tokens; a capsule's design.parts restyle its own parts. */
 [data-capsule-id] { min-width: 0; max-width: 100%; padding: var(--theme-pad); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); overflow-wrap: anywhere; }
-[data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
+/* The ring shows for keyboard focus, as every control's does, not for a click on a capsule such as a navigation tab
+   (keys.ts marks the focus a click gives with data-pointer-focus until a key is pressed or focus leaves). */
+[data-capsule-id]:focus-visible:not([data-pointer-focus]) { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
+[data-capsule-id][data-pointer-focus] { outline: none; }
 /* Goal 22: a capsule's shape, its own appearance.shape or the theme's shape token (rounded is the rule above). A clipped
    shape cuts only its corners, so the focus ring above, drawn inside the edge, stays visible along every side. A
    frameless capsule draws no frame, so it keeps its content's corners. */
@@ -41,8 +44,9 @@ body { margin: 0; }
 /* A foldable capsule's fold control sits at the end of its heading (src/fold.tsx), drawn like the Help panel's close. */
 /* Its line is at least the control's 24 px, so the heading stays one line high with the control inside it. */
 .capsule-heading:has(> .fold-toggle) { display: flex; align-items: center; justify-content: space-between; gap: 8px; line-height: max(1.5em, 24px); }
-/* The title keeps its bar's one-line ellipsis beside the control. */
-.capsule-heading:has(> .fold-toggle) > [data-part] { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The title keeps its bar's one-line ellipsis beside the control, at a line height of its own font size: a title its
+   design part draws larger than the heading would otherwise be cut to the heading's line. */
+.capsule-heading:has(> .fold-toggle) > [data-part] { min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
 .fold-toggle { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid transparent; border-radius: var(--theme-radius); background: transparent; color: var(--theme-text_2); cursor: pointer; }
 .fold-toggle:hover { border-color: var(--theme-line_2); background: var(--theme-surface); color: var(--theme-text); }
 .fold-toggle:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
