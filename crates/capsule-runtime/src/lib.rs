@@ -38,7 +38,10 @@
 //! boundary's integer rule: 3 and 3.0 alike, never 3.5. A local variable starts at its
 //! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
 //! without an error. An effect step
-//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
+//! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them, an emit
+//! counting as one in its script's budget and its callers' (and in each program's own max_effects as it is evaluated,
+//! zero when it declares none); an action with a rate_limit is handed on at most count times in any per_ms of recorded
+//! time across the Session's runs, compensations excepted, else the step fails with rate_limited (J5). The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
@@ -88,8 +91,8 @@
 //! records by its key field's value as text, as a table's key is (goal 28c).
 //! An effect step takes a core action or a package action the image's effects table lists; either is handed to the
 //! host with its fixed handler, and an action in neither ends the run refused.
-//! Left for later stages: the store write of shared variables, a program's
-//! max_effects and traces; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
+//! Lasting values (session, device, person, world) are handed to the host to keep ([`Session::lasting`]); the app
+//! saves person and world ones in the store. Left for later stages: a program's traces; and waking a program (rather than a script's timer trigger) when a timer or cycle comes due,
 //! which the host does by evaluating it again. Zones
 //! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
@@ -195,6 +198,8 @@ pub struct Image {
     /// The effect actions an effect step can take, the core's and the image's: id to (handler, moves_money,
     /// needs_approval).
     actions: BTreeMap<String, (String, bool, bool)>,
+    /// The actions that declare a rate_limit (J5): id to (count, per_ms).
+    rate_limits: BTreeMap<String, (u64, i64)>,
     /// Core units and the image's package units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// The zone rules the image pins, by zone name.
@@ -632,6 +637,9 @@ impl Image {
         let flags = |a: &Json| (s(&a["handler"]).to_string(), a["moves_money"] == true, a["needs_approval"] == true);
         let mut actions: BTreeMap<String, (String, bool, bool)> = list(&core["effects"]).iter()
             .map(|a| (s(&a["id"]).to_string(), flags(a))).collect();
+        let rate = |a: &Json| Some((natural(&a["rate_limit"]["count"])?, i64::try_from(natural(&a["rate_limit"]["per_ms"])?).ok()?));
+        let mut rate_limits: BTreeMap<String, (u64, i64)> = list(&core["effects"]).iter()
+            .filter_map(|a| Some((s(&a["id"]).to_string(), rate(a)?))).collect();
         // The package effect actions the image's steps take, which the schema has checked; core actions only come
         // with the core.
         for (id, a) in entries(&json["effects"]) {
@@ -639,10 +647,11 @@ impl Image {
                 return Err(Refusal::new("R_CATALOGUE", format!("image effect {id} is a core action, which only the shipped core catalogue defines")));
             }
             actions.insert(id.clone(), flags(a));
+            if let Some(limit) = rate(a) { rate_limits.insert(id.clone(), limit); }
         }
         static LOADS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let loaded = LOADS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone(), left_out, loaded })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, rate_limits, units, zones, settings: settings.clone(), left_out, loaded })
     }
 
     /// What loading left out, by capsule id, and why: each malformed capsule or program, script or machine entry
@@ -1324,6 +1333,8 @@ pub struct Session<'a> {
     /// Each started (machine, instance) pair's state and locals; None is the default instance.
     machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
+    /// Each rate-limited action's recorded times in this Session, oldest first, within its last per_ms (J5).
+    rate_windows: BTreeMap<String, Vec<i64>>,
     test: Option<Box<test::Test>>,
     /// The shared variables and machine instances that script and machine runs a secret decided left behind or could
     /// have written (REQ-0037), by taint_key. A run that reads one is decided by it too. (Op state, earlier values and
@@ -1339,11 +1350,14 @@ pub struct Session<'a> {
     crossed: std::cell::Cell<bool>,
     /// Content csv_write made in the run under way, by hash (goal 28e); the run hands it on in ScriptRun::files.
     made_files: BTreeMap<String, String>,
+    /// The max_effects budgets an emit worked out now counts against: each script frame around it (its own and its
+    /// callers') and each program being evaluated, outermost first. An emit over any of them is refused.
+    emit_budgets: Vec<std::rc::Rc<script::EffectBudget>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None,
-            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new() }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), kept: BTreeMap::new(), seeded: BTreeMap::new(), state_held: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), rate_windows: BTreeMap::new(), test: None,
+            tainted: BTreeSet::new(), tainted_under: BTreeSet::new(), wrote: BTreeSet::new(), crossed: std::cell::Cell::new(false), made_files: BTreeMap::new(), emit_budgets: vec![] }
     }
 
     /// The run in progress reads `key` of `kind`: when a run that a secret decided left it, so is this one.
@@ -1607,6 +1621,16 @@ impl<'a> Session<'a> {
     fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
         let image = self.image;
         let p = &image.programs[program];
+        // A program's own max_effects (none declared is zero) bounds its emits, its components' included.
+        self.emit_budgets.push(std::rc::Rc::new(script::EffectBudget::new(program, natural(&image.capsules[program].op["max_effects"]).unwrap_or(0))));
+        let run = self.program_nodes(program, p, path, interface, interface_bytes, inputs, stack, stats);
+        self.emit_budgets.pop();
+        run
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn program_nodes(&mut self, program: &str, p: &Program, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
+        let image = self.image;
         let mut run = Run::default();
         if self.chain_exhausted() {
             run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
@@ -1770,6 +1794,15 @@ impl<'a> Session<'a> {
             }
             let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
             return (outs,Some(error));
+        }
+        if fx.emit.is_some() {
+            if let Err(reason) = script::EffectBudget::charge(&self.emit_budgets) {
+                let emit = fx.emit.take().unwrap();
+                if let Some(budget) = &mut self.bytes {
+                    for port in emit.payload.keys() { budget.slots.remove(&format!("{path}@emit{id}:{}#{port}",emits.len())); }
+                }
+                return (outs, Some((value::REFUSED.into(), reason)));
+            }
         }
         if fx.emit.is_some() && self.test.is_some() {
             let emit = fx.emit.take().unwrap();

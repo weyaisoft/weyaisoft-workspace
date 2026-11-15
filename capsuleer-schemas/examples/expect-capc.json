@@ -899,6 +899,11 @@
   "path": ".capsules[2].logic.op",
   "message": "a money-moving effect must need approval"
  },
+ "effect-rate-limit-zero.json": {
+  "code": "S_RANGE",
+  "path": ".effects[0].rate_limit.count",
+  "message": "outside minimum 1"
+ },
  "effect-unknown-action.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".capsules[2].logic.op.action",

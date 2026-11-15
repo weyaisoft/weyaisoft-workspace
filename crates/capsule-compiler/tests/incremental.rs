@@ -24,8 +24,9 @@ fn report(r: Report) -> Value {
 // examples landed, 27 more with the records-and-state example), and change-sets.mjs's trials need the generated part to
 // reach the script bundle: the shell form, the program bundle, nine single capsules and the 17-capsule script bundle,
 // 38 capsules. 500 left too little room, 600 did once the timers example's 13 capsules (goal 28d) landed, and 620 did
-// once the records example joined them.
-const SMALL: usize = 680;
+// once the records example joined them; 680 stopped once error-handling.json's rate_limited rule (core 23) left the
+// generated part one capsule short, so 700.
+const SMALL: usize = 700;
 fn generated(size: usize) -> (PathBuf, Options) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();

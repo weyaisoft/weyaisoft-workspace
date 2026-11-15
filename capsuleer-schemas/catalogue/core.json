@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 22,
+ "version": 23,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -109,6 +109,10 @@
   {
    "id": "queue_full",
    "description": "The trigger queue was full; the declared policy dropped the oldest, dropped the newest or refused the trigger."
+  },
+  {
+   "id": "rate_limited",
+   "description": "An effect action was taken more often than its rate_limit allows, so the step was refused and nothing was handed on."
   },
   {
    "id": "file_unavailable",
@@ -7021,7 +7025,11 @@
    ],
    "moves_money": false,
    "needs_approval": false,
-   "request_lifetime_ms": 3600000
+   "request_lifetime_ms": 3600000,
+   "rate_limit": {
+    "count": 5,
+    "per_ms": 10000
+   }
   },
   {
    "id": "open_capsule",
