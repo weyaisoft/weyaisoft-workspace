@@ -42,6 +42,7 @@ class Capability:
     run: Callable
     prepare: Callable = lambda ctx: []
     targets: Callable = lambda inputs, element: []
+    states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
     validator: Draft202012Validator = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):

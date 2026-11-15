@@ -305,6 +305,30 @@ class BehaviourTests(unittest.TestCase):
                 return "windows.immersivecontrolpanel_cw5n1h2txyewy" if pid == 7 else None
         self.assertEqual(Programs(Seen()).pids_of({"app_id": settings}), {7})
 
+    def test_a_program_is_open_while_it_has_a_window_however_started_and_while_it_is_starting(self):
+        """Synapse_Overlay's docks scan: open while one of its processes has a window the owner sees, whoever started it
+        (a headless copy is not open), and while the one it started is still starting; idle once that ends. One look
+        at the processes serves every button."""
+        looks = []
+
+        class Seen(System):
+            procs = [(5, r"C:\Apps\editor.exe", []), (6, r"C:\Apps\headless.exe", [])]
+
+            def processes(self):
+                looks.append(1)
+                return self.procs
+
+            def windows(self):
+                return [(1, 5)]
+
+        programs = Programs(Seen())
+        asked = [{"program": r"C:\Apps\editor.exe"}, {"program": r"C:\Apps\headless.exe"},
+                 {"program": r"C:\Apps\gone.exe"}]
+        self.assertEqual(programs.states(asked), ["open", "idle", "idle"])
+        self.assertEqual(len(looks), 1)
+        programs.running[programs.identity(asked[2])] = None  # Started by program.start, no window yet.
+        self.assertEqual(programs.states(asked)[2], "open")
+
     def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
         asked = []
 

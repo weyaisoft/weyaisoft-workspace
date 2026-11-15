@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null}, hoverTimer = 0, waiting = [], opened = 0, closed = 0;
+  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, confirm: null}, hoverTimer = 0, waiting = [], opened = 0, closed = 0;
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -51,8 +51,9 @@
     if (!model) return;
     watchRatio();
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
+    if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
-                                              pick: local.pick});
+                                              pick: local.pick, confirm: local.confirm});
     var f = model.view.frame || null;
     frame(f);
     var out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})), dock = out.root;
@@ -79,6 +80,9 @@
     return found;
   }
 
+  // The entry of a node's menu whose confirmation is a warning (Close's), or null.
+  function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
+
   hud.addEventListener("pointerover", function (e) {
     var k = e.target.closest(".key");
     // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop
@@ -94,7 +98,7 @@
     if (local.tooltip) { local.tooltip = null; redraw(); }
   });
   function openMenu(id) {
-    local.menu = id; local.pick = null; local.tooltip = null; redraw();
+    local.menu = id; local.pick = null; local.confirm = null; local.tooltip = null; redraw();
     post({type: "menu", node: id});
   }
   hud.addEventListener("contextmenu", function (e) {
@@ -107,15 +111,19 @@
   // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   hud.addEventListener("click", function (e) {
+    if (e.target.closest("[data-cancel]")) { local.menu = null; local.confirm = null; redraw(); return; }  // Runs nothing.
     var entry = e.target.closest("[data-entry]");
     if (entry && entry.dataset.type === "slider") return;  // Its range says what changed, on release (change).
+    if (entry && !entry.dataset.confirmed && warningOf(local.menu, entry.dataset.entry)) {
+      local.confirm = entry.dataset.entry; redraw(); return;  // Its warning first; the warning's first button runs it.
+    }
     if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
       local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
     }
     if (entry) {
       var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};
       if (entry.dataset.option !== undefined) chose.option = entry.dataset.option;
-      post(how(e, chose)); local.menu = null; local.pick = null; redraw(); return;
+      post(how(e, chose)); local.menu = null; local.pick = null; local.confirm = null; redraw(); return;
     }
     var control = e.target.closest("[data-control]");
     // The title bar's ⋯ opens the dock's menu, or shuts it, as a right-click does (Synapse_Overlay host.py's popup).
@@ -157,7 +165,10 @@
     }
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && local.menu) { if (local.pick) local.pick = null; else local.menu = null; redraw(); }
+    if (e.key === "Escape" && local.menu) {
+      if (local.pick) local.pick = null; else { local.menu = null; local.confirm = null; }
+      redraw();
+    }
     if (e.key === "Enter" && e.target.matches("input")) e.target.blur();  // Done typing: the host gives focus back.
   });
 

@@ -25,6 +25,10 @@ argument), Python's script argument is it (not a -m or -c run such as IDLE editi
 process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning
 before it is the menu entry's confirmation line (REQ-0006), not code.
 
+A program button shows its program's state (states(), read by the window host every `program.scan_s`): open while
+one of the program's own processes has a window the owner sees, however it was started, or while program.start is still
+running one it started; idle once that ends.
+
 program.restart: a running program is closed as program.close closes it, and once none of its processes is left (within
 `program.restart_wait_s`) started again as program.start starts it; one that does not close in time (it asked to save
 work, say) is left running and not started twice. One that is not running is not started.
@@ -298,18 +302,22 @@ class Programs:
     def identity(self, inputs):
         return ("app", inputs["app_id"]) if "app_id" in inputs else ("path", _norm(inputs["program"]))
 
-    def pids_of(self, inputs):
-        """Every running process of the program or script, however it was started."""
+    def pids_of(self, inputs, procs=None, families=None):
+        """Every running process of the program or script, however it was started. procs: a snapshot of
+        System.processes() to read instead of a new one; families: pid -> package family, filled as it is read."""
+        procs = self.system.processes() if procs is None else procs
         if "app_id" in inputs:  # A packaged app's processes carry its package family, wherever it is installed.
-            family = inputs["app_id"].split("!", 1)[0].lower()
-            return {pid for pid, _, _ in self.system.processes()
-                    if (self.system.package_family(pid) or "").lower() == family}
+            family, families = inputs["app_id"].split("!", 1)[0].lower(), {} if families is None else families
+            for pid, _, _ in procs:
+                if pid not in families:
+                    families[pid] = (self.system.package_family(pid) or "").lower()
+            return {pid for pid, _, _ in procs if families[pid] == family}
         target = _norm(inputs["program"])
         if is_script(inputs):
             runner, names = INTERPRETERS[Path(target).suffix]
-            return {pid for pid, exe, cmdline in self.system.processes()
+            return {pid for pid, exe, cmdline in procs
                     if Path(exe).name.lower().startswith(names) and _runs(runner, cmdline, target)}
-        return {pid for pid, exe, _ in self.system.processes() if exe and _norm(exe) == target}
+        return {pid for pid, exe, _ in procs if exe and _norm(exe) == target}
 
     def open_pids(self, inputs):
         """The program's own processes that have a window the owner sees ([] for a script, which has none). What it
@@ -318,6 +326,21 @@ class Programs:
         if not pids or is_script(inputs):
             return set()
         return pids & {pid for _, pid in self.system.windows()}
+
+    def states(self, inputs_list):
+        """Each program's state for its button, from one look at the processes and windows: "open" while one of its
+        own processes has a window the owner sees, however it was started, or while this capability is still running
+        one it started (starting, or a script, which has no window); else "idle". Synapse_Overlay's docks.py scan
+        (open while alive with a window, never idle while it is still running one it started)."""
+        procs, families = self.system.processes(), {}
+        shown = {pid for _, pid in self.system.windows()}
+        out = []
+        for inputs in inputs_list:
+            with self.lock:
+                started = self.identity(inputs) in self.running
+            seen = set() if started or is_script(inputs) else self.pids_of(inputs, procs, families) & shown
+            out.append("open" if started or seen else "idle")
+        return out
 
     def prepare(self, ctx):
         why = problem(ctx.inputs)
@@ -405,7 +428,7 @@ def capabilities(programs=None):
     return [
         Capability("program.start", "Starts a program or script hidden with no shell, in the background or brought "
                    "to the front; an open program is brought to the front instead.", START_SCHEMA, programs.start,
-                   prepare=programs.prepare),
+                   prepare=programs.prepare, states=programs.states),
         Capability("program.restart", "Closes a running program as program.close does and, once none of its "
                    "processes is left, starts it again as program.start does.", START_SCHEMA, programs.restart,
                    prepare=programs.prepare),

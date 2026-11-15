@@ -60,6 +60,12 @@
             "minimum": 0,
             "maximum": 300,
             "description": "How long a restarted program has to close before it is left running and not started again."
+          },
+          "scan_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 60,
+            "description": "How often programs are looked for among the running processes, so their buttons show open or idle."
           }
         }
       },
@@ -75,7 +81,8 @@
         "start": "background",
         "front_wait_s": 10,
         "end_wait_s": 5,
-        "restart_wait_s": 30
+        "restart_wait_s": 30,
+        "scan_s": 2
       },
       "events_kept": 1000
     },
