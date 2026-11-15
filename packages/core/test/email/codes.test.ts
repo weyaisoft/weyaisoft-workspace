@@ -2,7 +2,10 @@
 // and a link each sign in once, as a provider sign-in does; a link without its challenge's cookie answers the
 // other-browser result; reuse, expiry and the fifth wrong code are refused; the two buckets trip; a known and an unknown
 // address run the same storage calls and get the same answer; an invitation sent to an address reaches memorySender and
-// the address plays no part in acceptance; and nothing stored, logged or passed to storage holds a code, token or URL.
+// the address plays no part in acceptance; and nothing stored, logged, scheduled or passed to storage holds a code, token
+// or URL. The code route only schedules the email job (review 15 section 5, the code route's timing): askForCode runs
+// that job after the answer, as a host does, and the last cases show the answer arriving before the sender is called for
+// a known, an unknown and a banned address, and the job's one argument.
 
 import { describe, expect, it } from "vitest";
 import type { AuthConfigInput } from "../../src/config/index.js";
@@ -30,8 +33,11 @@ function post(browser: Browser, path: string, body: unknown): Promise<Response> 
   return browser.send(path, { method: "POST", body: JSON.stringify(body) });
 }
 
+/** Asks for a code, then runs the jobs the route scheduled, the email job among them, as the host does after the answer. */
 async function askForCode(browser: Browser, address = ADA): Promise<Response> {
-  return post(browser, "/email/sign-in/code", { email: address });
+  const response = await post(browser, "/email/sign-in/code", { email: address });
+  await browser.world.runJobs();
+  return response;
 }
 
 /** The link token a message carries. */
@@ -52,10 +58,15 @@ function strings(value: unknown, out: string[] = []): string[] {
   return out;
 }
 
-/** Fails when any stored row, log line or storage argument holds one of the secrets. */
+/** Fails when any stored row, pending job, log line or storage argument holds one of the secrets. */
 function expectNowhere(world: World, secrets: readonly string[]): void {
   const tables = ["users", "accounts", "sessions", "rateLimits", "cleanupJobs", "authEvents", "emailChallenges", "invitations"] as const;
-  const seen = [...tables.flatMap((table) => strings(world.adapter.dump(table))), ...strings(world.logLines), ...strings(world.calls.map((call) => call.args))];
+  const seen = [
+    ...tables.flatMap((table) => strings(world.adapter.dump(table))),
+    ...strings(world.adapter.jobs.list()),
+    ...strings(world.logLines),
+    ...strings(world.calls.map((call) => call.args)),
+  ];
   for (const secret of secrets) for (const text of seen) expect(text.includes(secret), "a secret was stored, logged or passed to storage").toBe(false);
 }
 
@@ -173,9 +184,10 @@ describe("TST-0158: email codes and links through the handler", () => {
       const userId = await tx.insert("users", { displayName: "Ada", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
       await tx.insert("accounts", { userId, provider: "email", providerUserId: ADA, login: ADA, linkedAt: now });
     });
+    // The route's own work, before any job runs: the same storage calls, answer and cookies for both.
     const answer = async (address: string) => {
       const before = world.calls.length;
-      const response = await askForCode(new Browser(world), address);
+      const response = await post(new Browser(world), "/email/sign-in/code", { email: address });
       const names = response.headers.getSetCookie().map((line) => line.slice(0, line.indexOf("=")));
       return { ops: operations(world).slice(before), status: response.status, body: await bodyOf(response), names };
     };
@@ -183,6 +195,8 @@ describe("TST-0158: email codes and links through the handler", () => {
     const unknown = await answer("nobody@example.com");
     expect(known).toEqual(unknown);
     expect(known.ops).toEqual(["hitRateLimit", "hitRateLimit", "startEmailChallenge"]);
+    expect(mail.messages).toHaveLength(0);
+    await world.runJobs();
     expect(mail.messages.map((message) => message.to)).toEqual([ADA]);
 
     // The unknown address's challenge never makes an account, whatever is typed.
@@ -266,5 +280,94 @@ describe("TST-0158: email codes and links through the handler", () => {
     expect(hooked).toHaveLength(1);
     expect(world.adapter.dump("rateLimits").some((row) => row.key.startsWith("email_recipient:"))).toBe(true);
     expect(JSON.stringify(world.adapter.dump("invitations"))).not.toContain("guest@");
+  });
+
+  it("answers before the sender is called, for a known, a banned and an unknown address, and the job then mails only the known one", async () => {
+    // A sender that says when it is entered and returns only when the test lets it.
+    const calls: EmailMessage[] = [];
+    let entered: (message: EmailMessage) => void = () => undefined;
+    const enteredOnce = new Promise<EmailMessage>((resolve) => (entered = resolve));
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const sender = async (message: EmailMessage): Promise<void> => {
+      calls.push(message);
+      entered(message);
+      await gate;
+    };
+    const world = await createWorld({ config: { email: { sender }, emailAuth: { code: true, link: true, signUp: false } } });
+    await world.adapter.transact(async (tx) => {
+      const now = tx.now();
+      const user = { avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} };
+      const ada = await tx.insert("users", { ...user, displayName: "Ada" });
+      const banned = await tx.insert("users", { ...user, displayName: "Banned", bannedAt: now });
+      await tx.insert("accounts", { userId: ada, provider: "email", providerUserId: ADA, login: ADA, linkedAt: now });
+      await tx.insert("accounts", { userId: banned, provider: "email", providerUserId: "banned@example.com", login: "banned@example.com", linkedAt: now });
+    });
+
+    const addresses = [ADA, "banned@example.com", "nobody@example.com"];
+    const browsers = new Map<string, Browser>();
+    for (const address of addresses) {
+      const browser = new Browser(world);
+      browsers.set(address, browser);
+      const response = await post(browser, "/email/sign-in/code", { email: address });
+      expect([response.status, await bodyOf(response), browser.jar.has(world.cookies.names.email)]).toEqual([200, { sent: true }, true]);
+    }
+    // Every answer has arrived and the sender has not been called: each address has a row without hashes and one
+    // scheduled email job whose only argument is the row's id.
+    expect(calls).toHaveLength(0);
+    const challenges = world.adapter.dump("emailChallenges");
+    expect(challenges.map((row) => [row.emailLower, row.codeHash, row.linkHash])).toEqual(addresses.map((address) => [address, undefined, undefined]));
+    const emailJobs = world.adapter.jobs.list().filter((pending) => pending.job.operation === "sendEmailChallenge");
+    expect(emailJobs.map((pending) => pending.job)).toEqual(challenges.map((row) => ({ operation: "sendEmailChallenge", challengeId: row._id })));
+
+    const running = world.runJobs();
+    const message = await enteredOnce;
+    expect(message.to).toBe(ADA);
+    release();
+    await running;
+    expect(calls.map((each) => each.to)).toEqual([ADA]);
+    const after = world.adapter.dump("emailChallenges");
+    expect(after.map((row) => [row.emailLower, row.codeHash === undefined, row.linkHash === undefined])).toEqual([
+      [ADA, false, false],
+      ["banned@example.com", true, true],
+      ["nobody@example.com", true, true],
+    ]);
+
+    // The banned and the unknown address get the generic refusal for any code; nobody is made.
+    for (const address of addresses.slice(1)) {
+      const refused = await post(browsers.get(address) as Browser, "/email/verify", { code: message.code });
+      expect([refused.status, await bodyOf(refused)]).toEqual([400, { error: "invalid_request" }]);
+    }
+    expect(world.adapter.dump("users")).toHaveLength(2);
+    // The known address's code works, and so does the link of its next message.
+    const signedIn = await post(browsers.get(ADA) as Browser, "/email/verify", { code: message.code });
+    expect(signedIn.status).toBe(200);
+    expectNowhere(world, [message.code as string, tokenOf(message), message.url as string]);
+    const linkBrowser = new Browser(world);
+    await askForCode(linkBrowser);
+    const next = calls[calls.length - 1];
+    expect(next?.to).toBe(ADA);
+    expect((await post(linkBrowser, "/email/verify-link", { token: tokenOf(next) })).status).toBe(200);
+    expect(world.adapter.dump("users")).toHaveLength(2);
+  });
+
+  it("writes only the link's hash when only links are on, and only the code's when only codes are on", async () => {
+    for (const [on, sent, missing] of [
+      ["link", "linkHash", "codeHash"],
+      ["code", "codeHash", "linkHash"],
+    ] as const) {
+      const { world, mail } = await emailWorld({}, { code: on === "code", link: on === "link" });
+      const browser = new Browser(world);
+      await askForCode(browser);
+      const message = mail.lastTo(ADA);
+      expect([message?.code === undefined, message?.url === undefined]).toEqual(on === "link" ? [true, false] : [false, true]);
+      const [row] = world.adapter.dump("emailChallenges");
+      expect([row?.[sent] === undefined, row?.[missing] === undefined]).toEqual([false, true]);
+      // The other route is not mounted, and nothing it could take was made.
+      const other = on === "link" ? await post(browser, "/email/verify", { code: "123456" }) : await post(browser, "/email/verify-link", { token: "a".repeat(43) });
+      expect(other.status).toBe(404);
+      const proof = on === "link" ? await post(browser, "/email/verify-link", { token: tokenOf(message) }) : await post(browser, "/email/verify", { code: message?.code });
+      expect(proof.status).toBe(200);
+    }
   });
 });

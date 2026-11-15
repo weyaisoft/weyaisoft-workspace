@@ -167,14 +167,15 @@ export const tableFields = {
     createdAt: v.number(),
     expiresAt: v.number(),
   },
-  // Email challenges (ARC-0096): a new table, so a deployment written before it needs no backfill. The row holds the two
-  // keyed hashes, never the code, the link token or the link.
+  // Email challenges (ARC-0096): a new table, so a deployment written before it needs no backfill. The row holds the
+  // keyed hash of what its message carried, never the code, the link token or the link; the route writes it without
+  // either, and the email job sets them when it sends (review 15 section 5, the code route's timing).
   emailChallenges: {
     purpose: oneOf(EMAIL_CHALLENGE_PURPOSES),
     emailLower: v.string(),
     userId: v.optional(v.string()),
-    codeHash: v.string(),
-    linkHash: v.string(),
+    codeHash: v.optional(v.string()),
+    linkHash: v.optional(v.string()),
     attempts: v.number(),
     binding: v.string(),
     pendingPasswordHash: v.optional(v.string()),
@@ -318,21 +319,23 @@ export const organizationChanges = v.object({
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
 /**
- * startEmailChallenge's input (ARC-0095): the normalised address, the keyed hashes of the code and of the link token, and
- * the binding. The code, the token and the link are never arguments of a component function.
+ * startEmailChallenge's input (ARC-0095): the normalised address and the binding. No hash: the email job sets them. The
+ * code, the token and the link are never arguments of a component function.
  */
 export const emailChallengeInput = v.object({
   purpose: v.literal("sign_in"),
   emailLower: v.string(),
-  codeHash: v.string(),
-  linkHash: v.string(),
   binding: v.string(),
 });
 
-/** What completes a challenge: the cookie's challenge id and binding with the code's keyed hash, or the link's keyed hash. */
+/**
+ * What completes a challenge: the cookie's challenge id and binding with the code's keyed hash, or the link's keyed hash,
+ * and the purposes the route takes (review 15 section 5, records pass 29).
+ */
+const emailPurposes = v.array(oneOf(EMAIL_CHALLENGE_PURPOSES));
 export const emailProof = v.union(
-  v.object({ kind: v.literal("code"), challengeId: v.string(), binding: v.string(), codeHash: v.string() }),
-  v.object({ kind: v.literal("link"), linkHash: v.string(), binding: v.union(v.string(), v.null()) }),
+  v.object({ kind: v.literal("code"), challengeId: v.string(), binding: v.string(), codeHash: v.string(), purposes: emailPurposes }),
+  v.object({ kind: v.literal("link"), linkHash: v.string(), binding: v.union(v.string(), v.null()), purposes: emailPurposes }),
 );
 
 // ---- compile-time agreement with core ----

@@ -15,11 +15,14 @@ export const control: {
   config: AuthConfig | null;
   /** Every message the app's sendEmail action was given, oldest first. */
   mail: EmailMessage[];
-} = { throwIn: null, api: null, config: null, mail: [] };
+  /** The config the app's email job action runs with: the case's, set by createWorld. */
+  emailConfig: AuthConfig | null;
+} = { throwIn: null, api: null, config: null, mail: [], emailConfig: null };
 
 export function resetControl(): void {
   control.throwIn = null;
   control.api = null;
   control.config = null;
   control.mail = [];
+  control.emailConfig = null;
 }

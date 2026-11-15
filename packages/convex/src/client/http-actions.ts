@@ -31,6 +31,21 @@
 // two differ by the time from the action's read to the mutation's start, normally milliseconds and well inside
 // clockSkewSeconds.
 //
+// The email job (review 15 section 5, the code route's timing): createEmailJob makes the app's action that sends a
+// sign-in code and link after POST /email/sign-in/code has answered. The app exports it once, `export const emailJob =
+// createEmailJob(components.evoauth, { config })` in a file such as convex/auth.ts, and passes its reference to
+// registerRoutes as `emailJob`, which is needed while emailAuth.code or emailAuth.link is on. Each request makes the
+// action's function handle when the route starts a challenge, and the component's startEmailChallenge mutation
+// schedules the action with the challenge's id as its only argument, so the scheduler's table never holds a code, a
+// token, a link, a setting or a secret. The two invitation routes keep sending in the request, through sendEmail below.
+//
+// When it runs it is an action of the app, so it reads the EVO_AUTH_* secrets as registerRoutes' HTTP actions do, builds
+// the same setup and runs core's email job, auth.sendEmailChallenge: the component's emailChallengeToSend query decides,
+// the code and the link token are made in this action's memory, setEmailChallengeHashes writes their keyed hashes, and
+// only then is the message handed to email.sender, a function core calls or the app's action run with ctx.runAction. A
+// failed send is logged as email.send_failed and not retried. While the setup fails, nothing is sent and the line
+// register_routes.setup_failed is logged, as for a request.
+//
 // Methods: every method Convex routes to an HTTP action (ROUTABLE_HTTP_METHODS) is mounted under basePath, so a method
 // outside a path's table still reaches the handler and gets its 405 with Allow. Convex runs a HEAD request through the
 // GET route; it does not route CONNECT or TRACE to an HTTP action at all, so those never reach the handler.
@@ -38,17 +53,32 @@
 // The Request reaches the handler untouched and its Response is returned untouched: no header is added, removed or
 // rewritten, Cache-Control included.
 
-import { ROUTABLE_HTTP_METHODS, getFunctionName, httpActionGeneric, type FunctionReference, type HttpRouter } from "convex/server";
+import {
+  ROUTABLE_HTTP_METHODS,
+  createFunctionHandle,
+  getFunctionName,
+  httpActionGeneric,
+  internalActionGeneric,
+  type FunctionReference,
+  type HttpRouter,
+  type RegisteredAction,
+} from "convex/server";
 import { AuthError, createAuth, fromEnv, type Auth, type AuthConfig, type AuthSecrets, type EmailMessage, type EmailSender } from "@evo-auth/core";
 import type { InvitationCreatedEvent } from "@evo-auth/core/storage";
-import type { Value } from "convex/values";
+import { v, type Value } from "convex/values";
 import { convexClientAddress } from "./address.js";
 import { bindComponent, readOptions, requireComponent, storageSettings, type EvoAuthComponent, type EvoAuthOptions } from "./component.js";
 import { deploymentEnv } from "./env.js";
 import { createStorageAdapter } from "./storage-adapter.js";
 
-/** registerRoutes' third argument: the validated config and the hooks. */
-export type RegisterRoutesOptions = EvoAuthOptions;
+/** registerRoutes' third argument: the validated config, the hooks and, while an email sign-in setting is on, the email job. */
+export interface RegisterRoutesOptions extends EvoAuthOptions {
+  /**
+   * A reference to the app's action that createEmailJob(components.evoauth, { config }) made, such as
+   * internal.auth.emailJob. Needed while emailAuth.code or emailAuth.link is true: POST /email/sign-in/code schedules it with the challenge's id.
+   */
+  readonly emailJob?: FunctionReference<"action", "internal">;
+}
 
 const CALLER = "registerRoutes";
 const SETUP_FAILED = "register_routes.setup_failed";
@@ -57,7 +87,7 @@ const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
 const VARIABLE_NAME = /^EVO_AUTH_[A-Z0-9_]+$/;
 
 /** What a successful setup holds: the auth endpoints and whether the proxy secret is set. */
-interface Setup {
+export interface Setup {
   readonly auth: Auth;
   readonly proxyMode: boolean;
 }
@@ -101,7 +131,7 @@ function logSetupFailure(names: readonly string[] | null): null {
  * Builds the setup for one request from the environment as it is now, or returns null, after logging, when it cannot
  * be built. Nothing is kept.
  */
-function buildSetup(config: AuthConfig): Setup | null {
+export function buildSetup(config: AuthConfig): Setup | null {
   let secrets: AuthSecrets;
   try {
     secrets = fromEnv(deploymentEnv(), "auth");
@@ -126,7 +156,7 @@ function buildSetup(config: AuthConfig): Setup | null {
  * the HTTP action after the change has committed, with the message's members as its arguments; null when email.sender
  * is a function, which core calls itself, or is not set. Any other object is refused when routes are registered.
  */
-function senderReference(config: AuthConfig): FunctionReference<"action", "public" | "internal"> | null {
+export function senderReference(config: AuthConfig): FunctionReference<"action", "public" | "internal"> | null {
   const sender: unknown = config.email.sender;
   if (sender === null || typeof sender === "function") return null;
   try {
@@ -138,7 +168,7 @@ function senderReference(config: AuthConfig): FunctionReference<"action", "publi
 }
 
 /** The message as an action's arguments: each member copied, the optional ones only when present. */
-function messageArgs(message: EmailMessage): Record<string, string | number> {
+export function messageArgs(message: EmailMessage): Record<string, string | number> {
   return {
     type: message.type,
     to: message.to,
@@ -151,9 +181,28 @@ function messageArgs(message: EmailMessage): Record<string, string | number> {
   };
 }
 
+/** The email job option, read once: required while an email sign-in setting is on, a function reference when given. */
+function readEmailJob(emailJob: unknown, config: AuthConfig): FunctionReference<"action", "internal"> | null {
+  const needed = config.emailAuth.code || config.emailAuth.link;
+  if (emailJob === undefined) {
+    if (needed) {
+      throw new TypeError(
+        `${CALLER}: options.emailJob must be given while emailAuth.code or emailAuth.link is true: export createEmailJob(components.evoauth, { config }) and pass its reference, such as internal.auth.emailJob`,
+      );
+    }
+    return null;
+  }
+  try {
+    if (typeof getFunctionName(emailJob as FunctionReference<"action">) === "string") return emailJob as FunctionReference<"action", "internal">;
+  } catch {
+    // Not a function reference: refused below.
+  }
+  throw new TypeError(`${CALLER}: options.emailJob must be a reference to the app's action that createEmailJob() made, such as internal.auth.emailJob`);
+}
+
 /**
  * Mounts the auth endpoints under config.basePath on the app's router: `registerRoutes(http, components.evoauth,
- * { config, hooks })`. Reads no environment variable. Throws at the call, and registers nothing, when an argument is
+ * { config, hooks, emailJob })`. Reads no environment variable. Throws at the call, and registers nothing, when an argument is
  * not what it must be, the config is not the object validateConfig returned, or the router already has a route on
  * `${basePath}/` for one of the methods. The environment is read on each auth request, as described above.
  */
@@ -162,7 +211,9 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
     throw new TypeError(`${CALLER}: the first argument must be the app's router from httpRouter()`);
   }
   requireComponent(component, CALLER, "second");
-  const { config, hooks } = readOptions(options, CALLER);
+  const { config, hooks } = readOptions(options, CALLER, ["emailJob"]);
+  // emailJob is registerRoutes' own option; readOptions has checked the object and that nothing else is in it.
+  const emailJob = readEmailJob((options as RegisterRoutesOptions).emailJob, config);
   const settings = storageSettings(config);
   const senderAction = senderReference(config);
   const pathPrefix = `${config.basePath}/`;
@@ -177,7 +228,8 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
   const handler = httpActionGeneric(async (ctx, request) => {
     const current = buildSetup(config);
     if (current === null) return unavailable();
-    const storage = createStorageAdapter(component, bindComponent(ctx, settings, hooks, CALLER));
+    const emailJobHandle = emailJob === null ? undefined : () => createFunctionHandle(emailJob);
+    const storage = createStorageAdapter(component, bindComponent(ctx, settings, hooks, CALLER), emailJobHandle);
     // onInvitationCreated runs here, in the HTTP action, after createInvitation's mutation has committed, so the link
     // is never an argument of a component function (review 14 section 13 ruling 1).
     const invitationHook = hooks.onInvitationCreated;
@@ -205,4 +257,35 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
     return current.auth.handler(request, { storage, ...extra, connectionAddress: convexClientAddress(await ctx.meta.getRequestMetadata()) });
   });
   for (const method of ROUTABLE_HTTP_METHODS) http.route({ pathPrefix, method, handler });
+}
+
+const EMAIL_JOB_CALLER = "createEmailJob";
+
+/** createEmailJob's second argument: the validated config, the same object registerRoutes is given. */
+export type EmailJobOptions = Pick<EvoAuthOptions, "config">;
+
+/**
+ * The app's email job action: `export const emailJob = createEmailJob(components.evoauth, { config })`. An internal
+ * action taking { challengeId } only. Throws at the call when an argument is not what it must be.
+ */
+export function createEmailJob(component: EvoAuthComponent, options: EmailJobOptions): RegisteredAction<"internal", { challengeId: string }, Promise<void>> {
+  requireComponent(component, EMAIL_JOB_CALLER, "first");
+  const { config } = readOptions(options, EMAIL_JOB_CALLER);
+  const settings = storageSettings(config);
+  const senderAction = senderReference(config);
+  return internalActionGeneric({
+    args: { challengeId: v.string() },
+    handler: async (ctx, { challengeId }) => {
+      const current = buildSetup(config);
+      if (current === null) return;
+      const storage = createStorageAdapter(component, bindComponent(ctx, settings, {}, EMAIL_JOB_CALLER));
+      const sendEmail: EmailSender | undefined =
+        senderAction === null
+          ? undefined
+          : async (message: EmailMessage): Promise<void> => {
+              await ctx.runAction(senderAction, messageArgs(message));
+            };
+      await current.auth.sendEmailChallenge(challengeId, { storage, ...(sendEmail === undefined ? {} : { sendEmail }) });
+    },
+  });
 }

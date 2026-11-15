@@ -116,3 +116,9 @@ export const previewInvitation = query({
   args: { tokenHash: v.string(), policy: organizationPolicy },
   handler: (ctx, { tokenHash, policy }) => flows.previewInvitation(queryTransaction(ctx), tokenHash, policy),
 });
+
+/** The email job's lookup (review 15 section 5, the code route's timing): the challenge, its account and the decision. */
+export const emailChallengeToSend = query({
+  args: { challengeId: v.string(), signUp: v.boolean() },
+  handler: (ctx, { challengeId, signUp }) => flows.emailChallengeToSend(queryTransaction(ctx), challengeId, signUp),
+});

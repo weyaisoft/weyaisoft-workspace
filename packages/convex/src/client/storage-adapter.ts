@@ -18,6 +18,11 @@
 // internal jobs, which only its own flows schedule; the app cannot call them, so they reject with an error naming the
 // operation.
 //
+// The email job (review 15 section 5, the code route's timing): startEmailChallenge passes the component the handle of
+// the app's email job action, which the caller gives as `emailJob`, so the component's mutation can schedule it with
+// the challenge's id; without it startEmailChallenge is refused before anything is sent. emailChallengeToSend and
+// setEmailChallengeHashes are what that action calls.
+//
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
 // component's admin queries.
@@ -52,8 +57,11 @@ async function internalJob(operation: string): Promise<never> {
   throw new Error(`convex storage adapter: ${operation} is an internal job of the component, scheduled only by its own flows; the app cannot run it`);
 }
 
-/** Core's Storage over the binding's ctx and the component. */
-export function createStorageAdapter(component: EvoAuthComponent, binding: Binding): Storage {
+/**
+ * Core's Storage over the binding's ctx and the component. `emailJob` makes the handle of the app's email job action
+ * (registerRoutes' emailJob option), which startEmailChallenge needs.
+ */
+export function createStorageAdapter(component: EvoAuthComponent, binding: Binding, emailJob?: () => Promise<string>): Storage {
   const { mutations, queries } = component;
   return Object.freeze({
     ...serverOperations(component, binding),
@@ -176,17 +184,24 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     previewInvitation: (tokenHash, policy) => binding.query(queries.previewInvitation, { tokenHash, policy: plainPolicy(policy) }),
     acceptInvitation: (userId, tokenHash, policy) =>
       binding.mutate("acceptInvitation", mutations.acceptInvitation, { userId, tokenHash, policy: plainPolicy(policy) }),
-    startEmailChallenge: (input, signUp) =>
-      binding.mutate("startEmailChallenge", mutations.startEmailChallenge, {
-        input: { purpose: input.purpose, emailLower: input.emailLower, codeHash: input.codeHash, linkHash: input.linkHash, binding: input.binding },
-        signUp,
-      }),
+    startEmailChallenge: async (input) => {
+      if (emailJob === undefined) {
+        throw new TypeError("convex storage adapter: startEmailChallenge needs the app's email job: give registerRoutes emailJob, such as internal.auth.emailJob");
+      }
+      return binding.mutate("startEmailChallenge", mutations.startEmailChallenge, {
+        input: { purpose: input.purpose, emailLower: input.emailLower, binding: input.binding },
+        emailJob: await emailJob(),
+      });
+    },
+    emailChallengeToSend: (challengeId, signUp) => binding.query(queries.emailChallengeToSend, { challengeId, signUp }),
+    setEmailChallengeHashes: (challengeId, codeHash, linkHash) =>
+      binding.mutate("setEmailChallengeHashes", mutations.setEmailChallengeHashes, { challengeId, codeHash, linkHash }),
     completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
       binding.mutate("completeEmailSignIn", mutations.completeEmailSignIn, {
         proof:
           proof.kind === "code"
-            ? { kind: "code", challengeId: proof.challengeId, binding: proof.binding, codeHash: proof.codeHash }
-            : { kind: "link", linkHash: proof.linkHash, binding: proof.binding },
+            ? { kind: "code", challengeId: proof.challengeId, binding: proof.binding, codeHash: proof.codeHash, purposes: [...proof.purposes] }
+            : { kind: "link", linkHash: proof.linkHash, binding: proof.binding, purposes: [...proof.purposes] },
         signUp,
         accountSubject,
         userAgent,

@@ -570,8 +570,14 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                 challengeId: string;
                 codeHash: string;
                 kind: "code";
+                purposes: Array<"sign_in" | "sign_up" | "verify_address" | "reset_password">;
               }
-            | { binding: string | null; kind: "link"; linkHash: string };
+            | {
+                binding: string | null;
+                kind: "link";
+                linkHash: string;
+                purposes: Array<"sign_in" | "sign_up" | "verify_address" | "reset_password">;
+              };
           replaced: {
             candidates: Array<{ generation: number; nonceHash: string }>;
             sessionId: string;
@@ -3747,10 +3753,12 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
-      startEmailChallenge: FunctionReference<
+      setEmailChallengeHashes: FunctionReference<
         "mutation",
         "internal",
         {
+          challengeId: string;
+          codeHash: string | null;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -3838,13 +3846,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
-          input: {
-            binding: string;
-            codeHash: string;
-            emailLower: string;
-            linkHash: string;
-            purpose: "sign_in";
-          };
+          linkHash: string | null;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -3852,7 +3854,110 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
-          signUp: boolean;
+        },
+        any,
+        Name
+      >;
+      startEmailChallenge: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          emailJob: string;
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          input: { binding: string; emailLower: string; purpose: "sign_in" };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
         },
         any,
         Name
@@ -4183,6 +4288,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
       >;
     };
     queries: {
+      emailChallengeToSend: FunctionReference<
+        "query",
+        "internal",
+        { challengeId: string; signUp: boolean },
+        any,
+        Name
+      >;
       adminGetUser: FunctionReference<
         "query",
         "internal",

@@ -387,18 +387,20 @@ export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
 
 /**
  * emailChallenges: one code and link sent to an address (ARC-0096). `emailLower` is the address as normalizeEmail gives
- * it. `codeHash` and `linkHash` are HMAC-SHA-256 values in base64url made by the caller with the key of the
- * email-challenge HKDF label, never the code, the link token or the link (review 15 section 1). `binding` is the random
- * id the sealed email cookie of the browser that asked holds beside the row's id. `attempts` counts wrong codes; the
- * fifth deletes the row. `userId` and `pendingPasswordHash` are for the purposes the password task adds (IMP-0103). A
+ * it. `codeHash` and `linkHash` are HMAC-SHA-256 values in base64url made by the email job with the key of the
+ * email-challenge HKDF label, never the code, the link token or the link (review 15 section 1). The route writes the row
+ * without them; the job sets both at once, and only when a message is sent, so a row without them is one nothing was
+ * sent for, and every code and link meets the generic refusal (review 15 section 5, the code route's timing).
+ * `binding` is the random id the sealed email cookie of the browser that asked holds beside the row's id. `attempts`
+ * counts wrong codes; the fifth deletes the row. `userId` and `pendingPasswordHash` are for the purposes the password task adds (IMP-0103). A
  * flow refuses a row at or past `expiresAt`, and a sweep removes it.
  */
 export interface EmailChallengeFields {
   purpose: EmailChallengePurpose;
   emailLower: string;
   userId?: string | undefined;
-  codeHash: string;
-  linkHash: string;
+  codeHash?: string | undefined;
+  linkHash?: string | undefined;
   attempts: number;
   binding: string;
   pendingPasswordHash?: string | undefined;

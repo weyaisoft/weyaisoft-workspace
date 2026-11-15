@@ -10,6 +10,7 @@ export {
   type MemoryAdapter,
   type MemoryAdapterOptions,
   type MemoryClock,
+  type MemoryJobRunners,
   type MemoryJobs,
   type PendingJob,
 } from "./memory-adapter.js";

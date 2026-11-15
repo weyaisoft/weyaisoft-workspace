@@ -354,7 +354,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "emailVerify":
       case "emailVerifyLink": {
         if (keys.emailKey === undefined) throw new Error("auth.handler: the email-challenge key was not derived");
-        return handleEmail(route.name satisfies EmailRouteName, request, { ...selfService(), storage, cookies, flowKey, emailKey: keys.emailKey, pipeline, sendEmail });
+        return handleEmail(route.name satisfies EmailRouteName, request, { ...selfService(), storage, cookies, flowKey, emailKey: keys.emailKey, pipeline });
       }
       default:
         return handleAdmin(route.name satisfies AdminRouteName, request, admin());

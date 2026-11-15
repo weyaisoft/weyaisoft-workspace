@@ -24,7 +24,7 @@ import { registerRoutes, type HookReferences } from "../../src/client/index.js";
 import componentSchema from "../../src/component/schema.js";
 import { components, internal } from "./app/_generated/api.js";
 import appSchema from "./app/schema.js";
-import { resetControl } from "./control.js";
+import { control, resetControl } from "./control.js";
 import { fromBase64url, randomText } from "./encoding.js";
 import { createFakeGithub, type FakeGithub } from "./fake-github.js";
 
@@ -244,7 +244,9 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
   const sent: Sent[] = [];
   const metadataReads: MetadataReads = { count: 0 };
   const router = recordingRouter(sent, metadataReads);
-  registerRoutes(router, components.evoauth, options.hooks === false ? { config } : { config, hooks: HOOKS });
+  control.emailConfig = config;
+  const emailJob = internal.email.emailJob as never;
+  registerRoutes(router, components.evoauth, options.hooks === false ? { config, emailJob } : { config, hooks: HOOKS, emailJob });
   const { t, component } = deployment(router);
   return { t, component, router, mode, config, env, fake, origin: new URL(config.publicUrl).origin, sent, metadataReads, responses: [] };
 }
@@ -339,6 +341,24 @@ export function sessionIdOf(browser: Browser): string {
 }
 
 // ---- reading state ----
+
+/**
+ * Runs the scheduled functions due now: the timers convex-test set for them fire (setTimeout is faked here), and the
+ * functions they started are awaited. The email job and a sweep at delay 0 run; a sweep's successor, due ten minutes
+ * later, does not. The fake clock moves a second, not zero: convex-test measures a job's delay from the scheduling
+ * mutation's time, which it keeps later than the last commit, so a job scheduled "now" can be a millisecond or so ahead
+ * of the wall clock.
+ */
+export async function runDueJobs(world: World): Promise<void> {
+  vi.advanceTimersByTime(1_000);
+  await world.t.finishInProgressScheduledFunctions();
+}
+
+/** The component's scheduled functions that have not run, with their arguments. */
+export async function pendingJobs(world: World): Promise<{ name: string; args: unknown[] }[]> {
+  const rows = (await world.t.query(world.component.testOnlyReads.jobs, {})) as { name: string; args: unknown[]; state: { kind: string } }[];
+  return rows.filter((row) => row.state.kind === "pending").map((row) => ({ name: row.name, args: row.args }));
+}
 
 export async function componentRows(world: World, table: string): Promise<Record<string, Any>[]> {
   return (await world.t.query(world.component.testOnlyReads.rows, { table })) as Record<string, Any>[];

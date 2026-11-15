@@ -5,7 +5,7 @@
 // must commit (a reuse revocation, for one). `Operations` is the type of a flow function, which takes the
 // transaction first; `Storage` is what an adapter exposes, the same operations without it.
 
-import type { AccountFields, AuthEventType, Metadata, OrganizationDoc, RevokeReason, SessionDoc, UserDoc } from "./records.js";
+import type { AccountFields, AuthEventType, EmailChallengePurpose, Metadata, OrganizationDoc, RevokeReason, SessionDoc, UserDoc } from "./records.js";
 import type { RateLimitSetting, Transaction } from "./transaction.js";
 import type { VerifiedCandidate } from "./verified-candidate.js";
 
@@ -712,38 +712,64 @@ export type AcceptInvitationOutcome =
 
 /**
  * What a route gives startEmailChallenge (ARC-0095, ARC-0096): the purpose (only sign_in is built so far), the address as
- * normalizeEmail gives it, the keyed hashes of the code and of the link token, each 32 bytes in base64url, and the binding,
- * 16 random bytes in base64url, which the sealed email cookie also holds. The code, the token and the link are never
- * arguments: they are made and hashed by the caller, and only the hashes cross into storage.
+ * normalizeEmail gives it, and the binding, 16 random bytes in base64url, which the sealed email cookie also holds. No
+ * hash: the route makes no code and no token, and the email job sets both hashes later when it sends (review 15
+ * section 5, the code route's timing).
  */
 export interface EmailChallengeInput {
   readonly purpose: "sign_in";
   readonly emailLower: string;
-  readonly codeHash: string;
-  readonly linkHash: string;
   readonly binding: string;
 }
 
 /**
- * startEmailChallenge's answer: the row is written, with its id and expiry. `deliver` says whether the message is sent:
- * true for an address with an email account whose user may sign in, and, with sign-up on, for an address with no
- * account; false otherwise. The route answers the same either way (review 15 section 5 ruling 1).
+ * startEmailChallenge's answer: the row is written, with its id and expiry, and the email job that decides and sends is
+ * scheduled with that id as its only argument. It is the same for every address: nothing in it depends on an account.
  */
 export type StartEmailChallengeOutcome = {
   readonly outcome: "started";
   readonly challengeId: string;
   readonly expiresAt: number;
-  readonly deliver: boolean;
 };
+
+/**
+ * emailChallengeToSend's answer, the email job's lookup. `send`: a live challenge without hashes whose address may get
+ * its message, with what the job needs to make and hash the code and the link and to address the message. `none`: send
+ * nothing, for a missing, expired or already sent challenge, a banned or deleted user, or an address with no account
+ * while sign-up is off; the row is left without hashes.
+ */
+export type EmailChallengeToSend =
+  | {
+      readonly outcome: "send";
+      readonly purpose: EmailChallengePurpose;
+      readonly emailLower: string;
+      readonly binding: string;
+      readonly expiresAt: number;
+    }
+  | { readonly outcome: "none" };
+
+/**
+ * setEmailChallengeHashes' answer: `set` when the hashes were written onto a live challenge that had none; `none` when
+ * the challenge is missing, expired or already has them, and nothing was written, so the job sends nothing.
+ */
+export type SetEmailChallengeHashesOutcome = { readonly outcome: "set" } | { readonly outcome: "none" };
 
 /**
  * What completes an email challenge (ARC-0095). `code`: the challenge the email cookie names, by its row id and binding,
  * and the keyed hash of the code the person typed, made with that binding. `link`: the keyed hash of the link token, and
- * the binding of the email cookie in the browser that opened the link, or null when it has none.
+ * the binding of the email cookie in the browser that opened the link, or null when it has none. `purposes`: the
+ * challenge purposes whose message carries what this route takes, a code or a link, under the settings (core's
+ * emailProofPurposes); a challenge of any other purpose is refused (review 15 section 5, records pass 29).
  */
 export type EmailProof =
-  | { readonly kind: "code"; readonly challengeId: string; readonly binding: string; readonly codeHash: string }
-  | { readonly kind: "link"; readonly linkHash: string; readonly binding: string | null };
+  | {
+      readonly kind: "code";
+      readonly challengeId: string;
+      readonly binding: string;
+      readonly codeHash: string;
+      readonly purposes: readonly EmailChallengePurpose[];
+    }
+  | { readonly kind: "link"; readonly linkHash: string; readonly binding: string | null; readonly purposes: readonly EmailChallengePurpose[] };
 
 /**
  * completeEmailSignIn's answer. The sign-in outcomes are completeSignIn's. `refused` is the one answer for an unknown,
@@ -971,10 +997,21 @@ export interface Operations {
   /** One run of the guarded sweep of expired invitations (ARC-0036). */
   sweepInvitations(tx: Transaction): Promise<SweepOutcome>;
   /**
-   * POST /email/sign-in/code's change (ARC-0095): writes one challenge holding the two hashes and the binding, and says
-   * whether its message is to be sent. `signUp` is emailAuth.signUp.
+   * POST /email/sign-in/code's change (ARC-0095; review 15 section 5, the code route's timing): voids the address's
+   * earlier challenges of the purpose, writes one challenge with the binding and no hashes, and schedules the email job
+   * with the new row's id as its only argument. It reads no account, so every address takes the same path.
    */
-  startEmailChallenge(tx: Transaction, input: EmailChallengeInput, signUp: boolean): Promise<StartEmailChallengeOutcome>;
+  startEmailChallenge(tx: Transaction, input: EmailChallengeInput): Promise<StartEmailChallengeOutcome>;
+  /**
+   * The email job's lookup: the challenge and its address's account, and whether a message is sent. `signUp` is
+   * emailAuth.signUp. Reads only.
+   */
+  emailChallengeToSend(tx: Transaction, challengeId: string, signUp: boolean): Promise<EmailChallengeToSend>;
+  /**
+   * The email job's one write, before the message is sent: the keyed hash of each thing the message carries onto a live
+   * challenge that has none. `codeHash` is null when no code is sent, `linkHash` when no link is; never both.
+   */
+  setEmailChallengeHashes(tx: Transaction, challengeId: string, codeHash: string | null, linkHash: string | null): Promise<SetEmailChallengeHashesOutcome>;
   /**
    * POST /email/verify's and /email/verify-link's change (ARC-0095, ARC-0099): checks the proof against its challenge and,
    * for a sign-in challenge, signs in through completeSignIn with the email account (provider email, the normalised
@@ -1062,6 +1099,8 @@ export const OPERATION_NAMES = Object.freeze([
   "acceptInvitation",
   "sweepInvitations",
   "startEmailChallenge",
+  "emailChallengeToSend",
+  "setEmailChallengeHashes",
   "completeEmailSignIn",
   "sweepEmailChallenges",
 ] as const satisfies readonly OperationName[]);

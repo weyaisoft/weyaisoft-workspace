@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: MIT
 // The flow family 'email' (ARC-0095, ARC-0096, ARC-0099; review 15 sections 1, 2 and 5): one-time codes and links.
 //
-// - startEmailChallenge writes one challenge holding the keyed hashes of the code and of the link token, which the
-//   caller made, since a flow never hashes, and the binding the email cookie also holds. It writes the row for every
-//   address, known or not, so a known and an unknown address take the same path; it answers whether the message is to
-//   be sent: for an address with a usable email account, or, with sign-up on, for an address with none (review 15
-//   section 5 ruling 1). It deletes every earlier challenge of the same address and purpose first, so a new code voids
-//   the earlier ones and at most one is live (review 15 section 5, the last ruling). It starts the guarded sweep.
+// - startEmailChallenge is the code route's one write, and it reads no account (review 15 section 5, the code route's
+//   timing): it deletes every earlier challenge of the same address and purpose, so a new code voids the earlier ones and
+//   at most one is live (review 15 section 5, the last ruling), inserts the challenge with the binding the email cookie
+//   also holds and no hashes, schedules the email job with the row's id as its only argument, and starts the guarded
+//   sweep. Every address, known or not, gets the same row, job and answer.
+// - emailChallengeToSend and setEmailChallengeHashes are the email job's (core's email/job.ts). The first reads the
+//   challenge and its address's account and decides whether a message is sent: for an address with a usable email
+//   account, or, with sign-up on, for an address with none. The second writes the keyed hash of each thing the message
+//   carries, which the job made, since a flow never hashes, onto a live challenge that has none, once. A challenge nothing was sent for keeps no
+//   hashes, so every code and link meets the generic refusal and the sweep removes it.
 // - completeEmailSignIn checks a code against the challenge the email cookie names, or a link token against the
 //   challenge whose linkHash it is and whose binding the cookie holds. A wrong code adds one to attempts in the same
 //   operation and the fifth deletes the row, so a voided challenge refuses the right code too. A link opened without
@@ -18,8 +22,17 @@
 //
 // Every time is tx.now(). Nothing logs, and no error quotes a value: no address, hash, binding or id.
 
-import type { CompleteEmailSignInOutcome, EmailChallengeInput, EmailProof, ReplacedSession, StartEmailChallengeOutcome, SweepOutcome } from "../operations.js";
-import type { EmailChallengeDoc } from "../records.js";
+import type {
+  CompleteEmailSignInOutcome,
+  EmailChallengeInput,
+  EmailChallengeToSend,
+  EmailProof,
+  ReplacedSession,
+  SetEmailChallengeHashesOutcome,
+  StartEmailChallengeOutcome,
+  SweepOutcome,
+} from "../operations.js";
+import { EMAIL_CHALLENGE_PURPOSES, type EmailChallengeDoc, type EmailChallengePurpose } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import { completeSignIn, readReplaced } from "./signin.js";
 
@@ -44,6 +57,7 @@ const HASH = /^[A-Za-z0-9_-]{43}$/;
 const BINDING = /^[A-Za-z0-9_-]{22}$/;
 
 const REFUSED = Object.freeze({ outcome: "refused" } as const);
+const NONE = Object.freeze({ outcome: "none" } as const);
 const OTHER_BROWSER = Object.freeze({ outcome: "other_browser" } as const);
 
 // A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
@@ -77,18 +91,20 @@ function readInput(input: unknown): EmailChallengeInput {
   const caller = "startEmailChallenge";
   if (input === null || typeof input !== "object") throw fault(caller, "input", "an object");
   const source = input as Record<string, unknown>;
-  const { purpose, emailLower, codeHash, linkHash, binding } = source;
+  const { purpose, emailLower, binding } = source;
   if (purpose !== "sign_in") throw fault(caller, "input.purpose", "sign_in");
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "input.emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
-  return {
-    purpose,
-    emailLower,
-    codeHash: requireHash(codeHash, caller, "input.codeHash"),
-    linkHash: requireHash(linkHash, caller, "input.linkHash"),
-    binding: requireBinding(binding, caller, "input.binding"),
-  };
+  return { purpose, emailLower, binding: requireBinding(binding, caller, "input.binding") };
+}
+
+/** The purposes a proof's route accepts, each a purpose's name, copied. */
+function readPurposes(value: unknown, caller: string): readonly EmailChallengePurpose[] {
+  if (!Array.isArray(value) || !value.every((purpose) => (EMAIL_CHALLENGE_PURPOSES as readonly unknown[]).includes(purpose))) {
+    throw fault(caller, "proof.purposes", `a list of ${EMAIL_CHALLENGE_PURPOSES.join(", ")}`);
+  }
+  return Object.freeze([...(value as EmailChallengePurpose[])]);
 }
 
 /** The proof, each member read once. */
@@ -104,11 +120,17 @@ function readProof(proof: unknown): EmailProof {
       challengeId: requireString(challengeId, caller, "proof.challengeId", true),
       binding: requireBinding(binding, caller, "proof.binding"),
       codeHash: requireHash(codeHash, caller, "proof.codeHash"),
+      purposes: readPurposes(source.purposes, caller),
     };
   }
   if (kind === "link") {
     const { linkHash, binding } = source;
-    return { kind, linkHash: requireHash(linkHash, caller, "proof.linkHash"), binding: binding === null ? null : requireBinding(binding, caller, "proof.binding") };
+    return {
+      kind,
+      linkHash: requireHash(linkHash, caller, "proof.linkHash"),
+      binding: binding === null ? null : requireBinding(binding, caller, "proof.binding"),
+      purposes: readPurposes(source.purposes, caller),
+    };
   }
   throw fault(caller, "proof.kind", "code or link");
 }
@@ -128,27 +150,18 @@ function localPart(address: string): string {
 }
 
 /**
- * Starts a challenge (ARC-0095), as one operation:
+ * Starts a challenge (ARC-0095), as one operation, the same for every address (review 15 section 5, the code route's
+ * timing):
  * 1. Argument checks; a fault is a TypeError naming the argument.
- * 2. The email account is read by (email, emailLower) only, and its user when there is one.
- * 3. Every earlier challenge of the same address and purpose is deleted, used or not, whichever browser asked for it, so
+ * 2. Every earlier challenge of the same address and purpose is deleted, used or not, whichever browser asked for it, so
  *    a replaced code or link meets the same refusal as any other dead one (review 15 section 5).
- * 4. The row is inserted with attempts 0 and expiresAt now plus 10 minutes, whatever the account; the unique index on
- *    linkHash refuses a repeated token, which 32 random bytes never give.
+ * 3. The row is inserted with the binding, attempts 0, expiresAt now plus 10 minutes and no hashes.
+ * 4. The email job is scheduled at once with the row's id as its only argument; it decides whether anything is sent.
  * 5. The challenge sweep is started.
- * `deliver` is true for an account whose user is neither banned nor deleted, and, when `signUp` is true, for an address
- * with no account.
+ * No account is read: whether the address has one plays no part in what this operation does.
  */
-export async function startEmailChallenge(tx: Transaction, input: EmailChallengeInput, signUp: boolean): Promise<StartEmailChallengeOutcome> {
+export async function startEmailChallenge(tx: Transaction, input: EmailChallengeInput): Promise<StartEmailChallengeOutcome> {
   const given = readInput(input);
-  const allowSignUp = requireBoolean(signUp, "startEmailChallenge", "signUp");
-
-  const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, given.emailLower], limit: 1 });
-  let deliver = allowSignUp;
-  if (account !== undefined) {
-    const user = await tx.get("users", account.userId);
-    deliver = user !== null && user.bannedAt === undefined && user.deletedAt === undefined;
-  }
 
   // A new code voids the earlier ones (review 15 section 5): every earlier challenge of this address and purpose is
   // deleted in this operation, whichever browser asked, so at most one is live and the newest cookie names it.
@@ -159,33 +172,92 @@ export async function startEmailChallenge(tx: Transaction, input: EmailChallenge
   const challengeId = await tx.insert("emailChallenges", {
     purpose: given.purpose,
     emailLower: given.emailLower,
-    codeHash: given.codeHash,
-    linkHash: given.linkHash,
     attempts: 0,
     binding: given.binding,
     expiresAt,
   });
+  await tx.schedule(0, { operation: "sendEmailChallenge", challengeId });
   await ensureEmailChallengeSweep(tx);
-  return { outcome: "started", challengeId, expiresAt, deliver };
+  return { outcome: "started", challengeId, expiresAt };
+}
+
+/** The challenge the email job may still set hashes on: present, live and without hashes; null otherwise. */
+async function unsentChallenge(tx: Transaction, challengeId: string): Promise<EmailChallengeDoc | null> {
+  const row = await tx.get("emailChallenges", challengeId);
+  if (row === null || tx.now() >= row.expiresAt || row.codeHash !== undefined || row.linkHash !== undefined) return null;
+  return row;
+}
+
+/**
+ * The email job's lookup (review 15 section 5, the code route's timing), reading only:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. The challenge: missing, expired or already given its hashes is `none`.
+ * 3. For a sign-in challenge, the email account by (email, emailLower) only, and its user when there is one: `send` for
+ *    a user who is neither banned nor deleted, and, when `signUp` is true, for an address with no account; `none`
+ *    otherwise. The purposes the password task adds are `none` until it builds them.
+ */
+export async function emailChallengeToSend(tx: Transaction, challengeId: string, signUp: boolean): Promise<EmailChallengeToSend> {
+  const caller = "emailChallengeToSend";
+  const id = requireString(challengeId, caller, "challengeId", true);
+  const allowSignUp = requireBoolean(signUp, caller, "signUp");
+
+  const row = await unsentChallenge(tx, id);
+  if (row === null || row.purpose !== "sign_in") return NONE;
+  const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, row.emailLower], limit: 1 });
+  let send = allowSignUp;
+  if (account !== undefined) {
+    const user = await tx.get("users", account.userId);
+    send = user !== null && user.bannedAt === undefined && user.deletedAt === undefined;
+  }
+  if (!send) return NONE;
+  return { outcome: "send", purpose: row.purpose, emailLower: row.emailLower, binding: row.binding, expiresAt: row.expiresAt };
+}
+
+/**
+ * The email job's write, as one operation: the keyed hash of each thing the message carries onto the challenge, only
+ * while it is present, live and has none, so they are set once and a second run of the job sends nothing. Only the hash
+ * of what is sent is written (review 15 section 5, records pass 29): `codeHash` null leaves the row without one, so no
+ * code can complete it, and `linkHash` null likewise; one of the two must be given. The unique index on linkHash
+ * refuses a repeated token, which 32 random bytes never give.
+ */
+export async function setEmailChallengeHashes(
+  tx: Transaction,
+  challengeId: string,
+  codeHash: string | null,
+  linkHash: string | null,
+): Promise<SetEmailChallengeHashesOutcome> {
+  const caller = "setEmailChallengeHashes";
+  const id = requireString(challengeId, caller, "challengeId", true);
+  const code = codeHash === null ? null : requireHash(codeHash, caller, "codeHash");
+  const link = linkHash === null ? null : requireHash(linkHash, caller, "linkHash");
+  if (code === null && link === null) throw fault(caller, "codeHash or linkHash", "given: a message carries a code, a link or both");
+  const row = await unsentChallenge(tx, id);
+  if (row === null) return NONE;
+  await tx.patch("emailChallenges", row._id, { ...(code === null ? {} : { codeHash: code }), ...(link === null ? {} : { linkHash: link }) });
+  return { outcome: "set" };
 }
 
 /**
  * The challenge a proof names, or the answer that ends the operation: refused for a missing or expired challenge, a
  * code checked against another binding, or a wrong code (which counts, and the fifth deletes the row); other_browser
- * for a link whose challenge the browser holds no cookie of.
+ * for a link whose challenge the browser holds no cookie of. A challenge without hashes, one nothing was sent for, takes
+ * every code as a wrong one, counted the same way, and no link finds it; nor does a code find one sent with a link only,
+ * or a link one sent with a code only. A challenge whose purpose is not among the proof's purposes, one whose message
+ * did not carry what this route takes, is refused before anything is compared or counted (review 15 section 5, records
+ * pass 29); the missing hash already refuses it, and this is the second line.
  */
 async function provenChallenge(tx: Transaction, proof: EmailProof, now: number): Promise<EmailChallengeDoc | CompleteEmailSignInOutcome> {
   if (proof.kind === "code") {
     const row = await tx.get("emailChallenges", proof.challengeId);
-    if (row === null || now >= row.expiresAt || !sameHash(row.binding, proof.binding)) return REFUSED;
-    if (sameHash(row.codeHash, proof.codeHash)) return row;
+    if (row === null || now >= row.expiresAt || !proof.purposes.includes(row.purpose) || !sameHash(row.binding, proof.binding)) return REFUSED;
+    if (row.codeHash !== undefined && sameHash(row.codeHash, proof.codeHash)) return row;
     const attempts = row.attempts + 1;
     if (attempts >= EMAIL_CODE_ATTEMPTS) await tx.delete("emailChallenges", row._id);
     else await tx.patch("emailChallenges", row._id, { attempts });
     return REFUSED;
   }
   const [row] = await tx.query("emailChallenges", "by_linkHash", { eq: [proof.linkHash], limit: 1 });
-  if (row === undefined || now >= row.expiresAt) return REFUSED;
+  if (row === undefined || now >= row.expiresAt || !proof.purposes.includes(row.purpose)) return REFUSED;
   if (proof.binding === null || !sameHash(row.binding, proof.binding)) return OTHER_BROWSER;
   return row;
 }

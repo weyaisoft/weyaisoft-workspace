@@ -32,6 +32,7 @@ import type {
   SignInProfile,
   Storage,
 } from "../storage/operations.js";
+import type { EmailChallengePurpose } from "../storage/records.js";
 import type { VerifiedCandidate } from "../storage/verified-candidate.js";
 import { type AccessTokenSigner, createAccessTokenSigner } from "../tokens/sign.js";
 
@@ -305,12 +306,19 @@ function readEmailProof(given: unknown): EmailProof {
       challengeId: requireString(source.challengeId, "op.proof.challengeId"),
       binding: requireString(source.binding, "op.proof.binding"),
       codeHash: requireString(source.codeHash, "op.proof.codeHash"),
+      purposes: readPurposes(source.purposes),
     });
   }
   if (source.kind !== "link") throw fault("op.proof.kind", "code or link");
   const binding: unknown = source.binding;
   if (binding !== null && typeof binding !== "string") throw fault("op.proof.binding", "a string or null");
-  return Object.freeze({ kind: "link", linkHash: requireString(source.linkHash, "op.proof.linkHash"), binding });
+  return Object.freeze({ kind: "link", linkHash: requireString(source.linkHash, "op.proof.linkHash"), binding, purposes: readPurposes(source.purposes) });
+}
+
+/** The purposes a proof's route accepts, copied; storage checks each one's name again. */
+function readPurposes(given: unknown): readonly EmailChallengePurpose[] {
+  if (!Array.isArray(given) || !given.every((purpose) => typeof purpose === "string")) throw fault("op.proof.purposes", "a list of purposes");
+  return Object.freeze([...(given as EmailChallengePurpose[])]);
 }
 
 /** Reads each member of op once and checks it; the storage operation receives these copies. */

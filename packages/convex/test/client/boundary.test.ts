@@ -22,7 +22,7 @@ const clientDir = join(packageRoot, "src", "client");
 const fixtures = fileURLToPath(new URL("./fixtures/", import.meta.url));
 const require = createRequire(import.meta.url);
 
-const PUBLIC_FUNCTIONS = ["authConfigProvider", "convexClientAddress", "createAuthApi", "getEvoIdentity", "hasPermission", "registerRoutes", "requireMembership"];
+const PUBLIC_FUNCTIONS = ["authConfigProvider", "convexClientAddress", "createAuthApi", "createEmailJob", "getEvoIdentity", "hasPermission", "registerRoutes", "requireMembership"];
 const PUBLIC_VALIDATORS = ["evoEmailMessageValidator", "evoOrganizationValidator", "evoSessionIdValidator", "evoUserValidator"];
 const FOUR = ["exchangeRefresh", "signOut", "reverifyStart", "completeSignIn"];
 
@@ -62,7 +62,7 @@ function typecheck(file: string): { status: number | null; output: string } {
 }
 
 describe("the package's public surface", () => {
-  it("exports from the client entry exactly the seven public functions and the four validators (three for hooks, one for the email sender), and no storage adapter", async () => {
+  it("exports from the client entry exactly the eight public functions and the four validators (three for hooks, one for the email sender), and no storage adapter", async () => {
     const entry = (await import("../../src/client/index.js")) as Record<string, unknown>;
     expect(Object.keys(entry).sort()).toEqual([...PUBLIC_FUNCTIONS, ...PUBLIC_VALIDATORS].sort());
     for (const name of PUBLIC_FUNCTIONS) expect(typeof entry[name]).toBe("function");

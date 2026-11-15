@@ -33,7 +33,7 @@ export type {
 } from "./providers/index.js";
 
 export { EMAIL_MESSAGE_TYPES, normalizeEmail } from "./email/index.js";
-export type { EmailMessage, EmailMessageType, EmailSender, EmailTemplate, EmailTemplateContext, EmailTemplates } from "./email/index.js";
+export type { EmailJob, EmailJobContext, EmailMessage, EmailMessageType, EmailSender, EmailTemplate, EmailTemplateContext, EmailTemplates } from "./email/index.js";
 
 export { publicConfig } from "./public-config/index.js";
 export type { PublicConfig } from "./public-config/index.js";

@@ -418,6 +418,8 @@ export function runJob(tx: Transaction, job: ScheduledJob): Promise<unknown> {
       return flows.sweepInvitations(tx);
     case "sweepEmailChallenges":
       return flows.sweepEmailChallenges(tx);
+    case "sendEmailChallenge":
+      throw new Error("the email job is not a storage operation: the job runner runs it with its emailJob option");
     default:
       throw new Error("the job names an operation that is not a job");
   }

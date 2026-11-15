@@ -140,12 +140,13 @@ describe("createAuth refuses at the call", () => {
     expect(() => createAuth(config, secrets, { clock: 5 } as never)).toThrow(new TypeError("createAuth: extras.clock must be a function"));
   });
 
-  it("returns a frozen object holding the handler and nothing else", async () => {
+  it("returns a frozen object holding the handler and the email job, and nothing else", async () => {
     const { config, secrets } = await createTestConfig();
     const auth = createAuth(config, secrets);
     expect(Object.isFrozen(auth)).toBe(true);
-    expect(Object.keys(auth)).toEqual(["handler"]);
+    expect(Object.keys(auth)).toEqual(["handler", "sendEmailChallenge"]);
     expect(typeof auth.handler).toBe("function");
+    expect(typeof auth.sendEmailChallenge).toBe("function");
   });
 });
 

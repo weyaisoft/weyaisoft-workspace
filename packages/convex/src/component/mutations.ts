@@ -289,12 +289,20 @@ export const acceptInvitation = mutation({
   handler: (ctx, { settings, hooks, userId, tokenHash, policy }) => flows.acceptInvitation(mutationTransaction(ctx, settings, hooks), userId, tokenHash, policy),
 });
 
-// Email codes and links (ARC-0095). The HTTP action makes the code, the link token and the binding and hashes them with
-// the email-challenge key; only the hashes, the binding and the normalised address arrive here. The message is sent by
-// the HTTP action after startEmailChallenge has committed, never from here and never through the scheduler.
+// Email codes and links (ARC-0095; review 15 section 5, the code route's timing). The HTTP action makes the binding and
+// starts the challenge with the address; startEmailChallenge schedules the email job, `emailJob`, a handle to the app's
+// action that createEmailJob() made, with the challenge's id as its only argument. That action makes the code and the link
+// token in its own memory, sets their keyed hashes through setEmailChallengeHashes and calls the app's sender; neither
+// the code, the token nor the link is ever an argument of a component function or of a scheduled one.
 export const startEmailChallenge = mutation({
-  args: { ...operationContext, input: emailChallengeInput, signUp: v.boolean() },
-  handler: (ctx, { settings, hooks, input, signUp }) => flows.startEmailChallenge(mutationTransaction(ctx, settings, hooks), input, signUp),
+  args: { ...operationContext, input: emailChallengeInput, emailJob: v.string() },
+  handler: (ctx, { settings, hooks, input, emailJob }) => flows.startEmailChallenge(mutationTransaction(ctx, settings, hooks, { emailJob }), input),
+});
+
+export const setEmailChallengeHashes = mutation({
+  args: { ...operationContext, challengeId: v.string(), codeHash: v.union(v.string(), v.null()), linkHash: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, challengeId, codeHash, linkHash }) =>
+    flows.setEmailChallengeHashes(mutationTransaction(ctx, settings, hooks), challengeId, codeHash, linkHash),
 });
 
 export const completeEmailSignIn = mutation({

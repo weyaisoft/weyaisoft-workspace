@@ -9,6 +9,14 @@
 // after 1 s, 5 s, 30 s and 2 min, then every 10 min, with no give-up, since the row is the record that the work has
 // not been done. A failing job therefore never blocks the due jobs behind it.
 //
+// The email job (review 15 section 5, the code route's timing) is not a storage operation: it makes a code and calls
+// the app's sender, so it runs outside any transaction, through the emailJob option (auth.sendEmailChallenge with the
+// server's storage). In one transaction the runner takes the due job and moves its runAt to the next attempt, as a
+// failure would; then it runs the email job; then a second transaction deletes the row. The job sets the challenge's
+// hashes once and sends only after that write, so a run after a restart or a failure sends nothing twice; a failed send
+// is logged by the job and not retried. A throw, a storage failure before the hashes were written, leaves the row for
+// its next attempt.
+//
 // Waking: the runner sleeps until the earliest runAt, and is woken when an operation of this process commits a new
 // job, so a chain that schedules its next run at once proceeds without a polling delay. Jobs another process writes
 // (a command-line write) are found by the lease renewal, which every 10 seconds also reads the earliest runAt: that
@@ -48,6 +56,7 @@ export const RUNNER_EVENTS = Object.freeze({
     organizationCleanupBatch: "job.organization_cleanup_batch.failed",
     sweepInvitations: "job.sweep_invitations.failed",
     sweepEmailChallenges: "job.sweep_email_challenges.failed",
+    sendEmailChallenge: "job.send_email_challenge.failed",
   } satisfies Record<ScheduledJob["operation"], string>,
   /** A job whose row names no operation the runner knows. */
   unknownFailed: "job.unknown.failed",
@@ -74,6 +83,11 @@ export interface JobRunnerOptions {
   readonly logger: Logger;
   /** Called once when the runner finds its lease is another runner's and stops running jobs. */
   readonly onLeaseLost?: () => void;
+  /**
+   * Runs the email job for a challenge: (challengeId) => auth.sendEmailChallenge(challengeId, { storage }). Without it
+   * an email job fails each attempt and stays in the table.
+   */
+  readonly emailJob?: (challengeId: string) => Promise<void>;
 }
 
 /** What one pass of the runner did. */
@@ -100,24 +114,28 @@ export interface JobRunner {
   readonly state: RunnerState;
 }
 
-const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["storage", "context", "logger", "onLeaseLost"]);
+const OPTION_KEYS: ReadonlySet<PropertyKey> = new Set(["storage", "context", "logger", "onLeaseLost", "emailJob"]);
 
 function readOptions(options: unknown): JobRunnerOptions {
-  if (options === null || typeof options !== "object") throw new TypeError("createJobRunner: options must be { storage, context, logger, onLeaseLost? }");
+  if (options === null || typeof options !== "object") throw new TypeError("createJobRunner: options must be { storage, context, logger, onLeaseLost?, emailJob? }");
   for (const key of Reflect.ownKeys(options)) {
-    if (!OPTION_KEYS.has(key)) throw new TypeError(`createJobRunner: options may hold only storage, context, logger and onLeaseLost; ${String(key)} is not one of them`);
+    if (!OPTION_KEYS.has(key)) {
+      throw new TypeError(`createJobRunner: options may hold only storage, context, logger, onLeaseLost and emailJob; ${String(key)} is not one of them`);
+    }
   }
-  const { storage, context, logger, onLeaseLost } = options as Partial<Record<keyof JobRunnerOptions, unknown>>;
+  const { storage, context, logger, onLeaseLost, emailJob } = options as Partial<Record<keyof JobRunnerOptions, unknown>>;
   if (storage === null || typeof storage !== "object" || typeof (storage as { transactWithTables?: unknown }).transactWithTables !== "function") {
     throw new TypeError("createJobRunner: options.storage must be the open SQLite storage");
   }
   if (typeof logger !== "function") throw new TypeError("createJobRunner: options.logger must be a function");
   if (onLeaseLost !== undefined && typeof onLeaseLost !== "function") throw new TypeError("createJobRunner: options.onLeaseLost must be a function");
+  if (emailJob !== undefined && typeof emailJob !== "function") throw new TypeError("createJobRunner: options.emailJob must be a function");
   return {
     storage: storage as SqliteAdapter,
     context: readContext(context),
     logger: logger as Logger,
     ...(onLeaseLost === undefined ? {} : { onLeaseLost: onLeaseLost as () => void }),
+    ...(emailJob === undefined ? {} : { emailJob: emailJob as (challengeId: string) => Promise<void> }),
   };
 }
 
@@ -152,12 +170,13 @@ function operationOf(text: string): ScheduledJob["operation"] | "unknown" {
 
 type JobResult =
   | { readonly kind: "ran" | "failed"; readonly operation: string }
+  | { readonly kind: "email"; readonly id: string; readonly challengeId: string }
   | { readonly kind: "idle"; readonly now: number; readonly next: number | null }
   | { readonly kind: "lost" };
 
 /** Creates the runner of the jobs in `storage`; nothing runs until start(). */
 export function createJobRunner(options: JobRunnerOptions): JobRunner {
-  const { storage, context, logger, onLeaseLost } = readOptions(options);
+  const { storage, context, logger, onLeaseLost, emailJob } = readOptions(options);
   const holder = randomBytes(16).toString("base64url");
   let state: RunnerState = "new";
   let wakeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -244,8 +263,14 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
         if (row === undefined) return { kind: "idle", now, next: nextRunAt(tables) };
         const text = row["job"] as string;
         picked = { id: row["id"] as string, operation: operationOf(text) };
+        const job = JSON.parse(text) as ScheduledJob;
+        if (job.operation === "sendEmailChallenge" && typeof job.challengeId === "string") {
+          // Taken, and moved to its next attempt in case this run does not finish; the row is deleted once it has.
+          tables.run(SQL.failJob, [now, picked.id]);
+          return { kind: "email", id: picked.id, challengeId: job.challengeId };
+        }
         tables.run(SQL.deleteJob, [picked.id]);
-        await runJob(tx, JSON.parse(text) as ScheduledJob);
+        await runJob(tx, job);
         return { kind: "ran", operation: picked.operation };
       });
     } catch (error) {
@@ -258,12 +283,31 @@ export function createJobRunner(options: JobRunnerOptions): JobRunner {
     }
   }
 
+  /** Runs the email job outside any transaction, then deletes its row; a throw leaves the row for its next attempt. */
+  async function runEmail(id: string, challengeId: string): Promise<Exclude<JobResult, { readonly kind: "email" }>> {
+    const operation = "sendEmailChallenge";
+    try {
+      if (emailJob === undefined) throw new Error("no email job");
+      await emailJob(challengeId);
+    } catch {
+      log(RUNNER_EVENTS.failed[operation]);
+      return { kind: "failed", operation };
+    }
+    const deleted = await storage.transactWithTables(context, async (_tx, tables) => {
+      if (!holds(tables)) return false;
+      tables.run(SQL.deleteJob, [id]);
+      return true;
+    });
+    return deleted ? { kind: "ran", operation } : { kind: "lost" };
+  }
+
   /** Runs jobs until none is due, then sleeps until the earliest one left. */
   async function pass(): Promise<RunnerStep> {
     const ran: string[] = [];
     const failed: string[] = [];
     while (state === "running") {
-      const result = await runOne();
+      const taken = await runOne();
+      const result = taken.kind === "email" ? await runEmail(taken.id, taken.challengeId) : taken;
       if (result.kind === "lost") {
         loseLease();
         break;

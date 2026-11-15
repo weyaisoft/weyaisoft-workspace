@@ -2,18 +2,20 @@
 // The email code and link routes of ARC-0097 (review 15 sections 1 and 5), under {basePath}/email, all POST with fixed
 // paths and everything in the JSON body:
 //
-//   POST /email/sign-in/code    { email }   sends one message with the code and the link; in the table while
-//                                           emailAuth.code or emailAuth.link is true
+//   POST /email/sign-in/code    { email }   starts a challenge whose email job sends one message with the code and
+//                                           the link; in the table while emailAuth.code or emailAuth.link is true
 //   POST /email/verify          { code }    the code typed in the browser that asked; while emailAuth.code is true
 //   POST /email/verify-link     { token }   the link page's button; while emailAuth.link is true
 //
 // The fetch handler has already matched the path and refused a POST with a missing, null or unlisted Origin.
 //
 // /email/sign-in/code reads the body, normalises the address, counts email_send for the client address and
-// email_recipient for the address's hash (refused with 429 before anything is written or sent), makes the code, the
-// link token and the binding and hashes them with the email-challenge key, then commits startEmailChallenge, sets the
-// sealed email cookie, and only then sends the message, when the operation says to. A known and an unknown address run
-// this same code, and the answer, 200 { sent: true } with the cookie, is the same for both (review 15 section 5 ruling 1).
+// email_recipient for the address (refused with 429 before anything is written), makes the binding, commits
+// startEmailChallenge, which voids the address's earlier challenge, writes the row without hashes and schedules the
+// email job with the row's id, and answers 200 { sent: true } with the sealed email cookie. It never reads the account
+// and never waits for a message: the job decides whether one is sent, makes the code and the link and calls the sender
+// after the answer has gone (email/job.ts). Every address runs this same code with the same storage calls, so neither
+// the answer nor its timing tells which addresses have accounts (review 15 section 5, the code route's timing).
 //
 // /email/verify and /email/verify-link sign in through the signing pipeline (completeEmailSignIn), so a session is made
 // as a provider sign-in makes one, and answer as POST {basePath}/token does: 200 { accessToken, expiresAt } with the
@@ -32,6 +34,7 @@ import { type PipelineContext, issueSession } from "../pipeline/index.js";
 import type { Storage } from "../storage/index.js";
 import type { EmailProof } from "../storage/operations.js";
 import { EMAIL_PROVIDER } from "../storage/flows/email.js";
+import type { EmailChallengePurpose } from "../storage/records.js";
 import {
   type Context,
   type SelfServiceContext,
@@ -47,22 +50,16 @@ import {
 } from "../selfservice/index.js";
 import { isEmailAddress, normalizeEmail } from "./address.js";
 import {
-  EMAIL_LINK_PARAMETER,
   type EmailCookieContext,
-  absoluteLink,
   emailCodeHash,
   emailLinkHash,
   isEmailCode,
   isEmailLinkToken,
   newEmailBinding,
-  newEmailCode,
-  newEmailLinkToken,
   openEmailCookie,
   sealEmailCookie,
 } from "./challenge.js";
-import { type EmailSender, buildEmailMessage, siteNameOf } from "./message.js";
 import { countEmailSend } from "./limits.js";
-import { deliverEmail } from "./send.js";
 
 export { countEmailSend } from "./limits.js";
 
@@ -86,8 +83,6 @@ export interface EmailRouteContext extends SelfServiceContext {
   readonly emailKey: CryptoKey;
   /** The signing pipeline's context for this request. */
   readonly pipeline: PipelineContext;
-  /** The sender for this request: email.sender, or what the host adapter gave for it (on Convex, the app's action). */
-  readonly sendEmail: EmailSender | undefined;
 }
 
 /** The plain refusals a person can act on, sent beside invalid_request as `reason`. */
@@ -100,7 +95,6 @@ interface EmailRun {
   readonly flowKey: CryptoKey;
   readonly emailKey: CryptoKey;
   readonly pipeline: PipelineContext;
-  readonly sendEmail: EmailSender | undefined;
 }
 
 function fault(route: string, member: string, what: string): TypeError {
@@ -113,14 +107,12 @@ function readEmailContext(request: unknown, ctx: EmailRouteContext, route: strin
   const flowKey: unknown = ctx.flowKey;
   const emailKey: unknown = ctx.emailKey;
   const pipeline: unknown = ctx.pipeline;
-  const sendEmail: unknown = ctx.sendEmail;
   for (const name of ["read", "email", "clearEmail", "verifiedCandidates"] as const) {
     if (typeof (cookies as Record<string, unknown>)[name] !== "function") throw fault(route, `ctx.cookies.${name}`, "a function");
   }
   if (!(flowKey instanceof CryptoKey) || flowKey.algorithm.name !== "AES-GCM") throw fault(route, "ctx.flowKey", "the key from deriveOAuthFlowKey");
   if (!(emailKey instanceof CryptoKey) || emailKey.algorithm.name !== "HMAC") throw fault(route, "ctx.emailKey", "the key from deriveEmailChallengeKey");
   if (pipeline === null || typeof pipeline !== "object") throw fault(route, "ctx.pipeline", "the signing pipeline's context");
-  if (sendEmail !== undefined && typeof sendEmail !== "function") throw fault(route, "ctx.sendEmail", "a function or undefined");
   return {
     c,
     storage: c.storage as EmailStorage,
@@ -128,7 +120,6 @@ function readEmailContext(request: unknown, ctx: EmailRouteContext, route: strin
     flowKey,
     emailKey,
     pipeline: pipeline as PipelineContext,
-    sendEmail: sendEmail as EmailSender | undefined,
   };
 }
 
@@ -163,8 +154,8 @@ async function readOne(request: Request, name: string): Promise<string | null> {
 
 /**
  * POST {basePath}/email/sign-in/code with { email }. The body (400 invalid_request) and the address (400 with reason
- * email_address); email_send and email_recipient (429); then the challenge, the cookie and, after the commit, the message.
- * 200 { sent: true } with the email cookie, whether or not a message went out.
+ * email_address); email_send and email_recipient (429); then the challenge, which schedules the email job, and the
+ * cookie. 200 { sent: true } with the email cookie for every address: nothing here reads the account or waits on a send.
  */
 async function signInCode(run: EmailRun, request: Request): Promise<Response> {
   const given = await readOne(request, "email");
@@ -174,37 +165,23 @@ async function signInCode(run: EmailRun, request: Request): Promise<Response> {
   const limited = await countEmailSend(run.storage, run.c.config, run.c.addressHash, address);
   if (limited !== null) return refuse(run.c, "rate_limited", limited.retryAfterSeconds);
   const subject = await accountSubject(EMAIL_PROVIDER, address);
-
-  const { config } = run.c;
-  const code = newEmailCode();
-  const token = newEmailLinkToken();
   const binding = newEmailBinding();
-  const [codeHash, linkHash] = await Promise.all([emailCodeHash(run.emailKey, binding, code), emailLinkHash(run.emailKey, token)]);
-  const started = await run.storage.startEmailChallenge({ purpose: "sign_in", emailLower: address, codeHash, linkHash, binding }, config.emailAuth.signUp);
+  const started = await run.storage.startEmailChallenge({ purpose: "sign_in", emailLower: address, binding });
   if (started?.outcome !== "started") throw new Error("startEmailChallenge gave an outcome the storage interface does not name");
-
   const sealed = await sealEmailCookie(cookieContext(run), { id: started.challengeId, binding, subject }, started.expiresAt);
-  // The operation has committed: only now may the message go out (ARC-0094).
-  if (started.deliver) {
-    await deliverEmail(
-      run.sendEmail,
-      () =>
-        buildEmailMessage(
-          {
-            type: "sign_in",
-            to: address,
-            siteName: siteNameOf(config.publicUrl),
-            ...(config.emailAuth.code ? { code } : {}),
-            ...(config.emailAuth.link ? { url: absoluteLink(config.publicUrl, config.signInUrl, EMAIL_LINK_PARAMETER, token) } : {}),
-            expiresAt: started.expiresAt,
-            now: run.c.clock(),
-          },
-          config.email.templates,
-        ),
-      run.c.logger,
-    );
-  }
   return success({ sent: true }, [run.cookies.email(sealed)]);
+}
+
+/**
+ * The challenge purposes whose message carries a code (`code`) or a link (`link`) under these settings: the ones
+ * /email/verify and /email/verify-link accept (review 15 section 5, records pass 29). A sign-in message carries a code
+ * while emailAuth.code is on and a link while emailAuth.link is. The password task adds its purposes here, each with
+ * what its message carries; the routes and storage keep the one rule, that a challenge of any other purpose is refused.
+ */
+export function emailProofPurposes(config: Context["config"], kind: "code" | "link"): readonly EmailChallengePurpose[] {
+  const purposes: EmailChallengePurpose[] = [];
+  if (kind === "code" ? config.emailAuth.code : config.emailAuth.link) purposes.push("sign_in");
+  return Object.freeze(purposes);
 }
 
 /** Signs in through the pipeline with the proof, and answers as POST {basePath}/token does. */
@@ -240,7 +217,8 @@ async function verifyCode(run: EmailRun, request: Request): Promise<Response> {
   const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
   if (cookie === null) return codeRefused(run, "cookie_refused");
   const codeHash = await emailCodeHash(run.emailKey, cookie.binding, code);
-  return signInWith(run, request, { kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash }, cookie.subject);
+  const purposes = emailProofPurposes(run.c.config, "code");
+  return signInWith(run, request, { kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes }, cookie.subject);
 }
 
 /** POST {basePath}/email/verify-link with { token }: the link's token, completed only in the browser that asked. */
@@ -249,7 +227,8 @@ async function verifyLink(run: EmailRun, request: Request): Promise<Response> {
   if (token === null || !isEmailLinkToken(token)) return codeRefused(run, "malformed_input");
   const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
   const linkHash = await emailLinkHash(run.emailKey, token);
-  return signInWith(run, request, { kind: "link", linkHash, binding: cookie?.binding ?? null }, cookie?.subject ?? null);
+  const purposes = emailProofPurposes(run.c.config, "link");
+  return signInWith(run, request, { kind: "link", linkHash, binding: cookie?.binding ?? null, purposes }, cookie?.subject ?? null);
 }
 
 /** Runs one email route. A throw past the context check is 503 unavailable, as for every self-service route. */
