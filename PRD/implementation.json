@@ -665,11 +665,11 @@
     },
     {
       "id": "IMP-0010",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Window host",
       "description": "Every dock as its own window with the proven flags, focus and stacking rules, edit mode, the trusted ask surface and the hidden service (ARC-0011).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -721,9 +721,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0010-host (on feat/imp-0009-drawing with main and feat/imp-0012-service merged): synapse_hud/host (host.py every shown dock its own pywebview/WebView2 window with the ARC-0011 flags in the proven order, field focus only with the foreground, stacking, edit mode written back to the dock's placement and sizing, the trusted ask surface hud.ask in the sealed store.surfaces; place.py; win32.py; patch.py), started hidden with the tool server; core Answers and the answer tool hand the owner's grant to the asking agent once; the edit capability. Proven in a Windows VM (docs/evidence/window-host.md)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/window-host.md",
+          "check": "In Cua Windows VM synhud-imp10 (WebView2 157.0.4341.60), one run on commit 06d4343 from a fresh database: docks appeared and updated while typing stayed in Notepad; in-guest captures showed no dock while QEMU screendumps showed them; a click on a click-through dock reached the window below; no dock in Alt+Tab; a right-click menu opened above the bottom dock without taking focus; a field took focus only on click and gave the foreground back; an edit-mode drag wrote placement offsets (0,-24) to (-300,-124); an agent's ask showed above everything, an in-guest click on Approve let the move happen once and the same grant again opened a new ask; windows shown again stayed out of captures. unittest tests.test_host tests.test_drawing tests.test_service_control -f ran 18 tests OK.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0011",
@@ -1333,11 +1343,11 @@
     },
     {
       "id": "TST-0007",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Window behaviour in the VM",
       "description": "In the Windows VM: typing in another window continues while docks appear and update; a screen capture shows no dock; clicks pass through click-through parts; no dock shows in Alt+Tab.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1377,9 +1387,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 in a Windows VM on linux-host by the window host's final run (IMP-0010, docs/evidence/window-host.md)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/window-host.md",
+          "check": "In Cua Windows VM synhud-imp10: typing into Notepad continued while the HUD started hidden and while two docks redrew after a button move (foreground log and Notepad's text); in-guest screenshots and a GDI capture showed no dock while QEMU screendumps showed all five; a click on the click-through dock reached ClickTarget; Alt+Tab showed only ClickTarget, Notepad and three consoles, every HUD window TOOLWINDOW without APPWINDOW.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0008",

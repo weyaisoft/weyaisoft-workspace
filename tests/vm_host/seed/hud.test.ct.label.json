@@ -1,0 +1,15 @@
+{
+  "id": "hud.test.ct.label",
+  "parent_id": "hud.test.ct",
+  "kind": "heading",
+  "label": "Click-through",
+  "description": "VM proof only: Click-through.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "text": "Click-through: clicks pass to the window below"
+  },
+  "settings": {},
+  "permissions": []
+}

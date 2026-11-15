@@ -1,0 +1,56 @@
+# Evidence: the window host (IMP-0010)
+
+Proven in Cua Windows VM `synhud-imp10` on linux-host (Windows Server 2022, 1280x800), never on the owner's PC. WebView2
+runtime 157.0.4341.60 from Microsoft's Evergreen bootstrapper (signature `Valid`); CPython 3.12.8 with the repo's
+pinned `requirements.txt`. The HUD was started hidden by `scripts/hud_service.py start` (the window host and the tool
+server in one hidden process). The VM was deleted afterwards (`cua sb ls`: no sandboxes).
+
+The final run (`docs/evidence/window-host/final-run.txt`) covers every check on one build (commit 06d4343) from a fresh
+database. The harness is in `tests/vm_host/` (README there). Besides the shipped Control, Notifications and Programs
+docks, the VM loaded two test docks over a click target: one holding a text field and one with
+`frame.click_through: true`. Input came from inside the guest (`SetCursorPos`, `mouse_event`, `keybd_event`). A logger
+recorded the foreground window and Notepad's text every 50 ms. Every screenshot is a pair: `*-cua.png` is taken inside
+the guest (capture exclusion applies) and `*-qemu.png` is QEMU's own framebuffer (ground truth).
+
+## Results
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| TST-0007: typing in another window continues while docks appear | Pass | The service started while `FINAL-b-typing-while-the-docks-appear.` was typed into Notepad. Notepad stayed the foreground throughout (`foreground.log`) and its text holds every marker (`notepad-final.txt`). |
+| TST-0007: typing continues while docks update | Pass | the owner's token moved the Theme button from Control to Programs through the tool server while `FINAL-d-...` was typed. Both windows redrew at their new sizes (Control 386 to 348 wide, Programs 44 to 82) and the typing landed in Notepad. `21-updated-qemu.png`. |
+| TST-0007: a screen capture shows no dock | Pass | `20-started-cua.png` (in-guest) shows no dock, while `20-started-qemu.png` shows all five drawn see-through. A GDI `CopyFromScreen` capture read the desktop's and ClickTarget's colours where the docks are. Every window reads affinity `0x11`. |
+| TST-0007: clicks pass through click-through parts | Pass | A click at (200,410) on the click-through dock reached ClickTarget (`clicks.log` click 2) and made it the foreground. That window's ex style is `0x80900a8` (LAYERED and TRANSPARENT); the others are `0x8010088`. |
+| TST-0007: no dock in Alt+Tab | Pass | With Alt+Tab held, `22-alttab-qemu.png` shows tiles for ClickTarget, Notepad and three consoles only. Every HUD window has WS_EX_TOOLWINDOW and no WS_EX_APPWINDOW (`final-run.txt`, step d). |
+| Flags in the proven order | Pass | `host.log`: each window is excluded from capture while not layered (`capture-excluded True affinity 0x11`), then made NOACTIVATE, TOOLWINDOW and topmost. Only the click-through dock is layered (ex `0x80900a0` before topmost). Each window is shown with the foreground still Notepad (`foreground 0x301a6`). |
+| Right-click menu opens without taking focus | Pass | A right-click on T3 Code opened its menu above the bottom dock: the window grew to (599,395)-(868,736) while the dock stayed at y 692-736. The foreground stayed Notepad, and `FINAL-e-typing-with-the-menu-open.` landed there. A click outside the menu closed it and the window went back to 82x44. `23-menu-qemu.png`. |
+| Text-field focus only on hover and click; foreground given back | Pass | Hovering the field cleared WS_EX_NOACTIVATE (`0x10088`) and leaving set it again (`0x8010088`). A click took the foreground (`hud.test`), `hello` went into the field (`24-field-qemu.png`), and Enter gave the foreground back to Notepad (`field blurred; foreground given back True`), where `FINAL-f-back-in-notepad.` landed. |
+| Edit mode; a move written back to the record | Pass | A click on Edit showed every dock's title bar (`25-edit-qemu.png`) with the foreground unchanged. Dragging the Programs bar from (610,677) to (310,577) moved the window and wrote placement offsets (0,-24) to (-300,-124) on `hud.programs` (`describe` before and after, `host.log: moved by -300,-100`). With edit mode off the dock stays at the new place, its bottom edge held by its anchor. `26-moved-qemu.png`, `27-edit-off-qemu.png`. |
+| TST-0014 (automated): the ask appears above everything, naming agent and action | Pass | `agent:alpha` asked to move Lights to Programs (202, ask id). The ask window appeared over Notepad and ClickTarget reading `agent:alpha asks to tool:move` / `on Lights (hud.control.lights)` (`28-ask-qemu.png`). It is missing from the in-guest capture (`28-ask-cua.png`), and the foreground stayed Notepad. |
+| TST-0014: Approve makes the action happen once; the same grant again is refused | Pass | Another caller asking for that answer got `unknown`. An in-guest click on Approve (foreground still Notepad) approved it (`approved by the owner's click`). `answer` gave alpha `approved` with the grant once; a second call got `unknown`. The move with the grant: 200, and Lights now sits under `hud.programs`. The same grant again: 202, a new ask, nothing moved. A click on Refuse ended that ask. |
+| A window shown again stays out of captures | Pass after a fix | The second ask, and the Notifications dock hidden and shown again by `act hide/show`, are missing from the in-guest captures (`29-ask-again-cua.png`, `30-dock-again-cua.png`; GDI read ClickTarget's colour inside the ask window). |
+
+## Found and fixed in the VM
+
+- **A window hidden with SW_HIDE and shown again appeared as a black box in captures**
+  (`before-fix-ask-shown-again-cua.png`, with the QEMU pair beside it). Affinity read 0 while the window was hidden and
+  `0x11` once shown again. Setting the exclusion again after the show did not mend it, which ruled out "the affinity
+  was lost". The fix: a window that has been shown is never hidden again. It is put away, cloaked (DWMWA_CLOAK) and
+  moved off the screen, and brought back by placing and uncloaking it (`win32.put_away` and `bring_back`).
+- **A menu on the bottom dock pushed the whole window up.** The page now lays the dock out where it sits on its
+  monitor (the host's `view.frame`). SynapseDraw then opens the menu above the dock when there is no room below. The
+  window is cut to the box the page reports, and a drawn message for an older frame places nothing.
+- **The first click on a field gave the foreground straight back.** While its window activates, WebView2 blurs the
+  field and focuses it again within about 50 ms (two focus messages in `host.log`). A blur now counts only once no
+  focus follows within 0.3 s.
+- **Windows made after pywebview's loop started missed their flags**, because pywebview prepares a window inside
+  `create_window`, before its uid is known. Windows are now found by their title, which is registered before creation.
+
+## What was not checked here
+
+- TST-0014 and TST-0011 are the owner's checks on his PC (IMP-0014). Only their automated equivalents ran here.
+- Resize by the corner grip, written as `sizing {mode: resizable, size}`, has a unit test of the size maths but was not
+  driven in the VM.
+- Pinning to another app's window, and the show rules other than `held_hidden` and the view (hover, hotkey,
+  needs_owner, hide_under_pointer, auto-hide), are not built by this ticket.
+- No global hotkeys are registered at all, so none are taken from Synapse_Overlay.
+- The GPU rendering path (the VM renders in software).
