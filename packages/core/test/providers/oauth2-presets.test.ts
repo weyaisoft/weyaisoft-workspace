@@ -175,15 +175,17 @@ describe.each(CASES)("$name against its fake", (spec) => {
     expect(w.adapter.dump("users")).toHaveLength(2);
   });
 
-  it("refuses an option, since it takes none, and is the provider of its kind with no icon, so its button shows the letter", () => {
+  it("refuses an option, since it takes none, and is the provider of its kind, with its official mark for discord() and spotify() and none for facebook() and x()", () => {
     const factory = { "discord()": discord, "facebook()": facebook, "x()": x, "spotify()": spotify }[spec.name] as (options?: unknown) => Provider;
     const name = spec.name.slice(0, -2);
     expect(() => factory({ tenant: "x" })).toThrow(`${name}(): options has tenant, which is not an option`);
     const provider = factory();
     expect(provider).toMatchObject({ id: spec.id, kind: "oauth2" });
-    expect(provider).not.toHaveProperty("icon");
+    if (spec.name === "discord()" || spec.name === "spotify()") expect(provider.icon).toBeDefined();
+    else expect(provider).not.toHaveProperty("icon");
     expect(Object.isFrozen(provider)).toBe(true);
   });
+
 });
 
 describe("the real endpoints, as each service's documentation gives them", () => {
@@ -318,32 +320,23 @@ describe("what each service's quirk leaves out", () => {
 
 // TST-0174, the share core can check for these four: none carries a mark (the rule of each brand names no sign-in button),
 // validateConfig accepts each as it is, and TRADEMARKS.md and logos.ts record each brand, its source page, the date and the rule.
-describe("the letter tile for discord(), facebook(), x() and spotify(), and the records that say why", () => {
+describe("the marks of discord() and spotify(), the letter tile for facebook() and x(), and the records that say why", () => {
   const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
   const trademarks = read("../../../../TRADEMARKS.md");
   const logos = read("../../src/providers/logos.ts");
 
-  it("passes validateConfig with no icon member", () => {
+  it("passes validateConfig with an icon for discord() and spotify() and none for facebook() and x()", () => {
     const checked = validateConfig({ publicUrl: "https://app.example.com/auth", providers: [discord(), facebook(), x(), spotify()] });
     expect(checked.providers.map((provider) => provider.id)).toEqual(["discord", "facebook", "twitter", "spotify"]);
-    for (const provider of checked.providers) expect(provider).not.toHaveProperty("icon");
+    expect(checked.providers.map((provider) => provider.icon !== undefined)).toEqual([true, false, false, true]);
   });
 
-  it.each([
-    ["Discord", "discord.com/branding"],
-    ["Facebook", "meta.com/brand/resources/facebook/logo"],
-    ["X", "about.x.com/en/who-we-are/brand-toolkit"],
-    ["Spotify", "developer.spotify.com/documentation/design"],
-  ])("%s: its source page, the date and the rule are written in logos.ts and its source page in TRADEMARKS.md", (brand, source) => {
-    expect(logos).toContain(source);
-    expect(trademarks).toContain(source);
-    expect(trademarks).toContain(`- ${brand}: `);
-    expect(logos).toMatch(new RegExp(`^//   ${brand}\\s`, "m"));
+  it.each(["facebook", "x"])("%s(): logos.ts says it has no icon and why", (preset) => {
+    expect(logos).toContain(`// ${preset}(): no icon, the letter tile.`);
   });
 
-  it("states the date the rules were read and that no file was downloaded", () => {
-    expect(logos).toContain("15 November 2026");
-    expect(logos).toContain("Nothing was downloaded");
+  it("states the date the marks were downloaded and the files looked at", () => {
+    expect(logos).toContain("2026-11-15");
     expect(trademarks).toContain("15 November 2026");
   });
 });

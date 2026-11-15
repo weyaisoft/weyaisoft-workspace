@@ -29,8 +29,8 @@
 //     url field of the profile-picture-source page.
 // The account is found by the app-scoped id alone. The email is display data, and Facebook has no verified flag, so it is
 // stored as not verified. There is no login: Facebook has no handle. Credentials are EVO_AUTH_FACEBOOK_CLIENT_ID and
-// EVO_AUTH_FACEBOOK_CLIENT_SECRET. Meta's logo page gives no rule for a sign-in button and its download is behind an accept
-// box, so the button shows the letter tile: see logos.ts.
+// EVO_AUTH_FACEBOOK_CLIENT_SECRET. Meta's official logo files are PNGs over the icon size limit, so
+// the button shows the letter tile: see logos.ts.
 
 import { type OAuth2PresetEndpoints, noPresetOptions, oauth2Preset } from "./oauth2.js";
 import type { OAuth2Provider } from "./types.js";

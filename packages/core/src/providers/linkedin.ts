@@ -14,7 +14,7 @@
 // iss, sub, aud, iat and exp in it and documents name, picture, email and email_verified in the user-info answer, so
 // linkedin() asks the user-info endpoint, whose sub must equal the id_token's. LinkedIn has no username claim, so
 // login is the email. The credentials come from EVO_AUTH_LINKEDIN_CLIENT_ID and EVO_AUTH_LINKEDIN_CLIENT_SECRET.
-// LinkedIn's brand guidelines allow developers its logo only on Share and follow buttons, so it carries no icon.
+// LinkedIn's official [in] files are PNGs over the icon size limit, so it carries no icon and shows the letter tile (logos.ts).
 
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";
