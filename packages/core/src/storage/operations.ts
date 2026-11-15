@@ -90,7 +90,9 @@ export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUse
  * `createdAt` is the session row's createdAt in milliseconds since the epoch: the sign-in time, which uat carries
  * in whole seconds, unchanged for the life of the session. `organization` is the session's active organisation as the
  * same operation read it from storage (ARC-0083): its id and slug and the member's role key, or null when the session
- * has none or the user is no longer a member of it.
+ * has none or the user is no longer a member of it. `lastVerifiedAt` is the session row's lastVerifiedAt as the same
+ * operation read it (ARC-0121), which the token carries as vat; null or absent for a session never verified, which every
+ * sign-in's new session is.
  */
 export interface IssuedSession<Generation extends number = number> {
   readonly sessionId: string;
@@ -101,6 +103,7 @@ export interface IssuedSession<Generation extends number = number> {
   readonly expiresAt: number;
   readonly createdAt: number;
   readonly organization: { readonly id: string; readonly slug: string; readonly role: string } | null;
+  readonly lastVerifiedAt?: number | null;
 }
 
 export type CompleteSignInOutcome =
