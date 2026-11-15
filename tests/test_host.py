@@ -17,6 +17,8 @@ from synapse_hud.core.store import Store
 from synapse_hud.host import patch, place
 from synapse_hud.service.tools import Refused, Tools
 
+FRAME = {"width": 1280, "height": 760, "x": 491, "y": 307}  # The ask dock at 491, 307 on a 100% work area.
+DRAWN = {"x": 491, "y": 307, "width": 300, "height": 120, "frame": FRAME}  # Its box: the dock alone.
 MONITORS = [{"name": "\\\\.\\DISPLAY2", "rect": [1280, 0, 1920, 1080], "work": [1280, 0, 1920, 1040], "primary": False},
             {"name": "\\\\.\\DISPLAY1", "rect": [0, 0, 1280, 800], "work": [0, 0, 1280, 760], "primary": True}]
 
@@ -141,9 +143,9 @@ class AsksAndEdit(unittest.TestCase):
         host = self._host(now, seen, rect)
         first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
         ask_id = first["ask_id"]
-        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame={"x": 0}, seq=1)
+        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame=FRAME, seq=1, drawn=DRAWN)
         host.ask_shown = ask_id
-        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}, "seq": 1})  # Drawn at 100.0; counts from 101.0.
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 1})  # Drawn at 100.0; counts from 101.0.
 
         def press(at, injected=False, ask=ask_id, where=(100, 50)):
             self._click(seen, now, at, injected=injected)
@@ -157,12 +159,32 @@ class AsksAndEdit(unittest.TestCase):
         self.assertEqual(press(105.0, where=(250, 50)), "waiting")  # The page's click was not where he clicked.
         window.seq = 2  # Drawn again (new wording or layout): the wait starts again from when the page drew it.
         self.assertEqual(press(106.0), "waiting")
-        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}, "seq": 2})  # At 106.2.
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 2})  # At 106.2.
         rect[0] = 520  # Moved: the wait starts again.
         self.assertEqual(press(107.5, where=(80, 50)), "waiting")
-        host.ask_seen(window, {"ask": ask_id, "frame": {"x": 0}, "seq": 2})  # At 107.7.
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 2})  # At 107.7.
         self.assertEqual(press(108.0, where=(80, 50)), "waiting")
         self.assertEqual(press(109.0, where=(80, 50)), "approved")
+
+    def test_a_tooltip_opening_on_the_ask_does_not_restart_its_wait(self):
+        """Pointing at Approve opens its tooltip, which grows the ask window around the ask without moving it: his click
+        a moment later still answers (seen in the VM: the hover-then-click was refused)."""
+        from types import SimpleNamespace
+        now, seen, rect = [100.0], {}, [491, 307, 300, 120]
+        host = self._host(now, seen, rect)
+        ask_id = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})[
+            "ask_id"]
+        window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame=FRAME, seq=1, drawn=DRAWN)
+        host.ask_shown = ask_id
+        host.ask_seen(window, {**DRAWN, "ask": ask_id, "seq": 1})  # Drawn at 100.0; counts from 101.0.
+        now[0] = 100.6  # The tooltip opens above the ask (no room below): the box starts 60 px higher.
+        window.drawn = {**DRAWN, "y": 247, "height": 180, "ask": ask_id, "seq": 1}
+        rect[1], rect[3] = 247, 180
+        host.ask_seen(window, window.drawn)
+        self._click(seen, now, 101.1, x=545, y=388)
+        host.answer(window, {"type": "press", "node": "hud.ask.approve", "pointer": True, "ask": ask_id,
+                             "x": 54, "y": 141})
+        self.assertEqual(self.tools.call("agent:alpha", "answer", {"ask_id": ask_id})["answer"], "approved")
 
     def test_a_dock_acts_as_owner_only_on_his_real_click(self):
         """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click

@@ -135,12 +135,13 @@ switch ($Step) {
     $ok = [K]::SystemParametersInfoW(0x9F, [int](([int]$A - 100) / 25), [IntPtr]::Zero, 1)
     Start-Sleep -Seconds 3; "scale $A% set $ok"
   }
+  'res' { Set-DisplayResolution -Width ([int]$A) -Height ([int]$B) -Force; Start-Sleep -Seconds 3; "screen $((Get-CimInstance Win32_VideoController).CurrentHorizontalResolution)x$((Get-CimInstance Win32_VideoController).CurrentVerticalResolution)" }
   'dpi' {
     [K]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
     $x = [uint32]0; $y = [uint32]0; [K]::GetDpiForMonitor([K]::MonitorFromPoint(0, 1), 0, [ref]$x, [ref]$y) | Out-Null
     "monitor dpi $x ($([math]::Round($x / 96 * 100))%)"
   }
-  'lagprobe' { Start-Process -FilePath ($py -replace 'python.exe$', 'pythonw.exe') -ArgumentList 'C:/hud/lagprobe.py'; Start-Sleep -Seconds 2; 'lag probe started' }
+  'lagprobe' { Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force; Remove-Item -Force C:/hud/lag.log -ErrorAction SilentlyContinue; Start-Process -WindowStyle Hidden -FilePath ($py -replace 'python.exe$', 'pythonw.exe') -ArgumentList 'C:/hud/lagprobe.py'; Start-Sleep -Seconds 2; 'lag probe started' }
   'rclick' {
     [W]::SetCursorPos([int]$A, [int]$B) | Out-Null; Start-Sleep -Milliseconds 500
     [W]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero)

@@ -666,8 +666,15 @@ class Host:
             self.ask_seen(window, window.drawn)  # Catches a move that came with no drawn message.
 
     def _ask_look(self, window):
-        """What the owner sees of the ask: the model the page was last handed and where the window is."""
-        return window.seq, tuple(win32.rect(window.hwnd) or ())
+        """What the owner sees of the ask: the model the page was last handed and where on the screen the ask itself is
+        (page px: the window's place, less where the page's box starts, plus where the dock sits in the frame). A
+        tooltip opening grows the window around the ask without moving it, so it is no move."""
+        rect, drawn, frame = win32.rect(window.hwnd), window.drawn, window.frame
+        if not (rect and drawn and frame):
+            return window.seq, None
+        scale = win32.scale(window.hwnd)
+        return window.seq, (round(rect[0] / scale - drawn["x"] + frame["x"]),
+                            round(rect[1] / scale - drawn["y"] + frame["y"]))
 
     def ask_seen(self, window, drawn):
         """The page drew the newest model of this ask and the window shows it where the page drew it: from now, plus

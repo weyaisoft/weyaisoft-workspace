@@ -17,48 +17,51 @@ fresh() {
   $G run svc start
   sleep 9
 }
-# At(rect, ox, oy, scale): the point ox, oy page px from the window's top left, in device px.
-at() { python3 -c "import sys; l,t,r,b=map(int,'$1'.split(',')); print(round(l+$2*$4), round(t+$3*$4))"; }
-EDIT_OX=0; EDIT_OY=0; ASK_OX=54; ASK_OY=81
-for PCT in 100 125 150; do
-  S=$(python3 -c "print($PCT/100)")
-  step "display scaling $PCT%"
+# The guest's helpers are not DPI aware, so the rects huds prints and the points click and sclick take are at 100%
+# (Windows scales them); qclick.py takes screen pixels. Page px equal those 100% px at any scaling.
+logical() { python3 -c "l,t,r,b=map(int,'$1'.split(',')); print(l+$2, t+$3)"; }
+screen() { python3 -c "print(round($1*$3), round($2*$3))"; }
+EDIT_OX=60; EDIT_OY=22; ASK_OX=54; ASK_OY=81  # Edit in hud.control and Approve in hud.ask, page px (seed layout).
+for ROUND in 1280x800:100 1280x800:125 1920x1080:150; do
+  RES=${ROUND%:*}; PCT=${ROUND#*:}; S=$(python3 -c "print($PCT/100)")
+  export QCLICK_SCREEN=$RES
+  step "screen $RES at $PCT% display scaling"
   $G run svc stop >/dev/null
+  $G run res ${RES%x*} ${RES#*x}
   $G run scale $PCT
   $G run dpi
   fresh
   CTRL=$(rect hud.control)
-  echo "hud.control rect $CTRL"
-  if [ "$PCT" = 100 ]; then
-    read -r EDIT_OX EDIT_OY < <(python3 -c "l,t,_,_=map(int,'$CTRL'.split(',')); print(938-l, 38-t)")
-    echo "Edit is at ($EDIT_OX,$EDIT_OY) page px in hud.control"
-  fi
-  read -r EX EY < <(at "$CTRL" "$EDIT_OX" "$EDIT_OY" "$S")
-  step "$PCT%: Edit at ($EX,$EY): mouse_event, SendInput, then hardware"
-  $G run click "$EX" "$EY" | tail -1
-  $G run sclick "$EX" "$EY" | tail -1
+  read -r LX LY < <(logical "$CTRL" $EDIT_OX $EDIT_OY)
+  read -r EX EY < <(screen "$LX" "$LY" "$S")
+  step "$PCT%: Edit (hud.control at $CTRL at 100%): mouse_event and SendInput at ($LX,$LY) at 100%, hardware at ($EX,$EY)"
+  $G run click "$LX" "$LY" | tail -1
+  $G run sclick "$LX" "$LY" | tail -1
   python3 qclick.py "$VM" "$EX" "$EY"
   sleep 2
   $G shot "a2-$PCT-edit"
-  $G run applog host.log | grep -E "raw mouse|hud.control: (press|pressed)" | tail -4
+  $G run applog host.log | grep -E "raw mouse|hud.control: (shown|press|pressed)" | tail -5
   step "$PCT%: the ask's Approve: mouse_event, SendInput, then hardware"
   ASK=$(ask)
   sleep 4
   AR=$(rect hud.ask)
-  read -r AX AY < <(at "$AR" "$ASK_OX" "$ASK_OY" "$S")
-  echo "ask $ASK rect $AR; Approve at ($AX,$AY)"
-  $G run click "$AX" "$AY" | tail -1
+  read -r LX LY < <(logical "$AR" $ASK_OX $ASK_OY)
+  read -r AX AY < <(screen "$LX" "$LY" "$S")
+  echo "ask $ASK at $AR at 100%; Approve at ($LX,$LY) at 100%, ($AX,$AY) on the screen"
+  $G run click "$LX" "$LY" | tail -1
   $G run agent alpha answer "ask_id=$ASK"
-  $G run sclick "$AX" "$AY" | tail -1
+  $G run sclick "$LX" "$LY" | tail -1
   $G run agent alpha answer "ask_id=$ASK"
   python3 qclick.py "$VM" "$AX" "$AY"
   sleep 1.5
   $G shot "a2-$PCT-ask"
   $G run agent alpha answer "ask_id=$ASK"
-  $G run applog host.log | grep -E "^.*ask" | tail -4
+  $G run applog host.log | grep -E "ask" | tail -5
 done
-step "back to 100%"
+unset QCLICK_SCREEN
+step "back to 1280x800 at 100%"
 $G run svc stop >/dev/null
+$G run res 1280 800
 $G run scale 100
 $G run dpi
 step "click delay: 30 hardware clicks on the probe with the HUD off, then on"
