@@ -1,0 +1,17 @@
+{
+  "id": "config.service",
+  "parent_id": "store.config",
+  "kind": "config",
+  "label": "Service",
+  "description": "The tool server's port, allowed web pages and manual version.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "port": 8850,
+    "allowed_origins": [],
+    "manual_version": "1.0.0"
+  },
+  "settings": {},
+  "permissions": []
+}

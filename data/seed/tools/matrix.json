@@ -1,0 +1,32 @@
+{
+  "id": "tool.matrix",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "matrix",
+  "description": "The element and tool matrix, generated from the kind and tool records: every kind's inputs, outputs, actions, tools and capabilities, every tool's permission, and what each tool answers for you by default.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "matrix",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "required": [
+        "kinds",
+        "tools",
+        "for_you"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:matrix",
+    "capability": "matrix.read"
+  },
+  "settings": {},
+  "permissions": []
+}

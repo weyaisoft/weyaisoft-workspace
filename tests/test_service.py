@@ -1,0 +1,278 @@
+"""TST-0008 Tool server (IMP-0012): the manual lists exactly the tool records; a call without a valid token, or from a
+web page, is refused; each answer is for the calling agent. Plus the brief's proofs: a new tool record appears in the
+manual with no code change, an agent cannot loosen a permission or approve its own ask through any tool, and the
+matrix matches the data. Temp databases and a free loopback port (never 8840 or 8850); real HTTP, and the stock UTCP
+client for one call."""
+import http.client
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import BASE, Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.services import Services
+from synapse_hud.core.store import Store
+from synapse_hud.service import tokens
+from synapse_hud.service.matrix import markdown, matrix
+from synapse_hud.service.server import ToolServer
+from synapse_hud.service.tools import Tools
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import hud_matrix  # noqa: E402
+
+
+def node(node_id, kind, parent_id, fields, owner="owner", permissions=None, settings=None):
+    return {"id": node_id, "parent_id": parent_id, "kind": kind, "label": node_id, "description": f"{node_id}.",
+            "owner": owner, "fields": fields, "settings": settings or {}, "permissions": permissions or []}
+
+
+class ServiceTests(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-service-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.perms = Permissions(self.store)
+        self.services = Services(self.store, secret=lambda name: self.alpha if name == "secret.hud" else None)
+        self.addCleanup(self.services.close)
+        self.hud = Behaviours(self.store, self.perms, framework_registry(System(), self.services))
+        self.server = ToolServer(self.store, Tools(self.store, self.perms, self.hud), port=0).start()
+        self.addCleanup(self.server.close)
+        self.assertNotIn(self.server.port, (8840, 8850))
+        self.alpha = tokens.issue(self.store, "alpha", "agent")
+        self.beta = tokens.issue(self.store, "beta", "agent")
+        self.owner = tokens.issue(self.store, "owner", "owner")
+        self.store.create(node("dock.control", "dock", None, {"title": "Control"},
+                               permissions=[{"who": "agent:beta", "what": "tool:delete", "answer": "deny"}]))
+        self.store.create(node("button.ping", "button", "dock.control",
+                               {"label": "Ping", "behaviour": "button.ping.run", "does": "Pings."}))
+        self.store.create(node("button.ping.run", "behaviour", "button.ping",
+                               {"capability": "event.send", "inputs": {"event": "pinged"}}))
+
+    def request(self, method, path, token=None, body=None, headers=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.server.port, timeout=30)
+        self.addCleanup(conn.close)
+        sent = dict(headers or {})
+        if token is not None:
+            sent["Authorization"] = f"Bearer {token}"
+        data = None if body is None else json.dumps(body).encode()
+        if data is not None:
+            sent["Content-Type"] = "application/json"
+        conn.request(method, path, body=data, headers=sent)
+        reply = conn.getresponse()
+        raw = reply.read()
+        return reply.status, (json.loads(raw) if raw else None), dict(reply.getheaders())
+
+    def tool(self, name, args, token):
+        status, body, _ = self.request("POST", f"/tools/{name}", token, args)
+        return status, body
+
+    def test_manual_lists_exactly_the_tool_records_and_a_new_record_needs_no_code(self):
+        status, manual, _ = self.request("GET", "/utcp", self.alpha)
+        self.assertEqual(status, 200)
+        records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
+        self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
+        self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix"})
+        for t in manual["tools"]:
+            f = records[t["name"]]["fields"]
+            self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])
+            self.assertEqual(t["outputs"], f["output_schema"])
+            self.assertEqual(t["tool_call_template"]["url"], f"{self.server.base_url}/tools/{t['name']}")
+        self.assertEqual(manual["manual_version"], self.store.get("config.service")["fields"]["manual_version"])
+
+        describe = self.store.get("tool.describe")
+        self.store.create({**{k: v for k, v in describe.items() if k != "revision"}, "id": "tool.look", "label": "look",
+                           "fields": {**describe["fields"], "name": "look"}})
+        kind = self.store.get("kind.button")
+        self.store.update("kind.button", {"fields": {**kind["fields"], "tools": [*kind["fields"]["tools"], "look"]}},
+                          kind["revision"])
+        _, manual, _ = self.request("GET", "/utcp", self.alpha)
+        self.assertIn("look", {t["name"] for t in manual["tools"]})
+        status, body = self.tool("look", {"node": "button.ping"}, self.alpha)
+        self.assertEqual((status, body["node"]["id"]), (200, "button.ping"))
+
+        # The stock UTCP client reads the generated manual and calls a tool through it.
+        self.store.create(node("service.hud", "service", "store.services",
+                               {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",
+                                "token_variable": "SYNAPSE_HUD_TOKEN", "token_secret": "secret.hud"}))
+        reply = self.services.call("hud", "describe", {"node": "dock.control"})
+        self.assertEqual(reply["for_you"]["caller"], "agent:alpha")
+
+    def test_forged_or_missing_token_and_a_web_page_are_refused(self):
+        for path, method in (("/utcp", "GET"), ("/tools/describe", "POST")):
+            body = {"node": "dock.control"} if method == "POST" else None
+            self.assertEqual(self.request(method, path, None, body)[0], 401)
+            self.assertEqual(self.request(method, path, "forged-" + self.alpha, body)[0], 401)
+            self.assertEqual(self.request(method, path, tokens.digest(self.alpha), body)[0], 401)
+            status, reply, _ = self.request(method, path, self.alpha, body, {"Origin": "http://evil.example"})
+            self.assertEqual((status, reply["error"].split(":")[0]), (403, "origin_refused"))
+        tokens.revoke(self.store, "alpha")
+        self.assertEqual(self.request("GET", "/utcp", self.alpha)[0], 401)  # Revoked: ends at once.
+        status, reply = self.tool("describe", {"node": "dock.control"}, self.beta)
+        self.assertEqual(status, 200)
+        self.assertNotIn(self.beta, json.dumps(reply))
+
+        config = self.store.get("config.service")
+        self.store.update("config.service", {"fields": {**config["fields"], "allowed_origins": ["http://ok.test"]}},
+                          config["revision"])
+        status, _, headers = self.request("OPTIONS", "/utcp", None, None, {"Origin": "http://ok.test"})
+        self.assertEqual((status, headers.get("Access-Control-Allow-Origin")), (204, "http://ok.test"))
+        self.assertEqual(self.request("GET", "/utcp", None, None, {"Origin": "http://ok.test"})[0], 401)
+        status, _, headers = self.request("GET", "/utcp", self.beta, None, {"Origin": "http://ok.test"})
+        self.assertEqual((status, headers.get("Access-Control-Allow-Origin")), (200, "http://ok.test"))
+
+    def test_describe_answers_for_the_asking_agent(self):
+        answers = {}
+        for name, token in (("alpha", self.alpha), ("beta", self.beta), ("owner", self.owner)):
+            status, reply = self.tool("describe", {"node": "button.ping"}, token)
+            self.assertEqual(status, 200, reply)
+            answers[name] = reply["for_you"]
+        reply_where = reply["where"]
+        self.assertEqual([w["id"] for w in reply_where], ["dock.control"])
+        self.assertEqual(reply["holds"], [{"id": "button.ping.run", "kind": "behaviour", "label": "button.ping.run"}])
+        self.assertEqual(reply["kind"]["actions"][0]["name"], "press")
+        self.assertEqual(reply["behaviour"]["capability"], "event.send")
+
+        self.assertEqual(answers["alpha"]["caller"], "agent:alpha")
+        self.assertEqual(set(answers["alpha"]["can"]), {"describe", "find", "act"})
+        self.assertEqual(set(answers["alpha"]["needs_approve"]), {"create", "move", "delete", "act press"})
+        self.assertEqual(answers["alpha"]["cannot"], [])
+        self.assertIn("delete", answers["beta"]["cannot"])  # The dock refuses beta's deletes.
+        self.assertNotIn("delete", answers["beta"]["needs_approve"])
+        self.assertEqual(set(answers["owner"]["can"]),
+                         {"describe", "find", "act", "create", "move", "delete", "act press"})
+
+        status, reply = self.tool("describe", {"node": "principal.alpha"}, self.beta)
+        self.assertEqual(status, 200)
+        self.assertNotIn("token_sha256", reply["node"]["fields"])  # writeOnly in the principal kind.
+        self.assertEqual(self.tool("delete", {"node": "button.ping"}, self.beta)[0], 403)
+
+    def test_agent_cannot_loosen_a_permission_or_approve_its_own_ask(self):
+        created = {"record": node("button.new", "button", "dock.control", {"label": "New", "does": "New."})}
+        del created["record"]["owner"]
+        status, asked = self.tool("create", created, self.alpha)
+        self.assertEqual((status, asked["answer"]), (202, "ask"))
+        self.assertEqual(self.tool("create", {**created, "grant": "forged"}, self.alpha)[0], 202)
+        self.assertIsNone(self.store.get("button.new"))
+        status, reply = self.tool("create", {**created, "caller": "owner"}, self.alpha)  # Identity is the token's.
+        self.assertEqual((status, reply["error"].split(":")[0]), (400, "bad_args"))
+        _, manual, _ = self.request("GET", "/utcp", self.alpha)
+        capabilities = {r["fields"]["capability"] for r in self.store.nodes("tool")}
+        for word in ("approve", "refuse", "bypass", "approval", "grant"):
+            self.assertFalse([t["name"] for t in manual["tools"] if word in t["name"]])
+            self.assertFalse([c for c in capabilities if word in c])
+        grant = self.perms.approve(asked["ask_id"], by="owner")  # Only the owner, on the trusted surface.
+        status, reply = self.tool("create", {**created, "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["created"]), (200, "button.new"))
+        self.assertEqual(self.store.get("button.new")["owner"], "agent:alpha")
+
+        # Even in bypass, set by the owner, nothing an agent calls loosens a permission or reaches a principal.
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")
+        self.store.create(node("button.lapse", "button", "dock.control",
+                               {"label": "Lapse", "behaviour": "button.lapse.run", "does": "Lengthens grants."}))
+        self.store.create(node("button.lapse.run", "behaviour", "button.lapse",
+                               {"capability": "setting.change",
+                                "inputs": {"target": BASE, "setting": "grant_lapse_s", "value": 3600}}))
+        tries = [
+            ("act", {"node": "button.lapse", "action": "press"}),
+            ("move", {"node": "store.permissions", "parent_id": "dock.control"}),
+            ("delete", {"node": "kind.permission"}),
+            ("move", {"node": "principal.alpha", "parent_id": "store.services"}),
+            ("create", {"record": {**node("principal.mallory", "principal", "store.principals",
+                                          {"principal_type": "owner", "token_sha256": "0" * 64, "revoked": False}),
+                                   "owner": None}}),
+        ]
+        tries[-1][1]["record"].pop("owner")
+        for name, args in tries:
+            status, reply = self.tool(name, args, self.alpha)
+            self.assertIn(status, (400, 403), (name, args, reply))
+        self.assertEqual(self.perms.tree.settings(BASE)["values"]["grant_lapse_s"], 300)
+        self.assertIsNone(self.store.get("principal.mallory"))
+        self.assertIsNone(self.store.get("store.permissions")["parent_id"])
+        self.assertEqual(self.store.get("principal.alpha")["parent_id"], "store.principals")
+        refused = node("dock.locked", "dock", None, {"title": "Locked"},
+                       permissions=[{"who": "agent:*", "what": "*", "answer": "deny"}])
+        self.store.create(refused)
+        self.store.create(node("button.inside", "button", "dock.locked", {"label": "In", "does": "In."}))
+        status, reply = self.tool("move", {"node": "button.inside", "parent_id": "dock.control"}, self.alpha)
+        self.assertEqual((status, reply["error"].split(":")[0]), (403, "denied"))  # Out of a deny: not in bypass.
+        left = self.perms.pending()  # Only the ask the forged grant opened, still waiting for the owner.
+        self.assertEqual([(a["caller"], a["action"]) for a in left.values()], [("agent:alpha", "tool:create")])
+
+        bad = {"record": node("button.bad.run", "behaviour", "button.new",
+                              {"capability": "setting.change", "inputs": {"setting": "Not A Path"}})}
+        bad["record"].pop("owner")
+        status, reply = self.tool("create", bad, self.alpha)  # Behaviours.check() before it is written.
+        self.assertEqual((status, reply["error"].split(":")[0]), (400, "bad_behaviour"))
+
+    def test_agent_cannot_point_a_service_at_a_secret_or_take_over_owner_service(self):
+        self.store.create(node("service.hud", "service", "store.services",
+                               {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",
+                                "token_variable": "SYNAPSE_HUD_TOKEN", "token_secret": "secret.hud"}))
+        self.perms.set_approval_mode("agent:alpha", "bypass", by="owner")  # Refused even in bypass.
+
+        def service(node_id, name, secret):
+            record = node(node_id, "service", "store.services",
+                          {"name": name, "manual_url": "http://127.0.0.1:9/utcp",
+                           "token_variable": "T" if secret else None, "token_secret": secret})
+            record.pop("owner")
+            return {"record": record}
+        for name, args, status in [("create", service("service.mine", "mine", "secret.hud"), 403),
+                                   ("create", service("service.hud2", "hud", None), 409),
+                                   ("delete", {"node": "service.hud"}, 403)]:
+            self.assertEqual(self.tool(name, args, self.alpha)[0], status, (name, args))
+        self.assertIsNone(self.store.get("service.mine"))
+        self.assertIsNone(self.store.get("service.hud2"))
+        self.assertIsNotNone(self.store.get("service.hud"))
+        self.assertEqual(self.tool("create", service("service.mine", "mine", None), self.alpha)[0], 200)
+        self.assertEqual(self.tool("delete", {"node": "service.mine"}, self.alpha)[0], 200)
+
+    def test_a_client_that_stops_sending_does_not_hold_a_thread(self):
+        from synapse_hud.service import server as server_mod
+        self.assertGreater(server_mod._Handler.timeout or 0, 0)
+
+    def test_matrix_matches_the_data(self):
+        status, m = self.tool("matrix", {}, self.alpha)
+        self.assertEqual(status, 200)
+        kinds = {r["id"][len("kind."):]: r["fields"] for r in self.store.nodes("kind")}
+        tools = {r["fields"]["name"]: r["fields"] for r in self.store.nodes("tool")}
+        self.assertEqual({k["kind"] for k in m["kinds"]}, set(kinds))
+        for row in m["kinds"]:
+            f = kinds[row["kind"]]
+            self.assertEqual([a["name"] for a in row["actions"]], [a["name"] for a in f["actions"]])
+            self.assertEqual([i["name"] for i in row["inputs"]], [i["name"] for i in f["inputs"]])
+            self.assertEqual([o["name"] for o in row["outputs"]], [o["name"] for o in f["outputs"]])
+            self.assertEqual(row["capabilities"], f["capabilities"])
+            self.assertEqual(row["tools"], [t for t in f["tools"] if t in tools])
+        self.assertEqual({t["name"]: t["permission"] for t in m["tools"]},
+                         {n: f["permission"] for n, f in tools.items()})
+        self.assertEqual(m["for_you"]["describe"], "allow")
+        self.assertEqual(m["for_you"]["create"], "ask")
+
+        dock = self.store.get("kind.dock")  # Change the data, and the matrix follows with no code change.
+        self.store.update("kind.dock", {"fields": {**dock["fields"], "tools": ["describe", "find"]}}, dock["revision"])
+        row = next(k for k in self.tool("matrix", {}, self.alpha)[1]["kinds"] if k["kind"] == "dock")
+        self.assertEqual(row["tools"], ["describe", "find"])
+        self.assertEqual(self.tool("delete", {"node": "dock.control"}, self.owner)[0], 400)  # Not for docks now.
+
+        self.assertEqual(hud_matrix.main(["--check"], out=lambda line: None), 0)  # docs/generated/matrix.md is current.
+        self.assertEqual(hud_matrix.generate(), markdown(matrix(_seeded(self))))
+
+
+def _seeded(test):
+    tmp = Path(tempfile.mkdtemp(prefix="hud-seeded-"))
+    test.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+    store = Store(tmp / "hud.db", assets=tmp / "assets")
+    test.addCleanup(store.close)
+    store.load_seed()
+    return store
+
+
+if __name__ == "__main__":
+    unittest.main()

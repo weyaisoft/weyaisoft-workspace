@@ -16,5 +16,36 @@
     "sealed": false
   },
   "settings": {},
-  "permissions": []
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:describe",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:find",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:describe",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:find",
+      "answer": "allow"
+    }
+  ]
 }

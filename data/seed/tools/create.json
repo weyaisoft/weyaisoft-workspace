@@ -1,0 +1,112 @@
+{
+  "id": "tool.create",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "create",
+  "description": "Creates an element under a parent (null: at the top), checked against its kind; you become its owner.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "create",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "record": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            },
+            "parent_id": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+                }
+              ]
+            },
+            "kind": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "label": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "order": {
+              "type": "integer",
+              "minimum": -1000000,
+              "maximum": 1000000
+            },
+            "fields": {
+              "type": "object"
+            },
+            "settings": {
+              "type": "object"
+            },
+            "permissions": {
+              "type": "array",
+              "maxItems": 200,
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "parent_id",
+            "kind",
+            "label",
+            "description",
+            "fields"
+          ]
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "record"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "description": "allow: done, with what it did; ask: waiting for the owner's Approve (ask_id), then call again with the same inputs and the grant; a refusal is an error.",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [
+      "*"
+    ],
+    "permission": "tool:create",
+    "capability": "node.create"
+  },
+  "settings": {},
+  "permissions": []
+}

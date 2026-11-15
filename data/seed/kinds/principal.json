@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "principal",
-  "description": "Who may connect: the owner, an agent, a provider or a screen; its token kept only as a SHA-256.",
+  "description": "Who may connect: the owner, an agent, a provider or a screen; its id is principal.<name> and it calls as owner or <type>:<name>; its token kept only as a SHA-256, issued and revoked with scripts/hud_tokens.py.",
   "order": 11,
   "owner": "synapse",
   "lifetime": null,
@@ -29,10 +29,18 @@
               "type": "string",
               "pattern": "^[0-9a-f]{64}$"
             }
-          ]
+          ],
+          "writeOnly": true,
+          "description": "SHA-256 of its token (the token itself is never kept); never shown to agents."
         },
         "revoked": {
           "type": "boolean"
+        },
+        "issued": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40,
+          "description": "When its token was issued (UTC, ISO 8601)."
         }
       },
       "required": [
