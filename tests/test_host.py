@@ -118,18 +118,17 @@ class AsksAndEdit(unittest.TestCase):
 
         from synapse_hud.host.host import Host
         host = Host(self.store, self.perms, self.hud, self.answers, clock=lambda: now[0])
-        restarts = []
-        host.clicks = SimpleNamespace(seen=lambda: dict(seen), start=lambda: True, stop=lambda: None,
-                                      restart=lambda: restarts.append(1))
+        host.clicks = SimpleNamespace(seen=lambda: dict(seen), wait=lambda test, timeout: test(dict(seen)),
+                                      start=lambda: True, stop=lambda: None)
         for target, value in (("rect", lambda hwnd: list(rect)), ("scale", lambda hwnd: 1.0)):
             patcher = mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
             patcher.start()
             self.addCleanup(patcher.stop)
-        return host, restarts
+        return host
 
     @staticmethod
     def _click(seen, now, at, x=600, y=350, injected=False):
-        """The hook sees a press and release at device px (x, y); the page's click comes 0.1 s after."""
+        """Raw Input sees a press and release at device px (x, y); the page's click comes 0.1 s after."""
         seen.update(down=(at, x, y, injected), up=(at + 0.1, x, y, injected))
         now[0] = at + 0.2
 
@@ -139,7 +138,7 @@ class AsksAndEdit(unittest.TestCase):
         an injected press read after a real click elsewhere never answers; the owner's real click does."""
         from types import SimpleNamespace
         now, seen, rect = [100.0], {}, [500, 300, 300, 120]
-        host, _ = self._host(now, seen, rect)
+        host = self._host(now, seen, rect)
         first = self.tools.call("agent:alpha", "move", {"node": "hud.control.theme", "parent_id": "hud.programs"})
         ask_id = first["ask_id"]
         window = SimpleNamespace(ask=True, visible=True, hwnd=1, frame={"x": 0}, seq=1)
@@ -167,14 +166,14 @@ class AsksAndEdit(unittest.TestCase):
 
     def test_a_dock_acts_as_owner_only_on_his_real_click(self):
         """Another program's injected click (or a key) on a dock's button runs nothing as the owner; his real mouse click
-        does. A click the page got that the hook never saw means Windows dropped the hook: it is hooked again."""
+        does."""
         from types import SimpleNamespace
         now, seen = [100.0], {}
-        host, restarts = self._host(now, seen, [500, 300, 300, 120])
+        host = self._host(now, seen, [500, 300, 300, 120])
         window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, model={"nodes": {"hud.control.edit": {}}})
         press = {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50}
         host.on_message(window, press)
-        self.assertEqual((self.hud.view.edit, restarts), (False, [1]))  # The hook saw nothing: hooked again.
+        self.assertFalse(self.hud.view.edit)  # No mouse button seen at all.
         self._click(seen, now, 105.0, injected=True)
         host.on_message(window, press)
         self.assertFalse(self.hud.view.edit)
@@ -182,7 +181,45 @@ class AsksAndEdit(unittest.TestCase):
         host.on_message(window, {**press, "pointer": False})  # A key or a script on the page, not the mouse.
         self.assertFalse(self.hud.view.edit)
         host.on_message(window, press)
-        self.assertEqual((self.hud.view.edit, restarts), (True, [1]))
+        self.assertTrue(self.hud.view.edit)
+
+    def test_a_real_click_counts_when_its_raw_input_is_read_after_the_page_message(self):
+        """Windows posts the raw input of a click as it sends the click to the page, so the page's message can reach
+        the host first: the host waits briefly for it rather than refusing the owner's real click."""
+        import threading
+        from types import SimpleNamespace
+
+        from synapse_hud.host import win32
+        now = [100.0]
+        host = self._host(now, {}, [500, 300, 300, 120])
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, model={"nodes": {"hud.control.edit": {}}})
+
+        def raw_input_read():
+            with host.clicks.changed:
+                host.clicks.last.update(down=(99.9, 600, 350, False), up=(100.0, 600, 350, False))
+                host.clicks.changed.notify_all()
+
+        threading.Timer(0.05, raw_input_read).start()
+        host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
+        self.assertTrue(self.hud.view.edit)
+
+    def test_a_raw_mouse_report_with_no_device_is_injected(self):
+        """SendInput and mouse_event reach Raw Input with no device handle; a mouse's own report names its device.
+        Moves alone are no click."""
+        from synapse_hud.host import win32
+
+        def report(device, flags):
+            raw = win32.RAWINPUT()
+            raw.header.hDevice, raw.mouse.usButtonFlags = device, flags
+            return win32.buttons(raw)
+
+        self.assertEqual(report(None, 0x1), [("down", True)])
+        self.assertEqual(report(0x10041, 0x2), [("up", False)])
+        self.assertEqual(report(0x10041, 0x10 | 0x20), [("down", False), ("up", False)])  # Middle, in one report.
+        self.assertEqual(report(0x10041, 0), [])
+        self.assertEqual(win32.RAWMOUSE.usButtonFlags.offset, 4)  # Where Windows puts it (winuser.h).
+        self.assertEqual(win32.RAWINPUT.mouse.offset, 24 if win32.ctypes.sizeof(win32.H) == 8 else 16)
 
     def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
         heard = []

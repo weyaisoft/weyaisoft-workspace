@@ -23,7 +23,7 @@ written back as the dock's placement offsets and the size as sizing {mode: resiz
 
 The trusted ask surface: the dock hud.ask (in the sealed store.surfaces, which agents can neither see nor change)
 shows the oldest pending ask, naming the caller, the action and the node, above every other window. Only a real mouse
-click on its Approve or Refuse button answers it: the press and the release seen by a low-level mouse hook
+click on its Approve or Refuse button answers it: the press and the release seen by Raw Input
 (win32.Clicks) as not injected (no SendInput or mouse_event from any program counts), both inside the window, pressed
 at least the permission defaults' answer_after_s after this ask was drawn there (a click meant for what was under the
 pointer before never answers it), on the ask the page drew (its press names it). The host itself then calls
@@ -59,10 +59,11 @@ DRAG_LIMIT_S = 120
 FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A release older than this when the page's press arrives was not the click that sent it.
+CATCH_UP_S = 0.25  # How long a page's click waits for the raw input of it (posted at the same time) to be read.
 
 
 def real_click(seen, rect, armed_at, now, at, scale, press=False):
-    """Whether the mouse input the hook saw last (win32.Clicks.seen()) is the owner's own click where the page got it:
+    """Whether the mouse input Raw Input saw last (win32.Clicks.seen()) is the owner's own click where the page got it:
     the press and the release neither injected, both inside rect (the window, device px), the release where the page
     says the click was (at: its clientX, clientY in page px, so an injected click the host reads after a real one
     elsewhere is not passed off as it), pressed no earlier than armed_at, released at most CLICK_FRESH_S before now.
@@ -255,7 +256,7 @@ class Host:
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.clock = clock
         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
-        self.hook_on = None
+        self.clicks_on = None
         self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
         self.view = behaviours.view
         self.tree = Tree(store)
@@ -318,35 +319,32 @@ class Host:
                 if changed:
                     self.sync()
                 self.sync_ask(changed)
-                self.hook()
+                self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
 
-    def hook(self):
-        """The mouse hook is on while any HUD window shows, and only then."""
+    def watch_clicks(self):
+        """Raw mouse input is watched while any HUD window shows, and only then."""
         if any(w.visible for w in [*list(self.windows.values()), self.ask_window] if w is not None):
             on = self.clicks.start()
-            if on != self.hook_on:
-                self.log("mouse hook on" if on else "the mouse hook is off, so no click on the HUD counts")
-            self.hook_on = on
-        elif self.hook_on is not None:
+            if on != self.clicks_on:
+                self.log("raw mouse input on" if on else "raw mouse input is off, so no click on the HUD counts")
+            self.clicks_on = on
+        elif self.clicks_on is not None:
             self.clicks.stop()
-            self.hook_on = None
+            self.clicks_on = None
 
     def by_owner(self, window, message, armed_at=float("-inf"), press=False):
         """Whether the page's message came from the owner's own mouse click on this window (real_click): only then does
         it act as the owner. Injected input (another program's SendInput or mouse_event, voice control, eye trackers)
-        and keys (a keyboard hook would see every key he types) act as nobody."""
+        and keys (watching the keyboard would see every key he types) act as nobody."""
         at = (message.get("x"), message.get("y"))
         if message.get("pointer") is not True or not all(
                 isinstance(v, (int, float)) and not isinstance(v, bool) for v in at):
             return False
-        seen, now = self.clicks.seen(), self.clock()
-        if not any(now - event[0] <= CLICK_FRESH_S for event in seen.values()):
-            self.log("the mouse hook saw no click for one the page got: Windows may have removed it; hooking again")
-            self.clicks.restart()
-            return False
-        return real_click(seen, win32.rect(window.hwnd), armed_at, now, at, win32.scale(window.hwnd), press)
+        rect, scale = win32.rect(window.hwnd), win32.scale(window.hwnd)
+        return self.clicks.wait(lambda seen: real_click(seen, rect, armed_at, self.clock(), at, scale, press),
+                                CATCH_UP_S)
 
     def _prepare(self, browser):
         window = self.by_title.get(browser.pywebview_window.title)
@@ -714,7 +712,10 @@ class Host:
             drawn = self.ask_drawn.get(ask_id)
             armed = (drawn[0] + self.permissions._setting("answer_after_s")
                      if drawn and drawn[1] == self._ask_look(window) else None)  # Not as drawn then: not yet.
-            if not self.by_owner(window, message, armed):
+        real = self.by_owner(window, message, armed)  # May wait CATCH_UP_S: not while holding the host's lock.
+        with self.lock:
+            if not real or self.ask_shown != ask_id or self.ask_drawn.get(ask_id) != drawn or \
+                    drawn[1] != self._ask_look(window) or ask_id not in self.permissions.pending():
                 self.log("ask: a press that was not the owner's mouse click on the ask was ignored")
                 return
             if node == APPROVE:

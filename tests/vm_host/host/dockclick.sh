@@ -7,7 +7,7 @@
 VM=${1:?vm name}
 G=./g.sh
 step() { echo; echo "== $*"; }
-log() { $G run applog host.log | grep -E "ignored|pressed|chose|moved by|hook" | tail -"${1:-3}"; }
+log() { $G run applog host.log | grep -E "ignored|pressed|chose|moved by|raw mouse" | tail -"${1:-3}"; }
 where() { $G run agent owner describe "node=hud.programs" | grep -o '"placement": {[^}]*}' | head -1; }
 step "fresh start"
 $G run svc stop

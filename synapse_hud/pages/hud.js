@@ -75,7 +75,7 @@
     post({type: "menu", node: id});
   });
   // How a click came: pointer, with the mouse (not a key, not a script), and where (page px). The host acts as the owner
-  // only on a click its mouse hook saw as his real one there; ask: the ask this page drew (the trusted surface).
+  // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   hud.addEventListener("click", function (e) {
     var entry = e.target.closest("[data-entry]");

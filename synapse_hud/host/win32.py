@@ -43,18 +43,29 @@ class DWM_BLURBEHIND(ctypes.Structure):  # noqa: N801
     _fields_ = [("dwFlags", wt.DWORD), ("fEnable", wt.BOOL), ("hRgnBlur", H), ("fTransitionOnMaximized", wt.BOOL)]
 
 
-class MSLLHOOKSTRUCT(ctypes.Structure):  # noqa: N801
-    _fields_ = [("pt", wt.POINT), ("mouseData", wt.DWORD), ("flags", wt.DWORD), ("time", wt.DWORD),
-                ("dwExtraInfo", ctypes.c_size_t)]
+class RAWINPUTDEVICE(ctypes.Structure):  # noqa: N801
+    _fields_ = [("usUsagePage", wt.USHORT), ("usUsage", wt.USHORT), ("dwFlags", wt.DWORD), ("hwndTarget", H)]
+
+
+class RAWINPUTHEADER(ctypes.Structure):  # noqa: N801
+    _fields_ = [("dwType", wt.DWORD), ("dwSize", wt.DWORD), ("hDevice", H), ("wParam", wt.WPARAM)]
+
+
+class RAWMOUSE(ctypes.Structure):  # noqa: N801 - usButtonFlags sits in a 4-byte aligned union after usFlags.
+    _fields_ = [("usFlags", wt.USHORT), ("_pad", wt.USHORT), ("usButtonFlags", wt.USHORT), ("usButtonData", wt.USHORT),
+                ("ulRawButtons", wt.ULONG), ("lLastX", wt.LONG), ("lLastY", wt.LONG), ("ulExtraInformation", wt.ULONG)]
+
+
+class RAWINPUT(ctypes.Structure):  # noqa: N801 - mouse only: the only device registered.
+    _fields_ = [("header", RAWINPUTHEADER), ("mouse", RAWMOUSE)]
 
 
 MONITORENUMPROC = ctypes.WINFUNCTYPE(wt.BOOL, H, wt.HDC, ctypes.POINTER(wt.RECT), wt.LPARAM)
-HOOKPROC = ctypes.WINFUNCTYPE(wt.LPARAM, ctypes.c_int, wt.WPARAM, wt.LPARAM)
-WH_MOUSE_LL, HC_ACTION, WM_QUIT = 14, 0, 0x0012
-LLMHF_INJECTED, LLMHF_LOWER_IL_INJECTED = 0x1, 0x2
-# Every mouse button's press and release (left, right, middle, X).
-BUTTON_MESSAGES = {0x201: "down", 0x202: "up", 0x204: "down", 0x205: "up", 0x207: "down", 0x208: "up",
-                   0x20B: "down", 0x20C: "up"}
+WM_QUIT, WM_INPUT, RID_INPUT, RIM_TYPEMOUSE = 0x0012, 0x00FF, 0x10000003, 0
+RIDEV_REMOVE, RIDEV_INPUTSINK = 0x1, 0x100
+HWND_MESSAGE = H(-3)
+# Every mouse button's press and release (left, right, middle, X1, X2) as RAWMOUSE.usButtonFlags bits.
+BUTTON_DOWN, BUTTON_UP = 0x1 | 0x4 | 0x10 | 0x40 | 0x100, 0x2 | 0x8 | 0x20 | 0x80 | 0x200
 
 for _name, _res, _args in [
     ("GetWindowLongPtrW", ctypes.c_ssize_t, [H, ctypes.c_int]),
@@ -74,15 +85,17 @@ for _name, _res, _args in [
     ("SetProcessDpiAwarenessContext", wt.BOOL, [H]),
     ("EnumDisplayMonitors", wt.BOOL, [wt.HDC, H, MONITORENUMPROC, wt.LPARAM]),
     ("GetMonitorInfoW", wt.BOOL, [H, ctypes.POINTER(MONITORINFOEXW)]),
-    ("SetWindowsHookExW", H, [ctypes.c_int, HOOKPROC, H, wt.DWORD]),
-    ("CallNextHookEx", wt.LPARAM, [H, ctypes.c_int, wt.WPARAM, wt.LPARAM]),
-    ("UnhookWindowsHookEx", wt.BOOL, [H]),
+    ("CreateWindowExW", H, [wt.DWORD, wt.LPCWSTR, wt.LPCWSTR, wt.DWORD, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                            ctypes.c_int, H, H, H, ctypes.c_void_p]),
+    ("DestroyWindow", wt.BOOL, [H]),
+    ("RegisterRawInputDevices", wt.BOOL, [ctypes.POINTER(RAWINPUTDEVICE), wt.UINT, wt.UINT]),
+    ("GetRawInputData", wt.UINT, [H, wt.UINT, ctypes.c_void_p, ctypes.POINTER(wt.UINT), wt.UINT]),
     ("GetMessageW", wt.BOOL, [ctypes.POINTER(wt.MSG), H, wt.UINT, wt.UINT]),
+    ("DispatchMessageW", wt.LPARAM, [ctypes.POINTER(wt.MSG)]),
     ("PostThreadMessageW", wt.BOOL, [wt.DWORD, wt.UINT, wt.WPARAM, wt.LPARAM]),
 ]:
     _f = getattr(user32, _name)
     _f.restype, _f.argtypes = _res, _args
-kernel32.GetModuleHandleW.restype, kernel32.GetModuleHandleW.argtypes = H, [wt.LPCWSTR]
 kernel32.GetCurrentThreadId.restype, kernel32.GetCurrentThreadId.argtypes = wt.DWORD, []
 dwmapi.DwmEnableBlurBehindWindow.restype = ctypes.c_long
 dwmapi.DwmEnableBlurBehindWindow.argtypes = [H, ctypes.POINTER(DWM_BLURBEHIND)]
@@ -230,78 +243,96 @@ def monitors():
     return out
 
 
+def buttons(raw):
+    """The presses and releases in one raw mouse report (RAWINPUT), in order, as ("down" | "up", injected). Injected
+    means it came with no device handle: input a program makes up (SendInput, mouse_event) has none, which Microsoft
+    does not document but the IMP-0010 VM showed; Microsoft documents that a precision touchpad can give none too.
+    Either way it fails closed: a report with no device never counts as the owner's hand on his mouse."""
+    flags, injected = raw.mouse.usButtonFlags, not raw.header.hDevice
+    out = []
+    if flags & BUTTON_DOWN:
+        out.append(("down", injected))
+    if flags & BUTTON_UP:
+        out.append(("up", injected))
+    return out
+
+
 class Clicks:
-    """Mouse button presses and releases as Windows saw them, from a low-level mouse hook (WH_MOUSE_LL) on a thread of
-    its own while start()ed: when, where (device pixels) and whether Windows marked each one injected (SendInput,
-    mouse_event or any other program's made-up input). The trusted ask surface counts only a press and release that
-    were not injected. The hook only watches: every event is passed on unchanged, and no key is ever taken."""
+    """Mouse button presses and releases as Windows saw them, from Raw Input (WM_INPUT, RIDEV_INPUTSINK) on a hidden
+    message-only window on a thread of its own while start()ed: when, where (the cursor when Windows posted it, device
+    pixels) and whether it came with no device (buttons()). The trusted ask surface counts only a press and release
+    from a device. Raw Input only gets a copy: Windows never waits for this thread, so it cannot slow the mouse or drop
+    anything, and no window's input is taken."""
 
     def __init__(self, clock=time.monotonic):
         self.clock = clock
-        self.lock = threading.Lock()  # Held only to read or write last: the hook never waits on anything slower.
-        self.life = threading.Lock()  # start, stop and restart one at a time, so there is never a second hook.
+        self.lock = threading.Lock()  # Held only to read or write last.
+        self.changed = threading.Condition(self.lock)
+        self.life = threading.Lock()  # start and stop one at a time, so there is never a second watcher.
         self.last = {}  # "down" | "up" -> (at, x, y, injected)
-        self.thread, self.thread_id, self.hooked = None, 0, False
+        self.thread, self.thread_id, self.on = None, 0, False
 
     def start(self):
-        """Watch from now on (a press seen before start() never counts); returns whether the hook is on."""
+        """Watch from now on (a press seen before start() never counts); returns whether it is watching."""
         with self.life:
-            return self._start()
+            if self.thread is not None and self.thread.is_alive():
+                return self.on
+            with self.lock:
+                self.last = {}
+            ready = threading.Event()
+            self.thread = threading.Thread(target=self._run, args=(ready,), daemon=True, name="clicks")
+            self.thread.start()
+            ready.wait(5)
+            return self.on
 
     def stop(self):
         with self.life:
-            self._stop()
-
-    def restart(self):
-        """A new hook. Windows removes a low-level hook that once answers too slowly (LowLevelHooksTimeout) and says
-        nothing, so the host calls this when a click reaches a page that the hook did not see."""
-        with self.life:
-            self._stop()
-            return self._start()
-
-    def _start(self):
-        if self.thread is not None and self.thread.is_alive():
-            return self.hooked
-        with self.lock:
-            self.last = {}
-        ready = threading.Event()
-        self.thread = threading.Thread(target=self._run, args=(ready,), daemon=True, name="clicks")
-        self.thread.start()
-        ready.wait(5)
-        return self.hooked
-
-    def _stop(self):
-        thread, tid = self.thread, self.thread_id
-        if thread is not None and thread.is_alive() and tid:
-            user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)
-            thread.join(5)
-        with self.lock:
-            self.last = {}
+            thread, tid = self.thread, self.thread_id
+            if thread is not None and thread.is_alive() and tid:
+                user32.PostThreadMessageW(tid, WM_QUIT, 0, 0)
+                thread.join(5)
+            with self.lock:
+                self.last = {}
 
     def seen(self):
         with self.lock:
             return dict(self.last)
 
-    def _hook(self, code, wparam, lparam):
-        if code == HC_ACTION and wparam in BUTTON_MESSAGES:
-            info = ctypes.cast(ctypes.c_void_p(lparam), ctypes.POINTER(MSLLHOOKSTRUCT)).contents
-            injected = bool(info.flags & (LLMHF_INJECTED | LLMHF_LOWER_IL_INJECTED))
-            with self.lock:
-                self.last[BUTTON_MESSAGES[wparam]] = (self.clock(), info.pt.x, info.pt.y, injected)
-        return user32.CallNextHookEx(None, code, wparam, lparam)
+    def wait(self, test, timeout):
+        """Whether test(seen) holds, waiting up to timeout for it to: Windows posts the raw input here as it sends the
+        click on to the page, so the page's message about the click can arrive first."""
+        with self.changed:
+            return self.changed.wait_for(lambda: test(dict(self.last)), timeout)
+
+    def _input(self, handle, pt):
+        raw, size = RAWINPUT(), wt.UINT(ctypes.sizeof(RAWINPUT))
+        got = user32.GetRawInputData(H(handle), RID_INPUT, ctypes.byref(raw), ctypes.byref(size),
+                                     ctypes.sizeof(RAWINPUTHEADER))
+        if got in (0, 0xFFFFFFFF) or raw.header.dwType != RIM_TYPEMOUSE:
+            return
+        events = buttons(raw)
+        if events:
+            with self.changed:
+                for kind, injected in events:
+                    self.last[kind] = (self.clock(), pt.x, pt.y, injected)
+                self.changed.notify_all()
 
     def _run(self, ready):
-        proc = HOOKPROC(self._hook)  # Held for the hook's life: ctypes frees a callback nothing refers to.
         self.thread_id = kernel32.GetCurrentThreadId()
-        hook = user32.SetWindowsHookExW(WH_MOUSE_LL, proc, kernel32.GetModuleHandleW(None), 0)
-        self.hooked = bool(hook)
+        hwnd = user32.CreateWindowExW(0, "STATIC", "Synapse HUD clicks", 0, 0, 0, 0, 0, HWND_MESSAGE, None, None, None)
+        mouse = RAWINPUTDEVICE(1, 2, RIDEV_INPUTSINK, hwnd)  # Generic desktop mouse, even with no HUD window in front.
+        self.on = bool(hwnd and user32.RegisterRawInputDevices(ctypes.byref(mouse), 1, ctypes.sizeof(RAWINPUTDEVICE)))
         ready.set()
-        if not hook:
-            return
         try:
             msg = wt.MSG()
-            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
-                pass
+            while self.on and user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                if msg.message == WM_INPUT:
+                    self._input(msg.lParam, msg.pt)  # pt: the cursor when Windows posted the message.
+                user32.DispatchMessageW(ctypes.byref(msg))  # DefWindowProc frees the raw input.
         finally:
-            user32.UnhookWindowsHookEx(hook)
-            self.hooked, self.thread_id = False, 0
+            if self.on:
+                gone = RAWINPUTDEVICE(1, 2, RIDEV_REMOVE, None)
+                user32.RegisterRawInputDevices(ctypes.byref(gone), 1, ctypes.sizeof(RAWINPUTDEVICE))
+            if hwnd:
+                user32.DestroyWindow(hwnd)
+            self.on, self.thread_id = False, 0
