@@ -2049,13 +2049,17 @@ impl<'a> Logic<'a> {
                     .get(&variable)
                     .map(|e| e.path.as_str())
                     .unwrap_or("$");
+                let names: Vec<&str> = writers.iter().map(String::as_str).collect();
+                let (last, rest) = names.split_last().expect("more than one writer");
                 issue(
                     errors,
                     "L_VARIABLE_WRITERS",
                     &variable,
                     path,
-                    "set by more than one script; one script writes a variable",
+                    format!("{variable} is set by more than one script, {} and {last}; one script writes a variable", rest.join(", ")),
                 );
+                errors.last_mut().unwrap().fix =
+                    "Keep the set steps in one script; have the others send that script an event, or read the variable by binding or wire.".into();
             }
         }
         if order(&parts, parts.keys().cloned()).2 {
