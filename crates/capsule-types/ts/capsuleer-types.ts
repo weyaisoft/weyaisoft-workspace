@@ -3198,7 +3198,7 @@ export namespace package {
 export namespace renderer_contracts {
 
   /**
-   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
+   * What each catalogue renderer reads from a capsule's content.props, looked up by renderer id: const.renderers.<renderer id>. The const is the one table every reader uses, in the format renderer-props.schema.json describes; a document valid against this schema is exactly that table. A renderer that takes no props says so in no_props, with where it reads its inputs instead. Version 2 of table, chart and text reads input ports too: table and chart draw the records bound to their rows port, and text fills its body's {placeholders} from its other input ports; control version 2 reads one plain value on its value port (a switch flips it, a value field edits it, a chip shows it) and its kind picks button, switch, value or chip; input's kind and choices pick the field and its options, whole, min and max bound what a number input sends, submit_key gives a text or number field a button that sends what is typed, and its value port shows the current value; a chip's choices label the values it shows; bar's one input, about, marks the app's brand, and app_map's, view, picks what the map draws.
    */
   export type RendererContracts = {
     schema: "capsuleer/renderer-contracts@1";
@@ -3486,6 +3486,19 @@ export namespace renderer_contracts {
               of: {
                 kind: "decimal";
                 unit: "none";
+              };
+            };
+            required: false;
+            default: null;
+          };
+          submit_key: {
+            purpose: "The text key of a button drawn after a text or number field, which sends what is typed as Enter does. None by default: Enter alone sends it. A choice or date input sends at once and draws none.";
+            value_type: {
+              kind: "optional";
+              of: {
+                kind: "text";
+                max_bytes: 160;
+                format: "text_key";
               };
             };
             required: false;
