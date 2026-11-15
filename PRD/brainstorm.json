@@ -1014,7 +1014,7 @@
   },
   {
    "id": "BRN-0135",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "Semantic commands - tell capsules what to do in words, watch it happen as you type, commit on Enter",
    "description": "Archived as BRN-0035 (kind product_idea). owner - because every capsule describes itself, commands can be strung together as capsule, order, then follow-up order (hey you, move here, then do this, and show me that). They happen as you type, with suggestions and completion - type capsule A and A comes into focus, then move next to capsule B and it moves - and deleting words reverses the screen back word by word. Nothing is saved until Enter. It runs as a worldline - a simulation of the commands alongside the person - so the live world is never changed while typing, and a person or agent sees a mistake before it is committed. The lead's design - each capsule lists what it can do; a strict grammar; the preview is a draft change set run check-only and recomputed from the text, so deleting words removes their effect; Enter saves it as one checked change set; effects that leave the shell (a payment, a message, an outside call) only show as pending in the preview and go through the usual approval on Enter. Plain English and voice, translated into the strict form, come with the agent harness after CAS.",
@@ -1045,9 +1045,74 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0035 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence for what the audit of 14 Nov found missing (exact ids only, a person's own values only, never seen live): core 24 gives capsules the orders focus, hide, show, press, rename and move (after, before, next to, into), listed in each capsule's capabilities where its type and button triggers allow, and the command line names capsules by their shown title, chains orders and follow-ups, previews each finished step as the next is typed, saves one change set on Enter that History lists and Undo reverses, then presses and moves focus; seen on live CAS."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "crates/capsule-runtime/tests/command.rs",
+     "check": "cargo test --offline -p capsule-runtime --test command (orders by title with their arguments, chained and followed up; every capsule offered where a step starts reads back as itself)",
+     "result": "pass"
+    },
+    {
+     "path": "crates/capsule-compiler/src/emit.rs",
+     "check": "cargo test --offline -p capsule-compiler --lib emit:: (an order is in a capsule's capabilities only where its type has the settings it writes at policy on, is drawn and, for press, a button trigger names it)",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/orders.test.ts",
+     "check": "npm test -- --bail 1 src/orders.test.ts (a chain of orders saves one change set of the menus' writes; the preview drops each deleted step; protected, pinned and placeless orders are refused and save nothing)",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/command-line.test.tsx",
+     "check": "npm test -- --bail 1 src/command-line.test.tsx (a chained command previews as typed, deleting words reverses it, a refused order says why, and Enter saves one change set, then presses and moves focus)",
+     "result": "pass"
+    },
+    {
+     "path": "crates/capsule-store/tests/undo.rs",
+     "check": "cargo test --offline -p capsule-store --test undo (a command's undo puts back its values and leaves the person state saved with it)",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/1-mid-typing.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: mid-typing \"Floating note\" move before \"Your apps\" : rename to \"Today\" : \"Raise an u: the two finished steps preview (the note docked before Your apps and named Today), the third step's capsules are suggested by title, and the status says only the steps so far show.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/2-after-deleting-words.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: after deleting back to \"Floating note\" move before \"Your apps\": the rename is gone from the screen (Floating note again), the move still previews, and the capsule the text is on is marked.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/3-whole-command-previewed.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: the whole chain typed: the screen previews the move and rename; the status says Enter saves, then presses Raise an urgent alert, then moves focus to Your apps.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/4-after-enter.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: after Enter: Saved; the note stays docked as Today, the urgent alert the press raised shows, and focus is on Your apps.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/5-history.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: History lists the command as one entry (Values set: 3, State: 1) with its Undo.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/6-history-after-undo.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: Undo pressed: History lists Undo revision 2 (Values reset: 3).",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0135/7-home-after-undo.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-chained-command-live-preview, steps in evidence/BRN-0135/walk.json: Home after the Undo: the note floats again, named Floating note.",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0136",

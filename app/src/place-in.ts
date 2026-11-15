@@ -254,3 +254,55 @@ export function swapsFor(image: AppImage, id: string, locale: string, drawn: Rea
     return [{ label, writes: [{ capsule: id, target: there, order: order(c) }, { capsule: at, target: here, order: order(moving) }] }]
   })
 }
+
+// ---------- beside or into another capsule (BRN-0135) ----------
+// A command's move puts the capsule after, before or next to (after) another capsule, in the host that capsule sits in
+// now, or into it, last among its contents in the first of its hosts Move offers. The host must be one Move offers
+// (placesFor, so placement.moves and move_to, the host's accepts and max_children, and the capsule's personal
+// placement.target all hold), or the one the capsule is in now, where only its order changes. Orders are written as
+// Earlier and Later write them: 0, 1, 2 ... in the new order, for the capsule and each capsule whose order changes, and
+// each of those must take a personal placement.order (moveReason). drawn is what the image draws; a float holds no place
+// and gives none beside it. A refusal is its reason, in words.
+export type BesideWord = 'after' | 'before' | 'next_to' | 'into'
+export type Beside = { writes: { capsule: string; target?: string; order: number }[] } | { refused: string }
+export function moveBeside(image: AppImage, id: string, word: BesideWord, other: string, locale: string,
+  drawn: ReadonlySet<string>): Beside {
+  const { loaded, parentOf } = places(image)
+  const moving = loaded(id), there = loaded(other)
+  const label = (at: string) => Object.hasOwn(image.capsules, at) ? capsuleLabel(image, locale, at) : at
+  const said = (key: string, fallback: string, values: Record<string, string>) =>
+    wordIn(image, locale, key, fallback).replace(/\{(\w+)\}/g, (all, name: string) => values[name] ?? all)
+  const nowhere = (): Beside => ({ refused: said('cas.command.no_place', '{capsule} can\'t go {place} {other}.', { capsule: label(id),
+    place: wordIn(image, locale, `cas.command.place.${word}`, word.replace('_', ' ')), other: label(other) }) })
+  if (!moving || !there) return nowhere()
+  const blocked = setting(moving, 'placement.moves') === 'nowhere' ? wordIn(image, locale, 'cas.command.immovable', 'It can\'t be moved')
+    : moveReason(image, moving, locale) ?? moveReason(image, moving, locale, 'placement.order')
+  if (blocked) return { refused: `${label(id)}: ${blocked}` }
+  const afloat = (c: Capsule) => setting(c, 'placement.target') === 'float'
+  const now = afloat(moving) ? undefined : parentOf(moving)
+  const homeKey = moving.home && `${moving.home.capsule}/${moving.home.host}`
+  const offered = (placesFor(image, id, locale, drawn) ?? []).map(p => p.target === 'home' ? homeKey : p.target)
+  let host: string | undefined
+  if (word === 'into') host = now?.startsWith(`${other}/`) ? now : offered.find(key => key?.startsWith(`${other}/`))
+  else {
+    const beside = afloat(there) ? undefined : parentOf(there)
+    host = beside && (beside === now || offered.includes(beside)) ? beside : undefined
+  }
+  if (!host) return nowhere()
+  const order = (c: Capsule) => numberSetting(c, 'placement.order', 0)
+  const siblings = Object.entries(image.capsules).filter(([at, c]) => at !== id && drawn.has(at)
+    && setting(c, 'placement.shown') !== false && !afloat(c) && parentOf(c) === host)
+    .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
+  const beside = siblings.indexOf(other)
+  if (word !== 'into' && beside < 0) return nowhere()
+  const at = word === 'into' ? siblings.length : beside + (word === 'before' ? 0 : 1)
+  const sequence = [...siblings.slice(0, at), id, ...siblings.slice(at)]
+  const writes = sequence.map((capsule, value) => ({ capsule, order: value }))
+    .filter(w => w.capsule === id || order(loaded(w.capsule)!) !== w.order)
+  for (const w of writes) {
+    const reason = w.capsule === id ? undefined : moveReason(image, loaded(w.capsule)!, locale, 'placement.order')
+    if (reason) return { refused: `${label(w.capsule)}: ${reason}` }
+  }
+  const target = host === now ? undefined : host === homeKey ? 'home' : host
+  return { writes: writes.map(w => w.capsule === id && target !== undefined ? { ...w, target } : w) }
+}

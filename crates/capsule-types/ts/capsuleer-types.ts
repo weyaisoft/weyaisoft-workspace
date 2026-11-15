@@ -2658,7 +2658,7 @@ export namespace core_schema {
      */
     request_lifetime_ms?: number;
     /**
-     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 24, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+     * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
      */
     rate_limit?: EffectActionRateLimit;
   }
@@ -2673,7 +2673,7 @@ export namespace core_schema {
   }
 
   /**
-   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 24, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
+   * At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.
    */
   export interface EffectActionRateLimit {
     count: number;
@@ -2691,17 +2691,35 @@ export namespace core_schema {
      * The change set the action makes.
      */
     change: string;
+    /**
+     * What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+     */
+    needs?: ActionNeeds;
   }
 
   /**
-   * One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.
+   * One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.
    */
   export interface ActionArgument {
     name: value_types.Token;
     values: ActionArgumentValues;
+    words?: Array<value_types.Token>;
   }
 
-  export type ActionArgumentValues = "settings_on" | "setting_value";
+  export type ActionArgumentValues = "settings_on" | "setting_value" | "capsule" | "title";
+
+  /**
+   * What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.
+   */
+  export interface ActionNeeds {
+    settings_on?: Array<value_types.DottedId>;
+    drawn?: ActionNeedsDrawn;
+    pressable?: ActionNeedsPressable;
+  }
+
+  export type ActionNeedsDrawn = true;
+
+  export type ActionNeedsPressable = true;
 }
 
 /**

@@ -189,11 +189,32 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 400
+        },
+        "needs": {
+          "description": "What else a capsule needs to accept the action (BRN-0135, core 24): settings_on, settings its type must have at policy on (the settings the action writes, so a type that turns one off or locks it never lists it); drawn, a type with a renderer; pressable, a capsule a script's button trigger names.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "settings_on": {
+              "type": "array",
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
+              }
+            },
+            "drawn": {
+              "const": true
+            },
+            "pressable": {
+              "const": true
+            }
+          }
         }
       }
     },
     "ActionArgument": {
-      "description": "One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition. Neither is copied into a capsule.",
+      "description": "One argument of an action, named, with where its allowed values come from: settings_on is the capsule's settings its type has at policy on; setting_value is a value of the setting the setting argument names, typed by that setting's definition; capsule is another capsule, by its id or its shown title; title is a capsule's shown name, typed as its text.name. None is copied into a capsule. With words, the argument is introduced by one of them instead of its name (move's after, before, into and next_to), and the command's step keeps the word it was given.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -207,8 +228,19 @@
         "values": {
           "enum": [
             "settings_on",
-            "setting_value"
+            "setting_value",
+            "capsule",
+            "title"
           ]
+        },
+        "words": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+          }
         }
       }
     },
@@ -621,7 +653,7 @@
           "minimum": 1
         },
         "rate_limit": {
-          "description": "At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 24, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.",
+          "description": "At most count of this action are handed to the host in any per_ms of the run's recorded time, across every run in one session (from core 25, BRN-0130 J5). One more fails its step with rate_limited, which a catch exit can take, and isn't handed on; a run with no recorded time fails closed. Absent means no limit beyond the script's max_effects.",
           "type": "object",
           "additionalProperties": false,
           "required": ["count", "per_ms"],

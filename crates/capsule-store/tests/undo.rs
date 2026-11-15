@@ -223,11 +223,11 @@ fn what_an_undo_cant_reach_is_refused_naming_why() {
     let error = agent_undo(&mut store, 1).unwrap_err();
     assert!(refusal(&error).contains("rooms.main was last written before the log began"), "{error}");
     assert!(store == before, "a refused undo writes nothing");
-    // Person state is refused, and a set that changes nothing has nothing to undo.
+    // A set of person state alone has nothing an undo puts back, and a set that changes nothing has nothing to undo.
     let mut fold = change(&store, "mia", json!([]), json!([]));
     fold["state"] = json!([{"capsule":"lifetimes.panel","field":"person","profile":"mia","value":true,"replaces_revision":null}]);
     apply_change_set(&mut store, "fold", &fold.to_string(), &mut NoMeter).unwrap();
-    refused(&mut store, 2, "mia", "This change can't be undone yet: it changes person state");
+    refused(&mut store, 2, "mia", "Revision 2 changes only person state, which an undo leaves as it is");
     let nothing = change(&store, "mia", json!([]), json!([]));
     apply_change_set(&mut store, "nothing", &nothing.to_string(), &mut NoMeter).unwrap();
     let revision = store.metadata.revision;
@@ -270,4 +270,18 @@ fn a_failed_undo_commit_writes_nothing_and_a_restarted_store_undoes() {
     let mut restarted = store.clone();
     undo(&mut restarted, 1, "mia").unwrap();
     assert_eq!(held(&restarted, &address(Some("mia"))), None);
+}
+
+/// BRN-0135: a command saves the person's suggestion uses (person state) in its own change set; its undo puts back the
+/// values it set and leaves that state as it is, so each command stays undoable however many came after it.
+#[test]
+fn an_undo_puts_back_the_values_and_leaves_person_state_as_it_is() {
+    let mut store = loaded();
+    let mut command = change(&store, "mia", json!([{"value":width(Some("mia"), 1111, 1),"replaces_revision":null}]), json!([]));
+    command["state"] = json!([{"capsule":"lifetimes.panel","field":"person","profile":"mia","value":true,"replaces_revision":null}]);
+    apply_change_set(&mut store, "command", &command.to_string(), &mut NoMeter).unwrap();
+    let state = store.states.clone();
+    undo(&mut store, 1, "mia").unwrap();
+    assert_eq!(held(&store, &address(Some("mia"))), None, "the value is gone again");
+    assert!(store.states == state && !state.is_empty(), "the person state stays as it was");
 }

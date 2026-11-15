@@ -100,7 +100,7 @@ fn mismatch<'a>(r: &'a Json, kind: &str, subject: &str, expected: Json, actual: 
 #[test]
 fn stubbed_effect_passes_without_exposing_a_host_request() {
     let image = fixture(|_| {});
-    // At a recorded time: notify has a rate_limit (core 24), and a live run with no time to count it by fails closed.
+    // At a recorded time: notify has a rate_limit (core 25), and a live run with no time to count it by fails closed.
     let live = Session::new(&image,"en-GB").run(SCRIPT,GO,&Inputs::new().at(1_793_059_200_000)
         .json(SCRIPT,"input",json!("fixed")).json(BRANCH,"when",json!(true))
         .json(SEND,"to",json!("stubbed-recipient")).json(SEND,"message",json!("type.trace"))).unwrap();

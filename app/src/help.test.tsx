@@ -83,7 +83,7 @@ afterEach(() => {
   Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
 })
 
-test('the floating note\'s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set', () => {
+test('the floating note\'s Help is the cas.help capsule: its title, its help text and What you can do, Reset and Set among it', () => {
   const built = cas as unknown as AppImage
   const { container } = render(<ImageView image={built} />)
   expect(container.querySelector('[data-capsule-id="cas.help"]'), 'closed, it is drawn nowhere').toBeNull()
@@ -99,8 +99,10 @@ test('the floating note\'s Help is the cas.help capsule: its title, its help tex
   const entries = built.capsules['cas.floating'].settings
   const on = [...all, ...Object.keys(built.settings ?? {})].filter(id => (entries[id]?.policy ?? 'on') === 'on').length
   const rows = [...table.querySelectorAll('tbody tr')].map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent))
-  expect(rows).toEqual([['Reset', String(on), built.text['en-GB']['action.reset.help'].text],
-    ['Set', String(on), built.text['en-GB']['action.set.help'].text]])
+  // Core 24 (BRN-0135): the orders a command can give it too, each with no settings to count.
+  const word = (key: string) => built.text['en-GB'][key].text
+  expect(rows).toEqual(['focus', 'hide', 'move', 'rename', 'reset', 'set', 'show'].map(action =>
+    [word(`action.${action}.label`), action === 'reset' || action === 'set' ? String(on) : '', word(`action.${action}.help`)]))
 })
 
 test('a capsule with no help key shows its intent, labelled Intent; one with neither says so; none shows actions it hasn\'t', () => {
