@@ -14,8 +14,9 @@
 // iss, sub, aud, iat and exp in it and documents name, picture, email and email_verified in the user-info answer, so
 // linkedin() asks the user-info endpoint, whose sub must equal the id_token's. LinkedIn has no username claim, so
 // login is the email. The credentials come from EVO_AUTH_LINKEDIN_CLIENT_ID and EVO_AUTH_LINKEDIN_CLIENT_SECRET.
-// LinkedIn's official [in] files are PNGs over the icon size limit, so it carries no icon and shows the letter tile (logos.ts).
+// It carries LinkedIn's official [in] logo, the PNG resampled to 64 px (LINKEDIN_ICON in logos.ts).
 
+import { LINKEDIN_ICON } from "./logos.js";
 import { oidcPreset } from "./oidc.js";
 import { optionChecks } from "./options.js";
 import type { OidcProvider } from "./types.js";
@@ -65,7 +66,7 @@ export function linkedinAt(caller: string, endpoints: LinkedinEndpoints): OidcPr
     reauthenticate: "login",
     hostedDomain: null,
     selectAccount: false,
-    icon: null,
+    icon: LINKEDIN_ICON,
     tokenAuthDocumentedAt: LINKEDIN_TOKEN_AUTH_PAGE,
   });
 }
