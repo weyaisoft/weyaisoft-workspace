@@ -193,6 +193,15 @@
         ".design/competitor-gap-list.md",
         ".design/research/competitors-2026-11-14/matrix.tsv"
       ]
+    },
+    {
+      "date": "2026-11-15",
+      "text": "A named provider ships its brand's official logo on its sign-in button whenever an app is allowed to use that provider's sign-in, and also whenever the brand's rules do not mention a sign-in button. The earlier strict reading, that a logo ships only where the brand's own page says a sign-in button may carry it, is replaced. The lead's reading of what follows: gitlab(), slack(), linkedin(), discord(), facebook(), x() and spotify() get their official marks in place of the letter tile, each downloaded from the brand's own page, shipped unmodified, with its source recorded in logos.ts and TRADEMARKS.md; REQ-0175 is changed to this rule.",
+      "why": "The owner, 15 November 2026, after asking where the official icons for the providers were and being shown that seven of twelve had a letter tile: 'the rules shouldnt be strict.  if an app is allowed to use its sign in then it can use its logo.  also if it doesnmt mention a sign in button then you can use it'.",
+      "files": [
+        "packages/core/src/providers/logos.ts",
+        "TRADEMARKS.md"
+      ]
     }
   ]
 }
