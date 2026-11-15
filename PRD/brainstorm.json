@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 10,
+  "revision": 11,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -607,11 +607,11 @@
     },
     {
       "id": "BRN-0021",
-      "revision": 2,
+      "revision": 3,
       "kind": "decision",
       "title": "Stack: Python and WebView2, as Synapse_Overlay",
       "description": "Synapse_HUD uses the same stack as Synapse_Overlay: CPython 3.12 on Windows with exact pins, pywebview hosting WebView2 (Edge's engine) in WinForms windows, the Win32 flags set through ctypes, SQLite through Python's sqlite3, jsonschema for validation, the standard library HTTP server for tools, and unittest. The drawing pages are plain JavaScript and CSS with no build step. The old overlay proved this stack on the owner's PC, GPU included, with no window taking focus, windows kept out of screen captures and click-through, so its lessons (focus patch, stacking, per-pixel blending) carry over. Not prd-spec's TypeScript default, because the owner wants the old overlay's stack.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0005",
@@ -645,6 +645,10 @@
         {
           "revision": 2,
           "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []

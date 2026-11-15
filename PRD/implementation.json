@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 3,
+  "revision": 4,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -72,11 +72,11 @@
     },
     {
       "id": "IMP-0002",
-      "revision": 1,
+      "revision": 3,
       "kind": "spike",
       "title": "Prove a Windows VM on the Ubuntu PC",
       "description": "Create a Windows VM with Cua's windows image on linux-host, run a command in it, copy a file in, take a screenshot, drive a click, and remove it. If it can't be made to work, report to the owner with evidence; never fall back to his PC.",
-      "status": "draft",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -111,17 +111,25 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Spike done: a Windows VM on linux-host booted, ran commands, copied files, took screenshots, took clicks and typing, ran Node and was removed (docs/evidence/vm-and-window-spikes.md)."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0003",
-      "revision": 2,
+      "revision": 3,
       "kind": "spike",
       "title": "Prove the window host in the VM",
       "description": "In the Windows VM, a pywebview/WebView2 window with the Win32 flags of ARC-0011 set through ctypes proves together that it never takes focus, is missing from a screen capture, passes clicks through, has no Alt+Tab tile, and focuses a text field only on click and gives the foreground back. An Electron spike already confirmed the affinity order and the click-through toggle on Chromium; this re-proves them on WebView2, the stack the owner wants.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -172,17 +180,21 @@
         {
           "revision": 2,
           "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0004",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Scaffold the project",
       "description": "The .venv with exact pins, the package layout of ARC-0002, unittest run fail-fast, scripts/hud_service start, stop and status (hidden), and the build, test and run line in CLAUDE.md.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -227,17 +239,21 @@
         {
           "revision": 2,
           "summary": "the owner did not authorise a different stack from Synapse_Overlay (15 November 2026); the agent had picked Electron and TypeScript on its own. The plan returns to the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0005",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Record store, kinds and schemas",
       "description": "The SQLite store, kind records with their schemas, validation on write, seed loading and revisions (ARC-0003, ARC-0004).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -297,17 +313,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0006",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Tree, cascade and permission engine",
       "description": "Create, move, delete, loop refusal, cascade with provenance, permissions, asks, grants and approval modes (ARC-0005).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -355,17 +375,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0007",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Behaviours and capabilities",
       "description": "The capability registry and the framework's capabilities (ARC-0006).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -407,17 +431,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0008",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Theme store with all 21 themes",
       "description": "The theme and skin kinds, the import of all 21 themes and the token to CSS mapping (ARC-0013).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -459,17 +487,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0009",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Drawing engine and the shipped scene",
       "description": "The drawing engine for every kind in the approved look and the seed scene (ARC-0010, ARC-0016).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -553,17 +585,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0010",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Window host",
       "description": "Every dock as its own window with the proven flags, focus and stacking rules, edit mode, the trusted ask surface and the hidden service (ARC-0011).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -611,17 +647,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0011",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Render tool",
       "description": "Off-screen renders, asset sheets, the agreed layers, saved renders with labels and comments (ARC-0012).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -663,17 +703,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Service, tool records, UTCP manual and matrix",
       "description": "The tool server, tokens, generic tools, the generated manual and the generated matrix (ARC-0007, ARC-0014).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -727,17 +771,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0013",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "MCP bridge and providers",
       "description": "The bridge config, the project .mcp.json, and the T3, herdr, Claude Code and Codex providers with answer-back (ARC-0008, ARC-0009).",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -792,17 +840,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0014",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Final proof on the owner's PC",
       "description": "With his yes, start the HUD hidden on his PC, take him through every user check, and mark REQ-0002 to REQ-0016 implemented with evidence.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -863,17 +915,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0002",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Store and kinds",
       "description": "Shipped records validate; a record breaking its kind's schema is refused; a stale revision is refused; a newer database is refused.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -921,17 +977,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0003",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Tree, cascade and permissions",
       "description": "A moved node keeps its own settings and inherits the rest; a loop move is refused; a child cannot loosen a permission; a grant works once, lapses after 5 minutes and is not spent by a mismatched call.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -973,17 +1033,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0004",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Behaviours",
       "description": "A tool run takes a bound control's value; a program starts hidden with no shell and reports its result; an event reaches the owner.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1019,17 +1083,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0005",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Themes",
       "description": "All 21 themes import with every token group; switching theme changes only the theme the cascade resolves.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1065,17 +1133,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0006",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Drawing in the approved look",
       "description": "Renders of the shipped scene, every button state, a menu, every content kind and every mark kind compare with the approved REQ-0014 mockup and show no problem highlights.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1141,17 +1213,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0007",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Window behaviour in the VM",
       "description": "In the Windows VM: typing in another window continues while docks appear and update; a screen capture shows no dock; clicks pass through click-through parts; no dock shows in Alt+Tab.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1187,17 +1263,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0008",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Tool server",
       "description": "The manual lists exactly the tool records; a call without a valid token, or from a web page, is refused; each answer is for the calling agent.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1233,17 +1313,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0009",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Render tool",
       "description": "An asset sheet renders with IDs, bounds and problem highlights; a render saves with a label and a pinned comment; before and after outlines the change.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1279,17 +1363,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0010",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Providers",
       "description": "An answer reaches a test T3 thread and a test herdr pane, once.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1326,17 +1414,21 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0011",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "The HUD appears from records, hidden and never taking focus",
       "description": "the owner's check, on his PC.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1385,6 +1477,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
@@ -1398,11 +1494,11 @@
     },
     {
       "id": "TST-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Move a button by changing data",
       "description": "the owner's check, on his PC.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1445,6 +1541,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
@@ -1458,11 +1558,11 @@
     },
     {
       "id": "TST-0013",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Switch through all 21 themes",
       "description": "the owner's check, on his PC.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1499,6 +1599,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
@@ -1510,11 +1614,11 @@
     },
     {
       "id": "TST-0014",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Approve a permission ask",
       "description": "the owner's check, on his PC.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1551,6 +1655,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
@@ -1563,11 +1671,11 @@
     },
     {
       "id": "TST-0015",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "An agent uses the HUD through the MCP bridge",
       "description": "the owner's check, on his PC.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1616,6 +1724,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
@@ -1628,11 +1740,11 @@
     },
     {
       "id": "TST-0016",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "An asset sheet with layers and a comment",
       "description": "the owner's check, on his PC.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1669,6 +1781,10 @@
         {
           "revision": 1,
           "summary": "Drafted 14 November 2026 for the framework goal (docs/goals/framework.md); for the owner's read-back."
+        },
+        {
+          "revision": 2,
+          "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
         }
       ],
       "evidence": [],
