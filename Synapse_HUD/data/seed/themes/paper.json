@@ -1,0 +1,81 @@
+{
+  "id": "theme.paper",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Paper",
+  "description": "The Paper theme: imported from the old overlay's v1 theme.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "light": true,
+    "palette": {
+      "surface": "#fbf7f0",
+      "raised": "#f1e9db",
+      "ink": "#2b2620",
+      "muted": "#7a6e5f",
+      "line": "#e0d4bf",
+      "accent": "#b4532a",
+      "accent_2": "#b4532a",
+      "on_accent": "#fbf7f0",
+      "ok": "#3f7d3a",
+      "warn": "#b3261e",
+      "bad": "#b3261e",
+      "info": "#b4532a"
+    },
+    "categories": {
+      "interview": "#b4532a",
+      "practice": "#3f6e8c",
+      "study": "#7a4f9a",
+      "pc": "#3f7d3a",
+      "apps": "#8a6d3b"
+    },
+    "material": {
+      "kind": "solid",
+      "opacity": 1,
+      "blur": 0,
+      "highlight": 0
+    },
+    "shape": {
+      "radius": 4,
+      "control_radius": 2.4,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "none",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI",
+      "heading": "Segoe UI",
+      "mono": "Consolas",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/paper.json",
+      "schema_version": 1,
+      "sha256": "09465e5763991403130b3a5be32e12df0ad1697e07a06698e0f7b345948a9850",
+      "unmapped": {
+        "code": "#fffdf8"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

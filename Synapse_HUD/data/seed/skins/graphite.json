@@ -1,0 +1,29 @@
+{
+  "id": "skin.graphite",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Graphite",
+  "description": "The Graphite skin: the graphite theme with changes for some parts.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "panel": {
+        "opacity": 0.93
+      },
+      "dock": {
+        "opacity": 0.93
+      },
+      "hud": {
+        "opacity": 0.88
+      },
+      "launcher": {
+        "opacity": 0.96
+      }
+    },
+    "theme": "theme.graphite"
+  },
+  "settings": {},
+  "permissions": []
+}

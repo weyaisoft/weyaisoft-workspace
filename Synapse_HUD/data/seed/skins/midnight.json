@@ -1,0 +1,29 @@
+{
+  "id": "skin.midnight",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Midnight glass",
+  "description": "The Midnight glass skin: the midnight theme with changes for some parts.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "panel": {
+        "opacity": 0.94
+      },
+      "dock": {
+        "opacity": 0.9
+      },
+      "hud": {
+        "opacity": 0.85
+      },
+      "launcher": {
+        "opacity": 0.96
+      }
+    },
+    "theme": "theme.midnight"
+  },
+  "settings": {},
+  "permissions": []
+}

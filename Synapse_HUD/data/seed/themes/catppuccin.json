@@ -1,0 +1,78 @@
+{
+  "id": "theme.catppuccin",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Catppuccin Mocha",
+  "description": "The Catppuccin Mocha theme: Catppuccin Mocha palette and its GTK theme.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Catppuccin Mocha palette and its GTK theme",
+    "palette": {
+      "surface": "#1e1e2e",
+      "raised": "#313244",
+      "ink": "#cdd6f4",
+      "muted": "#a6adc8",
+      "line": "#45475a",
+      "accent": "#cba6f7",
+      "accent_2": "#f5c2e7",
+      "on_accent": "#1e1e2e",
+      "ok": "#a6e3a1",
+      "warn": "#f9e2af",
+      "bad": "#f38ba8",
+      "info": "#89b4fa"
+    },
+    "categories": {
+      "interview": "#89b4fa",
+      "practice": "#fab387",
+      "study": "#cba6f7",
+      "pc": "#a6e3a1"
+    },
+    "material": {
+      "kind": "acrylic",
+      "opacity": 0.9,
+      "blur": 16,
+      "saturate": 1.2,
+      "highlight": 0.05
+    },
+    "shape": {
+      "radius": 14,
+      "control_radius": 10,
+      "border": 0,
+      "border_style": "none",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "soft",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Segoe UI Variable Display",
+      "mono": "Cascadia Code",
+      "heading_case": "none",
+      "heading_tracking": 0,
+      "heading_weight": 700,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1.08,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/catppuccin.json",
+      "schema_version": 2,
+      "sha256": "a1cff2da06fce9235eb812ec28826ef38d9a4a028f057be52fc491a9a0197aaa"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

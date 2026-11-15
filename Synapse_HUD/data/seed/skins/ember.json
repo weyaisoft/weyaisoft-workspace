@@ -1,0 +1,15 @@
+{
+  "id": "skin.ember",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Ember",
+  "description": "The Ember skin: the ember theme.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.ember"
+  },
+  "settings": {},
+  "permissions": []
+}

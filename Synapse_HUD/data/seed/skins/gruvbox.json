@@ -1,0 +1,15 @@
+{
+  "id": "skin.gruvbox",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Gruvbox Retro",
+  "description": "The Gruvbox Retro skin: the gruvbox theme.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.gruvbox"
+  },
+  "settings": {},
+  "permissions": []
+}

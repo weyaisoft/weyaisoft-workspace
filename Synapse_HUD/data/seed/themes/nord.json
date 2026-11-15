@@ -1,0 +1,78 @@
+{
+  "id": "theme.nord",
+  "parent_id": "store.themes",
+  "kind": "theme",
+  "label": "Nord",
+  "description": "The Nord theme: Nord arctic palette with frosted panels.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "inspired_by": "Nord arctic palette with frosted panels",
+    "palette": {
+      "surface": "#2e3440",
+      "raised": "#3b4252",
+      "ink": "#eceff4",
+      "muted": "#a9b3c6",
+      "line": "#4c566a",
+      "accent": "#88c0d0",
+      "accent_2": "#81a1c1",
+      "on_accent": "#2e3440",
+      "ok": "#a3be8c",
+      "warn": "#ebcb8b",
+      "bad": "#bf616a",
+      "info": "#8fbcbb"
+    },
+    "categories": {
+      "interview": "#88c0d0",
+      "practice": "#d08770",
+      "study": "#b48ead",
+      "pc": "#a3be8c"
+    },
+    "material": {
+      "kind": "acrylic",
+      "opacity": 0.74,
+      "blur": 22,
+      "saturate": 1.1,
+      "highlight": 0.1
+    },
+    "shape": {
+      "radius": 10,
+      "control_radius": 7,
+      "border": 1,
+      "border_style": "solid",
+      "corner": "round"
+    },
+    "depth": {
+      "shadow": "soft",
+      "glow": 0
+    },
+    "type": {
+      "ui": "Segoe UI Variable Text",
+      "heading": "Segoe UI Variable Display",
+      "mono": "Cascadia Mono",
+      "heading_case": "none",
+      "heading_tracking": 0.02,
+      "heading_weight": 500,
+      "label_style": "plain"
+    },
+    "controls": {
+      "button": "soft",
+      "active": "fill"
+    },
+    "density": 1.05,
+    "effects": {
+      "scanlines": false,
+      "grid": false,
+      "text_glow": 0,
+      "gradient_header": false
+    },
+    "source": {
+      "file": "synapse_overlay/skins/themes/nord.json",
+      "schema_version": 2,
+      "sha256": "136a2a98a0c10eaa9b61a2498721b49522e70975e32eb943d4e822909bf6199d"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

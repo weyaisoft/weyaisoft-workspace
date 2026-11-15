@@ -1,0 +1,857 @@
+{
+  "id": "kind.theme",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "theme",
+  "description": "A theme: every token the HUD is drawn from. A new theme is a new record.",
+  "order": 27,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "description": "The whole look of the HUD as values (REQ-0016): palette, categories, material, shape, depth, type, controls, density, effects and optionally lighting, space and components. No CSS, HTML, script or address. Carried from overlay-theme.v2.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "palette",
+        "categories",
+        "material",
+        "shape",
+        "depth",
+        "type",
+        "controls",
+        "density",
+        "effects"
+      ],
+      "properties": {
+        "light": {
+          "type": "boolean",
+          "description": "A light theme (dark ink on a pale surface)."
+        },
+        "inspired_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "surface",
+            "raised",
+            "ink",
+            "muted",
+            "line",
+            "accent",
+            "accent_2",
+            "on_accent",
+            "ok",
+            "warn",
+            "bad",
+            "info"
+          ],
+          "properties": {
+            "surface": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "raised": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "ink": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "muted": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "line": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent_2": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "on_accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "ok": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "warn": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "bad": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "info": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        },
+        "categories": {
+          "type": "object",
+          "maxProperties": 40,
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9_-]{0,31}$": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "description": "A dock's colour by its category id."
+        },
+        "material": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "opacity",
+            "blur",
+            "highlight"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "solid",
+                "mica",
+                "acrylic",
+                "glass",
+                "paper",
+                "hud",
+                "crt",
+                "soft"
+              ]
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 1,
+              "description": "How opaque a panel's backing is."
+            },
+            "blur": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60,
+              "description": "Blur behind a panel, logical pixels."
+            },
+            "saturate": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 2
+            },
+            "noise": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2,
+              "description": "Grain."
+            },
+            "highlight": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Top-edge sheen."
+            }
+          }
+        },
+        "shape": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "radius",
+            "control_radius",
+            "border",
+            "border_style",
+            "corner"
+          ],
+          "properties": {
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "control_radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 16
+            },
+            "border": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "border_style": {
+              "enum": [
+                "solid",
+                "gradient",
+                "bevel",
+                "bracket",
+                "glow",
+                "none"
+              ]
+            },
+            "corner": {
+              "enum": [
+                "round",
+                "notch"
+              ]
+            }
+          }
+        },
+        "depth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shadow",
+            "glow"
+          ],
+          "properties": {
+            "shadow": {
+              "enum": [
+                "none",
+                "soft",
+                "float",
+                "deep",
+                "hard",
+                "neu"
+              ]
+            },
+            "glow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ui",
+            "heading",
+            "mono",
+            "heading_case",
+            "heading_tracking",
+            "heading_weight",
+            "label_style"
+          ],
+          "properties": {
+            "ui": {
+              "enum": [
+                "Segoe UI",
+                "Segoe UI Variable",
+                "Consolas",
+                "Verdana",
+                "Georgia",
+                "Segoe UI Variable Text",
+                "Segoe UI Variable Display",
+                "Segoe UI Black",
+                "Cascadia Mono",
+                "Cascadia Code",
+                "Bahnschrift",
+                "Bahnschrift SemiCondensed",
+                "Sitka Display"
+              ]
+            },
+            "heading": {
+              "enum": [
+                "Segoe UI",
+                "Segoe UI Variable",
+                "Consolas",
+                "Verdana",
+                "Georgia",
+                "Segoe UI Variable Text",
+                "Segoe UI Variable Display",
+                "Segoe UI Black",
+                "Cascadia Mono",
+                "Cascadia Code",
+                "Bahnschrift",
+                "Bahnschrift SemiCondensed",
+                "Sitka Display"
+              ]
+            },
+            "mono": {
+              "enum": [
+                "Segoe UI",
+                "Segoe UI Variable",
+                "Consolas",
+                "Verdana",
+                "Georgia",
+                "Segoe UI Variable Text",
+                "Segoe UI Variable Display",
+                "Segoe UI Black",
+                "Cascadia Mono",
+                "Cascadia Code",
+                "Bahnschrift",
+                "Bahnschrift SemiCondensed",
+                "Sitka Display"
+              ]
+            },
+            "heading_case": {
+              "enum": [
+                "none",
+                "uppercase",
+                "lowercase"
+              ]
+            },
+            "heading_tracking": {
+              "type": "number",
+              "minimum": -0.05,
+              "maximum": 0.3,
+              "description": "Letter spacing, em."
+            },
+            "heading_weight": {
+              "enum": [
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "label_style": {
+              "enum": [
+                "plain",
+                "caps",
+                "mono"
+              ]
+            }
+          }
+        },
+        "controls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "button",
+            "active"
+          ],
+          "properties": {
+            "button": {
+              "enum": [
+                "ghost",
+                "soft",
+                "outline",
+                "bevel",
+                "neu",
+                "filled"
+              ]
+            },
+            "active": {
+              "enum": [
+                "underline",
+                "fill",
+                "glow",
+                "invert"
+              ]
+            }
+          }
+        },
+        "density": {
+          "type": "number",
+          "minimum": 0.85,
+          "maximum": 1.2,
+          "description": "Spacing multiplier."
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scanlines",
+            "grid",
+            "text_glow",
+            "gradient_header"
+          ],
+          "properties": {
+            "scanlines": {
+              "type": "boolean"
+            },
+            "grid": {
+              "type": "boolean"
+            },
+            "text_glow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "gradient_header": {
+              "type": "boolean"
+            }
+          }
+        },
+        "lighting": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "The PC's lighting with this theme (REQ-0038): a colour per zone and an effect.",
+          "properties": {
+            "zones": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "keyboard": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "surface",
+                        "raised",
+                        "ink",
+                        "muted",
+                        "line",
+                        "accent",
+                        "accent_2",
+                        "on_accent",
+                        "ok",
+                        "warn",
+                        "bad",
+                        "info"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  ]
+                },
+                "keyboard_accent": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "surface",
+                        "raised",
+                        "ink",
+                        "muted",
+                        "line",
+                        "accent",
+                        "accent_2",
+                        "on_accent",
+                        "ok",
+                        "warn",
+                        "bad",
+                        "info"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  ]
+                },
+                "case": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "surface",
+                        "raised",
+                        "ink",
+                        "muted",
+                        "line",
+                        "accent",
+                        "accent_2",
+                        "on_accent",
+                        "ok",
+                        "warn",
+                        "bad",
+                        "info"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  ]
+                },
+                "gpu": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "surface",
+                        "raised",
+                        "ink",
+                        "muted",
+                        "line",
+                        "accent",
+                        "accent_2",
+                        "on_accent",
+                        "ok",
+                        "warn",
+                        "bad",
+                        "info"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  ]
+                },
+                "headset": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "surface",
+                        "raised",
+                        "ink",
+                        "muted",
+                        "line",
+                        "accent",
+                        "accent_2",
+                        "on_accent",
+                        "ok",
+                        "warn",
+                        "bad",
+                        "info"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  ]
+                },
+                "mouse": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "surface",
+                        "raised",
+                        "ink",
+                        "muted",
+                        "line",
+                        "accent",
+                        "accent_2",
+                        "on_accent",
+                        "ok",
+                        "warn",
+                        "bad",
+                        "info"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  ]
+                }
+              }
+            },
+            "effect": {
+              "enum": [
+                "static",
+                "breathe"
+              ]
+            }
+          }
+        },
+        "scale": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The type roles every part draws text with (REQ-0040). A role left out is built from the type group.",
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/type_role"
+            },
+            "heading": {
+              "$ref": "#/$defs/type_role"
+            },
+            "label": {
+              "$ref": "#/$defs/type_role"
+            },
+            "body": {
+              "$ref": "#/$defs/type_role"
+            },
+            "value": {
+              "$ref": "#/$defs/type_role"
+            },
+            "caption": {
+              "$ref": "#/$defs/type_role"
+            },
+            "mono": {
+              "$ref": "#/$defs/type_role"
+            }
+          }
+        },
+        "space": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unit"
+          ],
+          "description": "The spacing scale: steps 1 to 5 are 1, 2, 3, 4 and 6 units, times density.",
+          "properties": {
+            "unit": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 6,
+              "description": "Logical pixels."
+            }
+          }
+        },
+        "components": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Each component's text role, padding step or size. One left out takes the default.",
+          "properties": {
+            "button": {
+              "$ref": "#/$defs/text_component"
+            },
+            "row": {
+              "$ref": "#/$defs/text_component"
+            },
+            "tile": {
+              "$ref": "#/$defs/text_component"
+            },
+            "meter": {
+              "$ref": "#/$defs/thickness_component"
+            },
+            "slider": {
+              "$ref": "#/$defs/thickness_component"
+            },
+            "scrollbar": {
+              "$ref": "#/$defs/thickness_component"
+            },
+            "toggle": {
+              "$ref": "#/$defs/size_component"
+            },
+            "dial": {
+              "$ref": "#/$defs/size_component"
+            },
+            "speech": {
+              "$ref": "#/$defs/speech_component"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file",
+            "schema_version",
+            "sha256"
+          ],
+          "description": "Where an imported record came from, so a later import can see the source moved on.",
+          "properties": {
+            "file": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "schema_version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "unmapped": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "description": "Colours of an older file that no group of this kind has."
+            }
+          }
+        }
+      },
+      "$defs": {
+        "speech_component": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "description": "Karaoke's colours (ARC-0006), each a palette colour's name or a colour. One left out comes from the palette: unspoken muted, spoken ink, current accent, marker accent, done between ink and muted.",
+          "properties": {
+            "unspoken": {
+              "$ref": "#/$defs/speech_colour",
+              "description": "Words of the entry being read that are not said yet."
+            },
+            "spoken": {
+              "$ref": "#/$defs/speech_colour",
+              "description": "Words already said in the sentence being read."
+            },
+            "current": {
+              "$ref": "#/$defs/speech_colour",
+              "description": "The word being said: its backing (light up) or its underline."
+            },
+            "marker": {
+              "$ref": "#/$defs/speech_colour",
+              "description": "The highlighter behind the word being said (marker style) and the paragraph being read."
+            },
+            "done": {
+              "$ref": "#/$defs/speech_colour",
+              "description": "Sentences already read."
+            }
+          }
+        },
+        "speech_colour": {
+          "anyOf": [
+            {
+              "enum": [
+                "surface",
+                "raised",
+                "ink",
+                "muted",
+                "line",
+                "accent",
+                "accent_2",
+                "on_accent",
+                "ok",
+                "warn",
+                "bad",
+                "info"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          ]
+        },
+        "type_role": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "weight",
+            "case",
+            "tracking"
+          ],
+          "properties": {
+            "size": {
+              "type": "number",
+              "minimum": 0.6,
+              "maximum": 2,
+              "description": "A multiple of the part's text size."
+            },
+            "weight": {
+              "enum": [
+                300,
+                400,
+                500,
+                600,
+                700,
+                800,
+                900
+              ]
+            },
+            "case": {
+              "enum": [
+                "none",
+                "uppercase",
+                "lowercase"
+              ]
+            },
+            "tracking": {
+              "type": "number",
+              "minimum": -0.05,
+              "maximum": 0.3,
+              "description": "Letter spacing, em."
+            }
+          }
+        },
+        "text_component": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "pad"
+          ],
+          "properties": {
+            "text": {
+              "enum": [
+                "title",
+                "heading",
+                "label",
+                "body",
+                "value",
+                "caption",
+                "mono"
+              ]
+            },
+            "pad": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "A step of the spacing scale."
+            }
+          }
+        },
+        "thickness_component": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thickness"
+          ],
+          "properties": {
+            "thickness": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 12,
+              "description": "Logical pixels."
+            }
+          }
+        },
+        "size_component": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size"
+          ],
+          "properties": {
+            "size": {
+              "type": "number",
+              "minimum": 12,
+              "maximum": 48,
+              "description": "Logical pixels."
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {
+      "theme": {
+        "$ref": "urn:synapse-hud:node#/$defs/id",
+        "pattern": "^theme\\.",
+        "description": "The theme record in use (REQ-0016): switching theme is changing this one setting."
+      }
+    },
+    "default_settings": {
+      "theme": "theme.fluent-mica"
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

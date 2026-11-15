@@ -1,0 +1,15 @@
+{
+  "id": "skin.tokyo-night",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Tokyo Night",
+  "description": "The Tokyo Night skin: the tokyo-night theme.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "theme": "theme.tokyo-night"
+  },
+  "settings": {},
+  "permissions": []
+}

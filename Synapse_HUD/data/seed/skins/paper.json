@@ -1,0 +1,29 @@
+{
+  "id": "skin.paper",
+  "parent_id": "store.themes",
+  "kind": "skin",
+  "label": "Paper",
+  "description": "The Paper skin: the paper theme with changes for some parts.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "parts": {
+      "panel": {
+        "opacity": 0.96
+      },
+      "dock": {
+        "opacity": 0.96
+      },
+      "hud": {
+        "opacity": 0.91
+      },
+      "launcher": {
+        "opacity": 0.99
+      }
+    },
+    "theme": "theme.paper"
+  },
+  "settings": {},
+  "permissions": []
+}
