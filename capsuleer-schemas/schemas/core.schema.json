@@ -326,7 +326,7 @@
           }
         },
         "ports_from": {
-          "description": "Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action. direction, when given, is the direction they take on this capsule.",
+          "description": "Where the rest of its ports come from. interface: the capsule declares its own (a program's or script's interface); component: the interface of the program or script it uses; script_outputs: the outputs of the script it lives in; event: the payload of its event (a trigger's ref, a button's press gesture, an emit's event); action: the parameters of its effect action; record_fields: one input per field of value_type (record_make); with_fields: one input per field named in fields (record_with). direction, when given, is the direction they take on this capsule.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -340,7 +340,8 @@
                 "script_outputs",
                 "event",
                 "action",
-                "record_fields"
+                "record_fields",
+                "with_fields"
               ]
             },
             "direction": {
@@ -385,7 +386,7 @@
       }
     },
     "TypeVar": {
-      "description": "What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit.",
+      "description": "What a type variable may be bound to. kinds: the value kinds allowed (absent: any). kinds_when: tighter kinds while a parameter has one of the listed values (a compare's ordering needs numbers). unit_param: the parameter naming its unit. scale_when: while the parameter has one of the listed values, ports sharing the variable need one kind and their units follow the scale rule (V8): one side in none or ratio, the result in the other side's unit.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -430,11 +431,32 @@
         },
         "unit_param": {
           "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+        },
+        "scale_when": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "param",
+            "values"
+          ],
+          "properties": {
+            "param": {
+              "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+              }
+            }
+          }
         }
       }
     },
     "PortSignature": {
-      "description": "One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, including nested paths such as value_type.with_best.",
+      "description": "One port of an op. type is a descriptor, a type variable, list_of a variable, or a derived descriptor (from). only_when compares parameter paths as strings, to one value or any of a list,, including nested paths such as value_type.with_best.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -480,7 +502,7 @@
               ],
               "properties": {
                 "from": {
-                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item.",
+                  "description": "value_type: the parameter; variable: set's target type; state_field: capsule.state_fields[field].value_type; inner: value_type.of; field: named record field, optional unless required; case_value/optional_case: named union payload; optional_inner: optional of; result_type: accumulator; list_result: list of component.out; filtered_list: input with min_items 0; groups: map of item lists bounded by input max_items; list_item: value_type.item; optional_item: optional of value_type.item. map_value: value_type.value; optional_map_value: optional of it; map_keys: list of token keys, unique, bounded by max_entries; interval_width: hi minus lo of value_type.of as an optional (a duration for timestamps).",
                   "enum": [
                     "value_type",
                     "variable",
@@ -495,7 +517,11 @@
                     "result_type",
                     "state_field",
                     "list_item",
-                    "optional_item"
+                    "optional_item",
+                    "optional_map_value",
+                    "map_value",
+                    "map_keys",
+                    "interval_width"
                   ]
                 }
               }
@@ -518,8 +544,22 @@
             "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
           },
           "additionalProperties": {
-            "type": "string",
-            "maxLength": 64
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "maxLength": 64
+                }
+              }
+            ]
           }
         }
       }

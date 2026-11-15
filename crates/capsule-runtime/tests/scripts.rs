@@ -3993,7 +3993,8 @@ mod branch_arms {
         let mut pick = probe(&docs,"step",PICK,op,Some(SCRIPT));
         if divide {
             let mut ratio = probe(&docs,"rule",RATIO,json!({"name":"math","fn":"div"}),Some(SCRIPT));
-            ratio["ports"] = json!([port("a","in",int()),port("b","in",int()),port("out","out",int())]);
+            // A count divided by a unitless whole number stays a count (V8).
+            ratio["ports"] = json!([port("a","in",int()),port("b","in",json!({"kind":"int","min":-100,"max":100})),port("out","out",int())]);
             ratio["bindings"] = json!([binding("a"),binding("b")]);
             caps.push(ratio);
             let (via, wires) = match kind.as_str() {

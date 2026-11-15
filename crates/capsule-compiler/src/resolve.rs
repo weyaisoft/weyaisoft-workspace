@@ -19,7 +19,7 @@ const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
 /// true (app/src/frame.tsx), so logic can show and hide it. It is no content input, so a renderer's contract ports and a
 /// text body's placeholders leave it out.
 const SHOWN_PORT: &str = "shown";
-const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
+const LIST_CALLS: &[&str] = &["map", "filter", "count", "find_first", "reduce", "group"];
 #[path = "types.rs"]
 mod types;
 #[path = "contrast.rs"]
@@ -1280,7 +1280,7 @@ impl World {
                     errors,
                 );
             }
-            if ["use", "map", "filter", "reduce", "group"].contains(&name) {
+            if name == "use" || LIST_CALLS.contains(&name) {
                 if let Some(comp) = self.get("capsule", s(&o["component"])) {
                     let kind = self.op(comp);
                     let accepted = if name == "use" {
@@ -1620,7 +1620,7 @@ impl World {
         for (id, e) in self.table("capsule") {
             let o = &e.value["logic"]["op"];
             let (Some(component), Some(r)) = (o["component"].as_str(), o["revision"].as_i64()) else { continue };
-            if held_of(component).is_some() || !["use", "map", "filter", "reduce", "group"].contains(&s(&o["name"])) {
+            if held_of(component).is_some() || !(o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"]))) {
                 continue;
             }
             let held = held_id(component, component, r);
@@ -2801,7 +2801,7 @@ fn holds_kept(w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
         .filter_map(|(_, e)| {
             let o = &e.value["logic"]["op"];
             let component = o["component"].as_str()?;
-            if !["use", "map", "filter", "reduce", "group"].contains(&s(&o["name"])) { return None; }
+            if !(o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"]))) { return None; }
             match held_of(component) {
                 Some((_, c, r)) => Some((c.to_string(), r)),
                 None => Some((component.to_string(), o["revision"].as_i64()?)),
@@ -2852,7 +2852,7 @@ fn components_raised(d: &Value, path: &str, touched: &BTreeSet<&str>, w: &World,
     let mut pinned: BTreeMap<String, (f64, Vec<String>)> = BTreeMap::new();
     for (id, c) in trial.table("capsule") {
         let o = trial.op(&c.value);
-        if !matches!(s(&o["name"]), "use" | "map" | "filter" | "reduce" | "group") { continue; }
+        if !(o["name"] == "use" || LIST_CALLS.contains(&s(&o["name"]))) { continue; }
         let (Some(component), Some(r)) = (o["component"].as_str(), integer(&o["revision"])) else { continue };
         if held_of(component).is_some() { continue; }
         if w.get("capsule", component).and_then(|x| integer(&x["revision"])) == Some(r) && !touched.contains(component) {
@@ -3633,7 +3633,7 @@ pub fn capsule_references(c: &Value) -> Vec<(String, String)> {
     }
     let o = if c["logic"]["op"].is_object() { c["logic"]["op"].clone() } else { Value::Null };
     let field = match s(&o["name"]) {
-        "use" | "map" | "filter" | "reduce" | "group" => Some("component"),
+        "use" | "map" | "filter" | "count" | "find_first" | "reduce" | "group" => Some("component"),
         "set" => Some("variable"),
         "effect" => Some("compensate"),
         "state_get" | "state_set" => Some("capsule"),

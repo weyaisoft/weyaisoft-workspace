@@ -207,6 +207,14 @@ impl Decimal {
         let n = mode.apply(m.checked_div(q)?, m.checked_rem(q)?, q, self.0 < 0)?;
         Self::signed(n.checked_mul(q)?, self.0 < 0)
     }
+    /// The remainder of self / other with self's sign (exact: both share the nine-place scale). The caller refuses a zero
+    /// divisor.
+    pub fn rem(self, other: Self) -> Option<Self> {
+        Self::checked(self.0.checked_rem(other.0)?)
+    }
+    pub fn neg(self) -> Option<Self> {
+        Self::checked(self.0.checked_neg()?)
+    }
     pub fn is_zero(self) -> bool {
         self.0 == 0
     }

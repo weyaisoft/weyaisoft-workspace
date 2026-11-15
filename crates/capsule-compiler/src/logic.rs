@@ -2168,7 +2168,7 @@ impl<'a> Logic<'a> {
             };
             match s(&op["name"]) {
                 "script" => scripts.push((id.as_str(), e.path.as_str())),
-                "trigger" | "emit" | "set" | "state_set" | "use" | "map" | "filter" | "reduce" | "group" => {}
+                "trigger" | "emit" | "set" | "state_set" | "use" | "map" | "filter" | "count" | "find_first" | "reduce" | "group" => {}
                 _ if op["compensate"].is_string() => {}
                 _ => continue,
             }

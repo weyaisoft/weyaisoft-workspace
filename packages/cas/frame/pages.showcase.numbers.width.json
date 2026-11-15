@@ -1,0 +1,64 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.numbers.width",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.numbers.width.title",
+    "help_key": "cas.pages.showcase.numbers.width.help",
+    "intent": "Hold a width of 300 px.",
+    "description": "This rule holds a width of 300 px. It is one node of the numbers showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.numbers",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "px"
+      },
+      "value": "300"
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "decimal",
+        "unit": "px"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

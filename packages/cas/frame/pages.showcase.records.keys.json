@@ -1,0 +1,57 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.records.keys",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.records.keys.title",
+    "help_key": "cas.pages.showcase.records.keys.help",
+    "intent": "List the plants.",
+    "description": "This rule lists the map's keys. It is one node of the records showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.records",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "map_keys",
+      "value_type": {
+        "kind": "map",
+        "value": {
+          "kind": "decimal",
+          "unit": "percent"
+        },
+        "max_entries": 4
+      }
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

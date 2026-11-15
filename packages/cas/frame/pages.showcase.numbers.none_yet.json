@@ -1,0 +1,72 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.numbers.none_yet",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.numbers.none_yet.title",
+    "help_key": "cas.pages.showcase.numbers.none_yet.help",
+    "intent": "Hold an empty list of readings.",
+    "description": "This rule holds an empty list of readings. It is one node of the numbers showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.numbers",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "const",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "decimal",
+          "unit": "percent"
+        },
+        "max_items": 8
+      },
+      "value": []
+    }
+  },
+  "ports": [
+    {
+      "name": "out",
+      "direction": "out",
+      "value_type": {
+        "kind": "list",
+        "item": {
+          "kind": "decimal",
+          "unit": "percent"
+        },
+        "max_items": 8
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

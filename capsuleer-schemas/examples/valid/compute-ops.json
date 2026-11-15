@@ -1,0 +1,1986 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "computeops",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.title",
+        "intent": "Checks the p operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.positive",
+      "type": {
+        "id": "program",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.positive.title",
+        "intent": "Checks the positive operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "ports": [
+        {
+          "name": "item",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "bool"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.record_with",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.record_with.title",
+        "intent": "Checks the p.record_with operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "record_with",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "token"
+              },
+              "score": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              }
+            },
+            "required": [
+              "name",
+              "score"
+            ]
+          },
+          "fields": [
+            "score"
+          ]
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "record",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "score",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.count",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.count.title",
+        "intent": "Checks the p.count operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "count",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "component": "computeops.positive",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.find_first",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.find_first.title",
+        "intent": "Checks the p.find_first operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "find_first",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "component": "computeops.positive",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.sort_by",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.sort_by.title",
+        "intent": "Checks the p.sort_by operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "sort",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "object",
+              "fields": {
+                "name": {
+                  "kind": "text",
+                  "max_bytes": 64,
+                  "format": "token"
+                },
+                "score": {
+                  "kind": "decimal",
+                  "min": "-100",
+                  "max": "100",
+                  "unit": "percent"
+                }
+              },
+              "required": [
+                "name",
+                "score"
+              ]
+            },
+            "max_items": 8
+          },
+          "order": "desc",
+          "by": "score"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.length",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.length.title",
+        "intent": "Checks the p.length operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "length"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.at",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.at.title",
+        "intent": "Checks the p.at operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "at"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "index",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.contains",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.contains.title",
+        "intent": "Checks the p.contains operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "contains"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.slice",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.slice.title",
+        "intent": "Checks the p.slice operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "slice"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "start",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "end",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.append",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.append.title",
+        "intent": "Checks the p.append operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "append"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "item",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.concat",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.concat.title",
+        "intent": "Checks the p.concat operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "concat"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "other",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.distinct",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.distinct.title",
+        "intent": "Checks the p.distinct operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "distinct"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.sum",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.sum.title",
+        "intent": "Checks the p.sum operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "sum"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.min",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.min.title",
+        "intent": "Checks the p.min operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "min"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.max",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.max.title",
+        "intent": "Checks the p.max operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "list",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_items": 8
+          },
+          "fn": "max"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.map_get",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.map_get.title",
+        "intent": "Checks the p.map_get operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "map_get",
+          "value_type": {
+            "kind": "map",
+            "value": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_entries": 8
+          }
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "map",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "key",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.map_put",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.map_put.title",
+        "intent": "Checks the p.map_put operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "map_put",
+          "value_type": {
+            "kind": "map",
+            "value": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_entries": 8
+          }
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "map",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "key",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.map_keys",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.map_keys.title",
+        "intent": "Checks the p.map_keys operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "map_keys",
+          "value_type": {
+            "kind": "map",
+            "value": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            },
+            "max_entries": 8
+          }
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "map",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.join",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.join.title",
+        "intent": "Checks the p.join operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "join",
+          "value_type": {
+            "kind": "list",
+            "item": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "token"
+            },
+            "max_items": 8
+          },
+          "separator": "comma_space"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "items",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.format",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.format.title",
+        "intent": "Checks the p.format operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "format",
+          "value_type": {
+            "kind": "object",
+            "fields": {
+              "name": {
+                "kind": "text",
+                "max_bytes": 64,
+                "format": "token"
+              },
+              "score": {
+                "kind": "decimal",
+                "min": "-100",
+                "max": "100",
+                "unit": "percent"
+              }
+            },
+            "required": [
+              "name",
+              "score"
+            ]
+          },
+          "text_key": "computeops.summary"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "args",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.overlaps",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.overlaps.title",
+        "intent": "Checks the p.overlaps operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_overlaps",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.intersect",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.intersect.title",
+        "intent": "Checks the p.intersect operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_math",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          },
+          "fn": "intersect"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.width",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.width.title",
+        "intent": "Checks the p.width operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_read",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.clamp",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.clamp.title",
+        "intent": "Checks the p.clamp operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "interval_clamp",
+          "value_type": {
+            "kind": "interval",
+            "of": {
+              "kind": "decimal",
+              "min": "-100",
+              "max": "100",
+              "unit": "percent"
+            }
+          }
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "interval",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.is_known",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.is_known.title",
+        "intent": "Checks the p.is_known operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "is_known"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "value",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "value",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.ne",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.ne.title",
+        "intent": "Checks the p.ne operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "compare",
+          "cmp": "ne"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.abs",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.abs.title",
+        "intent": "Checks the p.abs operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "abs"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.neg",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.neg.title",
+        "intent": "Checks the p.neg operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "neg"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.mod",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.mod.title",
+        "intent": "Checks the p.mod operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "mod"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "percent"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.scale_mul",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.scale_mul.title",
+        "intent": "Checks the p.scale_mul operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "mul"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "0",
+            "max": "10",
+            "unit": "ratio"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-10000",
+            "max": "10000",
+            "unit": "px"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-10000",
+            "max": "10000",
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "computeops.p.scale_div",
+      "type": {
+        "id": "rule",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "computeops"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "computeops"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.computeops.p.scale_div.title",
+        "intent": "Checks the p.scale_div operation contract.",
+        "description": "Declares typed inputs and outputs for static validation before a script or program runs."
+      },
+      "logic": {
+        "op": {
+          "name": "math",
+          "fn": "div"
+        }
+      },
+      "home": {
+        "capsule": "computeops.p",
+        "host": "nodes"
+      },
+      "bindings": [
+        {
+          "port": "a",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        },
+        {
+          "port": "b",
+          "source": {
+            "kind": "context",
+            "ref": "example.input"
+          }
+        }
+      ],
+      "ports": [
+        {
+          "name": "a",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-10000",
+            "max": "10000",
+            "unit": "px"
+          }
+        },
+        {
+          "name": "b",
+          "direction": "in",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-100",
+            "max": "100",
+            "unit": "none"
+          }
+        },
+        {
+          "name": "out",
+          "direction": "out",
+          "value_type": {
+            "kind": "decimal",
+            "min": "-10000",
+            "max": "10000",
+            "unit": "px"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.computeops.p.record_with.title": "record_with",
+    "capsule.computeops.p.count.title": "count",
+    "capsule.computeops.p.find_first.title": "find_first",
+    "capsule.computeops.p.sort_by.title": "sort_by",
+    "capsule.computeops.p.length.title": "length",
+    "capsule.computeops.p.at.title": "at",
+    "capsule.computeops.p.contains.title": "contains",
+    "capsule.computeops.p.slice.title": "slice",
+    "capsule.computeops.p.append.title": "append",
+    "capsule.computeops.p.concat.title": "concat",
+    "capsule.computeops.p.distinct.title": "distinct",
+    "capsule.computeops.p.sum.title": "sum",
+    "capsule.computeops.p.min.title": "min",
+    "capsule.computeops.p.max.title": "max",
+    "capsule.computeops.p.map_get.title": "map_get",
+    "capsule.computeops.p.map_put.title": "map_put",
+    "capsule.computeops.p.map_keys.title": "map_keys",
+    "capsule.computeops.p.join.title": "join",
+    "capsule.computeops.p.format.title": "format",
+    "capsule.computeops.p.overlaps.title": "overlaps",
+    "capsule.computeops.p.intersect.title": "intersect",
+    "capsule.computeops.p.width.title": "width",
+    "capsule.computeops.p.clamp.title": "clamp",
+    "capsule.computeops.p.is_known.title": "is_known",
+    "capsule.computeops.p.ne.title": "ne",
+    "capsule.computeops.p.abs.title": "abs",
+    "capsule.computeops.p.neg.title": "neg",
+    "capsule.computeops.p.mod.title": "mod",
+    "capsule.computeops.p.scale_mul.title": "scale_mul",
+    "capsule.computeops.p.scale_div.title": "scale_div",
+    "computeops.summary": "{name}: {score}",
+    "capsule.computeops.p.title": "p",
+    "capsule.computeops.positive.title": "positive"
+  }
+}

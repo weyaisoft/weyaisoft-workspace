@@ -431,6 +431,10 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   through a `variable` binding. Only `set` steps change it, and they must all be in one script.
 - **select and fallback.** select gives `then` or `else` by its true/false `when`; fallback gives `otherwise` when
   `value` is unknown or an error. Inputs and output share one value type.
+- **is_known, ne, mod, abs and neg (core 28).** is_known gives true for a known value and false for an unknown or an
+  error: the one op that reads them as values. compare's `ne` is true when a and b differ. math's `mod` gives the
+  remainder with a's sign, `div_by_zero` by zero; `abs` and `neg` take only `a`, an int or a decimal, and a result past
+  the safe range is `overflow`.
 - **cache.** Passes `value` through to `out` and remembers it. While `value` is unknown or an error it keeps giving
   the last known value until that is older than `max_age_ms` (at most a day), then gives unknown, so a short data
   blip doesn't stop a program. It is stateful, like sample. Caching a capsule's resolved settings belongs in the app,
@@ -712,25 +716,32 @@ An input is required unless marked `?`. An optional value is written `optional<T
 |---|---|
 | `record_get(value_type: object, field)` | `record: V` → `out: field type`, wrapped as optional when the field is not required |
 | `record_make(value_type: object, field_ports?)` | One input per declared field, optionally renamed by field_ports, required according to `V.required` → `out: V` |
+| `record_with(value_type: object, fields)` | `record: V`, plus one required input per field named in `fields`, of that field's type → `out: V`: a copy with those fields replaced (core 28) |
 | `map(value_type: list, component, revision)` | `items: V` → `out: list<component.out>` |
 | `filter(value_type: list, component, revision)` | `items: V` → `out: V` with `min_items: 0` |
 | `reduce(value_type: list, result_type: A, component, revision)` | `items: V, initial: A` → `out: A` |
-| `sort(value_type: list, order: asc/desc)` | `items: V` → `out: V` |
+| `sort(value_type: list, order: asc/desc, by?)` | `items: V` → `out: V`; with `by`, records ordered by that required ordered field (core 28) |
+| `count(value_type: list, component, revision)` | `items: V` → `out: int` in count: how many items the program keeps (core 28) |
+| `find_first(value_type: list, component, revision)` | `items: V` → `found: bool, out: optional<V.item>`: the first item the program keeps, stopping there (core 28) |
+| `list(value_type: list, fn)` | `items: V`, and by fn (core 28): `length` → `out: int` in count; `at`, `index: int` → `found: bool, out: optional<V.item>`; `contains`, `value: V.item` → `out: bool`; `slice`, `start, end: int` → `out: V` with `min_items: 0`; `append`, `item: V.item` → `out: V`; `concat`, `other: V` → `out: V`; `distinct` → `out: V` with `min_items: 0`; `sum`, `min`, `max` → `out: V.item` |
 | `group(value_type: list, component, revision)` | `items: V` → `out: map<list<V.item>>` keyed by token text |
 | `optional_make(value_type: optional<T>)` | `value: T` → `out: V`; use `const` null for absence |
 | `optional_read(value_type: optional<T>)` | `value: V, fallback: T` → `present: bool, out: T` |
 | `union_make(value_type: union, case)` | `value: V.cases[case]` → `out: V` |
 | `union_read(value_type: union, case)` | `value: V` → `matched: bool, out: optional<V.cases[case]>` |
 | `interval_make(value_type: interval<T>, lo_inclusive?, hi_inclusive?)` | `lo?: T, hi?: T, best?: T` → `out: V` |
-| `interval_read(value_type: interval<T>)` | `value: V` → `lo: optional<T>, hi: optional<T>, best: optional<T>, lo_inclusive: bool, hi_inclusive: bool` |
-| `interval_math(value_type: interval<T>, fn: add/sub/min/max)` | `a: V, b: V` → `out: V` |
+| `interval_read(value_type: interval<T>)` | `value: V` → `lo: optional<T>, hi: optional<T>, best: optional<T>, lo_inclusive: bool, hi_inclusive: bool, width: optional<W>`: W is T from zero up, or a duration for timestamps (width from core 28) |
+| `interval_math(value_type: interval<T>, fn: add/sub/min/max/intersect)` | `a: V, b: V` → `out: V`; intersect (core 28) gives the values both hold, unknown when they share none |
 | `interval_contains(value_type: interval<T>)` | `interval: V, value: T` → `out: bool` |
+| `interval_overlaps(value_type: interval<T>)` | `a: V, b: V` → `out: bool`: whether they share a value (core 28) |
+| `interval_clamp(value_type: interval<T>)` | `interval: V, value: T` → `out: T`: value held inside, refused past an exclusive bound (core 28) |
 | `date_add()` | `date: date, days: Days, zone: zone` → `out: date`; declare `days` as an int descriptor in `count` |
 | `time_add(fn: add/sub)` | `at: timestamp, duration: Duration, zone: zone` → `out: timestamp`; declare `duration` as a duration descriptor |
 | `time_at()` | `date: date, time: time_of_day, zone: zone` → `out: timestamp` |
 | `time_parts()` | `at: timestamp, zone: zone` → `date: date, time: time_of_day` |
 | `time_between()` | `from: timestamp, to: timestamp` → `out: Duration`, the time left until `to`, zero once it isn't after `from`; declare `out` as a duration descriptor |
 | `format(value_type: object, text_key)` | `args: V` → `out: text` (plain, at most 16384 UTF-8 bytes) |
+| `join(value_type: list, separator)` | `items: V` of token or text_key text or a choice → `out: text` (plain, at most 16384 UTF-8 bytes) (core 28) |
 
 Record field and union case names must exist. `record_make` reserves `out` for its result; use
 `field_ports: {"out":"value"}` to build a record containing an out field. Aliases must name declared
@@ -750,6 +761,21 @@ maximum length; its result does not promise uniqueness or a minimum length. Filt
 uniqueness. Reduce folds left, returning initial for an empty list. Sort is stable and accepts int,
 decimal, duration, timestamp, date and time_of_day items. Group preserves item order within each key;
 its entry and group-size bounds are the input maximum length.
+
+**Compute ops (core 28, BRN-0130).** Every list function makes at most one pass over the list (distinct compares
+pairs), so its cost is bounded by the declared `max_items`, at most 1024; `count` and `find_first` run their program
+once per item at most, as map does. Nothing out of range panics: `at` past the end gives `found: false` and an absent
+`out`; a `slice` bound past the end stops at the end, and an end before the start gives no items; `min` and `max` of no
+items give unknown, and `sum` of none gives zero in the item's unit; an `append`, `concat` or `map_put` past
+`max_items` or `max_entries`, and a `join` past the out text's 16384 bytes, are refused when the result is checked
+against its port; a sum past the decimal range is `overflow`. `map_get(value_type: map)` takes `map: V, key: token` and
+gives `found: bool, out: optional<V.value>`; `map_put` takes `map, key, value: V.value` and gives `out: V`, replacing an
+entry already there; `map_keys` gives the keys as a unique token list in key order. `join`'s separator is one of none,
+space, comma, comma_space, dot, slash, colon, dash, underscore or pipe, never free text: display text comes from
+`format`. capc refuses a `format` whose template, in any locale, names a placeholder its args record doesn't declare or
+leaves one unclosed (`TXT_FORMAT_PLACEHOLDER`); before core 28 that was found only when it ran. `record_with` refuses a
+field its record doesn't declare (`T_RECORD_FIELD`, with the nearest names) and one named `record` or `out`.
+`examples/valid/compute-ops.json` uses every one; each has a refused example `examples/invalid/compute-*.json`.
 
 Date addition uses signed civil days in the supplied zone. Time addition uses elapsed milliseconds;
 subtraction selects `fn: sub`. `time_at` and `time_parts` use the zone's offset in force at the instant,
@@ -862,6 +888,13 @@ ends at or before this one's left edge, and `above` when it ends at or before th
 when that box lies wholly within this one, `overlapping` when the two share any area, and `distance` is the
 straight-line distance between their nearest points in px, 0 when they touch or overlap. The list holds up to 1024 entries, the most
 any list value may declare (`max_items` in `value-types.schema.json`), so it sets no tighter limit of its own.
+
+**Units in mul and div (V8, core 28).** add, sub, min, max, mod and compare need one unit. mul and div need a side in
+`none` or `ratio` (an int with no unit counts as none): mul may take it on either side, div only as `b`, and `out` takes
+the other side's unit, so 300 px by a ratio of 0.5 is 150 px. When both sides are none or ratio, a ratio side makes the
+result a ratio. px by px, percent by percent, none divided by px, or any product of two durations has no unit and is
+refused: capc says why (`T_OP_UNIT`) and the runtime refuses it too. The catalogue states it on math's type variable
+(`scale_when`). Derived units such as px per ms stay declared units that `convert` reaches, not products.
 
 A package declares more in its `units`, each id starting with its name and a hyphen (`acme-lux`). The validator
 refuses a value type, port or op naming a unit nobody declares, a unit declared twice, and a `convert` between

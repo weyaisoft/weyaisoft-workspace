@@ -1,0 +1,56 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.ranges.overlaps",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.ranges.overlaps.title",
+    "help_key": "cas.pages.showcase.ranges.overlaps.help",
+    "intent": "Test the ranges for overlap.",
+    "description": "This rule says whether the two ranges share a value. It is one node of the ranges showcase."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase.ranges",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "interval_overlaps",
+      "value_type": {
+        "kind": "interval",
+        "of": {
+          "kind": "decimal",
+          "unit": "percent"
+        }
+      }
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

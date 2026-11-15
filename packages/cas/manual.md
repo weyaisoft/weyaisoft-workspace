@@ -1354,6 +1354,27 @@
 - Intent: Show the control form.
 - Description: A control drawn as a single control: a button with its label, which runs the scripts that name it.
 
+### cas.pages.showcase.dry
+
+- Type: program
+- Title: Dry
+- Intent: Say whether a moisture reading is dry.
+- Description: A program used per item by count and find_first: its out is true when the item is below 30%.
+
+### cas.pages.showcase.dry.below
+
+- Type: rule
+- Title: Below
+- Intent: Compare the reading with the limit.
+- Description: This rule compares the reading with the limit. It is one node of the dry showcase.
+
+### cas.pages.showcase.dry.limit
+
+- Type: rule
+- Title: Limit
+- Intent: Hold the dry limit, 30%.
+- Description: This rule holds the dry limit, 30%. It is one node of the dry showcase.
+
 ### cas.pages.showcase.final
 
 - Type: panel
@@ -1465,6 +1486,90 @@
 - Title: Line draws one line, so this content is hidden.
 - Intent: Give the line panel a line of content.
 - Description: The line panel's content, which its form doesn't draw.
+
+### cas.pages.showcase.lists
+
+- Type: program
+- Title: Lists
+- Intent: Show the list ops at work on four readings.
+- Description: A program drawn compact whose status line gives the length, distinct count, sum, min and max of four readings, and a count and first match by the dry program.
+
+### cas.pages.showcase.lists.different
+
+- Type: rule
+- Title: How many different
+- Intent: Count the different readings.
+- Description: This rule counts the different readings. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.distinct
+
+- Type: rule
+- Title: Different
+- Intent: Drop repeated readings.
+- Description: This rule keeps the first of each reading, in order. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.dry
+
+- Type: rule
+- Title: How many dry
+- Intent: Count the dry readings.
+- Description: This rule counts the readings the dry program keeps. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers what the other rules worked out into one record. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.first_dry
+
+- Type: rule
+- Title: First dry
+- Intent: Find the first dry reading.
+- Description: This rule finds the first reading the dry program keeps. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.high
+
+- Type: rule
+- Title: Highest
+- Intent: Work out the readings' max.
+- Description: This rule finds the highest reading. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.length
+
+- Type: rule
+- Title: How many
+- Intent: Work out the readings' length.
+- Description: This rule counts the readings. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.low
+
+- Type: rule
+- Title: Lowest
+- Intent: Work out the readings' min.
+- Description: This rule finds the lowest reading. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.readings
+
+- Type: rule
+- Title: Readings
+- Intent: Hold four soil moisture readings in percent.
+- Description: This rule holds four soil moisture readings in percent. It is one node of the lists showcase.
+
+### cas.pages.showcase.lists.total
+
+- Type: rule
+- Title: Total
+- Intent: Work out the readings' sum.
+- Description: This rule adds the readings up. It is one node of the lists showcase.
 
 ### cas.pages.showcase.machine
 
@@ -1585,6 +1690,118 @@
 - Intent: Say what the State machine buttons do.
 - Description: The body of the State machine panel.
 
+### cas.pages.showcase.numbers
+
+- Type: program
+- Title: Numbers
+- Intent: Show the number ops and the units rule at work.
+- Description: A program drawn compact whose status line gives mul by a ratio, abs, neg, mod, ne and is_known.
+
+### cas.pages.showcase.numbers.abs
+
+- Type: rule
+- Title: Distance
+- Intent: Work out abs.
+- Description: This rule gives the offset's size. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.every
+
+- Type: rule
+- Title: Every
+- Intent: Hold a five-minute step.
+- Description: This rule holds a five-minute step. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers the results into one record. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.known
+
+- Type: rule
+- Title: Known
+- Intent: Test whether a value is known.
+- Description: This rule says whether the lowest of no readings is known. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.left
+
+- Type: rule
+- Title: Left over
+- Intent: Work out mod.
+- Description: This rule gives what is left of 17 after whole fives. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.lowest
+
+- Type: rule
+- Title: Lowest
+- Intent: Find the lowest of no readings.
+- Description: This rule finds the lowest of no readings, which is unknown. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.minutes
+
+- Type: rule
+- Title: Minutes
+- Intent: Hold 17 minutes.
+- Description: This rule holds 17 minutes. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.ne
+
+- Type: rule
+- Title: Not equal
+- Intent: Compare with ne.
+- Description: This rule says whether the minutes and the step differ. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.neg
+
+- Type: rule
+- Title: Opposite
+- Intent: Work out neg.
+- Description: This rule gives the opposite offset. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.none_yet
+
+- Type: rule
+- Title: No readings
+- Intent: Hold an empty list of readings.
+- Description: This rule holds an empty list of readings. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.offset
+
+- Type: rule
+- Title: Offset
+- Intent: Hold an offset of -12 px.
+- Description: This rule holds an offset of -12 px. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.scale
+
+- Type: rule
+- Title: Scale
+- Intent: Hold a scale of 0.5.
+- Description: This rule holds a scale of 0.5. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.scaled
+
+- Type: rule
+- Title: Scaled
+- Intent: Work out mul.
+- Description: This rule scales the width by the ratio, keeping px. It is one node of the numbers showcase.
+
+### cas.pages.showcase.numbers.width
+
+- Type: rule
+- Title: Width
+- Intent: Hold a width of 300 px.
+- Description: This rule holds a width of 300 px. It is one node of the numbers showcase.
+
 ### cas.pages.showcase.plain
 
 - Type: panel
@@ -1640,6 +1857,188 @@
 - Title: Hide this capsule from its menu: it goes at once, with no question.
 - Intent: Give the quiet panel a line of content.
 - Description: The body of the quiet panel.
+
+### cas.pages.showcase.ranges
+
+- Type: program
+- Title: Ranges
+- Intent: Show the range ops at work.
+- Description: A program drawn compact whose status line gives interval_overlaps, an intersect, its width, and interval_clamp.
+
+### cas.pages.showcase.ranges.comfort
+
+- Type: rule
+- Title: Comfort
+- Intent: Hold the comfortable moisture range, 30% to 70%.
+- Description: This rule holds the comfortable moisture range, 30% to 70%. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers the results into one record. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.held
+
+- Type: rule
+- Title: Held
+- Intent: Clamp the reading.
+- Description: This rule holds the reading inside the comfortable range. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.overlaps
+
+- Type: rule
+- Title: Overlaps
+- Intent: Test the ranges for overlap.
+- Description: This rule says whether the two ranges share a value. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.read
+
+- Type: rule
+- Title: Read
+- Intent: Read the shared range.
+- Description: This rule reads the shared range's ends and width. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.reading
+
+- Type: rule
+- Title: Reading
+- Intent: Hold a reading of 85%.
+- Description: This rule holds a reading of 85%. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.shared
+
+- Type: rule
+- Title: Shared
+- Intent: Intersect the ranges.
+- Description: This rule gives the values both ranges hold. It is one node of the ranges showcase.
+
+### cas.pages.showcase.ranges.today
+
+- Type: rule
+- Title: Today
+- Intent: Hold today's moisture range, 55% to 90%.
+- Description: This rule holds today's moisture range, 55% to 90%. It is one node of the ranges showcase.
+
+### cas.pages.showcase.records
+
+- Type: program
+- Title: Records and maps
+- Intent: Show the record and map ops at work.
+- Description: A program drawn compact whose status line gives a record_with copy, a map_put, the map's keys joined, and a map_get.
+
+### cas.pages.showcase.records.basil
+
+- Type: rule
+- Title: Basil's moisture
+- Intent: Look basil up.
+- Description: This rule looks basil up in the map. It is one node of the records showcase.
+
+### cas.pages.showcase.records.basil_key
+
+- Type: rule
+- Title: Basil
+- Intent: Hold the key basil.
+- Description: This rule holds the key basil. It is one node of the records showcase.
+
+### cas.pages.showcase.records.board
+
+- Type: rule
+- Title: Board
+- Intent: Hold a map of plants to their moisture.
+- Description: This rule holds a map of plants to their moisture. It is one node of the records showcase.
+
+### cas.pages.showcase.records.facts
+
+- Type: rule
+- Title: Facts
+- Intent: Gather the results.
+- Description: This rule gathers the results into one record. It is one node of the records showcase.
+
+### cas.pages.showcase.records.join
+
+- Type: rule
+- Title: Join
+- Intent: Join the plant names.
+- Description: This rule joins the plant names with commas. It is one node of the records showcase.
+
+### cas.pages.showcase.records.keys
+
+- Type: rule
+- Title: Keys
+- Intent: List the plants.
+- Description: This rule lists the map's keys. It is one node of the records showcase.
+
+### cas.pages.showcase.records.line
+
+- Type: rule
+- Title: Line
+- Intent: Write the status line.
+- Description: This rule writes the results into the status line. It is one node of the records showcase.
+
+### cas.pages.showcase.records.mint
+
+- Type: rule
+- Title: Mint
+- Intent: Hold the key mint.
+- Description: This rule holds the key mint. It is one node of the records showcase.
+
+### cas.pages.showcase.records.mint_moisture
+
+- Type: rule
+- Title: Mint moisture
+- Intent: Hold mint's moisture, 20%.
+- Description: This rule holds mint's moisture, 20%. It is one node of the records showcase.
+
+### cas.pages.showcase.records.moisture
+
+- Type: rule
+- Title: Moisture
+- Intent: Read the new moisture.
+- Description: This rule reads the watered plant's moisture. It is one node of the records showcase.
+
+### cas.pages.showcase.records.name
+
+- Type: rule
+- Title: Name
+- Intent: Read the plant's name.
+- Description: This rule reads the plant's name. It is one node of the records showcase.
+
+### cas.pages.showcase.records.plant
+
+- Type: rule
+- Title: Plant
+- Intent: Hold a plant record, fern at 40%.
+- Description: This rule holds a plant record, fern at 40%. It is one node of the records showcase.
+
+### cas.pages.showcase.records.put
+
+- Type: rule
+- Title: Put
+- Intent: Add mint to the map.
+- Description: This rule adds mint to the map. It is one node of the records showcase.
+
+### cas.pages.showcase.records.watered
+
+- Type: rule
+- Title: Watered
+- Intent: Copy the plant with new moisture.
+- Description: This rule copies the plant with its moisture replaced. It is one node of the records showcase.
+
+### cas.pages.showcase.records.watered_to
+
+- Type: rule
+- Title: Watered to
+- Intent: Hold the moisture after watering, 65%.
+- Description: This rule holds the moisture after watering, 65%. It is one node of the records showcase.
 
 ### cas.pages.showcase.running
 
@@ -4203,12 +4602,47 @@
 - Intent: Check the compact program's status line and count badge.
 - Description: The program's two outputs are its rules' constants: the status line reads Two notes are waiting and the badge 2.
 
+### cas.tests.showcase.dry
+
+- Type: test
+- Title: Dry test
+- Intent: Check the dry program keeps a reading below 30%.
+- Description: A reading of 20% is dry.
+
 ### cas.tests.showcase.kept
 
 - Type: test
 - Title: Kept counts test
 - Intent: Check the kept program puts each lifetime's count in its status line.
 - Description: Fixed counts for the bottom bar's session, device, person and world variables (1, 2, 3 and 4) give a status line naming each in its place.
+
+### cas.tests.showcase.lists
+
+- Type: test
+- Title: Lists showcase test
+- Intent: Check the lists showcase's status line gives what its list ops work out.
+- Description: The four fixed readings 40, 75, 20 and 75 give their length, different count, total, lowest, highest, dry count and first dry reading.
+
+### cas.tests.showcase.numbers
+
+- Type: test
+- Title: Numbers showcase test
+- Intent: Check the numbers showcase's status line gives what its number ops work out.
+- Description: 300 px by 0.5 is 150 px, -12 px is 12 px either way, 17 mod 5 is 2, 17 differs from 5, and the lowest of no readings is unknown.
+
+### cas.tests.showcase.ranges
+
+- Type: test
+- Title: Ranges showcase test
+- Intent: Check the ranges showcase's status line gives what its range ops work out.
+- Description: Comfort 30% to 70% and today 55% to 90% overlap from 55% to 70%, and 85% held to comfort is 70%.
+
+### cas.tests.showcase.records
+
+- Type: test
+- Title: Records showcase test
+- Intent: Check the records showcase's status line gives what its record and map ops work out.
+- Description: Fern at 40% watered to 65%, mint added to the map, the keys joined, and basil's 75% looked up.
 
 ### cas.tests.showcase.running
 

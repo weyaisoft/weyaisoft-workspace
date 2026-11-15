@@ -511,6 +511,16 @@ fn missing_or_malformed_execution_metadata_is_refused() {
 }
 
 #[test]
+fn count_and_find_first_pin_their_component() {
+    // PR 783 review: capc refuses deleting the component a count or find_first runs, so the image pins it as it does
+    // for map and filter.
+    let image = compiled(&world(&["compute-ops"]));
+    for id in ["computeops.p.count", "computeops.p.find_first"] {
+        assert_eq!(image["capsules"][id]["pins"]["/declaration/logic/op/component"]["capsule"], "computeops.positive", "{id} pins its component");
+    }
+}
+
+#[test]
 fn residual_references_need_pins_by_declared_type() {
     // Each case edits a committed image's declaration, as app-image.test.mjs does, and its pins are checked against
     // that edited declaration: refused without the pin, accepted once pinned.

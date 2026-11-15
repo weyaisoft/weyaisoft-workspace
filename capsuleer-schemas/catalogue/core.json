@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 27,
+ "version": 28,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -3723,7 +3723,7 @@
    "name": "compare",
    "purpose": "True when a stands to b as cmp says. a and b share one value type; ordering needs numbers, durations or times.",
    "params": {
-    "cmp": "eq, lt, le, gt or ge: how a stands to b."
+    "cmp": "eq, ne, lt, le, gt or ge: how a stands to b."
    },
    "type_vars": {
     "T": {
@@ -3846,9 +3846,9 @@
   },
   {
    "name": "math",
-   "purpose": "Works out fn of a and b on out, all of one value type.",
+   "purpose": "Works out fn of a and b (of a alone for abs and neg) on out. add, sub, min, max and mod need one value type and unit; mul and div need one kind, with b (or, for mul, either side) in none or ratio, and out takes the other side's unit. mod's remainder has a's sign; mod or div by zero gives div_by_zero.",
    "params": {
-    "fn": "add, sub, mul, div, min or max."
+    "fn": "add, sub, mul, div, min, max, mod, abs or neg."
    },
    "type_vars": {
     "T": {
@@ -3856,7 +3856,27 @@
       "int",
       "decimal",
       "duration"
-     ]
+     ],
+     "kinds_when": {
+      "param": "fn",
+      "values": [
+       "mul",
+       "div",
+       "abs",
+       "neg"
+      ],
+      "kinds": [
+       "int",
+       "decimal"
+      ]
+     },
+     "scale_when": {
+      "param": "fn",
+      "values": [
+       "mul",
+       "div"
+      ]
+     }
     }
    },
    "ports": [
@@ -3870,7 +3890,18 @@
      "name": "b",
      "direction": "in",
      "type": "T",
-     "required": true
+     "required": true,
+     "only_when": {
+      "fn": [
+       "add",
+       "sub",
+       "mul",
+       "div",
+       "min",
+       "max",
+       "mod"
+      ]
+     }
     },
     {
      "name": "out",
@@ -4340,6 +4371,30 @@
    "stateful": false
   },
   {
+   "name": "is_known",
+   "purpose": "True when value is known; false when it is unknown or an error. The one op that reads an unknown or error as a value.",
+   "params": {},
+   "type_vars": {
+    "T": {}
+   },
+   "ports": [
+    {
+     "name": "value",
+     "direction": "in",
+     "type": "T",
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "stateful": false
+  },
+  {
    "name": "cache",
    "purpose": "Passes value through and remembers it; while value is unknown or an error, gives the last known value until it is older than max_age_ms.",
    "params": {
@@ -4731,6 +4786,37 @@
    "stateful": false
   },
   {
+   "name": "record_with",
+   "purpose": "A copy of record with each field named in fields replaced by its input of that name, checked against value_type; the other fields are kept as they are.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "fields": "The declared record fields replaced, each once; none may be named record or out."
+   },
+   "ports": [
+    {
+     "name": "record",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "ports_from": {
+    "source": "with_fields",
+    "direction": "in"
+   },
+   "exits": [],
+   "stateful": false
+  },
+  {
    "name": "map",
    "purpose": "Applies a program (item -> out) to every item, preserving order.",
    "params": {
@@ -4787,6 +4873,72 @@
    "stateful": false
   },
   {
+   "name": "count",
+   "purpose": "How many items the program (item -> out: bool) keeps, running it once per item in order.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "component": "Program implementing the item function.",
+    "revision": "Pinned component revision."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "find_first",
+   "purpose": "The first item the program (item -> out: bool) keeps, running it in order and stopping there: found says whether one is, out is it, or absent.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "component": "Program implementing the item function.",
+    "revision": "Pinned component revision."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_item"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
    "name": "reduce",
    "purpose": "Folds left using program (item, accumulator -> out), starting at initial; an empty list returns initial.",
    "params": {
@@ -4825,10 +4977,11 @@
   },
   {
    "name": "sort",
-   "purpose": "Stably sorts ordered scalar items, asc or desc; ties preserve input order.",
+   "purpose": "Stably sorts ordered scalar items, or records by their by field, asc or desc; ties preserve input order.",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
-    "order": "Stable asc or desc ordering."
+    "order": "Stable asc or desc ordering.",
+    "by": "Optional: a required int, decimal, duration, timestamp, date or time_of_day field of the record items to sort by."
    },
    "ports": [
     {
@@ -4844,6 +4997,204 @@
      "direction": "out",
      "type": {
       "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "list",
+   "purpose": "One bounded list function by fn, one pass over items (distinct compares pairs): length, at (from 0; found is false past the end), contains, slice (start up to, not including, end; bounds past the end stop there), append, concat, distinct (first of each kept), sum (zero when empty), min, max (unknown when empty).",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
+    "fn": "length, at, contains, slice, append, concat, distinct, sum, min or max."
+   },
+   "ports": [
+    {
+     "name": "items",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 1024,
+      "unit": "count"
+     },
+     "only_when": {
+      "fn": [
+       "length"
+      ]
+     }
+    },
+    {
+     "name": "index",
+     "direction": "in",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 99999,
+      "unit": "count"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "at"
+      ]
+     }
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     },
+     "only_when": {
+      "fn": [
+       "at"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_item"
+     },
+     "only_when": {
+      "fn": [
+       "at"
+      ]
+     }
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "list_item"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "contains"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     },
+     "only_when": {
+      "fn": [
+       "contains"
+      ]
+     }
+    },
+    {
+     "name": "start",
+     "direction": "in",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 99999,
+      "unit": "count"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "slice"
+      ]
+     }
+    },
+    {
+     "name": "end",
+     "direction": "in",
+     "type": {
+      "kind": "int",
+      "min": 0,
+      "max": 99999,
+      "unit": "count"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "slice"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "filtered_list"
+     },
+     "only_when": {
+      "fn": [
+       "slice",
+       "distinct"
+      ]
+     }
+    },
+    {
+     "name": "item",
+     "direction": "in",
+     "type": {
+      "from": "list_item"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "append"
+      ]
+     }
+    },
+    {
+     "name": "other",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true,
+     "only_when": {
+      "fn": [
+       "concat"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     },
+     "only_when": {
+      "fn": [
+       "append",
+       "concat"
+      ]
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "list_item"
+     },
+     "only_when": {
+      "fn": [
+       "sum",
+       "min",
+       "max"
+      ]
      }
     }
    ],
@@ -4960,6 +5311,119 @@
      "direction": "out",
      "type": {
       "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "map_get",
+   "purpose": "The entry under key: found says whether there is one, out is its value, or absent.",
+   "params": {
+    "value_type": "The exact map descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "map",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "key",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "found",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "optional_map_value"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "map_put",
+   "purpose": "A copy of map with value under key, replacing an entry already there; a new entry past max_entries is refused.",
+   "params": {
+    "value_type": "The exact map descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "map",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "key",
+     "direction": "in",
+     "type": {
+      "kind": "text",
+      "max_bytes": 64,
+      "format": "token"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "map_value"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "value_type"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "map_keys",
+   "purpose": "The map's keys as a list of tokens, in key order.",
+   "params": {
+    "value_type": "The exact map descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "map",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "map_keys"
      }
     }
    ],
@@ -5328,7 +5792,7 @@
   },
   {
    "name": "interval_read",
-   "purpose": "Reads optional bounds and best, with inclusivity flags. best exists only with with_best.",
+   "purpose": "Reads optional bounds and best, with inclusivity flags. best exists only with with_best; width is hi minus lo, absent when either end is open (a duration for a timestamp interval).",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units."
    },
@@ -5378,6 +5842,13 @@
      "type": {
       "kind": "bool"
      }
+    },
+    {
+     "name": "width",
+     "direction": "out",
+     "type": {
+      "from": "interval_width"
+     }
     }
    ],
    "exits": [],
@@ -5385,10 +5856,10 @@
   },
   {
    "name": "interval_math",
-   "purpose": "Combines matching numeric intervals by add, sub, min or max. Open bounds propagate; best is absent unless both inputs have best. Runtime checks output bounds.",
+   "purpose": "Combines matching numeric intervals by add, sub, min or max, or gives their intersection by intersect (unknown when they share no value). Open bounds propagate; best is absent unless both inputs have best (intersect keeps none). Runtime checks output bounds.",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
-    "fn": "The arithmetic operation."
+    "fn": "add, sub, min, max or intersect."
    },
    "ports": [
     {
@@ -5446,6 +5917,74 @@
      "direction": "out",
      "type": {
       "kind": "bool"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "interval_overlaps",
+   "purpose": "True when intervals a and b share at least one value, using their bounds and inclusivity; an open end reaches every value that way.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "a",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "b",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "bool"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "interval_clamp",
+   "purpose": "Gives value held inside interval: below lo gives lo, above hi gives hi, an open end holds nothing back. A value outside an exclusive bound is refused, since no nearest value exists.",
+   "params": {
+    "value_type": "The exact input value descriptor; all derived ports preserve its types and units."
+   },
+   "ports": [
+    {
+     "name": "interval",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "value",
+     "direction": "in",
+     "type": {
+      "from": "inner"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "from": "inner"
      }
     }
    ],
@@ -5663,7 +6202,7 @@
   },
   {
    "name": "format",
-   "purpose": "Formats named args with a template resolved by text_key in the text table; literal templates are refused.",
+   "purpose": "Formats named args with a template resolved by text_key in the text table; literal templates are refused, and capc refuses a template whose placeholders aren't fields of value_type.",
    "params": {
     "value_type": "The exact input value descriptor; all derived ports preserve its types and units.",
     "text_key": "Template key resolved in the text table, never literal text."
@@ -5671,6 +6210,35 @@
    "ports": [
     {
      "name": "args",
+     "direction": "in",
+     "type": {
+      "from": "value_type"
+     },
+     "required": true
+    },
+    {
+     "name": "out",
+     "direction": "out",
+     "type": {
+      "kind": "text",
+      "max_bytes": 16384,
+      "format": "plain"
+     }
+    }
+   ],
+   "exits": [],
+   "stateful": false
+  },
+  {
+   "name": "join",
+   "purpose": "Joins token, text-key or choice items with separator into one plain text, for ids and tokens only; display text comes from format.",
+   "params": {
+    "value_type": "The exact list descriptor: its items are token or text_key text, or a choice.",
+    "separator": "One of the catalogued separators: none, space, comma, comma_space, dot, slash, colon, dash, underscore or pipe."
+   },
+   "ports": [
+    {
+     "name": "items",
      "direction": "in",
      "type": {
       "from": "value_type"

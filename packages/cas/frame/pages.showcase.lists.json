@@ -1,0 +1,229 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase.lists",
+  "type": {
+    "id": "program",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.lists.title",
+    "help_key": "cas.pages.showcase.lists.help",
+    "intent": "Show the list ops at work on four readings.",
+    "description": "A program drawn compact whose status line gives the length, distinct count, sum, min and max of four readings, and a count and first match by the dry program."
+  },
+  "home": {
+    "capsule": "cas.pages.showcase",
+    "host": "main"
+  },
+  "ports": [
+    {
+      "name": "status",
+      "direction": "out",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.length",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.distinct",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.total",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.low",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.high",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.dry",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.readings",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.first_dry",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.distinct",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.different",
+        "port": "items"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.length",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "readings"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.different",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "different"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.total",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "total"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.low",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "low"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.high",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "high"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.dry",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "dry"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.first_dry",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "first_dry"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.facts",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists.line",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.lists.line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.lists",
+        "port": "status"
+      }
+    }
+  ],
+  "values": {
+    "placement.order": 22,
+    "placement.display": "compact",
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

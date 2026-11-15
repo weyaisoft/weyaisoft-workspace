@@ -1821,7 +1821,7 @@ impl<'a> Session<'a> {
                 aliases = owners;
                 outputs
             },
-            "map" | "filter" | "reduce" | "group" => self.list_op(c, id, read, inputs, path, stack, stats, emits),
+            "map" | "filter" | "count" | "find_first" | "reduce" | "group" => self.list_op(c, id, read, inputs, path, stack, stats, emits),
             "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
             _ => {
                 let cx = Ctx { image, locale: &self.locale, at: inputs.at, files: &inputs.files };
@@ -2071,7 +2071,8 @@ impl<'a> Session<'a> {
         (call_outputs(c, &image.capsules[&component], results, failure),owners)
     }
 
-    /// map, filter, reduce and group: the component runs once per item, in order, through item (and accumulator) to out.
+    /// map, filter, count, find_first, reduce and group: the component runs once per item, in order, through item (and
+    /// accumulator) to out. find_first stops at the first item it keeps.
     #[allow(clippy::too_many_arguments)]
     fn list_op(&mut self, c: &Capsule, id: &str, read: &ReadInputs, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Outs {
         let ins = &read.values;
@@ -2090,7 +2091,7 @@ impl<'a> Session<'a> {
                 ("reduce", None) => return Err(Runtime::unknown("input initial has no writer")),
                 _ => None,
             };
-            let (mut kept, mut groups) = (vec![], BTreeMap::<String, Vec<Value>>::new());
+            let (mut kept, mut groups, mut first) = (vec![], BTreeMap::<String, Vec<Value>>::new(), None);
             let arguments = read.arguments();
             let mut accumulator_bytes = arguments.get("initial").cloned().unwrap_or_default();
             for (i, item) in items.into_iter().enumerate() {
@@ -2112,22 +2113,40 @@ impl<'a> Session<'a> {
                 };
                 match (name, out) {
                     ("map", v) => kept.push(v),
-                    ("filter", Value::Bool(keep)) => {
+                    ("filter" | "count", Value::Bool(keep)) => {
                         if keep {
                             kept.push(item)
                         }
                     }
+                    ("find_first", Value::Bool(keep)) => {
+                        if keep {
+                            first = Some(item);
+                            break;
+                        }
+                    }
                     ("reduce", v) => acc = Some(v),
                     ("group", Value::Text(key)) => groups.entry(key).or_default().push(item),
-                    (_, v) => return Err(Runtime::error(value::REFUSED, format!("{component} gave {} where {name} needs {}", v.kind(), if name == "filter" { "a bool" } else { "a text key" }))),
+                    (_, v) => return Err(Runtime::error(value::REFUSED, format!("{component} gave {} where {name} needs {}", v.kind(), if matches!(name, "filter" | "count" | "find_first") { "a bool" } else { "a text key" }))),
                 }
             }
             Ok(match name {
                 "reduce" => acc.expect("reduce starts from initial"),
                 "group" => Value::Map(groups.into_iter().map(|(k, v)| (k, Value::List(v))).collect()),
+                "count" => Value::Int { value: kept.len() as i64, unit: Some("count".into()) },
+                "find_first" => Value::Optional(first.map(Box::new)),
                 _ => Value::List(kept),
             })
         })();
-        Outs::from([("out".to_string(), result.map_or_else(|r| r, Runtime::Known))])
+        let mut outs = Outs::new();
+        if name == "find_first" {
+            let found = match &result {
+                Ok(Value::Optional(first)) => Runtime::Known(Value::Bool(first.is_some())),
+                Ok(_) => Runtime::Known(Value::Bool(false)),
+                Err(r) => r.clone(),
+            };
+            outs.insert("found".to_string(), found);
+        }
+        outs.insert("out".to_string(), result.map_or_else(|r| r, Runtime::Known));
+        outs
     }
 }

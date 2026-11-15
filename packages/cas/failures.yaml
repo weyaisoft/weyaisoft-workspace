@@ -763,3 +763,27 @@ failures:
     status: closed
     fix: 'PR 777: core 27 adds a machine''s state_variable, a plain text variable it owns that every successful run sets to its current state; the Gallery''s State machine panel shows it, and capc refuses one that isn''t the machine''s own long enough plain text variable'
     test: {file: crates/capsule-runtime/tests/machines.rs, name: 'the_state_variable_holds_the_current_state_and_other_logic_reads_it'}
+  - id: FAIL-0095
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'Capsule logic could not copy a record with a field changed, work over a list (length, an item by place, membership, a slice, append, concat, distinct, sum, min, max, sort by a field, count or find the first match) or read and change a map: the core catalogue had no op for any of them (BRN-0130 V3, V4).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 783: core 28 adds record_with, a list op with ten bounded functions, sort by, count and find_first as list calls, and map_get, map_put and map_keys, in capc and the runtime; empty or out-of-range input gives found false, unknown or a coded refusal, never a panic'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: list_functions_stay_inside_their_bounds}
+  - id: FAIL-0096
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'Capsule logic could not join tokens into text, test whether two ranges overlap, intersect them, measure their width or clamp a value into one, and a format template naming a field its args lack was refused only when it ran (BRN-0130 V5, V10).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 783: core 28 adds join (catalogued separators only), interval_overlaps, interval_clamp, interval_math intersect and interval_read width; capc refuses a format placeholder its args do not declare (TXT_FORMAT_PLACEHOLDER)'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: intervals_overlap_intersect_measure_and_clamp}
+  - id: FAIL-0097
+    date: '2026-11-15'
+    kind: schema_gap
+    what_failed: 'Capsule logic could not ask whether a value is known, test not-equal, or take an absolute value, a negation or a remainder, and mul and div needed one unit on both sides, so px could not be scaled by a ratio while px by px passed (BRN-0130 V1, V8, V12).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 783: core 28 adds is_known, compare ne and math mod, abs and neg; mul and div follow the scale rule (a none or ratio side, out in the other side''s unit) in capc (T_OP_UNIT) and the runtime'
+    test: {file: crates/capsule-runtime/tests/evaluate.rs, name: mul_and_div_follow_the_scale_rule}
