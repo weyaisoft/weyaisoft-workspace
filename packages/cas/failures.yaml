@@ -595,3 +595,11 @@ failures:
     status: closed
     fix: 'PR 755: the table renderer contract takes plain (bool, default false); a plain table draws its headings as labels that do not sort, no row count, and rows that are neither focus stops nor selected, with its outer columns flush to the text around it; cas.help.actions sets it'
     test: {file: app/src/content.test.tsx, name: 'a plain table draws headings without sorting, no row count and rows that aren''t pressed'}
+  - id: FAIL-0074
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A script could not be read or edited as text: BRN-0111 says a text view shows and edits a script as text, and no renderer, text form or save path existed, so a script could only be changed capsule by capsule.'
+    concerns: {code: app/src/script-text.ts}
+    status: closed
+    fix: 'PR 765: core 23 adds the script_text type and renderer; CAS''s Map page shows any script as text and saves an edit as one checked change set that rewrites its capsules, naming the line of any refusal'
+    test: {file: app/src/script-text.test.ts, name: 'reads every script CAS and the demo ship back as itself, changing nothing'}

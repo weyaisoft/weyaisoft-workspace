@@ -246,7 +246,7 @@
   },
   {
    "id": "BRN-0111",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "Scripting as capsules inside a capsule of type script",
    "description": "Archived as BRN-0011 (kind product_idea). owner's direction is to allow scripting. A script is a capsule whose body is capsules, run as steps in order when triggered, with no foreign code. Control steps are trigger, branch, loop (always with a maximum count), set variable, call (a use), return and effect (the only way out, permissioned; moving money needs approval). The 22 ops and the new ones are its expressions, and a text view can show and edit it as text.",
@@ -259,9 +259,54 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0011 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence for the text view, the one part the audit of 14 Nov found unbuilt: core 23's script_text renderer shows any CAS script as text and saves an edit as its capsules, checked by the compiler; the round trip over every shipped script, an edit changing Tea's behaviour, and refusals at their line, seen on live CAS."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "app/src/script-text.test.ts",
+     "check": "npm test -- --bail 1 src/script-text.test.ts (every script in the CAS and demo images shown as text and read back with no change; an edit puts only the capsule it changes; unreadable text and a compiler refusal each name their line)",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/1-tea-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: Tea's Brew page after Steep for a minute, before any edit: The pot says Steeping. Leave it be.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/2-tea-as-text.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: Map, Scripts as text, Tea's brew script chosen: one line per step and rule with its op, settings and intent after #, bindings and ports indented under it, numbered lines.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/3-saved.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: the steep_line rule's value changed to Steeping. Kettle off, back in a minute. and saved: Saved. The script's capsules now read as this text (History lists it as Edit Tea as text, Capsules put: 1).",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/4-tea-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: Tea's Brew page after Steep for a minute, after the save: The pot says Steeping. Kettle off, back in a minute.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/5-refused-at-line.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: step set_pots set to an unknown variable and saved: refused before sending, Line 13 R_UNKNOWN_NAME: unknown capsule cas.pages.tea.pot.poured, line 13 marked and selected, nothing saved.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/6-unreadable-line.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: an unclosed { on the timer rule's line and saved: Line 37 A quote or bracket on this line is not closed, line 37 marked and selected, nothing saved.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0111/7-unchanged.png",
+     "check": "app/shots.mjs at 1440x900 against CAS started by scripts/cas.py on the server host (fresh store capsuleer-dev), branch t3/cas-script-text-view: the script shown and saved unchanged: Nothing to save: the text reads as the script already is.",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0112",
@@ -736,8 +781,8 @@
     {
      "id": "BRN-0111",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Reviewed against the script design the survey extends."
+     "reviewed_revision": 2,
+     "review_note": "Reviewed against revision 2, which adds evidence for the text view; the script design the survey extends is unchanged."
     },
     {
      "id": "BRN-0127",
