@@ -467,14 +467,15 @@ describe("TST-0164: which routes the table lists, and the messages they send", (
     }
   });
 
-  it("publicConfig carries the emailAuth booleans and emailDelivery and nothing of the password settings", async () => {
+  it("publicConfig carries the emailAuth booleans, emailDelivery and password { minLength, breachCheck } while passwords are on, and no password key while they are off", async () => {
     const pw = await passwordWorld({}, { password: { minLength: 9, breachCheck: false } });
     const config = publicConfig(pw.world.config);
     expect(config.emailAuth).toEqual({ password: true, code: false, link: false, signUp: true });
     expect(config.emailDelivery).toBe(true);
-    expect(JSON.stringify(config)).not.toMatch(/minLength|breachCheck/);
+    expect(config.password).toEqual({ minLength: 9, breachCheck: false });
     const plain = publicConfig((await createTestConfig()).config);
     expect(plain.emailAuth).toEqual({ password: false, code: false, link: false, signUp: false });
+    expect("password" in plain).toBe(false);
   });
 });
 

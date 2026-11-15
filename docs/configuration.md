@@ -85,7 +85,7 @@ Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or
 
 ## `publicConfig`
 
-`publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset). Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
+`publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset), and, only while `emailAuth.password` is true, a twelfth, `password`: `{ minLength, breachCheck }` as configured, so the password field can say how long a password must be and whether it is checked for data breaches. Without it the screens use 15 and show no breach line. Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
 
 ## Providers
 

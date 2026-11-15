@@ -14,6 +14,7 @@ export type {
   PublicConfig,
   PublicEmailAuth,
   PublicOrganizations,
+  PublicPassword,
   PublicProvider,
   PublicProviderIcon,
   PublicRole,

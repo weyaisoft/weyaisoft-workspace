@@ -39,6 +39,20 @@ describe("publicConfig", () => {
     });
   });
 
+  it("carries password { minLength, breachCheck } with the configured values while passwords are on, and leaves the key out while they are off (review 15 section 5)", () => {
+    const sender = (): Promise<void> => Promise.resolve();
+    const on = (password?: Record<string, unknown>) => make({ email: { sender }, emailAuth: { password: true }, ...(password ? { password } : {}) });
+    expect(publicConfig(on()).password).toEqual({ minLength: 15, breachCheck: true });
+    const custom = publicConfig(on({ minLength: 10, breachCheck: false }));
+    expect(custom.password).toEqual({ minLength: 10, breachCheck: false });
+    expect(Object.isFrozen(custom.password)).toBe(true);
+    expect(Object.keys(custom).sort()).toEqual([...TEN, "password"].sort());
+    // Off: the key is absent, not undefined, whatever the password block holds.
+    const off = publicConfig(make({ password: { minLength: 10, breachCheck: false } }));
+    expect("password" in off).toBe(false);
+    expect(Object.keys(off).sort()).toEqual(TEN);
+  });
+
   it("carries appName as the config gives it, and null while it is unset", () => {
     expect(publicConfig(make({ appName: "Fernhill" })).appName).toBe("Fernhill");
     expect(publicConfig(make({ appName: "Fernhill" })).signInUrl).toBe("/sign-in");
