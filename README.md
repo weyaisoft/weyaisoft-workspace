@@ -146,6 +146,13 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   ports declared when the op takes a type variable; `wire` joins two ports there. A set step takes `from`, the output it
   sets, in place of a fixed value; a script may start with no steps, so its rules come first. Only one script sets a
   variable, so two buttons that change the same values start the same script.
+- Programs (`logic.ts`): words or numbers that follow the state, such as a greeting by the time of day or a count left
+  over, come from a program rather than a script. `create` with type `program` in the app's `logic` host makes one;
+  `add_rule` and `wire` with `program` in place of `script` put rules in it (their inputs bound to variables or wired from
+  its other rules); `add_output` gives it an output fed by one of its rules; and `bind` with `output`
+  (`<program>/<port>`) shows that output in a drawn capsule, such as a text's `{placeholder}`. The runtime works it out
+  again whenever a variable it reads changes, and every second while it reads the clock. `remove_logic` removes a
+  program's rule (with the wires into and out of it) or the whole program.
 - Look and words (`tools.ts`): `add_theme` adds a theme of the agent's own (every token the light theme has, checked for
   contrast in every theme), which `appearance.theme` on the app then uses; `create` with `stands_for` makes a tab a
   navigation entry for a page, drawn as chosen while that page shows; `set_text` adds a text entry of a capsule's own for
