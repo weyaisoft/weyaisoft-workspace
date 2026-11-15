@@ -118,7 +118,7 @@ export function readOptions(
   return { config, hooks: readHooks(hooks, caller) };
 }
 
-/** The five settings the component's flows read from a validated config, each from the setting its StorageSettings doc names. */
+/** The settings the component's flows read from a validated config, each from the setting its StorageSettings doc names. */
 export function storageSettings(config: AuthConfig): StorageSettings {
   const { sign_in_account: signIn, session_refresh: refresh } = config.rateLimits;
   return Object.freeze({
@@ -127,6 +127,7 @@ export function storageSettings(config: AuthConfig): StorageSettings {
     authEventsRetentionSeconds: config.authEvents.retentionSeconds,
     signInAccountLimit: Object.freeze({ limit: signIn.limit, windowSeconds: signIn.windowSeconds }),
     sessionRefreshLimit: Object.freeze({ limit: refresh.limit, windowSeconds: refresh.windowSeconds }),
+    secondFactor: Object.freeze({ enabled: config.secondFactor.enabled, required: config.secondFactor.required, passkeys: config.passkeys.enabled }),
   });
 }
 
@@ -149,6 +150,8 @@ export interface ComponentCtx {
 /** One ctx bound to the component, with the settings and hooks every mutation receives. */
 export interface Binding {
   query<Q extends AnyQuery>(query: Q, args: FunctionArgs<Q>): Promise<FunctionReturnType<Q>>;
+  /** The storage settings the binding sends with each mutation, for the one query that reads them (readSignInChallenge). */
+  readonly settings: StorageSettings;
   /** Runs a component mutation with the settings and hook handles added. `operation` names it in a refusal. */
   mutate<M extends AnyMutation>(operation: string, mutation: M, args: Omit<FunctionArgs<M>, "settings" | "hooks">): Promise<FunctionReturnType<M>>;
 }
@@ -174,6 +177,7 @@ export function bindComponent(ctx: ComponentCtx, settings: StorageSettings, hook
   let handles: Promise<HookHandles> | undefined;
   return Object.freeze({
     query: <Q extends AnyQuery>(query: Q, args: FunctionArgs<Q>) => ctx.runQuery(query, args) as Promise<FunctionReturnType<Q>>,
+    settings,
     async mutate<M extends AnyMutation>(operation: string, mutation: M, args: Omit<FunctionArgs<M>, "settings" | "hooks">) {
       if (typeof ctx.runMutation !== "function") {
         throw new TypeError(`${caller}: ${operation} writes, so it needs the ctx of a mutation, an action or an HTTP action; a query's ctx cannot run it`);

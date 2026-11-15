@@ -29,12 +29,15 @@ import {
   passkeyAssertion,
   passkeyRegistration,
   passkeyRemover,
+  failureBuckets,
+  pendingSlot,
   providerAccount,
   redirectFallbackEvent,
   replacedSession,
   revokeReason,
   secondFactorRemover,
   secondFactorStarter,
+  secondStepProof,
   signInProfile,
 } from "./validators.js";
 
@@ -50,8 +53,9 @@ export const completeSignIn = mutation({
     replaced: v.union(replacedSession, v.null()),
     newSessionId: v.string(),
     newNonceHash: v.string(),
+    pending: v.optional(v.union(pendingSlot, v.null())),
   },
-  handler: (ctx, { settings, hooks, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+  handler: (ctx, { settings, hooks, profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending }) =>
     flows.completeSignIn(
       mutationTransaction(ctx, settings, hooks),
       profile,
@@ -60,6 +64,7 @@ export const completeSignIn = mutation({
       replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
       newSessionId,
       newNonceHash,
+      pending ?? null,
     ),
 });
 
@@ -326,8 +331,9 @@ export const completeEmailSignIn = mutation({
     replaced: v.union(replacedSession, v.null()),
     newSessionId: v.string(),
     newNonceHash: v.string(),
+    pending: v.optional(v.union(pendingSlot, v.null())),
   },
-  handler: (ctx, { settings, hooks, proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+  handler: (ctx, { settings, hooks, proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending }) =>
     flows.completeEmailSignIn(
       mutationTransaction(ctx, settings, hooks),
       proof,
@@ -337,6 +343,7 @@ export const completeEmailSignIn = mutation({
       replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
       newSessionId,
       newNonceHash,
+      pending ?? null,
     ),
 });
 
@@ -378,8 +385,9 @@ export const passwordSignIn = mutation({
     replaced: v.union(replacedSession, v.null()),
     newSessionId: v.string(),
     newNonceHash: v.string(),
+    pending: v.optional(v.union(pendingSlot, v.null())),
   },
-  handler: (ctx, { settings, hooks, accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+  handler: (ctx, { settings, hooks, accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending }) =>
     flows.passwordSignIn(
       mutationTransaction(ctx, settings, hooks),
       accountId,
@@ -390,6 +398,7 @@ export const passwordSignIn = mutation({
       replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
       newSessionId,
       newNonceHash,
+      pending ?? null,
     ),
 });
 
@@ -403,8 +412,9 @@ export const completePasswordReset = mutation({
     replaced: v.union(replacedSession, v.null()),
     newSessionId: v.string(),
     newNonceHash: v.string(),
+    pending: v.optional(v.union(pendingSlot, v.null())),
   },
-  handler: (ctx, { settings, hooks, proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash }) =>
+  handler: (ctx, { settings, hooks, proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending }) =>
     flows.completePasswordReset(
       mutationTransaction(ctx, settings, hooks),
       proof,
@@ -414,6 +424,7 @@ export const completePasswordReset = mutation({
       replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
       newSessionId,
       newNonceHash,
+      pending ?? null,
     ),
 });
 
@@ -496,6 +507,42 @@ export const removeSecondFactor = mutation({
   args: { ...operationContext, remover: secondFactorRemover, emailJob: v.union(v.string(), v.null()) },
   handler: (ctx, { settings, hooks, remover, emailJob }) =>
     flows.removeSecondFactor(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), remover, emailJob !== null),
+});
+
+// The second step at sign-in (ARC-0116 to ARC-0118). The HTTP action opens the sealed cookie, hashes the binding, opens
+// the sealed secret and matches the code, hashes a backup code and verifies a passkey; a mutation receives the challenge
+// id, the binding's hash and the checked proof, never a binding, a code or a secret in the clear. completeSignInChallenge
+// may start the backup-code or enabled notice, so it takes `emailJob` as the second-factor writes do.
+export const completeSignInChallenge = mutation({
+  args: {
+    ...operationContext,
+    challengeId: v.string(),
+    bindingHash: v.string(),
+    proof: secondStepProof,
+    failureBuckets,
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+    emailJob: v.union(v.string(), v.null()),
+  },
+  handler: (ctx, { settings, hooks, challengeId, bindingHash, proof, failureBuckets, userAgent, replaced, newSessionId, newNonceHash, emailJob }) =>
+    flows.completeSignInChallenge(
+      mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)),
+      challengeId,
+      bindingHash,
+      proof,
+      failureBuckets,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
+});
+
+export const cancelSignInChallenge = mutation({
+  args: { ...operationContext, challengeId: v.string(), bindingHash: v.string() },
+  handler: (ctx, { settings, hooks, challengeId, bindingHash }) => flows.cancelSignInChallenge(mutationTransaction(ctx, settings, hooks), challengeId, bindingHash),
 });
 
 /** The transaction extras of a mutation that may start a notice: the email job's handle when there is one. */

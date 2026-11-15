@@ -46,6 +46,7 @@ export type ScheduledJob =
   | { readonly operation: "sweepInvitations" }
   | { readonly operation: "sweepEmailChallenges" }
   | { readonly operation: "sweepSecondFactors" }
+  | { readonly operation: "sweepSignInChallenges" }
   | { readonly operation: "sendEmailChallenge"; readonly challengeId: string };
 
 export interface Transaction extends OperationContext {
@@ -113,6 +114,22 @@ export interface StorageSettings {
   readonly signInAccountLimit: RateLimitSetting;
   /** rateLimits.session_refresh */
   readonly sessionRefreshLimit: RateLimitSetting;
+  /**
+   * Who is asked for a second step at sign-in (ARC-0117): secondFactor.enabled and secondFactor.required, and
+   * passkeys.enabled, which makes a passkey one of the methods. Read by the one decision every first factor's sign-in
+   * goes through, so a sign-in cannot skip it; an operation that signs in refuses to run without it.
+   */
+  readonly secondFactor: SecondFactorPolicy;
+}
+
+/** The settings the second step's decision reads (ARC-0117). */
+export interface SecondFactorPolicy {
+  /** secondFactor.enabled */
+  readonly enabled: boolean;
+  /** secondFactor.required */
+  readonly required: boolean;
+  /** passkeys.enabled */
+  readonly passkeys: boolean;
 }
 
 /**

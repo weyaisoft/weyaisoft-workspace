@@ -34,6 +34,7 @@ import type {
   CompleteEmailSignInOutcome,
   EmailChallengeInput,
   EmailProof,
+  PendingSlot,
   ReplacedSession,
   StartAddEmailOutcome,
   StartEmailChallengeOutcome,
@@ -45,12 +46,19 @@ import type { Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
 import { recentlyVerified, requireMaxAge } from "./passkey.js";
-import { completeSignIn, readReplaced } from "./signin.js";
+import { readReplaced, signInWithProfile } from "./signin.js";
 
 /** The provider id of an email account (review 15 section 2): its subject is the normalised address. */
 export const EMAIL_PROVIDER = "email";
 /** How long a challenge lives, in milliseconds (review 15 section 1). */
 export const EMAIL_CHALLENGE_LIFETIME_MS = 600_000;
+/**
+ * How long a notice row lives (review 16 section 16 point 3): a row that carries no code and no one-time link, the
+ * password_disabled notice and the second-factor notices, waits 7 days for the email job, since a notice is not
+ * time-sensitive and running a command while the server is stopped is a normal thing to do. The existing sweep removes
+ * it after that. A row carrying a code or a link keeps EMAIL_CHALLENGE_LIFETIME_MS.
+ */
+export const EMAIL_NOTICE_LIFETIME_MS = 7 * 24 * 3_600_000;
 /** The wrong codes a challenge takes: the fifth deletes it. */
 export const EMAIL_CODE_ATTEMPTS = 5;
 /** The key of the singleton cleanupJobs record that holds the id of the pending challenge sweep job. */
@@ -142,13 +150,14 @@ async function insertChallenge(
   emailLower: string,
   binding: string,
   extras: ChallengeExtras,
+  lifetimeMs: number = EMAIL_CHALLENGE_LIFETIME_MS,
 ): Promise<StartEmailChallengeOutcome> {
   // A new code voids the earlier ones (review 15 section 5): every earlier challenge of this address and purpose is
   // deleted in this operation, whichever browser asked, so at most one is live and the newest cookie names it.
   const earlier = await tx.query("emailChallenges", "by_emailLower", { eq: [emailLower] });
   for (const row of earlier) if (row.purpose === purpose) await tx.delete("emailChallenges", row._id);
 
-  const expiresAt = tx.now() + EMAIL_CHALLENGE_LIFETIME_MS;
+  const expiresAt = tx.now() + lifetimeMs;
   const challengeId = await tx.insert("emailChallenges", { purpose, emailLower, attempts: 0, binding, ...extras, expiresAt });
   await tx.schedule(0, { operation: "sendEmailChallenge", challengeId });
   await ensureEmailChallengeSweep(tx);
@@ -305,7 +314,7 @@ export async function startReverifyCode(tx: Transaction, sessionId: string, emai
  * matches it, and the job's claim deletes it as it sends the notice.
  */
 export async function startPasswordDisabledNotice(tx: Transaction, emailLower: string, userId: string): Promise<void> {
-  await insertChallenge(tx, "password_disabled", emailLower, "", { userId });
+  await insertChallenge(tx, "password_disabled", emailLower, "", { userId }, EMAIL_NOTICE_LIFETIME_MS);
 }
 
 /**
@@ -469,7 +478,8 @@ export async function provenChallenge(
  *    account, ends the session named in uat, creates the session, runs onSignIn and records sign_in, exactly as for a
  *    provider. When it made the user, sign_up is recorded; for a sign_up challenge the password row is inserted with the
  *    hash the challenge held, and password_set is recorded.
- * 7. On `signed_in` the challenge is deleted, so it works once; any other answer of completeSignIn leaves it as it was.
+ * 7. On `signed_in`, or `second_factor` when a second step applies (the address is proven either way), the challenge
+ *    is deleted, so it works once; any other answer of completeSignIn leaves it as it was.
  */
 export async function completeEmailSignIn(
   tx: Transaction,
@@ -480,6 +490,7 @@ export async function completeEmailSignIn(
   replaced: ReplacedSession | null,
   newSessionId: string,
   newNonceHash: string,
+  pending?: PendingSlot | null,
 ): Promise<CompleteEmailSignInOutcome> {
   const caller = "completeEmailSignIn";
   const given = readProof(proof);
@@ -506,21 +517,24 @@ export async function completeEmailSignIn(
   if (signingUp && (account !== undefined || proven.pendingPasswordHash === undefined)) return REFUSED;
   const user = account === undefined ? null : await tx.get("users", account.userId);
 
-  const outcome = await completeSignIn(tx, emailProfile(address, user), subject, agent, toReplace, sessionId, nonceHash);
-  if (outcome.outcome !== "signed_in") return outcome;
+  const firstFactor = given.kind === "code" ? "email_code" : "email_link";
+  const outcome = await signInWithProfile(tx, emailProfile(address, user), subject, agent, toReplace, sessionId, nonceHash, pending, firstFactor);
+  if (outcome.outcome !== "signed_in" && outcome.outcome !== "second_factor") return outcome;
+  // The address is proven whether the session is made now or after the second step, so the challenge is used up either way.
   if (account === undefined) {
-    await recordEvent(tx, { type: "sign_up", userId: outcome.userId });
+    const userId = outcome.outcome === "signed_in" ? outcome.userId : outcome.pending.userId;
+    await recordEvent(tx, { type: "sign_up", userId });
     if (signingUp) {
       const [created] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, address], limit: 1 });
       if (created === undefined) throw new Error("completeEmailSignIn: the new email account cannot be read back");
       await tx.insert("passwords", {
-        userId: outcome.userId,
+        userId,
         accountId: created._id,
         hash: proven.pendingPasswordHash as string,
         failedCount: 0,
         updatedAt: tx.now(),
       });
-      await recordEvent(tx, { type: "password_set", userId: outcome.userId });
+      await recordEvent(tx, { type: "password_set", userId });
     }
   }
   await tx.delete("emailChallenges", proven._id);

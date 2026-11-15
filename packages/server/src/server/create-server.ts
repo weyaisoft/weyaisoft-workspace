@@ -160,6 +160,7 @@ export function storageSettings(config: AuthConfig): StorageSettings {
     authEventsRetentionSeconds: config.authEvents.retentionSeconds,
     signInAccountLimit: Object.freeze({ limit: signIn.limit, windowSeconds: signIn.windowSeconds }),
     sessionRefreshLimit: Object.freeze({ limit: refresh.limit, windowSeconds: refresh.windowSeconds }),
+    secondFactor: Object.freeze({ enabled: config.secondFactor.enabled, required: config.secondFactor.required, passkeys: config.passkeys.enabled }),
   });
 }
 

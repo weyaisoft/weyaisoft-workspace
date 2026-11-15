@@ -14,6 +14,7 @@ describe("in-memory adapter", () => {
       authEventsRetentionSeconds: 7_776_000,
       signInAccountLimit: { limit: 10, windowSeconds: 600 },
       sessionRefreshLimit: { limit: 60, windowSeconds: 600 },
+      secondFactor: { enabled: false, required: false, passkeys: false },
     });
     const onSignIn = (): void => undefined;
     const adapter = createMemoryAdapter({ settings: { refreshReuseGraceSeconds: 0 }, hooks: { onSignIn } });

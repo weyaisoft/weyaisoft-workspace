@@ -111,6 +111,21 @@ const REQ_0020: Record<string, readonly string[]> = {
     "pendingSecretSealed?",
     "pendingCreatedAt?",
   ],
+  // Pending sign-in challenges (ARC-0116): a new table holding the binding's SHA-256, never the binding, and no token,
+  // code, secret or session id.
+  signInChallenges: [
+    "challengeId",
+    "userId",
+    "firstFactor",
+    "provider?",
+    "providerUserId?",
+    "bindingHash",
+    "attempts",
+    "redirect?",
+    "setupOnly",
+    "expiresAt",
+    "createdAt",
+  ],
 };
 
 /** ARC-0005's indexes, with ARC-0045's admin indexes, the search's among them; every table also has Convex's own creation-time index. */
@@ -134,6 +149,7 @@ const ARC_0005_INDEXES: Record<string, Record<string, readonly string[]>> = {
   emailChallenges: { by_linkHash: ["linkHash"], by_emailLower: ["emailLower"], by_expiresAt: ["expiresAt"], by_userId: ["userId"] },
   passwords: { by_accountId: ["accountId"] },
   secondFactors: { by_userId_kind: ["userId", "kind"], by_confirmedAt_createdAt: ["confirmedAt", "createdAt"] },
+  signInChallenges: { by_challengeId: ["challengeId"], by_expiresAt: ["expiresAt"], by_userId: ["userId"] },
 };
 
 function exported(table: string): { fields: string[]; indexes: Record<string, string[]> } {
@@ -242,6 +258,8 @@ describe("component boundary", () => {
         "consumeBackupCode",
         "regenerateBackupCodes",
         "removeSecondFactor",
+        "completeSignInChallenge",
+        "cancelSignInChallenge",
       ].map((name) => [name, "public mutation" as const]),
     ),
     queries: Object.fromEntries(
@@ -267,12 +285,13 @@ describe("component boundary", () => {
         "previewInvitation",
         "readPassword",
         "readSecondFactor",
+        "readSignInChallenge",
       ].map(
         (name) => [name, "public query" as const],
       ),
     ),
     jobs: Object.fromEntries(
-      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations", "sweepEmailChallenges", "sweepSecondFactors"].map((name) => [
+      ["cleanupBatch", "sweepRateLimits", "sweepAuthEvents", "sweepSessions", "sweepAuthCodes", "organizationCleanupBatch", "sweepInvitations", "sweepEmailChallenges", "sweepSecondFactors", "sweepSignInChallenges"].map((name) => [
         name,
         "internal mutation" as const,
       ]),
@@ -425,8 +444,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(56);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(21);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(58);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(22);
     expect(generatedFunctions()).toEqual(expected);
   });
 });
