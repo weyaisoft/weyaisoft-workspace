@@ -201,8 +201,8 @@ class Providers:
         self.store, self.permissions, self.run, self.clock, self.emit = store, permissions, run, clock, emit
         self.environ = dict(os.environ if environ is None else environ)
         self.lock = threading.Lock()
-        self.asks = {}  # ask_id -> {caller, identity}: the claim made with the ask, while the owner has not answered
-        self.queue = {}  # ask_id -> {caller, provider, target, text, unsure, due}
+        self.asks = {}  # ask_id -> {caller, token, identity}: the claim made with the ask, while the owner has not answered
+        self.queue = {}  # ask_id -> {caller, token, provider, target, text, unsure, due}
         self.wake, self.stopping, self.thread = threading.Event(), threading.Event(), None
 
     # Records.
@@ -257,10 +257,17 @@ class Providers:
         return {"provider": record["id"] if record else None, "target": target, "repo": repo, "env": env,
                 "header": canonical.rstrip("=")}
 
-    def destination(self, caller, identity):
-        """(provider id, target) an answer to caller goes to: its live principal record's answer_to when set, else the
-        thread or pane identity claims; None when the caller is no longer live or neither names one."""
+    def live(self, caller, token=None):
+        """caller's live principal record; with token (the token_sha256 an ask was made under), only while that token
+        is still the one issued, so a token revoked or issued again since the ask gets nothing."""
         record = tokens.record_for(self.store, caller)
+        return record if record is not None and token in (None, record["fields"]["token_sha256"]) else None
+
+    def destination(self, caller, identity, token=None):
+        """(provider id, target) an answer to caller goes to: its live principal record's answer_to when set, else the
+        thread or pane identity claims; None when the caller (or the token the ask was made under) is no longer live
+        or neither names one."""
+        record = self.live(caller, token)
         if record is None:
             return None
         answer_to = record["fields"].get("answer_to")
@@ -276,11 +283,13 @@ class Providers:
         """A call by caller, from the agent identity names, is waiting for the owner on ask_id. The claim is bound here,
         once: only caller's own pending ask is recorded, and never again with another identity."""
         pending = self.permissions.pending()  # Read before our lock; asks that ended unanswered are dropped here.
+        record = self.live(caller)
         with self.lock:
             for gone in [k for k in self.asks if k not in pending]:
                 del self.asks[gone]
-            if ask_id in pending and pending[ask_id]["caller"] == caller:
-                self.asks.setdefault(ask_id, {"caller": caller, "identity": identity})
+            if record is not None and ask_id in pending and pending[ask_id]["caller"] == caller:
+                self.asks.setdefault(ask_id, {"caller": caller, "token": record["fields"]["token_sha256"],
+                                              "identity": identity})
 
     def answered(self, caller, ask_id, answer):
         """the owner answered ask_id (core/answers.py's listener): queue one delivery when the asker's host takes one."""
@@ -288,7 +297,7 @@ class Providers:
             asked = self.asks.pop(ask_id, None)
         if asked is None or asked["caller"] != caller:
             return
-        where = self.destination(caller, asked["identity"])
+        where = self.destination(caller, asked["identity"], asked["token"])
         record = self.record(where[0]) if where else None
         if record is None or record["fields"]["answer_capability"] not in ANSWER:
             return  # No answer-back for this host: the agent waits through the answer tool.
@@ -297,8 +306,8 @@ class Providers:
         with self.lock:
             if ask_id in self.queue:
                 return
-            self.queue[ask_id] = {"caller": caller, "provider": record["id"], "target": where[1],
-                                  "text": text, "unsure": False, "due": self.clock()}
+            self.queue[ask_id] = {"caller": caller, "token": asked["token"], "provider": record["id"],
+                                  "target": where[1], "text": text, "unsure": False, "due": self.clock()}
         self.wake.set()
 
     def status(self, caller, identity):
@@ -347,8 +356,8 @@ class Providers:
         record = self.record(d["provider"])
         if record is None or record["fields"]["answer_capability"] not in ANSWER:
             return "dropped", "the provider record is gone or sends nothing"
-        if tokens.record_for(self.store, d["caller"]) is None:
-            return "dropped", "the caller's token was revoked"
+        if self.live(d["caller"], d["token"]) is None:
+            return "dropped", "the caller's token was revoked or issued again since the ask"
         f, cmd = record["fields"], self.command(record)
         if cmd is None:
             return "dropped", "the provider record names no command"

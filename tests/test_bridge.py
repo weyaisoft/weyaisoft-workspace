@@ -297,6 +297,18 @@ class BridgeTests(unittest.TestCase):
         sends = [c["argv"] for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]]
         self.assertEqual(sends, [["thread", "send", "thread-test-1", "-"]])
 
+    def test_no_answer_is_sent_for_an_ask_made_under_a_token_issued_again_since(self):
+        """Issuing alpha's token again ends the old one: answers to asks made under it are not sent, whether the owner
+        answers before (queued) or after the new token is issued."""
+        bridge = self.bridge(self.alpha, {"T3CODE_THREAD_ID": "thread-test-1"})
+        queued, later = self.ask(bridge), bridge.call("delete", {"node": "button.ping"})["ask_id"]
+        self.owner(queued)
+        tokens.issue(self.store, "alpha", "agent")
+        self.owner(later)
+        self.assertEqual(self.providers.step(), {queued: "dropped"})
+        self.assertEqual(self.providers.step(), {})
+        self.assertFalse([c for c in self.calls("t3") if c["argv"][:2] == ["thread", "send"]])
+
     def test_answer_to_overrides_the_claimed_thread_or_pane(self):
         """in_herdr (answer_to its pane) claims in_t3's thread, and in_t3 (answer_to its thread) claims in_herdr's
         pane: each answer goes where the owner bound it."""

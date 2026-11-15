@@ -39,7 +39,8 @@ Claude and Codex variable.
   own pending ask; a later header, or the same ask named again with another claim, never moves it. The line names
   the asking agent (`{agent}`, its principal name), so an answer that reaches the wrong thread shows whose it is. A
   principal's `answer_to` (set only by the owner with `scripts/hud_tokens.py issue NAME --answer-to PROVIDER TARGET`)
-  overrides the claim when present. A revoked token's queued answer is dropped. Host commands get the service's
+  overrides the claim when present. An answer to an ask made under a token since revoked or issued again is not
+  sent (review B loop 2). Host commands get the service's
   environment without `SYNAPSE_HUD_*`/`hud_*`, so the token never reaches t3 or herdr.
   `bridge/.npmrc` sets `ignore-scripts=true` (no locked package has an install script).
 - **Review B loop 1**: `hud_tokens.py issue --answer-to` refuses, in plain words, a provider that sends no answers
@@ -55,6 +56,10 @@ Claude and Codex variable.
   `npm config get ignore-scripts --prefix bridge` from the repo root is `true` (the project `.npmrc` is read).
   `run_hidden(['t3.cmd', '--version'])` and `run_hidden(['herdr', '--version'])` with a fake `SYNAPSE_HUD_TOKEN` set
   answer `t3 v0.1.7` and `herdr 0.9.5`, so the scrubbed environment still runs both.
+- **Review B loop 2**: an ask records the SHA-256 of the token it was made under, and an answer is queued and sent
+  only while that is still the principal's live token. Before this, issuing a name's token again (which ends the old
+  one) let answers to the old token's asks go out. `test_no_answer_is_sent_for_an_ask_made_under_a_token_issued_again_since`
+  covers both a queued answer and one given after the new token.
 
 ## Host commands on this PC (read-only checks: `--help`, `--version`, `herdr api schema --json`)
 
