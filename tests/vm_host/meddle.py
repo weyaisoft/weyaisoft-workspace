@@ -4,8 +4,8 @@ only (run.ps1 step meddle), once, then exits; what it saw goes to C:/hud/meddle.
                    host's wait for the real click's raw input)
   move DELAY DX    DELAY s after the button goes down, moves the cursor DX right with mouse_event (injected raw input)
   setpos DELAY DX  the same with SetCursorPos (no raw input at all)
-  post TITLE       as soon as the primary button is let go, posts a click at the cursor straight to the page of the
-                   HUD window titled TITLE (WM_LBUTTONDOWN and WM_LBUTTONUP to its WebView2 input window: no raw input,
+  post DOCK        as soon as the primary button is let go, posts a click at the cursor straight to the page of the
+                   HUD window of dock DOCK (WM_LBUTTONDOWN and WM_LBUTTONUP to its WebView2 input window: no raw input,
                    and it reaches a click-through window too); review B loop 3
 Logs the cursor when the button went down, before and after its own move, and when the button came up."""
 import ctypes
@@ -52,7 +52,8 @@ log(f"down at {cursor()}")
 if mode == "post":
     wait(lambda: not held())
     x, y = cursor()
-    top = user32.FindWindowW(None, sys.argv[2])
+    title = f"Synapse HUD {sys.argv[2]}"
+    top = user32.FindWindowW(None, title)
     found = []
     each = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
 
@@ -65,7 +66,7 @@ if mode == "post":
 
     user32.EnumChildWindows(top, each(child), 0)
     if not found:
-        log(f"up at {(x, y)}; no page input window under '{sys.argv[2]}' (0x{top or 0:x})")
+        log(f"up at {(x, y)}; no page input window under '{title}' (0x{top or 0:x})")
         sys.exit(1)
     pt = wt.POINT(x, y)
     user32.ScreenToClient(found[0], ctypes.byref(pt))
@@ -73,7 +74,7 @@ if mode == "post":
     for msg, wp in ((0x0200, 0), (0x0201, 1), (0x0202, 0)):  # WM_MOUSEMOVE, WM_LBUTTONDOWN (MK_LBUTTON), WM_LBUTTONUP
         user32.PostMessageW(found[0], msg, wp, lp)
         time.sleep(0.03)
-    log(f"up at {(x, y)}; posted a click at client {(pt.x, pt.y)} to 0x{found[0]:x} in '{sys.argv[2]}'")
+    log(f"up at {(x, y)}; posted a click at client {(pt.x, pt.y)} to 0x{found[0]:x} in '{title}'")
 elif mode == "click":
     wait(lambda: not held())
     log(f"up at {cursor()}; clicking there with mouse_event")
