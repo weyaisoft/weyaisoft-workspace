@@ -345,3 +345,29 @@ describe("TST-0183: turning two-step sign-in on, replacing the authenticator, ne
     for (const needle of [secret, ...codes, ...regenerated, ...codes.map((code) => code.replace("-", ""))]) expect(everything).not.toContain(needle);
   });
 });
+
+describe("GET /me's secondFactor member (TST-0185)", () => {
+  const me = async (world: World, who: Signed) => {
+    const response = await world.handle(request(world, "/me", { bearer: who.token }));
+    expect(response.status).toBe(200);
+    return (await json(response)).secondFactor;
+  };
+
+  it("carries the authenticator, the codes left and enabledAt for a person with one, and no enabledAt for one without", async () => {
+    const { world } = await secondFactorWorld();
+    const ada = await signIn(world);
+    expect(await me(world, ada)).toEqual({ authenticator: false, backupCodesRemaining: 0 });
+    await started(world, ada);
+    // An unconfirmed set-up is no authenticator yet.
+    expect(await me(world, ada)).toEqual({ authenticator: false, backupCodesRemaining: 0 });
+    const bob = await signIn(world);
+    await enabled(world, bob);
+    expect(await me(world, bob)).toEqual({ authenticator: true, backupCodesRemaining: 10, enabledAt: factors(world, bob.userId)[0]?.confirmedAt });
+  });
+
+  it("carries the member while secondFactor.enabled is off", async () => {
+    const { world } = await secondFactorWorld({ enabled: false });
+    const ada = await signIn(world);
+    expect(await me(world, ada)).toEqual({ authenticator: false, backupCodesRemaining: 0 });
+  });
+});
