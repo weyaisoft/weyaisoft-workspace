@@ -200,11 +200,11 @@
     },
     {
       "id": "IMP-0004",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Scaffold the project",
       "description": "The .venv with exact pins, the package layout of ARC-0002, unittest run fail-fast, scripts/hud_service start, stop and status (hidden), and the build, test and run line in CLAUDE.md.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -253,9 +253,19 @@
         {
           "revision": 3,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 4,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0004-scaffold: pinned .venv, ARC-0002 package layout, fail-fast unittest, hidden hud_service start, stop and status, build line in CLAUDE.md and AGENTS.md."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/scaffold.md",
+          "check": "unittest discover -s tests -f ran 6 tests OK (pins match requirements.txt; mutex, state file and stop logic; hidden start, status, stop round trip), and scripts/hud_service.py start, status and stop on a temporary runtime folder returned started, running, stopped, then not running.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0005",

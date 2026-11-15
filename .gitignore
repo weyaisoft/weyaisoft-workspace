@@ -14,3 +14,6 @@ __pycache__/
 
 /.fleet/python
 /.claude/settings.local.json
+
+/.venv/
+/runtime/
