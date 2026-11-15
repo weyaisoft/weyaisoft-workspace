@@ -81,6 +81,47 @@ The active organisation with the user's role and permissions in it, and the user
 
 > **Call `reload()` from a user action**, such as a click on a Retry button. Never call it from an effect that runs on every render, and never because `failed` is `true`: that would retry a failing request in a loop. `reload()` does nothing when signed out or while a load is in flight, and it is the same function on every render.
 
+## Recent confirmation in your own actions
+
+An action of your own, such as deleting a workspace or exporting data, can ask for a recent confirmation of identity. Your server decides how recent. The browser asks the person to confirm when it is not.
+
+**The `vat` claim.** The access token carries `vat`, the session's last confirmation of identity in whole seconds since the epoch. It is left out for a session that was never confirmed, and an older verifier ignores it. Apps read it as `verifiedAt`: milliseconds since the epoch, or `null` when the session was never confirmed. `getAuth`'s signed-in state carries `verifiedAt`, and on Convex so does `getEvoIdentity`'s identity (see [Convex](convex.md#recent-confirmation-in-your-own-functions)). The claim is part of the token's size budget (see [the security model](security-model.md#two-step-sign-in)).
+
+**On your server.** `requireRecentVerification(state, { maxAgeSeconds })` from `@evo-auth/core` takes the state `getAuth` returned, or any object with a `verifiedAt`. It returns `{ ok: true }`, or `{ ok: false, error: "reverification_required", maxAgeSeconds }` for a person who is signed out, was never confirmed, or confirmed longer ago than `maxAgeSeconds`. Ages are compared in whole seconds. `maxAgeSeconds` is a whole number from 60 to 3600, the bounds of `reverification.maxAgeSeconds`; anything else, such as milliseconds by mistake, throws a `TypeError` that names it.
+
+```ts mount=node
+import { type GetAuth, requireRecentVerification } from "@evo-auth/core";
+
+export async function deleteWorkspace(getAuth: GetAuth, request: Request) {
+  const auth = await getAuth(request);
+  if (auth.state !== "signed-in") return { ok: false, error: "unauthenticated" } as const;
+  const recent = requireRecentVerification(auth, { maxAgeSeconds: 300 });
+  if (!recent.ok) return recent;
+  // The person confirmed their identity within the last 5 minutes: delete the workspace here.
+  return { ok: true } as const;
+}
+```
+
+**An app's own action does not use the confirmation up.** The check reads the token and writes nothing, so the person is asked again only when your window has passed. Using the confirmation up applies only to Evo Auth's own changes to a way in, such as adding a passkey or turning on two-step sign-in.
+
+**In the browser.** `useReverification(fn, { title?, description? })` returns a wrapped function. It calls `fn`. When `fn` answers `{ ok: false, error: "reverification_required" }` (the helper's answer, passed through your own server function), or throws an error whose `data.code` is `reverification_required` (what the Convex helper throws), it opens the confirm-identity dialog. Once the person has confirmed, it refreshes the token, so the new token's `vat` is current, and calls `fn` once more. That second result is returned as it is, a thrown error included, so a second refusal reaches your code. If the dialog is closed without a confirmation, the first refusal is returned. Anything else from the first call is returned or thrown unchanged.
+
+```tsx
+import { useReverification } from "@evo-auth/react";
+
+export function DeleteWorkspaceButton({ deleteWorkspace }: { deleteWorkspace: () => Promise<{ ok: boolean }> }) {
+  const guarded = useReverification(deleteWorkspace, {
+    title: "Confirm it's you to delete this workspace",
+    description: "Deleting a workspace cannot be undone.",
+  });
+  return <button onClick={() => void guarded()}>Delete workspace</button>;
+}
+```
+
+`title` and `description` are shown in the dialog as plain text, never as markup. Leave either out and the neutral default stands: "Confirm it's you to continue" and "{app} needs a recent confirmation that it's you before this." The dialog is the one `UserProfile` uses. `AuthProvider` shows it once for the whole app, so an app that uses the hook adds no component. With no dialog mounted the hook cannot ask, and returns the first refusal.
+
+**How a confirmation reaches the token.** The JSON routes that confirm identity (a passkey, a password, an emailed code, and an authenticator or backup code) check the caller's own refresh cookie before any work, answer `401 invalid_refresh` without it, and answer `{ done, accessToken, expiresAt }` through a token refresh, so the new token carries the new `vat` at once. A confirmation through a provider ends in a redirect, and the page refreshes its token when it returns.
+
 ## Buttons and gates
 
 | Component | What it does |

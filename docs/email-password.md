@@ -33,6 +33,21 @@ Then set `EVO_AUTH_PASSWORD_PEPPER` where the auth endpoints run (see [The peppe
 ## The password rules
 
 - At least `password.minLength` characters, each Unicode code point counting as one. The default is 15, which is what NIST SP 800-63B-4 asks for when the password is the only factor. It allows 8 when the password is one of several factors. The setting accepts 8 to 128.
+  **The minimum does not drop by itself.** `password.minLength` already goes down to 8, and NIST's 8 applies only when a second factor is required (`secondFactor.required`, see [Two-step sign-in](second-factor.md)). Turning two-step sign-in on, or even requiring it, leaves the minimum where you set it. The app chooses:
+
+  ```ts mount=node
+  import { type EmailSender, validateConfig } from "@evo-auth/core";
+
+  declare const send: EmailSender;
+
+  export default validateConfig({
+    publicUrl: "https://app.example.com/auth",
+    email: { sender: send },
+    emailAuth: { password: true },
+    secondFactor: { enabled: true, required: true },
+    password: { minLength: 8 },
+  });
+  ```
 - At most 128 characters. This is fixed.
 - No composition rules, so no demand for capitals, digits or symbols, and no periodic expiry.
 - With `password.breachCheck` on, a new password found in the Pwned Passwords list is refused. Only the first 5 hexadecimal characters of the password's SHA-1 leave the server, with padding asked for, and the service needs no account. When the service cannot be reached, answers with anything but 200 or takes longer than 10 seconds, the check is skipped, the password is accepted and `password.breach_check_unavailable` is logged.
@@ -61,11 +76,11 @@ The route is mounted only while both settings are on. It hashes the password for
 
 ## Signing in
 
-`POST {basePath}/email/sign-in/password` takes `{ "email", "password" }`. A right password signs in, and the answer is the one `POST {basePath}/token` gives. Everything else is the same `400 invalid_request` with the reason `invalid_credentials`: an unknown address, a wrong password, an address with no password and a password that has been turned off. Every refused sign-in does the same work for every address: the password is checked against a dummy hash when there is none to check, and one storage operation records the failure.
+`POST {basePath}/email/sign-in/password` takes `{ "email", "password" }`. A right password signs in, and the answer is the one `POST {basePath}/token` gives. For a user who has a second factor, or under `secondFactor.required`, a right password signs nobody in yet: the answer is `200 { "secondFactor": { … } }` and a pending sign-in cookie, and the session comes after the second step (see [Two-step sign-in](second-factor.md#the-step-in-between)). Everything else is the same `400 invalid_request` with the reason `invalid_credentials`: an unknown address, a wrong password, an address with no password and a password that has been turned off. Every refused sign-in does the same work for every address: the password is checked against a dummy hash when there is none to check, and one storage operation records the failure.
 
 ## Resetting a password
 
-`POST {basePath}/email/reset/request` takes `{ "email" }` and answers `200 { "sent": true }` for every address. The `reset_password` message, with a code, goes only to an address that has an email account whose user may sign in. `POST {basePath}/email/reset/complete` takes `{ "code", "password" }` in the browser that asked. A right code and an acceptable password set the password, clear any failed count and any turned-off state, end every other session of the user with the reason `credential_changed` and sign this browser in. A wrong code, a used or expired one, or a missing cookie is the generic `400 invalid_request`, and the password rules and the hash are not run. A reset also gives a first password to a person who had only signed in by code.
+`POST {basePath}/email/reset/request` takes `{ "email" }` and answers `200 { "sent": true }` for every address. The `reset_password` message, with a code, goes only to an address that has an email account whose user may sign in. `POST {basePath}/email/reset/complete` takes `{ "code", "password" }` in the browser that asked. A right code and an acceptable password set the password, clear any failed count and any turned-off state, end every other session of the user with the reason `credential_changed` and sign this browser in. A wrong code, a used or expired one, or a missing cookie is the generic `400 invalid_request`, and the password rules and the hash are not run. A reset also gives a first password to a person who had only signed in by code. When a second step applies to the user, the reset still saves the new password and ends the other sessions, but it does not sign this browser in: the answer is `200 { "secondFactor": { … } }`, and the person signs in after the second step.
 
 ## Changing a password, and the address
 
@@ -80,6 +95,8 @@ Adding or changing an address, and setting or changing a password, first need a 
 
 - `POST {basePath}/email/reverify/password` takes `{ "password" }`. It never accepts a password that is turned off, and a wrong one counts as a failed sign-in.
 - `POST {basePath}/email/reverify/code` takes `{}` and sends a `reverify` code to the person's own address. `POST {basePath}/email/reverify/verify` takes `{ "code" }` in the session that asked, with five tries.
+
+A person with a confirmed authenticator is the exception: the password, a provider and an emailed code are refused for them, and they confirm with a passkey, an authenticator code or a backup code (see [Two-step sign-in](second-factor.md#confirming-identity)).
 
 The dialog in `UserProfile` offers what the person has, in this order: a passkey, their password, a provider, an emailed code. One confirmation covers one change. It is used up when the change starts, so of two changes sent together on one confirmation the second answers `reverification_required`, and a new `/email/add` voids the user's earlier `verify_address` challenges. Removing a passkey or unlinking an account does not use it up: removals keep using the recent window (`reverification.maxAgeSeconds`).
 
