@@ -447,6 +447,10 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
     await shot(page, "REQ-0190-A11c");
     await cancelDialog(page);
 
+    // Parked for the config change: open a page again before signing out.
+    await pageP.goto("/profile");
+    await expect(twoStepSection(pageP)).toBeVisible({ timeout: 30_000 });
+    await settle(pageP);
     await signOut(pageP, nameOf(p));
     await toPasswordStep(pageP, p);
     await pageP.getByLabel("Password", { exact: true }).fill(pp);
