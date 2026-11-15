@@ -72,8 +72,10 @@ export async function sealSignInCookie(ctx: SignInCookieContext, value: SignInCo
 }
 
 /**
- * Opens the cookie, or answers null for every refusal alike: no value, an expired, malformed, truncated or tampered one,
- * one sealed under another name or key, a payload of another shape, or a sealed exp that differs from the clear one.
+ * Opens the cookie, or answers null for every refusal alike: no value, a malformed, truncated or tampered one, one sealed
+ * under another name or key, a payload of another shape, or a sealed exp that differs from the clear one. The time is not
+ * checked here: the stored challenge's expiry decides, so a cookie that opens and matches after its ten minutes reaches
+ * storage and verify answers challenge_expired (review 16 section 15 point 2), while the GET answers the generic 404.
  */
 export async function openSignInCookie(ctx: SignInCookieContext, value: unknown): Promise<SignInCookieValue | null> {
   if (typeof value !== "string") return null;
@@ -82,7 +84,6 @@ export async function openSignInCookie(ctx: SignInCookieContext, value: unknown)
   const clear = value.slice(0, dot);
   if (!CLEAR_EXP.test(clear)) return null;
   const clearExp = Number(clear);
-  if (Math.floor(ctx.nowMs / 1000) >= clearExp) return null;
   const text = await open(ctx.key, ctx.cookieName, value.slice(dot + 1));
   if (text === null) return null;
   let parsed: unknown;
