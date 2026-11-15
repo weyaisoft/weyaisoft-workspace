@@ -3,7 +3,7 @@
   "parent_id": "store.templates",
   "kind": "button",
   "label": "Program button",
-  "description": "The program button template: each most used app the Programs dock fills itself with is a copy, {name} and {program} filled from the app (REQ-0025).",
+  "description": "Starts {name}, or brings it to the front if it is open.",
   "order": 3,
   "owner": "synapse",
   "lifetime": null,

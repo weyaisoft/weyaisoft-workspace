@@ -132,6 +132,8 @@ class FillTests(unittest.TestCase):
         self.assertIsNone(self.store.get("hud.programs.fill"))
         calc = self.store.get("hud.programs.calculator")
         self.assertEqual(calc["fields"]["icon"], "icon.app.calculator")
+        self.assertEqual((calc["label"], calc["description"]),
+                         ("Calculator", "Starts Calculator, or brings it to the front if it is open."))  # Its tooltip.
         icon = self.store.get("icon.app.calculator")["fields"]["source"]
         self.assertTrue((self.dir / "assets" / icon["file"]).is_file())
         self.assertEqual(calc["fields"]["behaviour"], "hud.programs.calculator.press")
