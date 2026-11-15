@@ -83,11 +83,14 @@ def frame(dock, work, scale, sizing, size):
     return out
 
 
-def from_page(drawn, work, scale):
+def from_page(drawn, work, scale, dock=None):
     """The window: the box the page reports (dock with its menu or tooltip, page pixels in the work area), in device
-    pixels, kept inside the work area."""
-    return inside([work[0] + round(drawn["x"] * scale), work[1] + round(drawn["y"] * scale),
-                   max(1, round(drawn["width"] * scale)), max(1, round(drawn["height"] * scale))], work)
+    pixels, kept inside the work area. Given the dock's rect (device px) and drawn for its frame, the box is put where
+    it reaches from the dock, so the dock sits exactly at its rect (its frame is in whole page px)."""
+    f = drawn.get("frame") if dock else None
+    x, y = (dock[0] + round((drawn["x"] - f["x"]) * scale), dock[1] + round((drawn["y"] - f["y"]) * scale)) if f \
+        else (work[0] + round(drawn["x"] * scale), work[1] + round(drawn["y"] * scale))
+    return inside([x, y, max(1, round(drawn["width"] * scale)), max(1, round(drawn["height"] * scale))], work)
 
 
 def moved_offsets(placement, dx, dy, scale=1.0):

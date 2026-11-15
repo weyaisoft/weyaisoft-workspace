@@ -49,6 +49,17 @@ class Placement(unittest.TestCase):
         self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
                                      [300, 60])["size"], {"width": 300, "height": 60})
 
+    def test_the_window_sits_on_the_dock_to_the_device_pixel(self):
+        """VM at 150%: Programs let go flush right in edit mode at x 1067 (213 wide) showed at 1066, a pixel short of
+        the edge: the dock's place went to the page in whole page px (711) and came back as 1066.5, rounded down. The
+        window is placed from the dock's own device rect, plus how far the page's box reaches beyond it."""
+        work, dock = [0, 0, 1280, 740], [1067, 626, 213, 114]
+        frame = place.frame(dock, work, 1.5, {}, dock[2:])
+        drawn = {"x": frame["x"], "y": frame["y"], "width": 142, "height": 76, "frame": frame}
+        self.assertEqual(place.from_page(drawn, work, 1.5, dock), dock)
+        above = {**drawn, "y": frame["y"] - 200, "height": 276}  # A menu opened above it: the dock stays put.
+        self.assertEqual(place.from_page(above, work, 1.5, dock), [1067, 626 - 300, 213, 414])
+
     def test_a_dock_beside_another_follows_it_as_it_grows(self):
         """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
         dock, which sat at a fixed offset. Placed beside Control, it moves along instead, gap apart."""

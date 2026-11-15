@@ -653,7 +653,7 @@ class Host:
             return
         if drawn.get("frame") != frame:
             return  # Drawn for an older frame: the draw for this one is on its way.
-        rect = place.from_page(drawn, work, scale)
+        rect = place.from_page(drawn, work, scale, dock)
         if not window.want:
             return
         if not window.visible and window.shown_before:
