@@ -19,9 +19,11 @@ exit code when it ends.
 program.close: the program's own windows are asked to close as their own close button would (WM_CLOSE): it is never
 killed, so unsaved work still asks, and what it started (a launcher's games) is left alone. A script has no window: a
 script's processes are its interpreter running that file (not an editor that has it open); its process tree is asked
-to end (taskkill), and only what is still there after `program.end_wait_s` is ended. The tree is taken once, each
-process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning before it is the menu entry's
-confirmation line (REQ-0006), not code.
+to end (taskkill), and only what is still there after `program.end_wait_s` is ended. A script's processes are those
+whose command line runs it: cmd's /c or /k command starts with it, PowerShell's -File names it (or it is the first
+argument), Python's script argument is it (not a -m or -c run such as IDLE editing it). The tree is taken once, each
+process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning
+before it is the menu entry's confirmation line (REQ-0006), not code.
 
 How long to wait for a started program's first window before bringing it to the front, and for a script to end, are
 the `program` setting's front_wait_s and end_wait_s (the behaviour kind declares it), resolved at the element.
@@ -45,8 +47,10 @@ from .capabilities import Capability
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 SCRIPTS = (".ps1", ".bat", ".cmd", ".py")
-INTERPRETERS = {".ps1": ("powershell.exe", "pwsh.exe"), ".bat": ("cmd.exe",), ".cmd": ("cmd.exe",),
-                ".py": ("python", "pythonw", "py.exe", "pyw.exe")}  # exe names (or how they start) running a script
+INTERPRETERS = {".ps1": ("powershell", ("powershell.exe", "pwsh.exe")), ".bat": ("cmd", ("cmd.exe",)),
+                ".cmd": ("cmd", ("cmd.exe",)),
+                ".py": ("python", ("python", "pythonw", "py.exe", "pyw.exe"))}  # how each exe name (start) runs one
+PYTHON_VALUE_OPTIONS = ("-W", "-X", "--check-hash-based-pycs")
 CMD_SPECIAL = re.compile(r'["&|<>^%!()\r\n]')
 CMD_QUOTE = re.compile(r"[\s,;=]")
 LOCAL_DRIVE = re.compile(r"^[A-Za-z]:$")
@@ -133,6 +137,39 @@ def command(inputs, python=sys.executable):
 
 def _norm(path):
     return os.path.normcase(os.path.normpath(path))
+
+
+def _script_arg(runner, cmdline):
+    """The script an interpreter's command line (as psutil splits it) runs, or None. cmd's is the rest of the line
+    after /c or /k, the script's path at its start (cmd's own quoting does not survive the split)."""
+    args = cmdline[1:]
+    if runner == "cmd":
+        at = next((i for i, a in enumerate(args) if a.lower() in ("/c", "/k")), None)
+        return " ".join(args[at + 1:]) if at is not None else None
+    if runner == "powershell":
+        at = next((i for i, a in enumerate(args[:-1]) if len(a) > 1 and "-file".startswith(a.lower())), None)
+        if at is not None:
+            return args[at + 1]
+        return args[0] if args and not args[0].startswith("-") else None
+    rest = iter(args)
+    for a in rest:
+        if a in PYTHON_VALUE_OPTIONS:
+            next(rest, None)
+        elif a.startswith(("-c", "-m")):
+            return None  # Runs code or a module (IDLE, an editor's tool), not a script.
+        elif not a.startswith("-") or a == "-":
+            return a
+    return None
+
+
+def _runs(runner, cmdline, target):
+    arg = _script_arg(runner, cmdline)
+    if arg is None:
+        return False
+    if runner == "cmd":
+        line = os.path.normcase(arg)
+        return line == target or line.startswith(target + " ")
+    return _norm(arg) == target
 
 
 class System:
@@ -260,9 +297,9 @@ class Programs:
                     if (self.system.package_family(pid) or "").lower() == family}
         target = _norm(inputs["program"])
         if is_script(inputs):
-            runners = INTERPRETERS[Path(target).suffix]
+            runner, names = INTERPRETERS[Path(target).suffix]
             return {pid for pid, exe, cmdline in self.system.processes()
-                    if Path(exe).name.lower().startswith(runners) and any(_norm(a) == target for a in cmdline[1:])}
+                    if Path(exe).name.lower().startswith(names) and _runs(runner, cmdline, target)}
         return {pid for pid, exe, _ in self.system.processes() if exe and _norm(exe) == target}
 
     def open_pids(self, inputs):
@@ -279,7 +316,7 @@ class Programs:
 
     def start(self, ctx):
         inputs, key = ctx.inputs, self.identity(ctx.inputs)
-        settings = ctx.settings().get("program", {})
+        settings = ctx.settings()["program"]  # The behaviour kind's defaults, under any value set above.
         open_pids = self.open_pids(inputs)  # First: one this capability started is still brought forward.
         if open_pids:
             front = self.system.front(open_pids, 0)
@@ -307,7 +344,7 @@ class Programs:
         def watch():
             try:
                 if inputs.get("start") == "front" and not is_script(inputs):
-                    self.system.front({pid}, settings.get("front_wait_s", 10))
+                    self.system.front({pid}, settings["front_wait_s"])
                 code = proc.wait() if proc is not None else self.system.wait_pid(pid)
             finally:
                 with self.lock:
@@ -324,7 +361,7 @@ class Programs:
         if not is_script(inputs):
             ctx.report("done", result={"asked": self.system.close_windows(pids)})
             return
-        wait_s = ctx.settings().get("program", {}).get("end_wait_s", 5)
+        wait_s = ctx.settings()["program"]["end_wait_s"]
         procs = self.system.tree(pids)  # Taken now, before anything ends and its pid can be given out again.
 
         def end():

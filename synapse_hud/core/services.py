@@ -3,8 +3,11 @@
 Services are records of the service kind in the services store (REQ-0011): name (also the manual's name), manual_url,
 token_variable (the variable the manual's call templates use for the bearer token, or null for none) and token_secret
 (the secret holding the token, used by name, or null). A manual or tool URL that is not on this machine (loopback) is
-refused, and a tool whose call template needs any variable other than the token's is refused, so a manual cannot draw
-anything else out. The token is never put in a run, an event or an error: it is cut out of any error text.
+refused, every request utcp-http makes for the HUD (each redirect hop included) is refused unless it is on this machine,
+and a tool whose call template needs any variable other than the token's is refused, so a manual cannot draw anything
+else out. A secret is read only for a service record the owner wrote himself (owner owner) or the HUD shipped (owner
+synapse): an agent's service record, even one the owner approved, could point a secret at a server the agent runs. The
+token is never put in a run, an event or an error: it is cut out of any error text, a tool's schema and its reply.
 
 Each manual is read with the utcp client (utcp 1.2.0, utcp-http) on first use, again when a behaviour naming it is
 checked "when set" (fresh), and again when its service record changes; calls hold the manual they use, so a newer
@@ -15,6 +18,7 @@ body (as the HUD's own manual and Synapse_Overlay's do).
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import ipaddress
 import logging
 import re
@@ -28,6 +32,7 @@ from .capabilities import Capability, CapabilityError
 
 SERVICE_NAME = r"^[A-Za-z][A-Za-z0-9_]{0,39}$"
 TOOL_NAME = r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+SECRET_OWNERS = ("owner", "synapse")  # Who may name a secret on a service record (fixed principals, not settings).
 MANUAL_TIMEOUT_S, CALL_TIMEOUT_S = 15, 40  # utcp-http gives up after 10 s on a manual and 30 s on a call.
 RUN_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service", "tool", "inputs"],
               "properties": {"service": {"type": "string", "pattern": SERVICE_NAME},
@@ -44,6 +49,39 @@ def loopback(url):
         return host == "localhost" or ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
+
+
+_LOOPBACK_ONLY = contextvars.ContextVar("hud_loopback_only", default=False)
+
+
+class _LoopbackSession:
+    """An aiohttp session that sends nothing off this machine: utcp-http follows a manual's or tool's redirects itself
+    (to any https host, carrying the inputs), and asks this for every hop."""
+
+    def __init__(self, session):
+        self.session = session
+
+    def request(self, method, url, **kwargs):
+        if not loopback(str(url)):
+            raise CapabilityError(f"a redirect left this machine (to {str(urlsplit(str(url)).hostname)[:100]}); "
+                                  f"refused")
+        return self.session.request(method, url, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self.session, name)
+
+
+def _guard_requests():
+    """Route utcp-http's requests (utcp-http 1.1.15, pinned) through _LoopbackSession while the HUD's calls run."""
+    from utcp_http import http_communication_protocol as http
+    original = http.safe_request_with_redirects
+    if getattr(original, "hud_loopback", False):
+        return
+
+    def guarded(session, method, url, **kwargs):
+        return original(_LoopbackSession(session) if _LOOPBACK_ONLY.get() else session, method, url, **kwargs)
+    guarded.hud_loopback = True
+    http.safe_request_with_redirects = guarded
 
 
 def _object_schema(node, schema):
@@ -108,12 +146,20 @@ class Services:
             raise CapabilityError(f"service {name}: its manual is not on this machine (loopback only)")
         token = None
         if fields.get("token_secret"):
+            if record["owner"] not in SECRET_OWNERS:
+                raise CapabilityError(f"service {name}: a secret is sent only to a service the owner set up himself; "
+                                      f"this one is {record['owner'][:60]}'s")
             token = self.secret(fields["token_secret"])
             if not token:
                 raise CapabilityError(f"service {name}: its token is not set")
         return fields["manual_url"], fields.get("token_variable"), token
 
     def _run(self, coroutine, timeout):
+        _guard_requests()
+
+        async def guarded():
+            _LOOPBACK_ONLY.set(True)  # This task's own context: only the HUD's calls are held to loopback.
+            return await coroutine
         with self.lock:
             if self.loop is None:
                 self.loop = loop = asyncio.new_event_loop()
@@ -122,7 +168,7 @@ class Services:
                     loop.run_forever()
                     loop.close()
                 threading.Thread(target=serve, daemon=True, name="hud-utcp").start()
-        return asyncio.run_coroutine_threadsafe(coroutine, self.loop).result(timeout)
+        return asyncio.run_coroutine_threadsafe(guarded(), self.loop).result(timeout)
 
     def _read(self, name, hold=False):
         from utcp.data.auth_implementations.api_key_auth import ApiKeyAuth
@@ -155,7 +201,7 @@ class Services:
                         raise CapabilityError(f"service {name}: tool {short[:60]} needs variables the HUD does not "
                                               f"supply")
                     tools[short] = tool_view(getattr(template, "body_field", None),
-                                             tool.inputs.model_dump(by_alias=True, exclude_none=True))
+                                             _scrub(tool.inputs.model_dump(by_alias=True, exclude_none=True), token))
                 return client, tools
             except BaseException:
                 await client.close()
@@ -218,7 +264,8 @@ class Services:
             if view is None:
                 raise CapabilityError(f"service {service} has no tool {tool}")
             body = {view["body_field"]: inputs} if view["body_field"] else inputs
-            return self._run(manual["client"].call_tool(f"{service}.{tool}", body), CALL_TIMEOUT_S)
+            reply = self._run(manual["client"].call_tool(f"{service}.{tool}", body), CALL_TIMEOUT_S)
+            return _scrub(reply, manual["token"])  # A service may echo the header it was sent.
         except CapabilityError:
             raise
         except Exception as e:  # noqa: BLE001 - the run's failed state, the token cut out.
@@ -244,8 +291,17 @@ class Services:
         loop.call_soon_threadsafe(loop.stop)
 
 
-def _scrub(text, token):
-    return text.replace(token, "***") if token else text
+def _scrub(value, token):
+    """value (text, or JSON-shaped data at any depth, keys too) with the token cut out."""
+    if not token:
+        return value
+    if isinstance(value, str):
+        return value.replace(token, "***")
+    if isinstance(value, dict):
+        return {_scrub(k, token): _scrub(v, token) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_scrub(v, token) for v in value]
+    return value
 
 
 class ToolRun:

@@ -110,6 +110,34 @@ Each fix has one test in `tests/test_behaviours.py`; each test was run against t
 
 `.venv/Scripts/python.exe -m unittest -f tests.test_behaviours`: `Ran 11 tests ... OK`.
 
+## Security review B (fixes, regression tests)
+
+Each test below was run against the code before its fix and failed.
+
+- A tool's reply, and the manual's tool schemas the "when set" problems quote, were not scrubbed for the service's
+  token: a service that echoed its Authorization header put the token into the run's events. Both are scrubbed now, at
+  any depth (`test_tool_run_takes_a_bound_controls_value`, whose test service now echoes the header).
+- utcp-http followed a loopback tool's redirect to any https host, sending the inputs there. Every request utcp-http
+  makes for the HUD, each redirect hop included, is now refused unless it is on this machine
+  (`test_tool_redirect_off_this_machine_is_refused`).
+- An approved agent-written service record could name any secret with a loopback manual URL, sending that secret to a
+  server the agent runs. A secret is now read only for a service record owned by `owner` (written by the owner himself;
+  the tool server sets the owner from the verified caller) or `synapse` (shipped)
+  (`test_agent_written_service_gets_no_secret`).
+- Closing a `.py` script matched IDLE editing it (`pythonw -m idlelib file`) and would have ended it; and a `.bat` or
+  `.cmd` started with arguments, or with a space in its path, was never found (psutil splits cmd's `/s /c ""...""`
+  line apart), so Close did nothing. A script's processes are now those whose command line runs it: cmd's `/c`
+  command starts with it, PowerShell's `-File` names it, Python's script argument is it
+  (`test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open`,
+  `test_script_close_finds_a_batch_script_it_started_with_arguments`). Checked live on this PC, hidden, in scratch: a
+  `.bat` in a folder with a space, started with `two words` and `plain` as `program.start` starts it, was found by its
+  `cmd.exe` alone and Close ended cmd, conhost and ping.
+- BRN-0005: the `program` setting's front_wait_s and end_wait_s and `events_kept` are read from the cascade (the
+  behaviour kind's defaults) with no copies in code, and which nodes are elements comes from each kind record's
+  capabilities, not a list of kind names.
+
+`.venv/Scripts/python.exe -m unittest -f tests.test_behaviours`: `Ran 14 tests ... OK`.
+
 ## VM proof (Cua Windows VM on linux-host)
 
 `synhud-win-7`: Windows Server 2022 (build 20348), Cua image `ghcr.io/trycua/windows:2022`, QEMU, 4 CPUs, 8 GB,
