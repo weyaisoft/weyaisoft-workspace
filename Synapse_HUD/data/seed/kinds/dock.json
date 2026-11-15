@@ -1,0 +1,349 @@
+{
+  "id": "kind.dock",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "dock",
+  "description": "Every dock and window-like surface: control and program docks, panels, toasts, the launcher and the marks layer, told apart by settings (BRN-0016).",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "declares_settings": {
+      "placement": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "monitor": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              }
+            ]
+          },
+          "anchor": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "top_left",
+              "top_right",
+              "bottom_left",
+              "bottom_right",
+              "centre",
+              "full"
+            ]
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ]
+              }
+            ]
+          },
+          "offset_x": {
+            "type": "integer",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "offset_y": {
+            "type": "integer",
+            "minimum": -20000,
+            "maximum": 20000
+          },
+          "pin": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "window": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "process": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "minLength": 1
+                      },
+                      "title_contains": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "minLength": 1
+                      },
+                      "class_name": {
+                        "type": "string",
+                        "maxLength": 200,
+                        "minLength": 1
+                      }
+                    },
+                    "minProperties": 1
+                  },
+                  "show_when": {
+                    "enum": [
+                      "foreground",
+                      "visible"
+                    ]
+                  }
+                },
+                "required": [
+                  "window"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "orientation": {
+        "enum": [
+          "row",
+          "column"
+        ]
+      },
+      "item_style": {
+        "enum": [
+          "icons",
+          "labels",
+          "both"
+        ]
+      },
+      "frame": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "opacity": {
+            "type": "number",
+            "minimum": 0.2,
+            "maximum": 1
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "click_through": {
+            "type": "boolean"
+          },
+          "auto_hide_s": {
+            "type": "integer",
+            "anyOf": [
+              {
+                "const": 0
+              },
+              {
+                "minimum": 5,
+                "maximum": 3600
+              }
+            ]
+          },
+          "min_width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "min_height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "max_width": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "max_height": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          }
+        }
+      },
+      "show": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "when": {
+            "enum": [
+              "always",
+              "hover",
+              "hotkey",
+              "needs_owner"
+            ]
+          },
+          "hotkey": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              }
+            ]
+          },
+          "hide_under_pointer": {
+            "type": "boolean"
+          },
+          "held_hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "keep_above": {
+        "type": "boolean"
+      },
+      "title_bar": {
+        "enum": [
+          "never",
+          "edit_mode",
+          "always"
+        ]
+      },
+      "sizing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "fit",
+              "resizable"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      }
+    },
+    "default_settings": {
+      "placement": {
+        "monitor": null,
+        "anchor": "top_right",
+        "offset_x": 0,
+        "offset_y": 0,
+        "region": null,
+        "pin": null
+      },
+      "orientation": "row",
+      "item_style": "icons",
+      "frame": {
+        "opacity": 1,
+        "locked": false,
+        "click_through": false,
+        "auto_hide_s": 0
+      },
+      "show": {
+        "when": "always",
+        "hotkey": null,
+        "hide_under_pointer": false,
+        "held_hidden": false
+      },
+      "keep_above": false,
+      "title_bar": "edit_mode",
+      "sizing": {
+        "mode": "fit"
+      }
+    },
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": true,
+    "holds": [
+      "dock",
+      "button",
+      "menu",
+      "behaviour",
+      "heading",
+      "text",
+      "list",
+      "code",
+      "status",
+      "toggle",
+      "choice",
+      "text_input",
+      "number_input",
+      "mark_box",
+      "mark_arrow",
+      "mark_label",
+      "mark_spot"
+    ],
+    "default_menu": null,
+    "actions": [
+      {
+        "name": "show",
+        "description": "Shows the dock."
+      },
+      {
+        "name": "hide",
+        "description": "Hides the dock."
+      },
+      {
+        "name": "edit",
+        "description": "Turns edit mode on or off."
+      }
+    ],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

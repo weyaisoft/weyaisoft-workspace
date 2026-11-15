@@ -1,0 +1,64 @@
+{
+  "id": "kind.mark_label",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "mark label",
+  "description": "A see-through label over other apps, relative to its dock.",
+  "order": 25,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "allOf": [
+        {
+          "$ref": "urn:synapse-hud:kind:button#/$defs/face"
+        }
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 1
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": [
+        "x",
+        "y",
+        "text"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu",
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

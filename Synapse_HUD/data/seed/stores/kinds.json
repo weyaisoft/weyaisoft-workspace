@@ -1,0 +1,19 @@
+{
+  "id": "store.kinds",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Kinds",
+  "description": "Every kind record: adding to the HUD is adding one here.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "kind"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

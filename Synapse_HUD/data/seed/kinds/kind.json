@@ -1,0 +1,198 @@
+{
+  "id": "kind.kind",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "kind",
+  "description": "A type of node: its fields' schema, where it may sit, what it holds, its settings, menu, actions, inputs, outputs, tools and capabilities.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "https://json-schema.org/draft/2020-12/schema"
+            }
+          ],
+          "type": "object",
+          "description": "JSON Schema (2020-12) for the fields of this kind's nodes."
+        },
+        "declares_settings": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "urn:synapse-hud:node#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "https://json-schema.org/draft/2020-12/schema"
+          },
+          "description": "Cascading settings this kind introduces, each with its JSON Schema; a setting is declared by one kind only."
+        },
+        "default_settings": {
+          "type": "object",
+          "description": "Setting values its nodes start from."
+        },
+        "sits_under": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+              }
+            ]
+          },
+          "description": "Kinds it may sit under; * is any."
+        },
+        "top_level": {
+          "type": "boolean",
+          "description": "Whether it may sit at the top, with no parent."
+        },
+        "holds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "anyOf": [
+              {
+                "const": "*"
+              },
+              {
+                "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+              }
+            ]
+          },
+          "description": "Kinds it may hold; * is any."
+        },
+        "default_menu": {
+          "$ref": "urn:synapse-hud:node#/$defs/node_ref",
+          "description": "The menu node its nodes start from; null: none."
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "description": {
+                "$ref": "urn:synapse-hud:node#/$defs/line"
+              }
+            },
+            "required": [
+              "name",
+              "description"
+            ]
+          }
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "description": {
+                "$ref": "urn:synapse-hud:node#/$defs/line"
+              },
+              "schema": {
+                "$ref": "https://json-schema.org/draft/2020-12/schema"
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "schema"
+            ]
+          },
+          "description": "What its nodes accept, each with a JSON Schema."
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "description": {
+                "$ref": "urn:synapse-hud:node#/$defs/line"
+              },
+              "schema": {
+                "$ref": "https://json-schema.org/draft/2020-12/schema"
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "schema"
+            ]
+          },
+          "description": "What its nodes give out, each with a JSON Schema."
+        },
+        "tools": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/name"
+          },
+          "description": "The tools that work on it, by name."
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/name"
+          },
+          "description": "The code capabilities it may use, by name (BRN-0005)."
+        }
+      },
+      "required": [
+        "schema",
+        "declares_settings",
+        "default_settings",
+        "sits_under",
+        "top_level",
+        "holds",
+        "default_menu",
+        "actions",
+        "inputs",
+        "outputs",
+        "tools",
+        "capabilities"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

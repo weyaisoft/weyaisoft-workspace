@@ -1,0 +1,84 @@
+{
+  "id": "kind.menu",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "menu",
+  "description": "Every right-click menu: a title, sections and an omit list; its entries are menu entry nodes.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          }
+        },
+        "omit": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/id"
+          },
+          "description": "Inherited entries this menu leaves out."
+        }
+      },
+      "required": [
+        "title",
+        "sections",
+        "omit"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "*"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu_entry"
+    ],
+    "default_menu": null,
+    "actions": [
+      {
+        "name": "open",
+        "description": "Opens the menu."
+      }
+    ],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

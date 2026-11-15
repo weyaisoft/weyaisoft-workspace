@@ -1,0 +1,92 @@
+{
+  "id": "kind.comment",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "comment",
+  "description": "A comment on a saved render, from an agent or the owner, optionally pinned to a spot or element.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "$ref": "urn:synapse-hud:node#/$defs/text",
+          "minLength": 1
+        },
+        "by": {
+          "$ref": "urn:synapse-hud:node#/$defs/owner"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "pin": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "node": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                }
+              },
+              "required": [
+                "node"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "text",
+        "by",
+        "at",
+        "pin"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "render"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

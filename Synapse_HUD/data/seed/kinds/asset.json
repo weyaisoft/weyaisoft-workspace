@@ -1,0 +1,98 @@
+{
+  "id": "kind.asset",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "asset",
+  "description": "An entry in a store: an icon, image, sound, font and so on, from a file, a URL or inline SVG.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "asset_type": {
+          "$ref": "urn:synapse-hud:node#/$defs/name"
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "media_type": {
+                  "type": "string",
+                  "maxLength": 100,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "file",
+                "media_type"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "url"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "svg": {
+                  "type": "string",
+                  "maxLength": 65536,
+                  "pattern": "^\\s*<svg[\\s>]"
+                }
+              },
+              "required": [
+                "svg"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "asset_type",
+        "source"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

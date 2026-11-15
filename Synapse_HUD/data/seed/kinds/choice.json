@@ -1,0 +1,101 @@
+{
+  "id": "kind.choice",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "choice",
+  "description": "A choice among options, each with an id and label.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "allOf": [
+        {
+          "$ref": "urn:synapse-hud:kind:button#/$defs/face"
+        }
+      ],
+      "properties": {
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          }
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:synapse-hud:node#/$defs/name"
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": [
+        "label",
+        "options",
+        "value"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu",
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [
+      {
+        "name": "value",
+        "description": "Sets the chosen option.",
+        "schema": {
+          "$ref": "urn:synapse-hud:node#/$defs/name"
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "name": "changed",
+        "description": "The new chosen option, sent to the element's owner.",
+        "schema": {
+          "$ref": "urn:synapse-hud:node#/$defs/name"
+        }
+      }
+    ],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

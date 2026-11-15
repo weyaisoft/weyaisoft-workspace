@@ -1,0 +1,90 @@
+{
+  "id": "kind.number_input",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "number input",
+  "description": "A number field with limits and a step, whole numbers only or not.",
+  "order": 22,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "allOf": [
+        {
+          "$ref": "urn:synapse-hud:kind:button#/$defs/face"
+        }
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "integer": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": [
+        "label",
+        "value"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu",
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [
+      {
+        "name": "value",
+        "description": "Sets the number.",
+        "schema": {
+          "type": "number"
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "name": "changed",
+        "description": "The new number, sent to the element's owner.",
+        "schema": {
+          "type": "number"
+        }
+      }
+    ],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

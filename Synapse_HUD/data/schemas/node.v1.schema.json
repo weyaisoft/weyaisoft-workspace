@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:synapse-hud:node",
+  "title": "Node v1",
+  "description": "The one shape every record in the store has (REQ-0002, ARC-0003): the envelope, plus fields checked by the node's kind, setting overrides checked by the settings the kinds declare, and permissions shaped by the permission kind. revision is the store's, never written by a client.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "parent_id", "kind", "label", "description", "order", "owner", "lifetime", "fields", "settings", "permissions"],
+  "properties": {
+    "id": {"$ref": "#/$defs/id"},
+    "parent_id": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}], "description": "null: a top-level node."},
+    "kind": {"$ref": "#/$defs/kind_name"},
+    "label": {"type": "string", "maxLength": 200},
+    "description": {"type": "string", "minLength": 1, "maxLength": 500, "description": "A short plain line saying what the node is."},
+    "order": {"type": "integer", "minimum": 0, "description": "Place among its siblings, lowest first."},
+    "owner": {"$ref": "#/$defs/owner"},
+    "lifetime": {"$ref": "#/$defs/lifetime"},
+    "fields": {"type": "object", "description": "The node's own fields, checked by its kind's schema."},
+    "settings": {"type": "object", "description": "Setting overrides for this node and below; each key is declared by a kind."},
+    "permissions": {"type": "array", "items": {"type": "object"}, "description": "Permissions this node tightens, each shaped by the permission kind."}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"},
+    "kind_name": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+    "name": {"type": "string", "pattern": "^[a-z][a-z0-9_.]{0,63}$", "description": "A tool, capability, action or setting name."},
+    "owner": {
+      "type": "string",
+      "pattern": "^(owner|synapse|(agent|provider):[A-Za-z0-9][A-Za-z0-9._-]{0,127})$",
+      "description": "owner, synapse (shipped records), agent:<id> or provider:<id>."
+    },
+    "lifetime": {
+      "anyOf": [
+        {"type": "null"},
+        {"type": "object", "additionalProperties": false, "required": ["until"], "properties": {"until": {"const": "acknowledged"}}},
+        {"type": "object", "additionalProperties": false, "required": ["until", "seconds"],
+         "properties": {"until": {"const": "seconds"}, "seconds": {"type": "integer", "minimum": 1}}}
+      ],
+      "description": "null: permanent; until acknowledged; or a number of seconds."
+    },
+    "asset_ref": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}], "description": "An asset's node id, never a path."},
+    "node_ref": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "text": {"type": "string", "maxLength": 20000},
+    "line": {"type": "string", "maxLength": 500}
+  }
+}
