@@ -139,21 +139,40 @@ for (const width of [1440, 375]) {
       // Goal 12d's kept-values capsule is compact too: its status line gives the bottom bar's opening counts.
       expect(drawn[`${GALLERY}.kept`].status).toEqual(expect.any(String))
       // Goal 14's capsule that knows where it is: its status line gives the box layout.box reported for it, which is the
-      // box the box map measures (window.capsuleBoxes, what agents read), and it follows a resize.
+      // box the box map measures (window.capsuleBoxes, what agents read), that box as fractions of the window to two
+      // places, and whether Kept between visits, the capsule it names, is above it and how far; and it follows a resize.
       const where = `${GALLERY}.where`
-      const reported = () => page.evaluate(id => {
+      const reported = () => page.evaluate(([id, kept]) => {
         const line = document.querySelector(`[data-capsule-id="${id}"] [data-part="status_line"]`)?.textContent ?? ''
-        const box = window.capsuleBoxes().find(each => each.id === id)?.box
+        const at = name => window.capsuleBoxes().find(each => each.id === name)?.box
+        const box = at(id), other = at(kept)
+        if (!box || !other) return { line, map: 'unmeasured' }
         // Each value as layout.box gives it (src/spatial.ts decimal): at most nine places, no trailing zeros.
         const decimal = n => { const text = n.toFixed(9).replace(/\.?0+$/, ''); return text === '-0' ? '0' : text }
-        return { line, map: box && `At ${decimal(box.x)}, ${decimal(box.y)} px, ${decimal(box.width)} × ${decimal(box.height)} px` }
-      }, where)
+        // A fraction to two places; the runtime rounds half to even, which differs only at an exact half.
+        const share = (n, of) => decimal(Math.round(n / of * 100) / 100)
+        const gap = Math.hypot(Math.max(0, other.x - box.x - box.width, box.x - other.x - other.width),
+          Math.max(0, other.y - box.y - box.height, box.y - other.y - other.height))
+        return { line, map: `At ${decimal(box.x)}, ${decimal(box.y)} px, ${decimal(box.width)} × ${decimal(box.height)} px; `
+          + `${share(box.x, innerWidth)}, ${share(box.y, innerHeight)}, ${share(box.width, innerWidth)} × ${share(box.height, innerHeight)} of the screen\n`
+          + `Kept between visits: above ${other.y + other.height <= box.y}, left of ${other.x + other.width <= box.x}, inside false, `
+          + `overlapping false, ${decimal(gap)} px away` }
+      }, [where, `${GALLERY}.kept`])
       const follows = async () => {
         await expect.poll(async () => { const { line, map } = await reported(); return line === map ? line : `${line} ≠ ${map}` })
-          .toMatch(/^At [\d.]+, [\d.]+ px, [\d.]+ × [\d.]+ px$/)
+          .toMatch(/^At [\d.]+, [\d.]+ px, [\d.]+ × [\d.]+ px; [\d.]+, [\d.]+, [\d.]+ × [\d.]+ of the screen\nKept between visits: above true, left of false, inside false, overlapping false, [\d.]+ px away$/)
         return (await reported()).line
       }
       const before = await follows(), size = page.viewportSize()
+      // BRN-0133: the relation starts a line of its own (the line break in its text), and at 1440 px neither line wraps.
+      if (width === 1440) expect(await page.locator(`[data-capsule-id="${where}"] [data-part="status_line"]`).evaluate(line => {
+        const text = document.createRange(), node = line.firstChild
+        text.selectNodeContents(line)
+        const kept = document.createRange(), at = node.textContent.indexOf('Kept')
+        kept.setStart(node, at); kept.setEnd(node, at + 4)
+        return { lines: new Set([...text.getClientRects()].map(rect => Math.round(rect.top))).size,
+          starts: Math.round(kept.getBoundingClientRect().left - line.getBoundingClientRect().left) }
+      })).toEqual({ lines: 2, starts: 0 })
       await page.setViewportSize({ width: width === 375 ? 1440 : 375, height: size.height })
       expect(await follows(), 'the box followed the resize').not.toBe(before)
       await page.setViewportSize(size)

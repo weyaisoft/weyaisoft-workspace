@@ -14,7 +14,7 @@
     "title_key": "cas.pages.gallery.where.moved.end.title",
     "help_key": "cas.pages.showcase.where.moved.end.help",
     "intent": "End the run.",
-    "description": "Ends the run once the box is stored, or at once for an event about another capsule."
+    "description": "Ends the run once everything is stored, or at once for an event about another capsule."
   },
   "home": {
     "capsule": "cas.pages.showcase.where.moved",
