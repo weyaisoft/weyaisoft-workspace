@@ -24,7 +24,7 @@
 .tbar { display: flex; align-items: center; gap: var(--d-tbar-gap); padding: var(--d-tbar-pad); min-width: 0;
   border-bottom: var(--d-hair) solid var(--d-tbar-rule); }
 .tbar .ttl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--t-accent-fg); font: var(--t-heading-weight) var(--d-title-size)/var(--d-title-leading) var(--t-font-head); }
+  color: var(--t-title-fg); font: var(--t-heading-weight) var(--d-title-size)/var(--d-title-leading) var(--t-font-head); }
 .tbar .grp { display: inline-flex; flex: none; padding: var(--d-hair); border-radius: var(--d-pill);
   border: var(--d-hair) solid var(--d-group-edge); background: var(--d-group-fill); }
 .ib { display: grid; place-items: center; width: var(--d-control); height: var(--d-control); padding: 0; border: 0;

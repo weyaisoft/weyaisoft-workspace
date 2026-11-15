@@ -57,7 +57,8 @@
       "act",
       "create",
       "move",
-      "delete"
+      "delete",
+      "render"
     ],
     "capabilities": [
       "event.send",
