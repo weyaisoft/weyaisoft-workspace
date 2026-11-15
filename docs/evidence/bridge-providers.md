@@ -46,7 +46,7 @@ Claude and Codex variable.
 
 ## Checks run
 
-`.venv/Scripts/python.exe -m unittest tests.test_bridge -f`: 6 tests OK.
+`.venv/Scripts/python.exe -m unittest tests.test_bridge -f`: 7 tests OK.
 
 - `test_manual_through_the_bridge_lists_exactly_the_tool_records_and_answers_per_agent`: `list_tools` through the
   bridge is exactly `hud.<name>` for every tool record; describe through two bridges answers `agent:alpha` and

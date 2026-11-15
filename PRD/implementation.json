@@ -943,7 +943,7 @@
       "evidence": [
         {
           "path": "docs/evidence/bridge-providers.md",
-          "check": "unittest tests.test_bridge -f ran 6 tests OK through the real bridge (node bridge/start.mjs, hidden) on a temp database and a free loopback port, with test doubles of the t3 and herdr commands named in the provider records; unittest tests.test_service tests.test_service_control tests.test_store tests.test_host tests.test_smoke tests.test_bridge -f ran 37 tests OK; hud_matrix.py --check and hud_bridge.py check passed; each provider test failed with its behaviour patched out.",
+          "check": "unittest tests.test_bridge -f ran 7 tests OK through the real bridge (node bridge/start.mjs, hidden) on a temp database and a free loopback port, with test doubles of the t3 and herdr commands named in the provider records; unittest tests.test_service tests.test_service_control tests.test_store tests.test_host tests.test_smoke tests.test_bridge -f ran 37 tests OK; hud_matrix.py --check and hud_bridge.py check passed; each provider test failed with its behaviour patched out.",
           "result": "pass"
         }
       ]
