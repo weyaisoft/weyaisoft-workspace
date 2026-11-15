@@ -27,6 +27,7 @@ the guest (capture exclusion applies) and `*-qemu.png` is QEMU's own framebuffer
 | Edit mode; a move written back to the record | Pass | A click on Edit showed every dock's title bar (`25-edit-qemu.png`) with the foreground unchanged. Dragging the Programs bar from (610,677) to (310,577) moved the window and wrote placement offsets (0,-24) to (-300,-124) on `hud.programs` (`describe` before and after, `host.log: moved by -300,-100`). With edit mode off the dock stays at the new place, its bottom edge held by its anchor. `26-moved-qemu.png`, `27-edit-off-qemu.png`. |
 | TST-0014 (automated): the ask appears above everything, naming agent and action | Pass | `agent:alpha` asked to move Lights to Programs (202, ask id). The ask window appeared over Notepad and ClickTarget reading `agent:alpha asks to tool:move` / `on Lights (hud.control.lights)` (`28-ask-qemu.png`). It is missing from the in-guest capture (`28-ask-cua.png`), and the foreground stayed Notepad. |
 | TST-0014: Approve makes the action happen once; the same grant again is refused | Pass | Another caller asking for that answer got `unknown`. An in-guest click on Approve (foreground still Notepad) approved it (`approved by the owner's click`). `answer` gave alpha `approved` with the grant once; a second call got `unknown`. The move with the grant: 200, and Lights now sits under `hud.programs`. The same grant again: 202, a new ask, nothing moved. A click on Refuse ended that ask. |
+| Review A: only a real click answers the ask (commit e6c11ea, VM `synhud-rev10a`, deleted after) | Pass | `window-host/realclick-run.txt`. The in-guest click used above (`mouse_event`, injected input) no longer answers: `ignored`, the ask still `waiting`. A hardware click through QEMU's USB tablet (`tests/vm_host/host/qclick.py`) approved it, with the foreground still Notepad; the move with the grant: 200. A hardware click landing as the next ask popped up (inside `answer_after_s`) was ignored; a later one on Refuse refused it. `r1-ask-qemu.png` shows the ask, `r1-ask-cua.png` (in-guest) does not. |
 | A window shown again stays out of captures | Pass after a fix | The second ask, and the Notifications dock hidden and shown again by `act hide/show`, are missing from the in-guest captures (`29-ask-again-cua.png`, `30-dock-again-cua.png`; GDI read ClickTarget's colour inside the ask window). |
 
 ## Found and fixed in the VM
@@ -44,6 +45,16 @@ the guest (capture exclusion applies) and `*-qemu.png` is QEMU's own framebuffer
   focus follows within 0.3 s.
 - **Windows made after pywebview's loop started missed their flags**, because pywebview prepares a window inside
   `create_window`, before its uid is known. Windows are now found by their title, which is registered before creation.
+
+## Found and fixed in review A
+
+- **Any program's made-up click answered the ask.** The press was accepted when the page said `pointer` and the
+  cursor was inside the window, which SendInput or `mouse_event` from any process satisfies (the run above approved
+  with one). The host now watches mouse buttons with a low-level hook while an ask is on the surface and counts only a
+  press and release Windows did not mark injected, both inside the ask window.
+- **A click could answer an ask it was not meant for.** The host answered whatever ask was current when the press
+  arrived; the page now names the ask it drew, and a click counts only from `answer_after_s` (permission defaults,
+  1 s) after that ask was drawn on the surface.
 
 ## What was not checked here
 

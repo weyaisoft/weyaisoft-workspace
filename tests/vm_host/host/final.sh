@@ -81,8 +81,8 @@ $G run huds | grep ask
 $G shot 28-ask
 $G run cap cap28-ask 491 307
 $G run agent owner answer "ask_id=$ASK"
-step "TST-0014: an in-guest click on Approve; the grant works once; again it is refused"
-$G run click 545 388
+step "TST-0014: a hardware click on Approve (through QEMU; in-guest clicks are injected and never answer); the grant works once; again it is refused"
+python3 qclick.py synhud-imp10 545 388; sleep 1.5
 $G run fgnow
 $G run agent alpha answer "ask_id=$ASK"
 $G run agent alpha answer "ask_id=$ASK"
@@ -94,7 +94,7 @@ step "the ask window shown again stays out of captures"
 $G run huds | grep ask
 $G shot 29-ask-again
 $G run cap cap29-ask-again 491 307
-$G run click 545 430
+python3 qclick.py synhud-imp10 545 430
 sleep 1
 step "a dock put away and shown again by an agent (its raise) stays out of captures"
 $G run agent owner act "node=hud.notifications,action=hide"

@@ -13,6 +13,9 @@ Evidence from the last run: `docs/evidence/window-host.md`.
 4. `bash final.sh > final.out`: every check on one build from a fresh database. `./g.sh shot NAME` pairs an in-guest
    screenshot (capture exclusion applies) with a QEMU screendump (ground truth); input comes from inside the guest
    (`SetCursorPos`, `mouse_event`, `keybd_event`) because cua's own click brings windows forward.
+   The ask surface counts only real (not injected) clicks, so `bash realclick.sh VMNAME` (copy `host/realclick.sh`
+   and `host/qclick.py` too) answers asks with hardware clicks through QEMU's USB tablet (`qclick.py VM X Y`) and
+   checks that the in-guest click is ignored.
 5. `cua sb rm -f synhud-imp10` and remove `~/synhud-imp10`.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.
