@@ -12,7 +12,8 @@ run appends one line to the Fleet event log (bootstrap/EVENTS.md): the decision 
 the command text. After the verdict, an allowed call also gets the pre-tool reminders (reminders.py beside this
 file, when present; bootstrap/REMINDERS.md), which may hand the call back once with the reminder as the reason;
 the PostToolUse, PostCompact and UserPromptSubmit events go to them alone (the last to name skills the owner's
-message calls for), and an unblocked Stop goes to them after the hard lines. A sub-agent start that runs gets the
+message calls for), and a Stop goes to them for the final reply's skill check (one block shared with the hard
+lines) and, when nothing blocked, for the record of handed-back calls not made again. A sub-agent start that runs gets the
 brief header (brief_header.md beside this file) added to the start of its brief, in the same output.
 Every Stop then goes to the turn-end reflection question (reflections.py beside this file, when present;
 bootstrap/REFLECTIONS.md), which may block the stop once to ask the agent why something in the turn happened.
@@ -1521,11 +1522,12 @@ def runs_rules_hook(item):
 
 
 AGENT_CLIS = ('claude', 'codex', 'gemini', 'opencode', 'aider', 'cursor-agent', 'qwen', 'goose', 'amp', 'crush')
-DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+rules?[ \t]+#?\d', re.I | re.M)  # As owner_rules.DECISION.
+# As owner_rules.DECISION, on any line: "approve rule 7", and "approve 7" with no word rule.
+DECISION_LINE = re.compile(r'^[ \t]*(?:approve|reject)[ \t]+(?:rules?[ \t]+)?#?\d', re.I | re.M)
 # A first line that opens with a plain approval or rejection ("yes, I approve that", "approved"): wider than
 # owner_rules.PLAIN, so whatever that reads as the owner's decision is blocked here.
 PLAIN_LINE = re.compile(r'^[ \t]*(?:(?:yes|yeah|yep|yup|ok|okay|sure|i|fucking|bloody)\W+)*(?:approved?|reject(?:ed)?)\b', re.I)
-OWNER_WORDS = ('Only the owner approves or rejects a rule ("approve rule N", or a plain "yes, I approve that"): a session '
+OWNER_WORDS = ('Only the owner approves or rejects a rule ("approve N", or a plain "yes, I approve that"): a session '
                'started with those words would take them as his. Show him the proposal and let him reply.')
 
 
@@ -1769,10 +1771,15 @@ def respond(event, host):
     if event.get('is_interrupt'):
         return None, None
     if kind == 'Stop':
+        # One hand-back at most: a hard line and the skills the reply calls for (reminders.replied, once per turn)
+        # share the same block, in that order, and the reflection question waits for a later stop.
         blocks = check_stop(event)
-        if blocks:
-            return ({'decision': 'block', 'reason': 'Fleet hard line (' + blocks[0][0] + '): ' + blocks[0][1]},
-                    {'decision': 'block', 'lines': [line for line, _ in blocks]})
+        named = reminder('replied', event, host)
+        reasons = ['Fleet hard line (' + blocks[0][0] + '): ' + blocks[0][1]] if blocks else []
+        reasons += [named] if named else []
+        if reasons:
+            return ({'decision': 'block', 'reason': '\n\n'.join(reasons)},
+                    {'decision': 'block', 'lines': [line for line, _ in blocks]} if blocks else None)
         return None, None
     blocks = check_tool(event, host) if kind == 'PreToolUse' else []
     names, text, stops = advise(event, host)

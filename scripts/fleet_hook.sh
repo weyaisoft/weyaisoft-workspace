@@ -4,22 +4,29 @@
 # Python search order: $FLEET_PYTHON, the first line of .fleet/python (ignored, per seat; skipped when missing
 # or naming an interpreter that does not exist), the shared ~/.fleet/python, temp/fleet-venv, temp/traceability-venv, then python3 or python on PATH.
 set -u
-root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd) || exit 1
-cd "$root" || exit 1
+# On Windows each process Git Bash starts (a subshell, dirname, sed) costs a few hundred milliseconds or more under
+# load, and the hooks have a 15-second timeout, so nothing before the Python worker starts another process: shell
+# builtins only, and find_python sets $python instead of printing it into a command substitution.
+case $0 in */*) here=${0%/*} ;; *) here=. ;; esac
+CDPATH='' cd -- "$here/.." || exit 1
+root=$PWD
 
 usable() {
   [ -n "$1" ] && [ -f "$1" ] && [ -x "$1" ]
 }
 
 find_python() {
+  python=
   if usable "${FLEET_PYTHON:-}"; then
-    printf '%s\n' "$FLEET_PYTHON"
+    python=$FLEET_PYTHON
     return 0
   fi
   if [ -f .fleet/python ]; then
-    configured=$(sed -n '1{s/\r$//;p;}' .fleet/python)
+    configured=
+    IFS= read -r configured < .fleet/python || :
+    configured=${configured%[[:space:]]}  # A Windows line ending.
     if usable "$configured"; then
-      printf '%s\n' "$configured"
+      python=$configured
       return 0
     fi
   fi
@@ -27,14 +34,14 @@ find_python() {
   for candidate in "${HOME:-${USERPROFILE:-}}/.fleet/python/bin/python" \
       "${HOME:-${USERPROFILE:-}}/.fleet/python/Scripts/python.exe"; do
     if usable "$candidate"; then
-      printf '%s\n' "$candidate"
+      python=$candidate
       return 0
     fi
   done
   for candidate in temp/fleet-venv/bin/python temp/fleet-venv/Scripts/python.exe \
       temp/traceability-venv/bin/python temp/traceability-venv/Scripts/python.exe; do
     if usable "$candidate"; then
-      printf '%s\n' "$root/$candidate"
+      python=$root/$candidate
       return 0
     fi
   done
@@ -42,7 +49,7 @@ find_python() {
     candidate=$(command -v "$name" 2>/dev/null) || continue
     # Skips stubs such as the Windows Store alias, which cannot run code.
     if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
-      printf '%s\n' "$candidate"
+      python=$candidate
       return 0
     fi
   done
@@ -98,7 +105,7 @@ completion_failed() {
   exit 0
 }
 
-if ! python=$(find_python); then
+if ! find_python; then
   [ "$mode" = completion ] && completion_failed 'found no usable Python (set FLEET_PYTHON or .fleet/python)'
   [ "$mode" = hard-lines ] && hard_lines_failed no-python 'found no usable Python'
   [ "$mode" = prose ] && prose_failed no-python 'found no usable Python'

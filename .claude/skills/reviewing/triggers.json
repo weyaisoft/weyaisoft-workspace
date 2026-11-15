@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "work": "reviewing a change",
+  "files": [],
+  "commands": [],
+  "tools": [],
+  "brief": [
+    "as reviewer",
+    "reviewer-fixer",
+    "review the branch",
+    "review its work",
+    "final review",
+    "codex review",
+    "review findings",
+    "review sub-agent",
+    "you are the reviewer",
+    "you are a reviewer",
+    "security reviewer",
+    "the one reviewer",
+    "reviewer a",
+    "reviewer b",
+    "reviewer for"
+  ],
+  "prompt": [
+    "review this pr",
+    "review the pr",
+    "review the branch",
+    "review the diff",
+    "codex review",
+    "codex findings",
+    "review findings"
+  ]
+}
