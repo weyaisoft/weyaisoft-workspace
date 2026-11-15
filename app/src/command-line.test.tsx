@@ -287,6 +287,22 @@ test('the preview follows the store, and an Enter on a world that moved since as
   expect(fake.changeSets()[0].intent).toBe('Command: Start set setting appearance.opacity value 60')
 })
 
+// Issue 746: the line opens its runtime session once the person types, so a command entered at once, as after opening the
+// bottom bar (whose own change set moved the world), is sent before the line could read it: nothing was previewed or
+// shown to differ, so Enter saves what the text reads to on the latest world.
+test('Enter before the line could read its text saves the command on a world that moved since', async () => {
+  const fake = fakeStore({ image: cas, revision: 4, values: [] })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input).endsWith('.wasm') ? new Response(module) : fake.fetch(input, init)))
+  render(<Frame store={{ address, revision: 3, rows: [], values: [], refresh: vi.fn(async () => undefined) }} />)
+  const input = screen.getByRole('combobox')
+  fireEvent.change(input, { target: { value: 'cas.floating set setting appearance.opacity value 60' } })
+  expect(lines.parse).toBeUndefined()
+  await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }) })
+  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(word('cas.command.saved')))
+  expect(fake.changeSets().map(change => change.intent)).toEqual(['Command: cas.floating set setting appearance.opacity value 60'])
+})
+
 test('a command naming an effect waits for approval, outlasts a restart, runs once approved and offers rollback once denied', async () => {
   const fake = fakeStore({ image: cas, revision: 3, values: [] })
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>

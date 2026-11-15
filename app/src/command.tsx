@@ -40,7 +40,8 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, 
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
-import { commandValues, fittedImage, loadEffectRequests, loadPersonState, loadStore, saveCommand, settleRequest, storedRows, withStoredValues,
+import { ATTEMPTS, commandValues, fittedImage, loadEffectRequests, loadPersonState, loadStore, loadWorldRevision, moved, saveCommand,
+  settleRequest, storedRows, withStoredValues,
   type CommandStep, type EffectRequest, type StoredValue } from './store'
 import { loadRuntime, type CommandEffect, type CommandOn, type CommandReply, type Effect, type Runtime, type RuntimeSession,
   type StoredRow } from './runtime'
@@ -180,7 +181,21 @@ export type CommandOutcome = { saved: true; asked?: string[] } | { refused: { re
 // capsule is the command line's (BRN-0139): when it declares suggestion_uses, the suggestions the text used count once
 // more in the same change set, from the profile's row as the store holds it now. Unread, or for a profile the store keeps
 // no state for, nothing is counted, so a count never stops a command.
+// The change set names the world revision read before the values (issue 746), not the image's, which the store emits in a
+// later job and so can lag a change set saved just before, such as the one opening the bottom bar keeps. Values read after
+// it are at it or newer, so the store refuses the set rather than saving over a newer value. A set refused because the
+// world or a row it replaces moved is made again from a fresh read and sent again (decision save-conflicts), at most
+// ATTEMPTS times; then the refusal shows.
 export async function runCommand(text: string, store: FoldStore, locale: string, open: () => Promise<Runtime> = runtime,
+  focus?: string, seen?: readonly CommandStep[] | null, capsule?: string): Promise<CommandOutcome> {
+  for (let attempt = 1; ; attempt++) {
+    const base = (await loadWorldRevision(store.address)).world
+    try { return await commandAt(base, text, store, locale, open, focus, seen, capsule) } catch (error) {
+      if (attempt === ATTEMPTS || !moved(error)) throw error
+    }
+  }
+}
+async function commandAt(base: number, text: string, store: FoldStore, locale: string, open: () => Promise<Runtime>,
   focus?: string, seen?: readonly CommandStep[] | null, capsule?: string): Promise<CommandOutcome> {
   const [current, held] = await Promise.all([loadStore(store.address),
     capsule === undefined ? undefined : loadPersonState(store.address).catch(() => undefined)])
@@ -198,7 +213,7 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
   const hidden = reply.steps.length ? hiddenRefusal(current.image, current.values, reply.steps, store.address.profile,
     key => imageText(current.image, locale, key)) : undefined
   if (hidden) return { refused: { reason: hidden, choices: [] } }
-  if (seen !== undefined && current.revision !== store.revision && JSON.stringify(seen) !== JSON.stringify(reply.steps)) {
+  if (seen !== undefined && base !== store.revision && JSON.stringify(seen) !== JSON.stringify(reply.steps)) {
     await store.refresh?.().catch(() => undefined)
     return { changed: true }
   }
@@ -206,7 +221,7 @@ export async function runCommand(text: string, store: FoldStore, locale: string,
   const row = held?.find(r => r.capsule === capsule && r.field === USES_FIELD)
   const state = used.length ? [{ capsule: capsule!, field: USES_FIELD, value: counted(usesOf(row?.value), used),
     replaces_revision: row?.revision ?? null }] : []
-  await saveCommand(store.address, current.revision, text, reply.steps, current.values, undefined, effects, state)
+  await saveCommand(store.address, base, text, reply.steps, current.values, undefined, effects, state)
   await store.refresh?.().catch(() => undefined)
   return effects.length ? { saved: true, asked: effects.map(e => e.effect) } : { saved: true }
 }
@@ -372,8 +387,10 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const effects = reply && 'steps' in reply ? reply.effects ?? [] : []
   const on: CommandOn | undefined = reading?.on
   const [inField, setInField] = useState(false)
-  // What Enter compares the latest world with: the steps the text previews now, or null.
-  const seen = reply && 'steps' in reply ? reply.steps : null
+  // What Enter compares the latest world with: the steps the text previews now, or null. Before the line can read text
+  // (its session opens once the person types) it showed nothing to compare, so Enter saves what the text reads to
+  // (issue 746: a command entered at once after opening the bottom bar, whose own save moved the world).
+  const seen = !lines.parse ? undefined : reply && 'steps' in reply ? reply.steps : null
   const latest = useRef({ text, shown, store, open, active, offered, focus, seen })
   latest.current = { text, shown, store, open, active, offered, focus, seen }
   // A field drawn anew where the person was typing keeps the caret where it was.
