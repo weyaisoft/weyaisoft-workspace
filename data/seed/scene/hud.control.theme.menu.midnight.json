@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.midnight",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Midnight glass",
+  "description": "The theme picker's Midnight glass entry.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Midnight glass",
+    "behaviour": "hud.control.theme.use.midnight"
+  },
+  "settings": {},
+  "permissions": []
+}

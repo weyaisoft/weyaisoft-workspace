@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.rose-pine-dawn",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Rosé Pine Dawn",
+  "description": "The theme picker's Rosé Pine Dawn entry.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Rosé Pine Dawn",
+    "behaviour": "hud.control.theme.use.rose-pine-dawn"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null}, hoverTimer = 0, waiting = [];
+  var model = null, seq = 0, local = {tooltip: null, menu: null}, hoverTimer = 0, waiting = [], opened = 0;
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -122,7 +122,14 @@
   document.addEventListener("focusout", function (e) { if (e.target.matches(FIELD)) post({type: "blur"}); });
 
   window.synapseHud = {
-    draw: function (m, n) { model = m; seq = n || 0; if (local.menu && !m.menus[local.menu]) local.menu = null; redraw(); return true; }
+    draw: function (m, n) {
+      model = m; seq = n || 0;
+      // A menu a behaviour opened (Theme's picker): opened once per opening, then it is the page's like a right-click.
+      var o = m.view.open;
+      if (o && o.n !== opened) { opened = o.n; if (m.menus[o.node]) { local.menu = o.node; local.tooltip = null; } }
+      if (local.menu && !m.menus[local.menu]) local.menu = null;
+      redraw(); return true;
+    }
   };
   post({type: "ready"});  // Directly, never from an animation frame: a hidden page gets none.
 })();

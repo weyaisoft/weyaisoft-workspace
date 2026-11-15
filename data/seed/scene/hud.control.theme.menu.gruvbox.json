@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.gruvbox",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Gruvbox Retro",
+  "description": "The theme picker's Gruvbox Retro entry.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Gruvbox Retro",
+    "behaviour": "hud.control.theme.use.gruvbox"
+  },
+  "settings": {},
+  "permissions": []
+}

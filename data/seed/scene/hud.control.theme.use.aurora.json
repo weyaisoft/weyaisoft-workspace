@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.aurora",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Aurora",
+  "description": "Puts Aurora in use: the themes store's theme setting.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.aurora"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

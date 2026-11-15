@@ -309,6 +309,7 @@ class Host:
         self.dirty = threading.Event()
         self.stopping = threading.Event()
         self.raises = []
+        self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
         self.webview = None
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
@@ -472,7 +473,29 @@ class Host:
         view = {"edit": self.view.edit, "states": states}
         if window.frame:
             view["frame"] = window.frame
+        if window.node_id in self.opens:
+            view["open"] = self.opens[window.node_id]
         return drawing.model(self.store, window.node_id, view)
+
+    def sync_opened(self):
+        """Menus the open capability opened (a press that opens a picker): each is drawn as the menu of the element it
+        opened beside, in that element's dock. The page is handed it numbered, so it opens once and the owner closes it
+        as any menu; a menu that is not that element's own is left alone."""
+        with self.view.lock:
+            menus = {t: b for t, b in self.view.opened.items() if (self.store.get(t) or {}).get("kind") == "menu"}
+            for target in menus:
+                self.view.opened.pop(target)
+        for target, beside in menus.items():
+            try:
+                if self.store.get(target)["parent_id"] != beside:
+                    self.log(f"open {target}: not a menu of {beside}; not shown")
+                    continue
+                dock = self.tree.path(beside)[0]["id"]
+            except (NotFound, StoreError, TypeError):
+                continue
+            with self.lock:
+                self.open_count += 1
+                self.opens[dock] = {"node": beside, "n": self.open_count}
 
     def _edit_buttons(self):
         out = []
@@ -485,6 +508,7 @@ class Host:
 
     def sync(self):
         """Windows for the docks wanted now; each drawn from its records and the view."""
+        self.sync_opened()
         wanted = self.wanted()
         with self.lock:
             for dock_id in [d for d in self.windows if self.store.get(d) is None

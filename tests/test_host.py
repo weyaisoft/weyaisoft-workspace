@@ -418,6 +418,34 @@ console.log(draws);
         self.assertEqual(win32.RAWMOUSE.usButtonFlags.offset, 4)  # Where Windows puts it (winuser.h).
         self.assertEqual(win32.RAWINPUT.mouse.offset, 24 if win32.ctypes.sizeof(win32.H) == 8 else 16)
 
+    def test_theme_opens_the_picker_and_a_picked_theme_is_put_in_use(self):
+        """IMP-0014 rehearsal (TST-0013): Theme on the control dock only said it was not built. Its press now opens
+        its menu through the open capability, which the host hands the page once (view.open, numbered); picking an
+        entry with the owner's real click puts that theme in use."""
+        from synapse_hud.core.themes import theme_in_use
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        window = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        window.model = host.model_for(window)
+        self.assertNotIn("open", window.model["view"])
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "press", "node": "hud.control.theme", "pointer": True, "x": 100, "y": 50})
+        host.sync_opened()
+        window.model = host.model_for(window)
+        opened = window.model["view"]["open"]
+        self.assertEqual(opened["node"], "hud.control.theme")
+        entries = [e["id"] for s in window.model["menus"]["hud.control.theme"]["sections"] for e in s["entries"]]
+        themes = [e for e in entries if e.startswith("hud.control.theme.menu.")]
+        self.assertEqual(len(themes), 21)
+        self.assertEqual(host.model_for(window)["view"]["open"], opened)  # The same opening, not a new one.
+        self._click(host, now, 110.0, window)
+        host.on_message(window, {"type": "choose", "node": "hud.control.theme", "entry": "hud.control.theme.menu.midnight",
+                                 "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
+        host.on_message(window, {"type": "choose", "node": "hud.control.theme",  # A made-up click picks nothing.
+                                 "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
+
     def test_a_dock_left_with_nothing_to_draw_shows_only_in_edit_mode(self):
         """IMP-0014 rehearsal: moving T3 Code out of the Programs dock left a dark dot (the dock's padding) on screen.
         Out of edit mode a dock is its buttons only, so an empty one is not shown; in edit mode its title bar is."""

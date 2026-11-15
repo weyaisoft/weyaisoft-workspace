@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.aurora",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Aurora",
+  "description": "The theme picker's Aurora entry.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Aurora",
+    "behaviour": "hud.control.theme.use.aurora"
+  },
+  "settings": {},
+  "permissions": []
+}

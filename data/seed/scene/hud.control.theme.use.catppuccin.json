@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.catppuccin",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Catppuccin Mocha",
+  "description": "Puts Catppuccin Mocha in use: the themes store's theme setting.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.catppuccin"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

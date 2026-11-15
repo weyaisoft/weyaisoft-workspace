@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.graphite",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Graphite",
+  "description": "The theme picker's Graphite entry.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Graphite",
+    "behaviour": "hud.control.theme.use.graphite"
+  },
+  "settings": {},
+  "permissions": []
+}

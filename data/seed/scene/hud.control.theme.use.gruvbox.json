@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.gruvbox",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Gruvbox Retro",
+  "description": "Puts Gruvbox Retro in use: the themes store's theme setting.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.gruvbox"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
