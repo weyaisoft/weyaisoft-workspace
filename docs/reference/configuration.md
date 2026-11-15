@@ -482,7 +482,7 @@ Every setting appears once, in the order the definition lists it.
 
 - Type: `EmailTemplates`
 - Default: none (the built-in templates)
-- Limits: an object whose keys are message types (sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, invitation), each an object of up to three functions subject, text and html, each taking the message's details and returning text
+- Limits: an object whose keys are message types (sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, reverify, invitation), each an object of up to three functions subject, text and html, each taking the message's details and returning text
 - Description: Replaces parts of the built-in messages: each function given replaces the part of the same name for that type and leaves the others. Every message keeps a plain-text part (empty text falls back to the built-in text) and the code never goes in the subject (a subject holding it falls back to the built-in subject). An html function must escape what it puts in the HTML.
 
 ### `emailAuth`

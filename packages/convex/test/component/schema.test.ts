@@ -205,6 +205,9 @@ describe("component boundary", () => {
         "completePasswordReset",
         "changePassword",
         "completeAddEmail",
+        "startReverifyCode",
+        "reverifyWithPassword",
+        "reverifyWithCode",
         "setDisplayName",
       ].map((name) => [name, "public mutation" as const]),
     ),
@@ -388,7 +391,7 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(47);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(50);
     expect(Object.keys(expected.queries ?? {}).length).toBe(20);
     expect(generatedFunctions()).toEqual(expected);
   });

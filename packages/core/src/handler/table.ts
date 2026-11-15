@@ -173,11 +173,12 @@ const FORM_POST_CALLBACK: RouteEntry = entry("callback", Object.freeze(["GET", "
 
 /**
  * The email paths (ARC-0097, ARC-0103), relative to basePath: the request for a code and link, listed while either
- * emailAuth.code or emailAuth.link is true; the code's verify while emailAuth.code is, or while a password sign-up's code
- * needs it (emailAuth.password and emailAuth.signUp); the link's verify while emailAuth.link is. Adding or changing an
- * address (/email/add and its verify) is listed while any email sign-in setting is true, password, code or link, so a
- * provider-only user can add an address to sign in by code (review 15 section 5, the twelve readings, point 3). The other
- * password paths are listed while emailAuth.password is true, and /email/sign-up only while emailAuth.signUp is true
+ * emailAuth.code or emailAuth.link is true; the code's verify while any email sign-in setting is, since it also completes
+ * the code that confirms a signed-in person's identity (review 15 section 5, the five points found while the screens of
+ * gap 1 were drawn, point 1); the link's verify while emailAuth.link is. Adding or changing an address (/email/add and its
+ * verify) and that identity code (/email/reverify/code) are listed while any email sign-in setting is true, password,
+ * code or link, so a provider-only user can add an address to sign in by code (review 15 section 5, the twelve readings,
+ * point 3). The other password paths, /email/reverify/password among them, are listed while emailAuth.password is true, and /email/sign-up only while emailAuth.signUp is true
  * too; otherwise it is a path the table does not list, the generic 404 of a feature that is off (review 15 section 5).
  * All POST, with a JSON body and no query.
  */
@@ -189,10 +190,12 @@ const EMAIL_PASSWORD: ReadonlyMap<string, RouteEntry> = new Map([
   ["/email/reset/request", entry("emailResetRequest", POST, false)],
   ["/email/reset/complete", entry("emailResetComplete", POST, false)],
   ["/email/password/change", entry("emailPasswordChange", POST, false)],
+  ["/email/reverify/password", entry("emailReverifyPassword", POST, false)],
 ]);
 const EMAIL_ADD: ReadonlyMap<string, RouteEntry> = new Map([
   ["/email/add", entry("emailAdd", POST, false)],
   ["/email/add/verify", entry("emailAddVerify", POST, false)],
+  ["/email/reverify/code", entry("emailReverifyCode", POST, false)],
 ]);
 const EMAIL_SIGN_UP: ReadonlyMap<string, RouteEntry> = new Map([["/email/sign-up", entry("emailSignUp", POST, false)]]);
 
@@ -245,7 +248,7 @@ export function matchPath(
     (organizationRoutes ? ORGANIZATIONS.get(rest) : undefined) ??
     (adminRoutes && organizationRoutes ? ADMIN_ORGANIZATIONS.get(rest) : undefined) ??
     (emailRoutes.code || emailRoutes.link ? EMAIL_SEND.get(rest) : undefined) ??
-    (emailRoutes.code || (emailRoutes.password === true && emailRoutes.signUp === true) ? EMAIL_CODE.get(rest) : undefined) ??
+    (emailRoutes.code || emailRoutes.link || emailRoutes.password === true ? EMAIL_CODE.get(rest) : undefined) ??
     (emailRoutes.link ? EMAIL_LINK.get(rest) : undefined) ??
     (emailRoutes.password === true ? EMAIL_PASSWORD.get(rest) : undefined) ??
     (emailRoutes.code || emailRoutes.link || emailRoutes.password === true ? EMAIL_ADD.get(rest) : undefined) ??

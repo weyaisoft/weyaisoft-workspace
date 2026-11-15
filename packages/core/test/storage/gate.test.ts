@@ -33,6 +33,8 @@ vi.mock("../../src/storage/flows/reverify.js", async () => {
     reverify: async () => ({ outcome: "refused" }),
     reverifyStart: notBuilt("reverifyStart"),
     reverifyWithPasskey: async () => ({ outcome: "refused" }),
+    reverifyWithPassword: async () => ({ outcome: "refused" }),
+    reverifyWithCode: async () => ({ outcome: "refused" }),
   };
 });
 vi.mock("../../src/storage/flows/revoke.js", () => ({

@@ -10,6 +10,13 @@
 //   POST /email/password/change     { password }         signed in, with a recent reverification
 //   POST /email/add                 { email }            signed in, with a recent reverification; sends a code
 //   POST /email/add/verify          { code }             signed in, in the browser that asked
+//   POST /email/reverify/password   { password }         signed in; confirms identity by the user's own password
+//   POST /email/reverify/code       {}                   signed in; sends a code to the user's own address, which
+//                                                        POST /email/verify completes with the bearer token
+//
+// /email/reverify/code is listed with the two address routes, while any email sign-in setting is on, and hashes nothing;
+// /email/reverify/password with the other password routes (review 15 section 5, the five points found while the screens
+// of gap 1 were drawn, point 1). Both end in the reverify family's one write of lastVerifiedAt.
 //
 // The fetch handler has already matched the path and refused a POST with a missing, null or unlisted Origin.
 //
@@ -68,7 +75,7 @@ import {
 } from "./routes.js";
 
 /** The storage operations the two address routes call besides the ones every email route has. */
-export const ADD_EMAIL_STORAGE_OPERATIONS = Object.freeze(["startAddEmail", "completeAddEmail"] as const satisfies readonly (keyof Storage)[]);
+export const ADD_EMAIL_STORAGE_OPERATIONS = Object.freeze(["startAddEmail", "completeAddEmail", "startReverifyCode"] as const satisfies readonly (keyof Storage)[]);
 
 /** The storage operations the password routes call besides the ones every email route and the address routes have. */
 export const PASSWORD_STORAGE_OPERATIONS = Object.freeze([
@@ -78,10 +85,14 @@ export const PASSWORD_STORAGE_OPERATIONS = Object.freeze([
   "passwordSignIn",
   "completePasswordReset",
   "changePassword",
+  "reverifyWithPassword",
 ] as const satisfies readonly (keyof Storage)[]);
 
-/** The two routes that add or change an address, listed while any email sign-in setting is on (the twelve readings, point 3). */
-export const ADD_EMAIL_ROUTES = Object.freeze(["emailAdd", "emailAddVerify"] as const);
+/**
+ * The routes listed while any email sign-in setting is on, which hash nothing and so run without the pepper: the two that
+ * add or change an address (the twelve readings, point 3) and the code that confirms identity (the five points, point 1).
+ */
+export const ADD_EMAIL_ROUTES = Object.freeze(["emailAdd", "emailAddVerify", "emailReverifyCode"] as const);
 
 /** The password routes, by the function each one runs. */
 export const PASSWORD_ROUTES = Object.freeze([
@@ -92,6 +103,8 @@ export const PASSWORD_ROUTES = Object.freeze([
   "emailPasswordChange",
   "emailAdd",
   "emailAddVerify",
+  "emailReverifyPassword",
+  "emailReverifyCode",
 ] as const);
 export type PasswordRouteName = (typeof PASSWORD_ROUTES)[number];
 
@@ -412,6 +425,86 @@ async function addVerify(run: PasswordRun, request: Request): Promise<Response> 
   }
 }
 
+/** The address of the signed-in user's email account, from getSelf; null when they have none. */
+async function ownAddress(run: PasswordRun, caller: Caller): Promise<string | null | Response> {
+  const self = await run.storage.getSelf(caller.sessionId);
+  if (self?.outcome !== "found" || self.user.id !== caller.userId) return refuse(run.c, "session_ended");
+  return self.accounts.find((account) => account.provider === EMAIL_PROVIDER)?.providerUserId ?? null;
+}
+
+/**
+ * POST {basePath}/email/reverify/password with { password }: confirms the signed-in user's identity by the password of
+ * their own email account (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 1).
+ * The token and the session (401), the body (400 invalid_request), the user's address (getSelf), the two failure buckets
+ * peeked as sign-in peeks them (429), the stored password read, and the password verified against it or, for a user
+ * with none, against the dummy hash. A right password that is not turned off stamps the session through the reverify
+ * family (reverifyWithPassword): 200 { done: true }. Anything else, a turned-off password included, makes the one
+ * storage operation of a refused sign-in, recordPasswordFailure, which counts toward the 100 for a wrong one, and answers
+ * the generic 400 invalid_request with reason invalid_credentials.
+ */
+async function reverifyPassword(run: PasswordRun, request: Request): Promise<Response> {
+  const caller = await signedIn(run, request);
+  if (caller instanceof Response) return caller;
+  const password = await readOne(request, "password");
+  if (password === null) return refuse(run.c, "invalid_request");
+  const address = await ownAddress(run, caller);
+  if (address instanceof Response) return address;
+  const subject = address === null ? null : await accountSubject(EMAIL_PROVIDER, address);
+  const peeked =
+    (await hit(run, "password_sign_in_address", run.c.addressHash, true)) ?? (subject === null ? null : await hit(run, "password_sign_in_account", subject, true));
+  if (peeked !== null) return peeked;
+
+  const stored = address === null ? ({ outcome: "none" } as const) : await run.storage.readPassword(address);
+  if (stored?.outcome !== "found" && stored?.outcome !== "none") throw new Error("readPassword gave an outcome the storage interface does not name");
+  const verified = await verifyPassword(password, stored.outcome === "found" ? stored.hash : DUMMY_PASSWORD_HASH, pepperOf(run));
+  if (stored.outcome === "found" && verified.ok && !stored.disabled) {
+    const outcome = await run.storage.reverifyWithPassword(caller.sessionId, stored.accountId, stored.hash);
+    if (outcome?.outcome === "reverified") {
+      run.c.logger("password.reverified");
+      return success({ done: true });
+    }
+    if (outcome?.outcome !== "refused") throw new Error("reverifyWithPassword gave an outcome the storage interface does not name");
+    // The password changed or was turned off between the read and the stamp: the same answer as a wrong one.
+    return refuseFor(run, "invalid_credentials");
+  }
+  // The one storage operation of a refused password sign-in, the same call.
+  const buckets = [
+    failureBucket(run, "password_sign_in_address", run.c.addressHash),
+    ...(subject === null ? [] : [failureBucket(run, "password_sign_in_account", subject)]),
+  ];
+  const failed = await run.storage.recordPasswordFailure(
+    buckets,
+    stored.outcome === "found" && !verified.ok ? { accountId: stored.accountId, verifiedHash: stored.hash } : null,
+  );
+  if (failed?.outcome !== "recorded") throw new Error("recordPasswordFailure gave an outcome the storage interface does not name");
+  if (failed.disabled) run.c.logger("password.disabled");
+  if (failed.retryAfterSeconds !== null) return refuse(run.c, "rate_limited", failed.retryAfterSeconds);
+  return refuseFor(run, "invalid_credentials");
+}
+
+/**
+ * POST {basePath}/email/reverify/code with {}: sends a code to the signed-in user's own address through the email job, as
+ * purpose reverify, bound to this session (the five points, point 1); offered whether or not a password is set. The
+ * token and the session (401), the body (400 invalid_request), the user's address (getSelf; none is 400 invalid_request
+ * with reason no_email_account), email_send and email_recipient (429), then the challenge and the email cookie:
+ * 200 { sent: true }. POST /email/verify with the bearer token completes it, with 5 attempts.
+ */
+async function reverifyCode(run: PasswordRun, request: Request): Promise<Response> {
+  const caller = await signedIn(run, request);
+  if (caller instanceof Response) return caller;
+  if ((await readStrings(request, [])) === null) return refuse(run.c, "invalid_request");
+  const address = await ownAddress(run, caller);
+  if (address instanceof Response) return address;
+  if (address === null) return refuseFor(run, "no_email_account");
+  const limited = await countEmailSend(run.storage, run.c.config, run.c.addressHash, address);
+  if (limited !== null) return refuse(run.c, "rate_limited", limited.retryAfterSeconds);
+  const binding = newEmailBinding();
+  const outcome = await run.storage.startReverifyCode(caller.sessionId, address, binding);
+  if (outcome?.outcome === "not_live") return refuse(run.c, "session_ended");
+  if (outcome?.outcome === "no_email_account") return refuseFor(run, "no_email_account");
+  return started(run, outcome, binding, address);
+}
+
 /** Runs one password route. A throw past the context check is 503 unavailable, as for every self-service route. */
 export async function handlePassword(route: PasswordRouteName, request: Request, ctx: PasswordRouteContext): Promise<Response> {
   if (!PASSWORD_ROUTES.includes(route)) throw new TypeError("handlePassword: route must be one of the password route names");
@@ -432,6 +525,10 @@ export async function handlePassword(route: PasswordRouteName, request: Request,
         return addAddress(run, request);
       case "emailAddVerify":
         return addVerify(run, request);
+      case "emailReverifyPassword":
+        return reverifyPassword(run, request);
+      case "emailReverifyCode":
+        return reverifyCode(run, request);
     }
   });
 }

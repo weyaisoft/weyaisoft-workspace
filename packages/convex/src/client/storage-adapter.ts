@@ -21,7 +21,7 @@
 // The email job (review 15 section 5, the code route's timing): startEmailChallenge passes the component the handle of
 // the app's email job action, which the caller gives as `emailJob`, so the component's mutation can schedule it with
 // the challenge's id; without it startEmailChallenge is refused before anything is sent. claimEmailChallenge is what
-// that action calls. startAddEmail schedules the same job, so it needs the same handle.
+// that action calls. startAddEmail and startReverifyCode schedule the same job, so they need the same handle.
 //
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
@@ -264,6 +264,11 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       }),
     changePassword: (sessionId, hash) => binding.mutate("changePassword", mutations.changePassword, { sessionId, hash }),
     completeAddEmail: (proof, sessionId) => binding.mutate("completeAddEmail", mutations.completeAddEmail, { proof: plainCodeProof(proof), sessionId }),
+    startReverifyCode: async (sessionId, emailLower, bindingValue) =>
+      binding.mutate("startReverifyCode", mutations.startReverifyCode, { sessionId, emailLower, binding: bindingValue, emailJob: await jobHandle("startReverifyCode") }),
+    reverifyWithPassword: (sessionId, accountId, verifiedHash) =>
+      binding.mutate("reverifyWithPassword", mutations.reverifyWithPassword, { sessionId, accountId, verifiedHash }),
+    reverifyWithCode: (proof, sessionId) => binding.mutate("reverifyWithCode", mutations.reverifyWithCode, { proof: plainCodeProof(proof), sessionId }),
     setDisplayName: (userId, displayName) => binding.mutate("setDisplayName", mutations.setDisplayName, { userId, displayName }),
     sweepEmailChallenges: () => internalJob("sweepEmailChallenges"),
     organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),

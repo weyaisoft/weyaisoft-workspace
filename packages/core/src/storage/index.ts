@@ -149,6 +149,8 @@ export {
   type ClaimEmailChallengeOutcome,
   type StartEmailChallengeOutcome,
   type StartAddEmailOutcome,
+  type StartReverifyCodeOutcome,
+  type ReverifyByEmailOutcome,
   type Storage,
   type SweepOutcome,
   type UnbanUserOutcome,

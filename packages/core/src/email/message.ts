@@ -15,8 +15,9 @@
 // the expiry and a closing line), which each type fills with its own words.
 
 /**
- * The message types (review 15 section 1), and password_disabled, the notice that a password was turned off after 100
- * failed sign-ins in a row (review 15 section 5, the twelve readings, point 9).
+ * The message types (review 15 section 1), password_disabled, the notice that a password was turned off after 100 failed
+ * sign-ins in a row (review 15 section 5, the twelve readings, point 9), and reverify, the code a signed-in person
+ * confirms their identity with (the five points found while the screens of gap 1 were drawn, point 1).
  */
 export const EMAIL_MESSAGE_TYPES = Object.freeze([
   "sign_in",
@@ -25,6 +26,7 @@ export const EMAIL_MESSAGE_TYPES = Object.freeze([
   "reset_password",
   "existing_account_notice",
   "password_disabled",
+  "reverify",
   "invitation",
 ] as const);
 export type EmailMessageType = (typeof EMAIL_MESSAGE_TYPES)[number];
@@ -198,13 +200,23 @@ function wordsOf(context: EmailTemplateContext): Words {
         closing: "If this wasn’t you, you can ignore this email. Nothing has changed on your account.",
       };
     case "password_disabled":
+      // The words of review 15 section 5, the five points found while the screens of gap 1 were drawn, point 3, in order.
       return {
         subject: `Your ${app} password was turned off`,
         heading: "Your password was turned off",
-        lead: `After many failed attempts to sign in to ${app} with your password, we turned the password off to protect your account. To use it again, reset it: on the sign-in page, choose “Forgot password?” and follow the emailed code.`,
-        linkIntro: "To reset it, go to the sign-in page:",
+        lead: `We turned off your ${app} password after 100 failed attempts in a row to sign in with it. None of those attempts signed in.`,
+        linkIntro: "To use a password again, reset it from the sign-in page.",
+        button: "Open the sign-in page",
+        closing: "Resetting it also signs out your other devices.",
+      };
+    case "reverify":
+      return {
+        subject: `Your ${app} confirmation code`,
+        heading: "Confirm it’s you",
+        lead: `Enter this code in ${app} to confirm it’s you.`,
         button: `Go to ${app}`,
-        closing: "If those attempts weren’t you, someone may have tried to guess your password. Nobody can sign in with it until it is reset.",
+        expiring,
+        closing: `${IGNORE} Nothing changes on your account without the code.`,
       };
     case "invitation": {
       const organization = context.organizationName ?? "an organisation";

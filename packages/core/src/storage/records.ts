@@ -388,11 +388,12 @@ export type SystemPermission = (typeof SYSTEM_PERMISSIONS)[number];
 export const ROLE_KEY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
 
 /**
- * What an email challenge is for (review 15 sections 1 and 2): signing in, signing up, verifying an address, a reset, and
- * the notice that a password was turned off after 100 failures in a row (review 15 section 5, the twelve readings, point
- * 9), a row that carries no code and no link and only takes that notice through the email job.
+ * What an email challenge is for (review 15 sections 1 and 2): signing in, signing up, verifying an address, a reset, the
+ * notice that a password was turned off after 100 failures in a row (review 15 section 5, the twelve readings, point 9),
+ * a row that carries no code and no link and only takes that notice through the email job, and confirming the identity of
+ * a signed-in user by a code sent to their own address (reverify; the five points of the screens, point 1).
  */
-export const EMAIL_CHALLENGE_PURPOSES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password", "password_disabled"] as const);
+export const EMAIL_CHALLENGE_PURPOSES = Object.freeze(["sign_in", "sign_up", "verify_address", "reset_password", "password_disabled", "reverify"] as const);
 export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
 
 /**
@@ -402,7 +403,7 @@ export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
  * without them; the job sets both at once, and only when a message is sent, so a row without them is one nothing was
  * sent for, and every code and link meets the generic refusal (review 15 section 5, the code route's timing).
  * `binding` is the random id the sealed email cookie of the browser that asked holds beside the row's id. `attempts`
- * counts wrong codes; the fifth deletes the row. `userId` is the signed-in user a verify_address challenge adds the address to and `sessionId` the session that
+ * counts wrong codes; the fifth deletes the row. `userId` is the signed-in user a verify_address or reverify challenge is for and `sessionId` the session that
  * started it, which alone may complete it (review 15 section 5, the twelve readings, point 8); `pendingPasswordHash` is the hash of the
  * password a sign_up challenge holds until its code is used (ARC-0099). A flow refuses a row at or past `expiresAt`, and a sweep removes it.
  */
@@ -422,7 +423,9 @@ export interface EmailChallengeFields {
 /**
  * passwords: the password of one email account (ARC-0102, review 15 section 2). `hash` is the self-describing string
  * hashPassword made outside storage, never the password. `failedCount` counts consecutive failed sign-ins and goes back
- * to 0 on a success; at 100 `disabledAt` is set and password sign-in is refused until a reset by email clears both. The
+ * to 0 on a success; at 100 `disabledAt` is set and password sign-in is refused until a reset by email clears both.
+ * `updatedAt` is when a person last set the password (sign-up, reset or change): a failure, a rehash or a change of address
+ * leaves it, so GET /me can show it as the password's last change (review 15 section 5, the five points, point 2). The
  * table is kept apart from accounts, so no account view, webhook payload, event or log line carries a hash: a reader
  * outside the password flows sees only whether a password is set and whether it is disabled.
  */

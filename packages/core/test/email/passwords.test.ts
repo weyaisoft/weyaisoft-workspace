@@ -327,6 +327,9 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
     expect(events(pw.world)).toContain("session_revoked:credential_changed");
     expect((await signInPassword(new Browser(pw.world), "more@example.test", PASSWORD)).status).toBe(200);
     expect((await signInPassword(new Browser(pw.world), "first@example.test", PASSWORD)).status).toBe(400);
+    // One reverification covers one address change (review 15 section 5, the five points, point 1): the next asks again.
+    expect((await send(github, "/email/add", { email: "again@example.test" }, bearer())).status).toBe(403);
+    await reverified(pw.world, github);
 
     // Unlink the email account after linking a second one directly, so the user has no email account left.
     const userId = pw.world.adapter.dump("accounts").find((row) => row.providerUserId === "more@example.test")?.userId as string;
@@ -405,14 +408,15 @@ describe("TST-0164: which routes the table lists, and the messages they send", (
 
   it("lists the password routes only while emailAuth.password is on, and adding an address while any email sign-in setting is", async () => {
     const off = await passwordWorld({ password: false, code: true });
-    for (const path of ["/email/sign-in/password", "/email/reset/request", "/email/reset/complete", "/email/password/change"]) {
+    for (const path of ["/email/sign-in/password", "/email/reset/request", "/email/reset/complete", "/email/password/change", "/email/reverify/password"]) {
       expect((await send(new Browser(off.world), path, {})).status).toBe(404);
     }
-    for (const path of ["/email/add", "/email/add/verify"]) expect((await send(new Browser(off.world), path, {})).status).toBe(401);
+    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code"]) expect((await send(new Browser(off.world), path, {})).status).toBe(401);
     const link = await passwordWorld({ password: false, link: true });
-    for (const path of ["/email/add", "/email/add/verify"]) expect((await send(new Browser(link.world), path, {})).status).toBe(401);
+    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code"]) expect((await send(new Browser(link.world), path, {})).status).toBe(401);
+    expect((await send(new Browser(link.world), "/email/verify", { code: "123456" })).status).toBe(400);
     const none = await passwordWorld({ password: false, signUp: false });
-    for (const path of ["/email/add", "/email/add/verify"]) expect((await send(new Browser(none.world), path, {})).status).toBe(404);
+    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code", "/email/verify"]) expect((await send(new Browser(none.world), path, {})).status).toBe(404);
   });
 
   it("lets a provider-only user add an address with passwords off, then sign in by a code sent to it", async () => {
@@ -505,7 +509,12 @@ describe("TST-0166: throttling, the 100-failure disable and the sign-up bucket",
     const notice = pw.mail.lastTo(ADA);
     expect([notice?.type, notice?.code, notice?.expiresAt]).toEqual(["password_disabled", undefined, undefined]);
     expect(notice?.subject).toMatch(/^Your .+ password was turned off$/);
-    expect(notice?.text).toContain("Forgot password?");
+    expect(notice?.subject).toBe("Your app.example.com password was turned off");
+    expect(notice?.text).toContain(
+      "We turned off your app.example.com password after 100 failed attempts in a row to sign in with it. None of those attempts signed in.",
+    );
+    expect(notice?.text).toContain("To use a password again, reset it from the sign-in page.");
+    expect(notice?.text).toContain("Resetting it also signs out your other devices.");
     pw.world.clock.advance(900_000);
     const right = await signInPassword(new Browser(pw.world), ADA, PASSWORD);
     expect(await bodyOf(right)).toEqual({ error: "invalid_request", reason: "invalid_credentials" });

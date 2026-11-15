@@ -380,9 +380,11 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       case "emailResetComplete":
       case "emailPasswordChange":
       case "emailAdd":
-      case "emailAddVerify": {
-        // The two address routes run with passwords off too, and hash nothing; the others need the pepper.
-        const addOnly = route.name === "emailAdd" || route.name === "emailAddVerify";
+      case "emailAddVerify":
+      case "emailReverifyPassword":
+      case "emailReverifyCode": {
+        // The two address routes and the identity code run with passwords off too, and hash nothing; the others need the pepper.
+        const addOnly = route.name === "emailAdd" || route.name === "emailAddVerify" || route.name === "emailReverifyCode";
         if (keys.emailKey === undefined || (!addOnly && pieces.pepper === null)) throw new Error("auth.handler: the email-challenge key or the pepper is missing");
         return handlePassword(route.name satisfies PasswordRouteName, request, {
           ...selfService(),

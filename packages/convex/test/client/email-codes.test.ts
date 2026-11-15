@@ -157,7 +157,7 @@ describe("TST-0158: email codes and links on the Convex component", () => {
     expect((await post(browsers.get(ADA) as Browser, "/email/verify", { code: message.code })).status).toBe(200);
   });
 
-  it("writes only the link's hash when only links are on, and refuses a code at /email/verify, which is not mounted", async () => {
+  it("writes only the link's hash when only links are on, and refuses a code at /email/verify, which takes no sign-in code then", async () => {
     const mail = memorySender();
     const world = await createWorld({ config: { email: { sender: mail }, emailAuth: { link: true, signUp: true } } });
     const browser = new Browser(world);
@@ -165,6 +165,8 @@ describe("TST-0158: email codes and links on the Convex component", () => {
     const [row] = await componentRows(world, "emailChallenges");
     expect([row?.codeHash, typeof row?.linkHash]).toEqual([undefined, "string"]);
     expect(mail.lastTo(ADA)?.code).toBeUndefined();
-    expect((await post(browser, "/email/verify", { code: "123456" })).status).toBe(404);
+    // /email/verify stays listed with links alone, since it also completes the code that confirms a signed-in person's
+    // identity (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 1).
+    expect(await (await post(browser, "/email/verify", { code: "123456" })).json()).toEqual({ error: "invalid_request" });
   });
 });

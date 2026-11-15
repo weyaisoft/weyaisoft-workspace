@@ -41,6 +41,7 @@ export const evoEmailMessageValidator = v.object({
     v.literal("reset_password"),
     v.literal("existing_account_notice"),
     v.literal("password_disabled"),
+    v.literal("reverify"),
     v.literal("invitation"),
   ),
   to: v.string(),

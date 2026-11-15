@@ -455,6 +455,10 @@ class Harness {
         }),
       changePassword: (sessionId, hash) => m("mutations.changePassword")({ sessionId, hash }),
       completeAddEmail: (proof, sessionId) => m("mutations.completeAddEmail")({ proof: plain(proof), sessionId }),
+      startReverifyCode: async (sessionId, emailLower, binding) =>
+        m("mutations.startReverifyCode")({ sessionId, emailLower, binding, emailJob: await this.emailJobHandle() }),
+      reverifyWithPassword: (sessionId, accountId, verifiedHash) => m("mutations.reverifyWithPassword")({ sessionId, accountId, verifiedHash }),
+      reverifyWithCode: (proof, sessionId) => m("mutations.reverifyWithCode")({ proof: plain(proof), sessionId }),
       setDisplayName: (userId, displayName) => m("mutations.setDisplayName")({ userId, displayName }),
     };
     return adapter;

@@ -37,6 +37,7 @@ import type {
   ReplacedSession,
   StartAddEmailOutcome,
   StartEmailChallengeOutcome,
+  StartReverifyCodeOutcome,
   SweepOutcome,
 } from "../operations.js";
 import { EMAIL_CHALLENGE_PURPOSES, type EmailChallengeDoc, type EmailChallengePurpose, type UserDoc } from "../records.js";
@@ -115,8 +116,12 @@ function readInput(input: unknown): EmailChallengeInput {
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "input.emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
-  if (purpose === "verify_address" || purpose === "password_disabled") {
-    throw fault(caller, "input.purpose", "sign_in, sign_up or reset_password (startAddEmail starts verify_address, recordPasswordFailure password_disabled)");
+  if (purpose === "verify_address" || purpose === "password_disabled" || purpose === "reverify") {
+    throw fault(
+      caller,
+      "input.purpose",
+      "sign_in, sign_up or reset_password (startAddEmail starts verify_address, recordPasswordFailure password_disabled, startReverifyCode reverify)",
+    );
   }
   const checkedBinding = requireBinding(binding, caller, "input.binding");
   if (purpose === "sign_up") {
@@ -258,6 +263,29 @@ export async function startAddEmail(tx: Transaction, sessionId: string, emailLow
 }
 
 /**
+ * Starts a code that confirms the identity of a signed-in user (review 15 section 5, the five points found while the
+ * screens of gap 1 were drawn, point 1), as one operation, after the route read the user's address: a session that is not
+ * live, or whose user is banned or deleted, is `not_live`; a user whose email account is not `emailLower` (none, or the
+ * address changed since the route read it) is `no_email_account`; both write nothing. Otherwise the reverify challenge,
+ * holding the user and the session, is started as startEmailChallenge starts one, and only that session can complete it
+ * (reverifyWithCode).
+ */
+export async function startReverifyCode(tx: Transaction, sessionId: string, emailLower: string, binding: string): Promise<StartReverifyCodeOutcome> {
+  const caller = "startReverifyCode";
+  const id = requireString(sessionId, caller, "sessionId", true);
+  if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
+    throw fault(caller, "emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
+  }
+  const checkedBinding = requireBinding(binding, caller, "binding");
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [id], limit: 1 });
+  const user = session === undefined ? null : await tx.get("users", session.userId);
+  if (session === undefined || !usable(user) || !sessionIsLive(user, session, tx.now())) return { outcome: "not_live" };
+  const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, emailLower], limit: 1 });
+  if (account === undefined || account.userId !== user._id) return { outcome: "no_email_account" };
+  return insertChallenge(tx, "reverify", emailLower, checkedBinding, { userId: user._id, sessionId: id });
+}
+
+/**
  * Starts the password_disabled notice (review 15 section 5, the twelve readings, point 9), inside the operation that
  * turned the password off: a challenge row of that purpose for the account's address, scheduled through the email job as
  * every other message is. It carries no code and no link: no browser holds it, so its binding is empty and no proof
@@ -283,6 +311,8 @@ export async function startPasswordDisabledNotice(tx: Transaction, emailLower: s
  *    - reset_password: send `requiredCodeHash`'s code for an address whose user may sign in.
  *    - verify_address: send `requiredCodeHash`'s code while the row's user may still sign in, whoever holds the
  *      address: that is said only after the code proves the mailbox.
+ *    - reverify: send `requiredCodeHash`'s code while the address is still the email account of the row's user and that
+ *      user may sign in.
  *    - password_disabled: `notice` of that type while the address's email account and its usable user remain, and the
  *      row is deleted in the same operation.
  *    Anything else is `none`, with nothing written; so is a password purpose while `requiredCodeHash` is null.
@@ -332,6 +362,10 @@ export async function claimEmailChallenge(
       break;
     case "verify_address":
       if (row.userId !== undefined && usable(await tx.get("users", row.userId)) && required !== null) carries = { code: required, link: null };
+      break;
+    case "reverify":
+      // Only to the address of the row's user's own email account, while that user may sign in.
+      if (account !== undefined && account.userId === row.userId && usable(owner) && required !== null) carries = { code: required, link: null };
       break;
     case "password_disabled":
       if (account === undefined || !usable(owner)) return NONE;

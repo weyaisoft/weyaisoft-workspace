@@ -331,15 +331,18 @@ describe("lastVerifiedAt: only reverify sets it", () => {
   // completed link clears lastVerifiedAt, so a second link without a fresh reverification is refused") and by the
   // storage contract case "linkAccount links an account ... and clears lastVerifiedAt" on both adapters. passkey.ts reads it
   // the same way: adding a passkey must be inside the window and clears it, and the user's own removal must be inside
-  // it (ARC-0077); reverifyWithPasskey, which stamps it, is in reverify.ts.
-  it("is named in the code of reverify's, link's and passkey's flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
+  // it (ARC-0077); reverifyWithPasskey, which stamps it, is in reverify.ts. password.ts clears it after a completed change
+  // or addition of an email address, so one reverification covers one address change (review 15 section 5, the five
+  // points found while the screens of gap 1 were drawn, point 1); reverifyWithPassword and reverifyWithCode stamp it in
+  // reverify.ts.
+  it("is named in the code of reverify's, link's, passkey's and password's flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
     const folder = new URL("../../src/storage/flows/", import.meta.url);
     const code = (file: string): string =>
       readFileSync(new URL(file, folder), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/.*$/gm, "");
     const files = readdirSync(folder).filter((file) => file.endsWith(".ts"));
-    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["link.ts", "passkey.ts", "reverify.ts"]);
+    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["link.ts", "passkey.ts", "password.ts", "reverify.ts"]);
     // A write of a value: a property `lastVerifiedAt: <anything but undefined>`, the shorthand `{ lastVerifiedAt }`, or an
     // assignment to `.lastVerifiedAt`. Clearing it (`lastVerifiedAt: undefined`) and reading it are not writes of a value.
     const setsValue = /\blastVerifiedAt\s*:(?!\s*undefined\b)|[{,]\s*lastVerifiedAt\s*[,}]|\.lastVerifiedAt\s*=(?!=)/;

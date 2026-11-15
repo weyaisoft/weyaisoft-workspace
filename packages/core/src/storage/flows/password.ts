@@ -186,7 +186,8 @@ export async function recordPasswordFailure(
   const failedCount = row.failedCount + 1;
   const now = tx.now();
   const disabled = failedCount >= PASSWORD_FAILURE_LIMIT;
-  await tx.patch("passwords", row._id, { failedCount, ...(disabled ? { disabledAt: now } : {}), updatedAt: now });
+  // updatedAt stays: it is when a person last set the password, which a failure is not.
+  await tx.patch("passwords", row._id, { failedCount, ...(disabled ? { disabledAt: now } : {}) });
   if (disabled) {
     await recordEvent(tx, { type: "password_disabled", userId: row.userId });
     const account = await tx.get("accounts", row.accountId);
@@ -222,7 +223,8 @@ export async function checkResetCode(tx: Transaction, proof: EmailCodeProof, spe
  * 2. A session with `newSessionId` already exists: `session_exists`, nothing written.
  * 3. The password of `accountId`: gone, changed since it was read (its value is not `verifiedHash`) or off is `refused`.
  * 4. completeSignIn with the email account's profile, exactly as a code sign-in makes one.
- * 5. On `signed_in` the failure count goes back to 0, and `rehash`, when given, replaces the stored value.
+ * 5. On `signed_in` the failure count goes back to 0, and `rehash`, when given, replaces the stored value; updatedAt,
+ *    when a person last set the password, stays.
  */
 export async function passwordSignIn(
   tx: Transaction,
@@ -256,7 +258,7 @@ export async function passwordSignIn(
   const outcome = await completeSignIn(tx, emailProfile(account.providerUserId, user), subject, agent, toReplace, sessionId, nonceHash);
   if (outcome.outcome !== "signed_in") return outcome;
   if (password.failedCount !== 0 || newHash !== null) {
-    await tx.patch("passwords", password._id, { failedCount: 0, ...(newHash === null ? {} : { hash: newHash }), updatedAt: tx.now() });
+    await tx.patch("passwords", password._id, { failedCount: 0, ...(newHash === null ? {} : { hash: newHash }) });
   }
   return outcome;
 }
@@ -349,7 +351,9 @@ export async function changePassword(tx: Transaction, sessionId: string, hash: s
  *    provider email, and user.updated goes to the webhook slot. For a user with no email account (`added`), users.email
  *    follows it when it is the user's only account. For a user who has one (`changed`), its password moves to the new
  *    account, the old row is deleted (account_unlinked, provider email), users.email follows when it named the old
- *    address, and every other session of the user ends (reason credential_changed) while this one stays.
+ *    address, and every other session of the user ends (reason credential_changed) while this one stays. In both, this
+ *    session's lastVerifiedAt is cleared, so one reverification covers one address change (review 15 section 5, the five
+ *    points found while the screens were drawn, point 1).
  */
 export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<CompleteAddEmailOutcome> {
   const caller = "completeAddEmail";
@@ -390,7 +394,7 @@ export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, s
     } else {
       // A change of address: one email account per user, so the password moves and the old row goes.
       const [password] = await tx.query("passwords", "by_accountId", { eq: [previous._id], limit: 1 });
-      if (password !== undefined) await tx.patch("passwords", password._id, { accountId, updatedAt: now });
+      if (password !== undefined) await tx.patch("passwords", password._id, { accountId });
       await tx.delete("accounts", previous._id);
       await recordEvent(tx, { type: "account_unlinked", userId: user._id, provider: EMAIL_PROVIDER, providerUserId: previous.providerUserId });
       if (user.email === previous.email) await tx.patch("users", user._id, { email: address, updatedAt: now });
@@ -398,6 +402,8 @@ export async function completeAddEmail(tx: Transaction, proof: EmailCodeProof, s
       outcome = { outcome: "changed" };
     }
     await userUpdatedSlot(tx, caller, user._id);
+    // One reverification covers one address change, as it covers one link (the five points, point 1).
+    await tx.patch("sessions", live.session._id, { lastVerifiedAt: undefined });
   }
   await tx.delete("emailChallenges", proven._id);
   return outcome;

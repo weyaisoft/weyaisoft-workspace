@@ -3,16 +3,27 @@
 // The flow family 'reverify' (ARC-0037): the two storage operations of reverification before account deletion.
 // reverifyStart is reverify start's revoking read: it classifies the verified candidates with matchRefresh, once,
 // accepts a current or grace match with nothing written, and revokes the session on reuse through the session
-// family's one revocation writer. reverify is the callback's change: it stamps lastVerifiedAt and lastActiveAt on the
+// family's one revocation writer. reverifyWithPasskey, reverifyWithPassword and reverifyWithCode are the passkey's and
+// the email routes' (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 1), and end
+// with the same stamp. reverify is the callback's change: it stamps lastVerifiedAt and lastActiveAt on the
 // existing session only when the session is live and the provider account is already linked to the session's user,
 // and records reverified in the same operation. Neither rotates, issues, creates or replaces anything, and neither
 // consults a limiter. Every time is tx.now(). Nothing logs, and no error or event carries a nonce hash, a token, a
 // candidate or a provider value.
 
-import type { PasskeyAssertion, ProviderAccount, ReverifyOutcome, ReverifyStartOutcome, ReverifyWithPasskeyOutcome } from "../operations.js";
+import type {
+  EmailCodeProof,
+  PasskeyAssertion,
+  ProviderAccount,
+  ReverifyByEmailOutcome,
+  ReverifyOutcome,
+  ReverifyStartOutcome,
+  ReverifyWithPasskeyOutcome,
+} from "../operations.js";
 import type { SessionDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
+import { EMAIL_PROVIDER, provenChallenge, readProof } from "./email.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
 import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
 import { writeSessionEvents } from "./purge.js";
@@ -76,7 +87,7 @@ export async function reverifyStart(
 
 /**
  * The one write that stamps a reverification (ARC-0037): lastVerifiedAt and lastActiveAt become `now` and reverified is
- * recorded with the session's user and id, raising eventsUntil and, when needed, purgeAt. Both reverify operations end
+ * recorded with the session's user and id, raising eventsUntil and, when needed, purgeAt. Every reverify operation ends
  * with it, so this file holds the only code that sets lastVerifiedAt.
  */
 async function stampReverified(tx: Transaction, session: SessionDoc, now: number): Promise<void> {
@@ -144,6 +155,74 @@ export async function reverifyWithPasskey(tx: Transaction, sessionId: string, as
   if (counterRegressed(passkey.signCount, given.signCount)) return { outcome: "counter_regressed" };
 
   await tx.patch("passkeys", passkey._id, passkeyUse(passkey, given, now));
+  await stampReverified(tx, session, now);
+  return { outcome: "reverified" };
+}
+
+const REFUSED = Object.freeze({ outcome: "refused" } as const);
+
+/** The live session with that id and its user, or null. */
+async function liveSessionOf(tx: Transaction, sessionId: string, now: number): Promise<SessionDoc | null> {
+  const [session] = await tx.query("sessions", "by_sessionId", { eq: [sessionId], limit: 1 });
+  if (session === undefined) return null;
+  const user = await tx.get("users", session.userId);
+  return sessionIsLive(user, session, now) ? session : null;
+}
+
+/**
+ * The password reverify route's change (review 15 section 5, the five points, point 1), after the route verified the
+ * password outside storage against the hash readPassword gave:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
+ * 3. The account `accountId` must be the session user's email account, and its password still `verifiedHash` and not
+ *    off; otherwise `refused`. A turned-off password never confirms anyone.
+ * 4. The password's failure count goes back to 0, as after a right password at sign-in, and the session is stamped
+ *    through the same write reverify makes.
+ * Every answer but `reverified` writes nothing.
+ */
+export async function reverifyWithPassword(tx: Transaction, sessionId: string, accountId: string, verifiedHash: string): Promise<ReverifyByEmailOutcome> {
+  const caller = "reverifyWithPassword";
+  requireNonEmptyString(sessionId, caller, "sessionId");
+  requireNonEmptyString(accountId, caller, "accountId");
+  requireNonEmptyString(verifiedHash, caller, "verifiedHash");
+  const now = tx.now();
+  const session = await liveSessionOf(tx, sessionId, now);
+  if (session === null) return REFUSED;
+  const account = await tx.get("accounts", accountId);
+  if (account === null || account.provider !== EMAIL_PROVIDER || account.userId !== session.userId) return REFUSED;
+  const [password] = await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 });
+  if (password === undefined || password.hash !== verifiedHash || password.disabledAt !== undefined) return REFUSED;
+  if (password.failedCount !== 0) await tx.patch("passwords", password._id, { failedCount: 0 });
+  await stampReverified(tx, session, now);
+  return { outcome: "reverified" };
+}
+
+/**
+ * The email code reverify change (review 15 section 5, the five points, point 1), for POST /email/verify with a bearer
+ * token, as one operation:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
+ * 3. The challenge the proof names must be a reverify challenge of this session's user, started by this very session;
+ *    otherwise `refused` before the code is compared, so it counts no try.
+ * 4. The code (provenChallenge): a wrong code counts and the fifth deletes the challenge.
+ * 5. The challenge's address must still be the user's email account; otherwise `refused`.
+ * 6. The challenge is deleted, so the code works once, and the session is stamped through the same write reverify makes.
+ */
+export async function reverifyWithCode(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<ReverifyByEmailOutcome> {
+  const caller = "reverifyWithCode";
+  const given = readProof(proof, caller);
+  if (given.kind !== "code") throw new TypeError(`${caller}: proof.kind must be code`);
+  requireNonEmptyString(sessionId, caller, "sessionId");
+  const now = tx.now();
+  const session = await liveSessionOf(tx, sessionId, now);
+  if (session === null) return REFUSED;
+  const named = await tx.get("emailChallenges", given.challengeId);
+  if (named === null || named.purpose !== "reverify" || named.userId !== session.userId || named.sessionId !== session.sessionId) return REFUSED;
+  const proven = await provenChallenge(tx, { ...given, purposes: ["reverify"] }, now);
+  if (!("_id" in proven)) return REFUSED;
+  const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, proven.emailLower], limit: 1 });
+  if (account === undefined || account.userId !== session.userId) return REFUSED;
+  await tx.delete("emailChallenges", proven._id);
   await stampReverified(tx, session, now);
   return { outcome: "reverified" };
 }

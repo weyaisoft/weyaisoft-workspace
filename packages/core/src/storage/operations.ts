@@ -73,9 +73,15 @@ export interface SelfUser {
 
 /**
  * One linked account as /me lists it: four members of the accounts record. providerUserId names the account to unlink
- * (ARC-0048); no email and no lowercase search form.
+ * (ARC-0048); no email and no lowercase search form. An email account alone also says whether it has a password, when a
+ * person last set it (null without one) and whether it is turned off (review 15 section 5, the five points found while
+ * the screens of gap 1 were drawn, point 2); never the hash or the failure count.
  */
-export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUserId" | "login" | "linkedAt">>;
+export type SelfAccount = Readonly<Pick<AccountFields, "provider" | "providerUserId" | "login" | "linkedAt">> & {
+  readonly passwordSet?: boolean;
+  readonly passwordChangedAt?: number | null;
+  readonly passwordDisabled?: boolean;
+};
 
 /**
  * What the signing pipeline needs after a commit (ARC-0034 step 2): the session id and generation the new token
@@ -752,6 +758,16 @@ export type StartEmailChallengeOutcome = {
 export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outcome: "user_not_found" };
 
 /**
+ * startReverifyCode's answer: the reverify challenge started as startEmailChallenge starts one; `not_live` for a session
+ * that is not live or a banned or deleted user; `no_email_account` when the user's email account is not the address
+ * given (none, or changed since the route read it). Only `started` writes.
+ */
+export type StartReverifyCodeOutcome = StartEmailChallengeOutcome | { readonly outcome: "not_live" } | { readonly outcome: "no_email_account" };
+
+/** reverifyWithPassword's and reverifyWithCode's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
+export type ReverifyByEmailOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
+
+/**
  * claimEmailChallenge's answer. `send`: the hashes were written onto the live challenge, which had none, and the message
  * of `purpose` goes to `emailLower`, expiring at `expiresAt`. `notice`: a message of `type` that carries no code and no
  * link, the challenge deleted in the same operation: the existing_account_notice for a sign_up challenge of an address
@@ -1195,6 +1211,24 @@ export interface Operations {
    * address.
    */
   completeAddEmail(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<CompleteAddEmailOutcome>;
+  /**
+   * POST /email/reverify/code's change (review 15 section 5, the five points, point 1), after the route read the user's
+   * address: starts a reverify challenge for the user of the live session `sessionId`, bound to that session, to the
+   * address of their email account, as startEmailChallenge starts one.
+   */
+  startReverifyCode(tx: Transaction, sessionId: string, emailLower: string, binding: string): Promise<StartReverifyCodeOutcome>;
+  /**
+   * POST /email/reverify/password's change (the five points, point 1), after the route verified the password outside
+   * storage: while the password of `accountId` is the session user's, still `verifiedHash` and not off, its failure count
+   * goes back to 0 and the session is stamped through the reverify family's one write.
+   */
+  reverifyWithPassword(tx: Transaction, sessionId: string, accountId: string, verifiedHash: string): Promise<ReverifyByEmailOutcome>;
+  /**
+   * POST /email/verify's change for a signed-in caller (the five points, point 1): checks the code against the reverify
+   * challenge this session started and, when it is right, deletes the challenge and stamps the session through the
+   * reverify family's one write.
+   */
+  reverifyWithCode(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<ReverifyByEmailOutcome>;
   /** POST /account/name's change (REQ-0177): sets the user's display name, already checked by isDisplayName. */
   setDisplayName(tx: Transaction, userId: string, displayName: string): Promise<SetDisplayNameOutcome>;
 }
@@ -1277,6 +1311,9 @@ export const OPERATION_NAMES = Object.freeze([
   "completePasswordReset",
   "changePassword",
   "completeAddEmail",
+  "startReverifyCode",
+  "reverifyWithPassword",
+  "reverifyWithCode",
   "setDisplayName",
 ] as const satisfies readonly OperationName[]);
 

@@ -3198,7 +3198,11 @@ export function runStorageContract(
       same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another user's try counts nothing");
       same(await adapter.completeAddEmail(proof(free), callerElsewhere.sessionId), { outcome: "refused" }, "the same user's other session");
       same((await rows(adapter, "emailChallenges")).find((row) => row._id === free.challengeId)?.attempts, 0, "another session's try counts nothing");
+      const callerRow = (await rows(adapter, "sessions")).find((row) => row.sessionId === caller.sessionId);
+      await adapter.transact((tx) => tx.patch("sessions", callerRow?._id as string, { lastVerifiedAt: tx.now() }));
       same(await adapter.completeAddEmail(proof(free), caller.sessionId), { outcome: "added" }, "the right code adds the address");
+      // One reverification covers one address change (review 15 section 5, the five points, point 1).
+      same((await rows(adapter, "sessions")).find((row) => row.sessionId === caller.sessionId)?.lastVerifiedAt, undefined, "the add used up the reverification");
       const account = (await rows(adapter, "accounts")).find((row) => row.provider === "email" && row.userId === caller.userId);
       same([account?.providerUserId, account?.emailVerified], ["new@example.com", true], "the email account");
       same(
@@ -3261,6 +3265,69 @@ export function runStorageContract(
       const seen = JSON.stringify([view, await adapter.adminGetUser(ada.userId), self, await rows(adapter, "authEvents")]);
       same([seen.includes("evo-pbkdf2"), seen.includes(CONTRACT_PASSWORD_HASH.slice(-20))], [false, false], "no hash in the views or events");
     });
+
+    contractCase(
+      "review 15 section 5: an emailed code or the password confirms identity for this session only, getSelf gives the password state on the email account, and the admin list shows the address as the login",
+      [...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "startReverifyCode", "reverifyWithCode", "reverifyWithPassword", "checkSession", "getSelf", "adminListUsers"],
+      async () => {
+        const adapter = createAdapter({});
+        const ada = await passwordUser(adapter, "ada@example.com");
+        const elsewhere = await signIn(adapter, emailWho("ada@example.com"));
+        const bob = await passwordUser(adapter, "bob@example.com");
+        const stamp = async (sessionId: string) => {
+          const checked = await adapter.checkSession(sessionId);
+          return checked.outcome === "live" ? checked.session.lastVerifiedAt : "not live";
+        };
+        const refusedOutcome = { outcome: "refused" };
+        const reverifiedOutcome = { outcome: "reverified" };
+
+        // The emailed code: only to the user's own address, only this session completes it, once.
+        const binding = base64urlEncode(randomBytes(16));
+        same((await adapter.startReverifyCode(ada.sessionId, "bob@example.com", binding)).outcome, "no_email_account", "another user's address");
+        same((await adapter.startReverifyCode(newSessionId(), "ada@example.com", binding)).outcome, "not_live", "an unknown session");
+        const started = await adapter.startReverifyCode(ada.sessionId, "ada@example.com", binding);
+        check(started.outcome === "started", "the code starts");
+        const sent = await sendPasswordChallenge(adapter, started, binding);
+        const row = async () => (await rows(adapter, "emailChallenges")).find((each) => each._id === sent.challengeId);
+        same([(await row())?.purpose, (await row())?.sessionId, (await row())?.userId], ["reverify", ada.sessionId, ada.userId], "the reverify row");
+        const proof = (codeHash: string) => ({ kind: "code", challengeId: sent.challengeId, binding, codeHash, purposes: ["reverify"] }) as const;
+        same(await adapter.reverifyWithCode(proof(sent.codeHash), elsewhere.sessionId), refusedOutcome, "the same user's other session");
+        same((await row())?.attempts, 0, "another session's try counts nothing");
+        same(await adapter.reverifyWithCode(proof(randomHash()), ada.sessionId), refusedOutcome, "a wrong code");
+        same((await row())?.attempts, 1, "a wrong code counts");
+        same(await adapter.reverifyWithCode(proof(sent.codeHash), ada.sessionId), reverifiedOutcome, "the right code");
+        same([typeof (await stamp(ada.sessionId)), await stamp(elsewhere.sessionId)], ["number", undefined], "only this session is stamped");
+        same(await adapter.reverifyWithCode(proof(sent.codeHash), ada.sessionId), refusedOutcome, "the code works once");
+
+        // The password: the stored value, of the session user's own email account, not turned off.
+        same(await adapter.reverifyWithPassword(elsewhere.sessionId, ada.accountId, passwordHashOf("X")), refusedOutcome, "a value that is not stored");
+        same(await adapter.reverifyWithPassword(elsewhere.sessionId, bob.accountId, CONTRACT_PASSWORD_HASH), refusedOutcome, "another user's password");
+        await failOnce(adapter, ada.accountId);
+        same((await passwordOf(adapter, ada.accountId))?.failedCount, 1, "a failure before");
+        same(await adapter.reverifyWithPassword(elsewhere.sessionId, ada.accountId, CONTRACT_PASSWORD_HASH), reverifiedOutcome, "the right password");
+        same([typeof (await stamp(elsewhere.sessionId)), (await passwordOf(adapter, ada.accountId))?.failedCount], ["number", 0], "stamped, and the count back to 0");
+
+        // getSelf's password state, on the email account only; a failure leaves the change time.
+        const setAt = (await passwordOf(adapter, ada.accountId))?.updatedAt;
+        await adapter.transact((tx) => tx.insert("accounts", { userId: ada.userId, provider: "github", providerUserId: "contract-7", login: "ada", linkedAt: tx.now() + 1 }));
+        const state = async () => {
+          const self = await adapter.getSelf(ada.sessionId);
+          return self.outcome === "found" ? self.accounts.map((account) => [account.provider, account.passwordSet, account.passwordChangedAt, account.passwordDisabled]) : [];
+        };
+        same(await state(), [["email", true, setAt, false], ["github", undefined, undefined, undefined]], "the password state on the email account");
+        adapter.clock.advance(1);
+        for (let failure = 0; failure < 100; failure += 1) await failOnce(adapter, ada.accountId);
+        same(await state(), [["email", true, setAt, true], ["github", undefined, undefined, undefined]], "turned off, the change time kept");
+        same(await adapter.reverifyWithPassword(ada.sessionId, ada.accountId, CONTRACT_PASSWORD_HASH), refusedOutcome, "a turned-off password confirms nobody");
+        const carol = await signIn(adapter, emailWho("carol@example.com"));
+        const carolSelf = await adapter.getSelf(carol.sessionId);
+        same(carolSelf.outcome === "found" ? [carolSelf.accounts[0]?.passwordSet, carolSelf.accounts[0]?.passwordChangedAt] : [], [false, null], "no password");
+
+        // The admin list: an email-only user's login is the address (the five points, point 4).
+        const listed = await adapter.adminListUsers({ search: null, banned: false, cursor: null });
+        same(listed.outcome === "page" ? listed.users.find((user) => user.id === bob.userId)?.login : "no page", "bob@example.com", "the address as the login");
+      },
+    );
 
     contractCase("TST-0164: setDisplayName sets the name, records no auth event, and refuses a name a person may not set", ["setDisplayName", ...SIGN_IN_FLOWS], async () => {
       const adapter = createAdapter({});

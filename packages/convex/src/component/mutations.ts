@@ -425,6 +425,26 @@ export const completeAddEmail = mutation({
   handler: (ctx, { settings, hooks, proof, sessionId }) => flows.completeAddEmail(mutationTransaction(ctx, settings, hooks), proof, sessionId),
 });
 
+// Confirming a signed-in person's identity by email (review 15 section 5, the five points found while the screens of gap
+// 1 were drawn, point 1). startReverifyCode schedules the email job as startEmailChallenge does, so it takes the same
+// `emailJob` handle; the other two end in the reverify family's one write of lastVerifiedAt.
+export const startReverifyCode = mutation({
+  args: { ...operationContext, sessionId: v.string(), emailLower: v.string(), binding: v.string(), emailJob: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, emailLower, binding, emailJob }) =>
+    flows.startReverifyCode(mutationTransaction(ctx, settings, hooks, { emailJob }), sessionId, emailLower, binding),
+});
+
+export const reverifyWithPassword = mutation({
+  args: { ...operationContext, sessionId: v.string(), accountId: v.string(), verifiedHash: v.string() },
+  handler: (ctx, { settings, hooks, sessionId, accountId, verifiedHash }) =>
+    flows.reverifyWithPassword(mutationTransaction(ctx, settings, hooks), sessionId, accountId, verifiedHash),
+});
+
+export const reverifyWithCode = mutation({
+  args: { ...operationContext, proof: emailCodeProof, sessionId: v.string() },
+  handler: (ctx, { settings, hooks, proof, sessionId }) => flows.reverifyWithCode(mutationTransaction(ctx, settings, hooks), proof, sessionId),
+});
+
 export const setDisplayName = mutation({
   args: { ...operationContext, userId: v.string(), displayName: v.string() },
   handler: (ctx, { settings, hooks, userId, displayName }) => flows.setDisplayName(mutationTransaction(ctx, settings, hooks), userId, displayName),
