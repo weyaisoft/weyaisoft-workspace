@@ -32,8 +32,13 @@ test('resolved settings draw what withStoredValues draws, filling again only the
   // A value reset and not saved again leaves the compiled capsule.
   const fourth = check(image, [value(POT, 7), value(PROBE, 'first')])
   expect(fourth.image.capsules[SUMMARY]).toBe(image.capsules[SUMMARY])
+  // The store re-emits its image after every save: the same source at a later world revision keeps what was filled.
+  const reemitted = { ...structuredClone(image), world_revision: ((image as { world_revision?: number }).world_revision ?? 0) + 1 } as AppImage
+  const again = check(reemitted, [value(POT, 7), value(PROBE, 'first')])
+  expect(again.image.capsules[POT]).toBe(fourth.image.capsules[POT])
   // A new compiled image fills every capsule from it.
   const recompiled = structuredClone(image)
+  recompiled.capsules[POT] = { ...recompiled.capsules[POT], declaration: { ...recompiled.capsules[POT].declaration, revision: 2 } }
   const fifth = check(recompiled, [value(POT, 7), value(SUMMARY, 3), value(PROBE, 'first')])
   expect(fifth.image.capsules[POT]).not.toBe(fourth.image.capsules[POT])
 })

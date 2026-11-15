@@ -10,7 +10,7 @@ import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
-import { machineStatesFor } from './capsule-machines'
+import { compiledSource, machineStatesFor } from './capsule-machines'
 import type { CommandEffect, StoredRow } from './runtime'
 import { precheck, settle } from './precheck'
 import { ConvexHttpClient } from 'convex/browser'
@@ -1169,7 +1169,8 @@ export function withStoredValues(image: AppImage, values: StoredValue[], profile
 }
 
 // BRN-0120: a capsule's settings as the stored values resolve them, kept in the app (never as copies in the store) for
-// as long as the compiled image and profile stay the same, keyed by the revisions of the stored values that reach it.
+// as long as the compiled image's source and the profile stay the same (the store re-emits its image after every save,
+// the same source at a later world revision: compiledSource), keyed by the revisions of the stored values that reach it.
 // A live update then fills again only the capsules whose stored values changed; every other capsule is the object the
 // last update drew, with the same errors. The key also holds each value, so a value reset and saved again at the same
 // revision is filled again. What it draws is exactly what withStoredValues draws.
@@ -1177,7 +1178,8 @@ export type ResolvedSettings = (image: AppImage, values: StoredValue[], profile:
 export function resolvedSettings(): ResolvedSettings {
   let image: AppImage | undefined, profile: string | undefined, kept = new Map<string, Filled>()
   return (compiled, values, person) => {
-    if (compiled !== image || person !== profile) { image = compiled; profile = person; kept = new Map() }
+    if (person !== profile || (compiled !== image && (!image || compiledSource(compiled) !== compiledSource(image)))) kept = new Map()
+    image = compiled; profile = person
     return applyStored(compiled, values, person, kept)
   }
 }
@@ -1239,5 +1241,5 @@ function fill(image: AppImage, id: string, values: StoredValue[], profile: strin
       { ...entry, layers: { ...entry.layers, [layer]: { ...slot, value: structuredClone(stored.value) } } } as typeof entry
     return undefined
   })
-  return { key, ...copied && { capsule }, errors }
+  return { key, ...(copied ? { capsule } : {}), errors }
 }
