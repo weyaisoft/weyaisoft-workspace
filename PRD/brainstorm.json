@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 11,
+  "revision": 12,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -649,6 +649,25 @@
         {
           "revision": 3,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0022",
+      "revision": 1,
+      "kind": "idea",
+      "title": "Streaming controls, camera picture-in-picture and capturable HUD elements",
+      "description": "the owner's words (15 November 2026): \"adding streaming controls and the ability for cameras to show on my overlay as a PIP sort of thing. what i would also need to add is the ability for me to make any HUD element able to be captured instead of invisable to screen capture and recording like it is currently\". The streaming software is OBS: \"OBS yes. its also used to get the phone cameras to work in the web browsers\" (through OBS Virtual Camera).",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0022"
+      ],
+      "links": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Captured from the owner's messages, 15 November 2026."
         }
       ],
       "evidence": []
