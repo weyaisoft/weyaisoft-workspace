@@ -429,7 +429,11 @@ class Host:
             return
         win32.place(window.hwnd, rect)
         if not window.visible:
-            win32.show(window.hwnd)
+            if window.shown_before:
+                got = win32.reshow(window.hwnd)
+                self.log(f"{window.node_id}: shown again; affinity 0x{got or 0:x}")
+            else:
+                win32.show(window.hwnd)
             window.visible = True
             if not window.shown_before or window.ask:
                 window.shown_before = True

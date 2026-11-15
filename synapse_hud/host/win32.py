@@ -26,7 +26,7 @@ HWND_TOPMOST = H(-1)
 WDA_EXCLUDEFROMCAPTURE = 0x11
 VK_LBUTTON, VK_RBUTTON, SM_SWAPBUTTON = 0x01, 0x02, 23
 DWM_BB_ENABLE, DWM_BB_BLURREGION = 0x1, 0x2
-DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE = 38, 1
+DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_NONE, DWMWA_CLOAK = 38, 1, 13
 DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = H(-4)
 MONITORINFOF_PRIMARY = 1
 
@@ -128,6 +128,29 @@ def place(hwnd, rect):
     """New position and size, same place in the stack: redraws never bring a window forward."""
     x, y, w, h = rect
     return bool(user32.SetWindowPos(H(hwnd), None, x, y, w, h, SWP_NOZORDER | SWP_NOACTIVATE))
+
+
+def cloak(hwnd, on):
+    """Shown to Windows but not drawn (DWMWA_CLOAK), so a window can be readied out of sight."""
+    value = ctypes.c_int(1 if on else 0)
+    return dwmapi.DwmSetWindowAttribute(H(hwnd), DWMWA_CLOAK, ctypes.byref(value), 4) == 0
+
+
+def reshow(hwnd):
+    """Show a window that was hidden. Hiding drops its capture exclusion to a black box in captures (seen in the VM:
+    affinity reads 0 while hidden), so it is shown cloaked, excluded again (not layered for that moment: Windows refuses
+    the exclusion on a layered window) and then drawn. Returns the affinity read back."""
+    cloak(hwnd, True)
+    user32.ShowWindow(H(hwnd), SW_SHOWNOACTIVATE)
+    layered = ex(hwnd) & (WS_EX_LAYERED | WS_EX_TRANSPARENT)
+    if layered:
+        set_ex(hwnd, remove=layered)
+    exclude_from_capture(hwnd)
+    if layered:
+        set_ex(hwnd, add=layered)
+    got = affinity(hwnd)
+    cloak(hwnd, False)
+    return got
 
 
 def show(hwnd):
