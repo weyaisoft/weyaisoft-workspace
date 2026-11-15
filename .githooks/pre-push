@@ -1,0 +1,4 @@
+#!/bin/sh
+# Refuse a pushed platform fix without a failure log entry, and a log that breaks its schema (BRN-0126).
+root=$(git rev-parse --show-toplevel) || exit 1
+exec sh "$root/scripts/fleet_hook.sh" python scripts/failure_log.py --pre-push "$@"

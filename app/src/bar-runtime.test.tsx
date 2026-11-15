@@ -79,7 +79,8 @@ test('stored values that change no machine input keep the machines on screen', a
 // opens a new session.
 test('the same image re-emitted keeps the machines; a machine name or a paused program opens a session', async () => {
   const hook = await opened()
-  const again = await readImage(structuredClone(cas))
+  // Re-emitted after a save, the image names the save's world revision (only a trace reads it): the source is the same.
+  const again = await readImage({ ...structuredClone(cas), world_revision: ((cas as { world_revision?: number }).world_revision ?? 0) + 1 })
   hook.rerender({ image: withStoredValues(again, [], PROFILE).image, from: again })
   await act(async () => {})
   expect(fetches).toHaveBeenCalledTimes(1)
