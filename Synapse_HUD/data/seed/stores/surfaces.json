@@ -1,0 +1,35 @@
+{
+  "id": "store.surfaces",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Surfaces",
+  "description": "Synapse's own surfaces, such as the trusted ask window: drawn by the window host, never shown to or changed by agents (REQ-0008).",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "dock"
+    ],
+    "fallback": null,
+    "sealed": true
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "*",
+      "answer": "deny"
+    },
+    {
+      "who": "screen:*",
+      "what": "*",
+      "answer": "deny"
+    }
+  ]
+}

@@ -92,6 +92,11 @@
       "answer": "allow"
     },
     {
+      "who": "agent:*",
+      "what": "tool:answer",
+      "answer": "allow"
+    },
+    {
       "who": "provider:*",
       "what": "tool:render",
       "answer": "allow"
@@ -109,6 +114,11 @@
     {
       "who": "provider:*",
       "what": "tool:render_comment",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:answer",
       "answer": "allow"
     }
   ]

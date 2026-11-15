@@ -1,14 +1,18 @@
-"""Entry point (IMP-0004, IMP-0012): `pythonw -m synapse_hud` holds the one-copy mutex, serves the tool server on the
-config record's port and runs until its stop event is set.
+"""Entry point (IMP-0004, IMP-0010, IMP-0012): `pythonw -m synapse_hud` holds the one-copy mutex, serves the tool
+server on the config record's port, runs the window host (every dock its own window, the trusted ask surface) on the
+main thread, and runs until its stop event is set.
 
---runtime DIR runs on another runtime folder (the tests); --port N serves on another port (0: any free one). The
-running record (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be
-read, or a port that cannot be taken, exits 2 with the reason in runtime/service.log.
+--runtime DIR runs on another runtime folder (the tests); --port N serves on another port (0: any free one);
+--no-windows runs the tool server alone (the tests, so no window ever opens on the owner's PC). The running record
+(runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
+that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log.
 """
 from __future__ import annotations
 
 import argparse
 import sys
+import threading
+import time
 import traceback
 from pathlib import Path
 
@@ -19,6 +23,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="synapse_hud")
     parser.add_argument("--runtime", type=Path, default=lifecycle.RUNTIME)
     parser.add_argument("--port", type=int, default=None)
+    parser.add_argument("--no-windows", action="store_true")
     args = parser.parse_args(argv)
     claim = lifecycle.Claim.take(args.runtime)
     if claim is None:
@@ -26,7 +31,7 @@ def main(argv=None):
     try:
         from synapse_hud.service import build
         try:
-            store, services, server = build(args.runtime, port=args.port)
+            store, services, server, parts = build(args.runtime, port=args.port)
         except Exception as e:  # noqa: BLE001 - logged by type and reason, then exit 2 (REQ-0051).
             args.runtime.mkdir(parents=True, exist_ok=True)
             with open(args.runtime / "service.log", "a", encoding="utf-8") as log:
@@ -36,7 +41,10 @@ def main(argv=None):
         try:
             server.start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
-            claim.wait_for_stop()
+            if args.no_windows:
+                claim.wait_for_stop()
+            else:
+                run_host(args.runtime, store, parts, claim)
         finally:
             server.close()
             services.close()
@@ -45,6 +53,29 @@ def main(argv=None):
         lifecycle.clear_state(args.runtime)
         claim.release()
     return 0
+
+
+def run_host(runtime, store, parts, claim):
+    """The window host on this (the main) thread until the stop event is set."""
+    from synapse_hud.host.host import Host
+    lock = threading.Lock()
+
+    def log(line):
+        with lock, open(Path(runtime) / "host.log", "a", encoding="utf-8") as f:
+            f.write(time.strftime("%H:%M:%S ") + line + "\n")
+
+    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log)
+
+    def stop_when_asked():
+        claim.wait_for_stop()
+        host.quit()
+
+    threading.Thread(target=stop_when_asked, daemon=True, name="stop").start()
+    try:
+        host.run()
+    except Exception:  # noqa: BLE001 - the tool server keeps serving; the reason is in host.log.
+        log("window host stopped: " + traceback.format_exc(limit=6))
+        claim.wait_for_stop()
 
 
 if __name__ == "__main__":

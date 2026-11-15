@@ -57,8 +57,8 @@ class Control(unittest.TestCase):
     def test_start_status_stop_round_trip_hidden(self):
         lines = []
         try:
-            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0), 0)  # A free port.
-            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0), 0)
+            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0, windows=False), 0)  # Free port.
+            self.assertEqual(hud_service.start(self.runtime, out=lines.append, port=0, windows=False), 0)
             self.assertEqual(hud_service.status(self.runtime, out=lines.append), 0)
             port = lifecycle.read_state(self.runtime)["port"]
             self.assertNotIn(port, (None, 8840, 8850))

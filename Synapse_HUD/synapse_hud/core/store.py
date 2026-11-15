@@ -122,6 +122,7 @@ class Store:
         self.db = sqlite3.connect(str(self.path), check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
+        self.listeners = []  # Called with no arguments after each committed write (the window host redraws).
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA foreign_keys=ON")
@@ -161,6 +162,8 @@ class Store:
             except sqlite3.IntegrityError as exc:  # A deferred foreign key: a parent that is missing or still held.
                 self.db.execute("ROLLBACK")
                 raise StoreError(f"refused: {exc}") from exc
+            for listener in list(self.listeners):
+                listener()
 
     def _migrate(self):
         with self.tx() as db:

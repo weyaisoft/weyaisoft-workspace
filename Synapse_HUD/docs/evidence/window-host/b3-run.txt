@@ -1,0 +1,69 @@
+Review B loop 3 (IMP-0010), Cua Windows VM synhud-imp10 on linux-host (Windows Server 2022, 1280x800, 100%),
+WebView2 157.0.4341.60 from Microsoft's signed bootstrapper (signature Valid). Deleted afterwards.
+
+#### T6 probe: tests/vm_host/movepoints.py (GetMouseMovePointsEx history; hardware moves from qclick.py)
+169.140 watching True
+171.359 -- SetCursorPos to (400,300): cursor (0, 0) -> (400, 300) tick=171359 history_at_cursor: (400,300)@171156 (0,0)@10296 [2]
+172.546 -- SetCursorPos by (+60,0): cursor (400, 300) -> (460, 300) tick=172546 history_at_cursor: (460,300)@172359 (400,300)@171156 (0,0)@10296 [3]
+173.546 raw time=173546 pt=(460,300) injected=True flags=0x0 last=(40,0) buttons=0x0 cursor_now=(460, 300) history_at_pt: (460,300)@172359 (400,300)@171156 (0,0)@10296 [3]
+173.750 -- mouse_event relative (+40,0): cursor (460, 300) -> (514, 300) tick=173750 history_at_cursor: (514,300)@173546 (460,300)@172359 (400,300)@171156 (0,0)@10296 [4]
+174.750 raw time=174750 pt=(514,300) injected=True flags=0x1 last=(35867,41011) buttons=0x0 cursor_now=(514, 300) history_at_pt: (514,300)@173546 (460,300)@172359 (400,300)@171156 (0,0)@10296 [4]
+174.953 -- mouse_event absolute to (700,500): cursor (514, 300) -> (700, 500) tick=174953 history_at_cursor: none (error 1171)
+175.953 -- hardware window open
+177.640 raw time=177640 pt=(700,500) injected=False flags=0x1 last=(10240,16384) buttons=0x0 cursor_now=(200, 200) history_at_pt: none (error 1171)
+177.875 raw time=177875 pt=(200,200) injected=False flags=0x1 last=(10240,16384) buttons=0x1 cursor_now=(200, 200) history_at_pt: (200,200)@177875 (200,200)@177640 (64957,65237)@174750 (514,300)@173546 [7]
+177.953 raw time=177953 pt=(200,200) injected=False flags=0x1 last=(10240,16384) buttons=0x2 cursor_now=(200, 200) history_at_pt: (200,200)@177953 (200,200)@177875 (200,200)@177640 (64957,65237)@174750 [8]
+179.000 raw time=179000 pt=(200,200) injected=False flags=0x1 last=(12800,20480) buttons=0x0 cursor_now=(250, 250) history_at_pt: (200,200)@177953 (200,200)@177875 (200,200)@177640 (64957,65237)@174750 [8]
+180.140 raw time=180140 pt=(388,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(399, 250) history_at_pt: (388,250)@180093 (378,250)@180046 (367,250)@180015 (356,250)@179968 [23]
+180.171 raw time=180171 pt=(399,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(409, 250) history_at_pt: (399,250)@180140 (388,250)@180093 (378,250)@180046 (367,250)@180015 [24]
+180.218 raw time=180218 pt=(409,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(420, 250) history_at_pt: (409,250)@180171 (399,250)@180140 (388,250)@180093 (378,250)@180046 [25]
+180.265 raw time=180265 pt=(420,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(431, 250) history_at_pt: (420,250)@180218 (409,250)@180171 (399,250)@180140 (388,250)@180093 [26]
+180.296 raw time=180296 pt=(431,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(441, 250) history_at_pt: (431,250)@180265 (420,250)@180218 (409,250)@180171 (399,250)@180140 [27]
+180.343 raw time=180343 pt=(441,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(452, 250) history_at_pt: (441,250)@180296 (431,250)@180265 (420,250)@180218 (409,250)@180171 [28]
+180.375 raw time=180375 pt=(452,250) injected=False flags=0x0 last=(10,0) buttons=0x0 cursor_now=(463, 250) history_at_pt: (452,250)@180343 (441,250)@180296 (431,250)@180265 (420,250)@180218 [29]
+
+#### T7 on the fixed build (f0e73b8): tests/vm_host/host/presses.sh
+== S2: press on Control's empty edge, let go on Edit; another program clicks there at once
+started: pid 4808, port 8850
+meddler click   waiting
+hardware drag at (881,38) to (938, 38)
+02:59:42 up at (937, 37); clicking there with mouse_event
+02:59:42 hud.control: press ignored: not the owner's own mouse click on this dock
+/home/owner/synhud-imp10/shots/b3-s2-qemu.png
+== S3: a hardware click through the click-through dock's Edit; another program posts a click to that dock's page
+started: pid 3968, port 8850
+200 {"answer": "allow", "moved": "hud.control.edit", "parent_id": "hud.test.ct", "revision
+meddler post hud.test.ct  waiting
+hardware click at (445,402)
+03:00:18 up at (445, 401); posted a click at client (385, 21) to 0x702de in 'Synapse HUD hud.test.ct'
+03:00:18.560 click 5 client=(397,250) screen=(445,401)
+03:00:18 hud.test.ct: press ignored: not the owner's own mouse click on this dock
+/home/owner/synhud-imp10/shots/b3-s3-qemu.png
+stopped
+
+#### T7 on the build before the fix (3610e79): the same steps
+== S2
+02:57:20 up at (937, 37); clicking there with mouse_event
+02:57:20 hud.control: pressed hud.control.edit: done
+== S3 (fresh start)
+02:58:23 up at (445, 401); posted a click at client (385, 21) to 0x6026e in 'Synapse HUD hud.test.ct'
+02:58:22.998 click 4 client=(397,250) screen=(445,401)
+02:58:23 hud.test.ct: pressed hud.control.edit: done
+
+#### Real input still counts on the fixed build (f0e73b8): dockclick.sh, realclick.sh, meddle.sh (host.log and replies)
+dockclick: in-guest click on Edit     02:53:54 hud.control: press ignored: not the owner's own mouse click on this dock
+dockclick: hardware click on Edit     02:53:57 hud.control: pressed hud.control.edit: done
+dockclick: in-guest drag of Programs  02:54:03 hud.programs: drag ignored: not the owner's own mouse click on this dock
+dockclick: hardware drag of Programs  02:54:10 hud.programs: moved by -300,-100; offsets now -300,-124
+dockclick: hardware click, edit off   02:54:15 hud.control: pressed hud.control.edit: done
+realclick: in-guest click on Approve  200 {"answer": "waiting", "ask_id": "ask-481c7c70e4af819c"}
+realclick: hardware click on Approve  200 {"answer": "approved", ...}; the move with the grant: 200
+realclick: hardware click as the next ask pops up   200 {"answer": "waiting", "ask_id": "ask-7c78e67c037bcbe8"}
+realclick: hardware click on Refuse   200 {"answer": "refused", "ask_id": "ask-7c78e67c037bcbe8"}
+meddle T2: hardware click on Edit, mouse_event click there at once
+                                      02:55:37 hud.control: pressed hud.control.edit: done
+                                      02:55:38 hud.control: press ignored: not the owner's own mouse click on this dock
+meddle T3 tablet drag -300,-100 with a 287 px made-up move   02:55:50 hud.programs: moved by -300,-100
+meddle PS/2 control drag 300,100 mickeys                     02:55:57 hud.programs: moved by 444,124
+meddle PS/2 drag back with a 381 px made-up move             02:56:05 hud.programs: moved by -442,-148
+meddle PS/2 drag with a 150 px SetCursorPos jump (triage)    02:56:15 hud.programs: moved by 593,148
