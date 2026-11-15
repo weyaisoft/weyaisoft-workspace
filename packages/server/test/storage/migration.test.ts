@@ -5,7 +5,9 @@
 // statements kept in schema-v1.ts, is migrated by this release's own list. TST-0129: a real version 2 file, made from the
 // statements kept in schema-v2.ts and holding users, sessions and a passkey, is migrated to the current version.
 // TST-0157: a real version 3 file, made from the statements kept in schema-v3.ts and holding a user, an account, a
-// session and an organisation, is migrated to version 4 with the email challenges table.
+// session and an organisation, is migrated to the current version with the email challenges table. TST-0162: a real
+// version 4 file, made from the statements kept in schema-v4.ts and holding a user, an email account and an email
+// challenge, is backed up and migrated to version 5 with the passwords table, its rows intact.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -21,6 +23,7 @@ import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { SCHEMA_V1_STATEMENTS } from "./schema-v1.js";
 import { SCHEMA_V2_STATEMENTS } from "./schema-v2.js";
 import { SCHEMA_V3_STATEMENTS } from "./schema-v3.js";
+import { SCHEMA_V4_STATEMENTS } from "./schema-v4.js";
 import { closeAfter, context, freshPath, secondConnection } from "./support.js";
 
 const AT = Date.UTC(2026, 10, 13, 10, 45, 12, 345);
@@ -577,15 +580,14 @@ describe("TST-0157: a version 3 file holding a user, an account, a session and a
     });
   }
 
-  it("is backed up, then migrated to version 4, its rows intact and the email challenges table present with its indexes", async () => {
+  it("is backed up, then migrated to the current version, its rows intact and the email challenges table present with its indexes", async () => {
     const path = freshPath();
     versionThreeFile(path);
     expect(schemaOf(path).some((line) => line.includes("emailChallenges"))).toBe(false);
     const copy = `${path}.pre-v3-${STAMP}.bak`;
     const adapter = open(path, {});
-    expect(SCHEMA_VERSION).toBe(4);
-    expect(adapter.opened).toEqual({ kind: "migrated", from: 3, to: 4, backup: copy });
-    expect(versionOf(path)).toBe(4);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 3, to: SCHEMA_VERSION, backup: copy });
+    expect(versionOf(path)).toBe(SCHEMA_VERSION);
 
     const [users, accounts, organizations] = await adapter.transact(context(), async (tx) => [
       (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName]),
@@ -624,7 +626,7 @@ describe("TST-0157: a version 3 file holding a user, an account, a session and a
     });
 
     // Opened again it is current, and its schema is a new file's.
-    expect(open(path, {}).opened).toEqual({ kind: "current", version: 4 });
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: SCHEMA_VERSION });
     const created = freshPath();
     expect(open(created, {}).opened).toEqual({ kind: "fresh" });
     expect(schemaOf(path)).toEqual(schemaOf(created));
@@ -636,6 +638,84 @@ describe("TST-0157: a version 3 file holding a user, an account, a session and a
       "index emailChallenges_by_linkHash",
       "index emailChallenges_by_linkHash_unique",
       "index sqlite_autoindex_emailChallenges_1",
+    ]);
+  });
+});
+
+describe("TST-0162: a version 4 file holding a user, an email account and an email challenge", () => {
+  /** A version 4 file as a release before passwords wrote it: its own statements and a few rows, user_version 4. */
+  function versionFourFile(path: string): void {
+    withConnection(path, (c) => {
+      for (const statement of SCHEMA_V4_STATEMENTS) c.exec(statement);
+      c.run(`INSERT INTO "users" ("_id", "_creationTime", "doc", "bannedAt") VALUES (?, ?, ?, ?)`, ["v4-user", 1, JSON.stringify(user("Version Four")), null]);
+      const account = { userId: "v4-user", provider: "email", providerUserId: "ada@example.test", login: "ada@example.test", linkedAt: 1, emailLower: "ada@example.test" };
+      c.run(`INSERT INTO "accounts" ("_id", "_creationTime", "doc", "provider", "providerUserId", "userId", "emailLower") VALUES (?, ?, ?, ?, ?, ?, ?)`, [
+        "v4-account",
+        1,
+        JSON.stringify(account),
+        account.provider,
+        account.providerUserId,
+        account.userId,
+        account.emailLower,
+      ]);
+      const challenge = { purpose: "sign_in", emailLower: "ada@example.test", codeHash: "c".repeat(43), attempts: 0, binding: "b".repeat(22), expiresAt: 600_001 };
+      c.run(`INSERT INTO "emailChallenges" ("_id", "_creationTime", "doc", "linkHash", "emailLower", "expiresAt") VALUES (?, ?, ?, ?, ?, ?)`, [
+        "v4-challenge",
+        1,
+        JSON.stringify(challenge),
+        null,
+        challenge.emailLower,
+        challenge.expiresAt,
+      ]);
+      c.exec("PRAGMA user_version = 4");
+    });
+  }
+
+  it("is backed up, then migrated to version 5, its rows intact and the passwords table present with its indexes", async () => {
+    const path = freshPath();
+    versionFourFile(path);
+    expect(schemaOf(path).some((line) => line.includes("passwords"))).toBe(false);
+    const copy = `${path}.pre-v4-${STAMP}.bak`;
+    const adapter = open(path, {});
+    expect(SCHEMA_VERSION).toBe(5);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 4, to: 5, backup: copy });
+    expect(versionOf(path)).toBe(5);
+
+    const [users, accounts, challenges] = await adapter.transact(context(), async (tx) => [
+      (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName]),
+      (await tx.query("accounts", "by_emailLower", { eq: ["ada@example.test"] })).map((row) => [row._id, row.userId, row.provider]),
+      (await tx.query("emailChallenges", "by_emailLower", { eq: ["ada@example.test"] })).map((row) => [row._id, row.purpose]),
+    ]);
+    expect(users).toEqual([["v4-user", "Version Four"]]);
+    expect(accounts).toEqual([["v4-account", "v4-user", "email"]]);
+    expect(challenges).toEqual([["v4-challenge", "sign_in"]]);
+
+    // The new table takes a row, keeps one password per account and answers through its index.
+    const password = { userId: "v4-user", accountId: "v4-account", hash: "$evo-pbkdf2-sha256$i=600000$p=1$salt$hash", failedCount: 0, updatedAt: 1 };
+    const id = await adapter.transact(context(), (tx) => tx.insert("passwords", password));
+    await expect(adapter.transact(context(), (tx) => tx.insert("passwords", { ...password, hash: "another" }))).rejects.toThrow();
+    const found = await adapter.transact(context(), async (tx) => (await tx.query("passwords", "by_accountId", { eq: ["v4-account"] })).map((row) => row._id));
+    expect(found).toEqual([id]);
+    await adapter.close();
+
+    // The copy is the file as it was: version 4, its rows, no passwords table.
+    withConnection(copy, (c) => {
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(4);
+      expect(c.all(`SELECT "_id" FROM "emailChallenges"`, []).map((row) => row["_id"])).toEqual(["v4-challenge"]);
+      expect(c.get(`SELECT count(*) AS "n" FROM "sqlite_schema" WHERE "tbl_name" = 'passwords'`, [])?.["n"]).toBe(0);
+    });
+
+    // Opened again it is current, and its schema is a new file's.
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: 5 });
+    const created = freshPath();
+    expect(open(created, {}).opened).toEqual({ kind: "fresh" });
+    expect(schemaOf(path)).toEqual(schemaOf(created));
+    expect(schemaOf(path).filter((line) => line.split(" ")[2] === "passwords").map((line) => line.split(" ").slice(0, 2).join(" "))).toEqual([
+      "table passwords",
+      "index passwords_by_accountId",
+      "index passwords_by_accountId_unique",
+      "index passwords_by_creationTime",
+      "index sqlite_autoindex_passwords_1",
     ]);
   });
 });

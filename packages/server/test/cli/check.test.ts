@@ -11,6 +11,7 @@ import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
 import { apple } from "@evo-auth/core";
+import { memorySender } from "@evo-auth/core/testing";
 import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { secondConnection } from "../storage/support.js";
 import { liveProject, runWith, start } from "./support.js";
@@ -84,6 +85,18 @@ describe("evo-auth-server check", () => {
     expect(refused.code).toBe(1);
     expect(refused.out).toMatch(/PROBLEM: EVO_AUTH_APPLE_PRIVATE_KEY /);
     expect(refused.out).not.toContain("EVO_AUTH_APPLE_CLIENT_SECRET");
+  });
+
+  it("names EVO_AUTH_PASSWORD_PEPPER while emailAuth.password is on and it is missing, and shows it present, never its value", async () => {
+    const live = await liveProject({ config: { email: { sender: memorySender() }, emailAuth: { password: true } } });
+    const missing = await runWith(live.dir, { env: live.env }, "check");
+    expect(missing.code).toBe(1);
+    expect(missing.out.match(/PROBLEM: EVO_AUTH_PASSWORD_PEPPER /g)).toHaveLength(1);
+    const pepper = Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64url");
+    const present = await runWith(live.dir, { env: { ...live.env, EVO_AUTH_PASSWORD_PEPPER: pepper } }, "check");
+    expect(present.code).toBe(0);
+    expect(present.out.split("\n")).toContain("  EVO_AUTH_PASSWORD_PEPPER: present");
+    expect(present.out).not.toContain(pepper);
   });
 
   it("names a GitHub client secret that is missing, once, and exits 1", async () => {

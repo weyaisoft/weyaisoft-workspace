@@ -113,6 +113,40 @@ describe("the outbox", () => {
     expect(userCount(path)).toBe(0);
     expect(deliveryRows(path)).toEqual([]);
   });
+
+  it("writes user.updated for a display name change and nothing for setting or changing a password (TST-0166)", async () => {
+    const path = freshPath();
+    const adapter = openAdapter(createMemoryClock(), path);
+    const appCalls: string[] = [];
+    const webhooks = webhooksOver(adapter, [{ id: "app", url: "https://app.example.com/hook", secret: newSecret() }], {
+      onUserUpdated: () => void appCalls.push("updated"),
+    });
+    const storage = adapter.operations(webhookContext(webhooks));
+    const address = "ada@example.test";
+    const { userId, sessionId } = await signIn(storage, {
+      provider: "email",
+      providerUserId: address,
+      login: address,
+      displayName: address,
+      avatarUrl: null,
+      email: address,
+      emailVerified: true,
+    });
+    const before = deliveryRows(path).length;
+
+    // A made-up value in core's stored format; no password is hashed here.
+    const hash = (seed: string) => `$evo-pbkdf2-sha256$i=600000$p=1$${seed.repeat(22)}$${seed.repeat(43)}`;
+    expect(await storage.changePassword(sessionId, hash("A"))).toEqual({ outcome: "set" });
+    expect(await storage.changePassword(sessionId, hash("B"))).toEqual({ outcome: "changed" });
+    expect(deliveryRows(path)).toHaveLength(before);
+    expect(appCalls).toEqual([]);
+
+    expect(await storage.setDisplayName(userId, "Ada Lovelace")).toEqual({ outcome: "updated" });
+    const rows = deliveryRows(path).slice(before);
+    expect(rows.map((row) => [row.endpointId, row.type])).toEqual([["app", "user.updated"]]);
+    expect((JSON.parse(rows[0]?.body as string) as { data: { user: Record<string, unknown> } }).data.user["displayName"]).toBe("Ada Lovelace");
+    expect(appCalls).toEqual(["updated"]);
+  });
 });
 
 describe("what is sent", () => {

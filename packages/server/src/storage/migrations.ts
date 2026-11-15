@@ -43,7 +43,8 @@ export interface Migration {
  * fields version 3 adds to existing tables, sessions.activeOrganizationId and users.lastActiveOrganizationId, are
  * optional, unindexed and in the JSON, so they need no step. Version 3 also rebuilds webhook_deliveries without its
  * check on the event type, which listed the three user events, so the organisation events (ARC-0089) can be written.
- * Version 4 adds the emailChallenges table and its indexes (ARC-0096). Every other table belongs to version 1.
+ * Version 4 adds the emailChallenges table and its indexes (ARC-0096); version 5 the passwords table and its indexes
+ * (ARC-0100). Every other table belongs to version 1.
  */
 export const MIGRATIONS: readonly Migration[] = Object.freeze([
   Object.freeze({ version: 2, step: newTableStep("passkeys") }),
@@ -52,6 +53,7 @@ export const MIGRATIONS: readonly Migration[] = Object.freeze([
     step: steps(newTableStep("organizations"), newTableStep("memberships"), newTableStep("invitations"), rebuildWebhookDeliveriesStep()),
   }),
   Object.freeze({ version: 4, step: newTableStep("emailChallenges") }),
+  Object.freeze({ version: 5, step: newTableStep("passwords") }),
 ]);
 
 /** One step that runs the given steps in order, in the migration's one transaction. */
