@@ -188,7 +188,7 @@ test('bad placement and missing compiled inputs leave siblings working', () => {
   const bad = own(capsule('bad'), 'placement.target', 'unknown/host/extra')
   const incomplete = capsule('incomplete'); delete (incomplete as Partial<Capsule>).ports
   const { container } = render(<ImageView image={image(bad, incomplete, capsule('good'))} />)
-  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('Placement target must be home, float, a dialog (about, help, rename, hide, save_layout, settings, missing, redraw, rollback) or capsule-id/host.')
+  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('Placement target must be home, float, a dialog (about, help, rename, hide, save_layout, settings, missing, redraw, rollback, file_save) or capsule-id/host.')
   expect(within(element(container, 'incomplete')).getByRole('alert').textContent).toContain('ports have not arrived')
   expect(screen.getByText('Title good')).not.toBeNull()
 })

@@ -717,13 +717,21 @@ failures:
     test: {file: crates/capsule-runtime/tests/run_behaviour.rs, name: a_resumed_run_counts_its_handed_notice_once_against_the_rate_limit}
   - id: FAIL-0089
     date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table could only head its columns from its record type, so a file save''s preview, whose columns are the file''s own, could not be drawn by a capsule, and the approval stayed a hand-written panel with English in its code (BRN-0124, issue 752).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 794: the table renderer takes headings_row, which heads the columns from the first record and leaves out a column with no heading; a file save waiting for approval is the cas.file_save dialog capsule the app shows over itself, one save at a time, with every word from the catalogue'
+    test: {file: app/src/content.test.tsx, name: 'a table with headings_row heads its columns from the first record and leaves out a column with no heading'}
+  - id: FAIL-0090
+    date: '2026-11-15'
     kind: schema_gap
     what_failed: 'A state machine could not wait: no transition fired after a time in a state, so a timed step such as a lamp dimming or a notice timing out had to live in a script timer outside the machine (BRN-0130).'
     concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
     status: closed
     fix: 'PR 777: core 27 adds after_ms transitions; a wake takes those due by the run''s recorded time, leaving the state cancels them, and each run reports when the next falls due so the app wakes the machine then'
     test: {file: crates/capsule-runtime/tests/machines.rs, name: 'a_wait_fires_on_a_wake_once_its_state_has_been_active_that_long_and_leaving_the_state_cancels_it'}
-  - id: FAIL-0090
+  - id: FAIL-0091
     date: '2026-11-15'
     kind: schema_gap
     what_failed: 'States could not nest: a machine with a task inside a mode had to repeat every transition for every combination of states (BRN-0130).'
@@ -731,7 +739,7 @@ failures:
     status: closed
     fix: 'PR 777: core 27 adds a state''s parent and a compound state''s initial child; entering enters ancestors and defaults outermost first, leaving goes deepest first, and capc refuses an unknown or looping parent, nesting deeper than 8 and a compound state without an initial child'
     test: {file: crates/capsule-runtime/tests/machines.rs, name: 'entering_a_nested_parallel_state_enters_each_region_outermost_first_and_names_every_active_simple_state'}
-  - id: FAIL-0091
+  - id: FAIL-0092
     date: '2026-11-15'
     kind: schema_gap
     what_failed: 'A machine could be in only one state at a time, so two independent parts of one behaviour (a task and a lamp) needed two machines kept in step by hand (BRN-0130).'
@@ -739,7 +747,7 @@ failures:
     status: closed
     fix: 'PR 777: core 27 adds parallel states whose regions are active at once; an event takes at most one transition per region, and capc refuses a region without an initial state and more than 8 regions'
     test: {file: crates/capsule-runtime/tests/machines.rs, name: 'one_event_takes_a_transition_in_each_region_that_has_one'}
-  - id: FAIL-0092
+  - id: FAIL-0093
     date: '2026-11-15'
     kind: schema_gap
     what_failed: 'A machine could not return to where it was: leaving a compound state and coming back always started it again from its first child (BRN-0130).'
@@ -747,7 +755,7 @@ failures:
     status: closed
     fix: 'PR 777: core 27 adds shallow and deep history states; a transition to one restores the child or every descendant its parent had when last left, and capc refuses history outside a compound state'
     test: {file: crates/capsule-runtime/tests/machines.rs, name: 'shallow_history_returns_to_the_child_and_deep_history_to_every_descendant'}
-  - id: FAIL-0093
+  - id: FAIL-0094
     date: '2026-11-15'
     kind: schema_gap
     what_failed: 'A machine''s current state could not be wired: no other logic or renderer could read which state it was in (BRN-0130).'

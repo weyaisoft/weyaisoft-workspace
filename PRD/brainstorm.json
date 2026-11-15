@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 9,
+ "revision": 10,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -553,7 +553,7 @@
   },
   {
    "id": "BRN-0124",
-   "revision": 2,
+   "revision": 3,
    "kind": "standing_rule",
    "title": "No cheating - everything in CAS is a capsule",
    "description": "Archived as BRN-0024 (kind principle). owner - everything needs to be done properly, where everything is a capsule and no cheating. Read back by the lead and approved - every visible thing is a capsule drawn by the generic renderer from its type, with no hand-written screens or one-off components; every behaviour is a program or script capsule, never hidden code state; each capsule is described in exactly one place; bars and pages are capsules, not a second system; and the result is checked on the rendered screen as well as in the data. The renderer and the rules engine are the only product code.",
@@ -570,6 +570,10 @@
     {
      "revision": 2,
      "summary": "Evidence added: About and Help were hand-written React screens with English in the code (app/src/about.tsx, app/src/help.tsx), now deleted. They are the cas.about and cas.help capsules (packages/cas/frame/about*.json, help*.json), drawn by the frame, text and table renderers as dialogs (placement.target about or help, app/src/dialog.tsx), every word a text key. Other hand-written screens with English fallbacks in code remain, listed in a triage issue."
+    },
+    {
+     "revision": 3,
+     "summary": "Evidence added for issue 752: Rename, Hide, Save layout, Settings, the missing app question, History's redraw banner, Roll back and the file save approval were hand-written React screens with English in the code; each is now a platform dialog capsule (capsuleer-schemas/platform/) drawn by the generic renderers, every word a text key, and app/src/no-english.test.ts fails on English in app code with no file left pending. Before and after screenshots at 1440x900 for each."
     }
    ],
    "evidence": [
@@ -616,6 +620,146 @@
     {
      "path": "app/help-browser.test.mjs",
      "check": "vitest run --configLoader runner help-browser.test.mjs on the server host: F1 opens Help in real Chrome, it fits, keeps the frame still and gives focus back",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rename-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: Rename as the hand-written panel, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rename-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: Rename from a capsule's menu is the cas.rename dialog capsule, its field and buttons drawn by the input and control renderers, every word a text key.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rename-refused-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: a refused name shows its reason in the dialog and the field is marked invalid.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/hide-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: Hide's question as the hand-written panel, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/hide-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: Hide asks through the cas.hide dialog capsule, saying how the capsule comes back.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/hide-dont-ask-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: the cas.hide dialog with its Don't ask again switch drawn by the control renderer.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/save-layout-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: Save layout as the hand-written panel, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/save-layout-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: Layouts > Save layout is the cas.save_layout dialog capsule.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/save-layout-refused-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: a refused layout name shows its reason in the dialog.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/settings-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: a capsule's Settings as the hand-written panel, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/settings-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/dialog-capsules: a capsule's Settings is the cas.settings_dialog capsule, its setting fields drawn each by its own renderer.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/app-missing-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules, ?app=nope.app: the hand-written AppMissing notice, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/app-missing-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/screens-as-capsules, ?app=nope.app: the cas.app_missing dialog capsule over the app holding the launcher, with All apps.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/demo-app-missing-after.png",
+     "check": "app/shots.mjs at 1440x900 against the demo world (scripts/cas.py --world demo) on the server host, branch t3/screens-as-capsules: the same cas.app_missing dialog in the demo world's theme, from the shared platform baseline.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/demo-rename-after.png",
+     "check": "app/shots.mjs at 1440x900 against the demo world (scripts/cas.py --world demo) on the server host, branch t3/dialog-capsules: Rename in the demo world is the same cas.rename capsule.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/redraw-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: History's redraw banner as the hand-written strip, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/redraw-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/screens-as-capsules: the redraw banner is the cas.redraw dialog capsule, not modal, with Back to now.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rollback-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: Roll back to here as the hand-written panel under a History entry, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rollback-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/rollback-file-save-capsules: Roll back is the cas.rollback dialog capsule, saying nothing changed since that revision.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rollback-rows-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: Roll back with rows to choose, as the hand-written panel, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/rollback-rows-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/rollback-file-save-capsules: the cas.rollback dialog's rows drawn by the table renderer with a check box each (checks prop).",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/file-save-before.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), main before issue 752's screens became capsules: Export to CSV's save waiting for approval as the hand-written strip above the page, for comparison.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/file-save-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/file-save-capsule: Export to CSV's save waits in the cas.file_save dialog capsule: the file's name and size, its headings by the table renderer (headings_row), Approve and Deny.",
+     "result": "pass"
+    },
+    {
+     "path": "evidence/BRN-0124/file-save-approved-after.png",
+     "check": "app/shots.mjs at 1440x900 against CAS run by scripts/cas.py on the server host (store world capsuleer-dev), branch t3/file-save-capsule: once approved the same dialog offers Choose where to save, which has the focus.",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/no-english.test.ts",
+     "check": "npx vitest run --configLoader runner --bail 1 src/no-english.test.ts (in app/): no English words in app code outside tests, with no file left pending",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/file-effects.test.tsx",
+     "check": "npx vitest run --configLoader runner --bail 1 src/file-effects.test.tsx (in app/): a save waits in the cas.file_save dialog through the whole app; Approve, Choose where to save, Deny and Escape",
+     "result": "pass"
+    },
+    {
+     "path": "app/rollback-browser.test.mjs",
+     "check": "vitest run --configLoader runner --bail 1 rollback-browser.test.mjs on the server host: Roll back in real Chrome by mouse and keyboard, focus back on its control",
+     "result": "pass"
+    },
+    {
+     "path": "app/keyboard-pass-browser.test.mjs",
+     "check": "vitest run --configLoader runner --bail 1 keyboard-pass-browser.test.mjs -t 'at 1440 px goal [2-7]' on the server host: Hide and Roll back by keyboard only",
      "result": "pass"
     }
    ]
@@ -733,8 +877,8 @@
     {
      "id": "BRN-0124",
      "relation": "derives_from",
-     "reviewed_revision": 2,
-     "review_note": "Reviewed against checking the rendered screen as well as the data."
+     "reviewed_revision": 3,
+     "review_note": "BRN-0124 revision 3 adds evidence only (issue 752 screens as dialog capsules); its rule is unchanged, so this item needs no change."
     }
    ],
    "history": [

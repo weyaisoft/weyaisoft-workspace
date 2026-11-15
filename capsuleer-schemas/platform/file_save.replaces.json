@@ -1,0 +1,94 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.file_save.replaces",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.files.replaces.title",
+    "intent": "Say it replaces a file.",
+    "description": "Shown when a file of its name is in the folder already."
+  },
+  "home": {
+    "capsule": "cas.file_save",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.dialog.line"
+    }
+  },
+  "ports": [
+    {
+      "name": "line",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "line",
+      "source": {
+        "kind": "context",
+        "ref": "replaces"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "has_replaces"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 3,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 400,
+          "text_colour": {
+            "token": "loss"
+          }
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

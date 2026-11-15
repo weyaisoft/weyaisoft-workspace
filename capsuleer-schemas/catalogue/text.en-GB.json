@@ -1407,6 +1407,27 @@
   "cas.history.rollback.column.line": "What changes",
   "cas.history.rollback.column.note": "Note",
   "cas.history.rollback.column.added": "Capsule",
-  "cas.table.chosen": "Chosen"
+  "cas.table.chosen": "Chosen",
+  "cas.files.dialog.title": "{question} {name}",
+  "cas.files.dialog.help": "Asks you to approve a file an app wants to save, with a preview of what it writes. Escape or Deny writes nothing.",
+  "cas.files.size.title": "Its size",
+  "cas.files.where.title": "Where it goes",
+  "cas.files.into_folder": "It goes into the folder {folder}.",
+  "cas.files.replaces.title": "What it replaces",
+  "cas.files.problem.title": "Why it can only be denied",
+  "cas.files.preview.title": "What it writes",
+  "cas.files.more.title": "What the preview leaves out",
+  "cas.files.more_columns": "more columns",
+  "cas.files.next.title": "What happens next",
+  "cas.files.actions.title": "File save actions",
+  "cas.files.no_folder_picker": "this browser can't grant a folder; open the app in Chrome or Edge",
+  "cas.files.other_hash": "the store kept it under another hash",
+  "cas.files.not_awaiting": "Effect request {id} is not awaiting.",
+  "cas.files.reason.missing": "its content is no longer kept",
+  "cas.files.reason.unwritten": "the file could not be written",
+  "cas.files.reason.no_choice": "no file was chosen",
+  "cas.files.reason.not_a_name": "its name is not a file name in the folder",
+  "cas.files.reason.not_granted": "the folder is no longer granted",
+  "cas.files.reason.folder_refused": "the browser was not allowed to change the folder"
  }
 }

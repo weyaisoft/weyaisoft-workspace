@@ -1538,7 +1538,9 @@ The renderers:
   focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
   shows (Roll back's `cas.rollback.rows`): a box at the start of each row, named by the row's first and key columns
   and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
-  field that turns a row's box off. A table with checks has no pressed rows. Pressing
+  field that turns a row's box off. A table with checks has no pressed rows. `headings_row` true takes the first
+  record as the headings (a file save's preview, `cas.file_save.rows`, whose columns are the file's own): each column is
+  headed by that record's value in it, a column whose heading is blank isn't drawn, and the rest are the rows. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
   row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
   `from` can react.

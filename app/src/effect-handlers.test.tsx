@@ -41,7 +41,7 @@ function setUp(signals?: SignalControls) {
   const runtime = { onEffect(take: (effect: HandedEffect) => void) { takers.add(take); return () => { takers.delete(take) } } } as unknown as BarRuntime
   const choosePage = vi.fn(), elements = new Map<string, HTMLElement>()
   function Host() {
-    const notices = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', signals)
+    const { notices } = useEffectHandlers(runtime, image, 'en-GB', ['app.page'], choosePage, elements, 'app.thing', signals)
     return <div><button type="button" ref={element => { if (element) elements.set('app.thing', element) }}>Thing</button>{notices}</div>
   }
   const view = render(<Host />)

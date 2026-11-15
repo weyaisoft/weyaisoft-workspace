@@ -231,8 +231,9 @@ export interface Placement { parent: string; host: string; order: number }
 // the keymap's help action, about the capsule it was raised on; rename, hide, save_layout and settings open from a
 // capsule's menu, about that capsule; missing opens over the app holding the launcher when the address names an app the
 // store doesn't hold; redraw is the banner over History's redraw, about the app drawn; rollback opens from History's Roll
-// back and the command bar's requests, about the capsule it was opened from.
-export const DIALOG_TARGETS = ['about', 'help', 'rename', 'hide', 'save_layout', 'settings', 'missing', 'redraw', 'rollback'] as const
+// back and the command bar's requests, about the capsule it was opened from; file_save shows over the app drawn while a
+// file save waits for approval.
+export const DIALOG_TARGETS = ['about', 'help', 'rename', 'hide', 'save_layout', 'settings', 'missing', 'redraw', 'rollback', 'file_save'] as const
 export type DialogTarget = typeof DIALOG_TARGETS[number]
 export function dialogTarget(capsule: Capsule | undefined): DialogTarget | undefined {
   const target = capsule && setting(capsule, 'placement.target')

@@ -672,21 +672,23 @@ with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 <!-- trace: BRN-0124 -->
 
 A capsule whose `placement.target` is `about`, `help`, `rename`, `hide`, `save_layout`, `settings`, `missing`,
-`redraw` or `rollback` is a dialog
+`redraw`, `rollback` or `file_save` is a dialog
 (`src/dialog.tsx`): it is never drawn in its home's host, and while it is open the frame draws it by its own renderer
 in a modal dialog beside the app root, outside every capsule, so the keymap leaves its keys to the browser. `about`
 opens from the app's brand, about the app drawn; `help` opens from the `help` action, about the capsule it targets;
 the other four open from a capsule's menu (Rename, Hide when it asks first, Layouts > Save layout, Settings), about
 that capsule; `rollback` opens from History's Roll back to here… and a command's refused request, about the capsule
-holding the control, with the revision as a fact for its screen, and closing it gives focus back to that control. Two
-the app opens by itself, about the app drawn, until their screen closes them: `missing` when the
+holding the control, with the revision as a fact for its screen, and closing it gives focus back to that control. Three
+the app opens by itself, about the app drawn, until their screen closes them: `file_save` while a file save waits for
+approval (goal 28e; first, over anything else open, one save at a time, oldest first; Deny, Escape or the close button
+deny it, and one approved and left without a file ends as a cancelled pick), `missing` when the
 address's `?app=` names an app the store doesn't hold and no refused entry says why (issue 648; the app holding the
 launcher is drawn under it, and All apps, the close button or Escape put that app's address in place of the one asked),
 and `redraw` while History shows how the app looked after a revision (goal 24d). `redraw` is a banner, not modal:
 fixed over the bottom edge, with everything else the app draws inert while it shows, Back to now or Escape anywhere
 returning to now; it is drawn from now's image, so a revision from before the banner existed still has it. The
 platform's own dialogs (`cas.about`, `cas.help`, `cas.rename`, `cas.hide`, `cas.save_layout`, `cas.settings_dialog`,
-`cas.app_missing`, `cas.redraw`, `cas.rollback`) are in
+`cas.app_missing`, `cas.redraw`, `cas.rollback`, `cas.file_save`) are in
 `capsuleer-schemas/platform/`, part of the baseline every world holds (crates/capsule-store/build.rs, capc's default
 world), with their words in the catalogue text; a store loaded before them gains them on its next refresh
 (`scripts/dev_store.py` platform_capsules). A world with no such capsule opens nothing. The capsule the
@@ -700,20 +702,23 @@ the same way. The dialog uses the theme and fits the viewport; focus moves to it
 the close button returns focus to where it was opened from. The frame and open bars stay in place while it is open
 (`data-over-frame`).
 
-Rename, Hide, Save layout and Settings each have a screen (`src/dialog-screens.tsx`, with the screens in
-`src/rename.tsx`, `src/hide-confirm.tsx`, `src/layouts.tsx` and `src/settings-dialog.tsx`): what the person typed and
+Rename, Hide, Save layout, Settings, Roll back and the file save each have a screen (`src/dialog-screens.tsx`, with the
+screens in `src/rename.tsx`, `src/hide-confirm.tsx`, `src/layouts.tsx`, `src/settings-dialog.tsx`, `src/rollback.tsx`
+and `src/file-effects.tsx`): what the person typed and
 why it can't be done, given to the dialog's ports before the subject's, and what each control does. A button, switch or
 text field inside the dialog whose `value` port binds by `context` to one of the dialog's ports is that port's control:
 a button takes its action and is disabled while the action can't run, a switch sets it (capc lets a switch bind by
 context only inside a dialog, FAIL-0079), a field holds what is typed, is marked invalid while its value is refused,
 and Enter in it takes its action. A group whose `members` port binds to one draws what the screen lists there
 (Settings' setting fields, each by its own renderer), and a table whose `rows` port binds to one sends a check box's
-row key to that port's control (Roll back's rows, drawn with the table's `checks` prop). A dialog capsule's title fills each `{port}` from its ports
+row key to that port's control (Roll back's rows, drawn with the table's `checks` prop; the file save's preview is a
+table with `headings_row`, the file's own first row heading its columns). A dialog capsule's title fills each `{port}` from its ports
 (`cas.hide.title` is "Hide {title}?"). Inside a dialog Tab moves from control to control (its capsules aren't focus
 stops), the screen's control takes focus on opening and again after a refusal, Enter outside a button or field takes
 the screen's main action, the dialog's title is its heading, its describing lines (Hide's "You can bring it back from
 the Map.") its description, and a refusal is spoken through a hidden alert. While a save runs the dialog can't be
-closed.
+closed. When a dialog the app opened by itself goes and focus went with it, focus goes back to where it was when the
+dialog came up.
 
 ### Fold
 <!-- trace: REQ-0029 ARC-0015 IMP-0015 -->
