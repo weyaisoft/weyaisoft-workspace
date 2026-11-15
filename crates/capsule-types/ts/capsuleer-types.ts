@@ -3639,6 +3639,14 @@ export namespace renderer_contracts {
             default: Record<string, never>;
             values_of: "rows";
           };
+          plain: {
+            purpose: "True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
+          };
         };
       };
       text: {

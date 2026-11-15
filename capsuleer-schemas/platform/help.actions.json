@@ -25,7 +25,8 @@
         "label": "cas.help.actions.label",
         "settings": "cas.help.actions.settings",
         "help": "cas.help.actions.help"
-      }
+      },
+      "plain": true
     }
   },
   "ports": [
