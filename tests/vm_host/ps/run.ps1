@@ -12,6 +12,14 @@ public static class K {
   [StructLayout(LayoutKind.Sequential)] public struct RC { public int Left, Top, Right, Bottom; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RC r);
   [DllImport("user32.dll")] public static extern bool GetWindowDisplayAffinity(IntPtr h, out uint a);
+  [StructLayout(LayoutKind.Sequential)] public struct MI { public int dx, dy; public uint data, flags, time; public IntPtr extra; }
+  [StructLayout(LayoutKind.Sequential)] public struct IN { public uint type; public MI mi; }
+  [DllImport("user32.dll")] public static extern uint SendInput(uint n, IN[] i, int size);
+  public static uint Button(uint flags) { var i = new IN[1]; i[0].type = 0; i[0].mi.flags = flags; return SendInput(1, i, Marshal.SizeOf(typeof(IN))); }
+  [DllImport("user32.dll")] public static extern bool SystemParametersInfoW(uint a, int p, IntPtr v, uint w);
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
+  [DllImport("user32.dll")] public static extern IntPtr MonitorFromPoint(long pt, uint f);
+  [DllImport("shcore.dll")] public static extern int GetDpiForMonitor(IntPtr m, int t, out uint x, out uint y);
 }
 "@
 }
@@ -106,6 +114,7 @@ switch ($Step) {
     $r = Receive-Job -Wait $j; "agent: $r"; "typed '$A'; $(fgline)"
   }
   'huds' { huds }
+  'ntext' { "notepad: '$([W]::NotepadText())'" }
   'fgnow' { fgline; [W]::Focus() }
   'type' { typestr $A; Start-Sleep -Milliseconds 300; "typed '$A'; $(fgline)" }
   'enter' { [W]::keybd_event(0x0D, 0, 0, [UIntPtr]::Zero); [W]::keybd_event(0x0D, 0, 2, [UIntPtr]::Zero); Start-Sleep -Milliseconds 500; "enter; $(fgline)" }
@@ -115,6 +124,31 @@ switch ($Step) {
     [W]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
     Start-Sleep -Milliseconds 800; "clicked ($A,$B); $(fgline)"
   }
+  'sclick' {
+    # The same as click, made up with SendInput instead of mouse_event.
+    [W]::SetCursorPos([int]$A, [int]$B) | Out-Null; Start-Sleep -Milliseconds 500
+    $d = [K]::Button(2); Start-Sleep -Milliseconds 60; $u = [K]::Button(4)
+    Start-Sleep -Milliseconds 800; "SendInput clicked ($A,$B) sent $d+$u; $(fgline)"
+  }
+  'scale' {
+    # Display scaling of the (only) monitor, as Settings sets it: steps of 25% from the recommended 100%.
+    $ok = [K]::SystemParametersInfoW(0x9F, [int](([int]$A - 100) / 25), [IntPtr]::Zero, 1)
+    Start-Sleep -Seconds 3; "scale $A% set $ok"
+  }
+  'dpi150' {
+    # The 1280x800 screen offers at most 125%: 150% as the system DPI, in force after the reboot that follows.
+    [K]::SystemParametersInfoW(0x9F, 0, [IntPtr]::Zero, 1) | Out-Null
+    Set-ItemProperty 'HKCU:/Control Panel/Desktop' -Name LogPixels -Value 144 -Type DWord
+    Set-ItemProperty 'HKCU:/Control Panel/Desktop' -Name Win8DpiScaling -Value 1 -Type DWord
+    'system DPI 144 set; reboot to apply'
+  }
+  'dpi' {
+    [K]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
+    $x = [uint32]0; $y = [uint32]0; [K]::GetDpiForMonitor([K]::MonitorFromPoint(0, 1), 0, [ref]$x, [ref]$y) | Out-Null
+    "monitor dpi $x ($([math]::Round($x / 96 * 100))%)"
+  }
+  'meddle' { Start-Process -WindowStyle Hidden -FilePath ($py -replace 'python.exe$', 'pythonw.exe') -ArgumentList (@('C:/hud/meddle.py', $A) + @($B, $C | Where-Object { $_ })); Start-Sleep -Seconds 1; "meddler $A $B $C waiting" }
+  'lagprobe' { Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force; Remove-Item -Force C:/hud/lag.log -ErrorAction SilentlyContinue; Start-Process -WindowStyle Hidden -FilePath ($py -replace 'python.exe$', 'pythonw.exe') -ArgumentList 'C:/hud/lagprobe.py'; Start-Sleep -Seconds 2; 'lag probe started' }
   'rclick' {
     [W]::SetCursorPos([int]$A, [int]$B) | Out-Null; Start-Sleep -Milliseconds 500
     [W]::mouse_event(8, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [W]::mouse_event(16, 0, 0, 0, [UIntPtr]::Zero)

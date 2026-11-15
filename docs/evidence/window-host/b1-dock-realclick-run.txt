@@ -1,0 +1,48 @@
+Review B loop 1, build da8551a, fresh Cua Windows VM (Server 2022, WebView2 157.0.4341.60 from Microsoft's signed bootstrapper).
+Times are the guest's clock. In-guest input is mouse_event (injected); 'hardware' is qclick.py through QEMU's USB tablet.
+
+== host log (input lines)
+23:30:33 mouse hook on
+23:30:42 hud.control: press ignored: not the owner's own mouse click on this dock
+23:31:36 hud.control: press ignored: not the owner's own mouse click on this dock
+23:31:39 hud.control: pressed hud.control.edit: done
+23:32:06 hud.programs: drag ignored: not the owner's own mouse click on this dock
+23:32:12 hud.programs: moved by -300,-100; offsets now -300,-124
+23:32:18 hud.control: press ignored: not the owner's own mouse click on this dock
+23:32:21 hud.control: pressed hud.control.edit: done
+23:32:58 hud.control: choose ignored: not the owner's own mouse click on this dock
+23:33:23 ask ask-331aa4a316bf4d1a on the surface: agent:alpha tool:move on hud.control.lights
+23:33:29 ask: a press that was not the owner's mouse click on the ask was ignored
+23:33:32 ask ask-331aa4a316bf4d1a: approved by the owner's click
+23:33:38 ask ask-24a4643c830eff5e on the surface: agent:alpha tool:move on hud.control.theme
+23:33:38 ask: a press that was not the owner's mouse click on the ask was ignored
+23:33:43 ask ask-24a4643c830eff5e: refused by the owner's click
+
+== ask checks (realclick.sh)
+
+== start the HUD hidden
+
+== an agent asks; the ask window appears
+202 {"answer": "ask", "ask_id": "ask-331aa4a316bf4d1a", "action": "tool:move", "node": "hud.control.lights", "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+0xe0186 'Synapse HUD hud.ask' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(491,307,789,452)
+
+== an in-guest click on Approve (injected input): ignored, the ask still waits
+clicked (545,388); fg=0x10122 [Progman] 'Program Manager'
+200 {"answer": "waiting", "ask_id": "ask-331aa4a316bf4d1a"}
+
+== a hardware click on Approve through QEMU: approved
+hardware click at (545,388)
+fg=0x10122 [Progman] 'Program Manager'
+active=0x10122 focus=0x10126(SysListView32) caret=(0,0)
+200 {"answer": "approved", "ask_id": "ask-331aa4a316bf4d1a", "grant": "<grant>"}
+200 {"answer": "allow", "moved": "hud.control.lights", "parent_id": "hud.programs", "revision": 2}
+
+== the next ask, clicked through QEMU at once as it pops up: ignored
+202 {"answer": "ask", "ask_id": "ask-24a4643c830eff5e", "action": "tool:move", "node": "hud.control.theme", "detail": "waiting for the owner's Approve; call again with the same inputs and the grant it gives"}
+hardware click at (545,388)
+200 {"answer": "waiting", "ask_id": "ask-24a4643c830eff5e"}
+
+== a hardware click on Refuse once it has been there: refused
+hardware click at (545,430)
+200 {"answer": "refused", "ask_id": "ask-24a4643c830eff5e"}
+

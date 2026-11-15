@@ -71,10 +71,14 @@
                   },
                   "icon": {
                     "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+                  },
+                  "tooltip": {
+                    "type": "string",
+                    "maxLength": 500
                   }
                 }
               },
-              "description": "Each state's own label and icon (off and on, idle and open, running, failed ...)."
+              "description": "Each state's own label, icon and tooltip line (off and on, idle and open, running, failed ...)."
             },
             "behaviour": {
               "$ref": "urn:synapse-hud:node#/$defs/node_ref",

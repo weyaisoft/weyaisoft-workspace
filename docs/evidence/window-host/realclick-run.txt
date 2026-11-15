@@ -1,0 +1,41 @@
+Review A (IMP-0010): the ask surface answers only a real click. Cua Windows VM synhud-rev10a on linux-host
+(Windows Server 2022, 1280x800, WebView2 157.0.4341.60 from Microsoft's signed bootstrapper, signature Valid),
+commit e6c11ea, fresh database. bash tests/vm_host/host/realclick.sh synhud-rev10a. The VM was deleted afterwards.
+
+== start the HUD hidden
+started: pid 4232, port 8850
+
+== an agent asks; the ask window appears
+202 {"answer": "ask", "ask_id": "ask-80a045de72fbc983", "action": "tool:move", "node": "hud.control.lights", ...}
+0x401d4 'Synapse HUD hud.ask' visible=True ex=0x8010088 noactivate=True tool=True layered=False transparent=False topmost=True appwindow=False affinity=0x11 rect=(491,307,789,452)
+
+== an in-guest click on Approve (injected input): ignored, the ask still waits
+clicked (545,388); fg=0x20104 [Notepad] 'Untitled - Notepad'
+200 {"answer": "waiting", "ask_id": "ask-80a045de72fbc983"}
+
+== a hardware click on Approve through QEMU: approved
+hardware click at (545,388)
+fg=0x20104 [Notepad] 'Untitled - Notepad'
+200 {"answer": "approved", "ask_id": "ask-80a045de72fbc983", "grant": "<grant>"}
+200 {"answer": "allow", "moved": "hud.control.lights", "parent_id": "hud.programs", "revision": 2}
+
+== the next ask, clicked through QEMU at once as it pops up: ignored
+202 {"answer": "ask", "ask_id": "ask-54234e401cd1183b", "action": "tool:move", "node": "hud.control.theme", ...}
+hardware click at (545,388)
+200 {"answer": "waiting", "ask_id": "ask-54234e401cd1183b"}
+
+== a hardware click on Refuse once it has been there: refused
+hardware click at (545,430)
+200 {"answer": "refused", "ask_id": "ask-54234e401cd1183b"}
+
+== host log
+23:07:57 hud.ask: window 0x401d4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+23:08:05 ask ask-80a045de72fbc983 on the surface: agent:alpha tool:move on hud.control.lights
+23:08:05 hud.ask: shown at [491, 307, 298, 145]; foreground 0x20104
+23:08:11 ask: a press that was not the owner's mouse click on the ask was ignored
+23:08:14 ask ask-80a045de72fbc983: approved by the owner's click
+23:08:19 ask ask-54234e401cd1183b on the surface: agent:alpha tool:move on hud.control.theme
+23:08:19 hud.ask: shown again at [491, 307, 298, 145]
+23:08:19 hud.ask: shown at [491, 307, 298, 145]; foreground 0x20104
+23:08:20 ask: a press that was not the owner's mouse click on the ask was ignored
+23:08:25 ask ask-54234e401cd1183b: refused by the owner's click

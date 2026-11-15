@@ -1,0 +1,45 @@
+Review A loop 3 (IMP-0010), build 26ad00b, fresh Cua Windows VM (Server 2022, WebView2 157.0.4341.60), 100% scaling.
+Guest clock times. Hardware input through QEMU (qhold.py, qclick.py).
+
+$ bash lostrelease.sh synhud-imp10
+== fresh start; a hardware click on Edit
+started: pid 2940, port 8850
+hardware click at (938,38)
+01:42:34 raw mouse input on
+01:42:42 hud.control: pressed hud.control.edit: done
+
+== drag by -200,-100 with ctrl-alt-delete while held; let go there; then the pointer moves 300 right with no button
+bar grip at 588,675
+hardware drag (588,675) to (388,575), ctrl-alt-delete with the button down, let go there, then moved to (688,575)
+01:42:48 hud.programs: moved by -200,-100; offsets now -200,-124
+bar grip now at 388,575 (moved -200,-100)
+
+== drag by -200,-100 with alt-tab while held; let go there; then the pointer moves 300 right with no button
+bar grip at 388,575
+hardware drag (388,575) to (188,475), alt-tab with the button down, let go there, then moved to (488,475)
+01:43:06 hud.programs: moved by -200,-100; offsets now -400,-224
+bar grip now at 188,475 (moved -200,-100)
+stopped
+
+$ (QMP send-key ctrl-alt-delete; QEMU screendump after 3 s; esc)  -> a3-cad-up-qemu.png: the secure desktop is up.
+
+$ bash meddle.sh synhud-imp10   (review B loop 2's checks again on this build)
+== T2: a hardware click on Edit, and another program clicks there the moment it is let go: Edit runs once
+01:44:21 up at (937, 37); clicking there with mouse_event
+01:44:21 hud.control: pressed hud.control.edit: done
+01:44:22 hud.control: press ignored: not the owner's own mouse click on this dock
+== T3: a hardware drag on the tablet by -300,-100; another program moves the cursor 150 px right near the end
+01:44:33 moved the cursor from (288, 574) to (521, 574): 233,0 made up
+01:44:33 hud.programs: moved by -300,-100; offsets now -300,-124
+== control: a hardware drag on the PS/2 mouse by 300,100 mickeys with nobody meddling (Windows' ballistics)
+01:44:41 hud.programs: moved by 444,124; offsets now 144,0
+== T3: the same drag back by -300,-100 mickeys; another program moves the cursor 150 px right half way
+01:44:48 moved the cursor from (510, 625) to (891, 625): 381,0 made up
+01:44:49 hud.programs: moved by -442,-148; offsets now -298,-148
+== SetCursorPos (no raw input at all) half way through the PS/2 drag by 300,100: what the dock does
+01:44:58 moved the cursor from (511, 624) to (661, 624): 150,0 made up
+01:44:59 hud.programs: moved by 593,148; offsets now 295,0   (triage, as in loop 2)
+== a hardware click on Edit: edit mode off
+01:45:03 hud.control: pressed hud.control.edit: done
+
+$ cua sb rm -f synhud-imp10 ; cua sb ls  -> No sandboxes found.

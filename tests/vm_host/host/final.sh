@@ -60,14 +60,14 @@ $G run hover 900 650
 step "edit mode: the owner's click on Edit, a drag of the Programs bar, written to its record"
 $G run agent owner describe "node=hud.programs" | cut -c1-170
 $G run focusnotepad
-$G run click 976 38
+python3 qclick.py synhud-imp10 938 38  # Real input: an in-guest click on a dock acts as nobody.
 sleep 2
 $G shot 25-edit
-$G run drag 610 677 310 577
+python3 qclick.py synhud-imp10 610 677 --to 310 577
 $G run fgnow
 $G run agent owner describe "node=hud.programs" | cut -c1-170
 $G shot 26-moved
-$G run click 976 70
+python3 qclick.py synhud-imp10 938 70
 sleep 2
 $G run huds | grep programs
 $G shot 27-edit-off
@@ -81,8 +81,8 @@ $G run huds | grep ask
 $G shot 28-ask
 $G run cap cap28-ask 491 307
 $G run agent owner answer "ask_id=$ASK"
-step "TST-0014: an in-guest click on Approve; the grant works once; again it is refused"
-$G run click 545 388
+step "TST-0014: a hardware click on Approve (through QEMU; in-guest clicks are injected and never answer); the grant works once; again it is refused"
+python3 qclick.py synhud-imp10 545 388; sleep 1.5
 $G run fgnow
 $G run agent alpha answer "ask_id=$ASK"
 $G run agent alpha answer "ask_id=$ASK"
@@ -94,7 +94,7 @@ step "the ask window shown again stays out of captures"
 $G run huds | grep ask
 $G shot 29-ask-again
 $G run cap cap29-ask-again 491 307
-$G run click 545 430
+python3 qclick.py synhud-imp10 545 430
 sleep 1
 step "a dock put away and shown again by an agent (its raise) stays out of captures"
 $G run agent owner act "node=hud.notifications,action=hide"
