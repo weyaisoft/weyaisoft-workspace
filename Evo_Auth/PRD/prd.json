@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 56,
+  "revision": 57,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -13131,10 +13131,10 @@
     },
     {
       "id": "REQ-0158",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "Email sending: the app supplies the sender, and core never sends mail",
-      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message, { signal, deadline }) is a function that returns Promise<void> (the second argument is explained below); any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice or invitation. expiresAt is absent only on existing_account_notice, which carries no code and no link, and present on the other five types; a made-up value on a message with nothing to expire would mislead a template that shows it. Sending always runs after the operation that asked for it has committed. A message whose sending depends on whether an address has an account is sent by a job, never by the route: the sign-in code route and gap 1's sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes do the same work for every address, schedule one job whose only argument is the challenge's id, and answer without waiting for the sender. A route that waited for the sender only when a message was due would answer later for an address with an account, and timing the route would tell which addresses have accounts. The job looks up the account, decides whether anything is sent, makes the code and the link token, writes their hashes onto the challenge and calls the sender; the scheduler's arguments still hold no code, token or URL. The two invitation routes keep sending in the request, after the commit: the caller is signed in and nothing is looked up, so the answer reveals nothing. If the sender throws, the failure is logged as email.send_failed with no retry (the person presses \"Send a new code\"), and the route's answer is the same either way, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit, and for the sign-in code, sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes only from the job: with a sender that waits a fixed time, each of these routes answers before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing); expiresAt is present on the sign_in, sign_up, verify_address, reset_password and invitation messages and absent on existing_account_notice; a sender that throws leaves the route's answer unchanged, is not called again and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development. The job (review 15 section 5). Where it runs: on Convex the job is the app's own scheduled action, because a Convex component cannot read the app's secrets, the job needs the email-challenge key to hash the code it makes, passing the key as a job argument is forbidden, and Convex schedules only functions the app has exported from its own files. @evo-auth/convex gives createEmailJob(components.evoauth, { config }), which the app exports, and registerRoutes takes its reference as the option emailJob. A missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on is refused when registerRoutes is called, naming emailJob and every one of those flags that is on, not only the first, so that fixing one does not lead to a second refusal with the same cure. emailAuth.password counts even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when emailAuth.signUp is on, so without the job those flows would accept the request and never send, with nothing to show it. validateConfig is adapter-neutral and cannot know about a Convex function, so it does not do this; the docs show the two lines of set-up beside the registerRoutes call. Retries: a job that throws before the hashes are written is retried, and a job that finds the hashes already written exits without sending, so the storage steps are retried and the send never is, and a message is never sent twice; a crash between the write and the send loses that one message, and \"Send a new code\" covers it. The bound: a send is bounded at 30 seconds, because the server's runner runs one job at a time and a mail service that hangs would stop every background job behind it. The job passes the sender function an AbortSignal and stops waiting at 30 seconds, logs email.send_failed and moves on, with no retry; with that bound, one job at a time stays. On Convex the job and the HTTP action also stop waiting at 30 seconds, but the app's sender action cannot be cancelled and no shared runner exists there, so the fault the bound protects against does not exist; the sender action is passed a plain number, deadline, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout. That is a documented limit of the Convex adapter, and the docs say which adapter gives which. At most once on Convex: a scheduled action runs at most once there, so a storage failure inside the Convex job is not retried and that one message is lost, and \"Send a new code\" recovers; it is accepted and documented, because it costs the same as a crash between the hash write and the send, and a retry loop inside the action would be a second retry mechanism for a rare failure. A row voided or expired before its job ran: the job exits without making a code, writing a hash, calling the sender or logging anything, and is not kept for a retry; a voided row is the expected result of asking again, not a failure. The job's storage step is one atomic operation that re-checks the row is live, reads the account, decides whether to send, writes the hashes and returns what to send, and the send runs outside any transaction (ARC-0095). \"Verify-address\" is the message /email/add sends when a signed-in user adds an address; /email/add goes through the job, and /email/add/verify and /email/reset/complete send nothing. Check, review 15 section 5: on Convex, registerRoutes called without emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on throws, naming emailJob and every one of those flags that is on, including a call with emailAuth.password on and code and link both off, and a call with password and code on, which names both; a job that finds hashes already written sends nothing; a sender that never answers is abandoned at 30 seconds with email.send_failed logged and no second call, on the server with its signal aborted and on Convex with the sender action given a deadline number; a storage failure inside the Convex job loses that message and is not retried; a row voided or expired before its job runs makes the job exit with no code, hash, send or log line; /email/add answers before the sender is called, and /email/add/verify and /email/reset/complete call the sender never. The development mailbox exists only on the developer's own machine (review 15 section 5, point 4). The Convex example's mailbox had a public list query guarded only by devMode, which a cloud dev deployment also has, so anyone who knew a developer's deployment name could have read the codes and signed in as anyone. The mailbox's send and list therefore work only when the deployment's own address is on a loopback host; a secret would only be one more thing to set up and leak. The Node example gets the same guard on its reading side: the mailbox page and its listMessages function answer only when the request's Host is a loopback name (localhost, 127.0.0.1 or [::1]) and no Forwarded or X-Forwarded-For header is present, because a tunnel makes every request arrive from 127.0.0.1; the intake route POST /dev/mailbox stays as built. Both examples' READMEs and the Convex guide say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender. Security review size. Check: on the Convex example, the mailbox's send and list refuse when the deployment's address is not a loopback host and work when it is; on the Node example, the mailbox page and listMessages refuse a request whose Host is not localhost, 127.0.0.1 or [::1] and refuse one that carries a Forwarded or an X-Forwarded-For header, with a test for each refusal, and POST /dev/mailbox is unchanged.",
+      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message, { signal, deadline }) is a function that returns Promise<void> (the second argument is explained below); any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, reverify or invitation. expiresAt is absent only on existing_account_notice and password_disabled, which carry no code and no link, and present on the other six types; a made-up value on a message with nothing to expire would mislead a template that shows it. Sending always runs after the operation that asked for it has committed. A message whose sending depends on whether an address has an account is sent by a job, never by the route: the sign-in code route and gap 1's sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes do the same work for every address, schedule one job whose only argument is the challenge's id, and answer without waiting for the sender. A route that waited for the sender only when a message was due would answer later for an address with an account, and timing the route would tell which addresses have accounts. The job looks up the account, decides whether anything is sent, makes the code and the link token, writes their hashes onto the challenge and calls the sender; the scheduler's arguments still hold no code, token or URL. The two invitation routes keep sending in the request, after the commit: the caller is signed in and nothing is looked up, so the answer reveals nothing. If the sender throws, the failure is logged as email.send_failed with no retry (the person presses \"Send a new code\"), and the route's answer is the same either way, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit, and for the sign-in code, sign-up, reset-request and /email/add (verify-address is the message /email/add sends) routes only from the job: with a sender that waits a fixed time, each of these routes answers before the sender is called, for a known address, an unknown one and a banned one (the assertion is that the route returns before the sender is called, never a timing); expiresAt is present on the sign_in, sign_up, verify_address, reset_password, reverify and invitation messages and absent on existing_account_notice and password_disabled; a sender that throws leaves the route's answer unchanged, is not called again and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development. The job (review 15 section 5). Where it runs: on Convex the job is the app's own scheduled action, because a Convex component cannot read the app's secrets, the job needs the email-challenge key to hash the code it makes, passing the key as a job argument is forbidden, and Convex schedules only functions the app has exported from its own files. @evo-auth/convex gives createEmailJob(components.evoauth, { config }), which the app exports, and registerRoutes takes its reference as the option emailJob. A missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on is refused when registerRoutes is called, naming emailJob and every one of those flags that is on, not only the first, so that fixing one does not lead to a second refusal with the same cure. emailAuth.password counts even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when emailAuth.signUp is on, so without the job those flows would accept the request and never send, with nothing to show it. validateConfig is adapter-neutral and cannot know about a Convex function, so it does not do this; the docs show the two lines of set-up beside the registerRoutes call. Retries: a job that throws before the hashes are written is retried, and a job that finds the hashes already written exits without sending, so the storage steps are retried and the send never is, and a message is never sent twice; a crash between the write and the send loses that one message, and \"Send a new code\" covers it. The bound: a send is bounded at 30 seconds, because the server's runner runs one job at a time and a mail service that hangs would stop every background job behind it. The job passes the sender function an AbortSignal and stops waiting at 30 seconds, logs email.send_failed and moves on, with no retry; with that bound, one job at a time stays. On Convex the job and the HTTP action also stop waiting at 30 seconds, but the app's sender action cannot be cancelled and no shared runner exists there, so the fault the bound protects against does not exist; the sender action is passed a plain number, deadline, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout. That is a documented limit of the Convex adapter, and the docs say which adapter gives which. At most once on Convex: a scheduled action runs at most once there, so a storage failure inside the Convex job is not retried and that one message is lost, and \"Send a new code\" recovers; it is accepted and documented, because it costs the same as a crash between the hash write and the send, and a retry loop inside the action would be a second retry mechanism for a rare failure. A row voided or expired before its job ran: the job exits without making a code, writing a hash, calling the sender or logging anything, and is not kept for a retry; a voided row is the expected result of asking again, not a failure. The job's storage step is one atomic operation that re-checks the row is live, reads the account, decides whether to send, writes the hashes and returns what to send, and the send runs outside any transaction (ARC-0095). \"Verify-address\" is the message /email/add sends when a signed-in user adds an address; /email/add goes through the job, and /email/add/verify and /email/reset/complete send nothing. Check, review 15 section 5: on Convex, registerRoutes called without emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on throws, naming emailJob and every one of those flags that is on, including a call with emailAuth.password on and code and link both off, and a call with password and code on, which names both; a job that finds hashes already written sends nothing; a sender that never answers is abandoned at 30 seconds with email.send_failed logged and no second call, on the server with its signal aborted and on Convex with the sender action given a deadline number; a storage failure inside the Convex job loses that message and is not retried; a row voided or expired before its job runs makes the job exit with no code, hash, send or log line; /email/add answers before the sender is called, and /email/add/verify and /email/reset/complete call the sender never. The development mailbox exists only on the developer's own machine (review 15 section 5, point 4). The Convex example's mailbox had a public list query guarded only by devMode, which a cloud dev deployment also has, so anyone who knew a developer's deployment name could have read the codes and signed in as anyone. The mailbox's send and list therefore work only when the deployment's own address is on a loopback host; a secret would only be one more thing to set up and leak. The Node example gets the same guard on its reading side: the mailbox page and its listMessages function answer only when the request's Host is a loopback name (localhost, 127.0.0.1 or [::1]) and no Forwarded or X-Forwarded-For header is present, because a tunnel makes every request arrive from 127.0.0.1; the intake route POST /dev/mailbox stays as built. Both examples' READMEs and the Convex guide say that the development mailbox works only when the app is reached on this machine (a local Convex backend, or the Node example opened at localhost), that on a cloud dev deployment, or through a tunnel, it is switched off, and that to receive codes there email.sender is set to a real sender. Security review size. Check: on the Convex example, the mailbox's send and list refuse when the deployment's address is not a loopback host and work when it is; on the Node example, the mailbox page and listMessages refuse a request whose Host is not localhost, 127.0.0.1 or [::1] and refuse one that carries a Forwarded or an X-Forwarded-For header, with a test for each refusal, and POST /dev/mailbox is unchanged.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13183,8 +13183,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item is changed in the same pass and now states it."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0143",
@@ -13214,15 +13214,19 @@
         {
           "revision": 5,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The email job's refusal covers emailAuth.password': registerRoutes refuses a missing emailJob while emailAuth.password is on, even with code and link both off, and its message names every flag that is on and needs the job; the check gains the password-only case. paragraph 'Four points from the build and review of the email screens' (point 4, the development mailbox): the mailbox works only on the developer's own machine, by the deployment's loopback address on Convex and by the request's Host and the absence of forwarding headers on Node, with the READMEs' and the guide's sentence and a test for each refusal."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Twelve readings' (point 9) and 'Five points found while the screens of gap 1 were drawn' (point 3) and 'Four points from the third security review' (point 1): the two further message types and which have expiresAt; the check for expiresAt."
         }
       ]
     },
     {
       "id": "REQ-0159",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Email content: built-in templates, plain text always, no tracking, and nothing that reveals an account",
-      "description": "Core writes each message from built-in templates; templates[type] may override the subject, text and HTML (review 15 section 1). Every message has a plain-text part. Display names are escaped. Links point only to the app's own signInUrl or, for invitations, to the invitation page. There are no tracking pixels and no images from other sites. The code never goes in the subject line, so it does not show on a locked screen. A message never contains a password and never says whether an address has an account, apart from the existing_account_notice sent to that address itself. Check: each type's built-in message has a text part and an html part; no subject contains the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no message holds an image or a tracking pixel; a templates[type] override replaces the subject, text and html it names and leaves the others. The built-in emails follow the mockup's design (review 15 section 5; PRD/mockups/REQ-0163.html, states E2 to E5, which the content rules above allow). The first build was bare: a line of text, the code in bold, a plain link and the site's hostname. Every message type follows the mockup: sign-in (code and link, link only, code only), the invitation, and gap 1's sign-up, reset, verify-address and existing-account notice. They share one frame: a header with the app's name and a rule under it, a heading, a sentence, the code in a boxed row, the button, and the fallback address. The app's name in the header, heading, subject and button is appName (REQ-0178), with the hostname as the fallback. The subjects, none of which ever holds a code: sign-in with a code \"Your {app} sign-in code\"; sign-in, link only, \"Sign in to {app}\"; sign-up \"Your {app} sign-up code\"; verify address \"Confirm your email address for {app}\"; reset \"Reset your {app} password\"; existing-account notice \"Your {app} account already exists\"; invitation \"You're invited to join {organization} on {app}\", with the inviter's name in the invitation's body, escaped. Styles are inline only, with a table layout, because several mail clients drop style blocks and Outlook draws only tables reliably. The theme is light only, with colours whose contrast survives a mail client's own dark inversion, and there are no dark media queries. The width is at most 560 px. The button takes the product's own primary colour from the approved look; there is no brand setting, and an app that wants its own colours has templates. The text part carries the same content, with the address written out in full. The expiry sentence is relative: \"The code and the link work once, for 10 minutes after this email was sent.\" The server does not know the reader's time zone, so a clock time would be wrong for many readers, and \"in 10 minutes\" is wrong for mail read late. Check, review 15 section 5: every type's built-in message has the frame, its ruled subject with no code in it, the relative expiry sentence where it expires, inline styles only, no style block, no media query and a width of at most 560 px; every type escapes every name it shows (the app's, the organisation's and the inviter's) in the html, tested with names that carry markup; the text part carries the same content with the address written out in full; with no appName the hostname shows; in a VM, a screenshot of every type as the examples' mailbox page shows it is compared with the mockup's E states and looked at for overflow and wrapping.",
+      "description": "Core writes each message from built-in templates; templates[type] may override the subject, text and HTML (review 15 section 1). Every message has a plain-text part. Display names are escaped. Links point only to the app's own signInUrl or, for invitations, to the invitation page. There are no tracking pixels and no images from other sites. The code never goes in the subject line, so it does not show on a locked screen. A message never contains a password and never says whether an address has an account, apart from the existing_account_notice and the password-turned-off message, each sent to that address itself. Check: each type's built-in message has a text part and an html part; no subject contains the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no message holds an image or a tracking pixel; a templates[type] override replaces the subject, text and html it names and leaves the others. The built-in emails follow the mockup's design (review 15 section 5; PRD/mockups/REQ-0163.html, states E2 to E5, which the content rules above allow). The first build was bare: a line of text, the code in bold, a plain link and the site's hostname. Every message type follows the mockup: sign-in (code and link, link only, code only), the invitation, and gap 1's sign-up, reset, verify-address and existing-account notice. They share one frame: a header with the app's name and a rule under it, a heading, a sentence, the code in a boxed row, the button, and the fallback address. The app's name in the header, heading, subject and button is appName (REQ-0178), with the hostname as the fallback. The subjects, none of which ever holds a code: sign-in with a code \"Your {app} sign-in code\"; sign-in, link only, \"Sign in to {app}\"; sign-up \"Your {app} sign-up code\"; verify address \"Confirm your email address for {app}\"; reset \"Reset your {app} password\"; existing-account notice \"Your {app} account already exists\"; invitation \"You're invited to join {organization} on {app}\", with the inviter's name in the invitation's body, escaped. Styles are inline only, with a table layout, because several mail clients drop style blocks and Outlook draws only tables reliably. The theme is light only, with colours whose contrast survives a mail client's own dark inversion, and there are no dark media queries. The width is at most 560 px. The button takes the product's own primary colour from the approved look; there is no brand setting, and an app that wants its own colours has templates. The text part carries the same content, with the address written out in full. The expiry sentence is relative: \"The code and the link work once, for 10 minutes after this email was sent.\" The server does not know the reader's time zone, so a clock time would be wrong for many readers, and \"in 10 minutes\" is wrong for mail read late. Check, review 15 section 5: every type's built-in message has the frame, its ruled subject with no code in it, the relative expiry sentence where it expires, inline styles only, no style block, no media query and a width of at most 560 px; every type escapes every name it shows (the app's, the organisation's and the inviter's) in the html, tested with names that carry markup; the text part carries the same content with the address written out in full; with no appName the hostname shows; in a VM, a screenshot of every type as the examples' mailbox page shows it is compared with the mockup's E states and looked at for overflow and wrapping. Review 15 section 5 adds two types in the same frame (the five points found while the screens of gap 1 were drawn, point 3; the third security review of gap 1, point 1). The password-turned-off message has the subject \"Your {app} password was turned off\", the heading \"Your password was turned off\" and the body \"We turned off your {app} password after 100 failed attempts in a row to sign in with it. None of those attempts signed in. To use a password again, reset it from the sign-in page. Resetting it also signs out your other devices.\" It links to the plain sign-in page, carries no code and has no expiry, like the existing_account_notice. The confirm-identity message, which carries the code that a signed-in person confirms their identity with, has the subject \"Confirm it's you in {app}\", the heading \"Confirm it's you\", the lead \"Enter this code in {app} to confirm it's you.\" and the closing \"If you didn't ask for this, someone else may be signed in to your account. Don't share this code, and sign out your other devices from your account page.\" Only a signed-in session can ask for this code, so an unexpected one is real evidence that someone else has access, and a closing that said nothing changes without the code would reassure someone who should not be reassured. Check, review 15 section 5: the password-turned-off message has the subject and body above, no code, no expiry and a link to the sign-in page; the confirm-identity message has its subject with no code in it, its heading, lead and closing, and an expiry sentence; both are in the designed frame and escape the app's name.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13271,20 +13275,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item was brought in line in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0178",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0178 r1: appName, 1 to 64 characters, with the hostname as the fallback; every built-in email shows it in its header, heading, subject and button, as this item now says."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0178 r2: IMP-0103's message types are no longer counted as four. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -13296,15 +13300,19 @@
         {
           "revision": 2,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'The built-in emails follow the mockup's design': every message type follows the mockup's E states in one frame, with the ruled subject of each type (none holding a code), inline styles and a table layout, light only, at most 560 px, the product's own primary colour for the button with no brand setting, the text part with the address in full, the relative expiry sentence, appName with the hostname as the fallback, and the escaping test and render check."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the two messages that may say an account exists; paragraphs 'Five points found while the screens of gap 1 were drawn' (point 3) and 'Four points from the third security review' (point 1): the words of the password-turned-off and confirm-identity messages."
         }
       ]
     },
     {
       "id": "REQ-0160",
-      "revision": 5,
+      "revision": 6,
       "kind": "requirement",
       "title": "One-time code and link: one message, 10 minutes, single use, bound to the browser that asked",
-      "description": "One email carries a 6-digit code, a link or both (review 15 sections 1 and 5): with emailAuth.code and emailAuth.link both on, a sign-in message carries both; with only one on, it carries only that one. Only the hash of what was sent is written: a link-only sign-in challenge gets no code and no code hash, and a code-only one gets no token and no link hash, so a code or link nobody was sent cannot complete the challenge on any route. /email/verify is mounted whenever any flow that sends a code is on, and /email/verify-link whenever any flow that sends a link is on, and each answers the generic 404 otherwise. Each accepts a challenge only if its purpose is one whose code or link was sent: with emailAuth.code off, a sign-in challenge is refused at /email/verify, a second line behind the missing hash. Those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign-up, verify-address and reset messages of gap 1 always carry a code. The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. The route decides nothing and does the same work for every address, known, unknown or banned: it never looks up the account, checks the limits, voids earlier challenges for that purpose and address, inserts a challenge row with its binding and no hashes, schedules one job whose only argument is the challenge's id, sets the cookie and answers { sent: true }. The job looks up the account, decides whether anything is sent (a known address, or emailAuth.signUp on), makes the code and the link token, writes their hashes onto the row and calls the sender. A row the job leaves without hashes refuses every code and link, and the sweep removes it. A send failure is logged as email.send_failed and is not retried. The check asserts that the route answers before the sender is called, never timings. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password. With only emailAuth.code on, a sign-in message holds a code and no link, the challenge has no link hash and /email/verify-link is not mounted; with only emailAuth.link on, a sign-in message holds a link and no code, the challenge has no code hash, /email/verify refuses a sign-in challenge and is not mounted unless a gap 1 flow is on; the sign-up, verify-address and reset messages of gap 1 hold a code whichever of the two is on, and the sign_up message holds a link only when emailAuth.link is on. On the adapters, with a sender that waits a fixed time, /email/sign-in/code answers before the sender is called for a known address, an unknown one and a banned one; an unknown address gets a challenge row without hashes, a job and the cookie, and any code typed against it is refused; a known address gets a working code; the job's arguments hold only the challenge's id. The code's hash is keyed on the challenge's id, not on the cookie's binding (review 15 section 5). The job makes the code and its hash before its one atomic storage step and knows the challenge's id but not the binding. The hash still cannot be matched without the email key, a code is still tied to one challenge, and the binding is still compared on its own, so the browser that asked must still hold the cookie. Two conditions keep that true: a challenge is found only by the id from the sealed cookie, never by looking up a code; and a binding mismatch refuses the attempt before any code comparison counts, so a wrong code sent from a browser without the cookie does not use up the five tries of the person who asked. A row voided or expired before its job ran makes the job exit without making a code, writing a hash, calling the sender or logging anything. Check: a code typed in a browser without the cookie is refused and the live challenge's attempts do not change, so the person who asked still has all five tries; no route finds a challenge from a code; a code from one challenge is refused against another; a voided or expired row's job sends nothing and logs nothing.",
+      "description": "One email carries a 6-digit code, a link or both (review 15 sections 1 and 5): with emailAuth.code and emailAuth.link both on, a sign-in message carries both; with only one on, it carries only that one. Only the hash of what was sent is written: a link-only sign-in challenge gets no code and no code hash, and a code-only one gets no token and no link hash, so a code or link nobody was sent cannot complete the challenge on any route. /email/verify takes a code of a sign-in purpose only (sign_in or sign_up) and ignores any bearer token completely, and is mounted only while emailAuth.code is on, or while emailAuth.password and emailAuth.signUp are both on, because a password sign-up's code is completed there; /email/verify-link is mounted while emailAuth.link is on; each answers the generic 404 otherwise. The code that confirms a signed-in person's identity is completed only at its own route, /email/reverify/verify (ARC-0097), which accepts only a reverify challenge of the session that presents the bearer token, so the purpose is decided by the route and not inferred from whether a header happens to be present (review 15 section 5, the third security review, point 2). Each accepts a challenge only if its purpose is one whose code or link was sent: with emailAuth.code off, a sign-in challenge is refused at /email/verify, a second line behind the missing hash. Those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign-up, verify-address and reset messages of gap 1 always carry a code. The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. The route decides nothing and does the same work for every address, known, unknown or banned: it never looks up the account, checks the limits, voids earlier challenges for that purpose and address, inserts a challenge row with its binding and no hashes, schedules one job whose only argument is the challenge's id, sets the cookie and answers { sent: true }. The job looks up the account, decides whether anything is sent (a known address, or emailAuth.signUp on), makes the code and the link token, writes their hashes onto the row and calls the sender. A row the job leaves without hashes refuses every code and link, and the sweep removes it. A send failure is logged as email.send_failed and is not retried. The check asserts that the route answers before the sender is called, never timings. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password. With only emailAuth.code on, a sign-in message holds a code and no link, the challenge has no link hash and /email/verify-link is not mounted; with only emailAuth.link on, a sign-in message holds a link and no code, the challenge has no code hash, /email/verify refuses a sign-in challenge and is not mounted unless emailAuth.password and emailAuth.signUp are both on; the sign-up, verify-address and reset messages of gap 1 hold a code whichever of the two is on, and the sign_up message holds a link only when emailAuth.link is on. On the adapters, with a sender that waits a fixed time, /email/sign-in/code answers before the sender is called for a known address, an unknown one and a banned one; an unknown address gets a challenge row without hashes, a job and the cookie, and any code typed against it is refused; a known address gets a working code; the job's arguments hold only the challenge's id. The code's hash is keyed on the challenge's id, not on the cookie's binding (review 15 section 5). The job makes the code and its hash before its one atomic storage step and knows the challenge's id but not the binding. The hash still cannot be matched without the email key, a code is still tied to one challenge, and the binding is still compared on its own, so the browser that asked must still hold the cookie. Two conditions keep that true: a challenge is found only by the id from the sealed cookie, never by looking up a code; and a binding mismatch refuses the attempt before any code comparison counts, so a wrong code sent from a browser without the cookie does not use up the five tries of the person who asked. A row voided or expired before its job ran makes the job exit without making a code, writing a hash, calling the sender or logging anything. Check: a code typed in a browser without the cookie is refused and the live challenge's attempts do not change, so the person who asked still has all five tries; no route finds a challenge from a code; a code from one challenge is refused against another; a voided or expired row's job sends nothing and logs nothing. Check, review 15 section 5: a signed-in browser that also holds a sign-in challenge submits each kind of code to the other route, a sign-in code at /email/reverify/verify and a confirm-identity code at /email/verify, and both are refused; /email/verify ignores a bearer token.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13353,14 +13361,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item is changed in the same pass and now states it."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0143",
@@ -13390,6 +13398,10 @@
         {
           "revision": 5,
           "summary": "Records pass 31 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Three points from the second security review of gap 2' and 'Three points found by records pass 30': the code's hash is keyed on the challenge's id, standing on two conditions; a voided or expired row's job exits quietly. The check gains both."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Four points from the third security review' (point 2): /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp both are; the check for /email/verify with only emailAuth.link on; the cross-route check of the third security review."
         }
       ]
     },
@@ -13457,8 +13469,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0019",
@@ -13469,8 +13481,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item's own text does not state what changed."
         }
       ],
       "evidence": [],
@@ -13542,8 +13554,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0143",
@@ -13554,8 +13566,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0095",
@@ -13655,20 +13667,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item was brought in line in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0135",
@@ -13679,8 +13691,8 @@
         {
           "id": "REQ-0178",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0178 r1: appName gives the link landing's title and the sign-in card's title; this item now says so."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0178 r2: IMP-0103's message types are no longer counted as four. This item's own text does not state what changed."
         }
       ],
       "evidence": [],
@@ -13717,10 +13729,10 @@
     },
     {
       "id": "REQ-0164",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Email and password: its own module, the emailAuth config, and what publicConfig gains",
-      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). Two builds share this config (review 15 section 5): the email sending task (gap 2, IMP-0101) adds emailAuth with code, link and signUp, their publicConfig fields and emailDelivery, because those decide what the sign-in routes do; the email and password task (gap 1, IMP-0103) adds emailAuth.password and the password block beside it. emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). The password sign-up route, /email/sign-up, belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted and answers the generic 404 of any route of a feature that is turned off, and nothing is sent. publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, and emailDelivery, one boolean that is true when email.sender is configured and that the invitation forms' address field needs (REQ-0162, ARC-0094); it tells a signed-out visitor only that the app sends email, which is not sensitive; the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans, emailDelivery true exactly when email.sender is configured, and nothing else of the password settings; /email/sign-up is not mounted, answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on; a React package from before this change reads a publicConfig that carries emailAuth without failing.",
+      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). Two builds share this config (review 15 section 5): the email sending task (gap 2, IMP-0101) adds emailAuth with code, link and signUp, their publicConfig fields and emailDelivery, because those decide what the sign-in routes do; the email and password task (gap 1, IMP-0103) adds emailAuth.password and the password block beside it. emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). The password sign-up route, /email/sign-up, belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on; otherwise it is not mounted and answers the generic 404 of any route of a feature that is turned off, and nothing is sent. publicConfig already says sign-up is off, so a request that reaches it is a misconfigured client or a probe, and a fake success would only hide a bug. With emailAuth.password off there is no separate sign-up route: a code or link for an unknown address is the sign-up (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, while emailAuth.password is on a top-level member password: { minLength, breachCheck } (below), and emailDelivery, one boolean that is true when email.sender is configured and that the invitation forms' address field needs (REQ-0162, ARC-0094); it tells a signed-out visitor only that the app sends email, which is not sensitive; the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans, emailDelivery true exactly when email.sender is configured, and password: { minLength, breachCheck } only while emailAuth.password is on, and nothing else of the password settings; /email/sign-up is not mounted, answers the generic 404 and sends nothing unless both emailAuth.password and emailAuth.signUp are on; a React package from before this change reads a publicConfig that carries emailAuth without failing. Review 15 section 5, \"The browser learns the password rules from publicConfig\": publicConfig carries password: { minLength, breachCheck } as a top-level member beside emailAuth, mirroring the config's password block, present only while emailAuth.password is on and absent otherwise. The screens need both values, the minimum for the rule's bar and the breach setting for the line that says a password is checked for data breaches, and neither is worth anything to an attacker: one sign-up attempt with a short password, or a known breached one, shows each, and a person is to be told why a password is refused, so the minimum is meant to be seen. Check, review 15 section 5: publicConfig carries the member with the configured values while passwords are on and leaves it out while they are off; an older React reader given the member still accepts the config; React draws the bar from minLength and shows the breach line only when breachCheck is true (REQ-0170).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13786,14 +13798,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email job's refusal covers emailAuth.password and names every flag that is on; the development mailbox works only on the developer's own machine. This item's own text does not restate it; no change needed here."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0125",
@@ -13821,15 +13833,19 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Four points found by records pass 28\": the unnamed boolean is emailDelivery, true when email.sender is configured; gap 2 adds emailAuth.code, link and signUp with their publicConfig fields and emailDelivery, and gap 1 adds emailAuth.password and the password block; /email/sign-up belongs to gap 1 and exists only when both emailAuth.password and emailAuth.signUp are on. Checks added."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): publicConfig names the password member; the check no longer says nothing of the password settings is sent; paragraph 'The browser learns the password rules from publicConfig': the password member, where it is present, and its check."
         }
       ]
     },
     {
       "id": "REQ-0165",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "One account per verified address: the email rule stands, and no account exists until the address is verified",
-      "description": "A verified address is an accounts row with provider email and providerUserId set to the normalised address (review 15 section 2). Codes, links and the password all sign in to that same account. Normalising is: trim, Unicode NFC, lower-case; no dot or plus removal. The email rule stands (REQ-0095, REQ-0096): a user is found only by that row, by provider and providerUserId, exactly as for any provider, so a GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes it. No account exists until the address is verified: sign-up stores a pending challenge holding the address and the password's hash, and the user, account, password and session are created only when the code or link is verified, which stops anyone squatting an address they do not own. A new email user's display name is the local part of the address, the text before the @, as normalised, so in lower case: it is what most products show, it is not the whole address, which other users of the app would then see, and it is never empty, which matters because getEvoIdentity refuses an empty name claim. Recovering the typed case would mean storing a second form of the address for display only, and the user can change the name afterwards (REQ-0177). A code or link asked for an unknown address is the sign-up too when emailAuth.signUp is true (REQ-0160): verifying it creates the user, the email account and the session with no password, and one can be set from the profile afterwards (REQ-0171); with signUp false it creates nothing. Adding an address to a signed-in account needs reverification and says the address belongs to someone else only after the code proves the person controls the mailbox. Removing the address goes through the existing unlink and its last sign-in-method rule (REQ-0131). Check: on all adapters, sign-up creates nothing before the code and creates user, account, password and session after it; a GitHub user and an email address that match stay two users; an address held by another user is reported only after the code is entered; normalising makes Ada@Example.com and ada@example.com one address and leaves a.da@example.com another; with signUp true a code for an unknown address creates the user, the email account and a session and no password row once it is verified, and with signUp false it creates nothing. A new email user's display name is the lower-case local part of the address: ada for ada@example.com and ada for Ada@Example.com.",
+      "description": "A verified address is an accounts row with provider email and providerUserId set to the normalised address (review 15 section 2). Codes, links and the password all sign in to that same account. Normalising is: trim, Unicode NFC, lower-case; no dot or plus removal. The email rule stands (REQ-0095, REQ-0096): a user is found only by that row, by provider and providerUserId, exactly as for any provider, so a GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes it. No account exists until the address is verified: sign-up stores a pending challenge holding the address and the password's hash, and the user, account, password and session are created only when the code or link is verified, which stops anyone squatting an address they do not own. A new email user's display name is the local part of the address, the text before the @, as normalised, so in lower case: it is what most products show, it is not the whole address, which other users of the app would then see, and it is never empty, which matters because getEvoIdentity refuses an empty name claim. Recovering the typed case would mean storing a second form of the address for display only, and the user can change the name afterwards (REQ-0177). A code or link asked for an unknown address is the sign-up too when emailAuth.signUp is true (REQ-0160): verifying it creates the user, the email account and the session with no password, and one can be set from the profile afterwards (REQ-0171); with signUp false it creates nothing. A user has at most one email account, and adding an address is one flow with changing it (review 15 section 5, the twelve readings, point 1). For a user who has none, adding an address needs a recent reverification and says the address belongs to someone else only after the code proves the person controls the mailbox: the person then sees \"This address belongs to another account. Sign in to that account instead, or use a different address.\" For a user who already has an email account, adding an address is a change of address, not a refusal: someone whose only sign-in is email could otherwise never change it, since the old address is their last sign-in method and cannot be removed first, and a new one could not be added. After the code for the new address is verified, one operation moves the password, if there is one, to the new account, removes the old account, ends the user's other sessions with the reason credential_changed and keeps the caller's; the new account is the one that remains. Several addresses sharing one password stay out. The reverification is used up when the change starts, not when it completes (review 15 section 5, \"A reverification is used up when a change starts\"): the request that starts the change checks that it is recent and clears it in the same operation, so a second change needs a fresh one, and a new request voids every earlier unused verify-address challenge of that user, whatever the address, so at most one address change is pending at a time. Someone who mistypes the new address confirms their identity again before trying another, which is acceptable for a rare action. Removing the address goes through the existing unlink and its last sign-in-method rule (REQ-0131) and uses the recent window as other removals do. Check: on all adapters, sign-up creates nothing before the code and creates user, account, password and session after it; a GitHub user and an email address that match stay two users; an address held by another user is reported only after the code is entered; normalising makes Ada@Example.com and ada@example.com one address and leaves a.da@example.com another; with signUp true a code for an unknown address creates the user, the email account and a session and no password row once it is verified, and with signUp false it creates nothing. A new email user's display name is the lower-case local part of the address: ada for ada@example.com and ada for Ada@Example.com. Check, review 15 section 5: a user with an email account who adds another address ends with the new account only, with the password moved, the old row gone and the other sessions ended with credential_changed; one reverification and two /email/add calls: the second is refused with reverification_required and inserts nothing, and only one change can complete; after a new /email/add the earlier challenge's code is refused; a provider-only user can add an address when any email sign-in setting is on.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13895,8 +13911,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0095",
@@ -13913,8 +13929,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0160 r5: the code's hash is keyed on the challenge's id, standing on two conditions, and a voided or expired row's job exits quietly. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0160 r6: /email/verify takes sign-in purposes only, ignores bearer tokens and is mounted only while emailAuth.code is on or emailAuth.password and emailAuth.signUp are both on. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0131",
@@ -13940,6 +13956,10 @@
         {
           "revision": 4,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29': a new email user's display name keeps the lower-case local part as normalised (ada for Ada@Example.com); the reason is stated and the check gains the mixed-case example."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Twelve readings from the build of gap 1' (point 1) and 'A reverification is used up when a change starts': adding an address to a user who has an email account is a change of address, one address per user, and the reverification is used up when the change starts; the change-of-address check."
         }
       ]
     },
@@ -14014,14 +14034,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. Read REQ-0164 r3: splits the config rows between the two builds and names emailDelivery. Password hashing does not depend on which task adds the rows."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0033",
@@ -14113,14 +14133,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0164 r3: names emailDelivery, splits the config rows between gap 2 and gap 1, and says /email/sign-up exists only when emailAuth.password and emailAuth.signUp are both on. Read REQ-0164 r3: splits the config rows between the two builds and names emailDelivery. The password rules still apply only when emailAuth.password is true."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0164 r4: publicConfig carries password: { minLength, breachCheck } while emailAuth.password is on. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0166",
@@ -14139,10 +14159,10 @@
     },
     {
       "id": "REQ-0168",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Password sign-in: throttling, a 100-failure disable, and the same answer for every unknown or wrong credential",
-      "description": "Two buckets throttle password sign-in (review 15 section 2): password_sign_in_account, 10 failures per 15 minutes per account, and password_sign_in_address, 30 per 15 minutes per client address. After 100 consecutive failures the password is disabled until it is reset by email; NIST sets 100 as the ceiling, and it is slow to reach through the account bucket, so it cannot easily be used to lock someone out. Sign-up is limited to 10 an hour per client address. Sign-in with an unknown address and with a wrong password give the same invalid_credentials, and an unknown address runs PBKDF2 against a fixed dummy hash, so the work done is the same. Sign-up and reset requests always answer that an email has been sent if the address can use it; an address that already has an account gets the existing_account_notice instead of a code. The request routes do the same work for every address and leave the account lookup and the sending to a job that holds only the challenge's id, so the answer does not wait on the sender (REQ-0158, ARC-0095); the sign-up route still runs PBKDF2 for every address before it inserts, so that work is equal too. A disabled password has a way back: the reset route (REQ-0169). Check: on all adapters, an unknown address and a wrong password give the same answer and the dummy hash is verified in the first case (assert the same code path runs, never timing); 10 failures trip the account bucket and 30 from one address trip the address bucket; 100 consecutive failures disable the password and a reset by email enables it; the eleventh sign-up from one address in an hour is refused; a sign-up for an existing address gets the notice and the same answer; with a sender that waits a fixed time, the sign-up and reset-request routes answer before the sender is called for a known and an unknown address, and sign-up runs the password hash for both (assert the same code path runs and that the route returns before the sender is called, never timing).",
+      "description": "Two buckets throttle password sign-in (review 15 section 2): password_sign_in_account, 10 failures per 15 minutes per address, and password_sign_in_address, 30 per 15 minutes per client address, each read as \"this many pass, the next is refused\" (review 15 section 5, the twelve readings, point 7); a wrong password at /email/reverify/password counts in them as one at sign-in does (REQ-0169). After 100 failures in a row, with no success between them, the password is turned off and the person gets an email through the job, \"Your {app} password was turned off\" (REQ-0159), saying so and how to reset it (point 9); a correct password, at sign-in or at /email/reverify/password, sets the count back to 0, because a correct password is a success (review 15 section 5, the third security review, point 3). NIST sets 100 as the ceiling, and it is slow to reach through the account bucket, so it cannot easily be used to lock someone out. The sign-in refusal stays the generic one, so an attacker cannot tell a turned-off password from a wrong one. Sign-up is limited to 10 an hour per client address. Sign-in with an unknown address and with a wrong password give the same invalid_credentials, and an unknown address runs PBKDF2 against a fixed dummy hash, so the work done is the same. Sign-up and reset requests always answer that an email has been sent if the address can use it; an address that already has an account gets the existing_account_notice instead of a code. The request routes do the same work for every address and leave the account lookup and the sending to a job that holds only the challenge's id, so the answer does not wait on the sender (REQ-0158, ARC-0095); the sign-up route still runs PBKDF2 for every address before it inserts, so that work is equal too. Every refused password sign-in makes exactly one storage operation, the same one each time (review 15 section 5, the first security review, point 1): it hits the per-address bucket, which can hold a row for any address, so an unknown address and an address with no password write there too, and inside that same operation it adds one to the password's failure count when the address has a password. Otherwise a wrong password for an address that has a password would make one more write than any other refusal, and on Convex that is a mutation round trip, so the response time could tell whether an address has a password. A turned-off password has two ways back, the reset route and a password change by a signed-in person who has confirmed their identity (REQ-0169); no admin can turn it back on and nothing does it by itself, since either would hand an attacker a way round the limit. Check: on all adapters, an unknown address and a wrong password give the same answer and the dummy hash is verified in the first case (assert the same code path runs, never timing); 10 failures trip the account bucket and 30 from one address trip the address bucket; 100 consecutive failures turn the password off, record password_disabled and send the password-turned-off message once, a reset by email or a confirmed password change turns it back on, and the sign-in refusal is the generic one either way; a correct password after failures, at sign-in or at /email/reverify/password, sets the count back to 0; for an unknown address, an address with no password and a wrong password the list of storage calls is identical, one operation after the reads (assert the calls, never a clock); the eleventh sign-up from one address in an hour is refused; a sign-up for an existing address gets the notice and the same answer; with a sender that waits a fixed time, the sign-up and reset-request routes answer before the sender is called for a known and an unknown address, and sign-up runs the password hash for both (assert the same code path runs and that the route returns before the sender is called, never timing).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14208,8 +14228,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0019",
@@ -14220,8 +14240,8 @@
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0166",
@@ -14239,15 +14259,19 @@
         {
           "revision": 2,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'A security finding from the review of gap 2: the code route's timing': the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting; the check gains the route-answers-before-the-sender assertion."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Twelve readings from the build of gap 1' (points 7 and 9) and 'Four points from the third security review' (point 3): the buckets as built, the turned-off email, and a correct password setting the count back to 0; paragraphs 'Two points from the first security review' (point 1) and 'Twelve readings' (point 9): one storage operation for every refused sign-in, and the only ways back from a turned-off password; the checks for the 100th failure and the single storage operation."
         }
       ]
     },
     {
       "id": "REQ-0169",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Sign-up, reset and password change: other sessions end, the events, and what stays out",
-      "description": "The flows are sign-up, password sign-in, code sign-in (REQ-0160), reset, password change, adding an address and removing one (review 15 section 2). On a password reset and on a password change every other session of the user ends, by the rule of REQ-0157, each recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5); the reset also signs in the browser that completed it. A change needs a signed-in user with reverification. The audit events are sign_up, password_set, password_changed, password_reset and password_disabled, plus account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. Not in this version: linking by email, composition rules and periodic expiry, security questions, lockout without a reset route, plain-text or reversible storage, and bot checks (gap 20). Check: on all adapters, sign-up, then the code, then signed in; reset ends the user's other sessions and signs in the completing browser; a password change ends the others and keeps the caller's session, and both record session_revoked with the reason credential_changed; each event above is recorded once with its fields and no hash; no webhook is sent for a password change; adding then removing an address records account_linked and account_unlinked with provider email.",
+      "description": "The flows are sign-up, password sign-in, code sign-in (REQ-0160), reset, password change, adding or changing an address and removing one (review 15 sections 2 and 5). On a password reset and on a password change every other session of the user ends, by the rule of REQ-0157, each recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5); the reset also signs in the browser that completed it. A change needs a signed-in user with a recent reverification, and one reverification covers one change (below). The audit events are sign_up, password_set, password_changed, password_reset and password_disabled, plus account_linked and account_unlinked with provider email. The event matches what happened to the password (review 15 section 5, the twelve readings, points 4 to 6): password_set when an account gets its first password, which a password sign-up, a reset on an account that has none and a change when there is none all do; password_changed when a change replaces a password; password_reset only when a reset replaces an existing password; password_disabled when the 100th failure in a row turns it off. A change ends the other sessions whether or not there was a password before, as a reset does. sign_up is recorded for every new user created by email, including by a code or link sign-in with signUp on. A change of address records account_linked for the new address and account_unlinked for the old one, both with provider email, and fires user.updated through the webhook slot. A password change fires no webhook, since the password is not in the payload. Not in this version: linking by email, composition rules and periodic expiry, security questions, lockout without a reset route, plain-text or reversible storage, and bot checks (gap 20). Check: on all adapters, sign-up, then the code, then signed in; reset ends the user's other sessions and signs in the completing browser; a password change ends the others and keeps the caller's session, and both record session_revoked with the reason credential_changed; each event above is recorded once with its fields and no hash; no webhook is sent for a password change; adding then removing an address records account_linked and account_unlinked with provider email, and a change of address records both. Check, review 15 section 5: a reset on an account with no password sets one and records password_set and no password_reset; an email-only user with a password confirms identity at /email/reverify/password and changes their password; one without a password confirms by code and changes their address; a wrong password at /email/reverify/password counts towards the 100 and makes the same storage call as sign-in, a turned-off password is refused and a correct password sets the count back to 0; a code from another session is refused at /email/reverify/verify; a turned-off password with identity confirmed by passkey is changed and a sign-in with the new password works; one reverification and two /email/add calls give one refusal and only one change can complete; two password changes sent at once on one reverification give exactly one success; after one reverification, an address change started and then a password change, the password change is refused; after a new /email/add the earlier challenge's code is refused; removing a passkey, unlinking an account and the admin's ban, unban and delete still pass inside the recent window. Confirming identity for someone who signs in only by email (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 1, and the third security review, points 2 and 3). A password change and an address change need a recent reverification, and the only ways to give one were a passkey or signing in again with a provider, so a person whose only sign-in is an email address could never change their password or address once their sign-in stopped being recent. Two routes add the missing ways, signed in only. POST {basePath}/email/reverify/password takes { password } and checks the session user's own email account: each failure goes through the same single storage operation as a refused sign-in (REQ-0168) and the refusal is the generic one, a turned-off password cannot be used and gets the same generic refusal, and a correct password sets that password's failure count back to 0. POST {basePath}/email/reverify/code sends a code to the user's current address through the job as the purpose reverify, bound to the session, counting email_send and email_recipient and allowing 5 attempts; it is offered whether or not a password is set, because it is also the way back for someone who has forgotten theirs. Its code is completed at POST {basePath}/email/reverify/verify, which accepts only a challenge with purpose reverify and only the challenge of the session that presents the bearer token, while /email/verify accepts sign-in purposes only and ignores any bearer token (REQ-0160): the route decides the purpose, so a browser that is signed in and also holds a sign-in challenge cannot have one taken for the other, and neither kind of code can do the other's job. Both routes stamp lastVerifiedAt through the existing reverification flow, which stays the only code that writes it. The confirm-identity dialog offers what the person has, in this order: passkey, password, providers, email code (REQ-0171). The words of the confirm-identity email are in REQ-0159. A change on a turned-off password sets a new one (review 15 section 5, \"A change on a turned-off password sets a new one\"). A signed-in person who has just confirmed their identity gives proof at least as strong as a reset, so POST {basePath}/email/password/change on a turned-off password sets a new password and clears the turned-off state, and like any change ends their other sessions with credential_changed. Any confirm-identity method they have is enough, a passkey, a provider or an email code, but never the turned-off password, which is refused; requiring an email code specifically would turn away a passkey, which is stronger proof than the mailbox. The reset on the sign-in page stays the way back for someone who is signed out. There is still no admin re-enable and no automatic re-enabling. One confirmation covers one change, and it is used up when the change starts, not when it completes (review 15 section 5, \"A reverification is used up when a change starts\"). The storage operation behind /email/add, the one that inserts the verify-address challenge, checks that the reverification is recent and clears it in the same operation, and when it is not recent refuses with reverification_required and inserts nothing; /email/add/verify stays bound to the session and the challenge and re-checks nothing; a second /email/add needs a fresh reverification. The password change's check-and-clear is in the same storage operation that writes the password, so of two changes sent together on one reverification the second finds it already cleared and is refused. Linking keeps its existing check-and-clear at completion, because it is already one operation and the OAuth start writes nothing. A new /email/add voids every earlier unused verify-address challenge of that user, whatever the address, so at most one address change is pending at a time. The principle for every flow: anything that adds or replaces a way in uses the reverification up (linking, adding or changing an address, setting or changing a password, adding a passkey), while removals reduce access and keep using the recent window (removing a passkey, unlinking an account, and the admin's ban, unban and delete, since an admin moderating several users in a row would otherwise confirm for every action and the window already protects against a stolen admin session).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14314,8 +14338,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0157",
@@ -14326,14 +14350,14 @@
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0168",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0168 r2: the sign-up and reset-request routes do the same work for every address and leave the lookup and the sending to a job, and sign-up still runs PBKDF2 for every address before inserting. This item already agrees; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0168 r3: every refused sign-in is one storage operation, a correct password sets the count back to 0, the 100th failure sends the turned-off email, and a turned-off password has two ways back. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0021",
@@ -14351,15 +14375,19 @@
         {
           "revision": 2,
           "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a password reset or change ends the user's other sessions with the new revoke reason credential_changed, not credential_removed, with the check."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the flows name changing an address; one reverification covers one change; paragraph 'Twelve readings from the build of gap 1' (points 4 to 6, and 1): password_set against password_reset, which events a change of address records; paragraphs 'Five points found while the screens of gap 1 were drawn' (point 1) and 'Four points from the third security review' (points 2 and 3): the two routes that confirm identity by password or emailed code, the separate completing route, the dialog's order; paragraph 'A change on a turned-off password sets a new one'; paragraph 'A reverification is used up when a change starts': what is checked and cleared where, the voiding of earlier verify-address challenges, and which flows use the reverification up; the checks of the last seven parts."
         }
       ]
     },
     {
       "id": "REQ-0170",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Email and password in React: SignIn's password step and Forgot password, and a SignUp component",
-      "description": "SignIn, which REQ-0163 gives an email field and a code step, gains a password step and a Forgot password? link (review 15 section 2, React). A new SignUp component takes an address and a password, shows why a password is refused, and moves to the code step to verify the address (REQ-0165). The reset has its own screens for asking and for choosing a new password. All of it shows only when publicConfig says emailAuth is on (REQ-0164). The new screens are drawn as mockups first, PRD/mockups/REQ-0170.html, shown to the owner and built to that look. Check: in three browsers, a person signs up with an address and a password, enters the code from the development mailbox page and is signed in; signs out and signs in with the password; asks for a reset, follows the code or link, chooses a new password and is signed in; a refused password shows its reason.",
+      "description": "SignIn, which REQ-0163 gives an email field and a code step, gains a password step and a Forgot password? link (review 15 section 2, React). A new SignUp component takes an address and a password, shows why a password is refused, and moves to the code step to verify the address (REQ-0165). The reset has its own screens for asking and for choosing a new password. All of it shows only when publicConfig says emailAuth is on (REQ-0164). The password rule's bar follows password.minLength, that many segments with the words \"At least {minLength} characters\", and 15 is only the default; the line \"Checked for data breaches before it's saved\" shows only when breachCheck is on. Both values come from publicConfig's password member while emailAuth.password is on, and when the member is absent the bar uses 15 and the breach line is not shown (review 15 section 5, the five points found while the screens of gap 1 were drawn, point 5, and \"The browser learns the password rules from publicConfig\"). Code sign-in is offered from the password step as \"Email me a code\" in the card's footer. The sign-in refusal stays the generic one, with \"Forgot password?\" close by, since that is the way back for a turned-off password. The new screens are drawn as mockups first, PRD/mockups/REQ-0170.html, shown to the owner and built to that look. Check: in three browsers, a person signs up with an address and a password, enters the code from the development mailbox page and is signed in; signs out and signs in with the password; asks for a reset, follows the code or link, chooses a new password and is signed in; a refused password shows its reason. Check, review 15 section 5: the screens are run once with minLength 10 and the bar has 10 segments and says \"At least 10 characters\"; the breach line shows with breachCheck true and not with false; with the password member absent the bar has 15 segments and no breach line shows; a wrong password shows the generic refusal with Forgot password? beside it.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14430,8 +14458,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0163",
@@ -14442,8 +14470,8 @@
         {
           "id": "REQ-0169",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0169 r3: the confirm-identity routes, password_set against password_reset, a change on a turned-off password and one reverification per change are added. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0167",
@@ -14461,6 +14489,10 @@
         {
           "revision": 2,
           "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Five points found while the screens of gap 1 were drawn' (point 5) and 'The browser learns the password rules from publicConfig': the rule bar and the breach line follow publicConfig, code sign-in from the password step, the generic refusal with Forgot password?; the check for the rule bar and the breach line."
         }
       ],
       "mockup": {
@@ -14474,10 +14506,10 @@
     },
     {
       "id": "REQ-0171",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Email and password in UserProfile and on the admin page",
-      "description": "UserProfile gains an Email addresses section, to add and remove an address, and a Password section, to set and change a password (review 15 section 2, React); each of them confirms identity as the profile's other actions do, and removing an address says that other devices will be signed out (REQ-0157). The admin user page shows the email account and whether a password is set and whether it is disabled, and never a hash (REQ-0166). The new sections and the admin block are drawn as mockups first, PRD/mockups/REQ-0171.html, shown to the owner and built to that look. Check: in three browsers, a signed-in person adds an address, enters the code from the development mailbox page, sees it listed, removes it, sets and changes a password; the admin page shows the email account with the password's state and no hash.",
+      "description": "UserProfile gains an Email address section and a Password section (review 15 sections 2 and 5, React). The email section is singular, because a user has one email address (REQ-0165): it shows the address with \"Change address\", whose code step is for the new address and says that other devices will be signed out, and for a user with none it offers to add one; a state for removing the address stays, whose dialog says that other devices will be signed out (REQ-0157). An address that another user holds is reported only after the code is entered: \"This address belongs to another account. Sign in to that account instead, or use a different address.\" The Password section shows \"Set a password\" when there is none, and \"Change password\" with the date it was last changed when there is one. For this, GET {basePath}/me carries passwordSet, passwordChangedAt (or null) and passwordDisabled on the email account only, and only the person themselves sees them. When the password is turned off the section says \"Your password was turned off after too many failed attempts. Reset it to use a password again,\" with a link to the reset, and offers \"Set a new password\" in place, through the same confirm-identity dialog, because a change on a turned-off password sets a new one (REQ-0169); the sign-in page's reset stays the way back for someone who is signed out. Each section confirms identity as the profile's other actions do. The dialog offers what the person has, in this order: passkey, password, providers, email code, and never offers a turned-off password (REQ-0169). The admin user page shows the email account and whether a password is set and whether it is turned off, and never a hash (REQ-0166); \"password set\" and \"password turned off\" appear on the email account's row only, because on a provider account they would suggest something about passwords that does not exist there. An email account's login is its address, so the admin user list shows the address as the login of a user whose only account is an email one, where a provider user shows their login; \"No login\" stays only for a user with no account at all (review 15 section 5, the twelve readings, point 11, and the five points, point 4). The new sections and the admin block are drawn as mockups first, PRD/mockups/REQ-0171.html, shown to the owner and built to that look. Check: in three browsers, a signed-in person without an email address adds one, enters the code from the development mailbox page and sees it; changes it to another address with the code for the new one and sees that other devices will be signed out; removes it where another sign-in method remains; sets and changes a password; with a turned-off password sees the line and \"Set a new password\", confirms identity by passkey and signs in with the new password; the admin page shows the email account with the password's state on that row only and no hash, and the user list shows an email-only user's address as the login and \"No login\" only for a user with no account.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14548,14 +14580,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item already agrees; no change needed here."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0166",
@@ -14585,6 +14617,10 @@
         {
           "revision": 2,
           "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): paragraphs 'Twelve readings from the build of gap 1', 'Five points found while the screens of gap 1 were drawn', 'A change on a turned-off password sets a new one' and 'Four points from the third security review': the email section is singular with Change address, the password section's states, the confirm-identity dialog's order; paragraphs 'Twelve readings' (point 11) and 'Five points found while the screens of gap 1 were drawn' (point 4): the password state on the email account's row only and the address as an email-only user's login; the check for the singular email section, the turned-off password and the admin login."
         }
       ],
       "mockup": {
@@ -14662,8 +14698,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0092",
@@ -14766,8 +14802,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0172",
@@ -14870,8 +14906,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0172",
@@ -14955,8 +14991,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item is changed in the same pass and now states it."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         },
         {
           "id": "REQ-0156",
@@ -15026,8 +15062,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item's own text does not state what changed."
         }
       ],
       "evidence": [],
@@ -15040,10 +15076,10 @@
     },
     {
       "id": "REQ-0177",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Change your name: a route and a Name section in UserProfile",
-      "description": "A signed-in user can change their own display name (review 15 section 5, \"Three choices from the build of gap 2\"). A new email user's display name is the local part of the address (REQ-0165), and no self-service route changes a display name, so an email user would be stuck with it. Gap 1's profile work therefore adds a \"change your name\" route, POST {basePath}/account/name, a self-service route in the style of the others (REQ-0044, ARC-0103), and a Name section in UserProfile beside the Email addresses and Password sections (REQ-0171, ARC-0104). The value is trimmed, then must be 1 to 128 UTF-16 units, the existing maximum, so an empty name is refused, because getEvoIdentity refuses an empty name claim. Control characters and lone surrogates are refused with a plain message and not removed, the same rule as passkey names: a provider's name is cleaned because nobody typed it here, but a person's own typing is never changed silently. There is no confirm-identity step, since the name is display data. The route fires user.updated through the webhook slot, because the name is in the payload (ARC-0064), records no auth event, as renaming a passkey records none, and uses the existing self-service rate-limit bucket (self_service, per session). Known, accepted and stated only here: a sign-in through a linked provider that sends a name still overwrites the name the user chose; changing that would alter the sign-in rule that a provider's data replaces the stored data when the provider sends it (ARC-0009), whose only exception is a sign-in that carries no name. Check: on all adapters, a signed-in user changes their name and GET {basePath}/me returns the new one, a name with spaces around it is stored trimmed; an empty name, one of 129 UTF-16 units, one holding a control character and one holding a lone surrogate are each refused with a plain message and the stored name unchanged; the change fires user.updated through the webhook slot and records no auth event; the route asks for no confirm-identity step; in React, UserProfile shows the Name section beside the other two and a changed name shows in the profile; a later sign-in through a linked provider that sends a name replaces it, as stated.",
+      "description": "A signed-in user can change their own display name (review 15 section 5, \"Three choices from the build of gap 2\"). A new email user's display name is the local part of the address (REQ-0165), and no self-service route changes a display name, so an email user would be stuck with it. Gap 1's profile work therefore adds a \"change your name\" route, POST {basePath}/account/name, a self-service route in the style of the others (REQ-0044, ARC-0103), and a Name section in UserProfile beside the Email address and Password sections (REQ-0171, ARC-0104). The value is trimmed, then must be 1 to 128 UTF-16 units, the existing maximum, so an empty name is refused, because getEvoIdentity refuses an empty name claim. Control characters and lone surrogates are refused with a plain message and not removed, the same rule as passkey names: a provider's name is cleaned because nobody typed it here, but a person's own typing is never changed silently. There is no confirm-identity step, since the name is display data. The route fires user.updated through the webhook slot, because the name is in the payload (ARC-0064), records no auth event, as renaming a passkey records none, and uses the existing self-service rate-limit bucket (self_service, per session). Known, accepted and stated only here: a sign-in through a linked provider that sends a name still overwrites the name the user chose; changing that would alter the sign-in rule that a provider's data replaces the stored data when the provider sends it (ARC-0009), whose only exception is a sign-in that carries no name. Check: on all adapters, a signed-in user changes their name and GET {basePath}/me returns the new one, a name with spaces around it is stored trimmed; an empty name, one of 129 UTF-16 units, one holding a control character and one holding a lone surrogate are each refused with a plain message and the stored name unchanged; the change fires user.updated through the webhook slot and records no auth event; the route asks for no confirm-identity step; in React, UserProfile shows the Name section beside the other two and a changed name shows in the profile; a later sign-in through a linked provider that sends a name replaces it, as stated.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15114,20 +15150,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: section 3's summary now says each brand's official logo unmodified, with the letter tile only where no official file can be had or fits. This item does not restate it and needs no change."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0165 r4: a new email user's display name is the lower-case local part of the address as normalised (ada for Ada@Example.com). This item was brought in line in the same pass."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0165 r5: adding an address to a user who has an email account is a change of address, and the reverification is used up when the change starts. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0171",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0171 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0171 r3: the email section is singular with Change address, the password section's states, the dialog's order and the admin list's login are added. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -15139,15 +15175,19 @@
         {
           "revision": 2,
           "summary": "Records pass 30 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): paragraph 'Six points found by records pass 29' (the name route): the value is trimmed, then 1 to 128 UTF-16 units; control characters and lone surrogates are refused with a plain message, not removed; no confirm-identity step; it fires user.updated through the webhook slot and records no auth event; it uses the existing self-service rate-limit bucket. The check gains each refusal."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the email section is singular."
         }
       ]
     },
     {
       "id": "REQ-0178",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "An optional app name: appName, carried by publicConfig, in the link landing, the sign-in card's title and every built-in email",
-      "description": "An optional setting, appName, names the app wherever Evo Auth shows its name to a person (review 15 section 5: \"Four points from the build and review of the email screens\", point 1, and \"The built-in emails follow the mockup's design\", point 3). The mockup's link landing is titled \"Sign in to\" followed by the app's name, but publicConfig carried none, so the first build shows the site's hostname, as core's emails do; \"Sign in to localhost\" in an email reads like a phishing attempt, and every competitor names the app. appName is a string of 1 to 64 characters with control characters refused, and validateConfig refuses a value that is empty, longer than 64 characters or holds a control character, naming appName. publicConfig carries it. The link landing's title, the sign-in card's title where it has one, and every built-in email, in its header, heading, subject and button (REQ-0159), use it, and the hostname is the fallback when it is not set. React reads it by the tolerant reader's rule (REQ-0125, ARC-0070): with it absent React shows the hostname, and a React package from before this setting ignores it. It is built before gap 1 (IMP-0103) by one small task on core: message.ts, appName in the config and in publicConfig, their tests and docs, and the React line for the link landing's title; IMP-0103 then adds only its own four message types in the same design. Check: with no appName, publicConfig carries none and the link landing and the built-in emails show the hostname; with appName \"Acme Notes\", the landing's title reads \"Sign in to Acme Notes\" and the header, heading, subject and button of each built-in email carry it; an appName that is empty, over 64 characters or holds a control character is refused, naming appName; a React package reads a publicConfig with appName present and with it absent without failing.",
+      "description": "An optional setting, appName, names the app wherever Evo Auth shows its name to a person (review 15 section 5: \"Four points from the build and review of the email screens\", point 1, and \"The built-in emails follow the mockup's design\", point 3). The mockup's link landing is titled \"Sign in to\" followed by the app's name, but publicConfig carried none, so the first build shows the site's hostname, as core's emails do; \"Sign in to localhost\" in an email reads like a phishing attempt, and every competitor names the app. appName is a string of 1 to 64 characters with control characters refused, and validateConfig refuses a value that is empty, longer than 64 characters or holds a control character, naming appName. publicConfig carries it. The link landing's title, the sign-in card's title where it has one, and every built-in email, in its header, heading, subject and button (REQ-0159), use it, and the hostname is the fallback when it is not set. React reads it by the tolerant reader's rule (REQ-0125, ARC-0070): with it absent React shows the hostname, and a React package from before this setting ignores it. It is built before gap 1 (IMP-0103) by one small task on core: message.ts, appName in the config and in publicConfig, their tests and docs, and the React line for the link landing's title; IMP-0103 then adds only its own message types in the same design (six, with the two that review 15 section 5's later rulings add, REQ-0159). Check: with no appName, publicConfig carries none and the link landing and the built-in emails show the hostname; with appName \"Acme Notes\", the landing's title reads \"Sign in to Acme Notes\" and the header, heading, subject and button of each built-in email carry it; an appName that is empty, over 64 characters or holds a control character is refused, naming appName; a React package reads a publicConfig with appName present and with it absent without failing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15196,14 +15236,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read BRN-0104 r5: the author's design of email sending; the app's name is its point 3 of the email design and point 1 of the email screens' build, which this requirement owns."
+          "reviewed_revision": 6,
+          "review_note": "Read BRN-0104 r6: readings (n) to (t) record the last seven parts of section 5, and the sentence on when /email/verify is mounted is corrected. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 5,
-          "review_note": "Read REQ-0158 r5: the email sender and the messages it receives; the app's name is shown in those messages, and this requirement owns the setting."
+          "reviewed_revision": 6,
+          "review_note": "Read REQ-0158 r6: the message's type list gains password_disabled and reverify, and expiresAt is absent on the two notices. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -15211,6 +15251,10 @@
         {
           "revision": 1,
           "summary": "Records pass 32 (review 15 section 5, the spec author's rulings of 15 November 2026, DEC-0001): added from section 5, \"Four points from the build and review of the email screens\" (point 1, an optional app name) and \"The built-in emails follow the mockup's design\" (point 3): the setting appName, its limits, publicConfig, its uses and the hostname fallback. REQ-0159, REQ-0163, ARC-0094, ARC-0104, IMP-0103 and TST-0164 carry it."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the count of IMP-0103's message types."
         }
       ]
     }
