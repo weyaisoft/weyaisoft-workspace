@@ -60,6 +60,44 @@ class Placement(unittest.TestCase):
         above = {**drawn, "y": frame["y"] - 200, "height": 276}  # A menu opened above it: the dock stays put.
         self.assertEqual(place.from_page(above, work, 1.5, dock), [1067, 626 - 300, 213, 414])
 
+    def test_the_page_draws_the_dock_on_whole_device_pixels(self):
+        """VM at 150%: app icons on Programs (x 493, y 638) were blurred. The page was told 329 page px (493.5 device
+        px) and shifted its box back by that, so each image was drawn half a device pixel off, across two pixels. The
+        page is told the dock's exact place and shifts by whole device pixels; the window still sits on the dock."""
+        import json
+        import shutil
+        import subprocess
+        work, dock = [0, 0, 1280, 740], [493, 638, 294, 66]
+        frame = place.frame(dock, work, 1.5, {}, dock[2:])
+        self.assertEqual((frame["x"] * 1.5, frame["y"] * 1.5), (493, 638))
+        self.assertEqual(place.frame([600, 30, 90, 66], work, 1.5, {}, [90, 66])["x"], 400)  # Whole: stays an int.
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const sent = [], props = {};
+const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
+const f = JSON.parse(process.argv[2]);
+const hud = {style: {setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; }},
+  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
+const dock = {style: {setProperty() {}}, getBoundingClientRect: box(f.x, f.y, 196, 44)};
+globalThis.SynapseDraw = {draw: () => ({root: dock, overlay: null})};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({view: {frame: f}, styles: {}, menus: {}}, 1);
+const d = sent.filter((m) => m.type === "drawn").pop();
+console.log(JSON.stringify({x: d.x, y: d.y, width: d.width, height: d.height, transform: props.transform}));
+"""
+        out = subprocess.run([node, "-e", script, str(page), json.dumps(frame)], capture_output=True, text=True,
+                             timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        drawn = json.loads(out.stdout)
+        self.assertEqual((round(drawn["x"] * 1.5, 9), round(drawn["y"] * 1.5, 9)), (493, 638))  # Whole device px.
+        self.assertIn(f"translate({-drawn['x']}px, {-drawn['y']}px)", drawn["transform"])
+        self.assertEqual(place.from_page({**drawn, "frame": frame}, work, 1.5, dock)[:2], dock[:2])
+
     def test_a_dock_beside_another_follows_it_as_it_grows(self):
         """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
         dock, which sat at a fixed offset. Placed beside Control, it moves along instead, gap apart."""

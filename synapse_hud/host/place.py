@@ -98,14 +98,21 @@ def inside(rect, bounds):
 def frame(dock, work, scale, sizing, size, least=None):
     """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
     kept size of a resizable dock, and the least size it is drawn at (least: [w, h], limits' minimum), so a dock
-    drawn smaller than its limits allow is drawn at them and sits where its placement put it."""
+    drawn smaller than its limits allow is drawn at them and sits where its placement put it. Where the dock sits is
+    exact, a whole number of device pixels (at 150% a dock at x 493 is 328.67 page px): rounded to whole page px it was
+    half a device pixel off, and the page's app icons were drawn blurred across two device pixels."""
     out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
-           "x": round((dock[0] - work[0]) / scale), "y": round((dock[1] - work[1]) / scale)}
+           "x": _exact((dock[0] - work[0]) / scale), "y": _exact((dock[1] - work[1]) / scale)}
     if sizing.get("mode") == "resizable" and sizing.get("size") and sizing.get("resizable"):
         out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
     if least:
         out["min"] = {"width": least[0], "height": least[1]}
     return out
+
+
+def _exact(v):
+    """A page-pixel value as an int when it is whole, else as it is."""
+    return int(v) if float(v).is_integer() else v
 
 
 def from_page(drawn, work, scale, dock=None):
