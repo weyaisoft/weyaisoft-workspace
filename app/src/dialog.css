@@ -1,0 +1,22 @@
+/* trace: BRN-0124 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 */
+/* A dialog capsule's slot over the frame (src/dialog.tsx), drawn from the theme's tokens. The slot is the card: the
+   capsule inside (the one capsule not inside another) draws its heading and children by its own renderer, frameless,
+   and its children scroll under a heading that keeps the title and the close button in view. It fits the viewport at
+   every width. A table in it wraps its cells' text to the card's width rather than cut it off. */
+.capsule-dialog { box-sizing: border-box; width: min(30rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
+  border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text);
+  font-family: var(--theme-body_font); box-shadow: var(--theme-panel_shadow); overflow: hidden; }
+.capsule-dialog[open] { display: flex; flex-direction: column; }
+.capsule-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.capsule-dialog [data-capsule-id]:not([data-capsule-id] *) { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 0; border: 0;
+  border-radius: 0; background: transparent; box-shadow: none; }
+.capsule-dialog [data-capsule-id]:not([data-capsule-id] *) > .capsule-heading { flex: none; margin: 0; padding: var(--theme-pad) calc(var(--theme-pad) + 40px) var(--theme-pad) var(--theme-pad);
+  border-bottom: 1px solid var(--theme-line_2); overflow-wrap: anywhere; }
+.capsule-dialog [data-capsule-id]:not([data-capsule-id] *) > .capsule-host { min-height: 0; overflow: auto; padding: var(--theme-pad); }
+.capsule-dialog-close { position: absolute; top: calc(var(--theme-pad) - 4px); right: calc(var(--theme-pad) - 4px); z-index: 1; display: grid;
+  place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: var(--theme-radius);
+  background: transparent; color: var(--theme-text_2); cursor: pointer; }
+.capsule-dialog-close:hover { border-color: var(--theme-line_2); background: var(--theme-surface); color: var(--theme-text); }
+.capsule-dialog-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.capsule-dialog-close:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.capsule-dialog .table-grid td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }

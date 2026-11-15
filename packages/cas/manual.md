@@ -134,6 +134,12 @@
 - Label: Script
 - Purpose: A script: steps joined by flow from a trigger, with rules, cells, variables and uses as its values. A capsule of capsules, with no foreign code.
 
+### script_text
+
+- Version: 1
+- Label: Script as text
+- Purpose: Script as text: any script in the image shown as text, one line per step, and edited, checked and saved as its capsules.
+
 ### secret
 
 - Version: 1
@@ -563,6 +569,13 @@
 - Title: What drives what
 - Intent: Show what drives what, from the capability matrix: events, steps, effects and the values that join ports.
 - Description: The app map's drives view: from the capability matrix, a section each for its dead ends (an event nothing listens to, an action nothing can trigger, from report.json), events (what raises each, the scripts it starts, what it carries), ops (what each takes and gives, its settings, whether it keeps state), effects (handler, ports, approval, money) and the kinds of value that join ports (the op ports that give and take each). Every entry is a closed row that opens to its lines. It sits after Types on the Map page, folded, so the capsule tree stays two Tab stops away.
+
+### cas.pages.map.scripts
+
+- Type: script_text
+- Title: Scripts as text
+- Intent: Read and edit any script as text, and save it as the script's own capsules.
+- Description: The Map page's script text: choose any script in the store and it is shown as text, a line for each capsule in its steps host with its op, settings, bindings and ports, then its flow and wires. Edit the text and Save, and it is read back into those capsules and saved as one change set the compiler checks first; a refusal names the line it is about. The capsules stay the source: the text is drawn from them each time they change. It sits after What drives what, folded.
 
 ### cas.pages.map.tree
 

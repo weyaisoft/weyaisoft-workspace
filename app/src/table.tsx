@@ -6,6 +6,8 @@
 // table.row_selected with its place in the bound list and its key field's value as text. Sort, page and selection are the
 // view's own and last while it is drawn. Headings, rows and pager buttons are the capsule's focus stops (src/keys.ts), so
 // pressing one keeps focus on it rather than moving it to the capsule; a disabled pager button is none, as Tab can't stop there.
+// The plain prop draws a table to read: headings as labels that don't sort, no row count, and rows that are neither focus
+// stops nor selected by a press (a capsule's Help actions). More rows than a page still page.
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { RendererView } from './renderers'
 import { STATE_WORDS } from './capsule-state'
@@ -30,6 +32,7 @@ export function Table({ view }: { view: RendererView }) {
   const pinFirst = view.readSetting('content.table.pinned_first') !== false && pinned !== undefined
   const labels = (view.inputs.label_keys ?? {}) as Record<string, string>
   const tones = (view.inputs.tones ?? {}) as Record<string, string>
+  const plain = view.inputs.plain === true
   const size = typeof view.readSetting('content.table.page_size') === 'number' ? view.readSetting('content.table.page_size') as number : 25
   const ordered = useMemo(() => (all ?? []).map((record, at) => ({ record, at })).sort((a, b) => {
     if (pinFirst) {
@@ -72,24 +75,24 @@ export function Table({ view }: { view: RendererView }) {
     fill(say(key, english), values, {}).map((part, i) => part.filled ? <span key={i} data-filled="">{part.text}</span> : part.text)
   return <div className="table-view">
     <div className="table-scroll">
-      <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1}>
+      <table className="table-grid" {...view.part('table')} aria-rowcount={ordered.length + 1} data-plain={plain || undefined}>
         <thead><tr>{columns.map(column => {
           const by = sort[0]?.column === column ? sort[0].desc ? 'descending' : 'ascending' : 'none'
           const type = fields.get(column)
-          return <th key={column} scope="col" aria-sort={by} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('header_cell')}>
-            <button type="button" className="table-sort" data-focus-stop="" onClick={() => press(column)}>
+          return <th key={column} scope="col" aria-sort={plain ? undefined : by} data-numeric={NUMERIC.has(type?.kind ?? '') || undefined} {...view.part('header_cell')}>
+            {plain ? heading(column) : <button type="button" className="table-sort" data-focus-stop="" onClick={() => press(column)}>
               <span>{heading(column)}</span>
               <svg className="table-sort-mark" viewBox="0 0 10 10" aria-hidden="true" data-sort={by}>
                 <path d="M2 4 5 1 8 4" /><path d="M2 6 5 9 8 6" />
               </svg>
-            </button>
+            </button>}
           </th>
         })}</tr></thead>
         <tbody>{shownRows.map(({ record, at: place }) => {
           const isPinned = pinFirst && record[pinned!] === true
-          return <tr key={place} tabIndex={0} data-focus-stop="" aria-selected={selected === place} data-pinned={isPinned || undefined}
-            onClick={() => choose(record, place)} onKeyDown={event => keyed(event, record, place)}
-            {...view.part(isPinned ? 'pinned_row' : 'row')}>
+          const pressable = plain ? {} : { tabIndex: 0, 'data-focus-stop': '', 'aria-selected': selected === place,
+            onClick: () => choose(record, place), onKeyDown: (event: KeyboardEvent) => keyed(event, record, place) }
+          return <tr key={place} {...pressable} data-pinned={isPinned || undefined} {...view.part(isPinned ? 'pinned_row' : 'row')}>
             {columns.map(column => <Cell key={column} view={view} value={record[column]} type={fields.get(column)} tones={tones} say={say} />)}
           </tr>
         })}</tbody>
@@ -102,7 +105,7 @@ export function Table({ view }: { view: RendererView }) {
       <span className="table-page">{at + 1} / {pages}</span>
       <button type="button" data-focus-stop={at >= pages - 1 ? undefined : ""} aria-label={say('cas.table.next', 'Next page')} disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>
         <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
-    </nav> : <p className="table-pager table-count" {...view.part('pager')}>
+    </nav> : plain ? null : <p className="table-pager table-count" {...view.part('pager')}>
       {/* One inline element, so the flex pager doesn't set the count and its word apart as two items. */}
       <span>{filled('cas.table.rows', '{count} rows', { count: ordered.length })}</span></p>}
   </div>

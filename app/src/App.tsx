@@ -13,7 +13,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { givenImage, hostsFor, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
+import { givenImage, hostsFor, keepsHome, numberSetting, object, opName, placement, readImage, refusedEntriesOf, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract, type Placement } from './image'
 import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -22,9 +22,9 @@ import { mapRows, type MapRow } from './app-map'
 import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
-import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, pageNamed, useFrame, useFrameState, type Form, type Frame } from './frame'
-import { HelpPanel, useHelp } from './help'
-import { AboutPanel } from './about'
+import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, pageNamed, portInput, useFrame, useFrameState, type Form, type Frame } from './frame'
+import { CapsuleDialog, useDialog } from './dialog'
+import './panel.css'
 // trace: TST-0018
 import { FoldContext, foldable, useFolds, type Folds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
@@ -167,13 +167,13 @@ function scene(image: AppImage): Scene {
         // A well-formed capsule-id/host target whose place is gone (a stored target that outlived the capsule or
         // host it names) isn't an error: the capsule goes home in its own order, and follows the target again once
         // a later image has that place. Its home is then checked as an explicit home is.
-        const gone = target !== 'home' && target !== 'float' && target !== undefined && !exists(where.parent, where.host)
+        const gone = !keepsHome(target) && !exists(where.parent, where.host)
           && capsule.home !== undefined
         if (gone) where = { ...where, parent: capsule.home!.capsule, host: capsule.home!.host }
         if (!exists(where.parent, where.host)) throw Error('Placement names an unknown capsule or host.')
         if ((target === 'home' || gone) && capsule.home?.revision !== loaded(where.parent)!.declaration.revision)
           throw Error('The compiled home revision does not match its capsule.')
-        if (target !== 'home' && target !== 'float' && target !== undefined && !gone) targeted.add(id)
+        if (!keepsHome(target) && !gone) targeted.add(id)
       }
     } catch (error) {
       errors.set(id, (error as Error).message)
@@ -499,7 +499,7 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   }, [image, root, scheme, frame.page, now])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
-  const help = useHelp(image, root, elements.current)
+  const dialog = useDialog(image, root, elements.current)
   // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) {
@@ -519,20 +519,22 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   if (theme.error) return <>{notices}<p role="alert">{theme.error}</p></>
   if (setting(image.capsules[root], 'placement.shown') === false)
     return <>{notices}{given.map((error, index) => <p key={index} role="alert">{`${error.capsule}: ${error.message}`}</p>)}</>
-  // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
+  // An open dialog and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={shownNotices}><CommandLineContext.Provider value={commands}>
     <HistoryContext.Provider value={history}><DrawnContext.Provider value={drawnNow}><StoreStateContext.Provider value={states}>
-    <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} /></ThemeShapeContext.Provider>
+    <ThemeShapeContext.Provider value={theme.shape!}><Draw id={root} ancestors={[]} style={theme.style} />
+      {/* BRN-0124: an open dialog capsule (About, Help) beside the app root, outside every capsule (src/dialog.tsx). */}
+      {dialog.open && <CapsuleDialog key={`${dialog.open.id} ${dialog.open.subject}`} image={image} locale={locale} open={dialog.open}
+        frame={frame} style={theme.style} close={dialog.close}><Draw id={dialog.open.id} ancestors={[root]} /></CapsuleDialog>}
+    </ThemeShapeContext.Provider>
     </StoreStateContext.Provider></DrawnContext.Provider></HistoryContext.Provider></CommandLineContext.Provider></NoticeContext.Provider>
     {/* Beside the capsules, so a redraw of them (a new image) never re-inserts what's already been spoken. */}
     <SettingAnnouncer />
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} follow={menu.follow} />}
-    {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-    <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
   </LayoutContext.Provider></DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
@@ -935,7 +937,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const count = countBadge(image, capsule, program => frame.machines?.count?.(program))
     // Goal 28a: a version 2 table, chart or text reads its bound input ports, and a table's row selection is raised into
     // the scripts that start on table.row_selected (src/content.ts).
-    const values = readsPorts(renderer) ? contentValues(capsule, port => frame.machines?.input?.(id, port)) : undefined
+    const values = readsPorts(renderer) ? contentValues(capsule, port => portInput(frame, id, port)) : undefined
     const select = renderer === 'table' && frame.machines?.raise
       ? (row: number, key: string) => { frame.machines?.raise?.('table.row_selected', { capsule: id, row, key }) } : undefined
     return <>{design && <style>{design}</style>}
@@ -945,7 +947,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         status={status} count={count} values={values} select={select} state={state} stateId={stateId} map={renderer === 'app_map' ? map() : undefined}
         boxes={renderer === 'app_map' ? boxes : undefined}
         locate={renderer === 'app_map' ? locate : undefined}
-        world={renderer === 'history' || renderer === 'command' ? { image, locale } : undefined}
+        world={renderer === 'history' || renderer === 'command' || renderer === 'script_text' ? { image, locale } : undefined}
         apps={renderer === 'launcher' ? appTiles(image, locale, frame.root, rootsIn(image, layout.unplaced)) : undefined}
         act={renderer === 'control' || renderer === 'input' ? acting(id, capsule, frame.machines) : undefined}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
@@ -997,7 +999,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
     const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
     const state = capsuleState({ error: alerted, stale: storeState.stale, loading: overdue,
       empty: isEmpty(image, capsule, [...layout.children.get(id)?.values() ?? []].flat().length,
-        readsPorts(capsule.renderer) ? frame.machines?.input?.(id, 'rows') : undefined) })
+        readsPorts(capsule.renderer) ? portInput(frame, id, 'rows') : undefined) })
     useLayoutEffect(() => { storeState.changed?.() }, [state, storeState.changed])
     const shownState = state === 'ready' || state === 'error' ? undefined : state
     // The Loading or Stale word describes the capsule, so moving to it by Tab says so too, not only reading it in order.

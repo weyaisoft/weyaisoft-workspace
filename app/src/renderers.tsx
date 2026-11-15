@@ -16,9 +16,9 @@ import { drawsBody, Icon } from './forms'
 import { STATE_WORDS } from './capsule-state'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
-import { aboutBrandName } from './about'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
+import { ScriptTextView } from './script-text-view'
 import { Launcher, type AppTile } from './launcher'
 import { CommandLine } from './command'
 import { ControlRenderer as ControlKinds, InputRenderer, type Act } from './interact'
@@ -69,7 +69,7 @@ export interface RendererView {
   boxes?: BoxOf
   // An app_map's Locate (goal 23, src/locate.tsx): shows the capsule in the shell, or gives the reason it can't.
   locate?: (id: string) => string | undefined
-  // A history's or command line's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
+  // A history's, command line's or script text's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
   // (src/rollback.tsx).
   world?: { image: AppImage; locale: string }
   // A control's or input's press, bound variable and input event (goal 28b, src/interact.tsx).
@@ -83,7 +83,7 @@ export type Renderer = ComponentType<RendererView>
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
   group: 'frame', history: 'frame', input: 'field', launcher: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
-  setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
+  script_text: 'frame', setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
 export const outerPart = (renderer: string, form: string) =>
@@ -114,14 +114,15 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
   // Keep the heading in the DOM so the menu can still discover its fold action when the title is hidden.
   const hideTitle = (view.form === 'plain' || view.readSetting('appearance.show_title') === false) && !replacesTitle
   // The app's brand is the title of a bar whose document sets the bar renderer's about input (goal 2: CAS's header,
-  // packages/cas/frame/header.json); the other bars keep their ordinary title text.
+  // packages/cas/frame/header.json); the other bars keep their ordinary title text. It opens the About dialog capsule
+  // (src/dialog.tsx).
   const word = (key: 'loading' | 'stale' | 'empty') => { try { return view.word(`cas.state.${key}`) } catch { return STATE_WORDS[key] } }
   const mark = (view.state === 'loading' || view.state === 'stale') && (view.form === 'full' || view.form === 'compact' || view.form === 'line')
     ? <span className="capsule-state" id={view.stateId} data-state-word="">{word(view.state)}</span> : undefined
   const empty = view.state === 'empty' && view.readSetting('state.show_empty') !== false && drawsBody(view.form) && !folded
     ? <p className="capsule-empty" data-empty="">{word('empty')}</p> : undefined
   const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""
-    aria-label={aboutBrandName(view.word, view.title)}
+    aria-label={brandName(view.word, view.title)}
     style={{ font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, textAlign: 'inherit', cursor: 'pointer' }}
     onClick={event => event.currentTarget.dispatchEvent(new Event('capsule-about', { bubbles: true }))}>{view.title}</button> : view.title
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
@@ -130,6 +131,13 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
     {mark}{badge}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
   </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{empty}{view.form === 'full' && status}</>
+}
+// The brand's accessible name: cas.about.open_named with {name} as its visible title, so the name holds what it shows; a
+// table without that word, or one that leaves out {name}, names it by its title alone (BRN-0124: no word written here).
+function brandName(word: (key: string) => string, title: string): string {
+  let template: string | undefined
+  try { template = word('cas.about.open_named') } catch { template = undefined }
+  return template?.includes('{name}') ? template.replaceAll('{name}', () => title) : title
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }
@@ -175,6 +183,8 @@ function AppMapRenderer(v: RendererView) {
 }
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
+// Any script in the image as text, edited and saved as its capsules (BRN-0111, src/script-text-view.tsx).
+function ScriptTextRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><ScriptTextView view={v} /></Surface> }
 // The store's apps as tiles; choosing one opens it (goal 28f, src/launcher.tsx).
 function LauncherRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface> }
 // A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
@@ -185,5 +195,5 @@ export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
   dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer, launcher: LauncherRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
-  setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
+  script_text: ScriptTextRenderer, setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }

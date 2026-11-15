@@ -5,7 +5,7 @@
 // trace: REQ-0040
 // trace: REQ-0030 ARC-0015 IMP-0017
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
-import { setting, type AppImage, type Capsule } from './image'
+import { dialogTarget, setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
 import { MoveContext } from './stacking'
@@ -41,7 +41,14 @@ export interface Frame {
   // The bar whose opener just got focus back from a close; its next focus event must not reopen it.
   quiet: { current?: string }
   close: { current: Record<string, () => void> }
+  // BRN-0124: inside an open dialog (src/dialog.tsx), the value of an input port as its capsule reads it: the dialog's
+  // own ports, and its capsules' context bindings to them, come from the dialog's subject; every other port from the
+  // machines.
+  input?: (capsule: string, port: string) => unknown
 }
+// The value bound to a capsule's input port: the open dialog's, else the machines'.
+export const portInput = (frame: Frame, capsule: string, port: string) =>
+  frame.input ? frame.input(capsule, port) : frame.machines?.input?.(capsule, port)
 export const FrameContext = createContext<Frame | undefined>(undefined)
 export function useFrame(): Frame {
   const frame = useContext(FrameContext)
@@ -190,7 +197,8 @@ export function arrange(image: AppImage, parent: string, form: Form, ids: string
   const renderer = image.capsules[parent].renderer
   // IMP-0005: a capsule whose shown port is bound to a variable is drawn while that variable is true, so a script's set
   // step shows or hides it.
-  let shown = ids.filter(child => frame.machines?.input?.(child, 'shown') !== false)
+  // A dialog is drawn only over the frame, while it is open (src/dialog.tsx).
+  let shown = ids.filter(child => portInput(frame, child, 'shown') !== false && !dialogTarget(image.capsules[child]))
   if (parent === frame.root && frame.page && !frame.pages.includes(frame.page)) throw Error('The selected page is not placed in this app.')
   const pages = shown.filter(child => image.capsules[child].renderer === 'page')
   if (pages.length) {

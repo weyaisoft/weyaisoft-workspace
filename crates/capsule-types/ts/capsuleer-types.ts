@@ -3560,6 +3560,11 @@ export namespace renderer_contracts {
         props: Record<string, never>;
         no_props: "Takes no props. It draws the capsules in its main host and reads its title from text.title_key and its layout and look from its settings.";
       };
+      script_text: {
+        version: 1;
+        props: Record<string, never>;
+        no_props: "Takes no props. It reads the image: a choice of every script in it, by title, and the chosen script as text, one line per capsule in its steps host with its op, settings, ports and bindings, then its flow and wires. With a store the text can be edited and saved: it is read back into capsules and saved as one checked change set, and a refusal names the line it is about.";
+      };
       setting_field: {
         version: 1;
         props: Record<string, never>;
@@ -3650,6 +3655,14 @@ export namespace renderer_contracts {
             required: false;
             default: Record<string, never>;
             values_of: "rows";
+          };
+          plain: {
+            purpose: "True draws a table to read, not to work in: its headings are plain labels that do not sort, it shows no row count, and its rows are not focus stops and are not selected by a press. More rows than a page still page. For a short fixed list such as a capsule's Help actions.";
+            value_type: {
+              kind: "bool";
+            };
+            required: false;
+            default: false;
           };
         };
       };
