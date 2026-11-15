@@ -99,14 +99,15 @@ describe("the example's Convex source", () => {
     expect(exportedFunctions("convex/admin.ts")).toEqual([{ name: "ban", constructor: "internalMutation" }]);
   });
 
-  it("makes the identity query and the organisation settings functions the only public functions", () => {
+  it("makes the identity query, the organisation settings functions and the development mailbox's list the only public functions", () => {
     const publicConstructors = new Set(["query", "mutation", "action", "httpAction"]);
     const exposed = convex.flatMap(([path]) =>
       exportedFunctions(path)
         .filter((fn) => publicConstructors.has(fn.constructor))
         .map((fn) => `${path}:${fn.name}`),
     );
-    expect(exposed.sort()).toEqual(["convex/settings.ts:get", "convex/settings.ts:save", "convex/whoami.ts:whoami"]);
+    // devMailbox:list returns nothing outside the development cookie mode, which core allows only on a loopback host.
+    expect(exposed.sort()).toEqual(["convex/devMailbox.ts:list", "convex/settings.ts:get", "convex/settings.ts:save", "convex/whoami.ts:whoami"]);
   });
 
   it("checks the settings permission with requireMembership first in each settings function", () => {

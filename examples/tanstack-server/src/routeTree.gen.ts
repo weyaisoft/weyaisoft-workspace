@@ -10,16 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root.js'
 import { Route as IndexRouteImport } from './routes/index.js'
+import { Route as MailboxRouteImport } from './routes/mailbox.js'
 import { Route as ProfileRouteImport } from './routes/profile.js'
 import { Route as ProtectedRouteImport } from './routes/protected.js'
 import { Route as SignInRouteImport } from './routes/sign-in.js'
 import { Route as UsersRouteImport } from './routes/users.js'
 import { Route as AuthSplatRouteImport } from './routes/auth/$.js'
+import { Route as DevMailboxRouteImport } from './routes/dev/mailbox.js'
 import { Route as WebhooksEvoAuthRouteImport } from './routes/webhooks/evo-auth.js'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MailboxRoute = MailboxRouteImport.update({
+  id: '/mailbox',
+  path: '/mailbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -47,6 +54,11 @@ const AuthSplatRoute = AuthSplatRouteImport.update({
   path: '/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevMailboxRoute = DevMailboxRouteImport.update({
+  id: '/dev/mailbox',
+  path: '/dev/mailbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WebhooksEvoAuthRoute = WebhooksEvoAuthRouteImport.update({
   id: '/webhooks/evo-auth',
   path: '/webhooks/evo-auth',
@@ -55,69 +67,83 @@ const WebhooksEvoAuthRoute = WebhooksEvoAuthRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/mailbox': typeof MailboxRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
   '/users': typeof UsersRoute
   '/auth/$': typeof AuthSplatRoute
+  '/dev/mailbox': typeof DevMailboxRoute
   '/webhooks/evo-auth': typeof WebhooksEvoAuthRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mailbox': typeof MailboxRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
   '/users': typeof UsersRoute
   '/auth/$': typeof AuthSplatRoute
+  '/dev/mailbox': typeof DevMailboxRoute
   '/webhooks/evo-auth': typeof WebhooksEvoAuthRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/mailbox': typeof MailboxRoute
   '/profile': typeof ProfileRoute
   '/protected': typeof ProtectedRoute
   '/sign-in': typeof SignInRoute
   '/users': typeof UsersRoute
   '/auth/$': typeof AuthSplatRoute
+  '/dev/mailbox': typeof DevMailboxRoute
   '/webhooks/evo-auth': typeof WebhooksEvoAuthRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/mailbox'
     | '/profile'
     | '/protected'
     | '/sign-in'
     | '/users'
     | '/auth/$'
+    | '/dev/mailbox'
     | '/webhooks/evo-auth'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/mailbox'
     | '/profile'
     | '/protected'
     | '/sign-in'
     | '/users'
     | '/auth/$'
+    | '/dev/mailbox'
     | '/webhooks/evo-auth'
   id:
     | '__root__'
     | '/'
+    | '/mailbox'
     | '/profile'
     | '/protected'
     | '/sign-in'
     | '/users'
     | '/auth/$'
+    | '/dev/mailbox'
     | '/webhooks/evo-auth'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MailboxRoute: typeof MailboxRoute
   ProfileRoute: typeof ProfileRoute
   ProtectedRoute: typeof ProtectedRoute
   SignInRoute: typeof SignInRoute
   UsersRoute: typeof UsersRoute
   AuthSplatRoute: typeof AuthSplatRoute
+  DevMailboxRoute: typeof DevMailboxRoute
   WebhooksEvoAuthRoute: typeof WebhooksEvoAuthRoute
 }
 
@@ -128,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mailbox': {
+      id: '/mailbox'
+      path: '/mailbox'
+      fullPath: '/mailbox'
+      preLoaderRoute: typeof MailboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -165,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/mailbox': {
+      id: '/dev/mailbox'
+      path: '/dev/mailbox'
+      fullPath: '/dev/mailbox'
+      preLoaderRoute: typeof DevMailboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/webhooks/evo-auth': {
       id: '/webhooks/evo-auth'
       path: '/webhooks/evo-auth'
@@ -177,11 +217,13 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MailboxRoute: MailboxRoute,
   ProfileRoute: ProfileRoute,
   ProtectedRoute: ProtectedRoute,
   SignInRoute: SignInRoute,
   UsersRoute: UsersRoute,
   AuthSplatRoute: AuthSplatRoute,
+  DevMailboxRoute: DevMailboxRoute,
   WebhooksEvoAuthRoute: WebhooksEvoAuthRoute,
 }
 export const routeTree = rootRouteImport

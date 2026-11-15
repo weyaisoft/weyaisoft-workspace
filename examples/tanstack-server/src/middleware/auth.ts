@@ -5,9 +5,10 @@
 // when getAuth asks for it; and makes this response's nonce and Content-Security-Policy. The state and the nonce go on
 // in the request context: the router stamps the nonce on its inline scripts and the loaders read the state.
 //
-// Two paths are left alone. Requests under /auth are answered untouched by the first-party proxy, with the auth
-// endpoints' own headers. The webhook receiver is called by the Evo Auth server, never by a browser: it carries no
-// session and its answer is not a page. The checks are on the path Start routes by, the same one the routes match.
+// Three paths are left alone. Requests under /auth are answered untouched by the first-party proxy, with the auth
+// endpoints' own headers. The webhook receiver and the development mailbox's intake are called by the Evo Auth server,
+// never by a browser: they carry no session and their answers are not pages. The checks are on the path Start routes
+// by, the same one the routes match.
 
 import { PAGE_HEADERS } from "@evo-auth/core";
 import { redirect } from "@tanstack/react-router";
@@ -15,6 +16,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { authConfig } from "../../shared/auth-config.js";
+import { DEV_MAILBOX_PATH } from "../../shared/dev-mailbox.js";
 import { getAuth } from "../lib/auth.server.js";
 import { contentSecurityPolicy, createNonce } from "../lib/csp.server.js";
 
@@ -22,7 +24,7 @@ const { basePath } = authConfig;
 export const WEBHOOK_PATH = "/webhooks/evo-auth";
 
 export const authMiddleware = createMiddleware().server(async ({ next, request, pathname }) => {
-  if (pathname === basePath || pathname.startsWith(`${basePath}/`) || pathname === WEBHOOK_PATH) return next();
+  if (pathname === basePath || pathname.startsWith(`${basePath}/`) || pathname === WEBHOOK_PATH || pathname === DEV_MAILBOX_PATH) return next();
 
   for (const [name, value] of Object.entries(PAGE_HEADERS)) setResponseHeader(name, value);
 
