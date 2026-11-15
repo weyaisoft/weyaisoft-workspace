@@ -58,6 +58,7 @@ describe("a sign-in through oauth2()", () => {
         authEventsRetentionSeconds: config.authEvents.retentionSeconds,
         signInAccountLimit: config.rateLimits.sign_in_account,
         sessionRefreshLimit: config.rateLimits.session_refresh,
+        secondFactor: { enabled: config.secondFactor.enabled, required: config.secondFactor.required, passkeys: config.passkeys.enabled },
       },
     });
     const storage = Object.fromEntries(

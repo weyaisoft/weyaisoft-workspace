@@ -23,13 +23,14 @@
 // the challenge's id; without it startEmailChallenge is refused before anything is sent. claimEmailChallenge is what
 // that action calls. startAddEmail and startReverifyCode schedule the same job, so they need the same handle. The four
 // second-factor writes that may start a notice (confirmSecondFactor, consumeBackupCode, regenerateBackupCodes and
-// removeSecondFactor) pass the handle when the flow is told to notify, and null otherwise.
+// removeSecondFactor), and reverifyWithSecondFactor, which uses a backup code up, pass the handle when the flow is told
+// to notify, and null otherwise.
 //
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
 // component's admin queries.
 
-import type { EmailCodeProof, ReplacedSession, RevokeReason, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+import type { EmailCodeProof, PendingSlot, ReplacedSession, RevokeReason, SecondStepProof, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
@@ -60,6 +61,33 @@ function plainAssertion(assertion: PasskeyAssertion): PasskeyAssertion {
   };
 }
 
+/** A pending slot copied member by member, or null. */
+function plainPending(pending: PendingSlot | null | undefined): { challengeId: string; bindingHash: string; redirect: string | null } | null {
+  return pending === null || pending === undefined ? null : { challengeId: pending.challengeId, bindingHash: pending.bindingHash, redirect: pending.redirect };
+}
+
+/** A second-step proof as the component's validator takes it: plain, writable lists. */
+type PlainProof = Exclude<SecondStepProof, { readonly method: "set_up" }> | (Omit<Extract<SecondStepProof, { readonly method: "set_up" }>, "backupCodeHashes"> & { backupCodeHashes: string[] });
+
+/** A second-step proof copied member by member, so nothing else rides along. */
+function plainProof(proof: SecondStepProof): PlainProof {
+  switch (proof.method) {
+    case "authenticator":
+      return { method: "authenticator", secretSealed: proof.secretSealed, step: proof.step };
+    case "backup_code":
+      return { method: "backup_code", hash: proof.hash, notify: proof.notify };
+    case "passkey":
+      return { method: "passkey", assertion: proof.assertion === null ? null : plainAssertion(proof.assertion) };
+    case "set_up":
+      return { method: "set_up", secretSealed: proof.secretSealed, step: proof.step, backupCodeHashes: [...proof.backupCodeHashes], notify: proof.notify };
+  }
+}
+
+/** The proof's notice: a backup code's or set-up's, which may start one. */
+function proofNotifies(proof: SecondStepProof): boolean {
+  return (proof.method === "backup_code" || proof.method === "set_up") && proof.notify;
+}
+
 /** The actor member of an admin write's arguments: present only when the admin route passed one. */
 function actor(actorUserId: string | undefined): { actorUserId?: string } {
   return actorUserId === undefined ? {} : { actorUserId };
@@ -86,7 +114,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
   const noticeJob = async (operation: string, notify: boolean): Promise<string | null> => (notify === true ? jobHandle(operation) : null);
   return Object.freeze({
     ...serverOperations(component, binding),
-    completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+    completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
       binding.mutate("completeSignIn", mutations.completeSignIn, {
         profile: {
           provider: profile.provider,
@@ -102,6 +130,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) },
         newSessionId,
         newNonceHash,
+        pending: plainPending(pending),
       }),
     exchangeRefresh: (sessionId, candidates, newNonceHash) =>
       binding.mutate("exchangeRefresh", mutations.exchangeRefresh, { sessionId, candidates: plain(candidates), newNonceHash }),
@@ -221,7 +250,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         linkHash,
         ...(requiredCodeHash === undefined ? {} : { requiredCodeHash }),
       }),
-    completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+    completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
       binding.mutate("completeEmailSignIn", mutations.completeEmailSignIn, {
         proof:
           proof.kind === "code"
@@ -233,6 +262,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plain(replaced.candidates) },
         newSessionId,
         newNonceHash,
+        pending: plainPending(pending),
       }),
     startAddEmail: async (sessionId, emailLower, bindingValue, maxAgeSeconds) =>
       binding.mutate("startAddEmail", mutations.startAddEmail, { sessionId, emailLower, binding: bindingValue, maxAgeSeconds, emailJob: await jobHandle("startAddEmail") }),
@@ -245,7 +275,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         emailJob: await jobHandle("recordPasswordFailure"),
       }),
     checkResetCode: (proof, spend) => binding.mutate("checkResetCode", mutations.checkResetCode, { proof: plainCodeProof(proof), spend }),
-    passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+    passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
       binding.mutate("passwordSignIn", mutations.passwordSignIn, {
         accountId,
         verifiedHash,
@@ -255,8 +285,9 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         replaced: plainReplaced(replaced),
         newSessionId,
         newNonceHash,
+        pending: plainPending(pending),
       }),
-    completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+    completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
       binding.mutate("completePasswordReset", mutations.completePasswordReset, {
         proof: plainCodeProof(proof),
         hash,
@@ -265,6 +296,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         replaced: plainReplaced(replaced),
         newSessionId,
         newNonceHash,
+        pending: plainPending(pending),
       }),
     changePassword: (sessionId, hash, maxAgeSeconds) => binding.mutate("changePassword", mutations.changePassword, { sessionId, hash, maxAgeSeconds }),
     completeAddEmail: (proof, sessionId) => binding.mutate("completeAddEmail", mutations.completeAddEmail, { proof: plainCodeProof(proof), sessionId }),
@@ -291,6 +323,15 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     acceptTotpStep: (userId, secretSealed, step) => binding.mutate("acceptTotpStep", mutations.acceptTotpStep, { userId, secretSealed, step }),
     consumeBackupCode: async (userId, hash, notify) =>
       binding.mutate("consumeBackupCode", mutations.consumeBackupCode, { userId, hash, emailJob: await noticeJob("consumeBackupCode", notify) }),
+    reverifyWithSecondFactor: async (sessionId, proof, notify) =>
+      binding.mutate("reverifyWithSecondFactor", mutations.reverifyWithSecondFactor, {
+        sessionId,
+        proof:
+          proof.method === "authenticator"
+            ? { method: "authenticator", secretSealed: proof.secretSealed, step: proof.step }
+            : { method: "backup_code", hash: proof.hash },
+        emailJob: await noticeJob("reverifyWithSecondFactor", notify),
+      }),
     regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
       binding.mutate("regenerateBackupCodes", mutations.regenerateBackupCodes, {
         sessionId,
@@ -304,6 +345,21 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         emailJob: await noticeJob("removeSecondFactor", notify),
       }),
     sweepSecondFactors: () => internalJob("sweepSecondFactors"),
+    readSignInChallenge: (challengeId, bindingHash) => binding.query(queries.readSignInChallenge, { settings: binding.settings, challengeId, bindingHash }),
+    completeSignInChallenge: async (challengeId, bindingHash, proof, failureBuckets, userAgent, replaced, newSessionId, newNonceHash) =>
+      binding.mutate("completeSignInChallenge", mutations.completeSignInChallenge, {
+        challengeId,
+        bindingHash,
+        proof: plainProof(proof),
+        failureBuckets: failureBuckets.map(({ key, limit, windowSeconds }) => ({ key, limit, windowSeconds })),
+        userAgent,
+        replaced: plainReplaced(replaced),
+        newSessionId,
+        newNonceHash,
+        emailJob: await noticeJob("completeSignInChallenge", proofNotifies(proof)),
+      }),
+    cancelSignInChallenge: (challengeId, bindingHash) => binding.mutate("cancelSignInChallenge", mutations.cancelSignInChallenge, { challengeId, bindingHash }),
+    sweepSignInChallenges: () => internalJob("sweepSignInChallenges"),
     sweepEmailChallenges: () => internalJob("sweepEmailChallenges"),
     organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
     cleanupBatch: () => internalJob("cleanupBatch"),

@@ -19,6 +19,7 @@ import type { EmailRouteName } from "../email/routes.js";
 import type { OrganizationRouteName } from "../selfservice/organizations.js";
 import type { PasskeyRouteName } from "../selfservice/passkeys.js";
 import type { SecondFactorRouteName } from "../selfservice/second-factor.js";
+import type { SecondStepRouteName } from "../selfservice/second-step.js";
 
 /** The routes, by the function each one runs. */
 export type RouteName =
@@ -40,12 +41,14 @@ export type RouteName =
   | "hubToken"
   | "hubDiscovery"
   | "organizationActive"
+  | "secondFactorReverify"
   | AdminRouteName
   | PasskeyRouteName
   | OrganizationRouteName
   | EmailRouteName
   | PasswordRouteName
-  | SecondFactorRouteName;
+  | SecondFactorRouteName
+  | SecondStepRouteName;
 
 /** One path of the table: the route it runs, its methods (the Allow header of a 405) and whether it reads a query. */
 export interface RouteEntry {
@@ -98,6 +101,19 @@ const SECOND_FACTOR: ReadonlyMap<string, RouteEntry> = new Map([
   ["/second-factor/totp/confirm", entry("secondFactorConfirm", POST, false)],
   ["/second-factor/backup-codes/regenerate", entry("secondFactorRegenerate", POST, false)],
   ["/second-factor/remove", entry("secondFactorRemove", POST, false)],
+  // Confirming identity with an authenticator or backup code (ARC-0120), with a JSON body.
+  ["/second-factor/reverify", entry("secondFactorReverify", POST, false)],
+]);
+
+/**
+ * The second step at sign-in (ARC-0117), relative to basePath: listed only while secondFactor.enabled is on. The read is
+ * a GET with no query; verify and cancel are POSTs with a JSON body (cancel reads none) and no query. None takes a
+ * session: each opens the pending sign-in cookie.
+ */
+const SECOND_STEP: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/signin/second-factor", entry("secondStepRead", GET, false)],
+  ["/signin/second-factor/verify", entry("secondStepVerify", POST, false)],
+  ["/signin/second-factor/cancel", entry("secondStepCancel", POST, false)],
 ]);
 
 /** The admin's removal of a second factor, relative to basePath: listed only when the admin paths and the second factor's are. */
@@ -274,6 +290,7 @@ export function matchPath(
     (emailRoutes.code || emailRoutes.link || emailRoutes.password === true ? EMAIL_ADD.get(rest) : undefined) ??
     (emailRoutes.password === true && emailRoutes.signUp === true ? EMAIL_SIGN_UP.get(rest) : undefined) ??
     (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined) ??
+    (secondFactorRoutes ? SECOND_STEP.get(rest) : undefined) ??
     (adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {

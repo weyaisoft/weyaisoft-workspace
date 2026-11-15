@@ -12,7 +12,8 @@
 //   (c) kid a string naming a key of the set as it stands now: unknown_kid;
 //   (d) a raw 64-byte signature valid over the signing input: bad_signature;
 //   (e) claims: iss (wrong_iss), aud (wrong_aud; an array is refused), v (bad_version), then the types of the
-//       version-1 claims (malformed), the organisation claim o when present (malformed unless exactly { id, slg, rol }
+//       version-1 claims (malformed), the verification claim vat when present (malformed unless a NumericDate no later
+//       than iat plus the skew allowance, ARC-0121), the organisation claim o when present (malformed unless exactly { id, slg, rol }
 //       within their rules, ARC-0083), then nbf (not_yet_valid) and exp (expired). Any other claim is ignored and left
 //       out of the result.
 // A missing iss, aud or v, or one of the wrong type, is malformed. The result is a value, never a throw, for anything
@@ -169,7 +170,7 @@ export function createAccessTokenVerifier(
     if (!Object.hasOwn(payload, "v")) return fail("malformed");
     if (payload.v !== TOKEN_VERSION) return fail("bad_version");
 
-    // Every version 1 claim is required but picture and o. A member outside that list is ignored, as RFC 7519 section 4
+    // Every version 1 claim is required but picture, vat and o. A member outside that list is ignored, as RFC 7519 section 4
     // has it, so a newer issuer can add a claim without a new v (REQ-0125, ARC-0070); it is never read and never
     // returned, since the claims below are built from the known names alone.
     const sub = own(payload, "sub");
@@ -184,6 +185,10 @@ export function createAccessTokenVerifier(
     if (!isNumericDate(iat) || !isNumericDate(nbf) || !isNumericDate(exp)) return fail("malformed");
     if (typeof name !== "string" || cutName(name) !== name) return fail("malformed");
     if (picture !== undefined && (typeof picture !== "string" || keptPicture(picture) !== picture)) return fail("malformed");
+    // The verification claim (ARC-0121), when present, is a NumericDate no later than the issue time plus the skew
+    // allowance; an app's step-up decides from it, so a malformed one refuses the token.
+    const vat = own(payload, "vat");
+    if (vat !== undefined && (!isNumericDate(vat) || vat > iat + settings.skewSeconds)) return fail("malformed");
     // The organisation claim (ARC-0083), when present, is exactly { id, slg, rol } within their rules; anything else
     // there refuses the token, since a caller may decide permissions from it.
     const o = own(payload, "o");
@@ -207,6 +212,7 @@ export function createAccessTokenVerifier(
       name,
     };
     if (picture !== undefined) claims.picture = picture;
+    if (vat !== undefined) claims.vat = vat;
     if (organization !== null) claims.o = organization;
     return Object.freeze({ ok: true, claims: Object.freeze(claims) });
   }

@@ -233,6 +233,7 @@ describe("what the app sends the component", () => {
         authEventsRetentionSeconds: 2 * 86_400,
         signInAccountLimit: { limit: 7, windowSeconds: 120 },
         sessionRefreshLimit: { limit: 9, windowSeconds: 180 },
+        secondFactor: { enabled: false, required: false, passkeys: false },
       });
     }
   });

@@ -103,6 +103,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
       authEventsRetentionSeconds: config.authEvents.retentionSeconds,
       signInAccountLimit: config.rateLimits.sign_in_account,
       sessionRefreshLimit: config.rateLimits.session_refresh,
+      secondFactor: { enabled: config.secondFactor.enabled, required: config.secondFactor.required, passkeys: config.passkeys.enabled },
       ...options.settings,
     },
   });

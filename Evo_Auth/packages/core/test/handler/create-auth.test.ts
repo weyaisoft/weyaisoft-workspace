@@ -211,7 +211,7 @@ describe("the keys derived from the master secret", () => {
 });
 
 describe("the package root", () => {
-  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, oidc, PAGE_HEADERS, hasPermission, the two public-key functions, the error table and class and the listUsers page, the email message types and normalizeEmail bound at runtime", async () => {
+  it("exports exactly the factories, validateConfig, isValidatedConfig, fromEnv, github, oauth2, oidc, PAGE_HEADERS, hasPermission, requireRecentVerification, the two public-key functions, the error table and class and the listUsers page, the email message types and normalizeEmail bound at runtime", async () => {
     const root = await import("../../src/index.js");
     expect(Object.keys(root).sort()).toEqual(
       [
@@ -222,6 +222,7 @@ describe("the package root", () => {
         "createAccessTokenVerifier",
         "createGetAuth",
         "hasPermission",
+        "requireRecentVerification",
         "PAGE_HEADERS",
         "createAuthProxy",
         "createAuthApi",

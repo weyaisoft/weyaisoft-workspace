@@ -87,6 +87,28 @@ export function deriveOAuthFlowKey(masterSecretBytes: Uint8Array): Promise<Crypt
 export const EMAIL_CHALLENGE_LABEL = "evo-auth/v1/email-challenge";
 
 /**
+ * The label of the pending sign-in cookie's key (review 16 section 13 point 10, ARC-0116), kept beside HKDF_LABELS as
+ * EMAIL_CHALLENGE_LABEL is.
+ */
+export const SIGN_IN_CHALLENGE_LABEL = "evo-auth/v1/signin-challenge";
+
+/**
+ * The key the __Host-evo_signin cookie is sealed under: a non-extractable AES-256-GCM key from
+ * evo-auth/v1/signin-challenge, so the cookie opens under no other cookie's key. Refuses a master secret under 32 bytes.
+ */
+export async function deriveSignInChallengeKey(masterSecretBytes: Uint8Array): Promise<CryptoKey> {
+  if (!isUint8Array(masterSecretBytes) || masterSecretBytes.length < MIN_MASTER_SECRET_BYTES) {
+    throw new TypeError(`deriveSignInChallengeKey: the master secret must be at least ${MIN_MASTER_SECRET_BYTES} bytes`);
+  }
+  const raw = await hkdfSha256(masterSecretBytes, utf8(HKDF_SALT), utf8(SIGN_IN_CHALLENGE_LABEL), 32);
+  try {
+    return await crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  } finally {
+    raw.fill(0);
+  }
+}
+
+/**
  * The email-challenge key: a non-extractable HMAC-SHA-256 key from evo-auth/v1/email-challenge, which a challenge's code
  * and link token are hashed with, so a stolen table cannot be reversed to a code. Refuses a master secret under 32 bytes.
  */

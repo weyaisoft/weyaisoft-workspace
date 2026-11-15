@@ -34,6 +34,7 @@ import { accountSubject } from "../ratelimit/index.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { boundUserAgent } from "../oauth/callback.js";
 import { type PipelineContext, issueSession } from "../pipeline/index.js";
+import { pendingAnswer } from "../second-factor/pending.js";
 import type { Storage } from "../storage/index.js";
 import type { EmailProof } from "../storage/operations.js";
 import { EMAIL_PROVIDER } from "../storage/flows/email.js";
@@ -231,6 +232,11 @@ async function signInWith(run: EmailRun, request: Request, proof: EmailProof, su
     case "issued":
       run.c.logger("email.signed_in");
       return success({ accessToken: result.accessToken, expiresAt: result.expiresAt }, [...result.setCookie, run.cookies.clearEmail()]);
+    case "pending":
+      // A second step applies (ARC-0117): the code or link is used up, and the answer carries the step, built as the GET
+      // builds it, with the pending cookie and no token.
+      run.c.logger("email.second_factor");
+      return success({ secondFactor: pendingAnswer(result.pending) }, [...result.setCookie, run.cookies.clearEmail()]);
     case "refused":
       return result.reason === "other_browser" ? refuseFor(run, "email_other_browser") : codeRefused(run, "challenge_refused");
     case "transient":

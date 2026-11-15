@@ -12,10 +12,17 @@
 // completeSignIn, with the assertion the route verified, and from the commit on is a sign-in like any other. So do a
 // password sign-in (passwordSignIn, with the password the route verified outside storage) and a password reset
 // (completePasswordReset, with the reset code's proof and the new password's hash) (ARC-0100, ARC-0103).
+//
+// The second step (ARC-0116, ARC-0117): while secondFactor.enabled is on, every first factor's commit is given a pending
+// slot made in the preflight (a challenge id, a binding of 32 random bytes and its SHA-256, and the redirect), and a
+// commit that answers second_factor gives the pending result: no token and no session cookie, only the sealed
+// __Host-evo_signin cookie. The second step itself (kind second_step) commits through completeSignInChallenge and, when it
+// passes, is a sign-in like any other from the commit on; a wrong one gives the step_refused result and no cookie.
 
 import { type AuthConfig, isValidatedConfig } from "../config/validate.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { newJti, newNonce, newSessionId } from "../crypto/random.js";
+import { newSignInBinding, sealSignInCookie, signInBindingHash } from "../second-factor/pending.js";
 import { nonceHash, refreshToken as computeRefreshToken } from "../crypto/refresh.js";
 import { loadSigningKey } from "../keys/load.js";
 import { KeysError } from "../keys/set.js";
@@ -25,6 +32,7 @@ import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } f
 import type {
   CompleteEmailSignInOutcome,
   CompletePasswordResetOutcome,
+  CompleteSignInChallengeOutcome,
   CompleteSignInOutcome,
   EmailCodeProof,
   EmailProof,
@@ -32,8 +40,12 @@ import type {
   IssuedSession,
   PasskeyAssertion,
   PasskeySignInOutcome,
+  PasswordFailureBucket,
   PasswordSignInOutcome,
+  PendingSignIn,
+  PendingSlot,
   ReplacedSession,
+  SecondStepProof,
   SignInProfile,
   Storage,
 } from "../storage/operations.js";
@@ -64,6 +76,11 @@ export interface PipelineContext {
   readonly clock: () => number;
   readonly refreshToken?: RefreshTokenFunction;
   readonly signer?: AccessTokenSigner;
+  /**
+   * deriveSignInChallengeKey(secrets.masterSecret()): seals the __Host-evo_signin cookie. Needed while
+   * secondFactor.enabled is on, when a first factor's commit may answer with a pending challenge (ARC-0116).
+   */
+  readonly signInKey?: CryptoKey;
 }
 
 /** A rotation: the non-empty result of createCookies(config).verifiedCandidates(header, macKey). */
@@ -73,10 +90,29 @@ export interface RotationOperation {
   readonly candidates: readonly VerifiedCandidate[];
 }
 
-/** A sign-in: the provider's profile, the request's user agent and the session named in uat to replace, or null. */
+/**
+ * A sign-in: the provider's profile, the request's user agent and the session named in uat to replace, or null; and the
+ * redirect the sign-in is heading to, which a pending challenge keeps for after the second step.
+ */
 export interface SignInOperation {
   readonly kind: "sign_in";
   readonly profile: SignInProfile;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+  readonly redirect?: string | null;
+}
+
+/**
+ * The second step (ARC-0117): the challenge the __Host-evo_signin cookie named and its binding's SHA-256, the proof the
+ * route checked, the two second-factor buckets a wrong attempt counts in, the request's user agent and the session named
+ * in uat to replace, or null.
+ */
+export interface SecondStepOperation {
+  readonly kind: "second_step";
+  readonly challengeId: string;
+  readonly bindingHash: string;
+  readonly proof: SecondStepProof;
+  readonly failureBuckets: readonly PasswordFailureBucket[];
   readonly userAgent: string;
   readonly replaced: ReplacedSession | null;
 }
@@ -134,7 +170,14 @@ export interface PasswordResetOperation {
   readonly replaced: ReplacedSession | null;
 }
 
-export type IssueOperation = RotationOperation | SignInOperation | PasskeySignInOperation | EmailSignInOperation | PasswordSignInOperation | PasswordResetOperation;
+export type IssueOperation =
+  | RotationOperation
+  | SignInOperation
+  | PasskeySignInOperation
+  | EmailSignInOperation
+  | PasswordSignInOperation
+  | PasswordResetOperation
+  | SecondStepOperation;
 
 /** Tokens were issued: the three signed-in cookies, and what POST {basePath}/token answers with. */
 export interface IssuedResult {
@@ -152,6 +195,30 @@ export interface IssuedResult {
   readonly sessionId: string;
   readonly userId: string;
   readonly generation: number;
+  /** A completed second step's redirect, the one its challenge kept (ARC-0117); null otherwise. */
+  readonly redirect: string | null;
+}
+
+/**
+ * A first factor passed and a second step applies (ARC-0116, ARC-0117): no token, no session, refresh or uat cookie, only
+ * the sealed __Host-evo_signin cookie, and the challenge as it is shown, for the route's answer.
+ */
+export interface PendingResult {
+  readonly kind: "pending";
+  readonly pending: PendingSignIn;
+  /** Exactly one Set-Cookie line: the pending sign-in cookie. */
+  readonly setCookie: readonly [string];
+}
+
+/**
+ * A second step storage did not pass (ARC-0117): a wrong proof (counted), the fifth wrong one (the challenge voided),
+ * an expired challenge, another browser's binding, a proof for the other kind of step, or a set-up whose secret was
+ * replaced or is too old. No cookie is set or cleared by the pipeline.
+ */
+export interface StepRefusedResult {
+  readonly kind: "step_refused";
+  readonly reason: "wrong_code" | "too_many_attempts" | "challenge_expired" | "other_browser" | "wrong_step" | "setup_refused";
+  readonly setCookie: readonly [];
 }
 
 /** A refused refresh (ARC-0010, ARC-0027, REQ-0090): the session, refresh and uat cookies are cleared. */
@@ -182,7 +249,7 @@ export interface RefusedResult {
   readonly setCookie: readonly [];
 }
 
-export type IssueResult = IssuedResult | TerminalResult | TransientResult | RefusedResult;
+export type IssueResult = IssuedResult | TerminalResult | TransientResult | RefusedResult | PendingResult | StepRefusedResult;
 
 const SESSION_ID = /^[A-Za-z0-9_-]{22}$/;
 const NO_COOKIES: readonly [] = Object.freeze([]) as readonly [];
@@ -238,6 +305,7 @@ interface Context {
   readonly clock: () => number;
   readonly refreshToken: RefreshTokenFunction;
   readonly signer: AccessTokenSigner;
+  readonly signInKey: CryptoKey | null;
 }
 
 /** Reads each member of ctx once and checks it. */
@@ -252,6 +320,7 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
   const clock: unknown = ctx.clock;
   const refreshToken: unknown = ctx.refreshToken;
   const signer: unknown = ctx.signer;
+  const signInKey: unknown = ctx.signInKey;
 
   if (!isValidatedConfig(config)) throw fault("ctx.config", "the object validateConfig returned");
   if (!isAuthSecrets(secrets)) throw fault("ctx.secrets", "the auth-role object from fromEnv");
@@ -267,7 +336,9 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
             ? (["passwordSignIn", "revokeSession"] as const)
             : kind === "password_reset"
               ? (["completePasswordReset", "revokeSession"] as const)
-              : (["completeSignIn", "revokeSession"] as const);
+              : kind === "second_step"
+                ? (["completeSignInChallenge", "revokeSession"] as const)
+                : (["completeSignIn", "revokeSession"] as const);
   for (const name of operations) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   if (cookies === null || typeof cookies !== "object") throw fault("ctx.cookies", "the jar createCookies returned");
   requireFunction((cookies as Record<string, unknown>).signedIn, "ctx.cookies.signedIn");
@@ -280,6 +351,14 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
     if (signer === null || typeof signer !== "object") throw fault("ctx.signer", "an access-token signer");
     requireFunction((signer as Record<string, unknown>).signAccessToken, "ctx.signer.signAccessToken");
   }
+  // A first factor's commit may answer with a pending challenge only while secondFactor.enabled is on, and its cookie
+  // needs the key; without it the slot is never made.
+  if (signInKey !== undefined && !(signInKey instanceof CryptoKey && signInKey.algorithm.name === "AES-GCM")) {
+    throw fault("ctx.signInKey", "the AES-GCM key from deriveSignInChallengeKey");
+  }
+  if (kind !== "rotation" && kind !== "passkey_sign_in" && kind !== "second_step" && config.secondFactor.enabled && signInKey === undefined) {
+    throw fault("ctx.signInKey", "given while secondFactor.enabled is on");
+  }
   return {
     config,
     secrets,
@@ -290,12 +369,28 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
     clock: clock as () => number,
     refreshToken: (refreshToken as RefreshTokenFunction | undefined) ?? computeRefreshToken,
     signer: (signer as AccessTokenSigner | undefined) ?? createAccessTokenSigner(config),
+    signInKey: (signInKey as CryptoKey | undefined) ?? null,
   };
 }
 
 type Operation =
   | { readonly kind: "rotation"; readonly sessionId: string; readonly candidates: readonly VerifiedCandidate[] }
-  | { readonly kind: "sign_in"; readonly profile: SignInProfile; readonly userAgent: string; readonly replaced: ReplacedSession | null }
+  | {
+      readonly kind: "sign_in";
+      readonly profile: SignInProfile;
+      readonly userAgent: string;
+      readonly replaced: ReplacedSession | null;
+      readonly redirect: string | null;
+    }
+  | {
+      readonly kind: "second_step";
+      readonly challengeId: string;
+      readonly bindingHash: string;
+      readonly proof: SecondStepProof;
+      readonly failureBuckets: readonly PasswordFailureBucket[];
+      readonly userAgent: string;
+      readonly replaced: ReplacedSession | null;
+    }
   | { readonly kind: "passkey_sign_in"; readonly assertion: PasskeyAssertion; readonly userAgent: string; readonly replaced: ReplacedSession | null }
   | {
       readonly kind: "email_sign_in";
@@ -428,7 +523,23 @@ function readOperation(op: IssueOperation): Operation {
       replaced: readReplaced(reset.replaced),
     };
   }
-  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in, email_sign_in, password_sign_in or password_reset");
+  if (kind === "second_step") {
+    const step = op as SecondStepOperation;
+    const proof: unknown = step.proof;
+    const buckets: unknown = step.failureBuckets;
+    if (proof === null || typeof proof !== "object") throw fault("op.proof", "a second-step proof");
+    if (!Array.isArray(buckets) || buckets.length === 0) throw fault("op.failureBuckets", "the second-factor buckets");
+    return {
+      kind,
+      challengeId: requireSessionId(step.challengeId, "op.challengeId"),
+      bindingHash: requireString(step.bindingHash, "op.bindingHash"),
+      proof: proof as SecondStepProof,
+      failureBuckets: Object.freeze((buckets as PasswordFailureBucket[]).map(({ key, limit, windowSeconds }) => Object.freeze({ key, limit, windowSeconds }))),
+      userAgent: requireString(step.userAgent, "op.userAgent"),
+      replaced: readReplaced(step.replaced),
+    };
+  }
+  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in, email_sign_in, password_sign_in, password_reset or second_step");
   const signIn = op as SignInOperation;
   const given: unknown = signIn.profile;
   if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
@@ -450,10 +561,46 @@ function readOperation(op: IssueOperation): Operation {
     ...(emailVerified === undefined ? {} : { emailVerified }),
   });
   const userAgent = requireString(signIn.userAgent, "op.userAgent");
-  return { kind, profile, userAgent, replaced: readReplaced(signIn.replaced) };
+  return { kind, profile, userAgent, replaced: readReplaced(signIn.replaced), redirect: readRedirect(signIn.redirect) };
+}
+
+/** The redirect a first factor is heading to: absent or null for none, otherwise a non-empty string. */
+function readRedirect(given: unknown): string | null {
+  if (given === undefined || given === null) return null;
+  if (typeof given !== "string" || given.length === 0) throw fault("op.redirect", "a non-empty string, null or absent");
+  return given;
 }
 
 // ---- Results ----
+
+/**
+ * The pending result of a first factor whose commit answered second_factor: the challenge must be the slot's, made from
+ * it in this very commit, and its cookie is sealed under the sign-in key until the challenge expires. Anything else is
+ * a fault in the adapter, a storage failure; a cookie that cannot be sealed is signing_failed, and the challenge then
+ * expires unused.
+ */
+async function pendingResult(
+  pending: PendingSignIn,
+  slot: PendingSlot | null,
+  binding: string | null,
+  key: CryptoKey | null,
+  cookies: AuthCookieJar,
+  clock: () => number,
+  logger: Logger,
+): Promise<PendingResult | TransientResult> {
+  if (slot === null || binding === null || key === null || pending === null || typeof pending !== "object" || pending.challengeId !== slot.challengeId) {
+    logger("pipeline.commit_failed", "unavailable");
+    return transient("unavailable");
+  }
+  try {
+    const sealed = await sealSignInCookie({ key, cookieName: cookies.names.signin, nowMs: clock() }, { id: slot.challengeId, binding }, pending.expiresAt);
+    logger("pipeline.second_factor");
+    return Object.freeze({ kind: "pending", pending, setCookie: Object.freeze([cookies.signin(sealed)]) as readonly [string] });
+  } catch {
+    logger("pipeline.sign_failed", "signing_failed");
+    return transient("signing_failed");
+  }
+}
 
 function terminal(cookies: AuthCookieJar, code: TerminalResult["code"]): TerminalResult {
   return Object.freeze({ kind: "terminal", code, setCookie: Object.freeze([...cookies.signedOut()]) });
@@ -479,7 +626,7 @@ function wholeSecondsLeft(msLeft: number): number {
  */
 export async function issueSession(ctx: PipelineContext, op: IssueOperation): Promise<IssueResult> {
   const operation = readOperation(op);
-  const { config, secrets, storage, cookies, macKey, logger, clock, refreshToken, signer } = readContext(ctx, operation.kind);
+  const { config, secrets, storage, cookies, macKey, logger, clock, refreshToken, signer, signInKey } = readContext(ctx, operation.kind);
 
   // (1) Preflight: before any state changes. A missing or malformed key, or one whose recomputed kid is not in the
   // public set, is signing_failed with no storage call (ARC-0007, ARC-0034).
@@ -505,6 +652,18 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
   const nonce = newNonce();
   const newNonceHash = await nonceHash(nonce);
   const jti = newJti();
+  // A first factor's pending slot, while secondFactor.enabled is on (ARC-0116): the challenge id and the binding are
+  // random values made here, as the session id is; storage receives the binding's SHA-256 only.
+  let binding: string | null = null;
+  let slot: PendingSlot | null = null;
+  if (signInKey !== null && operation.kind !== "rotation" && operation.kind !== "passkey_sign_in" && operation.kind !== "second_step") {
+    binding = newSignInBinding();
+    slot = Object.freeze({
+      challengeId: newSessionId(),
+      bindingHash: await signInBindingHash(binding),
+      redirect: operation.kind === "sign_in" ? operation.redirect : null,
+    });
+  }
 
   // (2) Commit: exactly one storage operation, given only ids and hashes. A throw is a storage failure: transient,
   // with no cookie (unavailable, ARC-0026).
@@ -514,7 +673,8 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     | PasskeySignInOutcome
     | CompleteEmailSignInOutcome
     | PasswordSignInOutcome
-    | CompletePasswordResetOutcome;
+    | CompletePasswordResetOutcome
+    | CompleteSignInChallengeOutcome;
   try {
     committed =
       operation.kind === "rotation"
@@ -530,6 +690,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
                 operation.replaced,
                 newSessionId(),
                 newNonceHash,
+                slot,
               )
             : operation.kind === "password_sign_in"
               ? await storage.passwordSignIn(
@@ -541,6 +702,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
                   operation.replaced,
                   newSessionId(),
                   newNonceHash,
+                  slot,
                 )
               : operation.kind === "password_reset"
                 ? await storage.completePasswordReset(
@@ -551,15 +713,20 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
                     operation.replaced,
                     newSessionId(),
                     newNonceHash,
+                    slot,
                   )
-                : await storage.completeSignIn(
-              operation.profile,
-              signInSubject as string,
-              operation.userAgent,
-              operation.replaced,
-              newSessionId(),
-              newNonceHash,
-            );
+                : operation.kind === "second_step"
+                  ? await storage.completeSignInChallenge(
+                      operation.challengeId,
+                      operation.bindingHash,
+                      operation.proof,
+                      operation.failureBuckets,
+                      operation.userAgent,
+                      operation.replaced,
+                      newSessionId(),
+                      newNonceHash,
+                    )
+                  : await storage.completeSignIn(operation.profile, signInSubject as string, operation.userAgent, operation.replaced, newSessionId(), newNonceHash, slot);
   } catch {
     logger("pipeline.commit_failed", "unavailable");
     return transient("unavailable");
@@ -599,6 +766,20 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     case "other_browser":
       logger("pipeline.refused", "oauth_failed");
       return Object.freeze({ kind: "refused", code: "oauth_failed", reason: "other_browser", setCookie: NO_COOKIES });
+    case "second_factor":
+      return pendingResult(committed.pending, slot, binding, signInKey, cookies, clock, logger);
+    case "wrong_code":
+    case "too_many_attempts":
+    case "wrong_step":
+    case "setup_refused":
+      logger(`pipeline.${committed.outcome}`, "invalid_request");
+      return Object.freeze({ kind: "step_refused", reason: committed.outcome, setCookie: NO_COOKIES });
+    case "expired":
+      logger("pipeline.challenge_expired", "invalid_request");
+      return Object.freeze({ kind: "step_refused", reason: "challenge_expired", setCookie: NO_COOKIES });
+    case "mismatch":
+      logger("pipeline.other_browser", "not_found");
+      return Object.freeze({ kind: "step_refused", reason: "other_browser", setCookie: NO_COOKIES });
     default:
       // An outcome the storage interface does not define: a fault in the adapter, treated as a storage failure.
       logger("pipeline.commit_failed", "unavailable");
@@ -630,6 +811,8 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       issuedAtMs: now,
       // The active organisation the commit read from storage (ARC-0083); none while organisations are off.
       organization: config.organizations.enabled ? (issued.organization ?? null) : null,
+      // The session's last verification the commit read from storage (ARC-0121); none for a session never verified.
+      lastVerifiedAt: issued.verifiedAt ?? null,
     });
     // The signer's result is checked before any cookie is built: a non-empty token, and an exp in whole seconds after
     // the issue second and no later than the session's expiry. Anything else is a failed sign.
@@ -667,6 +850,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       sessionId: issued.sessionId,
       userId: issued.userId,
       generation: issued.generation,
+      redirect: "redirect" in committed && typeof committed.redirect === "string" ? committed.redirect : null,
     });
   } catch {
     // The committed change stands. A rotation writes nothing more: the browser keeps its previous refresh token,

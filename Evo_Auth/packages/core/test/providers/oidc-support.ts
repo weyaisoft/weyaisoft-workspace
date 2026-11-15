@@ -88,6 +88,7 @@ export async function createOidcWorld(
       authEventsRetentionSeconds: validated.authEvents.retentionSeconds,
       signInAccountLimit: validated.rateLimits.sign_in_account,
       sessionRefreshLimit: validated.rateLimits.session_refresh,
+      secondFactor: { enabled: validated.secondFactor.enabled, required: validated.secondFactor.required, passkeys: validated.passkeys.enabled },
     },
   });
   const storage = Object.fromEntries(

@@ -492,6 +492,36 @@ export interface SecondFactorFields {
   pendingCreatedAt?: number | undefined;
 }
 
+/** Which first factor a pending sign-in challenge follows (ARC-0116). */
+export const FIRST_FACTORS = Object.freeze(["password", "email_code", "email_link", "provider", "reset"] as const);
+export type FirstFactor = (typeof FIRST_FACTORS)[number];
+
+/**
+ * signInChallenges: the pending step between a correct first factor and the second (ARC-0116, review 16 sections 2 and
+ * 13). `challengeId` is 16 random bytes as 22 base64url characters, made by the caller as a session id is, and the one
+ * the sealed __Host-evo_signin cookie names (by_challengeId, unique); `bindingHash` is the base64url
+ * SHA-256 of the 32 random bytes the cookie carries beside it, made by the caller, never the binding. `firstFactor` says
+ * which first factor passed and `provider` and `providerUserId` the provider account, for a provider sign-in only.
+ * `attempts` counts wrong second steps, 0 to 5; the fifth deletes the row. `redirect` is where the first factor was
+ * heading, already checked by checkRedirectTarget, or absent for a JSON first factor. `setupOnly` is true when the user
+ * must set up an authenticator under secondFactor.required and has no way to pass a step. `expiresAt` is ten minutes
+ * after `createdAt`. The row holds no token, code, secret or session id, and works once: completing and cancelling
+ * delete it.
+ */
+export interface SignInChallengeFields {
+  challengeId: string;
+  userId: string;
+  firstFactor: FirstFactor;
+  provider?: string | undefined;
+  providerUserId?: string | undefined;
+  bindingHash: string;
+  attempts: number;
+  redirect?: string | undefined;
+  setupOnly: boolean;
+  expiresAt: number;
+  createdAt: number;
+}
+
 /** The tables and the fields of a row in each. */
 export interface TableFields {
   users: UserFields;
@@ -508,6 +538,7 @@ export interface TableFields {
   emailChallenges: EmailChallengeFields;
   passwords: PasswordFields;
   secondFactors: SecondFactorFields;
+  signInChallenges: SignInChallengeFields;
 }
 export type TableName = keyof TableFields;
 
@@ -526,6 +557,7 @@ export const TABLE_NAMES = Object.freeze([
   "emailChallenges",
   "passwords",
   "secondFactors",
+  "signInChallenges",
 ] as const);
 
 /** A stored row: its fields, its document id and the time it was inserted. */
@@ -548,6 +580,7 @@ export type InvitationDoc = Doc<"invitations">;
 export type EmailChallengeDoc = Doc<"emailChallenges">;
 export type PasswordDoc = Doc<"passwords">;
 export type SecondFactorDoc = Doc<"secondFactors">;
+export type SignInChallengeDoc = Doc<"signInChallenges">;
 
 /**
  * Index names and their fields, in order. `by_creationTime` is not a schema index: every table has it, ordered by
@@ -609,6 +642,12 @@ export const INDEXES = Object.freeze({
     by_confirmedAt_createdAt: ["confirmedAt", "createdAt"],
     by_creationTime: ["_creationTime"],
   }),
+  signInChallenges: Object.freeze({
+    by_challengeId: ["challengeId"],
+    by_expiresAt: ["expiresAt"],
+    by_userId: ["userId"],
+    by_creationTime: ["_creationTime"],
+  }),
 } as const);
 
 export type IndexName<T extends TableName> = keyof (typeof INDEXES)[T] & string;
@@ -625,4 +664,5 @@ export const UNIQUE_INDEXES = Object.freeze({
   emailChallenges: Object.freeze(["by_linkHash"] as const),
   passwords: Object.freeze(["by_accountId"] as const),
   secondFactors: Object.freeze(["by_userId_kind"] as const),
+  signInChallenges: Object.freeze(["by_challengeId"] as const),
 } as const);

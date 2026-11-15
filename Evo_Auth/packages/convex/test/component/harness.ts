@@ -323,7 +323,7 @@ class Harness {
       jobRows: () => this.jobRows(),
       fireNextJob: () => this.fireNextJob(),
       dump: (table) => this.dump(table),
-      completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
         m("mutations.completeSignIn")({
           profile: { ...profile },
           accountSubject,
@@ -331,6 +331,7 @@ class Harness {
           replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
           newSessionId,
           newNonceHash,
+          pending: pending === undefined || pending === null ? null : { ...pending },
         }),
       exchangeRefresh: (sessionId, candidates, newNonceHash) =>
         m("mutations.exchangeRefresh")({ sessionId, candidates: plainCandidates(candidates), newNonceHash }),
@@ -411,7 +412,7 @@ class Harness {
       startEmailChallenge: async (input) => m("mutations.startEmailChallenge")({ input: plain(input), emailJob: await this.emailJobHandle() }),
       claimEmailChallenge: (challengeId, signUp, codeHash, linkHash, requiredCodeHash) =>
         m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash, requiredCodeHash }),
-      completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
         m("mutations.completeEmailSignIn")({
           proof: plain(proof),
           signUp,
@@ -420,6 +421,7 @@ class Harness {
           replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
           newSessionId,
           newNonceHash,
+          pending: pending === undefined || pending === null ? null : { ...pending },
         }),
       sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
       startAddEmail: async (sessionId, emailLower, binding, maxAgeSeconds) =>
@@ -432,7 +434,7 @@ class Harness {
           emailJob: await this.emailJobHandle(),
         }),
       checkResetCode: (proof, spend) => m("mutations.checkResetCode")({ proof: plain(proof), spend }),
-      passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      passwordSignIn: (accountId, verifiedHash, rehash, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
         m("mutations.passwordSignIn")({
           accountId,
           verifiedHash,
@@ -442,8 +444,9 @@ class Harness {
           replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
           newSessionId,
           newNonceHash,
+          pending: pending === undefined || pending === null ? null : { ...pending },
         }),
-      completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+      completePasswordReset: (proof, hash, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
         m("mutations.completePasswordReset")({
           proof: plain(proof),
           hash,
@@ -452,6 +455,7 @@ class Harness {
           replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
           newSessionId,
           newNonceHash,
+          pending: pending === undefined || pending === null ? null : { ...pending },
         }),
       changePassword: (sessionId, hash, maxAgeSeconds) => m("mutations.changePassword")({ sessionId, hash, maxAgeSeconds }),
       completeAddEmail: (proof, sessionId) => m("mutations.completeAddEmail")({ proof: plain(proof), sessionId }),
@@ -473,11 +477,28 @@ class Harness {
       acceptTotpStep: (userId, secretSealed, step) => m("mutations.acceptTotpStep")({ userId, secretSealed, step }),
       consumeBackupCode: async (userId, hash, notify) =>
         m("mutations.consumeBackupCode")({ userId, hash, emailJob: notify ? await this.emailJobHandle() : null }),
+      reverifyWithSecondFactor: async (sessionId, proof, notify) =>
+        m("mutations.reverifyWithSecondFactor")({ sessionId, proof: { ...proof }, emailJob: notify ? await this.emailJobHandle() : null }),
       regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
         m("mutations.regenerateBackupCodes")({ sessionId, hashes: [...hashes], maxAgeSeconds, emailJob: notify ? await this.emailJobHandle() : null }),
       removeSecondFactor: async (remover, notify) =>
         m("mutations.removeSecondFactor")({ remover: plain(remover), emailJob: notify ? await this.emailJobHandle() : null }),
       sweepSecondFactors: () => m("jobs.sweepSecondFactors")({}),
+      readSignInChallenge: (challengeId, bindingHash) => q("readSignInChallenge")({ settings: this.settings, challengeId, bindingHash }),
+      completeSignInChallenge: async (challengeId, bindingHash, proof, failureBuckets, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.completeSignInChallenge")({
+          challengeId,
+          bindingHash,
+          proof: JSON.parse(JSON.stringify(proof)),
+          failureBuckets: failureBuckets.map(({ key, limit, windowSeconds }) => ({ key, limit, windowSeconds })),
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+          emailJob: (proof.method === "backup_code" || proof.method === "set_up") && proof.notify ? await this.emailJobHandle() : null,
+        }),
+      cancelSignInChallenge: (challengeId, bindingHash) => m("mutations.cancelSignInChallenge")({ challengeId, bindingHash }),
+      sweepSignInChallenges: () => m("jobs.sweepSignInChallenges")({}),
     };
     return adapter;
   }
