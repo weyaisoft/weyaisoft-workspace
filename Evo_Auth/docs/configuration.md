@@ -24,6 +24,8 @@ A bad config throws a `ConfigError` that names the setting and the rule, never a
 
 `publicUrl` is the address the browser uses for the auth endpoints: your site's origin followed by `basePath`. It is used exactly as written as the token issuer, as the base of each provider callback (`{publicUrl}/{id}/callback`) and as the JWKS address (`{publicUrl}/.well-known/jwks.json`). It must equal what a URL parser would write back (lower-case scheme and host, no default port), and its path must equal `basePath`. `appId` defaults to the origin of `publicUrl` and is the token's audience.
 
+`appName` is your app's name as people see it, such as `"Fernhill"`: 1 to 64 characters, with no control character. Every email Evo Auth sends shows it in its header, heading, subject and button ("Your Fernhill sign-in code"), and the page a sign-in link opens is titled "Sign in to Fernhill". It is optional; while it is unset the host name of `publicUrl` stands in, such as `app.example.com`.
+
 Lengths matter. `publicUrl` and `appId` are at most 256 characters each, and a user id is at most 64 ASCII characters. A storage adapter with longer ids fails the shared contract suite. These bounds keep the session cookie within 4,096 bytes.
 
 `cookies.prefix` has no length limit, and the session cookie's 4,096-byte bound holds for the default prefix or a short one. If you choose a long prefix, you take on that check.
@@ -83,7 +85,7 @@ Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or
 
 ## `publicConfig`
 
-`publicConfig(config)` gives the browser exactly six fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam` and `providers` (`id` and `label`). Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
+`publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset). Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
 
 ## Providers
 

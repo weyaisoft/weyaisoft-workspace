@@ -72,6 +72,8 @@ export interface InvitationEmail {
   /** The link as the inviter got it; made absolute against publicUrl for the message. */
   readonly url: string;
   readonly organizationName: string;
+  /** The inviter's display name, the name claim of their access token; the message names them. */
+  readonly inviterName: string;
   readonly expiresAt: number;
 }
 
@@ -81,7 +83,7 @@ export interface InvitationEmail {
  */
 export async function sendInvitationEmail(
   sender: EmailSender | undefined,
-  config: Pick<AuthConfig, "publicUrl" | "email">,
+  config: Pick<AuthConfig, "publicUrl" | "appName" | "email">,
   invitation: InvitationEmail,
   clock: () => number,
   logger: Logger,
@@ -93,11 +95,12 @@ export async function sendInvitationEmail(
         {
           type: "invitation",
           to: invitation.to,
-          siteName: siteNameOf(config.publicUrl),
+          siteName: siteNameOf(config.publicUrl, config.appName),
           url: absoluteLink(config.publicUrl, invitation.url),
           expiresAt: invitation.expiresAt,
           now: clock(),
           organizationName: invitation.organizationName,
+          inviterName: invitation.inviterName,
         },
         config.email.templates,
       ),

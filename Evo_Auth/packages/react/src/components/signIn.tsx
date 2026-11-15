@@ -114,6 +114,7 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
         token={landing}
         back={given ?? link?.back ?? null}
         codeOn={publicConfig.emailAuth.code}
+        appName={publicConfig.appName}
         mounted={mounted}
         onLeave={() => setLanding(null)}
       />

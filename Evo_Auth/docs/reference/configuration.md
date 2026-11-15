@@ -27,6 +27,13 @@ Every setting appears once, in the order the definition lists it.
 - Limits: a non-empty string of at most 256 characters with no control characters
 - Description: The audience (`aud`) written into and checked on every access token.
 
+### `appName`
+
+- Type: `string`
+- Default: none (the host name of publicUrl is shown)
+- Limits: text of 1 to 64 characters with no control character
+- Description: The app's name as people see it: in the header, heading, subject and button of every email Evo Auth sends, and in the title of the page a sign-in link opens ("Sign in to {appName}"). The browser receives it in `publicConfig`. While it is unset the host name of `publicUrl` is shown instead, such as `app.example.com`.
+
 ### `cookies`
 
 #### `cookies.prefix`

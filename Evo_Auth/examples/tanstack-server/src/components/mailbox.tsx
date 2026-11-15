@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The development mailbox page's view (REQ-0158, PRD/mockups/REQ-0163.html states E1 to E5): the messages the app's
 // sender was handed, newest first, in a list beside a reading pane. The reading pane shows the message as it is sent:
-// its HTML part in a sandboxed frame, which runs no script and opens its links in a new tab, or its plain-text part.
+// its HTML part in a sandboxed frame, which runs no script, opens its links in a new tab and is as tall as the message,
+// or its plain-text part.
 // The page adds nothing to a message. Its root carries evo-root, so it uses the package stylesheet's tokens and follows
 // the same light and dark theme as the components. Development only: the route that renders it does not exist in a
 // production build.
@@ -70,6 +71,16 @@ function TypeBadge({ type }: { readonly type: string }): ReactNode {
 function framed(html: string): string {
   const head = '<base target="_blank"><meta name="color-scheme" content="light dark"><style>body{margin:24px 28px;font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}</style>';
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (open) => `${open}${head}`) : `${head}${html}`;
+}
+
+/**
+ * Makes the frame as tall as the message it holds, so the reading pane scrolls rather than the frame. The frame is
+ * same-origin for this reading only: without allow-scripts nothing in the message can run.
+ */
+function fitFrame(frame: HTMLIFrameElement | null): void {
+  const message = frame?.contentDocument;
+  // Before the message loads the frame holds an empty about:blank, which is not measured.
+  if (frame && message?.URL === "about:srcdoc" && message.readyState === "complete") frame.style.height = `${message.documentElement.scrollHeight}px`;
 }
 
 export interface MailboxProps {
@@ -194,7 +205,14 @@ export function Mailbox({ messages, onRefresh }: MailboxProps): ReactNode {
                   </pre>
                 ) : (
                   <div className="mailbox-paper">
-                    <iframe key={open.id} title="The email as it is received" sandbox="allow-popups allow-popups-to-escape-sandbox" srcDoc={framed(open.html)} />
+                    <iframe
+                      key={open.id}
+                      title="The email as it is received"
+                      sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                      srcDoc={framed(open.html)}
+                      ref={fitFrame}
+                      onLoad={(event) => fitFrame(event.currentTarget)}
+                    />
                   </div>
                 )}
               </div>
