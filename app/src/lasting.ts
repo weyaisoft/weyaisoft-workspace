@@ -10,7 +10,7 @@
 import type { Again, LastingKeeper } from './capsule-machines'
 import type { FoldStore } from './fold'
 import { isState, keptEntry, type Kept, type KeptAddress, type Lasting, type LastingState, type LastingVariable } from './runtime'
-import { canonical, saveLasting, type StoredLasting, type StoredValueError } from './store'
+import { ATTEMPTS, canonical, moved, saveLasting, type StoredLasting, type StoredValueError } from './store'
 
 const address = (variable: string, instance: string | null | undefined) => JSON.stringify([variable, instance ?? null])
 // A state field's address: three parts, so it never meets a variable's two.
@@ -28,12 +28,6 @@ interface Unsaved { entry: Lasting; base: number | null }
 // A run that changed person or world values, until a save that sends them settles: their addresses, the values the page
 // held before it, and how to make it again (a value sent again after a reload has only its value).
 interface Run { keys: string[]; before: Lasting[]; again?: Again }
-// How many times one save is sent while the store refuses it because a value moved since the page read it; before each
-// next time the page reads the store again and makes the save's runs again over it. The cap stops a livelock: another
-// page or device that saves the same value between every read and send would otherwise keep this save going for ever.
-// At the cap the values show as not kept.
-const ATTEMPTS = 3
-const moved = (error: unknown) => /\bR_(REPLACES|WORLD)_REVISION\b/.test(error instanceof Error ? error.message : String(error))
 
 export class LastingHost implements LastingKeeper {
   // The newest value the page holds for each variable and machine instance.
