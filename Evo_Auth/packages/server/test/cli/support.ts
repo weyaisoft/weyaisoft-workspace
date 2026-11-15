@@ -11,7 +11,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach } from "vitest";
-import { type ConfigProvider, validateConfig } from "@evo-auth/core";
+import { type AuthConfigInput, type ConfigProvider, validateConfig } from "@evo-auth/core";
 import { createSqliteStorage } from "../../src/storage/adapter.js";
 import { main, type CliIo } from "../../src/cli/main.js";
 import type { WebhookEventType } from "../../src/webhooks/index.js";
@@ -135,6 +135,8 @@ export interface LiveOptions {
   readonly database?: string;
   readonly port?: number;
   readonly hooks?: Record<string, (...args: never[]) => unknown>;
+  /** Settings laid over the project's config. */
+  readonly config?: Partial<AuthConfigInput>;
 }
 
 export interface LiveProject {
@@ -166,7 +168,7 @@ export async function liveProject(options: LiveOptions = {}): Promise<LiveProjec
   }
   const key = join(dir, "options");
   registry.set(key, {
-    config: validateConfig({ publicUrl: PUBLIC_URL, providers: [fake.provider, ...(options.providers ?? [])] }),
+    config: validateConfig({ publicUrl: PUBLIC_URL, providers: [fake.provider, ...(options.providers ?? [])], ...options.config }),
     database: { path: database },
     listen: { port },
     trustedProxies: ["127.0.0.1"],

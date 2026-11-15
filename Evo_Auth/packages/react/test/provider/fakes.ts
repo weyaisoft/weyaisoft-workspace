@@ -17,7 +17,7 @@ export const CONFIG: PublicConfig = Object.freeze({
   providers: Object.freeze([Object.freeze({ id: "github", label: "GitHub" })]),
   passkeys: false,
   organizations: Object.freeze({ enabled: false, roles: Object.freeze([]) }),
-  emailAuth: Object.freeze({ code: false, link: false, signUp: false }),
+  emailAuth: Object.freeze({ password: false, code: false, link: false, signUp: false }),
   emailDelivery: false,
   appName: null,
 });

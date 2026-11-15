@@ -4,7 +4,10 @@
 //
 //   POST /email/sign-in/code    { email }   starts a challenge whose email job sends one message with the code and
 //                                           the link; in the table while emailAuth.code or emailAuth.link is true
-//   POST /email/verify          { code }    the code typed in the browser that asked; while emailAuth.code is true
+//   POST /email/verify          { code }    the code typed in the browser that asked; while emailAuth.code is true, or
+//                                           while a password sign-up's code needs it; sign-in purposes only, and any
+//                                           bearer token is ignored (the confirm-identity code has its own route,
+//                                           /email/reverify/verify, review 15 section 5, the third security review, point 2)
 //   POST /email/verify-link     { token }   the link page's button; while emailAuth.link is true
 //
 // The fetch handler has already matched the path and refused a POST with a missing, null or unlisted Origin.
@@ -85,10 +88,23 @@ export interface EmailRouteContext extends SelfServiceContext {
   readonly pipeline: PipelineContext;
 }
 
-/** The plain refusals a person can act on, sent beside invalid_request as `reason`. */
-export type EmailRefusalReason = "email_address" | "email_other_browser";
+/**
+ * The plain refusals a person can act on, sent beside invalid_request as `reason`. The password routes add theirs: the
+ * one answer for an unknown address and a wrong password, why a new password was refused (as NIST asks), and what an
+ * added address ran into.
+ */
+export type EmailRefusalReason =
+  | "email_address"
+  | "email_other_browser"
+  | "invalid_credentials"
+  | "password_too_short"
+  | "password_too_long"
+  | "password_breached"
+  | "email_taken"
+  | "no_email_account";
 
-interface EmailRun {
+/** One email route's request, once the context is checked. */
+export interface EmailRun {
   readonly c: Context;
   readonly storage: EmailStorage;
   readonly cookies: AuthCookieJar;
@@ -101,8 +117,9 @@ function fault(route: string, member: string, what: string): TypeError {
   return new TypeError(`${route}: ${member} must be ${what}`);
 }
 
-function readEmailContext(request: unknown, ctx: EmailRouteContext, route: string): EmailRun {
-  const c = readContext(request, ctx, route, EMAIL_STORAGE_OPERATIONS);
+/** Checks the context of an email route; `operations` are the storage operations it needs besides the shared ones. */
+export function readEmailContext(request: unknown, ctx: EmailRouteContext, route: string, operations: readonly string[] = EMAIL_STORAGE_OPERATIONS): EmailRun {
+  const c = readContext(request, ctx, route, operations);
   const cookies: unknown = ctx.cookies;
   const flowKey: unknown = ctx.flowKey;
   const emailKey: unknown = ctx.emailKey;
@@ -123,14 +140,14 @@ function readEmailContext(request: unknown, ctx: EmailRouteContext, route: strin
   };
 }
 
-function cookieContext(run: EmailRun): EmailCookieContext {
+export function cookieContext(run: EmailRun): EmailCookieContext {
   const nowMs: unknown = run.c.clock();
   if (typeof nowMs !== "number" || !Number.isFinite(nowMs)) throw new TypeError("email: ctx.clock must return milliseconds");
   return { key: run.flowKey, cookieName: run.cookies.names.email, nowMs };
 }
 
 /** A plain refusal the person can act on: 400 invalid_request with a reason, logged by the reason alone. */
-function refuseFor(run: EmailRun, reason: EmailRefusalReason): Response {
+export function refuseFor(run: EmailRun, reason: EmailRefusalReason): Response {
   run.c.logger(`email.${reason}`, "invalid_request");
   return new Response(JSON.stringify({ error: "invalid_request", reason }), {
     status: 400,
@@ -139,17 +156,28 @@ function refuseFor(run: EmailRun, reason: EmailRefusalReason): Response {
 }
 
 /** The generic refusal of a code or link, logged by the cause's code alone. */
-function codeRefused(run: EmailRun, cause: string): Response {
+export function codeRefused(run: EmailRun, cause: string): Response {
   run.c.logger(`email.${cause}`, "invalid_request");
   return refuse(run.c, "invalid_request");
 }
 
 /** Reads a body of exactly one string member, written once; null for anything else. */
-async function readOne(request: Request, name: string): Promise<string | null> {
+export async function readOne(request: Request, name: string): Promise<string | null> {
+  const strings = await readStrings(request, [name]);
+  return strings === null ? null : (strings[name] as string);
+}
+
+/** Reads a body of exactly these string members, each written once; null for anything else. */
+export async function readStrings(request: Request, names: readonly string[]): Promise<Readonly<Record<string, string>> | null> {
   const body = await readJsonObject(request);
-  if (body === null || !hasExactly(body.record, [name]) || !writtenOnce(body)) return null;
-  const value = body.record[name];
-  return typeof value === "string" ? value : null;
+  if (body === null || !hasExactly(body.record, names) || !writtenOnce(body)) return null;
+  const values: Record<string, string> = {};
+  for (const name of names) {
+    const value = body.record[name];
+    if (typeof value !== "string") return null;
+    values[name] = value;
+  }
+  return values;
 }
 
 /**
@@ -175,12 +203,15 @@ async function signInCode(run: EmailRun, request: Request): Promise<Response> {
 /**
  * The challenge purposes whose message carries a code (`code`) or a link (`link`) under these settings: the ones
  * /email/verify and /email/verify-link accept (review 15 section 5, records pass 29). A sign-in message carries a code
- * while emailAuth.code is on and a link while emailAuth.link is. The password task adds its purposes here, each with
- * what its message carries; the routes and storage keep the one rule, that a challenge of any other purpose is refused.
+ * while emailAuth.code is on and a link while emailAuth.link is. A password sign-up's message (while emailAuth.password
+ * and emailAuth.signUp are both on) always carries a code, and a link while emailAuth.link is on. A reset and an added
+ * address are completed by their own routes, never here. The routes and storage keep the one rule, that a challenge of
+ * any other purpose is refused.
  */
 export function emailProofPurposes(config: Context["config"], kind: "code" | "link"): readonly EmailChallengePurpose[] {
   const purposes: EmailChallengePurpose[] = [];
   if (kind === "code" ? config.emailAuth.code : config.emailAuth.link) purposes.push("sign_in");
+  if (config.emailAuth.password && config.emailAuth.signUp && (kind === "code" || config.emailAuth.link)) purposes.push("sign_up");
   return Object.freeze(purposes);
 }
 
@@ -210,7 +241,11 @@ async function signInWith(run: EmailRun, request: Request, proof: EmailProof, su
   }
 }
 
-/** POST {basePath}/email/verify with { code }: the code against the challenge this browser's email cookie names. */
+/**
+ * POST {basePath}/email/verify with { code }: the code against the challenge this browser's email cookie names, for the
+ * sign-in purposes only (emailProofPurposes). Any Authorization header is ignored: a signed-in browser's bearer token
+ * never turns this into another kind of code (review 15 section 5, the third security review, point 2).
+ */
 async function verifyCode(run: EmailRun, request: Request): Promise<Response> {
   const code = await readOne(request, "code");
   if (code === null || !isEmailCode(code)) return codeRefused(run, "malformed_input");

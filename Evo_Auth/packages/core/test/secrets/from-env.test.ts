@@ -179,6 +179,15 @@ describe("fromEnv with a complete environment", () => {
     expect(fromEnv(envWith({ [PROXY]: undefined }), "auth").proxySecret()).toBeNull();
   });
 
+  it("reads the password pepper only from its variable, null when unset, and refuses one equal to the master secret", () => {
+    const PEPPER = "EVO_AUTH_PASSWORD_PEPPER";
+    expect(fromEnv(complete, "auth").passwordPepper()).toBeNull();
+    const pepper = secretOf(32);
+    expect(fromEnv(envWith({ [PEPPER]: pepper }), "auth").passwordPepper()?.length).toBe(32);
+    const same = envWith({ [PEPPER]: complete[MASTER] as string });
+    expectRefused(() => fromEnv(same, "auth"), [PEPPER], same);
+  });
+
   it("roles render and proxy require only their own variable", () => {
     expect(isRenderSecrets(fromEnv({ [PUBLIC]: complete[PUBLIC] }, "render"))).toBe(true);
     expect(isProxySecrets(fromEnv({ [PROXY]: complete[PROXY] }, "proxy"))).toBe(true);

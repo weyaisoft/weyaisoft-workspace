@@ -133,7 +133,8 @@ function namesOf(variable: EnvVariableDefinition, hub: boolean): readonly string
 export function envExample(hub = false): string {
   const lines = [
     "# evo-auth environment variables. Copy this file to a git-ignored env file and fill in the empty values.",
-    "# evo-auth init writes EVO_AUTH_SECRET and evo-auth keys generate writes the two key variables into .env.local.",
+    "# evo-auth init writes EVO_AUTH_SECRET and EVO_AUTH_PASSWORD_PEPPER and evo-auth keys generate writes the two key",
+    "# variables into .env.local.",
     "# A commented-out variable is optional: leave it commented out unless you use it. A variable that is set but",
     "# empty is refused at start-up.",
   ];

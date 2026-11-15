@@ -116,7 +116,7 @@ afterEach(() => {
 });
 
 describe("every event type is written once with only the allowed fields", () => {
-  it("has the twenty-two event types and the nine revoke reasons the records name", () => {
+  it("has the twenty-seven event types and the eleven revoke reasons the records name", () => {
     expect([...AUTH_EVENT_TYPES].sort()).toEqual(
       [
         "account_linked",
@@ -131,6 +131,10 @@ describe("every event type is written once with only the allowed fields", () => 
         "organization_deleted",
         "passkey_added",
         "passkey_removed",
+        "password_changed",
+        "password_disabled",
+        "password_reset",
+        "password_set",
         "redirect_fallback",
         "refresh_grace_reuse",
         "refresh_reuse",
@@ -138,12 +142,13 @@ describe("every event type is written once with only the allowed fields", () => 
         "session_revoked",
         "sign_in",
         "sign_out",
+        "sign_up",
         "user_banned",
         "user_deleted",
         "user_unbanned",
       ].sort(),
     );
-    expect([...REVOKE_REASONS].sort()).toEqual(["admin", "ban", "credential_removed", "delete", "refresh_reuse", "replaced", "revoke_all", "self", "sign_failed", "sign_out"].sort());
+    expect([...REVOKE_REASONS].sort()).toEqual(["admin", "ban", "credential_changed", "credential_removed", "delete", "refresh_reuse", "replaced", "revoke_all", "self", "sign_failed", "sign_out"].sort());
   });
 
   const ACCOUNT_EVENTS: readonly string[] = ["account_linked", "account_unlinked"];
@@ -262,7 +267,7 @@ describe("what is refused", () => {
   });
 
   it.each([
-    ["type", { type: "sign_up" }],
+    ["type", { type: "password_typed" }],
     ["type", { type: undefined }],
     ["type", { type: 5 }],
     ["type", {}],

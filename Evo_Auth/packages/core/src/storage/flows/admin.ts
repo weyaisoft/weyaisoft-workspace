@@ -32,9 +32,10 @@ import type {
   UnbanUserOutcome,
   UserPage,
 } from "../operations.js";
-import { type AuthEventDoc, emailVerifiedOf, type JsonValue, type Metadata, prefixRange, type UserDoc } from "../records.js";
+import { type AuthEventDoc, emailVerifiedOf, type JsonValue, type Metadata, type PasswordDoc, prefixRange, type UserDoc } from "../records.js";
 import type { IndexRange, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
+import { EMAIL_PROVIDER } from "./email.js";
 import { sessionIsLive } from "./match.js";
 import { requireActor } from "./revoke.js";
 import { LIST_SESSIONS_READ_LIMIT, LIST_SESSIONS_RESULT_LIMIT } from "./session.js";
@@ -282,8 +283,10 @@ export async function listUsers(tx: Transaction, cursor: string | null, limit: n
  * is `not_live`, which carries nothing about the user. A live session also reads the user's accounts through
  * accounts.by_userId, at most SELF_ACCOUNTS_LIMIT rows. The answer is built field by field: the user's id, display
  * name, avatar URL, creation time and publicMetadata, never privateMetadata; each account's provider, providerUserId
- * (which names the account to unlink, ARC-0048), login and linkedAt, never an email or a lowercase search form; the
- * session's id and times and user agent, never a nonce hash. Nothing of an event is read. Writes nothing.
+ * (which names the account to unlink, ARC-0048), login and linkedAt, never an email or a lowercase search form, and on
+ * an email account alone passwordSet, passwordChangedAt (the password row's updatedAt, or null) and passwordDisabled,
+ * never the hash or the failure count (review 15 section 5, the five points, point 2); the session's id and times and
+ * user agent, never a nonce hash. Nothing of an event is read. Writes nothing.
  * `sessionId` must be a non-empty string; anything else is a TypeError naming it, before any read.
  */
 export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSelfOutcome> {
@@ -295,6 +298,10 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
   if (user === null || !sessionIsLive(user, session, tx.now())) return { outcome: "not_live" };
 
   const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: SELF_ACCOUNTS_LIMIT });
+  const passwords: (PasswordDoc | undefined)[] = [];
+  for (const account of accounts) {
+    passwords.push(account.provider === EMAIL_PROVIDER ? (await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 }))[0] : undefined);
+  }
   return {
     outcome: "found",
     user: {
@@ -304,12 +311,22 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
       createdAt: user.createdAt,
       publicMetadata: user.publicMetadata,
     },
-    accounts: accounts.map((account) => ({
-      provider: account.provider,
-      providerUserId: account.providerUserId,
-      login: account.login,
-      linkedAt: account.linkedAt,
-    })),
+    accounts: accounts.map((account, index) => {
+      const password = passwords[index];
+      return {
+        provider: account.provider,
+        providerUserId: account.providerUserId,
+        login: account.login,
+        linkedAt: account.linkedAt,
+        ...(account.provider === EMAIL_PROVIDER
+          ? {
+              passwordSet: password !== undefined,
+              passwordChangedAt: password === undefined ? null : password.updatedAt,
+              passwordDisabled: password !== undefined && password.disabledAt !== undefined,
+            }
+          : {}),
+      };
+    }),
     session: {
       sessionId: session.sessionId,
       createdAt: session.createdAt,
@@ -537,15 +554,21 @@ export async function adminListUsers(tx: Transaction, input: AdminListUsersInput
 /**
  * One user as the admin's user detail shows them (ARC-0045): the server API's view without privateMetadata (id,
  * displayName, avatarUrl, email?, createdAt, bannedAt, publicMetadata) and the linked accounts {provider, login,
- * email?, emailVerified, linkedAt}, at most ADMIN_ACCOUNTS_LIMIT, never a provider user id or a lowercase search form;
- * an email is left out when there is none, and emailVerified is true only for a stored true. null for a missing user
- * or one marked deleted. The route adds isAdmin. Writes nothing.
+ * email?, emailVerified, linkedAt, passwordSet, passwordDisabled}, at most ADMIN_ACCOUNTS_LIMIT, never a provider user
+ * id, a lowercase search form or a password hash; an email is left out when there is none, and emailVerified is true
+ * only for a stored true. passwordSet and passwordDisabled say whether the account has a password and whether it is off
+ * (ARC-0102), on an email account only (review 15 section 5, the twelve readings, point 11). null for a missing user or
+ * one marked deleted. The route adds isAdmin. Writes nothing.
  */
 export async function adminGetUser(tx: Transaction, userId: string): Promise<AdminUserView | null> {
   requireNonEmptyString(userId, "adminGetUser", "userId");
   const user = await tx.get("users", userId);
   if (!isListed(user)) return null;
   const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: ADMIN_ACCOUNTS_LIMIT });
+  const passwords: ({ readonly disabledAt?: number | undefined } | undefined)[] = [];
+  for (const account of accounts) {
+    passwords.push(account.provider === EMAIL_PROVIDER ? (await tx.query("passwords", "by_accountId", { eq: [account._id], limit: 1 }))[0] : undefined);
+  }
   return {
     user: {
       id: user._id,
@@ -556,12 +579,15 @@ export async function adminGetUser(tx: Transaction, userId: string): Promise<Adm
       bannedAt: user.bannedAt ?? null,
       publicMetadata: user.publicMetadata,
     },
-    accounts: accounts.map((account) => ({
+    accounts: accounts.map((account, index) => ({
       provider: account.provider,
       login: account.login,
       ...(account.email === undefined ? {} : { email: account.email }),
       emailVerified: emailVerifiedOf(account),
       linkedAt: account.linkedAt,
+      ...(account.provider === EMAIL_PROVIDER
+        ? { passwordSet: passwords[index] !== undefined, passwordDisabled: passwords[index] !== undefined && passwords[index]?.disabledAt !== undefined }
+        : {}),
     })),
   };
 }

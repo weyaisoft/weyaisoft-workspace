@@ -220,7 +220,7 @@ const NOT_ACCEPTED = { status: 400, body: { error: "invalid_request" } } as cons
 
 /** The data with email sign-in on as given (both by default), and passkeys on, as an app with everything would have. */
 function withEmail(data: StateData, emailAuth: { code: boolean; link: boolean } = { code: true, link: true }): StateData {
-  return { ...withPasskeys(data), config: { ...withPasskeys(data).config, emailAuth: { ...emailAuth, signUp: true }, emailDelivery: true } };
+  return { ...withPasskeys(data), config: { ...withPasskeys(data).config, emailAuth: { password: false, ...emailAuth, signUp: true }, emailDelivery: true } };
 }
 
 async function typeInto(element: Element | null, value: string): Promise<void> {
