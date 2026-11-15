@@ -58,7 +58,21 @@ export async function receiveMessage(request: Request): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
-/** The kept messages, newest first; none outside development. */
-export function listMessages(): readonly StoredMessage[] {
-  return import.meta.env.DEV ? [...messages] : [];
+// Loopback names a request's Host may carry, with or without a port. A tunnel or another proxy in front of the
+// development server makes every request arrive from 127.0.0.1, so the peer address proves nothing; the Host header
+// and the forwarding headers such a hop adds are what tell a request typed on this machine from one passed on.
+const LOOPBACK_HOST = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/;
+
+/** Whether a request was typed on this machine: a loopback Host and no Forwarded or X-Forwarded-For header. */
+function fromThisMachine(request: Request): boolean {
+  const { headers } = request;
+  return LOOPBACK_HOST.test(headers.get("host") ?? "") && !headers.has("forwarded") && !headers.has("x-forwarded-for");
+}
+
+/**
+ * The kept messages, newest first, for a request made on this machine in development; null for any other request, and
+ * outside development. The messages hold live codes and sign-in links, so a request through a tunnel gets none.
+ */
+export function listMessages(request: Request): readonly StoredMessage[] | null {
+  return import.meta.env.DEV && fromThisMachine(request) ? [...messages] : null;
 }
