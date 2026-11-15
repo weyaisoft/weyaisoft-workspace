@@ -477,3 +477,19 @@ Security review size for both.
 3. *A correct password at `/email/reverify/password` resets the failure count.* "100 in a row" means 100 failures with no success between them, and a correct password is a success. Normal review size. Confidence: 85%.
 
 4. *One reverification covers one sensitive change.* Completing an address change clears `lastVerifiedAt` (as built by the third review, which found that one reverification allowed any number of address changes), and `/email/password/change` also uses up the reverification. Restated: only the reverify flow sets `lastVerifiedAt`; the flows that use it clear it, as linking already did. Security review size. Confidence: 85%.
+
+**A reverification is used up when a change starts (asked on 2026-11-15, from the fourth security review of gap 1).**
+
+As built after the third review, a person could pass one reverification, start one or more address changes, then change the password or complete one address change, and still complete another pending address change with its code: two changes on one reverification. Two password changes sent together could also both pass the route's check before either cleared it. Ruled: the reverification is used up when a change starts, not when it completes, so nothing new is stored or compared.
+
+- *Address change.* The storage operation behind `/email/add`, the one that inserts the verify-address challenge, checks that the reverification is recent and clears it in the same operation; if it is not recent, the operation refuses with `reverification_required` and inserts nothing. `/email/add/verify` stays bound to the session and the challenge, with no re-check. A second `/email/add` needs a fresh reverification.
+- *Password change.* The check-and-clear sits in the same storage operation as the password write, so of two requests sent together the second finds the reverification already cleared and is refused.
+- *Linking* keeps its existing check-and-clear at completion: it is already one operation, and the OAuth start writes nothing.
+- *Earlier pending address changes.* A new `/email/add` voids every earlier unused verify-address challenge of that user, whatever the address. At most one address change is pending at a time.
+- The cost: someone who mistypes the new address confirms their identity again before trying another. Acceptable for a rare action.
+
+The principle for the other flows: anything that adds or replaces a way in uses the reverification up (linking, adding or changing an address, setting or changing a password, adding a passkey). Removals reduce access, so they keep using the recent window and stay as merged: removing a passkey, unlinking an account, and the admin's ban, unban and delete (an admin moderating several users in a row would otherwise confirm their identity for every action, and the window already protects against a stolen admin session).
+
+The check: one reverification and two `/email/add` calls, the second is refused and only one change can complete; two password changes sent at once on one reverification, exactly one succeeds; reverify, start an address change, change the password, the password change is refused; after a new `/email/add`, the earlier challenge's code is refused.
+
+Security review size. Confidence: 85%.
