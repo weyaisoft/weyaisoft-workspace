@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "principal",
-  "description": "Who may connect: the owner, an agent, a provider or a screen; its id is principal.<name> and it calls as owner or <type>:<name>; its token kept only as a SHA-256, issued and revoked with scripts/hud_tokens.py.",
+  "description": "Who may connect: the owner, an agent, a provider or a screen; its id is principal.<name> and it calls as owner or <type>:<name>; its token kept only as a SHA-256, issued and revoked with scripts/hud_tokens.py; answer_to binds where the owner's answers to it may be sent.",
   "order": 11,
   "owner": "synapse",
   "lifetime": null,
@@ -41,6 +41,32 @@
           "format": "date-time",
           "maxLength": 40,
           "description": "When its token was issued (UTC, ISO 8601)."
+        },
+        "answer_to": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "provider",
+                "target"
+              ],
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "pattern": "^provider\\.[a-z0-9_]{1,60}$"
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9:_.-]{0,99}$"
+                }
+              }
+            }
+          ],
+          "description": "Where the owner's answers to this principal's asks may be sent (a provider record and its thread or pane), set only by the owner with scripts/hud_tokens.py issue --answer-to; an agent's own X-Synapse-Identity must name exactly this, or nothing is sent and the agent collects the answer through the answer tool."
         }
       },
       "required": [

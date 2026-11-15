@@ -33,6 +33,12 @@ Claude and Codex variable.
   is queued and a worker sends it hidden, ending the whole process tree at the record's timeout, and checks whether a
   timed-out send arrived before sending again. The line carries the answer and the ask id, never the grant. Only
   provider records in `store.principals` owned by owner or synapse are used, because their command is run.
+- **Delivery bound to the token** (review A loop 1): the identity header is the agent's own claim, so an answer is
+  sent, and a host's status read, only when the caller's principal record binds answers to exactly that provider and
+  thread or pane (`answer_to`, set only by the owner with `scripts/hud_tokens.py issue NAME --answer-to PROVIDER
+  TARGET`). Anything else is logged `unbound` and the agent collects the answer through the answer tool. Host commands
+  get the service's environment without `SYNAPSE_HUD_*`/`hud_*`, so the token never reaches t3 or herdr.
+  `bridge/.npmrc` sets `ignore-scripts=true` (no locked package has an install script).
 
 ## Host commands on this PC (read-only checks: `--help`, `--version`, `herdr api schema --json`)
 
@@ -77,7 +83,8 @@ matrix.md matches the records. `scripts/hud_bridge.py check`: the bridge config 
 
 ## Not exercised here; the final proof on the owner's PC must
 
-1. Install the bridge in the main checkout (`npm ci --prefix bridge`), issue a token (`scripts/hud_tokens.py`), set
+1. Install the bridge in the main checkout (`npm ci --prefix bridge`), issue a token (`scripts/hud_tokens.py`; a token
+   for answer-back into a thread or pane is issued for it with `--answer-to`), set
    `SYNAPSE_HUD_TOKEN` in his user environment, and, with his yes, add the user-level entries
    (`scripts/hud_bridge.py install --claude --codex --write`).
 2. In a real Claude Code session (TST-0015), check that `${VAR:-}` in `.mcp.json` and the user-level entry is filled

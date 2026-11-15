@@ -11,6 +11,7 @@ import http.client
 import json
 import os
 import queue
+import secrets
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from synapse_hud.core.answers import Answers
 from synapse_hud.core.behaviours import Behaviours
@@ -27,7 +29,7 @@ from synapse_hud.core.programs import System
 from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store
 from synapse_hud.service import tokens
-from synapse_hud.service.providers import Providers
+from synapse_hud.service.providers import Providers, run_hidden
 from synapse_hud.service.server import ToolServer
 from synapse_hud.service.tools import Tools
 
@@ -127,6 +129,13 @@ class BridgeTests(unittest.TestCase):
         self.config.write_text(json.dumps(hud_bridge.utcp_config(self.server.port)), encoding="utf-8")
         self.alpha = tokens.issue(self.store, "alpha", "agent")
         self.beta = tokens.issue(self.store, "beta", "agent")
+        # the owner binds where each agent's answers may go when he issues its token.
+        self.in_t3 = tokens.issue(self.store, "in_t3", "agent",
+                                  answer_to={"provider": "provider.t3", "target": "thread-test-1"})
+        self.in_herdr = tokens.issue(self.store, "in_herdr", "agent",
+                                     answer_to={"provider": "provider.herdr", "target": "w1:p1"})
+        self.outcomes = []
+        self.providers.emit = self.outcomes.append
         self.store.create(node("dock.control", "dock", None, {"title": "Control"}, "owner"))
         self.store.create(node("dock.tools", "dock", None, {"title": "Tools"}, "owner"))
         self.store.create(node("button.ping", "button", "dock.control",
@@ -206,12 +215,12 @@ class BridgeTests(unittest.TestCase):
     def test_t3_answer_reaches_the_asking_thread_once(self):
         repo = self.tmp / "repo-t3"
         repo.mkdir()
-        bridge = self.bridge(self.alpha, {"T3CODE_THREAD_ID": "thread-test-1", "CLAUDECODE": "1"}, cwd=repo)
+        bridge = self.bridge(self.in_t3, {"T3CODE_THREAD_ID": "thread-test-1", "CLAUDECODE": "1"}, cwd=repo)
         ask_id = self.ask(bridge)
         identity = self.providers.asks[ask_id]["identity"]  # T3 comes before Claude Code by order.
         self.assertEqual((identity["provider"], identity["target"], Path(identity["repo"])),
                          ("provider.t3", "thread-test-1", repo))
-        self.assertEqual(self.providers.status("agent:alpha", identity), "waiting")
+        self.assertEqual(self.providers.status("agent:in_t3", identity), "waiting")
 
         self.owner(ask_id)
         self.assertEqual(self.providers.step(), {ask_id: "sent"})
@@ -221,7 +230,7 @@ class BridgeTests(unittest.TestCase):
         self.assertIn(f"approved your ask {ask_id}", sends[0]["stdin"])
         got = bridge.call("answer", {"ask_id": ask_id})  # The grant comes only through the tool, once.
         self.assertNotIn(got["grant"], sends[0]["stdin"])
-        self.assertEqual(self.providers.status("agent:alpha", identity), "done")
+        self.assertEqual(self.providers.status("agent:in_t3", identity), "done")
 
         # A send that hangs is ended at the timeout and not sent again once the line is found in the thread.
         state = json.loads(self.state.read_text(encoding="utf-8"))
@@ -237,15 +246,15 @@ class BridgeTests(unittest.TestCase):
         self.assertIn(f"refused your ask {second}", sends[1]["stdin"])
 
     def test_herdr_answer_waits_for_the_turn_to_end_and_reaches_its_pane_once(self):
-        bridge = self.bridge(self.alpha, {"HERDR_ENV": "1", "HERDR_PANE_ID": "w1:p1", "HERDR_WORKSPACE_ID": "w1",
-                                          "CLAUDECODE": "1"})
+        bridge = self.bridge(self.in_herdr, {"HERDR_ENV": "1", "HERDR_PANE_ID": "w1:p1", "HERDR_WORKSPACE_ID": "w1",
+                                             "CLAUDECODE": "1"})
         ask_id = self.ask(bridge)
         identity = self.providers.asks[ask_id]["identity"]
         self.assertEqual((identity["provider"], identity["target"]), ("provider.herdr", "w1:p1"))
         self.owner(ask_id, approve=False)
         self.assertEqual(self.providers.step(), {ask_id: "held"})  # Working: its turn has not ended.
         self.assertFalse([c for c in self.calls("herdr") if c["argv"][:2] == ["agent", "prompt"]])
-        self.assertEqual(self.providers.status("agent:alpha", identity), "working")
+        self.assertEqual(self.providers.status("agent:in_herdr", identity), "working")
 
         state = json.loads(self.state.read_text(encoding="utf-8"))
         state["herdr"]["agents"]["w1:p1"]["status"] = "idle"
@@ -258,6 +267,34 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(prompts[0][:3], ["agent", "prompt", "w1:p1"])
         self.assertIn(f"refused your ask {ask_id}", prompts[0][3])
         self.assertEqual(bridge.call("answer", {"ask_id": ask_id})["answer"], "refused")
+
+    def test_an_agent_naming_another_agents_thread_or_pane_gets_nothing_sent_there(self):
+        """The identity header is the agent's own claim: alpha (no binding) and in_herdr (bound to its pane) both
+        claim in_t3's thread, and in_t3 claims in_herdr's pane; nothing reaches either and no host status is read."""
+        claims = ((self.alpha, "agent:alpha", {"T3CODE_THREAD_ID": "thread-test-1"}),
+                  (self.in_herdr, "agent:in_herdr", {"T3CODE_THREAD_ID": "thread-test-1"}),
+                  (self.in_t3, "agent:in_t3", {"HERDR_ENV": "1", "HERDR_PANE_ID": "w1:p1", "HERDR_WORKSPACE_ID": "w1"}))
+        state = json.loads(self.state.read_text(encoding="utf-8"))
+        state["herdr"]["agents"]["w1:p1"]["status"] = "idle"
+        self.state.write_text(json.dumps(state), encoding="utf-8")
+        for token, caller, env in claims:
+            bridge = self.bridge(token, env)
+            ask_id = self.ask(bridge)
+            identity = self.providers.asks[ask_id]["identity"]
+            self.owner(ask_id)
+            self.assertEqual(self.providers.step(), {})
+            self.assertEqual(self.outcomes[-1]["outcome"], "unbound")
+            self.assertEqual(self.providers.status(caller, identity), "unknown")
+            self.assertEqual(bridge.call("answer", {"ask_id": ask_id})["answer"], "approved")
+        self.assertEqual(self.calls("t3") + self.calls("herdr"), [])
+
+    def test_host_commands_never_get_the_token(self):
+        probe = [sys.executable, "-c", "import os, sys; sys.stdout.write(repr(sorted(k for k in os.environ "
+                                       "if 'SYNAPSE_HUD' in k.upper())))"]
+        fake = secrets.token_urlsafe(16)
+        with mock.patch.dict(os.environ, {"SYNAPSE_HUD_TOKEN": fake, "hud_SYNAPSE_HUD_TOKEN": fake}):
+            code, out, _ = run_hidden(probe, "", WAIT_S)
+        self.assertEqual((code, out), (0, "[]"))
 
     def test_claude_code_and_codex_alone_get_nothing_sent_and_wait_through_the_answer_tool(self):
         for env, provider in (({"CLAUDECODE": "1"}, "provider.claude_code"), ({}, "provider.codex")):

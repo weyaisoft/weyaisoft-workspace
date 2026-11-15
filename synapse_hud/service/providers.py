@@ -4,8 +4,11 @@ Identity. The bridge launcher (bridge/start.mjs) sends X-Synapse-Identity on GET
 {env: {NAME: value}, repo}, the agent's own environment variables the provider records name, and its working folder.
 identify() checks it and picks the agent's host: the first provider record (by order, then id) whose identity_env are
 all set; the answer goes to the value of its target_env, which must match its target_pattern. The server echoes the
-checked identity, re-encoded, into every tool's call template, so each call from that bridge carries it. It routes
-the owner's answer only; who calls is always the token's caller, and only that caller's own asks are ever sent.
+checked identity, re-encoded, into every tool's call template, so each call from that bridge carries it. The header is
+the agent's own claim (any client can send any thread or pane), so it never decides alone where an answer goes: an
+answer is sent, and a host's status read, only when the caller's own principal record (its token) binds answers to
+exactly that provider and target (answer_to, set only by the owner with scripts/hud_tokens.py issue --answer-to). Who calls
+is always the token's caller, and only that caller's own asks are ever sent.
 
 Answer-back. When a call answers ask, the server calls asked(). When the owner answers on the trusted surface,
 core/answers.py calls answered(): if the asking agent's host has an answer capability, one delivery is queued for that
@@ -17,8 +20,8 @@ the answer tool. A host with no answer capability (Claude Code, Codex alone) get
 through the answer tool.
 
 Only provider records in store.principals owned by owner or synapse are used, because their command is run. Every
-host command runs hidden (CREATE_NO_WINDOW), with shell off and its own arguments only; at its timeout its whole process
-tree is ended. The adapters are the code capabilities the records name: t3.thread_send and t3.thread_show (t3 thread
+host command runs hidden (CREATE_NO_WINDOW), with shell off and its own arguments only, and without the HUD's own
+variables (SYNAPSE_HUD_*, hud_*: the token); at its timeout its whole process tree is ended. The adapters are the code capabilities the records name: t3.thread_send and t3.thread_show (t3 thread
 send, t3 thread show --json), herdr.agent_prompt and herdr.agent_get (herdr agent prompt, get and read).
 """
 from __future__ import annotations
@@ -33,6 +36,8 @@ import threading
 import time
 from pathlib import Path
 
+from . import tokens
+
 STORE = "store.principals"
 OWNERS = ("owner", "synapse")
 HEADER = "X-Synapse-Identity"
@@ -43,6 +48,7 @@ VALUE_MAX, REPO_MAX, ENV_MAX = 400, 400, 32
 ARRIVED_SCAN = 20
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 TIMED_OUT = "timed out"
+WITHHELD = ("SYNAPSE_HUD_", "HUD_")  # The token's variables (start.mjs copies it to hud_*): never passed to a host.
 
 
 class IdentityError(ValueError):
@@ -55,7 +61,8 @@ def run_hidden(argv, stdin, timeout):
     """(exit code, stdout, stderr) of one hidden command; (TIMED_OUT, "", "") when it gave no answer in time, after its
     whole process tree is ended; (None, "", reason) when it could not be started."""
     try:
-        proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(WITHHELD)}
+        proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
                                 shell=False, creationflags=HIDDEN | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     except OSError as e:
         return None, "", f"could not be started: {type(e).__name__}"
@@ -228,6 +235,15 @@ class Providers:
         return {"provider": record["id"] if record else None, "target": target, "repo": repo, "env": env,
                 "header": canonical.rstrip("=")}
 
+    def bound(self, caller, identity):
+        """The identity's target when the caller's live principal record binds answers to exactly its provider and
+        target, else None."""
+        if not identity or not identity.get("provider") or not identity.get("target"):
+            return None
+        record = tokens.record_for(self.store, caller)
+        answer_to = record["fields"].get("answer_to") if record else None
+        return identity["target"] if answer_to == {"provider": identity["provider"], "target": identity["target"]}             else None
+
     # Answer-back.
 
     def asked(self, ask_id, caller, identity):
@@ -248,6 +264,10 @@ class Providers:
         record = self.record(identity["provider"]) if identity["provider"] else None
         if record is None or record["fields"]["answer_capability"] not in ANSWER or not identity["target"]:
             return  # No answer-back for this host: the agent waits through the answer tool.
+        if self.bound(caller, identity) is None:
+            self.emit({"ask_id": ask_id, "provider": record["id"], "outcome": "unbound",
+                       "why": "the caller's token does not bind answers to this thread or pane"})
+            return  # The agent waits through the answer tool.
         text = record["fields"]["answer_text"].replace("{answer}", answer).replace("{ask_id}", ask_id)
         with self.lock:
             if ask_id in self.queue:
@@ -265,9 +285,10 @@ class Providers:
         if any(k in pending for k in mine):
             return "waiting"
         record = self.record(identity["provider"]) if identity and identity["provider"] else None
-        if record is None:
+        target = self.bound(caller, identity)
+        if record is None or target is None:
             return "unknown"
-        return self._host_status(record, identity["target"])
+        return self._host_status(record, target)
 
     def _host_status(self, record, target):
         f = record["fields"]
@@ -301,6 +322,8 @@ class Providers:
         record = self.record(d["provider"])
         if record is None or record["fields"]["answer_capability"] not in ANSWER:
             return "dropped", "the provider record is gone or sends nothing"
+        if self.bound(d["caller"], {"provider": d["provider"], "target": d["target"]}) is None:
+            return "dropped", "the caller's token no longer binds answers to this thread or pane"
         f, cmd = record["fields"], self.command(record)
         if cmd is None:
             return "dropped", "the provider record names no command"

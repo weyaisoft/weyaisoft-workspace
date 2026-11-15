@@ -2,7 +2,8 @@
 
 A principal is a record of the principal kind in store.principals with the id principal.<name>; it calls as owner
 (principal_type owner) or <type>:<name>. issue() makes a random token, keeps only its SHA-256 and returns the token
-this once; revoke() ends it at once. caller_for() finds the caller for an Authorization header: the SHA-256 of the
+this once; revoke() ends it at once. answer_to, given only at issue (by the owner, through scripts/hud_tokens.py), is the
+one provider and thread or pane the owner's answers to this principal's asks may be sent to (service/providers.py). caller_for() finds the caller for an Authorization header: the SHA-256 of the
 bearer token is compared with every live principal's in constant time (hmac.compare_digest), so neither a match nor
 its place in the list shows in the timing. These work on the store directly, so scripts/hud_tokens.py works while the
 service is stopped (SQLite WAL lets both open the database).
@@ -50,8 +51,19 @@ def caller_for(store, authorization):
     return caller_of(found) if found is not None else None
 
 
-def issue(store, name, principal_type, token=None, now=None):
-    """Issue (or issue again) a principal's token; returns the token, which is never kept or shown again."""
+def record_for(store, caller):
+    """The live principal record a caller (owner or <type>:<name>) calls as, else None."""
+    if not isinstance(caller, str):
+        return None
+    record = store.get(PREFIX + ("owner" if caller == "owner" else caller.partition(":")[2]))
+    if record is None or record["kind"] != "principal" or record["fields"].get("revoked") or caller_of(record) != caller:
+        return None
+    return record
+
+
+def issue(store, name, principal_type, token=None, now=None, answer_to=None):
+    """Issue (or issue again) a principal's token; returns the token, which is never kept or shown again. answer_to
+    ({provider, target} or None) replaces where the owner's answers to it may be sent."""
     if not isinstance(name, str) or not NAME.match(name):
         raise StoreError("a principal's name is letters, digits, dots, dashes and underscores (at most 118)")
     if principal_type not in TYPES:
@@ -60,7 +72,8 @@ def issue(store, name, principal_type, token=None, now=None):
         raise StoreError("the owner's principal is named owner")
     token = token or secrets.token_urlsafe(32)
     issued = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    fields = {"principal_type": principal_type, "token_sha256": digest(token), "revoked": False, "issued": issued}
+    fields = {"principal_type": principal_type, "token_sha256": digest(token), "revoked": False, "issued": issued,
+              "answer_to": answer_to}
     node_id = PREFIX + name
     current = store.get(node_id)
     if current is None:
