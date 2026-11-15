@@ -12,5 +12,6 @@ folder under `temp/`, hidden, and the real `runtime/` and Synapse_Overlay's port
   start, status and stop round trip on a temporary runtime folder.
 - `scripts/hud_service.py` start, status and stop on `--runtime temp/rt`: `started: pid 10568`, `running: pid 10568`,
   state file `{"pid": 10568, "state": "idle", "port": null}`, `stopped`, then `not running` (exit 1).
-- Port 8850 is named in `synapse_hud/lifecycle.py` as reserved; nothing listens on it yet.
+- Port 8850 is the config record's default for the later tool server (ARC record); nothing listens on it yet and no
+  port is held in code.
 - The service started is a placeholder (`synapse_hud/__main__.py`) that holds the mutex and idles until the stop event.
