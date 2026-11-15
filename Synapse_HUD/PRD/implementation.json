@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 5,
+  "revision": 6,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -269,11 +269,11 @@
     },
     {
       "id": "IMP-0005",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Record store, kinds and schemas",
       "description": "The SQLite store, kind records with their schemas, validation on write, seed loading and revisions (ARC-0003, ARC-0004).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -337,9 +337,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0005-store: SQLite store with forward-only migrations, revisions and seed loading that keeps the owner's changes; 27 kind records in one shape under data/seed/kinds, checked on every write with jsonschema; the stores for kinds, assets, templates, and agents and providers."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/store-and-kinds.md",
+          "check": "unittest tests.test_store -f ran 6 tests OK (shipped records validate, records breaking their kind refused, stale revision refused, newer database refused, seed upgrade keeps the owner's changes, a new kind is only a new record); unittest discover -s tests -f ran 12 tests OK.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0006",
@@ -945,11 +955,11 @@
     },
     {
       "id": "TST-0002",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Store and kinds",
       "description": "Shipped records validate; a record breaking its kind's schema is refused; a stale revision is refused; a newer database is refused.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1001,9 +1011,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 by tests/test_store.py on temp databases (IMP-0005)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/store-and-kinds.md",
+          "check": "unittest tests.test_store -f: test_shipped_records_validate, test_record_breaking_its_kind_is_refused, test_stale_revision_is_refused and test_newer_database_is_refused passed, with the refusal reasons printed to confirm each.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0003",

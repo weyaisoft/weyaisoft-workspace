@@ -1,0 +1,19 @@
+{
+  "id": "store.assets",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Assets",
+  "description": "Icons, images, sounds and fonts, used by id.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "asset"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

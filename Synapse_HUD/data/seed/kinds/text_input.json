@@ -1,0 +1,84 @@
+{
+  "id": "kind.text_input",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "text input",
+  "description": "A text field, one line or several.",
+  "order": 21,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "allOf": [
+        {
+          "$ref": "urn:synapse-hud:kind:button#/$defs/face"
+        }
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "placeholder": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "max_length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "multiline": {
+          "type": "boolean"
+        }
+      },
+      "unevaluatedProperties": false,
+      "required": [
+        "label",
+        "value"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu",
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [
+      {
+        "name": "value",
+        "description": "Sets the text.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "name": "changed",
+        "description": "The new text, sent to the element's owner.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    ],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

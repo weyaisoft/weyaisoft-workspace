@@ -1,0 +1,63 @@
+{
+  "id": "kind.principal",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "principal",
+  "description": "Who may connect: the owner, an agent, a provider or a screen; its token kept only as a SHA-256.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "principal_type": {
+          "enum": [
+            "owner",
+            "agent",
+            "provider",
+            "screen"
+          ]
+        },
+        "token_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "revoked": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "principal_type",
+        "token_sha256",
+        "revoked"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,140 @@
+{
+  "id": "kind.button",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "button",
+  "description": "Every icon or button, in any dock: label, icon, tooltip, hotkey, behaviour, states and a line saying what it does.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "$defs": {
+        "face": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "icon": {
+              "$ref": "urn:synapse-hud:node#/$defs/asset_ref",
+              "description": "An asset id; missing or null: the label's first letter."
+            },
+            "tooltip": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 500
+                }
+              ]
+            },
+            "hotkey": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 64,
+                  "minLength": 1
+                }
+              ]
+            },
+            "tone": {
+              "enum": [
+                "plain",
+                "hint",
+                "warning",
+                "success",
+                "accent"
+              ]
+            },
+            "value": {
+              "description": "The element's value: a control's setting, a status's progress and so on."
+            },
+            "states": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "icon": {
+                    "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+                  }
+                }
+              },
+              "description": "Each state's own label and icon (off and on, idle and open, running, failed ...)."
+            },
+            "behaviour": {
+              "$ref": "urn:synapse-hud:node#/$defs/node_ref",
+              "description": "The behaviour node it runs; null: none."
+            },
+            "does": {
+              "$ref": "urn:synapse-hud:node#/$defs/line",
+              "description": "A plain line saying what it does."
+            }
+          }
+        }
+      },
+      "$ref": "#/$defs/face",
+      "unevaluatedProperties": false
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock",
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "menu",
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [
+      {
+        "name": "press",
+        "description": "Runs the button's behaviour."
+      }
+    ],
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "state",
+        "description": "The button's current state.",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:synapse-hud:node#/$defs/name"
+            }
+          ]
+        }
+      }
+    ],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

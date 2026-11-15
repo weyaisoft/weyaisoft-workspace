@@ -1,0 +1,109 @@
+{
+  "id": "kind.render",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "render",
+  "description": "A saved render: what was rendered, when, by whom, the image as an asset, and its labels.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              }
+            },
+            "states": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:synapse-hud:node#/$defs/name"
+              }
+            },
+            "themes": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              }
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20000
+            }
+          },
+          "required": [
+            "nodes",
+            "states",
+            "themes",
+            "width",
+            "height"
+          ]
+        },
+        "made_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "made_by": {
+          "$ref": "urn:synapse-hud:node#/$defs/owner"
+        },
+        "image": {
+          "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+        },
+        "labels": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "subject",
+        "made_at",
+        "made_by",
+        "image",
+        "labels"
+      ]
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "comment"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "act",
+      "create",
+      "move",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}
