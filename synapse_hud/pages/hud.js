@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null}, hoverTimer = 0, waiting = [], opened = 0;
+  var model = null, seq = 0, local = {tooltip: null, menu: null}, hoverTimer = 0, waiting = [], opened = 0, closed = 0;
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -127,6 +127,8 @@
       // A menu a behaviour opened (Theme's picker): opened once per opening, then it is the page's like a right-click.
       var o = m.view.open;
       if (o && o.n !== opened) { opened = o.n; if (m.menus[o.node]) { local.menu = o.node; local.tooltip = null; } }
+      // A press on another window (Notepad, the desktop) closes the open menu, as a click outside any menu does.
+      if (m.view.close && m.view.close !== closed) { closed = m.view.close; if (!(o && o.n > closed)) local.menu = null; }
       if (local.menu && !m.menus[local.menu]) local.menu = null;
       redraw(); return true;
     }

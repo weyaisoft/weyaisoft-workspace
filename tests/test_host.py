@@ -446,6 +446,23 @@ console.log(draws);
                                  "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
         self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
 
+    def test_a_press_on_another_window_closes_an_open_menu(self):
+        """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked
+        Notepad or the desktop, because the dock never has the keyboard or sees that click. A press Windows sends to
+        another window closes it (the page is told once, numbered: view.close); a press on the dock itself does not."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        host.clicks.on_press = host.outside_press
+        window = self._window(ask=False, node_id="hud.control", frame=None, model=None, visible=True)
+        host.windows["hud.control"] = window
+        host.on_message(window, {"type": "menu", "node": "hud.control.theme"})
+        host.clicks.record(False, 600, 350, ["down"], hit=1)  # On the dock (its menu entry, say): stays open.
+        self.assertNotIn("close", host.model_for(window)["view"])
+        host.clicks.record(False, 900, 500, ["down"], hit=77)  # On Notepad.
+        closed = host.model_for(window)["view"]["close"]
+        host.clicks.record(False, 900, 500, ["down"], hit=77)  # Nothing open now: nothing to tell the page again.
+        self.assertEqual(host.model_for(window)["view"]["close"], closed)
+
     def test_a_dock_left_with_nothing_to_draw_shows_only_in_edit_mode(self):
         """IMP-0014 rehearsal: moving T3 Code out of the Programs dock left a dark dot (the dock's padding) on screen.
         Out of edit mode a dock is its buttons only, so an empty one is not shown; in edit mode its title bar is."""

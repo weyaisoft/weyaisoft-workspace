@@ -310,6 +310,8 @@ class Host:
         self.stopping = threading.Event()
         self.raises = []
         self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
+        self.closes = {}  # dock id -> n: its open menu closed by a press on another window, numbered like opens
+        self.clicks.on_press = self.outside_press
         self.webview = None
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
@@ -475,7 +477,21 @@ class Host:
             view["frame"] = window.frame
         if window.node_id in self.opens:
             view["open"] = self.opens[window.node_id]
+        if window.node_id in self.closes:
+            view["close"] = self.closes[window.node_id]
         return drawing.model(self.store, window.node_id, view)
+
+    def outside_press(self, hit):
+        """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
+        menu, as a click outside a menu does in any program: the dock never has the keyboard or that click itself.
+        Closing acts for no one, so any press counts. Called on the raw input thread."""
+        with self.lock:
+            for window in self.windows.values():
+                if getattr(window, "menu_open", False) and window.hwnd and win32.root(window.hwnd) != hit:
+                    window.menu_open = False
+                    self.open_count += 1
+                    self.closes[window.node_id] = self.open_count
+                    self.dirty.set()
 
     def sync_opened(self):
         """Menus the open capability opened (a press that opens a picker): each is drawn as the menu of the element it
@@ -496,6 +512,8 @@ class Host:
             with self.lock:
                 self.open_count += 1
                 self.opens[dock] = {"node": beside, "n": self.open_count}
+                if dock in self.windows:
+                    self.windows[dock].menu_open = True
 
     def _edit_buttons(self):
         out = []
@@ -634,6 +652,8 @@ class Host:
                 self.bind_press(window, message, turn.late)
                 turn.done()
                 self.raise_(window)
+            elif kind == "menu":
+                window.menu_open = True  # A right-click menu: a press on another window closes it (outside_press).
             elif kind == "field":
                 window.field(message.get("on") is True)
             elif kind == "focus":
