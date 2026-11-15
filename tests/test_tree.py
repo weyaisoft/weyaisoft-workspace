@@ -115,6 +115,17 @@ class Engine(unittest.TestCase):
         self.assertEqual((used.answer, used.via), ("allow", "grant"))  # Same inputs in another key order.
         again = self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs, grant=token)
         self.assertEqual((again.answer, again.via), ("ask", None))  # Spent.
+        moved = self.perms.approve(self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs).ask_id, "owner")
+        self.tree.move("button.t3", "dock.control", self.store.get("button.t3")["revision"])
+        self.assertEqual(self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs, grant=moved).answer,
+                         "ask")  # Bound to the node as the owner saw it: moved since, so the grant no longer fits.
+        swapped = self.perms.approve(self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs).ask_id,
+                                     "owner")
+        self.tree.delete("button.t3", self.store.get("button.t3")["revision"])
+        self.tree.create(button("button.t3", "dock.control", settings={"item_style": "icons"}))
+        self.assertEqual(self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs, grant=swapped).answer,
+                         "ask")  # Another node under the same id.
+        self.tree.move("button.t3", "dock.programs", self.store.get("button.t3")["revision"])
 
         def grant_at(seconds_later):
             asked = self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs)

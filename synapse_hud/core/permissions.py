@@ -12,9 +12,10 @@ parent allows. A rule below can never turn BASE's deny into ask or allow.
 
 Ask: request() opens an ask for the owner, who answers on the trusted surface (IMP-0010). approve() takes only the owner's
 answer and returns a grant once: a random token of which only the SHA-256 is kept, bound to the caller, the action, the
-node and the canonical-JSON SHA-256 of the inputs, lapsing after grant_lapse_s (5 minutes by default, on a monotonic
-clock so a change to the PC's time cannot stretch it) and spent by its first matching use. A call that does not match
-(another caller, action, node or inputs) is refused and does not spend it. Asks end
+node as it was when asked (its id and the SHA-256 of its record, so after a move, an edit or with another node under
+the same id it no longer fits) and the canonical-JSON SHA-256 of the inputs, lapsing after grant_lapse_s (5 minutes by
+default, on a monotonic clock so a change to the PC's time cannot stretch it) and spent by its first matching use. A
+call that does not match (another caller, action, node or inputs) is refused and does not spend it. Asks end
 unanswered after ask_timeout_s. Both times are settings read from BASE only, so no subtree can stretch them.
 
 Approval modes, per caller: ask (the default) or bypass, in which an ask answer is allowed without asking (deny still
@@ -32,7 +33,7 @@ import threading
 import time
 from typing import NamedTuple
 
-from .store import NotFound, StoreError, dumps
+from .store import NotFound, StoreError, content_hash, dumps
 from .tree import Tree
 
 BASE = "store.permissions"
@@ -90,8 +91,8 @@ class Permissions:
     def __init__(self, store, clock=time.monotonic, token=lambda: secrets.token_urlsafe(32)):
         self.store, self.tree, self.clock, self.token = store, Tree(store), clock, token
         self.lock = threading.Lock()
-        self.asks = {}  # ask_id -> {caller, action, node_id, inputs_sha256, expires}
-        self.grants = {}  # SHA-256 of the token -> {caller, action, node_id, inputs_sha256, expires}
+        self.asks = {}  # ask_id -> {caller, action, node_id, node_sha256, inputs_sha256, expires}
+        self.grants = {}  # SHA-256 of the token -> {caller, action, node_id, node_sha256, inputs_sha256, expires}
         self.modes = {}  # caller -> "bypass" (absent: ask)
 
     # Answers.
@@ -117,15 +118,16 @@ class Permissions:
         decision = self.resolve(caller, action, node_id)
         if decision.answer != "ask":
             return decision
-        digest = inputs_sha256(inputs)
-        if grant is not None and self._redeem(grant, caller, action, node_id, digest):
+        digest, node_digest = inputs_sha256(inputs), content_hash(self.store.get(node_id))
+        if grant is not None and self._redeem(grant, caller, action, node_id, node_digest, digest):
             return decision._replace(answer="allow", via="grant")
         if self.approval_mode(caller) == "bypass":
             return decision._replace(answer="allow", via="bypass")
         ask_id = "ask-" + secrets.token_hex(8)
         with self.lock:
             self._expire()
-            self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "inputs_sha256": digest,
+            self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "node_sha256": node_digest,
+                                 "inputs_sha256": digest,
                                  "expires": self.clock() + self._setting("ask_timeout_s")}
         return decision._replace(ask_id=ask_id)
 
@@ -148,7 +150,7 @@ class Permissions:
                 raise NotFound(f"no pending ask {ask_id!r}")
             token = self.token()
             self.grants[_sha(token)] = {"caller": ask["caller"], "action": ask["action"], "node_id": ask["node_id"],
-                                        "inputs_sha256": ask["inputs_sha256"],
+                                        "node_sha256": ask["node_sha256"], "inputs_sha256": ask["inputs_sha256"],
                                         "expires": self.clock() + self._setting("grant_lapse_s")}
         return token
 
@@ -191,15 +193,16 @@ class Permissions:
 
     # Inside.
 
-    def _redeem(self, token, caller, action, node_id, digest):
+    def _redeem(self, token, caller, action, node_id, node_digest, digest):
         if not isinstance(token, str):
             return False
         key = _sha(token)
         with self.lock:
             self._expire()
             grant = self.grants.get(key)
-            bound = (grant["caller"], grant["action"], grant["node_id"], grant["inputs_sha256"]) if grant else None
-            if bound != (caller, action, node_id, digest):
+            bound = (tuple(grant[k] for k in ("caller", "action", "node_id", "node_sha256", "inputs_sha256"))
+                     if grant else None)
+            if bound != (caller, action, node_id, node_digest, digest):
                 return False  # A mismatched call does not spend it.
             del self.grants[key]
             return True

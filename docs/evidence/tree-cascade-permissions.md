@@ -74,3 +74,14 @@ core, so the store tests and the project's small set ran too).
   it) and left thirteen content kinds whose schemas `$ref` the button's face unresolvable. Fixed: a kind record whose
   schema refers to a kind or definition not in the store is refused, so the delete is refused. Caught by main's
   existing check in `test_record_breaking_its_kind_is_refused`.
+
+## Review B (security size, loop 1)
+
+- A's node binding used only the node's id, so a grant still redeemed after the node was moved, or after it was
+  deleted and a different node made under the same id. Fixed: the grant also carries the SHA-256 of the node's record
+  when asked (`store.content_hash`: place, kind, fields, settings and rules, not revision); a call on a node that has
+  changed since is refused and does not spend it. Regression check in the grant test.
+- Checked and left: the defaults' deny holds against wildcard and most-specific rules on any node below (a node's rule
+  only replaces the answer when stricter); `$ref`s to `https:` and `file:` URIs are refused without any fetch; the
+  `$ref` check runs on seed load, kind create, update and delete and template copies (all go through `check_all` or
+  `Store.create`); the injected test clock still drives every expiry.
