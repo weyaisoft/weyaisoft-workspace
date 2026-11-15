@@ -23,6 +23,7 @@ WS_EX_LAYERED, WS_EX_NOACTIVATE = 0x80000, 0x08000000
 SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE, SWP_FRAMECHANGED = 0x1, 0x2, 0x4, 0x10, 0x20
 SW_HIDE, SW_SHOWNOACTIVATE = 0, 4
 HWND_TOPMOST = H(-1)
+OFFSCREEN = -32000
 WDA_EXCLUDEFROMCAPTURE = 0x11
 VK_LBUTTON, VK_RBUTTON, SM_SWAPBUTTON = 0x01, 0x02, 23
 DWM_BB_ENABLE, DWM_BB_BLURREGION = 0x1, 0x2
@@ -136,21 +137,19 @@ def cloak(hwnd, on):
     return dwmapi.DwmSetWindowAttribute(H(hwnd), DWMWA_CLOAK, ctypes.byref(value), 4) == 0
 
 
-def reshow(hwnd):
-    """Show a window that was hidden. Hiding drops its capture exclusion to a black box in captures (seen in the VM:
-    affinity reads 0 while hidden), so it is shown cloaked, excluded again (not layered for that moment: Windows refuses
-    the exclusion on a layered window) and then drawn. Returns the affinity read back."""
+def put_away(hwnd):
+    """Hide a window that has been shown: cloaked (DWMWA_CLOAK: not drawn, no clicks) and moved off every screen,
+    never SW_HIDE. Seen in the VM: a capture-excluded window hidden with SW_HIDE and shown again shows as a black box
+    in screen captures, and setting the exclusion again does not mend it."""
     cloak(hwnd, True)
-    user32.ShowWindow(H(hwnd), SW_SHOWNOACTIVATE)
-    layered = ex(hwnd) & (WS_EX_LAYERED | WS_EX_TRANSPARENT)
-    if layered:
-        set_ex(hwnd, remove=layered)
-    exclude_from_capture(hwnd)
-    if layered:
-        set_ex(hwnd, add=layered)
-    got = affinity(hwnd)
-    cloak(hwnd, False)
-    return got
+    return bool(user32.SetWindowPos(H(hwnd), None, OFFSCREEN, OFFSCREEN, 0, 0,
+                                    SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE))
+
+
+def bring_back(hwnd, rect):
+    """Show a window put away: placed (same place in the stack), then drawn again."""
+    place(hwnd, rect)
+    return cloak(hwnd, False)
 
 
 def show(hwnd):

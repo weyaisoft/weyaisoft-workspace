@@ -364,7 +364,7 @@ class Host:
             if window.want:
                 self.present(window, self.model_for(window))
             elif window.visible and window.hwnd:
-                win32.hide(window.hwnd)
+                win32.put_away(window.hwnd)
                 window.visible = False
         for dock_id in raises:
             window = self.windows.get(dock_id)
@@ -427,12 +427,13 @@ class Host:
         rect = place.from_page(drawn, work, scale)
         if not window.want:
             return
-        win32.place(window.hwnd, rect)
+        if not window.visible and window.shown_before:
+            win32.bring_back(window.hwnd, rect)  # Put away, never hidden: see win32.put_away.
+            self.log(f"{window.node_id}: shown again at {rect}")
+        else:
+            win32.place(window.hwnd, rect)
         if not window.visible:
-            if window.shown_before:
-                got = win32.reshow(window.hwnd)
-                self.log(f"{window.node_id}: shown again; affinity 0x{got or 0:x}")
-            else:
+            if not window.shown_before:
                 win32.show(window.hwnd)
             window.visible = True
             if not window.shown_before or window.ask:
@@ -582,7 +583,7 @@ class Host:
             fresh, self.ask_shown = shown != self.ask_shown, shown
         if shown is None:
             if window.visible and window.hwnd:
-                win32.hide(window.hwnd)
+                win32.put_away(window.hwnd)
                 window.visible = False
             window.want = False
             return
