@@ -1009,6 +1009,8 @@ export namespace app_image {
           "use",
           "map",
           "filter",
+          "count",
+          "find_first",
           "reduce",
           "group"
         ];
