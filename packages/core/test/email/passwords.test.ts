@@ -12,7 +12,7 @@ import { base64urlEncode, randomBytes } from "../../src/crypto/index.js";
 import { SecretsError } from "../../src/secrets/index.js";
 import { hashPasswordWithIterations } from "../../src/passwords/hash.js";
 import { publicConfig } from "../../src/public-config/index.js";
-import { flows } from "../../src/storage/index.js";
+import { TABLE_NAMES, flows } from "../../src/storage/index.js";
 import { type MemorySender, memorySender } from "../../src/testing/index.js";
 import { createTestConfig } from "../../test-support/index.js";
 import { createAuth } from "../../src/create-auth.js";
@@ -156,6 +156,28 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
     const right = await signInPassword(new Browser(pw.world), ADA, PASSWORD);
     expect(right.status).toBe(200);
     expect(right.headers.getSetCookie()).toHaveLength(3);
+  });
+
+  it("keeps the passwords, the pepper and the codes out of every stored row, event and log line, and the address out of events and log lines", async () => {
+    const pw = await passwordWorld();
+    await signUp(pw);
+    const codes = [pw.mail.lastTo(ADA)?.code as string];
+    await signInPassword(new Browser(pw.world), ADA, `${PASSWORD}!`);
+    await signInPassword(new Browser(pw.world), "nobody@example.test", PASSWORD);
+    expect((await signInPassword(new Browser(pw.world), ADA, PASSWORD)).status).toBe(200);
+    const resetter = new Browser(pw.world);
+    await send(resetter, "/email/reset/request", { email: ADA });
+    codes.push(pw.mail.lastTo(ADA)?.code as string);
+    expect((await send(resetter, "/email/reset/complete", { code: codes[1], password: NEW_PASSWORD })).status).toBe(200);
+
+    // Only the text of the rows is searched: a six-digit code could turn up inside a time by chance.
+    const texts = (value: unknown): string[] =>
+      typeof value === "string" ? [value] : value !== null && typeof value === "object" ? Object.values(value).flatMap(texts) : [];
+    const stored = TABLE_NAMES.flatMap((table) => pw.world.adapter.dump(table).flatMap(texts));
+    const secrets = [PASSWORD, NEW_PASSWORD, base64urlEncode(pw.pepper), ...codes];
+    for (const secret of secrets) expect(stored.some((text) => text.includes(secret))).toBe(false);
+    const said = [...pw.world.logLines.flatMap(texts), ...pw.world.adapter.dump("authEvents").flatMap(texts)];
+    for (const secret of [...secrets, ADA, "nobody@example.test"]) expect(said.some((text) => text.includes(secret))).toBe(false);
   });
 
   it("rehashes a password stored with older parameters at the next sign-in", async () => {
