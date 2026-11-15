@@ -149,6 +149,9 @@ class Window:
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px).
         self.frame = None  # Where the page was told the dock sits on its monitor's work area (page px).
+        self.ratio_off = None  # The page's device pixel ratio last logged as not the window's scale.
+        self.form = self.controller = None  # pywebview's form and its WebView2 controller (pin_scale).
+        self.pinned = None  # The scale the page was last set to draw at.
         self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
         self.click_through = False
         self.hover = self.focused = False
@@ -225,6 +228,44 @@ class Window:
         self.host.log(f"{self.node_id}: window 0x{self.hwnd:x} blended {blended} capture-excluded {excluded} "
                       f"affinity 0x{win32.affinity(self.hwnd) or 0:x} ex 0x{after:x} topmost "
                       f"{bool(win32.ex(self.hwnd) & win32.WS_EX_TOPMOST)}")
+        self.form = browser
+        control = browser.browser.webview
+        if _controller(control) is None:
+            control.CoreWebView2InitializationCompleted += lambda sender, _args: self.pin_scale(sender)
+        else:
+            self.pin_scale(control)
+
+    def pin_scale(self, control):
+        """On the window's thread, once WebView2 is up: one page pixel is the window's own DPI scale in device pixels,
+        as placing, sizing and click matching all take it to be (and as the render tool draws). Left to itself
+        WebView2 draws at the monitor's scale times Windows' text size (Accessibility > Text size), so at 150% with
+        text at 110% the page drew every dock 10% bigger than its window: cut off, and real clicks missed where the
+        host looked. Its own monitor-scale tracking is off, or it sets that product again; keep_scale follows the
+        window's scale instead. (Putting the value back from RasterizationScaleChanged fought WebView2 and the page
+        never loaded.)"""
+        try:
+            controller = _controller(control)
+            if controller is None:
+                self.host.log(f"{self.node_id}: WebView2 has no controller; the page's scale is not pinned")
+                return
+            controller.ShouldDetectMonitorScaleChanges = False
+            self.controller = controller
+            self.keep_scale()
+        except Exception:  # noqa: BLE001 - a .NET event handler: logged, and the window still shows.
+            self.host.log(f"{self.node_id}: page scale not pinned: {traceback.format_exc(limit=4)}")
+
+    def keep_scale(self):
+        """On the window's thread: the page's scale set to the window's now (another monitor, or the scaling changed)."""
+        scale = win32.scale(self.hwnd)
+        if self.controller is not None and self.pinned != scale:
+            self.controller.RasterizationScale = scale
+            self.pinned = scale
+
+    def follow_scale(self, scale):
+        """From any thread: the window's scale is now scale; its page follows on the window's thread."""
+        if self.controller is not None and self.pinned != scale and self.form is not None:
+            from System import Action
+            self.form.BeginInvoke(Action(self.keep_scale))
 
     def set_click_through(self, on):
         if not self.hwnd or on == self.click_through:
@@ -591,6 +632,11 @@ class Host:
             return
         settings = self.settings(window.node_id)
         scale = win32.scale(window.hwnd)
+        window.follow_scale(scale)
+        ratio = drawn.get("ratio")
+        if isinstance(ratio, (int, float)) and abs(ratio - scale) > 0.01 and ratio != window.ratio_off:
+            window.ratio_off = ratio  # Said once per wrong ratio: the dock is drawn the wrong size for its window.
+            self.log(f"{window.node_id}: the page draws at {ratio} device px per page px, the window's scale is {scale}")
         monitors = win32.monitors()
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
@@ -900,6 +946,15 @@ class Host:
             self.ask_shown = None
         self.log(f"ask {ask_id}: {'approved' if node == APPROVE else 'refused'} by the owner's click")
         self.dirty.set()
+
+
+def _controller(control):
+    """The WinForms WebView2 control's CoreWebView2Controller (None before WebView2 is up). Only the controller sets
+    the page's scale, and the control (Microsoft.Web.WebView2.WinForms 1.0.3856.49, bundled with the pinned pywebview)
+    keeps it in a private field."""
+    from System.Reflection import BindingFlags
+    field = control.GetType().GetField("_coreWebView2Controller", BindingFlags.NonPublic | BindingFlags.Instance)
+    return field.GetValue(control) if field is not None else None
 
 
 def _navigation_start(self, sender, args):
