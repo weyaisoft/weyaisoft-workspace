@@ -50,7 +50,8 @@ const LEFT_OUT = [
 
 // The names a left-out pattern does not refuse, by package and entry point: exactly these, and nowhere else. On
 // @evo-auth/core's ./storage, the invitation record and answer types and the member-role answer the adapters need,
-// which the Convex component's declarations name (ARC-0087), with the onInvitationCreated event (ARC-0084); on its main
+// which the Convex component's declarations name (ARC-0087), with the onInvitationCreated event (ARC-0084), and
+// AcceptTotpStepOutcome, since two-step sign-in is built (review 16, ARC-0115); on its main
 // entry, the server API's invitation row (ARC-0084) and hasPermission (ARC-0088); on @evo-auth/convex's main entry,
 // hasPermission, re-exported from core so there is one implementation (ARC-0088); on @evo-auth/react's, the
 // invitation page's component and its props (ARC-0090).
@@ -77,6 +78,8 @@ const LEFT_OUT_EXCEPTIONS = {
       "ListInvitationsOutcome",
       "PreviewInvitationOutcome",
       "RevokeInvitationOutcome",
+      // Two-step sign-in is built (review 16, IMP-0111): the outcome of the operation that accepts an authenticator code's step.
+      "AcceptTotpStepOutcome",
     ]),
   },
   "@evo-auth/convex": {

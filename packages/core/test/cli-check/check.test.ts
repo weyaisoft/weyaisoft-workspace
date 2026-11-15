@@ -185,6 +185,21 @@ describe("evo-auth check", () => {
     await expectProblem(app, env, ["check"], `problem: ${MASTER}: is not set`);
   });
 
+  it("reports EVO_AUTH_SECOND_FACTOR_KEY missing while secondFactor.enabled is on, and nothing about it with the key set (ARC-0111)", async () => {
+    const { env, active } = await completeEnv();
+    const config = configText(jwks.port, { importFrom: SOURCE_INDEX }).replace("cookies: { devMode: true },", "cookies: { devMode: true }, secondFactor: { enabled: true },");
+    expect(config).toContain("secondFactor: { enabled: true }");
+    const app = project(env, { config });
+    jwks.serve([active.publicJwk]);
+    await expectProblem(app, env, ["check"], "problem: EVO_AUTH_SECOND_FACTOR_KEY: is not set, and the config turns on secondFactor.enabled");
+    const withKey = { ...env, EVO_AUTH_SECOND_FACTOR_KEY: newSecret() };
+    const ready = project(withKey, { config });
+    const result = await run(ready, ["check"]);
+    expect(result.out).not.toContain("EVO_AUTH_SECOND_FACTOR_KEY");
+    expect(result.code).toBe(0);
+    expectNoValue(result.all, withKey);
+  });
+
   it("reports a missing config setting by name", async () => {
     const { env, active } = await completeEnv();
     const config = `import { github, validateConfig } from ${JSON.stringify(SOURCE_INDEX)};\nexport default validateConfig({ providers: [github()] });\n`;

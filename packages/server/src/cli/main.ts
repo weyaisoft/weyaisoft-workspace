@@ -41,6 +41,8 @@ Commands:
   users ban <id>              Ban the user.
   users unban <id>            Lift the ban.
   users delete <id>           Delete the user.
+  users second-factor remove <id>
+                              Remove the user's second factor, for someone locked out: their sessions end.
   webhooks failed             List the webhook deliveries that gave up.
   webhooks redeliver <id>     Make a failed delivery due again, with the same id.
 
@@ -117,8 +119,17 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
       return (await checkCommand(io, parseArguments(rest).optionsFile)) ? EXIT_OK : EXIT_REFUSED;
     case "users": {
       const [sub, ...args] = rest;
+      if (sub === "second-factor") {
+        const [action, ...idArgs] = args;
+        if (action !== "remove") {
+          throw new UsageError(action === undefined ? "users second-factor needs remove." : `users second-factor ${action} is not a command.`);
+        }
+        const { optionsFile, positionals } = parseArguments(idArgs, ["<id>"]);
+        await usersCommand(io, "second-factor remove", positionals[0]!, optionsFile);
+        return EXIT_OK;
+      }
       if (sub !== "ban" && sub !== "unban" && sub !== "delete") {
-        throw new UsageError(sub === undefined ? "users needs ban, unban or delete." : `users ${sub} is not a command.`);
+        throw new UsageError(sub === undefined ? "users needs ban, unban, delete or second-factor." : `users ${sub} is not a command.`);
       }
       const { optionsFile, positionals } = parseArguments(args, ["<id>"]);
       await usersCommand(io, sub, positionals[0]!, optionsFile);

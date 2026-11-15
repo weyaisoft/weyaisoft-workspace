@@ -158,7 +158,8 @@ function isAnonymised(user: UserDoc): boolean {
  * nothing deleted or changed.
  *
  * Then at most CLEANUP_BATCH_SIZE deletes, in order: the user's sessions through sessions.by_userId, then accounts
- * through accounts.by_userId, each after its password through passwords.by_accountId (ARC-0102), then passkeys through passkeys.by_userId (ARC-0077), then memberships through
+ * through accounts.by_userId, each after its password through passwords.by_accountId (ARC-0102), then passkeys through passkeys.by_userId (ARC-0077), then the
+ * second factor through secondFactors.by_userId_kind (ARC-0115), then memberships through
  * memberships.by_userId (ARC-0087), then the auth events that name the user and carry no actorUserId, through
  * authEvents.by_userId_actorUserId with userId equal and actorUserId absent. An event an admin wrote about the user
  * belongs to the admin: it stays until the event sweep removes it at its expiresAt, and since the query never returns
@@ -203,6 +204,12 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
     const passkeys = await tx.query("passkeys", "by_userId", { eq: [user._id], limit: left });
     for (const row of passkeys) await tx.delete("passkeys", row._id);
     left -= passkeys.length;
+  }
+  if (left > 0) {
+    // The user's second factor (ARC-0115): the one authenticator row, with its pending replacement and backup codes.
+    const factors = await tx.query("secondFactors", "by_userId_kind", { eq: [user._id], limit: left });
+    for (const row of factors) await tx.delete("secondFactors", row._id);
+    left -= factors.length;
   }
   if (left > 0) {
     // The user's memberships (ARC-0087). The last-manager rule does not stop a deletion: an organisation left with no

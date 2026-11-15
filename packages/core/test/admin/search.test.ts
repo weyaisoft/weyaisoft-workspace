@@ -324,6 +324,7 @@ describe("TST-0097 the allow-lists hold whatever storage hands back", () => {
           userId: C.userId,
         },
       ],
+      secondFactor: { authenticator: false, backupCodesRemaining: 0 },
     }));
     const response = await world.send(`/admin/user?userId=${encodeURIComponent(C.userId)}`, { as: A });
     const text = await response.clone().text();

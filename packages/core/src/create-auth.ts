@@ -9,7 +9,14 @@
 
 import { type AuthConfig, isValidatedConfig } from "./config/index.js";
 import { createCookies } from "./cookies/index.js";
-import { deriveClientAddressKey, deriveEmailChallengeKey, deriveOAuthFlowKey, deriveRefreshMacKey } from "./crypto/keys.js";
+import {
+  deriveBackupCodeKey,
+  deriveClientAddressKey,
+  deriveEmailChallengeKey,
+  deriveOAuthFlowKey,
+  deriveRefreshMacKey,
+  deriveSecondFactorSecretKey,
+} from "./crypto/keys.js";
 import { type EmailJob, createEmailJob } from "./email/job.js";
 import { type AuthHandler, type DerivedKeys, createHandler } from "./handler/index.js";
 import { jwksBody, publicSetOf } from "./keys/index.js";
@@ -93,7 +100,8 @@ function requireProviderCredentials(config: AuthConfig, secrets: AuthSecrets): v
  * (one generic TypeError, before any member of it is read); secrets is the auth-role object fromEnv made (a
  * SecretsError naming EVO_AUTH_SECRET); the optional third argument; every enabled provider's credentials (a
  * SecretsError naming the provider and its two variables); with emailAuth.password on, the password pepper (a
- * SecretsError naming EVO_AUTH_PASSWORD_PEPPER). A public set that does not read is refused here too.
+ * SecretsError naming EVO_AUTH_PASSWORD_PEPPER); with secondFactor.enabled on, the second-factor key (a SecretsError
+ * naming EVO_AUTH_SECOND_FACTOR_KEY). A public set that does not read is refused here too.
  *
  * The refresh MAC key, the oauth cookie key and the client-address key are derived from the decoded master secret on
  * the first request, once, and every request shares that one promise. If the derivation fails, the request that met
@@ -112,24 +120,46 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
     throw new SecretsError([{ variable: "EVO_AUTH_PASSWORD_PEPPER", problem: "is not set; emailAuth.password is true, so the password pepper must be set" }]);
   }
 
+  // Two-step sign-in needs its own key (ARC-0111): refused at start-up, naming the variable, never a value. While
+  // secondFactor.enabled is off nothing reads it.
+  const secondFactorKey = config.secondFactor.enabled ? secrets.secondFactorKey() : null;
+  if (config.secondFactor.enabled && secondFactorKey === null) {
+    throw new SecretsError([
+      { variable: "EVO_AUTH_SECOND_FACTOR_KEY", problem: "is not set; secondFactor.enabled is true, so the second-factor key must be set" },
+    ]);
+  }
+  secondFactorKey?.fill(0);
+
   const publicSet = publicSetOf(secrets);
-  // The email-challenge key is made only while an email setting is on (ARC-0095).
-  const emailRoutes = config.emailAuth.code || config.emailAuth.link || config.emailAuth.password;
+  // The email-challenge key is made only while an email setting is on (ARC-0095), or while two-step sign-in is, whose
+  // notices go through the email job (ARC-0119).
+  const emailRoutes = config.emailAuth.code || config.emailAuth.link || config.emailAuth.password || config.secondFactor.enabled;
   let derived: Promise<DerivedKeys> | undefined;
   const keys = (): Promise<DerivedKeys> => {
     if (derived !== undefined) return derived;
     const pending = (async (): Promise<DerivedKeys> => {
       const master = secrets.masterSecret();
+      // The second factor's two keys come from EVO_AUTH_SECOND_FACTOR_KEY, never from the master secret (ARC-0111).
+      const factor = config.secondFactor.enabled ? secrets.secondFactorKey() : null;
       try {
-        const [macKey, flowKey, addressKey, emailKey] = await Promise.all([
+        const [macKey, flowKey, addressKey, emailKey, secondFactorSecretKey, backupCodeKey] = await Promise.all([
           deriveRefreshMacKey(master),
           deriveOAuthFlowKey(master),
           deriveClientAddressKey(master),
           emailRoutes ? deriveEmailChallengeKey(master) : undefined,
+          factor === null ? undefined : deriveSecondFactorSecretKey(factor),
+          factor === null ? undefined : deriveBackupCodeKey(factor),
         ]);
-        return Object.freeze(emailKey === undefined ? { macKey, flowKey, addressKey } : { macKey, flowKey, addressKey, emailKey });
+        return Object.freeze({
+          macKey,
+          flowKey,
+          addressKey,
+          ...(emailKey === undefined ? {} : { emailKey }),
+          ...(secondFactorSecretKey === undefined || backupCodeKey === undefined ? {} : { secondFactorSecretKey, backupCodeKey }),
+        });
       } finally {
         master.fill(0);
+        factor?.fill(0);
       }
     })();
     derived = pending;

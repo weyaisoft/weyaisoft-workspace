@@ -181,8 +181,20 @@ export type GetSelfOutcome =
       readonly user: SelfUser;
       readonly accounts: readonly SelfAccount[];
       readonly session: SessionSummary;
+      readonly secondFactor: SecondFactorView;
     }
   | { readonly outcome: "not_live" };
+
+/**
+ * What a read shows of a user's second factor (ARC-0122, review 16 section 13 points 13 and 22, section 15 point 7):
+ * whether a confirmed authenticator exists, how many backup codes are left (0 with none) and, only while there is one,
+ * enabledAt, when it was first confirmed. Never the secret, its sealed form, a code or a hash.
+ */
+export interface SecondFactorView {
+  readonly authenticator: boolean;
+  readonly backupCodesRemaining: number;
+  readonly enabledAt?: number;
+}
 
 /**
  * listSessions' answer. `found` lists at most the 100 most recently created live sessions of the caller's user, newest
@@ -266,6 +278,8 @@ export interface AdminUserView {
     /** Whether that password is turned off after 100 failed sign-ins in a row, until a reset by email; email accounts only. */
     readonly passwordDisabled?: boolean;
   })[];
+  /** The user's second factor as GET /me shows it (ARC-0122), enabledAt included, and nothing else of it. */
+  readonly secondFactor: SecondFactorView;
 }
 
 /** One live session as the admin sees it. */
@@ -784,6 +798,15 @@ export type ClaimEmailChallengeOutcome =
       readonly expiresAt: number;
     }
   | { readonly outcome: "notice"; readonly type: "existing_account_notice" | "password_disabled"; readonly emailLower: string }
+  | { readonly outcome: "notice"; readonly type: "second_factor_enabled"; readonly emailLower: string }
+  | { readonly outcome: "notice"; readonly type: "second_factor_removed"; readonly emailLower: string; readonly wording: "self" | "admin" }
+  | {
+      readonly outcome: "notice";
+      readonly type: "second_factor_changed";
+      readonly emailLower: string;
+      readonly wording: "authenticator" | "backup_codes";
+    }
+  | { readonly outcome: "notice"; readonly type: "backup_code_used"; readonly emailLower: string; readonly codesLeft: number }
   | { readonly outcome: "none" };
 
 /**
@@ -888,6 +911,86 @@ export type CompleteAddEmailOutcome =
 
 /** setDisplayName's answer: `updated`, or `not_found` for a missing or deleted user. */
 export type SetDisplayNameOutcome = { readonly outcome: "updated" } | { readonly outcome: "not_found" };
+
+// ---- The second factor (ARC-0115, review 16 sections 3, 4, 7 and 13 to 15) ----
+
+/**
+ * readSecondFactor's answer: the user's authenticator row as the route handler needs it to open the secret and match a
+ * code, or null for none. It carries the sealed secrets, which only the handler, which holds the key, can open; no
+ * view, event or log line ever carries them.
+ */
+export interface SecondFactorRow {
+  readonly secretSealed: string;
+  readonly confirmed: boolean;
+  readonly lastUsedStep: number | null;
+  readonly backupCodesRemaining: number;
+  readonly createdAt: number;
+  readonly confirmedAt?: number;
+  readonly pendingSecretSealed?: string;
+  readonly pendingCreatedAt?: number;
+}
+
+/**
+ * Who starts an authenticator's set-up. A signed-in person's route passes the session and reverification.maxAgeSeconds:
+ * the session must be live and recently verified, and the start uses the verification up. Set-up during sign-in
+ * (IMP-0112) passes the user the pending challenge names, which it has already proven; it checks no verification.
+ */
+export type SecondFactorStarter = { readonly sessionId: string; readonly maxAgeSeconds: number } | { readonly userId: string };
+
+/**
+ * startSecondFactor's answer. `started`: an unconfirmed authenticator was stored (the first, or in place of an earlier
+ * unconfirmed one), or, with `replacing` true, the new secret waits as the pending replacement of the confirmed one, which
+ * keeps working. `not_live`: the session is not live or the user is banned, deleted or missing; `reverification_required`:
+ * no recent verification. Only `started` writes.
+ */
+export type StartSecondFactorOutcome =
+  | { readonly outcome: "started"; readonly replacing: boolean }
+  | { readonly outcome: "not_live" }
+  | { readonly outcome: "reverification_required" };
+
+/**
+ * confirmSecondFactor's answer. `enabled`: the first authenticator is confirmed with its backup codes; `replaced`: the
+ * pending replacement became the working secret; `refused`: no such row, a secret that is not the one waiting (replaced
+ * by a later start), one more than an hour old, or a user who is banned or deleted.
+ */
+export type ConfirmSecondFactorOutcome = { readonly outcome: "enabled" } | { readonly outcome: "replaced" } | { readonly outcome: "refused" };
+
+/** acceptTotpStep's answer: `accepted` with the step written, or `refused` for a replayed or earlier step or no factor. */
+export type AcceptTotpStepOutcome = { readonly outcome: "accepted" } | { readonly outcome: "refused" };
+
+/** consumeBackupCode's answer: `used` with the codes left, or `refused` for a hash that is not among them or no factor. */
+export type ConsumeBackupCodeOutcome = { readonly outcome: "used"; readonly remaining: number } | { readonly outcome: "refused" };
+
+/**
+ * regenerateBackupCodes' answer: `regenerated`; `not_live` for a session that is not live; `not_found` for a user with no
+ * confirmed authenticator; `reverification_required` for no recent verification. Only `regenerated` writes.
+ */
+export type RegenerateBackupCodesOutcome =
+  | { readonly outcome: "regenerated" }
+  | { readonly outcome: "not_live" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "reverification_required" };
+
+/**
+ * Who removes a second factor. The person's own route passes the session and reverification.maxAgeSeconds: the session
+ * must be live and recently verified, and the verification is kept. The admin route passes the user and the admin as
+ * actorUserId; the command line passes the user and null. Neither checks a verification here: the admin route checks
+ * the admin's own (ARC-0119).
+ */
+export type SecondFactorRemover =
+  | { readonly sessionId: string; readonly maxAgeSeconds: number }
+  | { readonly userId: string; readonly actorUserId: string | null };
+
+/**
+ * removeSecondFactor's answer: `removed`; `not_found` for a missing or deleted user or one with no confirmed
+ * authenticator; `not_live` for the person's own session that is not live; `reverification_required` for no recent
+ * verification. Only `removed` writes.
+ */
+export type RemoveSecondFactorOutcome =
+  | { readonly outcome: "removed" }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "not_live" }
+  | { readonly outcome: "reverification_required" };
 
 /**
  * The flow functions, one per operation. The operations that act on a refresh value (completeSignIn for the replaced
@@ -1235,6 +1338,41 @@ export interface Operations {
   reverifyWithCode(tx: Transaction, proof: EmailCodeProof, sessionId: string): Promise<ReverifyByEmailOutcome>;
   /** POST /account/name's change (REQ-0177): sets the user's display name, already checked by isDisplayName. */
   setDisplayName(tx: Transaction, userId: string, displayName: string): Promise<SetDisplayNameOutcome>;
+  /** The user's authenticator row for the route handler, sealed secrets included, or null (ARC-0115). */
+  readSecondFactor(tx: Transaction, userId: string): Promise<SecondFactorRow | null>;
+  /**
+   * Stores a new sealed authenticator secret, unconfirmed, or as the pending replacement of a confirmed one; a session's
+   * start uses its recent verification up (ARC-0115).
+   */
+  startSecondFactor(tx: Transaction, starter: SecondFactorStarter, secretSealed: string): Promise<StartSecondFactorOutcome>;
+  /**
+   * Confirms the waiting secret `secretSealed` at the step its code matched: the first authenticator with its backup
+   * codes' hashes, or a replacement with null. `notify` is true while email.sender is set: the notice is started.
+   */
+  confirmSecondFactor(
+    tx: Transaction,
+    userId: string,
+    secretSealed: string,
+    step: number,
+    backupCodeHashes: readonly string[] | null,
+    notify: boolean,
+  ): Promise<ConfirmSecondFactorOutcome>;
+  /** Accepts a code's step for the confirmed secret `secretSealed` once, refusing it or an earlier one ever after. */
+  acceptTotpStep(tx: Transaction, userId: string, secretSealed: string, step: number): Promise<AcceptTotpStepOutcome>;
+  /** Uses up one backup code by its keyed hash, records backup_code_used and starts its notice. */
+  consumeBackupCode(tx: Transaction, userId: string, hash: string, notify: boolean): Promise<ConsumeBackupCodeOutcome>;
+  /** Replaces the backup codes' hashes, using the session's recent verification up. */
+  regenerateBackupCodes(
+    tx: Transaction,
+    sessionId: string,
+    hashes: readonly string[],
+    maxAgeSeconds: number,
+    notify: boolean,
+  ): Promise<RegenerateBackupCodesOutcome>;
+  /** Deletes the user's second factor and ends their other sessions (all of them for an admin or the command line). */
+  removeSecondFactor(tx: Transaction, remover: SecondFactorRemover, notify: boolean): Promise<RemoveSecondFactorOutcome>;
+  /** One run of the sweep of unconfirmed authenticators an hour old (ARC-0115). */
+  sweepSecondFactors(tx: Transaction): Promise<SweepOutcome>;
 }
 
 export type OperationName = keyof Operations;
@@ -1319,6 +1457,14 @@ export const OPERATION_NAMES = Object.freeze([
   "reverifyWithPassword",
   "reverifyWithCode",
   "setDisplayName",
+  "readSecondFactor",
+  "startSecondFactor",
+  "confirmSecondFactor",
+  "acceptTotpStep",
+  "consumeBackupCode",
+  "regenerateBackupCodes",
+  "removeSecondFactor",
+  "sweepSecondFactors",
 ] as const satisfies readonly OperationName[]);
 
 // Compile-time check that OPERATION_NAMES lists every operation: this fails to compile if one is missing.

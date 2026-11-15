@@ -5,20 +5,26 @@
 // the admin API does, including writing its user.updated delivery rows, and the app's hooks run. Nothing is delivered,
 // no job runs and no lease is taken: the command works while the server runs and while it is stopped, and the running
 // server's delivery loop and job runner do the rest.
+//
+// evo-auth-server users second-factor remove <id> (ARC-0119) removes the user's second factor through the server API's
+// removeSecondFactor: every session of the user ends with credential_removed, second_factor_removed is recorded with no
+// actor, and, while email.sender is set, the administrator's wording of the second_factor_removed notice is queued for
+// the user's email account, which the running server's job runner sends.
 
 import { createAuthApi } from "@evo-auth/core";
-import { openExistingDatabase, operationContext } from "./context.js";
+import { openExistingDatabase, operationContext, validatedConfig } from "./context.js";
 import type { CliIo } from "./main.js";
 import { loadServerOptions } from "./options.js";
 import { Refusal } from "./refusal.js";
 
-export type UsersAction = "ban" | "unban" | "delete";
+export type UsersAction = "ban" | "unban" | "delete" | "second-factor remove";
 
 export async function usersCommand(io: CliIo, action: UsersAction, id: string, optionsFile: string | undefined): Promise<void> {
   const loaded = await loadServerOptions(io.cwd, optionsFile);
   const adapter = openExistingDatabase(loaded, `users ${action}`);
   try {
-    const api = createAuthApi(adapter.operations(operationContext(loaded, adapter)));
+    // The config goes to the server API so removeSecondFactor knows whether a sender is set to send its notice.
+    const api = createAuthApi(adapter.operations(operationContext(loaded, adapter)), validatedConfig(loaded));
     const notFound = new Refusal(`No user has the id ${id}.`);
     switch (action) {
       case "ban": {
@@ -29,6 +35,11 @@ export async function usersCommand(io: CliIo, action: UsersAction, id: string, o
       case "unban": {
         if ((await api.unbanUser(id)).outcome === "not_found") throw notFound;
         io.out(`Lifted the ban on user ${id}. Sessions from before the ban stay ended.`);
+        return;
+      }
+      case "second-factor remove": {
+        if ((await api.removeSecondFactor(id)).outcome === "not_found") throw new Refusal(`User ${id} does not exist or has no second factor.`);
+        io.out(`Removed the second factor of user ${id}. Their sessions have ended, and the running server emails them that it was turned off.`);
         return;
       }
       case "delete": {

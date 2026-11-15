@@ -34,6 +34,7 @@ import { type ConnectionAddress, resolveClientAddress } from "../address/index.j
 import {
   ADMIN_ORGANIZATION_STORAGE_OPERATIONS,
   ADMIN_PASSKEY_STORAGE_OPERATIONS,
+  ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS,
   ADMIN_STORAGE_OPERATIONS,
   type AdminContext,
   type AdminRouteName,
@@ -63,6 +64,7 @@ import {
 import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
+import { SECOND_FACTOR_STORAGE_OPERATIONS, type SecondFactorRouteName, handleSecondFactor } from "../selfservice/second-factor.js";
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
 import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
@@ -108,6 +110,10 @@ export interface DerivedKeys {
   readonly addressKey: CryptoKey;
   /** deriveEmailChallengeKey: hashes email codes and link tokens (ARC-0095); made only while an email route is listed. */
   readonly emailKey?: CryptoKey;
+  /** deriveSecondFactorSecretKey: seals and opens authenticator secrets (ARC-0112); made only while secondFactor.enabled is on. */
+  readonly secondFactorSecretKey?: CryptoKey;
+  /** deriveBackupCodeKey: hashes backup codes (ARC-0114); made only while secondFactor.enabled is on. */
+  readonly backupCodeKey?: CryptoKey;
 }
 
 /** What createAuth builds once and the handler reads on every request. Nothing in it comes from a request. */
@@ -215,6 +221,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     signUp: config.emailAuth.signUp,
   });
   const anyEmailRoute = emailRoutes.code || emailRoutes.link || emailRoutes.password;
+  // With secondFactor.enabled off the second factor's paths are not in the table: every method on them is not found.
+  const secondFactorRoutes = config.secondFactor.enabled;
   // The sender every request uses unless the host adapter gives one: email.sender when it is a function.
   const configSender = typeof config.email.sender === "function" ? (config.email.sender as EmailSender) : undefined;
   const needsSender = config.email.sender !== null && configSender === undefined;
@@ -230,6 +238,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(anyEmailRoute ? [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS] : []),
       ...(emailRoutes.password ? PASSWORD_STORAGE_OPERATIONS : []),
+      ...(secondFactorRoutes ? SECOND_FACTOR_STORAGE_OPERATIONS : []),
+      ...(adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS : []),
     ]),
   ];
   // The full paths whose every response carries the hub's headers.
@@ -261,7 +271,17 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       return json(address.error);
     }
 
-    const match = matchPath(new URL(request.url), config.basePath, config.providers, adminRoutes, hubRoutes, passkeyRoutes, organizationRoutes, emailRoutes);
+    const match = matchPath(
+      new URL(request.url),
+      config.basePath,
+      config.providers,
+      adminRoutes,
+      hubRoutes,
+      passkeyRoutes,
+      organizationRoutes,
+      emailRoutes,
+      secondFactorRoutes,
+    );
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
     if (!route.methods.includes(request.method)) return json(new AuthError("method_not_allowed", { allow: route.methods }));
@@ -395,6 +415,19 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
           emailKey: keys.emailKey,
           pipeline,
           pepper: pieces.pepper,
+        });
+      }
+      case "secondFactorStart":
+      case "secondFactorConfirm":
+      case "secondFactorRegenerate":
+      case "secondFactorRemove": {
+        const { secondFactorSecretKey, backupCodeKey } = keys;
+        if (secondFactorSecretKey === undefined || backupCodeKey === undefined) throw new Error("auth.handler: the second-factor keys were not derived");
+        return handleSecondFactor(route.name satisfies SecondFactorRouteName, request, {
+          ...selfService(),
+          storage: storage as Parameters<typeof handleSecondFactor>[2]["storage"],
+          secretKey: secondFactorSecretKey,
+          backupCodeKey,
         });
       }
       default:

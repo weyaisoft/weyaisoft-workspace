@@ -33,6 +33,8 @@ import {
   redirectFallbackEvent,
   replacedSession,
   revokeReason,
+  secondFactorRemover,
+  secondFactorStarter,
   signInProfile,
 } from "./validators.js";
 
@@ -450,3 +452,53 @@ export const setDisplayName = mutation({
   args: { ...operationContext, userId: v.string(), displayName: v.string() },
   handler: (ctx, { settings, hooks, userId, displayName }) => flows.setDisplayName(mutationTransaction(ctx, settings, hooks), userId, displayName),
 });
+
+// Two-step sign-in (ARC-0115 to ARC-0119, review 16 sections 13 to 15). The route handler opens the sealed secret and
+// matches the code; a mutation receives the sealed secret, the matched step and the backup codes' keyed hashes, never
+// a secret or a code in the clear. The four that may start a notice take `emailJob`, the handle of the app's email job
+// action, or null when the app has no sender: a handle is the flow's `notify` set to true.
+export const startSecondFactor = mutation({
+  args: { ...operationContext, starter: secondFactorStarter, secretSealed: v.string() },
+  handler: (ctx, { settings, hooks, starter, secretSealed }) => flows.startSecondFactor(mutationTransaction(ctx, settings, hooks), starter, secretSealed),
+});
+
+export const confirmSecondFactor = mutation({
+  args: {
+    ...operationContext,
+    userId: v.string(),
+    secretSealed: v.string(),
+    step: v.number(),
+    backupCodeHashes: v.union(v.array(v.string()), v.null()),
+    emailJob: v.union(v.string(), v.null()),
+  },
+  handler: (ctx, { settings, hooks, userId, secretSealed, step, backupCodeHashes, emailJob }) =>
+    flows.confirmSecondFactor(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), userId, secretSealed, step, backupCodeHashes, emailJob !== null),
+});
+
+export const acceptTotpStep = mutation({
+  args: { ...operationContext, userId: v.string(), secretSealed: v.string(), step: v.number() },
+  handler: (ctx, { settings, hooks, userId, secretSealed, step }) => flows.acceptTotpStep(mutationTransaction(ctx, settings, hooks), userId, secretSealed, step),
+});
+
+export const consumeBackupCode = mutation({
+  args: { ...operationContext, userId: v.string(), hash: v.string(), emailJob: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, userId, hash, emailJob }) =>
+    flows.consumeBackupCode(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), userId, hash, emailJob !== null),
+});
+
+export const regenerateBackupCodes = mutation({
+  args: { ...operationContext, sessionId: v.string(), hashes: v.array(v.string()), maxAgeSeconds: v.number(), emailJob: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, sessionId, hashes, maxAgeSeconds, emailJob }) =>
+    flows.regenerateBackupCodes(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), sessionId, hashes, maxAgeSeconds, emailJob !== null),
+});
+
+export const removeSecondFactor = mutation({
+  args: { ...operationContext, remover: secondFactorRemover, emailJob: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, remover, emailJob }) =>
+    flows.removeSecondFactor(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), remover, emailJob !== null),
+});
+
+/** The transaction extras of a mutation that may start a notice: the email job's handle when there is one. */
+function notifyExtras(emailJob: string | null): { readonly emailJob?: string } {
+  return emailJob === null ? {} : { emailJob };
+}

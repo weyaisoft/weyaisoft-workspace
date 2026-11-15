@@ -10,6 +10,9 @@
 //   - no message says whether an address has an account, apart from existing_account_notice and password_disabled,
 //     each sent to that address.
 // An override is the app's own function and must escape what it puts in its HTML.
+// The four second-factor notices (review 16 sections 13 to 15, REQ-0159) are drawn in the same frame: their heading is
+// their subject line, their body the ruled words as one paragraph, with no closing line under it, and a link to the
+// sign-in page on all but second_factor_enabled.
 // The built-in HTML follows the approved mockup's E states (PRD/mockups/REQ-0163.html, review 15 section 5): one shared
 // frame (the app's name over a rule, a heading, a sentence, the code in a box, the button, the address written out,
 // the expiry and a closing line), which each type fills with its own words.
@@ -28,16 +31,35 @@ export const EMAIL_MESSAGE_TYPES = Object.freeze([
   "password_disabled",
   "reverify",
   "invitation",
+  "second_factor_enabled",
+  "second_factor_removed",
+  "backup_code_used",
+  "second_factor_changed",
 ] as const);
 export type EmailMessageType = (typeof EMAIL_MESSAGE_TYPES)[number];
 
 /** The notices: they carry no code and no link that expires, so they have no expiresAt. */
-const NOTICE_TYPES: readonly EmailMessageType[] = Object.freeze(["existing_account_notice", "password_disabled"]);
+const NOTICE_TYPES: readonly EmailMessageType[] = Object.freeze([
+  "existing_account_notice",
+  "password_disabled",
+  "second_factor_enabled",
+  "second_factor_removed",
+  "backup_code_used",
+  "second_factor_changed",
+]);
+
+/**
+ * Which wording a second-factor notice takes (review 16 sections 13 to 15): second_factor_removed for the person's own
+ * removal (`self`) or an administrator's or the command line's (`admin`); second_factor_changed for a replaced
+ * authenticator (`authenticator`) or new backup codes (`backup_codes`).
+ */
+export type SecondFactorNoticeWording = "self" | "admin" | "authenticator" | "backup_codes";
 
 /**
  * What the app's sender receives. `code` and `url` are present only in the messages that carry them; `expiresAt` is when
- * the code, link or invitation stops working, in milliseconds since the epoch, and is absent only on the two notices,
- * existing_account_notice and password_disabled, which carry neither a code nor a link (review 15 section 5). The code and the URL are secrets until
+ * the code, link or invitation stops working, in milliseconds since the epoch, and is absent only on the notices,
+ * existing_account_notice, password_disabled and the four second-factor notices, which carry no code and nothing that
+ * expires (review 15 section 5, review 16 sections 13 and 14). The code and the URL are secrets until
  * used: a sender must not log them.
  */
 export interface EmailMessage {
@@ -78,6 +100,10 @@ export interface EmailTemplateContext {
   readonly organizationName?: string;
   /** The display name of the person who made the invitation, when it is known. Text, not HTML. */
   readonly inviterName?: string;
+  /** Which wording a second_factor_removed or second_factor_changed notice takes; absent on every other type. */
+  readonly wording?: SecondFactorNoticeWording;
+  /** The backup codes left, on a backup_code_used notice only. */
+  readonly codesLeft?: number;
 }
 
 /** One template's parts; each that is given replaces the built-in part of the same name, and only that one. */
@@ -105,6 +131,10 @@ export interface EmailMessageInput {
   readonly now: number;
   readonly organizationName?: string;
   readonly inviterName?: string;
+  /** second_factor_removed's and second_factor_changed's wording; required for those two and refused on every other type. */
+  readonly wording?: SecondFactorNoticeWording;
+  /** backup_code_used's count of codes left; required for it and refused on every other type. */
+  readonly codesLeft?: number;
 }
 
 const HTML_ESCAPES: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -134,11 +164,23 @@ interface Words {
   readonly button: string;
   /** What stops working, for the expiry sentence: "The code and the link", "The invitation". */
   readonly expiring?: string;
-  /** The last line: why the email came and what to do if it was not asked for. */
+  /**
+   * The last line: why the email came and what to do if it was not asked for. Empty for the second-factor notices, whose
+   * ruled body is the lead whole, so the footer is left out.
+   */
   readonly closing: string;
 }
 
 const IGNORE = "If you didn’t ask for this, you can ignore this email.";
+
+/** The button of a second-factor notice that links to the sign-in page. */
+const SIGN_IN_PAGE = "Open the sign-in page";
+
+/** backup_code_used's count sentence (review 16 section 14 point 13). */
+function codesLeftSentence(left: number): string {
+  if (left === 0) return "No codes are left. Create new backup codes from your account page.";
+  return left === 1 ? "1 code is left." : `${left} codes are left.`;
+}
 
 /** What a message's code and link are called in its expiry sentence. */
 function codeAndLinkName(context: EmailTemplateContext): string {
@@ -221,6 +263,50 @@ function wordsOf(context: EmailTemplateContext): Words {
         expiring,
         closing: "If you didn’t ask for this, someone else may be signed in to your account. Don’t share this code, and sign out your other devices from your account page.",
       };
+    case "second_factor_enabled": {
+      // The words of review 16 section 13 point 3; the heading is the subject line (section 15 point 4); no link.
+      const subject = `Two-step sign-in is on for your ${app} account`;
+      return {
+        subject,
+        heading: subject,
+        lead: `Two-step sign-in was turned on for your ${app} account. Signing in now asks for a code from your authenticator app. If you didn’t do this, reset your password and contact whoever runs ${app}.`,
+        button: SIGN_IN_PAGE,
+        closing: "",
+      };
+    }
+    case "second_factor_removed": {
+      // Review 16 section 13 point 3 and section 14 points 14 and 15: the person's own removal, or an administrator's or
+      // the command line's, which says so and that every device was signed out.
+      const subject = `Two-step sign-in was turned off for your ${app} account`;
+      const statement =
+        context.wording === "admin"
+          ? `Two-step sign-in was turned off for your ${app} account by an administrator. You were signed out on every device.`
+          : `Two-step sign-in was turned off for your ${app} account. Your other devices were signed out.`;
+      const lead = `${statement} If you didn’t expect this, reset your password and turn two-step sign-in on again.`;
+      return { subject, heading: subject, lead, button: SIGN_IN_PAGE, closing: "" };
+    }
+    case "backup_code_used": {
+      // Review 16 section 13 point 3 and section 14 point 13; the count is the one when the code was used (section 15 point 5).
+      const subject = `A backup code was used for your ${app} account`;
+      return {
+        subject,
+        heading: subject,
+        lead: `A backup code was used to sign in to your ${app} account or confirm it’s you. ${codesLeftSentence(context.codesLeft ?? 0)} If this wasn’t you, reset your password and create new backup codes.`,
+        button: SIGN_IN_PAGE,
+        closing: "",
+      };
+    }
+    case "second_factor_changed": {
+      // Review 16 section 14 point 17, with the link of section 15 point 4.
+      const subject = `Two-step sign-in was changed for your ${app} account`;
+      return {
+        subject,
+        heading: subject,
+        lead: `${context.wording === "backup_codes" ? "New backup codes were made; the old ones no longer work." : "Your authenticator app was replaced."} If this wasn’t you, reset your password and contact whoever runs ${app}.`,
+        button: SIGN_IN_PAGE,
+        closing: "",
+      };
+    }
     case "invitation": {
       const organization = context.organizationName ?? "an organisation";
       const inviter = context.inviterName?.trim() ? context.inviterName : null;
@@ -269,7 +355,7 @@ function builtInText(context: EmailTemplateContext, words: Words): string {
   if (context.url !== undefined) out.push("", linkIntroOf(context, words) ?? `${words.button}:`, context.url);
   const expiry = expirySentence(context, words);
   if (expiry !== null) out.push("", expiry);
-  out.push("", words.closing);
+  if (words.closing !== "") out.push("", words.closing);
   return `${out.join("\n")}\n`;
 }
 
@@ -344,7 +430,7 @@ function builtInHtml(context: EmailTemplateContext, words: Words): string {
   }
   const expiry = expirySentence(context, words);
   if (expiry !== null) rows.push(quiet(expiry));
-  rows.push(footer(words.closing));
+  if (words.closing !== "") rows.push(footer(words.closing));
   return [
     '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"></head>',
     `<body style="margin:0;padding:0;background-color:${PAPER};">`,
@@ -370,7 +456,16 @@ export function buildEmailMessage(input: EmailMessageInput, templates: EmailTemp
   // A notice has no code or link, so nothing of it expires; every other type has an expiry.
   const notice = NOTICE_TYPES.includes(input.type);
   if (notice ? input.expiresAt !== undefined : typeof input.expiresAt !== "number") {
-    throw new TypeError("buildEmailMessage: expiresAt is given for every type but existing_account_notice and password_disabled");
+    throw new TypeError("buildEmailMessage: expiresAt is given for every type but the notices, which carry nothing that expires");
+  }
+  const worded = input.type === "second_factor_removed" || input.type === "second_factor_changed";
+  const wordings: readonly SecondFactorNoticeWording[] = input.type === "second_factor_removed" ? ["self", "admin"] : ["authenticator", "backup_codes"];
+  if (worded ? input.wording === undefined || !wordings.includes(input.wording) : input.wording !== undefined) {
+    throw new TypeError("buildEmailMessage: wording is given for second_factor_removed and second_factor_changed only, as one of theirs");
+  }
+  const counted = input.type === "backup_code_used";
+  if (counted ? !Number.isSafeInteger(input.codesLeft) || (input.codesLeft as number) < 0 : input.codesLeft !== undefined) {
+    throw new TypeError("buildEmailMessage: codesLeft is given for backup_code_used only, as a whole number from 0");
   }
   const expiresAt = input.expiresAt;
   const context: EmailTemplateContext = Object.freeze({
@@ -382,6 +477,8 @@ export function buildEmailMessage(input: EmailMessageInput, templates: EmailTemp
     ...(expiresAt === undefined ? {} : { expiresAt, expiresInMinutes: minutesLeft(expiresAt, input.now) }),
     ...(input.organizationName === undefined ? {} : { organizationName: input.organizationName }),
     ...(input.inviterName === undefined ? {} : { inviterName: input.inviterName }),
+    ...(input.wording === undefined ? {} : { wording: input.wording }),
+    ...(input.codesLeft === undefined ? {} : { codesLeft: input.codesLeft }),
   });
   const words = wordsOf(context);
   const override = templates?.[input.type];

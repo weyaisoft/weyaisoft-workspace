@@ -3,10 +3,13 @@
 // server's operation context, so a ban writes its user.updated delivery row for each endpoint, without needing the
 // endpoint's secret, and sends nothing. No command takes the lease, runs a job or starts the delivery loop; each works
 // while a server holds the lease and while none runs. An unknown id prints that and exits 1.
+// TST-0184 (the command line): users second-factor remove ends every session of the user, records second_factor_removed
+// with no actor and, while email.sender is set, queues the administrator's notice for the running server to send.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { memorySender } from "@evo-auth/core/testing";
 import { openSqliteStorage } from "../../src/storage/adapter.js";
 import { context, secondConnection } from "../storage/support.js";
 import { GITHUB, signIn, startReceiver } from "../webhooks/support.js";
@@ -127,6 +130,79 @@ describe("evo-auth-server users", () => {
     expect(result.err).toBe("");
     expect((await userRow(live, id)).bannedAt).not.toBeNull();
     expect(deliveries(live)).toEqual([{ endpointId: "app", type: "user.updated", state: "pending", attempts: 0 }]);
+  });
+
+  it("removes a user's second factor: every session ends, no actor is recorded, and the notice is queued for the running server", async () => {
+    const live = await liveProject({ config: { email: { sender: memorySender() } }, webhooks: [{ id: "app", url: "http://127.0.0.1:9/hook" }] });
+    const address = "ada@example.com";
+    const adapter = openSqliteStorage({ path: live.database });
+    let id: string;
+    let sessions: string[];
+    try {
+      const storage = adapter.operations(context());
+      const first = await signIn(storage, GITHUB);
+      const second = await signIn(storage, GITHUB);
+      id = first.userId;
+      sessions = [first.sessionId, second.sessionId];
+      await adapter.transact(context(), async (tx) => {
+        const now = tx.now();
+        await tx.insert("accounts", { userId: id, provider: "email", providerUserId: address, login: address, linkedAt: now, email: address, emailVerified: true, emailLower: address });
+        await tx.insert("secondFactors", {
+          userId: id,
+          kind: "totp",
+          secretSealed: Buffer.alloc(55, 7).toString("base64url"),
+          lastUsedStep: 1,
+          confirmedAt: now,
+          backupCodeHashes: [],
+          createdAt: now,
+        });
+      });
+    } finally {
+      await adapter.close();
+    }
+    const jobsBefore = count(live, "jobs");
+
+    const removed = await runWith(live.dir, { env: live.env }, "users", "second-factor", "remove", id);
+    expect(removed).toEqual({
+      code: 0,
+      out: `Removed the second factor of user ${id}. Their sessions have ended, and the running server emails them that it was turned off.`,
+      err: "",
+    });
+    expect(count(live, "secondFactors")).toBe(0);
+    const reader = openSqliteStorage({ path: live.database });
+    try {
+      const storage = reader.operations(context());
+      for (const sessionId of sessions) expect((await storage.checkSession(sessionId)).outcome, sessionId).not.toBe("live");
+    } finally {
+      await reader.close();
+    }
+    const events = secondConnection(live.database)
+      .all(`SELECT "doc" FROM "authEvents" ORDER BY "seq"`, [])
+      .map((row) => JSON.parse(String(row["doc"])) as { type: string; reason?: string; actorUserId?: string });
+    const removal = events.find((event) => event.type === "second_factor_removed");
+    expect(removal).toBeDefined();
+    expect(removal?.actorUserId).toBeUndefined();
+    expect(events.find((event) => event.type === "session_revoked")?.reason).toBe("credential_removed");
+    const notices = secondConnection(live.database)
+      .all(`SELECT "doc" FROM "emailChallenges"`, [])
+      .map((row) => JSON.parse(String(row["doc"])) as { purpose: string; emailLower: string; codeHash?: string });
+    expect(notices).toEqual([expect.objectContaining({ purpose: "second_factor_removed_by_admin", emailLower: address })]);
+    expect(notices[0]?.codeHash).toBeUndefined();
+    // The factor is not in the user payload: no webhook delivery is written for its removal.
+    expect(deliveries(live)).toEqual([]);
+    // The send is left for the running server's job runner: a job row is written, nothing runs, no lease is taken.
+    expect(count(live, "jobs")).toBeGreaterThan(jobsBefore);
+    expect(count(live, "runner_lease")).toBe(0);
+
+    const again = await runWith(live.dir, { env: live.env }, "users", "second-factor", "remove", id);
+    expect(again).toEqual({ code: 1, out: "", err: `User ${id} does not exist or has no second factor.` });
+  });
+
+  it("refuses users second-factor without remove or with another word as a usage error", async () => {
+    const live = await liveProject();
+    expect((await runWith(live.dir, { env: live.env }, "users", "second-factor")).code).toBe(2);
+    expect((await runWith(live.dir, { env: live.env }, "users", "second-factor", "wipe", "someone")).code).toBe(2);
+    expect((await runWith(live.dir, { env: live.env }, "users", "second-factor", "remove")).code).toBe(2);
   });
 
   it("refuses a path with no database file, and does not create one", async () => {

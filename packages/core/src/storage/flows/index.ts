@@ -18,6 +18,7 @@ import * as purge from "./purge.js";
 import * as ratelimit from "./ratelimit.js";
 import * as reverify from "./reverify.js";
 import * as revoke from "./revoke.js";
+import * as secondFactor from "./second-factor.js";
 import * as session from "./session.js";
 import * as signin from "./signin.js";
 import { isNotBuilt } from "./not-built.js";
@@ -84,6 +85,16 @@ export const FLOW_FAMILIES = Object.freeze({
     "changePassword",
     "completeAddEmail",
     "setDisplayName",
+  ] as const),
+  secondFactor: Object.freeze([
+    "readSecondFactor",
+    "startSecondFactor",
+    "confirmSecondFactor",
+    "acceptTotpStep",
+    "consumeBackupCode",
+    "regenerateBackupCodes",
+    "removeSecondFactor",
+    "sweepSecondFactors",
   ] as const),
 });
 
@@ -174,6 +185,14 @@ export const flows: Operations = Object.freeze({
   changePassword: password.changePassword,
   completeAddEmail: password.completeAddEmail,
   setDisplayName: password.setDisplayName,
+  readSecondFactor: secondFactor.readSecondFactor,
+  startSecondFactor: secondFactor.startSecondFactor,
+  confirmSecondFactor: secondFactor.confirmSecondFactor,
+  acceptTotpStep: secondFactor.acceptTotpStep,
+  consumeBackupCode: secondFactor.consumeBackupCode,
+  regenerateBackupCodes: secondFactor.regenerateBackupCodes,
+  removeSecondFactor: secondFactor.removeSecondFactor,
+  sweepSecondFactors: secondFactor.sweepSecondFactors,
 });
 
 /** True when the operation's flow function is no longer a stub. */

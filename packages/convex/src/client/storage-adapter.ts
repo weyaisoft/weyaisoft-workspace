@@ -21,7 +21,9 @@
 // The email job (review 15 section 5, the code route's timing): startEmailChallenge passes the component the handle of
 // the app's email job action, which the caller gives as `emailJob`, so the component's mutation can schedule it with
 // the challenge's id; without it startEmailChallenge is refused before anything is sent. claimEmailChallenge is what
-// that action calls. startAddEmail and startReverifyCode schedule the same job, so they need the same handle.
+// that action calls. startAddEmail and startReverifyCode schedule the same job, so they need the same handle. The four
+// second-factor writes that may start a notice (confirmSecondFactor, consumeBackupCode, regenerateBackupCodes and
+// removeSecondFactor) pass the handle when the flow is told to notify, and null otherwise.
 //
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
@@ -80,6 +82,8 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
     }
     return emailJob();
   };
+  /** A notifying second-factor write's handle: the email job's when it is to notify, null when it is not. */
+  const noticeJob = async (operation: string, notify: boolean): Promise<string | null> => (notify === true ? jobHandle(operation) : null);
   return Object.freeze({
     ...serverOperations(component, binding),
     completeSignIn: (profile, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
@@ -270,6 +274,36 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       binding.mutate("reverifyWithPassword", mutations.reverifyWithPassword, { sessionId, accountId, verifiedHash }),
     reverifyWithCode: (proof, sessionId) => binding.mutate("reverifyWithCode", mutations.reverifyWithCode, { proof: plainCodeProof(proof), sessionId }),
     setDisplayName: (userId, displayName) => binding.mutate("setDisplayName", mutations.setDisplayName, { userId, displayName }),
+    readSecondFactor: (userId) => binding.query(queries.readSecondFactor, { userId }),
+    startSecondFactor: (starter, secretSealed) =>
+      binding.mutate("startSecondFactor", mutations.startSecondFactor, {
+        starter: "sessionId" in starter ? { sessionId: starter.sessionId, maxAgeSeconds: starter.maxAgeSeconds } : { userId: starter.userId },
+        secretSealed,
+      }),
+    confirmSecondFactor: async (userId, secretSealed, step, backupCodeHashes, notify) =>
+      binding.mutate("confirmSecondFactor", mutations.confirmSecondFactor, {
+        userId,
+        secretSealed,
+        step,
+        backupCodeHashes: backupCodeHashes === null ? null : [...backupCodeHashes],
+        emailJob: await noticeJob("confirmSecondFactor", notify),
+      }),
+    acceptTotpStep: (userId, secretSealed, step) => binding.mutate("acceptTotpStep", mutations.acceptTotpStep, { userId, secretSealed, step }),
+    consumeBackupCode: async (userId, hash, notify) =>
+      binding.mutate("consumeBackupCode", mutations.consumeBackupCode, { userId, hash, emailJob: await noticeJob("consumeBackupCode", notify) }),
+    regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
+      binding.mutate("regenerateBackupCodes", mutations.regenerateBackupCodes, {
+        sessionId,
+        hashes: [...hashes],
+        maxAgeSeconds,
+        emailJob: await noticeJob("regenerateBackupCodes", notify),
+      }),
+    removeSecondFactor: async (remover, notify) =>
+      binding.mutate("removeSecondFactor", mutations.removeSecondFactor, {
+        remover: "sessionId" in remover ? { sessionId: remover.sessionId, maxAgeSeconds: remover.maxAgeSeconds } : { userId: remover.userId, actorUserId: remover.actorUserId },
+        emailJob: await noticeJob("removeSecondFactor", notify),
+      }),
+    sweepSecondFactors: () => internalJob("sweepSecondFactors"),
     sweepEmailChallenges: () => internalJob("sweepEmailChallenges"),
     organizationCleanupBatch: () => internalJob("organizationCleanupBatch"),
     cleanupBatch: () => internalJob("cleanupBatch"),

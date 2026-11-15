@@ -124,3 +124,10 @@ export const readPassword = query({
   args: { emailLower: v.string() },
   handler: (ctx, { emailLower }) => flows.readPassword(queryTransaction(ctx), emailLower),
 });
+
+// The user's authenticator row for the route handler, sealed secrets included (ARC-0115): only the app's server code
+// can call a component function, and the handler opens the secret in its own memory.
+export const readSecondFactor = query({
+  args: { userId: v.string() },
+  handler: (ctx, { userId }) => flows.readSecondFactor(queryTransaction(ctx), userId),
+});

@@ -82,7 +82,8 @@ export interface RegisterRoutesOptions extends EvoAuthOptions {
   /**
    * A reference to the app's action that createEmailJob(components.evoauth, { config }) made, such as
    * internal.auth.emailJob. Needed while emailAuth.code, emailAuth.link or emailAuth.password is true: the routes that send
-   * a code or a link (sign-in, sign-up, password reset and adding an address) schedule it with the challenge's id.
+   * a code or a link (sign-in, sign-up, password reset and adding an address) schedule it with the challenge's id. Needed
+   * too while secondFactor.enabled is true and email.sender is set: the second factor's notices are sent by it.
    */
   readonly emailJob?: FunctionReference<"action", "internal">;
 }
@@ -198,6 +199,8 @@ function readEmailJob(emailJob: unknown, config: AuthConfig): FunctionReference<
     config.emailAuth.code ? "emailAuth.code" : null,
     config.emailAuth.link ? "emailAuth.link" : null,
     config.emailAuth.password ? "emailAuth.password" : null,
+    // The second factor's notices are sent by the same job, while there is a sender to send them (ARC-0119).
+    config.secondFactor.enabled && config.email.sender !== null ? "secondFactor.enabled" : null,
   ].filter((flag) => flag !== null);
   if (emailJob === undefined) {
     if (flags.length > 0) {

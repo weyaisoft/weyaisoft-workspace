@@ -53,6 +53,17 @@ describe("publicConfig", () => {
     expect(Object.keys(off).sort()).toEqual(TEN);
   });
 
+  it("carries secondFactor { enabled, required } while it is on, and leaves the key out while it is off (ARC-0111)", () => {
+    const on = publicConfig(make({ secondFactor: { enabled: true } }));
+    expect(on.secondFactor).toEqual({ enabled: true, required: false });
+    expect(Object.isFrozen(on.secondFactor)).toBe(true);
+    expect(Object.keys(on).sort()).toEqual([...TEN, "secondFactor"].sort());
+    expect(publicConfig(make({ secondFactor: { enabled: true, required: true } })).secondFactor).toEqual({ enabled: true, required: true });
+    const off = publicConfig(make({}));
+    expect("secondFactor" in off).toBe(false);
+    expect(Object.keys(off).sort()).toEqual(TEN);
+  });
+
   it("carries appName as the config gives it, and null while it is unset", () => {
     expect(publicConfig(make({ appName: "Fernhill" })).appName).toBe("Fernhill");
     expect(publicConfig(make({ appName: "Fernhill" })).signInUrl).toBe("/sign-in");
