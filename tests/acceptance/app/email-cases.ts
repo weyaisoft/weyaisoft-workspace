@@ -14,6 +14,15 @@ interface Fixtures {
   readonly context: BrowserContext;
   readonly newContext: (options?: BrowserContextOptions) => Promise<BrowserContext>;
   readonly browserName: string;
+  readonly guards: { readonly allowed: RegExp[] }[];
+}
+
+/**
+ * The refused code or link a case sends on purpose answers 400, which each engine also prints as a failed load: those
+ * lines are expected, in every context the case has opened so far.
+ */
+function refusalsExpected(guards: Fixtures["guards"]): void {
+  for (const guard of guards) guard.allowed.push(/status of 400\b/);
 }
 
 // The fixtures each stack's test object gives; the cases use only these.
@@ -22,7 +31,7 @@ type AnyTest = TestType<any, any>;
 
 export function emailSignInCases(test: AnyTest, label: string): void {
   test.describe(`${label}: signing in by email`, () => {
-    test(`${label}: a code read from the mailbox page signs the person in, and the used code is refused`, async ({ page, context, browserName }: Fixtures) => {
+    test(`${label}: a code read from the mailbox page signs the person in, and the used code is refused`, async ({ page, context, browserName, guards }: Fixtures) => {
       const address = emailOf("code", browserName);
       await askForEmail(page, address);
       expect(await hasSession(page)).toBe(false);
@@ -33,10 +42,11 @@ export function emailSignInCases(test: AnyTest, label: string): void {
       await settle(page);
       expect(await hasSession(page)).toBe(true);
       // The code has been used: sent again it is refused.
+      refusalsExpected(guards);
       expect(await postCode(page, message.code as string)).toBe(400);
     });
 
-    test(`${label}: the link signs the person in only when its button is pressed, and the used link no longer works`, async ({ page, context, browserName }: Fixtures) => {
+    test(`${label}: the link signs the person in only when its button is pressed, and the used link no longer works`, async ({ page, context, browserName, guards }: Fixtures) => {
       const address = emailOf("link", browserName);
       await askForEmail(page, address);
       const message = await readMailbox(context, address);
@@ -51,17 +61,19 @@ export function emailSignInCases(test: AnyTest, label: string): void {
       await landing.close();
 
       // The same link again: used, so it no longer works.
+      refusalsExpected(guards);
       const again = await openLink(context, message.url as string);
       await again.getByRole("button", { name: "Finish signing in" }).click();
       await expect(again.getByRole("heading", { name: "This link no longer works" })).toBeVisible();
       await again.close();
     });
 
-    test(`${label}: a link opened in another browser says to open it where the address was entered and signs nobody in`, async ({ page, context, newContext, browserName }: Fixtures) => {
+    test(`${label}: a link opened in another browser says to open it where the address was entered and signs nobody in`, async ({ page, context, newContext, browserName, guards }: Fixtures) => {
       const address = emailOf("other", browserName);
       await askForEmail(page, address);
       const message = await readMailbox(context, address);
       const elsewhere = await newContext();
+      refusalsExpected(guards);
       const landing = await openLink(elsewhere, message.url as string);
       await landing.getByRole("button", { name: "Finish signing in" }).click();
       await expect(landing.getByRole("heading", { name: "Open the link where you asked" })).toBeVisible();
@@ -72,8 +84,9 @@ export function emailSignInCases(test: AnyTest, label: string): void {
       await expect(accountMenuOf(page, address)).toBeVisible({ timeout: 30_000 });
     });
 
-    test(`${label}: five wrong codes void the challenge, so the right code is refused after them`, async ({ page, context, browserName }: Fixtures) => {
+    test(`${label}: five wrong codes void the challenge, so the right code is refused after them`, async ({ page, context, browserName, guards }: Fixtures) => {
       const address = emailOf("void", browserName);
+      refusalsExpected(guards);
       await askForEmail(page, address);
       const message = await readMailbox(context, address);
       const wrong = otherCode(message.code as string);
