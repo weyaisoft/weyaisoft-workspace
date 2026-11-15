@@ -57,16 +57,17 @@ export function machineBindings(image: AppImage) {
 }
 
 // lifecycle.runs_hidden (goal 2, TST-0013): the runtime reads no clock; a run's recorded time is the host's to give. So
-// each program with a timed rule, a cycle or a timer, or the clock op, in it or in a program it uses, runs on a host
-// clock of its own, which every session reads and the app keeps across sessions. It is evaluated at its clock's time
+// each program with a timed rule, a cycle or a timer, or the clock op or a cache (BRN-0120), in it or in a program it uses,
+// runs on a host clock of its own, which every session reads and the app keeps across sessions. It is evaluated at its clock's time
 // whenever it is read. While the frame draws its outputs (watch: its status or count, or a content port bound to one),
 // it is also evaluated at each of its own steps: its clock's origin plus a whole number of its shortest duration_ms (a
-// second for the clock op, which shows the time to the second), so the first comes at the next step, not a period after
+// second for the clock op, which shows the time to the second, and for a cache, whose kept value ages out on that
+// second), so the first comes at the next step, not a period after
 // the watch began; a change tells only its watchers. Nothing evaluates a program nobody draws. While the program's
 // capsule, or a capsule it lives in by home, resolves placement.shown false, its clock runs on when its
 // lifecycle.runs_hidden resolves true, so restored it shows where its logic has got to; when that resolves false (the
 // catalogue's default) its clock stops, so restored it resumes where it paused. A program whose only time-keeping is the
-// clock op never pauses: what it shows is the time now. A new session (a store refresh's, Hide's and Restore's included)
+// clock op or a cache never pauses: what it shows is the time now, and a cached value ages with the data it stands for. A new session (a store refresh's, Hide's and Restore's included)
 // first evaluates it at its clock's origin, so a cycle walks on exactly from where it started. A program's own timer
 // rule is a lasting value the page keeps on the device (its next due time on the program's clock), so a new session keeps
 // its phase, and so does a reload unless its clock had paused (a reload starts the clocks again); it shows due only at its
@@ -104,12 +105,14 @@ export interface HostClock {
   app?: string
 }
 const TIMED = new Set(['cycle', 'timer'])
-// The step of a program that reads the clock op: it shows the time to the second.
+// The step of a program that reads the clock op (it shows the time to the second) or keeps a value in a cache (the value
+// ages out within a second of its max_age_ms).
 const CLOCK_STEP = 1000
+const WALL = new Set(['clock', 'cache'])
 // The longest wait setTimeout keeps: a longer one fires at once, so a wake further off waits this long and again.
 const LONGEST_WAIT = 2 ** 31 - 1
 
-// Each timed program: the shortest step among its timed rules, and whether the clock op is its only time-keeping.
+// Each timed program: the shortest step among its timed rules, and whether the clock op or a cache is its only time-keeping.
 function timing(image: AppImage): Map<string, { every: number; wall: boolean }> {
   const programs = (image as unknown as { programs?: Record<string, { order?: { capsule: string }[] }> }).programs ?? {}
   const walk = (program: string, seen: Set<string>): { least?: number; ruled: boolean } => {
@@ -127,7 +130,7 @@ function timing(image: AppImage): Map<string, { every: number; wall: boolean }> 
       } else if (TIMED.has(op?.name as string) && typeof every === 'number' && Number.isSafeInteger(every) && every >= 1) {
         ms = every
         ruled = true
-      } else if (op?.name === 'clock') ms = CLOCK_STEP
+      } else if (WALL.has(op?.name as string)) ms = CLOCK_STEP
       if (ms !== undefined && (least === undefined || ms < least)) least = ms
     }
     return { least, ruled }
@@ -173,12 +176,17 @@ export function machineInputs(image: AppImage): string {
 }
 
 // What a session opens from a compiled image (givenImage), as text: the store re-emits its image after every save, the
-// same text when the save changed only stored values (a stored layer holds no value), so two compiled images with the
-// same source open the same session (goal 27d, TST-0020). Worked out once per compiled image.
+// same text when the save changed only stored values (a stored layer holds no value) but for the world revision it was
+// emitted at, which only a run's trace names, so two compiled images with the same source open the same session (goal
+// 27d, TST-0020). A save of a person or world value keeps the session, so what its programs keep (a cache's last value,
+// BRN-0120) lasts. Worked out once per compiled image.
 const sources = new WeakMap<AppImage, string>()
 export function compiledSource(compiled: AppImage): string {
   let source = sources.get(compiled)
-  if (source === undefined) sources.set(compiled, source = JSON.stringify(givenImage(compiled)))
+  if (source === undefined) {
+    const { world_revision: _, ...opened } = givenImage(compiled) as Record<string, unknown>
+    sources.set(compiled, source = JSON.stringify(opened))
+  }
   return source
 }
 
