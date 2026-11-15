@@ -16,10 +16,6 @@
     "intent": "Explain the capsule the help key was pressed on.",
     "description": "The Help dialog: the capsule's title, its help text (or its intent when it has none) and the actions it can take. The keymap's help action opens it, about the capsule it was raised on."
   },
-  "home": {
-    "capsule": "cas.app",
-    "host": "contents"
-  },
   "ports": [
     {
       "name": "title",

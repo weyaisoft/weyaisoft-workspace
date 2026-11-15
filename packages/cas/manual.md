@@ -214,34 +214,6 @@
 
 ## Capsules
 
-### cas.about
-
-- Type: panel
-- Title: About
-- Intent: Say what this app is and what it was built against.
-- Description: The About dialog: the app's title and description, the core and setting catalogue it was built against, its schema index and how many capsules it has. The app's brand opens it, about the app drawn.
-
-### cas.about.description
-
-- Type: text
-- Title: What it is
-- Intent: Say what the app does.
-- Description: The app's description, shown while it has one.
-
-### cas.about.facts
-
-- Type: text
-- Title: Build
-- Intent: List the build the app was made against.
-- Description: The core and setting catalogue versions, the first twelve characters of the schema index and the capsule count.
-
-### cas.about.name
-
-- Type: text
-- Title: App
-- Intent: Name the app.
-- Description: The app's title, from its own text key.
-
 ### cas.app
 
 - Type: app
@@ -381,62 +353,6 @@
 - Title: Wholesale
 - Intent: Brand, title and page tabs for CAS.
 - Description: The top bar holds the app title and one tab for each page.
-
-### cas.help
-
-- Type: panel
-- Title: Help
-- Intent: Explain the capsule the help key was pressed on.
-- Description: The Help dialog: the capsule's title, its help text (or its intent when it has none) and the actions it can take. The keymap's help action opens it, about the capsule it was raised on.
-
-### cas.help.actions
-
-- Type: table
-- Title: What you can do
-- Intent: List what can be done with the capsule.
-- Description: Each action in the capsule's capabilities by its catalogue words, with how many of its settings the action can change. Shown while it has any.
-
-### cas.help.intent
-
-- Type: text
-- Title: Intent
-- Intent: Show the capsule's intent.
-- Description: The capsule's intent, labelled as such, shown when it has no help text.
-
-### cas.help.none
-
-- Type: text
-- Title: No help
-- Intent: Say the capsule has no help.
-- Description: Shown when the capsule has neither help text nor intent.
-
-### cas.help.subject
-
-- Type: text
-- Title: Capsule
-- Intent: Name the capsule.
-- Description: The capsule's title, shown while the text table has it.
-
-### cas.help.text
-
-- Type: text
-- Title: Help text
-- Intent: Show the capsule's help text.
-- Description: The capsule's help text, shown while it has one.
-
-### cas.help.text_missing
-
-- Type: text
-- Title: Missing help text
-- Intent: Say the capsule's help text is missing.
-- Description: Shown when the capsule names a help text the text table lacks.
-
-### cas.help.title_missing
-
-- Type: text
-- Title: Missing title
-- Intent: Say the capsule's title is missing.
-- Description: Shown when the text table lacks the capsule's title.
 
 ### cas.machines.bar_count
 

@@ -1281,6 +1281,31 @@ class CatalogueStepTests(unittest.TestCase):
         self.assertEqual(self.host.changes, [])
         self.assertEqual(self.state(), before)
 
+    def test_754_a_store_lacking_the_platform_dialogs_gets_them_by_a_set_of_its_own(self):
+        # Issue 754: the About and Help dialog capsules (BRN-0124) are in the store's baseline, so every world holds them.
+        # A store loaded before they were (a blank or demo world) lacks them; with the catalogue at the shipped version a
+        # refresh puts each one in by a set of its own, held as the catalogue's, and the next refresh changes nothing.
+        self.loaded()
+        shipped = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((self.package / dev_store.PLATFORM).glob("*.json"))]
+        self.assertTrue({"cas.about", "cas.help"} <= {c["id"] for c in shipped})
+        for capsule in shipped:
+            del self.host.capsules[capsule["id"]], self.host.sources[capsule["id"]]
+        output = self.run_refresh()
+        (step,) = self.host.changes
+        self.assertNotIn("catalogues", step)
+        self.assertEqual((step["put"], step["delete"], step["text"]),
+                         ([{"capsule": c, "replaces_revision": None} for c in shipped], [], {}))
+        for capsule in shipped:
+            self.assertEqual(self.host.capsules[capsule["id"]], capsule)
+            self.assertTrue(dev_store.catalogue_source(self.host.documents[self.host.sources[capsule["id"]]]["name"]))
+        self.assertIn(f"CAS refresh brought in the platform capsules; platform capsules: put {len(shipped)}", output)
+        self.fresh()
+        self.host.changes.clear()
+        before = self.state()
+        self.run_refresh()
+        self.assertEqual(self.host.changes, [])
+        self.assertEqual(self.state(), before)
+
     def test_2697_an_older_held_theme_is_replaced_in_place(self):
         # shipped_theme_repair: this test also kept a held light at version 5; a held theme at a shipped id but other
         # content is now brought back whatever its version, which the tests below check.

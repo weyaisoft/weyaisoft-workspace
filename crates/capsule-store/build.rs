@@ -29,10 +29,11 @@ fn main() {
     let mut paths: Vec<_> = ["catalogue/settings.json", "catalogue/setting-ledger.json", "catalogue/text.en-GB.json", "catalogue/core.json"]
         .iter().map(|p| schemas.join(p)).collect();
     // What every world holds: the catalogues, every shipped setting-catalogue migration in version order (as
-    // capsule_compiler::setting_migrations loads them), the text and the themes. scripts/dev_store.py's world_documents
-    // reads this baseline in the same order.
+    // capsule_compiler::setting_migrations loads them), the text, the themes and the platform's own capsules (the About
+    // and Help dialogs, BRN-0124). scripts/dev_store.py's world_documents reads this baseline in the same order.
     paths.extend(migrations(&schemas.join("catalogue")));
     paths.extend(files(&schemas.join("themes")));
+    paths.extend(files(&schemas.join("platform")));
     let entry = |file: &Path| {
         let name = compiler_root.join(file.strip_prefix(&schemas).unwrap()).display().to_string();
         format!("({name:?}, include_str!({file:?})),\n")

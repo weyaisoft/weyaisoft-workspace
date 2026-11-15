@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020 TST-0018
 // trace: REQ-0032 IMP-0018 TST-0016 BRN-0124
 // Tickets 2095/2141 and BRN-0124: the header's brand opens the About dialog, which is the cas.about capsule
-// (packages/cas/frame/about*.json) drawn by the frame and text renderers. Through ImageView and the emitted CAS image,
+// (capsuleer-schemas/platform/about*.json) drawn by the frame and text renderers. Through ImageView and the emitted CAS image,
 // as a person meets it. The contract these tests read:
 // - The brand is a button inside cas.header's heading (its bar_head part) whose visible text is cas.header's title,
 //   "Capsuleer". A click on it opens the dialog. It's a focus stop of its own (data-focus-stop, so keys.ts leaves the

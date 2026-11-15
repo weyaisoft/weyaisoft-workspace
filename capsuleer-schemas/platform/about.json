@@ -16,10 +16,6 @@
     "intent": "Say what this app is and what it was built against.",
     "description": "The About dialog: the app's title and description, the core and setting catalogue it was built against, its schema index and how many capsules it has. The app's brand opens it, about the app drawn."
   },
-  "home": {
-    "capsule": "cas.app",
-    "host": "contents"
-  },
   "ports": [
     {
       "name": "title",

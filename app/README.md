@@ -635,7 +635,7 @@ Click the Capsuleer brand in the header, or focus it and press Enter or Space, t
 of any bar whose document sets the bar renderer's `about` input (CAS's header, `packages/cas/frame/header.json`, sets
 `content.props.about` to true); it is named by `cas.about.open_named` with its title in place of `{name}`, or by its
 title alone when the table lacks that word.
-About is the `cas.about` capsule (`packages/cas/frame/about*.json`), a dialog capsule (see Dialogs below) about the app
+About is the `cas.about` capsule (`capsuleer-schemas/platform/about*.json`, in every world), a dialog capsule (see Dialogs below) about the app
 drawn: its title, description, core and setting catalogue versions, the first 12 characters of its schema digest and
 its capsule count, every word from its capsules' text keys. `about-browser.test.mjs` checks it at 1440, 375 and 320 px.
 
@@ -645,7 +645,7 @@ its capsule count, every word from its capsules' text keys. `about-browser.test.
 The `help` action opens Help for the capsule it targets: the binding's own capsule, or the focused one for a global
 binding. An explicit `target.capsule` selects that capsule instead. CAS currently uses the existing focused F1 binding
 from `keymaps.default`. A second global F1 binding in CAS would be active alongside it: the two would clash and raise
-nothing, so CAS adds none. Help is the `cas.help` capsule (`packages/cas/frame/help*.json`), a dialog capsule about
+nothing, so CAS adds none. Help is the `cas.help` capsule (`capsuleer-schemas/platform/help*.json`, in every world), a dialog capsule about
 that capsule: its title, its help text (or its `text.intent`, labelled Intent, when it has no `help_key`) and a table
 of the actions in its capabilities with how many of its settings each can change. A title or help text the table lacks
 shows that capsule's missing line, never the key. `help-browser.test.mjs` checks it at 1440, 375 and 320 px. Run it
@@ -657,7 +657,10 @@ with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 A capsule whose `placement.target` is `about` or `help` is a dialog (`src/dialog.tsx`): it is never drawn in its home's
 host, and while it is open the frame draws it by its own renderer in a modal dialog beside the app root, outside every
 capsule, so the keymap leaves its keys to the browser. `about` opens from the app's brand, about the app drawn; `help`
-opens from the `help` action, about the capsule it targets. A world with no such capsule opens nothing. The capsule the
+opens from the `help` action, about the capsule it targets. The platform's own About and Help dialogs are in
+`capsuleer-schemas/platform/`, part of the baseline every world holds (crates/capsule-store/build.rs, capc's default
+world), with their words in the catalogue text; a store loaded before them gains them on its next refresh
+(`scripts/dev_store.py` platform_capsules). A world with no such capsule opens nothing. The capsule the
 dialog is about is its subject. The dialog capsule's own input ports take what the frame knows of the subject, by port
 name: `title`, `description`, `help`, `intent`, `actions` (records of `label`, `settings` and `help`), the build's
 `core`, `setting_catalogue`, `schema_index` (12 characters) and `capsules`, and the flags `has_title`,

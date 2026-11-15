@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 TST-0018
 // trace: REQ-0047 ARC-0022 TST-0032 BRN-0124
-// BRN-0124: the Help dialog is the cas.help capsule (packages/cas/frame/help*.json), drawn by the frame, text and table
+// BRN-0124: the Help dialog is the cas.help capsule (capsuleer-schemas/platform/help*.json), drawn by the frame, text and table
 // renderers; the frame gives its ports what it knows of the capsule the help action was raised on (src/dialog.tsx
 // subjectFacts). First what the frame knows, then the dialog as a person meets it through ImageView and the emitted CAS
 // image. help-browser.test.mjs checks F1, the real modal, its fit and focus.
@@ -12,6 +12,7 @@ import { subjectFacts } from './dialog'
 import type { AppImage } from './image'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import cas from '../cas-image.json'
+import demo from '../demo-image.json'
 
 const image = {
   capsules: {
@@ -156,6 +157,18 @@ test.each(['Escape', 'Close'] as const)('%s closes Help and gives focus back to 
   else fireEvent.click(within(panel).getByRole('button', { name: 'Close' }))
   expect(dialog()).toBeNull()
   expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="cas.floating"]'))
+})
+
+test('Help is in every world: a world without CAS\'s frame (the climate demo) opens it on the help action', () => {
+  // Issue 754: the dialogs are platform capsules in the store's baseline (capsuleer-schemas/platform), not CAS's frame.
+  const { container } = render(<ImageView image={demo as unknown as AppImage} appId="climate.app" />)
+  expect(container.querySelector('[data-capsule-id^="cas."]'), 'the demo draws nothing of CAS').toBeNull()
+  act(() => {
+    container.querySelector('[data-capsule-id="climate.app"]')!.dispatchEvent(new CustomEvent('capsule-dispatch',
+      { bubbles: true, detail: { capsule: 'climate.guard', target: { kind: 'action', action: 'help' } } }))
+  })
+  expect(dialog()).toHaveAccessibleName('Help')
+  expect(shown('cas.help.subject')).toHaveTextContent('Climate Guard')
 })
 
 test('a world without a help dialog capsule opens nothing on the help action', () => {

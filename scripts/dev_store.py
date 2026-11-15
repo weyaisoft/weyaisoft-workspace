@@ -17,8 +17,8 @@ In order, it:
    recorded by PID and creation time in <data-dir>/dev-store.json);
 3. builds crates/capsule-store for wasm32 (release, offline) and deploys app/convex/ with the Convex CLI, pointed at
    that backend by its self-hosted URL and admin key;
-4. loads the world (WORLDS) through load_world_batch: the store's embedded baseline (the catalogues, migrations, text
-   and themes crates/capsule-store/build.rs embeds as BASELINE, in its order), then every JSON file in each of the
+4. loads the world (WORLDS) through load_world_batch: the store's embedded baseline (the catalogues, migrations, text,
+   themes and platform capsules crates/capsule-store/build.rs embeds as BASELINE, in its order), then every JSON file in each of the
    world's folders, sorted. CAS's world adds capsuleer-schemas/examples/valid/ and packages/cas/frame/. A world's seed
    folder then comes in as one checked change set (seed_change), so the log holds it and an undo knows what the seed
    held: with --blank, a blank world loads only the baseline and seeds packages/blank/ (its app root and first
@@ -211,6 +211,8 @@ BLANK_DB = "capsuleer-blank"
 CATALOGUE = "capsuleer-schemas/catalogue/"
 CATALOGUE_NAME = CATALOGUE + "refresh"
 THEMES = "capsuleer-schemas/themes/"
+# The platform's own capsules, in the store's baseline so every world holds them: the About and Help dialogs (BRN-0124).
+PLATFORM = "capsuleer-schemas/platform/"
 
 
 def package_source(name, package=FRAME):
@@ -221,9 +223,10 @@ def package_source(name, package=FRAME):
 
 
 def catalogue_source(name):
-    """The shipped catalogue's text files, or text our own catalogue steps added."""
+    """The shipped catalogue's text files and platform capsules, or the text and capsules our own catalogue steps added."""
     return bool(re.fullmatch(r"capsuleer-schemas/catalogue/text\.[^/]+\.json", name)
-                or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.text\.[^/]+", name))
+                or re.fullmatch(re.escape(PLATFORM) + r"[^/]+\.json", name)
+                or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.(?:text\.[^/]+|put\[[0-9]+\]\.capsule)", name))
 
 def refresh_cas(server, key, package=FRAME, seed=None):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
@@ -237,6 +240,7 @@ def refresh_cas(server, key, package=FRAME, seed=None):
     step = catalogue_step(rows, revision)
     themes, brought = theme_step(rows)
     words = catalogue_words(rows, step)
+    capsules = platform_capsules(rows, step)
     taken, replaced, restored = theme_repair(rows)
     stepped = None
     if core or taken:
@@ -260,30 +264,35 @@ def refresh_cas(server, key, package=FRAME, seed=None):
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         words = catalogue_words(rows, step)
+        capsules = platform_capsules(rows, step)
         stepped = revision
     first = step and step[0]["catalogues"][0]["replaces_version"]
     # A store behind the checkout steps through every released version in turn, one checked set each (Q3: the build's
     # refresh steps, never a person); a refused step stops there, and the store keeps the version it had reached.
-    while step or themes or words:
+    while step or themes or words or capsules:
         # The shipped themes the store lacks come in the first catalogue step's set, before the catalogues that may offer
-        # them, so the revision it saves emits; with no step they and the catalogue text the store lacks are a set of
-        # their own (a step's set carries that text itself).
+        # them, so the revision it saves emits; with no step they, the catalogue text and the platform capsules the store
+        # lacks are a set of their own (a step's set carries that text itself; the capsules wait for the last step).
         catalogue, proposed = step or (dict(
             schema="capsuleer/change-set@1", id="cas.themes", made_by={"kind": "agent", "id": "dev-store"},
-            intent="Bring in the shipped themes and catalogue text without resetting saved values or person state",
-            base_world_revision=revision, check_only=False, put=[], delete=[], text=words), None)
-        if words and not step:
-            proposed = f"catalogue text: put {sum(len(entries) for entries in words.values())}"
+            intent="Bring in the shipped themes, catalogue text and platform capsules without resetting saved values or "
+                   "person state",
+            base_world_revision=revision, check_only=False, put=capsules, delete=[], text=words), None)
+        if (words or capsules) and not step:
+            proposed = "; ".join(part for part in (
+                words and f"catalogue text: put {sum(len(entries) for entries in words.values())}",
+                capsules and f"platform capsules: put {len(capsules)}") if part)
         if themes:
             catalogue["themes"] = themes
             proposed = f"{proposed}; {brought}" if proposed else brought
-        what = "catalogue step" if step else "theme step" if themes else "catalogue text step"
+        what = ("catalogue step" if step else "theme step" if themes else "catalogue text step" if words
+                else "platform capsule step")
         try:
             apply(server, key, CATALOGUE_NAME, catalogue)
         except StoreError as error:
             held = f"; the store stays at setting catalogue {step[0]['catalogues'][0]['replaces_version']}" if step else ""
             raise Refused(f"CAS refresh {what} refused{held}; proposed {proposed}; store reason: {error.reason}") from None
-        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes' if themes else 'brought in the shipped catalogue text'}; {proposed}.")
+        print(f"CAS refresh {'stepped the setting catalogue' if step else 'brought in the shipped themes' if themes else 'brought in the shipped catalogue text' if words else 'brought in the platform capsules'}; {proposed}.")
         stepped = revision + 1
         reached = step and step[0]["catalogues"][0]["version"]
         rows = owner_tables(server, key)
@@ -291,6 +300,7 @@ def refresh_cas(server, key, package=FRAME, seed=None):
         step = catalogue_step(rows, revision)
         themes, brought = theme_step(rows)
         words = catalogue_words(rows, step)
+        capsules = platform_capsules(rows, step)
         if reached and not step and reached - first > 1:
             print(f"CAS refresh stepped the setting catalogue from {first} to {reached}, one released version at a time.")
     for note in notes:
@@ -521,6 +531,36 @@ def catalogue_text(rows):
     return text
 
 
+def platform_capsules(rows, step):
+    """The puts that bring in each platform capsule (PLATFORM, in the store's baseline, so a world loaded from now holds
+    them) a store lacks or holds with other content, so a world loaded before has them too: none while a catalogue step
+    is due, as the capsules may use what it adds. One held from the baseline or an earlier step is replaced. One held
+    from CAS's frame package (where About and Help were first, before they moved here) is left: a put keeps a capsule's
+    source, so the frame's own refresh, which no longer ships it, deletes it, and the next refresh brings it in. One
+    held from any other source is refused."""
+    if step:
+        return []
+    try:
+        documents = {row["ordinal"]: row for row in rows["document"]}
+        stored = {row["id"]: row for row in rows["capsule"]}
+        put = []
+        for path in sorted((ROOT / PLATFORM).glob("*.json")):
+            capsule = json.loads(path.read_text(encoding="utf-8"))
+            row = stored.get(capsule["id"])
+            old = json.loads(row["body"]) if row is not None else None
+            source = row is not None and documents[row["document"]]["name"]
+            if old is not None and (capsule_content(old) == capsule_content(capsule) or package_source(source)):
+                continue
+            if row is not None and not catalogue_source(source):
+                raise Refused(f"CAS refresh platform capsule {capsule['id']} belongs to another source; "
+                              "no store writes attempted")
+            before = old["revision"] if old is not None else None
+            put.append({"capsule": dict(capsule, revision=(before or 0) + 1), "replaces_revision": before})
+        return put
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
+        raise Refused("CAS refresh could not read the platform capsules or the owner tables; no store writes attempted") from None
+
+
 def catalogue_words(rows, step):
     """The catalogue text a refresh brings in by a set of its own: none when a catalogue step is due, whose set carries it."""
     if step:
@@ -695,7 +735,9 @@ def world_package(rows, loaded):
     was built."""
     loaded = set(loaded)
     documents = {row["ordinal"]: row for row in rows["document"]}
-    own = lambda row: documents[row["document"]]["name"] not in loaded
+    # A capsule or text a catalogue step brought in is the platform's, which every world holds, not what was built.
+    own = lambda row: (documents[row["document"]]["name"] not in loaded
+                       and not catalogue_source(documents[row["document"]]["name"]))
     files = {}
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
         if own(row):
