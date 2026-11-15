@@ -83,6 +83,20 @@ async function setLastVerifiedAt(world: World, browser: Browser, value: number |
   await world.adapter.transact((tx) => tx.patch("sessions", row?._id as string, { lastVerifiedAt: value }));
 }
 
+/**
+ * A confirming route's answer (ARC-0121): 200 { done: true, accessToken, expiresAt }, the token the browser now holds,
+ * whose vat is the stamp just written.
+ */
+async function expectReverified(world: World, browser: Browser, response: Response): Promise<void> {
+  expect(response.status).toBe(200);
+  const body = (await bodyOf(response)) as { done: boolean; accessToken: string; expiresAt: number };
+  expect(Object.keys(body).sort()).toEqual(["accessToken", "done", "expiresAt"]);
+  expect(body.done).toBe(true);
+  expect(body.accessToken).toBe(browser.accessToken());
+  const claims = JSON.parse(atob((body.accessToken.split(".")[1] as string).replace(/-/g, "+").replace(/_/g, "/"))) as { vat?: number };
+  expect(claims.vat).toBe(Math.floor((lastVerifiedAt(world, browser) as number) / 1000));
+}
+
 /** Sets the password's failure count to 99, then fails once more by sign-in: the hundredth turns it off. */
 async function turnOff(pw: PasswordWorld): Promise<void> {
   const row = pw.world.adapter.dump("passwords")[0];
@@ -113,7 +127,7 @@ describe("confirming identity by password (review 15 section 5, the five points,
 
     // The right one stamps the session and sets the count back to 0; the change then goes through.
     pw.world.clock.advance(1000);
-    expect(await bodyOf(await send(browser, "/email/reverify/password", { password: PASSWORD }, bearer()))).toEqual({ done: true });
+    await expectReverified(pw.world, browser, await send(browser, "/email/reverify/password", { password: PASSWORD }, bearer()));
     expect(lastVerifiedAt(pw.world, browser)).toBe(pw.world.clock.now());
     expect(pw.world.adapter.dump("passwords")[0]?.failedCount).toBe(0);
     expect(await bodyOf(await send(browser, "/email/password/change", { password: NEW_PASSWORD }, bearer()))).toEqual({ done: true });
@@ -122,7 +136,7 @@ describe("confirming identity by password (review 15 section 5, the five points,
     expect(lastVerifiedAt(pw.world, browser)).toBeUndefined();
     const second = await send(browser, "/email/password/change", { password: "yet another long passphrase" }, bearer());
     expect(await bodyOf(second)).toEqual({ error: "reverification_required" });
-    expect(await bodyOf(await send(browser, "/email/reverify/password", { password: NEW_PASSWORD }, bearer()))).toEqual({ done: true });
+    await expectReverified(pw.world, browser, await send(browser, "/email/reverify/password", { password: NEW_PASSWORD }, bearer()));
     expect(await bodyOf(await send(browser, "/email/password/change", { password: "yet another long passphrase" }, bearer()))).toEqual({ done: true });
     expect((await signInPassword(ADA, "yet another long passphrase", pw.world)).status).toBe(200);
     const NEWEST = "yet another long passphrase";
@@ -156,8 +170,9 @@ describe("confirming identity by an emailed code (review 15 section 5, the five 
     expect(pw.world.adapter.dump("emailChallenges").map((row) => [row.purpose, row.sessionId])).toEqual([["reverify", sessionIdOf(browser)]]);
 
     // This browser's cookie and the right code, but another session's token: refused, no try counted, nothing stamped.
+    // The refresh cookie names this browser's session, not the token's, so the refusal is invalid_refresh (ARC-0121).
     const foreign = await send(browser, "/email/reverify/verify", { code: message?.code }, elsewhere.accessToken());
-    expect(await bodyOf(foreign)).toEqual({ error: "invalid_request" });
+    expect(await bodyOf(foreign)).toEqual({ error: "invalid_refresh" });
     expect(pw.world.adapter.dump("emailChallenges")[0]?.attempts).toBe(0);
     expect([lastVerifiedAt(pw.world, browser), lastVerifiedAt(pw.world, elsewhere)]).toEqual([undefined, undefined]);
     // At the sign-in route a reverify code signs nobody in.
@@ -165,7 +180,7 @@ describe("confirming identity by an emailed code (review 15 section 5, the five 
 
     pw.world.clock.advance(1000);
     const confirmed = await send(browser, "/email/reverify/verify", { code: message?.code }, browser.accessToken());
-    expect(await bodyOf(confirmed)).toEqual({ done: true });
+    await expectReverified(pw.world, browser, confirmed);
     expect(lastVerifiedAt(pw.world, browser)).toBe(pw.world.clock.now());
     expect(pw.world.adapter.dump("emailChallenges")).toHaveLength(0);
 
@@ -274,7 +289,7 @@ describe("a change on a turned-off password sets a new one (review 15 section 5,
       clientExtensionResults: {},
     };
     const reverified = await browser.send("/passkeys/reverify/verify", { method: "POST", bearer: browser.accessToken(), body: JSON.stringify({ credential }) });
-    expect(await bodyOf(reverified)).toEqual({ done: true });
+    await expectReverified(pw.world, browser, reverified);
 
     expect(await bodyOf(await send(browser, "/email/password/change", { password: NEW_PASSWORD }, browser.accessToken()))).toEqual({ done: true });
     expect(pw.world.adapter.dump("passwords")[0]?.disabledAt).toBeUndefined();
@@ -337,5 +352,27 @@ describe("a reverification is used up when a change starts (review 15 section 5,
     expect(await bodyOf(await send(browser, "/email/add/verify", { code: firstCode }, browser.accessToken()))).toEqual({ done: true });
     expect(pw.world.adapter.dump("accounts").map((row) => row.providerUserId)).toEqual(["one@example.test"]);
     expect(pw.world.adapter.dump("emailChallenges").filter((row) => row.purpose === "verify_address")).toHaveLength(0);
+  });
+});
+
+describe("TST-0190: a person with a second factor confirms identity by neither password nor emailed code", () => {
+  it("refuses the right password with the generic answer and sends no code, stamping nothing and counting nothing", async () => {
+    const pw = await passwordWorld({ code: true });
+    const browser = await signUp(pw);
+    const userId = pw.world.adapter.dump("users")[0]?._id as string;
+    // A confirmed authenticator, as POST /second-factor/totp/confirm leaves one; storage never opens the secret.
+    await pw.world.adapter.transact((tx) =>
+      tx.insert("secondFactors", { userId, kind: "totp", secretSealed: "sealed-secret-stand-in", lastUsedStep: 1, backupCodeHashes: [], createdAt: tx.now(), confirmedAt: tx.now() }),
+    );
+    pw.mail.clear();
+    const failures = pw.world.adapter.dump("passwords")[0]?.failedCount;
+    expect(await bodyOf(await send(browser, "/email/reverify/password", { password: PASSWORD }, browser.accessToken()))).toEqual(GENERIC);
+    expect(pw.world.adapter.dump("passwords")[0]?.failedCount).toBe(failures);
+    const asked = await send(browser, "/email/reverify/code", {}, browser.accessToken());
+    expect(asked.status).toBe(400);
+    expect(await bodyOf(asked)).toEqual({ error: "invalid_request", reason: "no_email_account" });
+    expect(pw.mail.lastTo(ADA)).toBeUndefined();
+    expect(pw.world.adapter.dump("emailChallenges").filter((row) => row.purpose === "reverify")).toHaveLength(0);
+    expect(lastVerifiedAt(pw.world, browser)).toBeUndefined();
   });
 });

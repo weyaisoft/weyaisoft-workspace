@@ -12,7 +12,7 @@
 // candidate or a provider value.
 //
 // A user with a second factor (a confirmed authenticator, ARC-0120) confirms identity only by a passkey, an authenticator
-// code or a backup code: reverifyStart, reverify, reverifyWithPassword and reverifyWithCode refuse them with nothing
+// code or a backup code (reverifyWithSecondFactor, which takes the last two): reverifyStart, reverify, reverifyWithPassword and reverifyWithCode refuse them with nothing
 // written, each in its own operation, so a factor confirmed in between cannot be slipped past.
 
 import type {
@@ -23,6 +23,8 @@ import type {
   ReverifyOutcome,
   ReverifyStartOutcome,
   ReverifyWithPasskeyOutcome,
+  ReverifyWithSecondFactorOutcome,
+  SecondFactorProof,
 } from "../operations.js";
 import type { SessionDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
@@ -31,7 +33,7 @@ import { EMAIL_PROVIDER, provenChallenge, readProof } from "./email.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
 import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
 import { writeSessionEvents } from "./purge.js";
-import { hasSecondFactor } from "./second-factor.js";
+import { acceptTotpStep, consumeBackupCode, hasSecondFactor } from "./second-factor.js";
 import { revokeLiveSession } from "./session.js";
 
 // A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
@@ -235,6 +237,54 @@ export async function reverifyWithCode(tx: Transaction, proof: EmailCodeProof, s
   const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, proven.emailLower], limit: 1 });
   if (account === undefined || account.userId !== session.userId) return REFUSED;
   await tx.delete("emailChallenges", proven._id);
+  await stampReverified(tx, session, now);
+  return { outcome: "reverified" };
+}
+
+/** The proof of reverifyWithSecondFactor, each member read once; a fault is a TypeError naming the member, never a value. */
+function readSecondFactorProof(proof: unknown, caller: string): SecondFactorProof {
+  if (proof === null || typeof proof !== "object") throw new TypeError(`${caller}: proof must be an object`);
+  const source = proof as Record<string, unknown>;
+  const method: unknown = source.method;
+  if (method === "authenticator") {
+    const secretSealed: unknown = source.secretSealed;
+    const step: unknown = source.step;
+    requireNonEmptyString(secretSealed, caller, "proof.secretSealed");
+    if (typeof step !== "number" || !Number.isSafeInteger(step) || step < 0) throw new TypeError(`${caller}: proof.step must be a whole number of 0 or more`);
+    return { method, secretSealed, step };
+  }
+  if (method === "backup_code") {
+    const hash: unknown = source.hash;
+    requireNonEmptyString(hash, caller, "proof.hash");
+    return { method, hash };
+  }
+  throw new TypeError(`${caller}: proof.method must be authenticator or backup_code`);
+}
+
+/**
+ * POST /second-factor/reverify's change (ARC-0120, REQ-0186), after the route matched the code outside storage, as one
+ * operation:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
+ * 3. The proof for the session's user: the authenticator's step through acceptTotpStep, which takes a step of the
+ *    confirmed secret once and never an earlier one, or the backup code through consumeBackupCode, which uses it up,
+ *    records backup_code_used and, when `notify` is true, starts its notice. A refusal of either is `refused`.
+ * 4. The session is stamped through the same write reverify makes.
+ * Every answer but `reverified` writes nothing, so a code that confirms identity is single use exactly as at sign-in.
+ */
+export async function reverifyWithSecondFactor(tx: Transaction, sessionId: string, proof: SecondFactorProof, notify: boolean): Promise<ReverifyWithSecondFactorOutcome> {
+  const caller = "reverifyWithSecondFactor";
+  requireNonEmptyString(sessionId, caller, "sessionId");
+  const given = readSecondFactorProof(proof, caller);
+  if (typeof notify !== "boolean") throw new TypeError(`${caller}: notify must be true or false`);
+  const now = tx.now();
+  const session = await liveSessionOf(tx, sessionId, now);
+  if (session === null) return REFUSED;
+  const used =
+    given.method === "authenticator"
+      ? (await acceptTotpStep(tx, session.userId, given.secretSealed, given.step)).outcome === "accepted"
+      : (await consumeBackupCode(tx, session.userId, given.hash, notify)).outcome === "used";
+  if (!used) return REFUSED;
   await stampReverified(tx, session, now);
   return { outcome: "reverified" };
 }

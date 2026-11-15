@@ -34,6 +34,7 @@
 // GET /passkeys counts self_read per address, as GET /me does; register/verify, reverify/verify, rename and remove count
 // self_service per session after the checks that need no storage, as the other self-service POSTs do.
 
+import { answerReverified, callerRefresh } from "./reverified.js";
 import type { AuthCookieJar } from "../cookies/index.js";
 import { type Bytes, base64urlDecode } from "../crypto/encoding.js";
 import { boundUserAgent } from "../oauth/callback.js";
@@ -517,8 +518,10 @@ async function reverifyOptions(run: PasskeyRun, request: Request): Promise<Respo
  * POST {basePath}/passkeys/reverify/verify with { credential }. The token and checkSession (401), the body, one
  * self_service hit (429), the challenge cookie for reverify and this session, the stored key by the credential hash,
  * verifyAssertion, then reverifyWithPasskey, which requires the passkey to be the session user's (and a user handle,
- * when present, to be theirs), applies the counter rule and stamps lastVerifiedAt. 200 { done: true }; every failure
- * the generic refusal. Every answer clears the passkey cookie.
+ * when present, to be theirs), applies the counter rule and stamps lastVerifiedAt. 200 { done: true, accessToken,
+ * expiresAt } with the rotation's cookies, the token carrying the new vat (reverified.ts; 401 invalid_refresh without a
+ * refresh cookie of the caller's own session, checked before the challenge); every failure the generic refusal. Every
+ * answer clears the passkey cookie.
  */
 async function reverifyVerify(run: PasskeyRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
@@ -527,6 +530,8 @@ async function reverifyVerify(run: PasskeyRun, request: Request): Promise<Respon
   if (body === null) return ceremonyRefused(run, "malformed_input");
   const limited = await countSelfService(run.c, caller);
   if (limited !== null) return limited;
+  const candidates = await callerRefresh(run.c, run, request, caller.sessionId);
+  if (candidates instanceof Response) return candidates;
 
   const challenge = await openChallenge(challengeContext(run), run.cookies.read(request.headers.get("cookie")).passkey, "reverify", caller.sessionId);
   if (challenge === null) return ceremonyRefused(run, "challenge_refused");
@@ -536,7 +541,7 @@ async function reverifyVerify(run: PasskeyRun, request: Request): Promise<Respon
   switch (outcome?.outcome) {
     case "reverified":
       run.c.logger("passkey.reverified");
-      return success({ done: true });
+      return answerReverified(run.c, run, caller.sessionId, candidates);
     case "counter_regressed":
       return ceremonyRefused(run, "counter_regressed");
     case "refused":
