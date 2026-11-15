@@ -229,6 +229,24 @@ class RenderTests(unittest.TestCase):
         status, body = self.tool("find", {"text": "icon.bell"}, self.beta)
         self.assertEqual((status, body["found"]), (200, []), body)
 
+    def test_a_comment_under_a_hidden_saved_render_is_hidden_with_it(self):
+        # Review B round 2 (IMP-0011): a comment under a hidden render was still found and described, its pin and the
+        # render's title in "where" naming the node the render drew.
+        status, made = self.tool("render", {"nodes": ["icon.bell"]}, self.alpha)
+        self.assertEqual(status, 200, made)
+        status, saved = self.tool("render_save", {"render": made["render"]}, self.alpha)
+        self.assertEqual(status, 200, saved)
+        status, note = self.tool("render_comment", {"render": made["render"], "text": "Off by a pixel.",
+                                                    "pin": {"node": "icon.bell"}}, self.alpha)
+        self.assertEqual(status, 200, note)
+        assets = self.store.get("store.assets")
+        self.store.update(assets["id"], {"fields": {**assets["fields"], "sealed": True}}, assets["revision"])
+        status, body = self.tool("find", {"kind": "comment"}, self.beta)
+        self.assertEqual((status, body["found"]), (200, []), body)
+        status, body = self.tool("describe", {"node": note["comment"]}, self.beta)
+        self.assertEqual(status, 404, body)
+        self.assertNotIn("icon.bell", json.dumps(body))
+
     def test_a_service_start_deletes_the_images_of_renders_never_saved(self):
         # Review B (IMP-0011): unsaved renders are kept in memory only, so their images stayed on disk after a restart.
         made = []

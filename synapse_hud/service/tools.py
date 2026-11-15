@@ -183,10 +183,15 @@ class Tools:
         return node
 
     def visible(self, caller, node):
-        """Not inside a sealed store; a saved render and its images only when what they show is too."""
+        """Not inside a sealed store; a saved render, its images and the comments under it only when what the render
+        shows is too."""
         if caller == OWNER:
             return True
-        shows = self.renders.shows(node["id"]) if node["kind"] in ("render", "asset") else []
+        try:
+            path = self.tree.path(node["id"])
+        except StoreError:
+            return False
+        shows = [n for p in path if p["kind"] in ("render", "asset") for n in self.renders.shows(p["id"])]
         for node_id in [node["id"], *shows]:
             try:
                 path = self.tree.path(node_id)
