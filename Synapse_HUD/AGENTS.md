@@ -37,7 +37,7 @@ Workflow
 Project facts
 - Repo: Synapse_HUD; local default branch main (its own line, never master). On GitHub it is the Synapse_HUD/ folder of weyaisoft/weyaisoft-workspace (main); push, PRs, merges and pulls go through scripts/workspace_sync.py (workspace-sync skill), never plain git push.
 - Layout: README.md is the entry point, scripts/ holds maintained tools, temp/ is ignored scratch, .fleet/ is Fleet runtime (do not edit).
-- Build, test and run commands: not set yet. The first agent to learn them replaces this line.
+- Build, test and run commands: setup `py -3.12 -m venv .venv` then `.venv/Scripts/python.exe -m pip install -r requirements.txt`; test `.venv/Scripts/python.exe -m unittest discover -s tests -f` (fail-fast); run `.venv/Scripts/python.exe scripts/hud_service.py start|stop|status` (hidden, one copy per session, state in runtime/service.json).
 
 Skills: workflow, testing, debugging, unslop. Load when the work calls for them.
 A Stop check sends a final reply back once for clear AI-prose tells; unslop covers the rest.
