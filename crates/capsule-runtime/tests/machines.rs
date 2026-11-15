@@ -1062,6 +1062,17 @@ mod statecharts {
     }
 
     #[test]
+    fn a_wake_that_fails_passes_its_waits_over_so_the_host_does_not_wake_it_again_at_once() {
+        let mut session = started();
+        go(&mut session, PRESS, 0);
+        // The state it would set is longer than the run may hold, so the wake fails.
+        let failed = session.machine_wake(WORK, &when(2000).stored("override", WORK, "logic.value_bytes", json!(16))).unwrap();
+        assert!(failed.failure.is_some());
+        assert_eq!(failed.state, "working.lamp.lit, working.task.draft", "the failed wake changed nothing else");
+        assert_eq!(failed.due, None, "the wait it reached is passed over, as a false guard's is");
+    }
+
+    #[test]
     fn shallow_history_returns_to_the_child_and_deep_history_to_every_descendant() {
         let mut session = started();
         for (i, event) in [PRESS, PRESS, PRESS].into_iter().enumerate() {

@@ -489,7 +489,9 @@ impl Session<'_> {
             self.commit_state(writes.state);
             Current { locals: writes.locals.into_iter().next().unwrap_or_default(), ..now }
         } else {
-            before
+            // A failed wake still passes over the waits it reached, as a false guard does, so the host doesn't wake the
+            // machine again at once for the same due time.
+            Current { woke: now.woke, ..before }
         };
         self.bytes = None;
         let was_started = !matches!(cause, Cause::Start);
