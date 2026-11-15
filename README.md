@@ -44,6 +44,14 @@ temp/traceability-venv/bin/python -m pip install -r scripts/requirements.lock
 temp/traceability-venv/bin/python -B scripts/cas.py
 ```
 
+The [agent tool](#agent-tool)'s `screenshot` and `positions` drive a headless browser through `app/shots.mjs`, and
+`playwright-core` brings none. On Windows they use the installed Google Chrome. On Linux, once `npm ci` has run, fetch
+the Chromium headless shell that `playwright-core` pins (the system libraries it needs come through `sudo apt-get`):
+
+```sh
+(cd app && npx playwright-core install --with-deps --only-shell chromium)
+```
+
 The venv is for the checks; `scripts/cas.py` and `scripts/dev_store.py` use only Python's standard library, so on a
 machine without `python3-venv` (such as a shared server) `python3 -B scripts/cas.py` starts CAS just the same.
 
