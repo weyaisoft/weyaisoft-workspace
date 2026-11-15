@@ -1,0 +1,55 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.days-between-rounds",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708234493
+ },
+ "text": {
+  "title_key": "blank.days-between-rounds.title",
+  "intent": "Set how many days a watering round may wait.",
+  "description": "The days between watering rounds, 2 to 14; Today's next round follows it."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 14,
+    "unit": "count"
+   },
+   "value": 3,
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "int",
+    "min": 2,
+    "max": 14,
+    "unit": "count"
+   }
+  }
+ ]
+}

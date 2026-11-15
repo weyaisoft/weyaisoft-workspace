@@ -1,0 +1,37 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.head",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794713987670
+ },
+ "text": {
+  "title_key": "blank.today.head.title",
+  "intent": "Keep the greeting and the line under it together at the top of Today.",
+  "description": "A frameless group holding the greeting and whichever line says what the plants need, close together as a page heading."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 0,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "layout.child_gap": 0
+ }
+}

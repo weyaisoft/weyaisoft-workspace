@@ -1,0 +1,168 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.today.list",
+ "type": {
+  "id": "table",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707169632
+ },
+ "text": {
+  "title_key": "blank.today.list.title",
+  "intent": "List the plants to water today.",
+  "description": "A table of the watering list: plant, room, last watered, soil moisture and whether it is thirsty or due today."
+ },
+ "home": {
+  "capsule": "blank.today",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 3,
+  "behaviour.foldable": false,
+  "content.table.columns": [
+   "plant",
+   "room",
+   "watered",
+   "moisture",
+   "state"
+  ],
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      22,
+      24,
+      22,
+      24
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 21,
+     "font_weight": 600
+    }
+   },
+   "header_cell": {
+    "base": {
+     "text_colour": {
+      "token": "text_2"
+     },
+     "font_size": 13,
+     "font_weight": 500
+    }
+   },
+   "row": {
+    "hover": {
+     "background": {
+      "token": "surface"
+     }
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "rows",
+   "direction": "in",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "moisture": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "percent"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "watered",
+      "moisture",
+      "state"
+     ]
+    },
+    "max_items": 20
+   }
+  },
+  {
+   "name": "shown",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "rows",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.watering-list"
+   }
+  },
+  {
+   "port": "shown",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.watering-list-shown"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "key": "plant",
+   "tones": {
+    "thirsty": "loss",
+    "due_today": "warning"
+   },
+   "label_keys": {
+    "plant": "blank.today.list.label.plant",
+    "room": "blank.today.list.label.room",
+    "watered": "blank.today.list.label.watered",
+    "moisture": "blank.today.list.label.moisture",
+    "state": "blank.today.list.label.state"
+   }
+  }
+ }
+}

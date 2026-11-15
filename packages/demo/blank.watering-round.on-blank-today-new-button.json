@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.on-blank-today-new-button",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707734108
+ },
+ "text": {
+  "title_key": "blank.watering-round.on-blank-today-new-button.title",
+  "intent": "Starts blank.watering-round on a press on Start a new round.",
+  "description": "The trigger step of blank.watering-round: a press on Start a new round starts a run, which goes on to its first step."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "trigger",
+   "on": "button",
+   "ref": "blank.today.new-button"
+  }
+ }
+}

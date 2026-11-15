@@ -1,0 +1,67 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.nav",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794706742079
+ },
+ "text": {
+  "title_key": "blank.nav.title",
+  "intent": "Move between the app's four pages from one place.",
+  "description": "The left bar: the app's name at the top and one entry for each page (Today, Plants, Journal, Preferences); the entry for the page on screen is drawn as chosen."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "contents"
+ },
+ "values": {
+  "layout.edge": "left",
+  "layout.thickness": 240,
+  "layout.child_gap": 2,
+  "design.parts": {
+   "bar": {
+    "base": {
+     "background": {
+      "token": "surface_2"
+     },
+     "radius": 0,
+     "padding": [
+      28,
+      16,
+      24,
+      16
+     ]
+    }
+   },
+   "bar_name": {
+    "base": {
+     "font_family": "serif",
+     "font_size": 24,
+     "font_weight": 600,
+     "text_colour": {
+      "token": "accent"
+     },
+     "padding": [
+      0,
+      12,
+      20,
+      12
+     ]
+    }
+   }
+  },
+  "behaviour.foldable": false
+ }
+}

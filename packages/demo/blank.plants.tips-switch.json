@@ -1,0 +1,63 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plants.tips-switch",
+ "type": {
+  "id": "control",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708183378
+ },
+ "text": {
+  "title_key": "blank.plants.tips-switch.title",
+  "intent": "Show or hide the care tips under the collection.",
+  "description": "A switch in the collection's toolbar bound to the Care tips shown variable: on shows the tips, off hides them."
+ },
+ "home": {
+  "capsule": "blank.plants.list",
+  "host": "toolbar"
+ },
+ "values": {
+  "placement.display": "inline",
+  "design.parts": {
+   "label": {
+    "base": {
+     "font_size": 14,
+     "font_weight": 500
+    }
+   }
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "in",
+   "value_type": {
+    "kind": "bool"
+   }
+  }
+ ],
+ "bindings": [
+  {
+   "port": "value",
+   "source": {
+    "kind": "variable",
+    "ref": "blank.care-tips-shown"
+   }
+  }
+ ],
+ "content": {
+  "props": {
+   "kind": "switch"
+  }
+ }
+}

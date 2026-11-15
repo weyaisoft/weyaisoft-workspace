@@ -1,0 +1,70 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.plants.tip-2",
+ "type": {
+  "id": "text",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708202665
+ },
+ "text": {
+  "title_key": "blank.plants.tip-2.title",
+  "intent": "Give the care tip for the maidenhair fern.",
+  "description": "A short care tip for the maidenhair fern, shown with the others when care tips are on."
+ },
+ "home": {
+  "capsule": "blank.plants.tips",
+  "host": "children"
+ },
+ "values": {
+  "placement.order": 2,
+  "behaviour.foldable": false,
+  "design.parts": {
+   "frame": {
+    "base": {
+     "background": {
+      "token": "surface"
+     },
+     "radius": {
+      "token": "radius"
+     },
+     "padding": [
+      16,
+      18,
+      16,
+      18
+     ]
+    }
+   },
+   "title": {
+    "base": {
+     "font_size": 15,
+     "font_weight": 600
+    }
+   },
+   "body": {
+    "base": {
+     "font_size": 14,
+     "text_colour": {
+      "token": "text_2"
+     }
+    }
+   }
+  }
+ },
+ "content": {
+  "props": {
+   "body_key": "blank.plants.tip-2.body"
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.save-note.set-notes-written",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708231311
+ },
+ "text": {
+  "title_key": "blank.save-note.set-notes-written.title",
+  "intent": "Sets blank.notes-written to the out of blank.save-note.number.",
+  "description": "A step of blank.save-note. Sets blank.notes-written to the out of blank.save-note.number."
+ },
+ "home": {
+  "capsule": "blank.save-note",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.notes-written"
+  }
+ }
+}

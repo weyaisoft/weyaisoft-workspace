@@ -1,0 +1,149 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-list",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794707168090
+ },
+ "text": {
+  "title_key": "blank.watering-list.title",
+  "intent": "Hold the plants that need water today.",
+  "description": "The three plants on today's watering list, with their room, when each was last watered, soil moisture and state."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "moisture": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "percent"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "watered",
+      "moisture",
+      "state"
+     ]
+    },
+    "max_items": 20
+   },
+   "value": [
+    {
+     "plant": "Calathea orbifolia",
+     "room": "Living room",
+     "watered": "2026-11-09",
+     "moisture": 14,
+     "state": "thirsty"
+    },
+    {
+     "plant": "Maidenhair fern",
+     "room": "Bathroom",
+     "watered": "2026-11-11",
+     "moisture": 21,
+     "state": "thirsty"
+    },
+    {
+     "plant": "Fiddle-leaf fig",
+     "room": "Hallway",
+     "watered": "2026-11-08",
+     "moisture": 27,
+     "state": "due_today"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "plant": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "room": {
+       "kind": "text",
+       "max_bytes": 120,
+       "format": "plain"
+      },
+      "watered": {
+       "kind": "date"
+      },
+      "moisture": {
+       "kind": "int",
+       "min": 0,
+       "max": 100,
+       "unit": "percent"
+      },
+      "state": {
+       "kind": "choice",
+       "values": [
+        "thirsty",
+        "due_today"
+       ]
+      }
+     },
+     "required": [
+      "plant",
+      "room",
+      "watered",
+      "moisture",
+      "state"
+     ]
+    },
+    "max_items": 20
+   }
+  }
+ ]
+}

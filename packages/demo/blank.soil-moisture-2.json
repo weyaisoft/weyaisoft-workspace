@@ -1,0 +1,200 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.soil-moisture-2",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794714015218
+ },
+ "text": {
+  "title_key": "blank.soil-moisture-2.title",
+  "intent": "Hold a fortnight of soil moisture readings, in percent, for the chart.",
+  "description": "One reading a day for the calathea, the maidenhair fern and the fiddle-leaf fig, as a percentage of the pot's water capacity."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "calathea": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      },
+      "fern": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      },
+      "fig": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      }
+     },
+     "required": [
+      "day",
+      "calathea",
+      "fern",
+      "fig"
+     ]
+    },
+    "max_items": 60
+   },
+   "value": [
+    {
+     "day": "2026-11-01",
+     "calathea": "30",
+     "fern": "45",
+     "fig": "52"
+    },
+    {
+     "day": "2026-11-02",
+     "calathea": "68",
+     "fern": "38",
+     "fig": "49"
+    },
+    {
+     "day": "2026-11-03",
+     "calathea": "61",
+     "fern": "31",
+     "fig": "46"
+    },
+    {
+     "day": "2026-11-04",
+     "calathea": "55",
+     "fern": "70",
+     "fig": "43"
+    },
+    {
+     "day": "2026-11-05",
+     "calathea": "49",
+     "fern": "63",
+     "fig": "40"
+    },
+    {
+     "day": "2026-11-06",
+     "calathea": "43",
+     "fern": "56",
+     "fig": "37"
+    },
+    {
+     "day": "2026-11-07",
+     "calathea": "37",
+     "fern": "49",
+     "fig": "34"
+    },
+    {
+     "day": "2026-11-08",
+     "calathea": "31",
+     "fern": "42",
+     "fig": "63"
+    },
+    {
+     "day": "2026-11-09",
+     "calathea": "66",
+     "fern": "35",
+     "fig": "59"
+    },
+    {
+     "day": "2026-11-10",
+     "calathea": "57",
+     "fern": "28",
+     "fig": "54"
+    },
+    {
+     "day": "2026-11-11",
+     "calathea": "48",
+     "fern": "72",
+     "fig": "48"
+    },
+    {
+     "day": "2026-11-12",
+     "calathea": "39",
+     "fern": "62",
+     "fig": "42"
+    },
+    {
+     "day": "2026-11-13",
+     "calathea": "31",
+     "fern": "46",
+     "fig": "36"
+    },
+    {
+     "day": "2026-11-14",
+     "calathea": "22",
+     "fern": "33",
+     "fig": "31"
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "day": {
+       "kind": "date"
+      },
+      "calathea": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      },
+      "fern": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      },
+      "fig": {
+       "kind": "decimal",
+       "unit": "percent",
+       "min": "0",
+       "max": "100"
+      }
+     },
+     "required": [
+      "day",
+      "calathea",
+      "fern",
+      "fig"
+     ]
+    },
+    "max_items": 60
+   }
+  }
+ ]
+}

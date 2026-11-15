@@ -1,0 +1,115 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.notes",
+ "type": {
+  "id": "variable",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794708207430
+ },
+ "text": {
+  "title_key": "blank.notes.title",
+  "intent": "Keep the journal's notes for the person.",
+  "description": "Every note saved in the journal, with when it was written, kept in the store for the person so it outlasts a reload."
+ },
+ "home": {
+  "capsule": "blank.app",
+  "host": "logic"
+ },
+ "logic": {
+  "op": {
+   "name": "variable",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "when": {
+       "kind": "timestamp"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "when",
+      "note"
+     ]
+    },
+    "max_items": 500
+   },
+   "value": [
+    {
+     "id": 1,
+     "when": 1794385200000,
+     "note": "Repotted the pothos into a 17 cm pot with fresh aroid mix."
+    },
+    {
+     "id": 2,
+     "when": 1794471000000,
+     "note": "Watering round. The fig has a brown edge on a lower leaf, so I moved it away from the radiator."
+    },
+    {
+     "id": 3,
+     "when": 1794599100000,
+     "note": "Misted the maidenhair and refilled its pebble tray."
+    }
+   ],
+   "lifetime": "person",
+   "audience": "shared"
+  }
+ },
+ "ports": [
+  {
+   "name": "value",
+   "direction": "out",
+   "value_type": {
+    "kind": "list",
+    "item": {
+     "kind": "object",
+     "fields": {
+      "id": {
+       "kind": "int",
+       "min": 1,
+       "max": 100000,
+       "unit": "count"
+      },
+      "when": {
+       "kind": "timestamp"
+      },
+      "note": {
+       "kind": "text",
+       "max_bytes": 1024,
+       "format": "plain"
+      }
+     },
+     "required": [
+      "id",
+      "when",
+      "note"
+     ]
+    },
+    "max_items": 500
+   }
+  }
+ ]
+}

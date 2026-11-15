@@ -1,0 +1,38 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.prefs.cards",
+ "type": {
+  "id": "group",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794716350933
+ },
+ "text": {
+  "title_key": "blank.prefs.cards.title",
+  "intent": "Lay the preference cards side by side across the page.",
+  "description": "A frameless two-column group holding the While you are away and Watering rounds cards, so Preferences uses the page's width as the other pages do."
+ },
+ "home": {
+  "capsule": "blank.prefs",
+  "host": "main"
+ },
+ "values": {
+  "placement.order": 2,
+  "appearance.show_title": false,
+  "appearance.frameless": true,
+  "behaviour.foldable": false,
+  "layout.padding": 0,
+  "layout.columns": 2,
+  "layout.child_gap": 16
+ }
+}
