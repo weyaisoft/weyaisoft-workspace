@@ -14,6 +14,7 @@ import { importVerifyKey, verifyEs256 } from "../../src/crypto/ecdsa.js";
 import { base64urlDecode, utf8 } from "../../src/crypto/encoding.js";
 import { APPLE_ISSUER, apple, appleAt } from "../../src/providers/apple.js";
 import { GITLAB_ISSUER, gitlab } from "../../src/providers/gitlab.js";
+import { GITLAB_ICON, SLACK_ICON } from "../../src/providers/logos.js";
 import { LINKEDIN_ENDPOINTS, LINKEDIN_ISSUER, LINKEDIN_TOKEN_AUTH_PAGE, linkedin, linkedinAt } from "../../src/providers/linkedin.js";
 import { MICROSOFT_CONSUMERS_TENANT, microsoft, microsoftAt } from "../../src/providers/microsoft.js";
 import { oidc, oidcSettingsOf } from "../../src/providers/oidc.js";
@@ -83,10 +84,10 @@ describe("gitlab()", () => {
   });
   beforeEach(() => claims("first@example.com"));
 
-  it("has GitLab.com's issuer and the endpoints of its discovery document, id gitlab, label GitLab, no icon", () => {
+  it("has GitLab.com's issuer and the endpoints of its discovery document, id gitlab, label GitLab, and its tanuki as the icon", () => {
     const provider = gitlab();
     expect(provider).toMatchObject({ id: "gitlab", kind: "oidc", label: "GitLab" });
-    expect(provider.icon).toBeUndefined();
+    expect(provider.icon).toBe(GITLAB_ICON);
     expect(oidcSettingsOf(provider)).toEqual({
       issuer: GITLAB_ISSUER,
       authorizationEndpoint: "https://gitlab.com/oauth/authorize",
@@ -137,10 +138,10 @@ describe("slack()", () => {
 
   const forFake = (): Provider => slackAt("slack", { ...endpointsOf(urls), userinfoEndpoint: urls.userinfoEndpoint });
 
-  it("has Slack's issuer and the endpoints of its discovery document, with its user-info endpoint, and no icon", () => {
+  it("has Slack's issuer and the endpoints of its discovery document, with its user-info endpoint, and its mark as the icon", () => {
     const provider = slack();
     expect(provider).toMatchObject({ id: "slack", kind: "oidc", label: "Slack" });
-    expect(provider.icon).toBeUndefined();
+    expect(provider.icon).toBe(SLACK_ICON);
     expect(oidcSettingsOf(provider)).toEqual({ issuer: SLACK_ISSUER, ...SLACK_ENDPOINTS, tokenAuth: "basic" });
   });
 

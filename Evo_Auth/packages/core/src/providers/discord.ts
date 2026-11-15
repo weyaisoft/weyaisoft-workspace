@@ -19,9 +19,10 @@
 // The account is found by id, Discord's snowflake, alone. The email is display data, and verified, which counts only when
 // it is the boolean true, says whether Discord verified it. Credentials are EVO_AUTH_DISCORD_CLIENT_ID and
 // EVO_AUTH_DISCORD_CLIENT_SECRET. Discord's pages do not say whether the authorize endpoint takes a PKCE S256 challenge
-// (its pages for game SDKs require PKCE of mobile apps, confidential ones too); oauth2() always sends one. Its brand page
-// gives no rule for a sign-in button, so the button shows the letter tile: see logos.ts.
+// (its pages for game SDKs require PKCE of mobile apps, confidential ones too); oauth2() always sends one. Its button
+// carries Discord's mark (DISCORD_ICON in logos.ts).
 
+import { DISCORD_ICON } from "./logos.js";
 import { type OAuth2PresetEndpoints, noPresetOptions, oauth2Preset } from "./oauth2.js";
 import type { OAuth2Provider } from "./types.js";
 
@@ -52,7 +53,7 @@ export function discordAt(endpoints: OAuth2PresetEndpoints): OAuth2Provider {
         emailVerified: "verified",
       },
     },
-    { userinfoQuery: [], icon: null },
+    { userinfoQuery: [], icon: DISCORD_ICON },
   );
 }
 
