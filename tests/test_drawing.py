@@ -56,7 +56,15 @@ class Drawing(unittest.TestCase):
         self.assertEqual([s["id"] for s in menu["sections"]], ["program", "button", "remove"])
         entries = {e["id"]: e for s in menu["sections"] for e in s["entries"]}
         self.assertEqual(entries["menu.button.remove"]["confirm"], "Remove T3 Code from Programs?")
-        self.assertEqual(entries["hud.programs.t3code.menu.start"]["value"], "background")  # The setting's value.
+        start = entries["hud.programs.t3code.menu.start"]  # The mockup's toggle over program.start (on = background).
+        self.assertEqual((start["entry_type"], start["label"], start["value"]),
+                         ("toggle", "Start in the background", True))
+        dock = self.store.get("hud.programs")
+        self.store.update(dock["id"], {"settings": {**dock["settings"], "program": {"start": "front"}}},
+                          dock["revision"])
+        menu = drawing.menu(self.store, tree, "hud.programs.t3code")
+        self.assertIs({e["id"]: e for s in menu["sections"] for e in s["entries"]}
+                      ["hud.programs.t3code.menu.start"]["value"], False)
         self.assertEqual(entries["menu.button.move"]["value"], "Programs")  # shows: {dock}, as the mockup has it.
         own = self.store.get("hud.programs.t3code.menu")
         self.store.update(own["id"], {"fields": {**own["fields"], "omit": ["menu.button.remove"]}}, own["revision"])
@@ -86,8 +94,23 @@ class Drawing(unittest.TestCase):
         use_theme(self.store, "theme.jarvis-hud")  # Its effects are switches on the frame, not drawn solid.
         m = drawing.model(self.store, "hud.control")
         self.assertEqual(m["theme"]["flags"],
-                         {"border": "bracket", "corner": "notch", "scan": True, "grid": True, "ghead": False})
+                         {"border": "bracket", "corner": "notch", "scan": True, "grid": True, "ghead": False,
+                          "label": "caps", "active": "glow", "key": "outline", "grain": False})
         self.assertEqual(m["vars"]["--t-text-glow"], "0.6")
+        self.assertEqual([m["vars"]["--t-" + k] for k in ("heading-case", "heading-tracking", "depth-glow")],
+                         ["uppercase", "0.18", "0.7"])  # REQ-0016: every token group draws.
+        use_theme(self.store, "theme.soft-clay")  # Neumorphic keys sit on the paper; noise draws as grain.
+        m = drawing.model(self.store, "hud.control")
+        self.assertEqual((m["theme"]["flags"]["key"], m["vars"]["--t-key-fill"]), ("neu", "var(--t-paper)"))
+        clay = self.store.get("theme.soft-clay")["fields"]["palette"]  # Its red is 3.18:1; a failed key's icon reads.
+        alert = drawing._rgb(m["vars"]["--t-alert-fg"])
+        self.assertGreaterEqual(drawing._ratio(alert, drawing._rgb(clay["surface"])), 4.5)
+        self.assertEqual(drawing.model(self.store, "hud.notifications")["styles"]["button"]["looks"]["failed"]["vars"]
+                         ["--k-icon"], "var(--t-alert-fg)")
+        use_theme(self.store, "theme.fluent-mica")
+        m = drawing.model(self.store, "hud.control")
+        self.assertEqual((m["theme"]["flags"]["grain"], m["vars"]["--t-noise"], m["vars"]["--t-highlight"]),
+                         (True, "0.04", "0.08"))
         use_theme(self.store, "theme.rose-pine-dawn")  # Its accent is 2.74:1 on its surface; icons get 4.5:1.
         m = drawing.model(self.store, "hud.notifications")
         palette = self.store.get("theme.rose-pine-dawn")["fields"]["palette"]

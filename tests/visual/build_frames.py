@@ -1,7 +1,7 @@
 """Builds the TST-0006 render sheets as data (IMP-0009): models from synapse_hud/core/drawing.py for the shipped scene,
 every button state, both default menus, every content kind and every mark kind, in the default theme, the two themes
 the approved REQ-0014 mockup shows (midnight, daylight), a strip of all 21 themes and the themes whose effects
-draw (edit mode and a menu open).
+draw (edit mode and a menu open), three to a sheet.
 
     .venv/Scripts/python.exe tests/visual/build_frames.py OUT_DIR
 
@@ -129,12 +129,14 @@ def all_themes(store, part, picked):
 
 
 EFFECT_THEMES = ("theme.jarvis-hud", "theme.synthwave", "theme.gruvbox", "theme.terminal-crt", "theme.acrylic-night",
-                 "theme.rose-pine-dawn")
+                 "theme.rose-pine-dawn", "theme.soft-clay", "theme.ember", "theme.tokyo-night", "theme.high-contrast")
+EFFECT_SHEETS = -(-len(EFFECT_THEMES) // 3)
 
 
 def effects(store, part, picked):
-    """The themes whose effects draw (border styles, notched corner, scanlines, grid, gradient header, text glow),
-    three to a sheet: a dock in edit mode with its title bar, and a program dock with its key's menu open."""
+    """The themes whose effects draw (border styles, notched corner, scanlines, grid, gradient header, text glow,
+    heading case and tracking, label style, active style, bevel and neu keys, depth glow, highlight and grain), three
+    to a sheet: a dock in edit mode with its title bar, and a program dock with its key's menu open."""
     frames = []
     run = {"states": {"spec.scripts.backup": "running", "spec.scripts.sync": "failed"}, "still": True}
     menu = {"states": {"hud.programs.t3code": "open"}, "menu": "hud.programs.t3code", "still": True}
@@ -146,9 +148,10 @@ def effects(store, part, picked):
                             "Edit mode: title bar and the theme's border", anchor="left", left=left, top=104))
         frames.append(frame(f"{theme['label']}: menu", drawing.model(store, "hud.programs", menu),
                             "A key's menu open", anchor="left", left=left, top=236))
-    return {"id": f"effects-{part}", "title": f"Theme effects ({part} of 2)",
-            "note": "Border styles, the notched corner, scanlines, grid, gradient header and text glow, drawn from "
-                    "each theme's tokens.", "layout": "desk", "frames": frames}
+    return {"id": f"effects-{part}", "title": f"Theme effects ({part} of {EFFECT_SHEETS})",
+            "note": "Border styles, corner, scanlines, grid, gradient header, text glow, heading and label type, the "
+                    "chosen option, key style, depth glow, highlight and grain, drawn from each theme's tokens.",
+            "layout": "desk", "frames": frames}
 
 
 def main(out):
@@ -170,7 +173,8 @@ def main(out):
             sheet = all_themes(store, part, picked)
             sheet["light"] = False
             sheets.append(sheet)
-        for part, picked in ((1, EFFECT_THEMES[:3]), (2, EFFECT_THEMES[3:])):
+        for part in range(1, EFFECT_SHEETS + 1):
+            picked = EFFECT_THEMES[(part - 1) * 3:part * 3]
             sheet = effects(store, part, picked)
             sheet["light"] = False
             sheets.append(sheet)

@@ -160,6 +160,8 @@ def menu(store, tree, node_id):
             item["confirm"] = fill(f["confirm"])
         if "setting" in f:
             item["value"] = _at(values, f["setting"])
+            if "values" in f:  # A toggle over a setting that is not true or false: on when it holds the on value.
+                item["value"] = item["value"] == f["values"]["on"]
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
         grouped.setdefault(sid, []).append(item)

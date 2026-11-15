@@ -2,27 +2,21 @@
   "id": "hud.programs.t3code.menu.start",
   "parent_id": "hud.programs.t3code.menu",
   "kind": "menu_entry",
-  "label": "Starts",
-  "description": "The T3 Code menu's Starts entry.",
+  "label": "Start in the background",
+  "description": "The T3 Code menu's Start in the background toggle: on starts it behind other windows, off in front.",
   "order": 2,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "section": "program",
-    "entry_type": "choice",
-    "label": "Starts",
+    "entry_type": "toggle",
+    "label": "Start in the background",
     "icon": "icon.hide",
     "setting": "program.start",
-    "options": [
-      {
-        "id": "background",
-        "label": "Behind"
-      },
-      {
-        "id": "front",
-        "label": "In front"
-      }
-    ]
+    "values": {
+      "on": "background",
+      "off": "front"
+    }
   },
   "settings": {},
   "permissions": []
