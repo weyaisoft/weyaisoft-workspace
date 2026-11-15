@@ -499,3 +499,11 @@ failures:
     status: closed
     fix: 'PR 723: a side bar is sticky and at most a window tall on screens 700 px and taller'
     test: {file: app/side-bar-sticky-browser.test.mjs, name: 'a left bar stays in view, a window tall, while a page three windows long scrolls to its end'}
+  - id: FAIL-0062
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The address named a page by its whole id (page=blank.today), and the browser tab said Capsuleer whatever the app was called.'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
+    test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}
