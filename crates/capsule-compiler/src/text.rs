@@ -2,7 +2,7 @@
 //! Base-locale references and capsule intent/description checks.
 // trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: IMP-0008 REQ-0025 REQ-0026
-use super::{nearest, World};
+use super::{nearest, World, SHOWN_PORT};
 use crate::{entries, list, pattern::whitespace, s, Diagnostic, Phase};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -450,10 +450,10 @@ fn names(text: &str) -> Result<BTreeSet<&str>, ()> {
     Ok(found)
 }
 /// Goal 28a: a text capsule's body_key text, in every locale that has it, names exactly its input ports as {name}s, so
-/// each placeholder is filled and each input is shown.
+/// each placeholder is filled and each input is shown; the shown port says whether the capsule is drawn, not what it says.
 fn placeholders(w: &World, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
     let Some(key) = c["content"]["props"][BODY_KEY].as_str() else { return };
-    let inputs: BTreeSet<&str> = list(&c["ports"]).iter().filter(|p| p["direction"] == "in").map(|p| s(&p["name"])).collect();
+    let inputs: BTreeSet<&str> = list(&c["ports"]).iter().filter(|p| p["direction"] == "in").map(|p| s(&p["name"])).filter(|n| *n != SHOWN_PORT).collect();
     let at = format!("{path}.content.props.{BODY_KEY}");
     for (locale, table) in &w.text.locales {
         let Some(text) = table.get(key) else { continue };
@@ -478,6 +478,22 @@ mod tests {
         json!({"schema":"capsuleer/capsule@1","id":id,"type":{"id":"rule"},
             "text":{"title_key":"capsule.title","intent":"Shows the current value.",
                 "description":"A field connected to the current source."}})
+    }
+    /// A text whose shown port logic binds still names exactly its other input ports: the shown port says whether it
+    /// is drawn, not what it says.
+    #[test]
+    fn a_text_body_leaves_the_shown_port_out() {
+        let mut w = World::default();
+        w.text.locales.insert("en-GB".into(), BTreeMap::from([("probe.body".into(), "{count} plants need water".into())]));
+        let port = |name: &str| json!({"name": name, "direction": "in", "value_type": {"kind": "bool"}});
+        let codes = |ports: Value| {
+            let c = json!({"content": {"props": {"body_key": "probe.body"}}, "ports": ports});
+            let mut errors = vec![];
+            placeholders(&w, "probe", &c, "$", &mut errors);
+            errors.iter().map(|e| e.message.clone()).collect::<Vec<_>>()
+        };
+        assert!(codes(json!([port("count"), port("shown")])).is_empty());
+        assert_eq!(codes(json!([port("count"), port("other")])), ["input port other is not named in text key probe.body in en-GB"]);
     }
     #[test]
     fn collection_preserves_declared_reference_boundaries() {

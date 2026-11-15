@@ -15,6 +15,10 @@ use std::sync::Arc;
 use std::ops::{Deref, DerefMut, Index};
 use crate::checkpoint::{Codec, Reader, Sink};
 const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
+/// The input port any drawn capsule may have, bound to a bool variable: the renderer draws the capsule only while it is
+/// true (app/src/frame.tsx), so logic can show and hide it. It is no content input, so a renderer's contract ports and a
+/// text body's placeholders leave it out.
+const SHOWN_PORT: &str = "shown";
 const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
 mod types;
