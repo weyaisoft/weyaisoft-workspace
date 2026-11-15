@@ -409,8 +409,7 @@ class Harness {
       acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
       sweepInvitations: () => m("jobs.sweepInvitations")({}),
       startEmailChallenge: async (input) => m("mutations.startEmailChallenge")({ input: plain(input), emailJob: await this.emailJobHandle() }),
-      emailChallengeToSend: (challengeId, signUp) => q("emailChallengeToSend")({ challengeId, signUp }),
-      setEmailChallengeHashes: (challengeId, codeHash, linkHash) => m("mutations.setEmailChallengeHashes")({ challengeId, codeHash, linkHash }),
+      claimEmailChallenge: (challengeId, signUp, codeHash, linkHash) => m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash }),
       completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
         m("mutations.completeEmailSignIn")({
           proof: plain(proof),

@@ -5,7 +5,8 @@
 // - The code is six decimal digits drawn uniformly from the random source; the token is 32 random bytes in base64url, as
 //   an invitation's is; the binding 16 random bytes in base64url.
 // - Each is hashed with HMAC-SHA-256 under the key deriveEmailChallengeKey makes from EVO_AUTH_SECRET, so a stolen table
-//   cannot be reversed to a code. The code's hash is bound to its challenge's binding, `code:{binding}:{code}`; the
+//   cannot be reversed to a code. The code's hash is bound to its challenge's row id, `code:{id}:{code}`, which the email job knows before
+//   it reads the row and the email cookie names; the
 //   token's is `link:{token}`, since a link finds its challenge by the hash alone.
 // - The link is the app's signInUrl, made absolute against publicUrl's origin, with ?evo_email_link={token} added after
 //   any query it has and before any fragment.
@@ -64,9 +65,9 @@ export function isEmailLinkToken(value: unknown): value is string {
   return typeof value === "string" && TOKEN.test(value);
 }
 
-/** The keyed hash of a code for the challenge with this binding. */
-export async function emailCodeHash(key: CryptoKey, binding: string, code: string): Promise<string> {
-  return base64urlEncode(await hmacSha256(key, `code:${binding}:${code}`));
+/** The keyed hash of a code for the challenge with this row id. */
+export async function emailCodeHash(key: CryptoKey, challengeId: string, code: string): Promise<string> {
+  return base64urlEncode(await hmacSha256(key, `code:${challengeId}:${code}`));
 }
 
 /** The keyed hash of a link token, the value emailChallenges.by_linkHash is read by. */

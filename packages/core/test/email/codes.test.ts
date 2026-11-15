@@ -351,6 +351,40 @@ describe("TST-0158: email codes and links through the handler", () => {
     expect(world.adapter.dump("users")).toHaveLength(2);
   });
 
+  it("a second run of the email job, as after a crash past the write, finds the hashes written and sends nothing", async () => {
+    const { world, mail } = await emailWorld();
+    const browser = new Browser(world);
+    await askForCode(browser);
+    const [row] = world.adapter.dump("emailChallenges");
+    expect(mail.messages).toHaveLength(1);
+    await world.sendEmailChallenge(row?._id as string, { storage: world.adapter });
+    expect(mail.messages).toHaveLength(1);
+    expect(world.adapter.dump("emailChallenges")).toEqual([row]);
+    expect((await post(browser, "/email/verify", { code: mail.lastTo(ADA)?.code })).status).toBe(200);
+  });
+
+  it("a job whose challenge was voided or has expired before it ran writes nothing, sends nothing, logs nothing and is not kept", async () => {
+    const { world, mail } = await emailWorld();
+    // Two asks before any job runs: the second voids the first; then a third address's challenge expires unsent.
+    await post(new Browser(world), "/email/sign-in/code", { email: ADA });
+    const second = new Browser(world);
+    await post(second, "/email/sign-in/code", { email: ADA });
+    await post(new Browser(world), "/email/sign-in/code", { email: "bob@example.com" });
+    const [first, newest] = world.adapter.jobs.list().filter((pending) => pending.job.operation === "sendEmailChallenge");
+    const logged = world.logLines.length;
+    world.clock.advance(TEN_MINUTES);
+    for (const pending of [first, newest]) {
+      const job = pending?.job;
+      if (job?.operation !== "sendEmailChallenge") throw new Error("two email jobs were scheduled");
+      await world.sendEmailChallenge(job.challengeId, { storage: world.adapter });
+    }
+    await world.runJobs();
+    expect(mail.messages).toHaveLength(0);
+    expect(world.adapter.dump("emailChallenges").every((row) => row.codeHash === undefined && row.linkHash === undefined)).toBe(true);
+    expect(world.logLines.slice(logged)).toEqual([]);
+    expect(world.adapter.jobs.list().filter((pending) => pending.job.operation === "sendEmailChallenge")).toEqual([]);
+  });
+
   it("writes only the link's hash when only links are on, and only the code's when only codes are on", async () => {
     for (const [on, sent, missing] of [
       ["link", "linkHash", "codeHash"],

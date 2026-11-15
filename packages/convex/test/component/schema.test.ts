@@ -193,7 +193,7 @@ describe("component boundary", () => {
         "revokeInvitation",
         "acceptInvitation",
         "startEmailChallenge",
-        "setEmailChallengeHashes",
+        "claimEmailChallenge",
         "completeEmailSignIn",
       ].map((name) => [name, "public mutation" as const]),
     ),
@@ -218,7 +218,6 @@ describe("component boundary", () => {
         "adminListOrganizations",
         "listInvitations",
         "previewInvitation",
-        "emailChallengeToSend",
       ].map(
         (name) => [name, "public query" as const],
       ),
@@ -378,7 +377,7 @@ describe("committed _generated files", () => {
       }
     }
     expect(Object.keys(expected.mutations ?? {}).length).toBe(39);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(20);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(19);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

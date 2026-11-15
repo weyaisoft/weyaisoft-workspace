@@ -6,11 +6,12 @@
 //   at most one is live (review 15 section 5, the last ruling), inserts the challenge with the binding the email cookie
 //   also holds and no hashes, schedules the email job with the row's id as its only argument, and starts the guarded
 //   sweep. Every address, known or not, gets the same row, job and answer.
-// - emailChallengeToSend and setEmailChallengeHashes are the email job's (core's email/job.ts). The first reads the
-//   challenge and its address's account and decides whether a message is sent: for an address with a usable email
-//   account, or, with sign-up on, for an address with none. The second writes the keyed hash of each thing the message
-//   carries, which the job made, since a flow never hashes, onto a live challenge that has none, once. A challenge nothing was sent for keeps no
-//   hashes, so every code and link meets the generic refusal and the sweep removes it.
+// - claimEmailChallenge is the email job's one operation (core's email/job.ts), so no request can void the row between
+//   the decision and the write: it re-checks that the challenge is live and has no hashes, reads its address's account,
+//   decides whether a message is sent (for an address with a usable email account, or, with sign-up on, for an address
+//   with none) and only then writes the keyed hash of each thing the message carries, which the job made, since a flow
+//   never hashes. A challenge nothing was sent for keeps no hashes, so every code and link meets the generic refusal and
+//   the sweep removes it.
 // - completeEmailSignIn checks a code against the challenge the email cookie names, or a link token against the
 //   challenge whose linkHash it is and whose binding the cookie holds. A wrong code adds one to attempts in the same
 //   operation and the fifth deletes the row, so a voided challenge refuses the right code too. A link opened without
@@ -23,12 +24,11 @@
 // Every time is tx.now(). Nothing logs, and no error quotes a value: no address, hash, binding or id.
 
 import type {
+  ClaimEmailChallengeOutcome,
   CompleteEmailSignInOutcome,
   EmailChallengeInput,
-  EmailChallengeToSend,
   EmailProof,
   ReplacedSession,
-  SetEmailChallengeHashesOutcome,
   StartEmailChallengeOutcome,
   SweepOutcome,
 } from "../operations.js";
@@ -181,28 +181,36 @@ export async function startEmailChallenge(tx: Transaction, input: EmailChallenge
   return { outcome: "started", challengeId, expiresAt };
 }
 
-/** The challenge the email job may still set hashes on: present, live and without hashes; null otherwise. */
-async function unsentChallenge(tx: Transaction, challengeId: string): Promise<EmailChallengeDoc | null> {
-  const row = await tx.get("emailChallenges", challengeId);
-  if (row === null || tx.now() >= row.expiresAt || row.codeHash !== undefined || row.linkHash !== undefined) return null;
-  return row;
-}
-
 /**
- * The email job's lookup (review 15 section 5, the code route's timing), reading only:
- * 1. Argument checks; a fault is a TypeError naming the argument.
- * 2. The challenge: missing, expired or already given its hashes is `none`.
- * 3. For a sign-in challenge, the email account by (email, emailLower) only, and its user when there is one: `send` for
+ * The email job's one operation (review 15 section 5, the code route's timing), so a request that voids the challenge
+ * cannot land between the decision and the write:
+ * 1. Argument checks; a fault is a TypeError naming the argument. One of `codeHash` and `linkHash` must be given.
+ * 2. The challenge: missing (voided by a newer one, used or swept), expired or already given its hashes is `none`,
+ *    and nothing is written, so a second run of the job sends nothing.
+ * 3. For a sign-in challenge, the email account by (email, emailLower) only, and its user when there is one: send for
  *    a user who is neither banned nor deleted, and, when `signUp` is true, for an address with no account; `none`
- *    otherwise. The purposes the password task adds are `none` until it builds them.
+ *    otherwise, with nothing written. The purposes the password task adds are `none` until it builds them.
+ * 4. On send, the hash of each thing the message carries is written, and only that one (review 15 section 5, records
+ *    pass 29): `codeHash` null leaves the row without one, so no code can complete it, and `linkHash` null likewise.
+ *    The unique index on linkHash refuses a repeated token, which 32 random bytes never give.
  */
-export async function emailChallengeToSend(tx: Transaction, challengeId: string, signUp: boolean): Promise<EmailChallengeToSend> {
-  const caller = "emailChallengeToSend";
+export async function claimEmailChallenge(
+  tx: Transaction,
+  challengeId: string,
+  signUp: boolean,
+  codeHash: string | null,
+  linkHash: string | null,
+): Promise<ClaimEmailChallengeOutcome> {
+  const caller = "claimEmailChallenge";
   const id = requireString(challengeId, caller, "challengeId", true);
   const allowSignUp = requireBoolean(signUp, caller, "signUp");
+  const code = codeHash === null ? null : requireHash(codeHash, caller, "codeHash");
+  const link = linkHash === null ? null : requireHash(linkHash, caller, "linkHash");
+  if (code === null && link === null) throw fault(caller, "codeHash or linkHash", "given: a message carries a code, a link or both");
 
-  const row = await unsentChallenge(tx, id);
-  if (row === null || row.purpose !== "sign_in") return NONE;
+  const row = await tx.get("emailChallenges", id);
+  if (row === null || tx.now() >= row.expiresAt || row.codeHash !== undefined || row.linkHash !== undefined) return NONE;
+  if (row.purpose !== "sign_in") return NONE;
   const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, row.emailLower], limit: 1 });
   let send = allowSignUp;
   if (account !== undefined) {
@@ -210,31 +218,8 @@ export async function emailChallengeToSend(tx: Transaction, challengeId: string,
     send = user !== null && user.bannedAt === undefined && user.deletedAt === undefined;
   }
   if (!send) return NONE;
-  return { outcome: "send", purpose: row.purpose, emailLower: row.emailLower, binding: row.binding, expiresAt: row.expiresAt };
-}
-
-/**
- * The email job's write, as one operation: the keyed hash of each thing the message carries onto the challenge, only
- * while it is present, live and has none, so they are set once and a second run of the job sends nothing. Only the hash
- * of what is sent is written (review 15 section 5, records pass 29): `codeHash` null leaves the row without one, so no
- * code can complete it, and `linkHash` null likewise; one of the two must be given. The unique index on linkHash
- * refuses a repeated token, which 32 random bytes never give.
- */
-export async function setEmailChallengeHashes(
-  tx: Transaction,
-  challengeId: string,
-  codeHash: string | null,
-  linkHash: string | null,
-): Promise<SetEmailChallengeHashesOutcome> {
-  const caller = "setEmailChallengeHashes";
-  const id = requireString(challengeId, caller, "challengeId", true);
-  const code = codeHash === null ? null : requireHash(codeHash, caller, "codeHash");
-  const link = linkHash === null ? null : requireHash(linkHash, caller, "linkHash");
-  if (code === null && link === null) throw fault(caller, "codeHash or linkHash", "given: a message carries a code, a link or both");
-  const row = await unsentChallenge(tx, id);
-  if (row === null) return NONE;
   await tx.patch("emailChallenges", row._id, { ...(code === null ? {} : { codeHash: code }), ...(link === null ? {} : { linkHash: link }) });
-  return { outcome: "set" };
+  return { outcome: "send", purpose: row.purpose, emailLower: row.emailLower, expiresAt: row.expiresAt };
 }
 
 /**

@@ -73,7 +73,7 @@ export const FLOW_FAMILIES = Object.freeze({
     "acceptInvitation",
     "sweepInvitations",
   ] as const),
-  email: Object.freeze(["startEmailChallenge", "emailChallengeToSend", "setEmailChallengeHashes", "completeEmailSignIn", "sweepEmailChallenges"] as const),
+  email: Object.freeze(["startEmailChallenge", "claimEmailChallenge", "completeEmailSignIn", "sweepEmailChallenges"] as const),
 });
 
 export type FlowFamily = keyof typeof FLOW_FAMILIES;
@@ -148,8 +148,7 @@ export const flows: Operations = Object.freeze({
   acceptInvitation: organizations.acceptInvitation,
   sweepInvitations: organizations.sweepInvitations,
   startEmailChallenge: email.startEmailChallenge,
-  emailChallengeToSend: email.emailChallengeToSend,
-  setEmailChallengeHashes: email.setEmailChallengeHashes,
+  claimEmailChallenge: email.claimEmailChallenge,
   completeEmailSignIn: email.completeEmailSignIn,
   sweepEmailChallenges: email.sweepEmailChallenges,
 });

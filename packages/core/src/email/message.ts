@@ -34,9 +34,12 @@ export interface EmailMessage {
 /**
  * The app's sender (email.sender): delivers one message and resolves, or throws. Any mail account or API key lives in its
  * own closure, never in core. Core calls it only after the operation that asked for the message has committed; an error
- * it throws is logged as email.send_failed and changes nothing the person sees.
+ * it throws is logged as email.send_failed and changes nothing the person sees. Core stops waiting for it after 30 s
+ * (EMAIL_SEND_TIMEOUT_MS): it aborts `signal`, logs email.send_failed and does not retry, so a mail service that hangs
+ * holds up nothing behind it. A sender may hand the signal to its fetch so the request is cancelled too; one that takes
+ * the message alone still fits this type.
  */
-export type EmailSender = (message: EmailMessage) => Promise<void>;
+export type EmailSender = (message: EmailMessage, options: { readonly signal: AbortSignal }) => Promise<void>;
 
 /** What a template is given to write one message from. */
 export interface EmailTemplateContext {

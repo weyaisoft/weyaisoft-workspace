@@ -40,11 +40,16 @@
 // token, a link, a setting or a secret. The two invitation routes keep sending in the request, through sendEmail below.
 //
 // When it runs it is an action of the app, so it reads the EVO_AUTH_* secrets as registerRoutes' HTTP actions do, builds
-// the same setup and runs core's email job, auth.sendEmailChallenge: the component's emailChallengeToSend query decides,
-// the code and the link token are made in this action's memory, setEmailChallengeHashes writes their keyed hashes, and
+// the same setup and runs core's email job, auth.sendEmailChallenge: the code, the link token and their keyed hashes are made
+// in this action's memory, the component's claimEmailChallenge mutation decides and writes the hashes in one step, and
 // only then is the message handed to email.sender, a function core calls or the app's action run with ctx.runAction. A
 // failed send is logged as email.send_failed and not retried. While the setup fails, nothing is sent and the line
 // register_routes.setup_failed is logged, as for a request.
+//
+// The 30 s bound on a send (core's deliverEmail) holds here too: the job and the HTTP action stop waiting and log
+// email.send_failed. A function sender is handed the AbortSignal. The app's sender action is not: ctx.runAction takes
+// only Convex values as arguments and has no way to cancel the action it started, so that action runs on to its own
+// limit while nothing waits for it.
 //
 // Methods: every method Convex routes to an HTTP action (ROUTABLE_HTTP_METHODS) is mounted under basePath, so a method
 // outside a path's table still reaches the handler and gets its 405 with Allow. Convex runs a HEAD request through the
@@ -183,11 +188,11 @@ export function messageArgs(message: EmailMessage): Record<string, string | numb
 
 /** The email job option, read once: required while an email sign-in setting is on, a function reference when given. */
 function readEmailJob(emailJob: unknown, config: AuthConfig): FunctionReference<"action", "internal"> | null {
-  const needed = config.emailAuth.code || config.emailAuth.link;
+  const flags = [config.emailAuth.code ? "emailAuth.code" : null, config.emailAuth.link ? "emailAuth.link" : null].filter((flag) => flag !== null);
   if (emailJob === undefined) {
-    if (needed) {
+    if (flags.length > 0) {
       throw new TypeError(
-        `${CALLER}: options.emailJob must be given while emailAuth.code or emailAuth.link is true: export createEmailJob(components.evoauth, { config }) and pass its reference, such as internal.auth.emailJob`,
+        `${CALLER}: options.emailJob must be given because ${flags.join(" and ")} ${flags.length > 1 ? "are" : "is"} true: export const emailJob = createEmailJob(components.evoauth, { config }) and pass its reference, such as { config, emailJob: internal.auth.emailJob }`,
       );
     }
     return null;

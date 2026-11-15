@@ -2556,7 +2556,7 @@ export function runStorageContract(
 
     /** The purposes a route takes while sign-in mails what it takes: the only purpose built so far. */
     const SIGN_IN_ONLY = ["sign_in"] as const;
-    const EMAIL_JOB_FLOWS: readonly OperationName[] = ["startEmailChallenge", "emailChallengeToSend", "setEmailChallengeHashes"];
+    const EMAIL_JOB_FLOWS: readonly OperationName[] = ["startEmailChallenge", "claimEmailChallenge"];
     const EMAIL_FLOWS: readonly OperationName[] = [...EMAIL_JOB_FLOWS, "completeEmailSignIn", ...SIGN_IN_FLOWS];
     const emailSignIn = async (adapter: StorageContractAdapter, proof: EmailProof, signUp = true) =>
       adapter.completeEmailSignIn(proof, signUp, randomHash(), "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
@@ -2567,15 +2567,14 @@ export function runStorageContract(
       codeHash: sent.codeHash,
       purposes: SIGN_IN_ONLY,
     });
-    /** The route's write, then the email job's lookup and write with fresh hashes, as a sent challenge has them. */
+    /** The route's write, then the email job's claim with fresh hashes, as a sent challenge has them. */
     const sendChallenge = async (adapter: StorageContractAdapter, emailLower: string, signUp = true) => {
       const input = challengeInput(emailLower);
       const started = await adapter.startEmailChallenge(input);
-      const found = await adapter.emailChallengeToSend(started.challengeId, signUp);
-      check(found.outcome === "send", `the job's lookup for ${emailLower} says send, not ${found.outcome}`);
       const codeHash = randomHash();
       const linkHash = randomHash();
-      same(await adapter.setEmailChallengeHashes(started.challengeId, codeHash, linkHash), { outcome: "set" }, "the job's write");
+      const found = await adapter.claimEmailChallenge(started.challengeId, signUp, codeHash, linkHash);
+      check(found.outcome === "send", `the job's claim for ${emailLower} says send, not ${found.outcome}`);
       return { challengeId: started.challengeId, binding: input.binding, codeHash, linkHash };
     };
     /** A user with an email account for the address, banned or deleted when asked. */
@@ -2647,11 +2646,11 @@ export function runStorageContract(
         [second.challengeId],
         "the challenges of the address after a second code",
       );
-      same(await adapter.emailChallengeToSend(startedKnown.challengeId, true), { outcome: "none" }, "the job of the replaced challenge");
+      same(await adapter.claimEmailChallenge(startedKnown.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "the job of the replaced challenge");
       same((await emailSignIn(adapter, codeProof(second.challengeId, second))).outcome, "signed_in", "the newest code");
     });
 
-    contractCase("TST-0157: the email job's lookup sends for a usable account, or for a new address with sign-up on, and for nothing else", EMAIL_FLOWS, async () => {
+    contractCase("TST-0157: the email job's claim sends for a usable account, or for a new address with sign-up on, and writes the hashes only when it sends", EMAIL_FLOWS, async () => {
       const adapter = createAdapter({});
       await emailUser(adapter, "ada@example.com");
       await emailUser(adapter, "banned@example.com", "banned");
@@ -2660,54 +2659,66 @@ export function runStorageContract(
         const input = challengeInput(address);
         return { ...input, ...(await adapter.startEmailChallenge(input)) };
       };
+      const hashesOf = async (challengeId: string) => {
+        const row = (await rows(adapter, "emailChallenges")).find((each) => each._id === challengeId);
+        return [row?.codeHash, row?.linkHash, row?.attempts];
+      };
       const ada = await start("ada@example.com");
-      const found = await adapter.emailChallengeToSend(ada.challengeId, false);
+      const codeHash = randomHash();
+      const linkHash = randomHash();
+      const found = await adapter.claimEmailChallenge(ada.challengeId, false, codeHash, linkHash);
       check(found.outcome === "send", "a known address with sign-up off is sent to");
       same(
-        [Object.keys(found).sort(), found.purpose, found.emailLower, found.binding, found.expiresAt],
-        [["binding", "emailLower", "expiresAt", "outcome", "purpose"], "sign_in", "ada@example.com", ada.binding, ada.expiresAt],
-        "the lookup's answer for a known address with sign-up off",
+        [Object.keys(found).sort(), found.purpose, found.emailLower, found.expiresAt],
+        [["emailLower", "expiresAt", "outcome", "purpose"], "sign_in", "ada@example.com", ada.expiresAt],
+        "the claim's answer for a known address with sign-up off",
       );
+      same(await hashesOf(ada.challengeId), [codeHash, linkHash, 0], "the hashes written for the known address");
       const banned = await start("banned@example.com");
       const gone = await start("gone@example.com");
       const fresh = await start("new@example.com");
       for (const signUp of [false, true]) {
-        same(await adapter.emailChallengeToSend(banned.challengeId, signUp), { outcome: "none" }, `a banned user, sign-up ${signUp}`);
-        same(await adapter.emailChallengeToSend(gone.challengeId, signUp), { outcome: "none" }, `a deleted user, sign-up ${signUp}`);
+        same(await adapter.claimEmailChallenge(banned.challengeId, signUp, randomHash(), randomHash()), { outcome: "none" }, `a banned user, sign-up ${signUp}`);
+        same(await adapter.claimEmailChallenge(gone.challengeId, signUp, randomHash(), randomHash()), { outcome: "none" }, `a deleted user, sign-up ${signUp}`);
       }
-      same(await adapter.emailChallengeToSend(fresh.challengeId, false), { outcome: "none" }, "a new address with sign-up off");
-      same((await adapter.emailChallengeToSend(fresh.challengeId, true)).outcome, "send", "a new address with sign-up on");
-      same(await adapter.emailChallengeToSend(`${fresh.challengeId}x`, true), { outcome: "none" }, "an id no challenge has");
-      // The lookup reads only: the rows are as the route left them.
-      same((await rows(adapter, "emailChallenges")).map((row) => [row.codeHash, row.attempts]), [[undefined, 0], [undefined, 0], [undefined, 0], [undefined, 0]], "the rows after the lookups");
-      adapter.clock.set(ada.expiresAt);
-      same(await adapter.emailChallengeToSend(ada.challengeId, true), { outcome: "none" }, "an expired challenge");
+      same(await adapter.claimEmailChallenge(fresh.challengeId, false, randomHash(), randomHash()), { outcome: "none" }, "a new address with sign-up off");
+      for (const row of [banned, gone, fresh]) same(await hashesOf(row.challengeId), [undefined, undefined, 0], "a challenge nothing is sent for keeps no hashes");
+      same((await adapter.claimEmailChallenge(fresh.challengeId, true, randomHash(), null)).outcome, "send", "a new address with sign-up on");
+      same(await adapter.claimEmailChallenge(`${fresh.challengeId}x`, true, randomHash(), randomHash()), { outcome: "none" }, "an id no challenge has");
+      await refused(adapter.claimEmailChallenge(banned.challengeId, true, "short", randomHash()), "a code hash that is not one");
+      await refused(adapter.claimEmailChallenge(banned.challengeId, true, null, null), "a claim with neither hash");
     });
 
-    contractCase("TST-0157: the email job's write sets both hashes once, on a live challenge only", EMAIL_JOB_FLOWS, async () => {
+    contractCase("TST-0157: the row was voided between the route and the job: nothing is written and nothing is sent", EMAIL_JOB_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = await adapter.startEmailChallenge(challengeInput("ada@example.com"));
+      // The person asks again before the first job runs: the newer challenge voids the first.
+      const second = await adapter.startEmailChallenge(challengeInput("ada@example.com"));
+      same(await adapter.claimEmailChallenge(first.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "the voided challenge's job");
+      same((await rows(adapter, "emailChallenges")).map((row) => [row._id, row.codeHash, row.linkHash]), [[second.challengeId, undefined, undefined]], "the rows after it");
+      // A challenge that expired before its job ran is the same.
+      adapter.clock.set(second.expiresAt);
+      same(await adapter.claimEmailChallenge(second.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "an expired challenge's job");
+      same((await rows(adapter, "emailChallenges")).map((row) => [row.codeHash, row.linkHash]), [[undefined, undefined]], "the expired row");
+    });
+
+    contractCase("TST-0157: the hashes are already written: nothing is written again and nothing is sent", EMAIL_JOB_FLOWS, async () => {
       const adapter = createAdapter({});
       const input = challengeInput("ada@example.com");
       const started = await adapter.startEmailChallenge(input);
       const codeHash = randomHash();
       const linkHash = randomHash();
-      same(await adapter.setEmailChallengeHashes(started.challengeId, codeHash, linkHash), { outcome: "set" }, "the first write");
-      same(await adapter.setEmailChallengeHashes(started.challengeId, randomHash(), randomHash()), { outcome: "none" }, "a second write");
-      same(await adapter.emailChallengeToSend(started.challengeId, true), { outcome: "none" }, "the lookup once the hashes are set");
+      same((await adapter.claimEmailChallenge(started.challengeId, true, codeHash, linkHash)).outcome, "send", "the first run");
+      same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "a second run");
       const [row] = await rows(adapter, "emailChallenges");
       same([row?.codeHash, row?.linkHash, row?.binding], [codeHash, linkHash, input.binding], "the stored hashes");
-      same(await adapter.setEmailChallengeHashes(`${started.challengeId}x`, randomHash(), randomHash()), { outcome: "none" }, "an id no challenge has");
-      const later = await adapter.startEmailChallenge(challengeInput("bob@example.com"));
-      adapter.clock.set(later.expiresAt);
-      same(await adapter.setEmailChallengeHashes(later.challengeId, randomHash(), randomHash()), { outcome: "none" }, "an expired challenge");
-      same((await rows(adapter, "emailChallenges")).find((each) => each._id === later.challengeId)?.codeHash, undefined, "the expired challenge's hash");
-      await refused(adapter.setEmailChallengeHashes(later.challengeId, "short", randomHash()), "a code hash that is not one");
     });
 
     contractCase("TST-0157: a challenge nothing was sent for refuses every code and link, counts the codes and is voided by the fifth", EMAIL_FLOWS, async () => {
       const adapter = createAdapter({});
       const input = challengeInput("nobody@example.com");
       const started = await adapter.startEmailChallenge(input);
-      same(await adapter.emailChallengeToSend(started.challengeId, false), { outcome: "none" }, "the job's lookup with sign-up off");
+      same(await adapter.claimEmailChallenge(started.challengeId, false, randomHash(), randomHash()), { outcome: "none" }, "the job's claim with sign-up off");
       for (let attempt = 1; attempt <= 4; attempt += 1) {
         same((await emailSignIn(adapter, codeProof(started.challengeId, { binding: input.binding, codeHash: randomHash() }))).outcome, "refused", `code ${attempt}`);
         same((await rows(adapter, "emailChallenges"))[0]?.attempts, attempt, `attempts after code ${attempt}`);
@@ -2723,15 +2734,15 @@ export function runStorageContract(
       const linkOnly = challengeInput("ada@example.com");
       const linkStarted = await adapter.startEmailChallenge(linkOnly);
       const linkHash = randomHash();
-      same(await adapter.setEmailChallengeHashes(linkStarted.challengeId, null, linkHash), { outcome: "set" }, "the link-only write");
+      same((await adapter.claimEmailChallenge(linkStarted.challengeId, true, null, linkHash)).outcome, "send", "the link-only claim");
       const codeOnly = challengeInput("bob@example.com");
       const codeStarted = await adapter.startEmailChallenge(codeOnly);
       const codeHash = randomHash();
-      same(await adapter.setEmailChallengeHashes(codeStarted.challengeId, codeHash, null), { outcome: "set" }, "the code-only write");
+      same((await adapter.claimEmailChallenge(codeStarted.challengeId, true, codeHash, null)).outcome, "send", "the code-only claim");
       const stored = await rows(adapter, "emailChallenges");
       same(stored.map((row) => [row.emailLower, row.codeHash, row.linkHash]), [["ada@example.com", undefined, linkHash], ["bob@example.com", codeHash, undefined]], "the hashes stored");
-      same(await adapter.setEmailChallengeHashes(linkStarted.challengeId, randomHash(), null), { outcome: "none" }, "a later code hash on the link-only challenge");
-      await refused(adapter.setEmailChallengeHashes(codeStarted.challengeId, null, null), "a write with neither hash");
+      same(await adapter.claimEmailChallenge(linkStarted.challengeId, true, randomHash(), null), { outcome: "none" }, "a later code hash on the link-only challenge");
+      await refused(adapter.claimEmailChallenge(codeStarted.challengeId, true, null, null), "a claim with neither hash");
 
       same((await emailSignIn(adapter, codeProof(linkStarted.challengeId, { binding: linkOnly.binding, codeHash: randomHash() }))).outcome, "refused", "a code for the link-only challenge");
       same((await rows(adapter, "emailChallenges")).find((row) => row._id === linkStarted.challengeId)?.attempts, 1, "the code counts as a wrong one");

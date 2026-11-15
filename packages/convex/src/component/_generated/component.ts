@@ -3753,7 +3753,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
-      setEmailChallengeHashes: FunctionReference<
+      claimEmailChallenge: FunctionReference<
         "mutation",
         "internal",
         {
@@ -3854,6 +3854,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
+          signUp: boolean;
         },
         any,
         Name
@@ -4288,13 +4289,6 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
       >;
     };
     queries: {
-      emailChallengeToSend: FunctionReference<
-        "query",
-        "internal",
-        { challengeId: string; signUp: boolean },
-        any,
-        Name
-      >;
       adminGetUser: FunctionReference<
         "query",
         "internal",

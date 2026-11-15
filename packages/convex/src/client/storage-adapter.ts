@@ -20,8 +20,8 @@
 //
 // The email job (review 15 section 5, the code route's timing): startEmailChallenge passes the component the handle of
 // the app's email job action, which the caller gives as `emailJob`, so the component's mutation can schedule it with
-// the challenge's id; without it startEmailChallenge is refused before anything is sent. emailChallengeToSend and
-// setEmailChallengeHashes are what that action calls.
+// the challenge's id; without it startEmailChallenge is refused before anything is sent. claimEmailChallenge is what
+// that action calls.
 //
 // The admin routes (ARC-0046) run through this adapter only: its five admin writes pass the admin's id on as
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
@@ -193,9 +193,8 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         emailJob: await emailJob(),
       });
     },
-    emailChallengeToSend: (challengeId, signUp) => binding.query(queries.emailChallengeToSend, { challengeId, signUp }),
-    setEmailChallengeHashes: (challengeId, codeHash, linkHash) =>
-      binding.mutate("setEmailChallengeHashes", mutations.setEmailChallengeHashes, { challengeId, codeHash, linkHash }),
+    claimEmailChallenge: (challengeId, signUp, codeHash, linkHash) =>
+      binding.mutate("claimEmailChallenge", mutations.claimEmailChallenge, { challengeId, signUp, codeHash, linkHash }),
     completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
       binding.mutate("completeEmailSignIn", mutations.completeEmailSignIn, {
         proof:

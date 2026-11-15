@@ -292,17 +292,18 @@ export const acceptInvitation = mutation({
 // Email codes and links (ARC-0095; review 15 section 5, the code route's timing). The HTTP action makes the binding and
 // starts the challenge with the address; startEmailChallenge schedules the email job, `emailJob`, a handle to the app's
 // action that createEmailJob() made, with the challenge's id as its only argument. That action makes the code and the link
-// token in its own memory, sets their keyed hashes through setEmailChallengeHashes and calls the app's sender; neither
+// token and their keyed hashes in its own memory, hands the hashes to claimEmailChallenge, which decides and writes them in
+// one mutation, and calls the app's sender only when it says send; neither
 // the code, the token nor the link is ever an argument of a component function or of a scheduled one.
 export const startEmailChallenge = mutation({
   args: { ...operationContext, input: emailChallengeInput, emailJob: v.string() },
   handler: (ctx, { settings, hooks, input, emailJob }) => flows.startEmailChallenge(mutationTransaction(ctx, settings, hooks, { emailJob }), input),
 });
 
-export const setEmailChallengeHashes = mutation({
-  args: { ...operationContext, challengeId: v.string(), codeHash: v.union(v.string(), v.null()), linkHash: v.union(v.string(), v.null()) },
-  handler: (ctx, { settings, hooks, challengeId, codeHash, linkHash }) =>
-    flows.setEmailChallengeHashes(mutationTransaction(ctx, settings, hooks), challengeId, codeHash, linkHash),
+export const claimEmailChallenge = mutation({
+  args: { ...operationContext, challengeId: v.string(), signUp: v.boolean(), codeHash: v.union(v.string(), v.null()), linkHash: v.union(v.string(), v.null()) },
+  handler: (ctx, { settings, hooks, challengeId, signUp, codeHash, linkHash }) =>
+    flows.claimEmailChallenge(mutationTransaction(ctx, settings, hooks), challengeId, signUp, codeHash, linkHash),
 });
 
 export const completeEmailSignIn = mutation({

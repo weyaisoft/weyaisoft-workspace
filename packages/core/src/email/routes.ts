@@ -216,7 +216,7 @@ async function verifyCode(run: EmailRun, request: Request): Promise<Response> {
   if (code === null || !isEmailCode(code)) return codeRefused(run, "malformed_input");
   const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
   if (cookie === null) return codeRefused(run, "cookie_refused");
-  const codeHash = await emailCodeHash(run.emailKey, cookie.binding, code);
+  const codeHash = await emailCodeHash(run.emailKey, cookie.id, code);
   const purposes = emailProofPurposes(run.c.config, "code");
   return signInWith(run, request, { kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes }, cookie.subject);
 }
