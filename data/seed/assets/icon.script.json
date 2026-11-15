@@ -1,0 +1,18 @@
+{
+  "id": "icon.script",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Script",
+  "description": "Script icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 8l-4 4 4 4M16 8l4 4-4 4M14 4l-4 16'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

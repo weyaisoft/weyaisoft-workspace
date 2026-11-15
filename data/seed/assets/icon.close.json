@@ -1,0 +1,18 @@
+{
+  "id": "icon.close",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Close",
+  "description": "Close icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 24,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6l12 12M18 6L6 18'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

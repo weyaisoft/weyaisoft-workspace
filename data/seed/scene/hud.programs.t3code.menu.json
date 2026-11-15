@@ -1,0 +1,22 @@
+{
+  "id": "hud.programs.t3code.menu",
+  "parent_id": "hud.programs.t3code",
+  "kind": "menu",
+  "label": "T3 Code menu",
+  "description": "The program entries the T3 Code button adds to the button menu.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "program",
+        "label": "Program"
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

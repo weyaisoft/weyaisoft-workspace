@@ -56,7 +56,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "heading"
   },
   "settings": {},
   "permissions": []

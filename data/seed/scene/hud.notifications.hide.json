@@ -1,0 +1,20 @@
+{
+  "id": "hud.notifications.hide",
+  "parent_id": "hud.notifications",
+  "kind": "button",
+  "label": "Hide everything",
+  "description": "Hides every dock and window until you press it again.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Hide everything",
+    "icon": "icon.hide",
+    "tooltip": null,
+    "hotkey": "Ctrl+Alt+H",
+    "behaviour": "hud.notifications.hide.press",
+    "does": "Hides or shows the control and program docks."
+  },
+  "settings": {},
+  "permissions": []
+}

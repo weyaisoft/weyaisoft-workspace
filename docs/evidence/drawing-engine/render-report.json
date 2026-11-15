@@ -1,0 +1,100 @@
+{
+ "sheets": {
+  "scene-fluent-mica": [],
+  "states-fluent-mica": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "content-fluent-mica": [],
+  "scene-midnight": [],
+  "states-midnight": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "content-midnight": [],
+  "scene-daylight": [],
+  "states-daylight": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "content-daylight": [],
+  "themes-1": [],
+  "themes-2": [],
+  "effects-1": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "effects-2": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "effects-3": [
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder",
+   "letter fallback: spec.scripts.recorder"
+  ],
+  "effects-4": [
+   "letter fallback: spec.scripts.recorder"
+  ]
+ },
+ "live": {
+  "hud.notifications": {
+   "drawn": true,
+   "size": {
+    "w": 120,
+    "h": 44
+   },
+   "after": "[[\"dock\",0,44,\"visible\"]]"
+  },
+  "hud.control": {
+   "drawn": true,
+   "size": {
+    "w": 386,
+    "h": 44
+   },
+   "after": "[[\"dock\",0,44,\"visible\"],[\"tip\",47,72,\"visible\"]]"
+  },
+  "hud.programs": {
+   "drawn": true,
+   "size": {
+    "w": 44,
+    "h": 44
+   },
+   "after": "[[\"dock\",0,44,\"visible\"],[\"menu\",50,291,\"visible\"]]"
+  }
+ },
+ "messages": [
+  {
+   "type": "ready"
+  },
+  {
+   "type": "drawn",
+   "root": "hud.notifications",
+   "width": 120,
+   "height": 44
+  },
+  {
+   "type": "ready"
+  },
+  {
+   "type": "drawn",
+   "root": "hud.control",
+   "width": 386,
+   "height": 119
+  },
+  {
+   "type": "ready"
+  },
+  {
+   "type": "drawn",
+   "root": "hud.programs",
+   "width": 272,
+   "height": 342
+  }
+ ]
+}

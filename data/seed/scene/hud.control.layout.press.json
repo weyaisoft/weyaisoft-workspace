@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.layout.press",
+  "parent_id": "hud.control.layout",
+  "kind": "behaviour",
+  "label": "Layout (not built yet)",
+  "description": "Says that Layout is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Layout",
+        "message": "Layout is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

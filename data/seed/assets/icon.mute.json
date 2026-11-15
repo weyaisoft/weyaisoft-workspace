@@ -1,0 +1,18 @@
+{
+  "id": "icon.mute",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Voice muted",
+  "description": "Voice muted icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M11 5L6 9H2v6h4l5 4V5z'/><path d='M22 9l-6 6M16 9l6 6'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

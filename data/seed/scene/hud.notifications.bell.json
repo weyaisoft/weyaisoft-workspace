@@ -1,0 +1,28 @@
+{
+  "id": "hud.notifications.bell",
+  "parent_id": "hud.notifications",
+  "kind": "button",
+  "label": "Attention",
+  "description": "Opens the items waiting for you, oldest first.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Attention",
+    "icon": "icon.bell",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.notifications.bell.press",
+    "does": "Not built yet: opens the items waiting for you.",
+    "states": {
+      "clear": {
+        "label": "Nothing waiting"
+      },
+      "waiting": {
+        "label": "{value} items waiting"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

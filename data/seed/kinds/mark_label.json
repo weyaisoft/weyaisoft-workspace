@@ -65,7 +65,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "mark_label"
   },
   "settings": {},
   "permissions": []

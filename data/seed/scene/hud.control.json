@@ -1,0 +1,21 @@
+{
+  "id": "hud.control",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Control",
+  "description": "The HUD's own controls.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Control"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "offset_x": -16,
+      "offset_y": 16
+    }
+  },
+  "permissions": []
+}

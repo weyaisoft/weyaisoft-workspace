@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.lights.press",
+  "parent_id": "hud.control.lights",
+  "kind": "behaviour",
+  "label": "Lights (not built yet)",
+  "description": "Says that Lights is not built yet.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "event.send",
+    "inputs": {
+      "event": "feature.not_built",
+      "values": {
+        "feature": "Lights",
+        "message": "Lights is not built yet."
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

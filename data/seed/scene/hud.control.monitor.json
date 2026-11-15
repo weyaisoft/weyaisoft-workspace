@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.monitor",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Stack monitor",
+  "description": "Shows the stack monitor strip: processor, graphics, memory and services.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Stack monitor",
+    "icon": "icon.monitor",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.control.monitor.press",
+    "does": "Not built yet: shows the stack monitor strip: processor, graphics, memory and services."
+  },
+  "settings": {},
+  "permissions": []
+}

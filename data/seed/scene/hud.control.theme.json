@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Theme",
+  "description": "Opens the theme picker. The theme you pick redraws every dock and window.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Theme",
+    "icon": "icon.theme",
+    "tooltip": null,
+    "hotkey": "Ctrl+Alt+T",
+    "behaviour": "hud.control.theme.press",
+    "does": "Not built yet: opens the theme picker. The theme you pick redraws every dock and window."
+  },
+  "settings": {},
+  "permissions": []
+}

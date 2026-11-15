@@ -1,0 +1,15 @@
+{
+  "id": "template.new_dock",
+  "parent_id": "store.templates",
+  "kind": "dock",
+  "label": "New dock",
+  "description": "The empty dock every new dock is a copy of (REQ-0004).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "New dock"
+  },
+  "settings": {},
+  "permissions": []
+}

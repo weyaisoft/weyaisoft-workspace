@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.cameras",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Cameras",
+  "description": "Opens the camera list to show a camera window.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Cameras",
+    "icon": "icon.camera",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.control.cameras.press",
+    "does": "Not built yet: opens the camera list to show a camera window."
+  },
+  "settings": {},
+  "permissions": []
+}

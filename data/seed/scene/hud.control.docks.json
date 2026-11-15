@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.docks",
+  "parent_id": "hud.control",
+  "kind": "button",
+  "label": "Docks",
+  "description": "Opens the docks list to show, hide or add a dock.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Docks",
+    "icon": "icon.dock",
+    "tooltip": null,
+    "hotkey": null,
+    "behaviour": "hud.control.docks.press",
+    "does": "Not built yet: opens the docks list to show, hide or add a dock."
+  },
+  "settings": {},
+  "permissions": []
+}

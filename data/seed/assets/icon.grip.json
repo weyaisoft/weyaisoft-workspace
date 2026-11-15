@@ -1,0 +1,18 @@
+{
+  "id": "icon.grip",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Resize corner",
+  "description": "Resize corner icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 27,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20 12l-8 8M20 17l-3 3'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

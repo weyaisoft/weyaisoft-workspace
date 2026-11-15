@@ -1,0 +1,18 @@
+{
+  "id": "icon.layout",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Layout",
+  "description": "Layout icon: a 24-unit line drawing from the approved REQ-0014 mockup.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18M9 21V9'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

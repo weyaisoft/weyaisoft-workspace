@@ -1,0 +1,20 @@
+{
+  "id": "menu.button.remove",
+  "parent_id": "menu.button",
+  "kind": "menu_entry",
+  "label": "Remove from dock",
+  "description": "The button menu's Remove from dock entry.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "remove",
+    "entry_type": "action",
+    "label": "Remove from dock",
+    "icon": "icon.trash",
+    "confirm": "Remove {label} from {dock}?",
+    "behaviour": "behaviour.remove_node"
+  },
+  "settings": {},
+  "permissions": []
+}

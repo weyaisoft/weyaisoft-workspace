@@ -101,7 +101,7 @@
       "menu",
       "behaviour"
     ],
-    "default_menu": null,
+    "default_menu": "menu.button",
     "actions": [
       {
         "name": "press",
@@ -141,7 +141,8 @@
       "setting.change",
       "show",
       "tool.run"
-    ]
+    ],
+    "render": "button"
   },
   "settings": {},
   "permissions": []
