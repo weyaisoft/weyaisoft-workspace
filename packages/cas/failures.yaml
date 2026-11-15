@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0061
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A left or right bar scrolled away with a long page, so its navigation went out of view.'
+    concerns: {code: app/src/style.css}
+    status: closed
+    fix: 'PR 723: a side bar is sticky and at most a window tall on screens 700 px and taller'
+    test: {file: app/side-bar-sticky-browser.test.mjs, name: 'a left bar stays in view, a window tall, while a page three windows long scrolls to its end'}
