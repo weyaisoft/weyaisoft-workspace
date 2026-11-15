@@ -13,6 +13,7 @@ import {
   deriveBackupCodeKey,
   deriveClientAddressKey,
   deriveEmailChallengeKey,
+  deriveSignInChallengeKey,
   deriveOAuthFlowKey,
   deriveRefreshMacKey,
   deriveSecondFactorSecretKey,
@@ -142,13 +143,15 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
       // The second factor's two keys come from EVO_AUTH_SECOND_FACTOR_KEY, never from the master secret (ARC-0111).
       const factor = config.secondFactor.enabled ? secrets.secondFactorKey() : null;
       try {
-        const [macKey, flowKey, addressKey, emailKey, secondFactorSecretKey, backupCodeKey] = await Promise.all([
+        const [macKey, flowKey, addressKey, emailKey, secondFactorSecretKey, backupCodeKey, signInKey] = await Promise.all([
           deriveRefreshMacKey(master),
           deriveOAuthFlowKey(master),
           deriveClientAddressKey(master),
           emailRoutes ? deriveEmailChallengeKey(master) : undefined,
           factor === null ? undefined : deriveSecondFactorSecretKey(factor),
           factor === null ? undefined : deriveBackupCodeKey(factor),
+          // The pending sign-in cookie's key, from the master secret (review 16 section 13 point 10).
+          config.secondFactor.enabled ? deriveSignInChallengeKey(master) : undefined,
         ]);
         return Object.freeze({
           macKey,
@@ -156,6 +159,7 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
           addressKey,
           ...(emailKey === undefined ? {} : { emailKey }),
           ...(secondFactorSecretKey === undefined || backupCodeKey === undefined ? {} : { secondFactorSecretKey, backupCodeKey }),
+          ...(signInKey === undefined ? {} : { signInKey }),
         });
       } finally {
         master.fill(0);

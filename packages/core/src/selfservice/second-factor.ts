@@ -9,6 +9,18 @@
 // no-store. Storage receives the sealed secret and the codes' keyed hashes only; nothing here logs a secret, a code or
 // a hash, and no refusal quotes one.
 //
+// Set-up during sign-in (ARC-0117; review 16 section 13 point 5): under secondFactor.required a person with no way to
+// pass a second step has a pending challenge that asks to set up. start and confirm then take the pending sign-in cookie
+// in place of a session: a request with no Authorization header whose cookie names such a challenge sets up the
+// challenge's user's authenticator, and a right code at confirm confirms it and completes the sign-in in one storage
+// operation, answering with the ten backup codes, the session cookies, the access token and the redirect the challenge
+// kept. No other route takes the pending cookie. A cookie that is missing, will not open or is another browser's is the
+// generic 404, as at the second step's own routes.
+//
+// The otpauth label (review 16 section 16 point 1) is the email account's address, then the display name, then the
+// provider account's login, then "account", and the URI is built before the storage call, so a refused set-up uses up
+// no confirmation of identity.
+//
 // A refusal a person can act on is 400 invalid_request with `reason`: wrong_code for a code that does not match the
 // secret waiting to be confirmed (or is not 6 digits), challenge_expired when nothing is waiting, or what waits is more
 // than an hour old or was replaced by a later start. The rest are the self-service codes: 401 unauthenticated and
@@ -16,6 +28,12 @@
 // unavailable for a fault, a secret that will not open under the key among them.
 
 import { formatBackupCode, generateBackupCodes, generateSecret, hashBackupCode, matchTotp, openSecret, otpauthUri, sealSecret, toBase32, encodeQr } from "../second-factor/index.js";
+import type { AuthCookieJar } from "../cookies/index.js";
+import { boundUserAgent } from "../oauth/callback.js";
+import { type PipelineContext, issueSession } from "../pipeline/index.js";
+import { otpauthLabel } from "../second-factor/pending.js";
+import type { PendingSignIn } from "../storage/operations.js";
+import { openPending, secondStepBuckets } from "./second-step.js";
 import { siteNameOf } from "../email/message.js";
 import { EMAIL_PROVIDER } from "../storage/flows/email.js";
 import { SECOND_FACTOR_PENDING_MS } from "../storage/flows/second-factor.js";
@@ -61,6 +79,19 @@ export interface SecondFactorRouteContext extends SelfServiceContext {
   readonly secretKey: CryptoKey;
   /** deriveBackupCodeKey: hashes backup codes (ARC-0114). */
   readonly backupCodeKey: CryptoKey;
+  /**
+   * What set-up during sign-in needs (ARC-0117): the pending sign-in cookie's key, the cookie jar and the signing
+   * pipeline. Without it start and confirm take a session only.
+   */
+  readonly pending?: SetUpDuringSignIn;
+}
+
+/** The pieces set-up during sign-in uses. */
+export interface SetUpDuringSignIn {
+  readonly signInKey: CryptoKey;
+  readonly cookies: AuthCookieJar;
+  readonly pipeline: PipelineContext;
+  readonly storage: Pick<Storage, "readSignInChallenge" | "completeSignInChallenge" | "hitRateLimit">;
 }
 
 /** Why a request was refused, as a reason the person can act on. */
@@ -84,15 +115,15 @@ interface Run {
   readonly storage: SecondFactorStorage;
   readonly secretKey: CryptoKey;
   readonly backupCodeKey: CryptoKey;
+  readonly pending: SetUpDuringSignIn | null;
 }
 
 /** A plain refusal the person can act on: 400 invalid_request with a reason, logged by the reason alone. */
-function refuseFor(run: Run, reason: SecondFactorRefusalReason): Response {
+function refuseFor(run: Run, reason: SecondFactorRefusalReason, setCookies: readonly string[] = []): Response {
   run.c.logger(`second_factor.${reason}`, "invalid_request");
-  return new Response(JSON.stringify({ error: "invalid_request", reason }), {
-    status: 400,
-    headers: { "Content-Type": "application/json", "Cache-Control": SELF_SERVICE_CACHE_CONTROL },
-  });
+  const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": SELF_SERVICE_CACHE_CONTROL });
+  for (const cookie of setCookies) headers.append("Set-Cookie", cookie);
+  return new Response(JSON.stringify({ error: "invalid_request", reason }), { status: 400, headers });
 }
 
 /** The token, the live session and one self_service hit: the caller, or the refusal to answer with. */
@@ -134,23 +165,28 @@ async function newBackupCodes(run: Run): Promise<{ readonly shown: string[]; rea
  * point 6). 200 { secret, uri, qrSvg }; 403 reverification_required with nothing stored.
  */
 async function start(run: Run, request: Request): Promise<Response> {
+  const during = await duringSignIn(run, request);
+  if (during !== null) return during instanceof Response ? during : startDuringSignIn(run, during);
   const caller = await signedIn(run, request);
   if (caller instanceof Response) return caller;
-  // The label: the address of the email account, otherwise the display name (review 16 section 3).
+  // The label (review 16 section 16 point 1): the email account's address, the display name, a provider account's login,
+  // then "account".
   const self = await run.c.storage.getSelf(caller.sessionId);
   if (self?.outcome !== "found" || self.user.id !== caller.userId) return refuse(run.c, "session_ended");
-  const label = self.accounts.find((account) => account.provider === EMAIL_PROVIDER)?.login ?? self.user.displayName;
+  const label = otpauthLabel(
+    self.accounts.find((account) => account.provider === EMAIL_PROVIDER)?.login,
+    self.user.displayName,
+    self.accounts.find((account) => account.provider !== EMAIL_PROVIDER && account.login.length > 0)?.login,
+  );
   const secret = generateSecret();
   try {
+    // Everything the answer carries is made before the storage call, so a refused start uses up nothing.
+    const body = secretBody(run, label, secret);
     const sealed = await sealSecret(run.secretKey, secret);
     const started = await run.storage.startSecondFactor(bySession(run, caller), sealed);
     switch (started?.outcome) {
-      case "started": {
-        const text = toBase32(secret);
-        const uri = otpauthUri({ issuer: siteNameOf(run.c.config.publicUrl, run.c.config.appName), label, secretBase32: text });
-        const body: SecondFactorStartBody = { secret: text, uri, qrSvg: encodeQr(uri) };
+      case "started":
         return success(body);
-      }
       case "not_live":
         return refuse(run.c, "session_ended");
       case "reverification_required":
@@ -160,6 +196,123 @@ async function start(run: Run, request: Request): Promise<Response> {
     }
   } finally {
     secret.fill(0);
+  }
+}
+
+/** The secret three ways, for start's answer: base32 text, the otpauth URI and its QR code. */
+function secretBody(run: Run, label: string, secret: Uint8Array): SecondFactorStartBody {
+  const text = toBase32(secret);
+  const uri = otpauthUri({ issuer: siteNameOf(run.c.config.publicUrl, run.c.config.appName), label, secretBase32: text });
+  return { secret: text, uri, qrSvg: encodeQr(uri) };
+}
+
+/** A pending challenge that asks to set up, with the cookie's id and binding hash. */
+interface SetUpChallenge {
+  readonly challengeId: string;
+  readonly bindingHash: string;
+  readonly pending: PendingSignIn;
+  readonly during: SetUpDuringSignIn;
+}
+
+/**
+ * Whether this request is set-up during sign-in: null when it is not (an Authorization header, no pending cookie, or set-up
+ * during sign-in not wired), so the session path runs as before; the challenge when the cookie names a live one that
+ * asks to set up; otherwise the refusal: the generic 404 for a cookie that will not open, another browser's or one that
+ * asks to verify, challenge_expired for an expired one.
+ */
+async function duringSignIn(run: Run, request: Request): Promise<SetUpChallenge | Response | null> {
+  const during = run.pending;
+  if (during === null || request.headers.get("Authorization") !== null) return null;
+  if (during.cookies.read(request.headers.get("cookie")).signin === null) return null;
+  const opened = await openPending(during.signInKey, during.cookies, run.c.clock, request);
+  if (opened === null) return refuse(run.c, "not_found");
+  const read = await during.storage.readSignInChallenge(opened.challengeId, opened.bindingHash);
+  if (read?.outcome === "expired") return refuseFor(run, "challenge_expired", [during.cookies.clearSignin()]);
+  if (read?.outcome === "mismatch") return refuse(run.c, "not_found");
+  if (read?.outcome !== "found") throw new Error("readSignInChallenge gave an outcome the storage interface does not name");
+  if (read.pending.step !== "set_up") return refuse(run.c, "not_found");
+  return { challengeId: opened.challengeId, bindingHash: opened.bindingHash, pending: read.pending, during };
+}
+
+/**
+ * start during sign-in: a new secret for the challenge's user, stored unconfirmed (an earlier unconfirmed one is
+ * replaced), with the label of section 16 point 1 and the answer made before the storage call. 200 { secret, uri, qrSvg }.
+ */
+async function startDuringSignIn(run: Run, challenge: SetUpChallenge): Promise<Response> {
+  const { pending } = challenge;
+  const label = otpauthLabel(pending.email, pending.displayName, pending.login);
+  const secret = generateSecret();
+  try {
+    const body = secretBody(run, label, secret);
+    const sealed = await sealSecret(run.secretKey, secret);
+    const started = await run.storage.startSecondFactor({ userId: pending.userId }, sealed);
+    switch (started?.outcome) {
+      case "started":
+        return success(body);
+      case "not_live":
+        // The user was banned or deleted since the first factor: the step has ended.
+        return refuseFor(run, "challenge_expired", [challenge.during.cookies.clearSignin()]);
+      case "reverification_required":
+        // A confirmed authenticator appeared since: this challenge no longer sets one up.
+        return refuse(run.c, "not_found");
+      default:
+        throw new Error("startSecondFactor gave an outcome the storage interface does not name");
+    }
+  } finally {
+    secret.fill(0);
+  }
+}
+
+/**
+ * confirm during sign-in: the code against the unconfirmed secret of the challenge's user; a right one confirms it and
+ * completes the sign-in in one storage operation through the signing pipeline. 200 { enabled: true, backupCodes,
+ * accessToken, expiresAt, redirect } with the session cookies and the pending cookie cleared; wrong_code, which counts
+ * nothing; challenge_expired when nothing waits, what waits is more than an hour old or was replaced, or the challenge
+ * has gone.
+ */
+async function confirmDuringSignIn(run: Run, request: Request, challenge: SetUpChallenge, code: string): Promise<Response> {
+  const { pending, during } = challenge;
+  const row = await run.storage.readSecondFactor(pending.userId);
+  const now = run.c.clock();
+  if (row === null || row.confirmed || now - row.createdAt > SECOND_FACTOR_PENDING_MS) return refuseFor(run, "challenge_expired");
+  const secret = await openSecret(run.secretKey, row.secretSealed);
+  if (secret === null) throw new Error("a stored second-factor secret did not open");
+  let step: number | null;
+  try {
+    step = await matchTotp(secret, code, Math.floor(now / 1000));
+  } finally {
+    secret.fill(0);
+  }
+  if (step === null) return refuseFor(run, "wrong_code");
+  const codes = await newBackupCodes(run);
+  const candidates = await during.cookies.verifiedCandidates(request.headers.get("cookie"), during.pipeline.macKey);
+  const result = await issueSession(during.pipeline, {
+    kind: "second_step",
+    challengeId: challenge.challengeId,
+    bindingHash: challenge.bindingHash,
+    proof: { method: "set_up", secretSealed: row.secretSealed, step, backupCodeHashes: codes.hashes, notify: notifies(run) },
+    failureBuckets: secondStepBuckets(run.c.config, pending.userId, run.c.addressHash),
+    userAgent: boundUserAgent(request.headers.get("user-agent")),
+    replaced: candidates.sessionId === null ? null : { sessionId: candidates.sessionId, candidates: candidates.candidates },
+  });
+  switch (result.kind) {
+    case "issued":
+      run.c.logger("second_factor.signed_in");
+      return success(
+        { enabled: true, backupCodes: codes.shown, accessToken: result.accessToken, expiresAt: result.expiresAt, redirect: result.redirect },
+        [...result.setCookie, during.cookies.clearSignin()],
+      );
+    case "step_refused":
+      if (result.reason === "other_browser") return refuse(run.c, "not_found");
+      if (result.reason === "setup_refused") return refuseFor(run, "challenge_expired");
+      if (result.reason === "challenge_expired") return refuseFor(run, "challenge_expired", [during.cookies.clearSignin()]);
+      return refuse(run.c, "invalid_request");
+    case "refused":
+      return refuseFor(run, "challenge_expired", [during.cookies.clearSignin()]);
+    case "transient":
+      return result.code === "rate_limited" ? refuse(run.c, "rate_limited", result.retryAfterSeconds) : refuse(run.c, result.code);
+    default:
+      return refuse(run.c, "unavailable");
   }
 }
 
@@ -179,6 +332,12 @@ async function readCode(request: Request): Promise<string | null> {
  * 200 { replaced: true }. A start in between that replaced the secret is challenge_expired.
  */
 async function confirm(run: Run, request: Request): Promise<Response> {
+  const during = await duringSignIn(run, request);
+  if (during instanceof Response) return during;
+  if (during !== null) {
+    const pendingCode = await readCode(request);
+    return pendingCode === null ? refuse(run.c, "invalid_request") : confirmDuringSignIn(run, request, during, pendingCode);
+  }
   const caller = await signedIn(run, request);
   if (caller instanceof Response) return caller;
   const code = await readCode(request);
@@ -271,7 +430,11 @@ export async function handleSecondFactor(route: SecondFactorRouteName, request: 
   if (!(secretKey instanceof CryptoKey) || !(backupCodeKey instanceof CryptoKey)) {
     throw new TypeError("handleSecondFactor: ctx.secretKey and ctx.backupCodeKey must be the derived keys");
   }
-  const run: Run = { c, storage: c.storage as SecondFactorStorage, secretKey, backupCodeKey };
+  const pending = ctx.pending ?? null;
+  if (pending !== null && (!(pending.signInKey instanceof CryptoKey) || typeof pending.cookies?.clearSignin !== "function" || pending.pipeline === null || typeof pending.pipeline !== "object")) {
+    throw new TypeError("handleSecondFactor: ctx.pending must hold the sign-in key, the cookie jar and the signing pipeline");
+  }
+  const run: Run = { c, storage: c.storage as SecondFactorStorage, secretKey, backupCodeKey, pending };
   return guarded(c, () => {
     switch (route) {
       case "secondFactorStart":

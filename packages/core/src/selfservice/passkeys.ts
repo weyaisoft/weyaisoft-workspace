@@ -48,6 +48,8 @@ import { PASSKEYS_PER_USER } from "../storage/flows/passkey.js";
 import type { PasskeyEntry, Storage } from "../storage/index.js";
 import type { PasskeyAssertion } from "../storage/operations.js";
 import { isPasskeyName } from "../storage/records.js";
+import type { Logger } from "../log/index.js";
+import { openPending, peekBuckets, secondStepBuckets } from "./second-step.js";
 import {
   type Caller,
   type Context,
@@ -84,6 +86,11 @@ export type PasskeyStorage = SelfServiceStorage & Pick<Storage, (typeof PASSKEY_
 /** What a passkey route takes besides the request: a self-service context and the ceremony's pieces. */
 export interface PasskeyRouteContext extends SelfServiceContext {
   readonly storage: PasskeyStorage;
+  /**
+   * deriveSignInChallengeKey, while secondFactor.enabled is on: POST /passkeys/signin/options opens the pending sign-in
+   * cookie with it and, for a live challenge that offers a passkey, makes the options of the second step (ARC-0078).
+   */
+  readonly signInKey?: CryptoKey;
   /** createCookies(config): the passkey cookie, the refresh candidates of a sign-in and signedOut. */
   readonly cookies: AuthCookieJar;
   /** deriveOAuthFlowKey(secrets.masterSecret()): the key the challenge is sealed with, under the passkey cookie's name. */
@@ -129,6 +136,7 @@ interface PasskeyRun {
   readonly cookies: AuthCookieJar;
   readonly flowKey: CryptoKey;
   readonly pipeline: PipelineContext;
+  readonly signInKey: CryptoKey | null;
 }
 
 const TRANSPORT = /^[\x21-\x7e]{1,32}$/;
@@ -162,7 +170,21 @@ function readPasskeyContext(request: unknown, ctx: PasskeyRouteContext, route: s
   if (typeof passkeyName !== "string" || passkeyName.length === 0) throw fault(route, "ctx.cookies.names", "the jar's cookie names");
   if (!(flowKey instanceof CryptoKey) || flowKey.algorithm.name !== "AES-GCM") throw fault(route, "ctx.flowKey", "the key from deriveOAuthFlowKey");
   if (pipeline === null || typeof pipeline !== "object") throw fault(route, "ctx.pipeline", "the signing pipeline's context");
-  return { c, storage: c.storage as PasskeyStorage, cookies: cookies as AuthCookieJar, flowKey, pipeline: pipeline as PipelineContext };
+  const signInKey: unknown = ctx.signInKey;
+  if (signInKey !== undefined && !(signInKey instanceof CryptoKey && signInKey.algorithm.name === "AES-GCM")) {
+    throw fault(route, "ctx.signInKey", "the key from deriveSignInChallengeKey");
+  }
+  if (signInKey !== undefined && typeof (c.storage as Partial<Storage>).readSignInChallenge !== "function") {
+    throw fault(route, "ctx.storage.readSignInChallenge", "a function");
+  }
+  return {
+    c,
+    storage: c.storage as PasskeyStorage,
+    cookies: cookies as AuthCookieJar,
+    flowKey,
+    pipeline: pipeline as PipelineContext,
+    signInKey: (signInKey as CryptoKey | undefined) ?? null,
+  };
 }
 
 function challengeContext(run: PasskeyRun): ChallengeContext {
@@ -322,7 +344,12 @@ function readUserHandle(value: unknown): string | null | undefined {
 async function readAssertionBody(request: Request): Promise<AssertionBody | null> {
   const body = await readJsonObject(request, MAX_PASSKEY_BODY_BYTES);
   if (body === null || !hasExactly(body.record, ["credential"]) || !writtenOnce(body)) return null;
-  const credential = readCredential(body.record.credential, ASSERTION_RESPONSE_MEMBERS, ["clientDataJSON", "authenticatorData", "signature"]);
+  return readAssertionCredential(body.record.credential);
+}
+
+/** An assertion's credential member, as the browser wrote it; null for anything else. */
+function readAssertionCredential(value: unknown): AssertionBody | null {
+  const credential = readCredential(value, ASSERTION_RESPONSE_MEMBERS, ["clientDataJSON", "authenticatorData", "signature"]);
   if (credential === null) return null;
   const userHandle = readUserHandle(credential.response.userHandle);
   if (userHandle === undefined) return null;
@@ -446,9 +473,73 @@ async function registerVerify(run: PasskeyRun, request: Request): Promise<Respon
  * POST {basePath}/passkeys/signin/options: the options to sign in with any discoverable passkey for this rpId. No
  * session and no body. 200 with the request options (the challenge, rpId, user verification required, no
  * allowCredentials) and the passkey cookie. Nothing is written and no bucket counted.
+ *
+ * With a pending sign-in cookie that names a live challenge offering a passkey (ARC-0078, ARC-0117), the options are the
+ * second step's instead: allowCredentials lists that user's passkeys alone, user verification is required, and the
+ * challenge is sealed for the purpose second_factor and bound to the pending challenge's id. Both second-factor buckets
+ * are peeked first, so while either is full this answers 429 with Retry-After and "Use a passkey" is no way round the
+ * limit (review 16 section 14 point 8). A cookie that does not name such a challenge gives the ordinary options.
  */
-async function signInOptions(run: PasskeyRun): Promise<Response> {
+async function signInOptions(run: PasskeyRun, request: Request): Promise<Response> {
+  if (run.signInKey !== null) {
+    const opened = await openPending(run.signInKey, run.cookies, run.c.clock, request);
+    const found = opened === null ? null : await (run.storage as PasskeyStorage & Pick<Storage, "readSignInChallenge">).readSignInChallenge(opened.challengeId, opened.bindingHash);
+    if (opened !== null && found?.outcome === "found" && found.pending.step === "verify" && found.pending.methods.includes("passkey")) {
+      const wait = await peekBuckets(run.storage, secondStepBuckets(run.c.config, found.pending.userId, run.c.addressHash));
+      if (wait !== null) return refuse(run.c, "rate_limited", wait);
+      const passkeys = await run.storage.listPasskeys(found.pending.userId);
+      if (passkeys === null || passkeys.length === 0) return ceremonyRefused(run, "no_passkey");
+      return issueOptions(run, "second_factor", opened.challengeId, (challenge) =>
+        assertionOptions({ challenge, rpId: run.c.config.passkeys.rpId, allow: known(passkeys) }),
+      );
+    }
+  }
   return issueOptions(run, "signin", null, (challenge) => assertionOptions({ challenge, rpId: run.c.config.passkeys.rpId, allow: [] }));
+}
+
+/** What the second step's passkey check needs (ARC-0117). */
+export interface SecondStepPasskeyContext {
+  readonly config: Context["config"];
+  readonly storage: Partial<Pick<Storage, "getPasskeyByCredentialHash">>;
+  readonly cookies: AuthCookieJar;
+  readonly flowKey: CryptoKey;
+  readonly clock: () => number;
+  readonly logger: Logger;
+}
+
+/**
+ * The second step's passkey (ARC-0117, REQ-0183): the browser's credential, checked against the passkey cookie's
+ * challenge of purpose second_factor bound to `challengeId`, the stored key found by the credential's hash, and
+ * verifyAssertion with user verification required, against publicUrl's origin and the rpId. The verified facts, which
+ * storage then checks are the challenge's user's own, or null for any refusal: a response for another purpose or another
+ * pending sign-in, a malformed one, an unknown passkey or a failed signature. Logged by the cause's code alone.
+ */
+export async function secondStepAssertion(ctx: SecondStepPasskeyContext, cookieHeader: string | null, credential: unknown, challengeId: string): Promise<PasskeyAssertion | null> {
+  if (!ctx.config.passkeys.enabled || typeof ctx.storage.getPasskeyByCredentialHash !== "function") return null;
+  const nowMs: unknown = ctx.clock();
+  if (typeof nowMs !== "number" || !Number.isFinite(nowMs)) throw new TypeError("passkeys: ctx.clock must return milliseconds");
+  const challenge = await openChallenge({ key: ctx.flowKey, cookieName: ctx.cookies.names.passkey, nowMs }, ctx.cookies.read(cookieHeader).passkey, "second_factor", challengeId);
+  const body = readAssertionCredential(credential);
+  if (challenge === null || body === null) {
+    ctx.logger(challenge === null ? "passkey.challenge_refused" : "passkey.malformed_input", "invalid_request");
+    return null;
+  }
+  const hash = await credentialIdHash(body.credentialId.bytes);
+  const key = await ctx.storage.getPasskeyByCredentialHash(hash);
+  if (key === null) {
+    ctx.logger("passkey.unknown_credential", "invalid_request");
+    return null;
+  }
+  const verified = await verifyAssertion(
+    { clientDataJSON: body.clientDataJSON, authenticatorData: body.authenticatorData, signature: body.signature },
+    { challenge, origin: new URL(ctx.config.publicUrl).origin, rpId: ctx.config.passkeys.rpId },
+    key,
+  );
+  if (!verified.ok) {
+    ctx.logger(`passkey.${verified.reason}`, "invalid_request");
+    return null;
+  }
+  return { credentialIdHash: hash, signCount: verified.signCount, backupEligible: verified.backupEligible, backedUp: verified.backedUp, userHandle: body.userHandle };
 }
 
 /**
@@ -651,7 +742,7 @@ export async function handlePasskeys(route: PasskeyRouteName, request: Request, 
       case "passkeyRegisterVerify":
         return registerVerify(run, request);
       case "passkeySignInOptions":
-        return signInOptions(run);
+        return signInOptions(run, request);
       case "passkeySignInVerify":
         return signInVerify(run, request);
       case "passkeyReverifyOptions":
