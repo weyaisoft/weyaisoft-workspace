@@ -60,7 +60,7 @@ async function hold(page: Page, path: string): Promise<(how: "continue" | "abort
   await page.route(atAuth(path), handler, { times: 1 });
   return async (how) => {
     release(how);
-    await settle(page);
+    // A signed-out page's refresh can leave the network busy (an unfinished 401 body), so nothing waits on it here.
   };
 }
 
@@ -81,6 +81,15 @@ async function rewriteJson(page: Page, path: string, edit: (body: Record<string,
 }
 
 const reason = (value: string): { error: string; reason: string } => ({ error: "invalid_request", reason: value });
+
+/**
+ * Waits until the page is hydrated: its first button has React's handlers. Used on signed-out pages, where the
+ * refresh's 401 answer on the Convex stack has a body that does not finish, so the network never goes quiet.
+ */
+async function hydrated(page: Page): Promise<void> {
+  const button = page.locator("main button").first();
+  await expect.poll(() => button.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$")))).toBe(true);
+}
 
 /** Scrolls the profile's Two-step sign-in section into the middle of the window, as a person reading it would. */
 async function showSection(page: Page): Promise<void> {
@@ -103,7 +112,7 @@ async function cancelDialog(page: Page): Promise<void> {
 async function reopenStep(page: Page): Promise<void> {
   await page.goto("/sign-in?evo_step=second_factor");
   await expect(page.getByRole("heading", { name: "Two-step sign-in", exact: true })).toBeVisible({ timeout: 30_000 });
-  await settle(page);
+  await hydrated(page);
 }
 
 /** What the person signed in on `page` sees on the admin page for the user named `name`. */
@@ -237,7 +246,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
   // ---- the second step (REQ-0189 A1 to A8b, A10) ----
   await signOut(page, nameOf(a));
   await toSecondStep(page, a, pa);
-  await settle(page);
+  await hydrated(page);
   await shot(page, "REQ-0189-A1", true);
   await page.getByLabel("Code", { exact: true }).fill("000000");
   const verifying = await hold(page, "/signin/second-factor/verify");
@@ -319,7 +328,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
   const bAuth = await setUpFromProfile(pageB, pb);
   await signOut(pageB, nameOf(b));
   await toSecondStep(pageB, b, pb);
-  await settle(pageB);
+  await hydrated(pageB);
   await shot(pageB, "REQ-0189-A1b");
   const undoAccount = await rewriteJson(pageB, "/signin/second-factor", (body) => ({ ...body, account: "Tomás Ruiz" }));
   await reopenStep(pageB);
@@ -403,7 +412,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
     await pageN.getByRole("button", { name: "Create account" }).click();
     const card = pageN.locator("[data-evo-setup-form]");
     await expect(card.locator("[data-evo-qr] img")).toBeVisible({ timeout: 30_000 });
-    await settle(pageN);
+    await hydrated(pageN);
     await shot(pageN, "REQ-0189-B1", true);
     const nAuth = await readKey(card);
     await shot(pageN, "REQ-0189-B2");
@@ -443,7 +452,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
     await pageP.getByLabel("Password", { exact: true }).fill(pp);
     await pageP.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(pageP.getByRole("button", { name: "Use a passkey" })).toBeVisible({ timeout: 30_000 });
-    await settle(pageP);
+    await hydrated(pageP);
     await shot(pageP, "REQ-0189-A9");
   } finally {
     await park();
