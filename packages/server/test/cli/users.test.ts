@@ -133,7 +133,7 @@ describe("evo-auth-server users", () => {
   });
 
   it("removes a user's second factor: every session ends, no actor is recorded, and the notice is queued for the running server", async () => {
-    const live = await liveProject({ config: { email: { sender: memorySender() } } });
+    const live = await liveProject({ config: { email: { sender: memorySender() } }, webhooks: [{ id: "app", url: "http://127.0.0.1:9/hook" }] });
     const address = "ada@example.com";
     const adapter = openSqliteStorage({ path: live.database });
     let id: string;
@@ -188,6 +188,8 @@ describe("evo-auth-server users", () => {
       .map((row) => JSON.parse(String(row["doc"])) as { purpose: string; emailLower: string; codeHash?: string });
     expect(notices).toEqual([expect.objectContaining({ purpose: "second_factor_removed_by_admin", emailLower: address })]);
     expect(notices[0]?.codeHash).toBeUndefined();
+    // The factor is not in the user payload: no webhook delivery is written for its removal.
+    expect(deliveries(live)).toEqual([]);
     // The send is left for the running server's job runner: a job row is written, nothing runs, no lease is taken.
     expect(count(live, "jobs")).toBeGreaterThan(jobsBefore);
     expect(count(live, "runner_lease")).toBe(0);
