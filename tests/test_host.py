@@ -731,6 +731,9 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         host = self._host(now, [500, 300, 386, 120])
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
         self.assertIn("menu.dock.click_through", self._entries(host.model_for(window), "hud.programs"))
+        control = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        # Not on Control: Edit lives there, and with no hotkey yet a click-through Control has no way back.
+        self.assertNotIn("menu.dock.click_through", self._entries(host.model_for(control), "hud.control"))
         self.assertFalse(host.wants_click_through(window))
         self._choose(host, now, window, "hud.programs", "menu.dock.click_through")
         self.assertIs(host.settings("hud.programs")["frame"]["click_through"], True)
