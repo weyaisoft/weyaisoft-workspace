@@ -507,6 +507,7 @@ class Fill:
 
     def run(self, ctx):
         def work():
+            self._own_icons(ctx, ctx.element)
             chosen = self.windows.most_used(ctx.inputs["count"])
             if not chosen:  # UserAssist is empty or holds no app Windows can start.
                 ctx.report("failed", error=NO_RECORD)
@@ -517,15 +518,47 @@ class Fill:
                       and (not a.get("app_id") or re.match(APP_ID, a["app_id"]))]  # program.start's own rule
             icons = {}
             for app in chosen:
-                try:
-                    png = self.windows.icon(app)
-                except (AppsError, OSError):
-                    png = None
+                png = self._png(app)
                 if png:
                     icons[app["id"]] = ctx.store.add_file(png)
             added = self._add(ctx, dock, chosen, icons)
             ctx.report("done", result={"added": added})
         ctx.spawn(work)
+
+    def _png(self, app):
+        try:
+            return self.windows.icon(app)
+        except (AppsError, OSError):
+            return None
+
+    def _own_icons(self, ctx, dock):
+        """Buttons already on the dock that start a program get that program's own icon, as every slot in
+        Synapse_Overlay has (docks.slot_record): a shipped button's drawn icon is replaced once Windows gives one."""
+        store = ctx.store
+        for b in store.children(dock["id"]):
+            ref = b["fields"].get("behaviour") if b["kind"] == "button" else None
+            beh = store.get(ref) if ref else None
+            if beh is None or beh["fields"].get("capability") != "program.start"                     or str(b["fields"].get("icon") or "").startswith("icon.app."):
+                continue
+            inputs = beh["fields"].get("inputs") or {}
+            app = ({"app_id": inputs["app_id"], "id": inputs["app_id"]} if isinstance(inputs.get("app_id"), str)
+                   else {"program": inputs["program"]} if isinstance(inputs.get("program"), str) else None)
+            if app:
+                app["name"] = b["label"]
+            png = self._png(app) if app else None
+            if not png:
+                continue
+            file = store.add_file(png)
+            with store.tx():
+                tail = b["id"].rsplit(".", 1)[-1]
+                icon_id, n = f"icon.app.{tail}", 2
+                while store.get(icon_id) is not None:
+                    icon_id, n = f"icon.app.{tail}-{n}", n + 1
+                store.create({"id": icon_id, "parent_id": "store.assets", "kind": "asset", "label": b["label"],
+                              "description": f"{b['label']}'s own icon, as Windows shows it.", "owner": dock["owner"],
+                              "fields": {"asset_type": "icon", "source": {"file": file, "media_type": "image/png"}}})
+                now = store.get(b["id"])
+                store.update(b["id"], {"fields": {**now["fields"], "icon": icon_id}}, now["revision"])
 
     def _add(self, ctx, dock, chosen, icons):
         from .tree import Tree
