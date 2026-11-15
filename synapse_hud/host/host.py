@@ -129,12 +129,12 @@ class Window:
 
     def create(self, webview):
         work = place.work({}, win32.monitors())
+        self.host.by_title[self.title] = self  # Before: once the loop runs, the window is made (and prepared) inside.
         self.pw = webview.create_window(
             self.title, url=str(HUD_PAGE), js_api=Api(self), width=work[2], height=work[3], x=OFFSCREEN,
             y=OFFSCREEN, resizable=False, min_size=(1, 1), frameless=True, easy_drag=False, shadow=False, focus=False,
             on_top=False, transparent=True, background_color="#000000", text_select=False, zoomable=False,
             draggable=False)
-        self.host.by_uid[self.pw.uid] = self
 
     def prepared(self, browser):
         """On the window's thread, before it is ever shown: the ARC-0011 flags in the proven order."""
@@ -213,7 +213,7 @@ class Host:
         self.windows = {}  # dock id -> Window
         self.ask_window = None
         self.ask_shown = None  # The ask id on the surface.
-        self.by_uid = {}
+        self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
         self.lock = threading.RLock()
         self.dirty = threading.Event()
         self.stopping = threading.Event()
@@ -271,7 +271,7 @@ class Host:
                 self.log(traceback.format_exc(limit=5))
 
     def _prepare(self, browser):
-        window = self.by_uid.get(browser.pywebview_window.uid)
+        window = self.by_title.get(browser.pywebview_window.title)
         import webview.platforms.winforms as wf
         browser.CreateControl()
         browser.BackColor = wf.Color.Black  # DWM reads black as see-through under the page.
