@@ -1528,7 +1528,9 @@ The renderers:
   none), sorted by `content.table.sort` until a heading is pressed, `content.table.page_size` to a page with a pager.
   Props: `key` names the field that identifies a row, `pinned` a true/false field whose rows draw first in the
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
-  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips. Pressing
+  `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
+  `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
+  focus stops or pressed, more rows than a page still paged. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
   row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
   `from` can react.

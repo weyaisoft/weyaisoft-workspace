@@ -1,9 +1,9 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 TST-0018
 // trace: REQ-0047 ARC-0022 TST-0032
 // @vitest-environment node
-// Real-browser regressions for the Help panel: F1 (keymaps.default's help binding) on a focused dock tab of CAS opens
-// a dialog with the tab's title and help text, which fits the viewport without moving the frame behind it, and Escape
-// or its close button gives focus back to the tab. Run by npm test; it builds the app into a temporary folder and needs
+// Real-browser regressions for the Help dialog (BRN-0124: the cas.help capsule, src/dialog.tsx): F1 (keymaps.default's
+// help binding) on a focused dock tab of CAS opens a dialog with the tab's title and help text, which fits the viewport
+// without moving the frame behind it, and Escape or its close button gives focus back to the tab. Run by npm test; it builds the app into a temporary folder and needs
 // the same browser as screen-check.mjs.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -76,7 +76,6 @@ test('a missing close name uses the base table to name the close button', async 
     await page.keyboard.press('F1')
     const dialog = page.getByRole('dialog')
     await expect.poll(() => dialog.count()).toBe(1)
-    expect(await dialog.getByRole('alert').innerText()).toBe("The close control's name is missing from the text table.")
     const close = dialog.getByRole('button', { name: 'Dismiss' })
     expect(await close.evaluate(element => element === document.activeElement)).toBe(true)
     expect(await dialog.innerText()).not.toContain('keys.close')
@@ -87,7 +86,7 @@ test('a missing close name uses the base table to name the close button', async 
   } finally { await page.close() }
 })
 
-test('when all close names are missing the error is shown and the fallback closes the dialog', async () => {
+test('when every close name is missing there is no close button, and Escape still closes the dialog', async () => {
   const fixture = structuredClone(cas)
   delete fixture.text['en-GB']['keys.close']
   const { page, focused, errors } = await focusedTab(1440, fixture)
@@ -95,10 +94,9 @@ test('when all close names are missing the error is shown and the fallback close
     await page.keyboard.press('F1')
     const dialog = page.getByRole('dialog')
     await expect.poll(() => dialog.count()).toBe(1)
-    expect(await dialog.getByRole('alert').innerText()).toBe("The close control's name is missing from the text table.")
-    const close = dialog.getByRole('button', { name: 'Close' })
-    expect(await close.evaluate(element => element === document.activeElement)).toBe(true)
-    await close.click()
+    expect(await dialog.locator('.capsule-dialog-close').count()).toBe(0)
+    expect(await dialog.innerText()).not.toMatch(/\bClose\b|keys\.close/)
+    await page.keyboard.press('Escape')
     await expect.poll(() => dialog.count()).toBe(0)
     await expect.poll(focused).toBe('cas.dock.activity')
     expect(errors).toEqual([])
@@ -136,7 +134,8 @@ for (const scope of ['focused', 'global']) test(`Help follows the ${scope} bindi
   try {
     await page.keyboard.press('F1')
     const title = scope === 'focused' ? 'Notes' : 'Activity'
-    await expect.poll(() => page.getByRole('dialog', { name: title }).count()).toBe(1)
+    await expect.poll(() => page.getByRole('dialog', { name: 'Help' }).count()).toBe(1)
+    expect(await page.getByRole('dialog').locator('[data-capsule-id="cas.help.subject"]').innerText()).toBe(title)
     expect(await page.getByRole('dialog').innerText()).toContain(scope === 'focused'
       ? 'Notes keeps workspace notes within reach.' : help)
     expect(await page.evaluate(() => window.capsuleInput().clashes)).toEqual([])
@@ -148,7 +147,7 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
   try {
     const before = await boxes(page)
     await page.keyboard.press('F1')
-    const dialog = page.getByRole('dialog', { name: 'Activity' })
+    const dialog = page.getByRole('dialog', { name: 'Help' })
     await expect.poll(() => dialog.count()).toBe(1)
     const shown = await dialog.evaluate(element => ({
       text: element.innerText, inside: element.contains(document.activeElement), modal: element.matches(':modal'),
@@ -175,7 +174,8 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
     // the title beside it keeps its room.
     const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
     const control = await close.evaluate(element => {
-      const box = element.getBoundingClientRect(), title = element.closest('dialog').querySelector('h2'), style = getComputedStyle(element)
+      const box = element.getBoundingClientRect(), style = getComputedStyle(element)
+      const title = element.closest('dialog').querySelector('[data-part="title"][data-part-of="cas.help"]')
       return { focused: element === document.activeElement, text: element.textContent.trim(), icon: !!element.querySelector('svg'),
         width: box.width, height: box.height, colour: style.color, ring: [element.matches(':focus-visible'), style.outlineStyle, style.outlineWidth],
         row: Math.abs((box.top + box.bottom) / 2 - (title.getBoundingClientRect().top + title.getBoundingClientRect().bottom) / 2) < 4,
@@ -208,7 +208,7 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
 })
 
 // Ticket 2748: the floating note's Help lists what it accepts, Reset and Set by their catalogue words, each with how many
-// settings it can change, inside a panel that still fits the viewport.
+// settings it can change, in the cas.help.actions table, inside a dialog that still fits the viewport.
 for (const width of [1440, 375]) test(`at ${width} px the floating note's Help shows What you can do with Set and Reset`, async () => {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   await page.bringToFront()
@@ -223,16 +223,16 @@ for (const width of [1440, 375]) test(`at ${width} px the floating note's Help s
     await page.locator('[data-capsule-id="cas.floating"]').focus()
     await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id'))).toBe('cas.floating')
     await page.keyboard.press('F1')
-    const dialog = page.getByRole('dialog', { name: word('cas.floating.title') })
+    const dialog = page.getByRole('dialog', { name: word('cas.help.title') })
     await expect.poll(() => dialog.count()).toBe(1)
-    const section = dialog.getByRole('region', { name: word('cas.help.can_do') })
+    expect(await dialog.locator('[data-capsule-id="cas.help.subject"]').innerText()).toBe(word('cas.floating.title'))
+    const table = dialog.locator('[data-capsule-id="cas.help.actions"]')
     expect(word('cas.help.can_do')).toBe('What you can do')
-    const rows = await section.getByRole('listitem').evaluateAll(items => items.map(item => ({
-      name: item.querySelector('.help-action-name')?.textContent, count: item.querySelector('.help-action-count')?.textContent,
-      help: item.querySelector('p')?.textContent })))
-    expect(rows.map(row => row.name)).toEqual(['Reset', 'Set'])
-    expect(rows.map(row => row.help)).toEqual([word('action.reset.help'), word('action.set.help')])
-    for (const row of rows) expect(row.count).toMatch(/^\d+ settings$/)
+    expect(await table.innerText()).toContain(word('cas.help.can_do'))
+    const rows = await table.locator('tbody tr').evaluateAll(rows => rows.map(row => [...row.querySelectorAll('td')].map(cell => cell.textContent)))
+    expect(rows.map(row => row[0])).toEqual(['Reset', 'Set'])
+    expect(rows.map(row => row[2])).toEqual([word('action.reset.help'), word('action.set.help')])
+    for (const row of rows) expect(row[1]).toMatch(/^\d+$/)
     const shown = await dialog.evaluate(element => ({ text: element.innerText, box: element.getBoundingClientRect().toJSON(),
       overflow: [element.scrollWidth - element.clientWidth, document.documentElement.scrollWidth - document.documentElement.clientWidth] }))
     expect(shown.text).not.toMatch(/action\.|cas\./)
@@ -248,7 +248,7 @@ test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture CAS\'s Help panel at
   const { page } = await focusedTab(1440)
   try {
     await page.keyboard.press('F1')
-    await expect.poll(() => page.getByRole('dialog', { name: 'Activity' }).count()).toBe(1)
+    await expect.poll(() => page.getByRole('dialog', { name: 'Help' }).count()).toBe(1)
     await page.screenshot({ path: 'screenshots/cas-help-1440x900.png' })
   } finally { await page.close() }
 })

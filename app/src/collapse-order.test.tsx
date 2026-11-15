@@ -318,6 +318,10 @@ test('D4 a live update redraws the row without a reload and saves nothing', asyn
 // ---------- Done 2: the icon keeps the capsule's id, focus stop, name, menu, Help and box ----------
 test('D2 an icon keeps its id tag, focus stop, accessible name, menu, Help and its box in the box map', async () => {
   const image = fixture(capsules => { order(capsules.alpha, 10); order(capsules.beta, 20); order(capsules.gamma, 30) })
+  // Every world holds the platform's Help dialog capsules (capsuleer-schemas/platform, issue 754) and their words.
+  const platform = demo as unknown as AppImage
+  for (const id of Object.keys(platform.capsules)) if (id === 'cas.help' || id.startsWith('cas.help.')) image.capsules[id] = platform.capsules[id]
+  image.text['en-GB'] = { ...platform.text['en-GB'], ...image.text['en-GB'] }
   const { container } = render(<ImageView image={image} />)
   await settle()
   await waitFor(() => expect(icons(container)).toEqual(['alpha']))
@@ -333,8 +337,9 @@ test('D2 an icon keeps its id tag, focus stop, accessible name, menu, Help and i
   const menu = await screen.findByRole('menu', { name: 'Capsule menu' })
   expect(within(menu).getByRole('menuitem', { name: /^Help/ })).toBeTruthy()
   act(() => { menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
-  // Help still opens for the icon, named by its title.
+  // Help still opens for the icon: the Help dialog capsule (BRN-0124), about the icon, by its title.
   act(() => { alpha.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
     detail: { capsule: 'alpha', target: { kind: 'action', action: 'help', capsule: 'alpha' } } })) })
-  expect(await screen.findByRole('dialog', { name: 'Alpha' })).toBeTruthy()
+  const help = await screen.findByRole('dialog', { name: 'Help' })
+  expect(help.querySelector('[data-capsule-id="cas.help.subject"]')).toHaveTextContent('Alpha')
 })

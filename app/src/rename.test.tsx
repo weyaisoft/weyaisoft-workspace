@@ -167,11 +167,11 @@ test.each([true, false])('2141 D3 brand name follows a real Rename (named words 
   else delete image.text['en-GB']['cas.about.open_named']
   const view = await open({ image, values: [] })
   const brand = () => at(view.container, 'cas.header').querySelector<HTMLElement>('[data-about-brand]')!
-  expect.soft(brand()).toHaveAccessibleName(named ? 'Details about Capsuleer' : 'About Capsuleer')
+  expect.soft(brand()).toHaveAccessibleName(named ? 'Details about Capsuleer' : 'Capsuleer')
   const panel = dialog(view.container, 'cas.header')
   save(panel, 'My workspace')
   await waitFor(() => expect(brand()).toHaveTextContent(/^My workspace$/))
-  expect(brand()).toHaveAccessibleName(named ? 'Details about My workspace' : 'About My workspace')
+  expect(brand()).toHaveAccessibleName(named ? 'Details about My workspace' : 'My workspace')
   expect(view.fake.changeSets()).toHaveLength(1)
 })
 

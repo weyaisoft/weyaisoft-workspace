@@ -1,0 +1,91 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.help.text",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.help.text.title",
+    "intent": "Show the capsule's help text.",
+    "description": "The capsule's help text, shown while it has one."
+  },
+  "home": {
+    "capsule": "cas.help",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "body_key": "cas.help.text.body"
+    }
+  },
+  "ports": [
+    {
+      "name": "help",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 4096,
+        "format": "plain"
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "help",
+      "source": {
+        "kind": "context",
+        "ref": "help"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "has_help"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 3,
+    "appearance.show_title": false,
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "body": {
+        "base": {
+          "font_weight": 400
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

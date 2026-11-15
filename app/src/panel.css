@@ -1,6 +1,7 @@
 /* trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0020 */
-/* The Help panel (src/help.tsx), drawn from the theme's tokens. It fits the viewport at every width; its text scrolls
-   under a header that keeps the title and close button in view. */
+/* The frame's own dialogs (src/rename.tsx, src/hide-confirm.tsx, src/layouts.tsx, src/settings-dialog.tsx), drawn from
+   the theme's tokens. Each fits the viewport at every width; its body scrolls under a header that keeps the title and
+   close button in view. */
 .help-panel { box-sizing: border-box; width: min(28rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); font-family: var(--theme-body_font); box-shadow: var(--theme-panel_shadow); overflow: hidden; }
 .help-panel[open] { display: flex; flex-direction: column; }
 .help-panel::backdrop { background: rgb(0 0 0 / 0.5); }
@@ -14,10 +15,3 @@
 .help-body h3 { margin: 0 0 4px; font-size: inherit; font-weight: 600; color: var(--theme-text_2); }
 .help-body p { margin: 0; }
 .help-body p + p { margin-top: 8px; }
-/* Ticket 2748: the capsule's actions, each named with its count of settings, and its help line under it. */
-.help-actions { margin-top: var(--theme-pad); }
-.help-body > .help-actions:first-child { margin-top: 0; }
-.help-actions ul { margin: 0; padding: 0; list-style: none; }
-.help-actions li + li { margin-top: 8px; }
-.help-action-name { font-weight: 600; }
-.help-action-count { margin-left: 8px; color: var(--theme-text_2); }

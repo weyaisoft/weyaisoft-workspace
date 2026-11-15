@@ -582,6 +582,22 @@ failures:
   - id: FAIL-0072
     date: '2026-11-15'
     kind: platform_code
+    what_failed: 'The frame could not draw a capsule as a dialog or give one what it was opened about, so About and Help were hand-written React screens with English fallbacks in the code (BRN-0124); and a text paragraph that was one whole filled value was drawn bold, as a figure within prose.'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 755: a capsule whose placement.target is about or help is a dialog the frame draws while it is open, its ports taking what the frame knows of its subject and its capsules reading them through context bindings; About and Help are the cas.about and cas.help capsules; a whole-value paragraph takes the body''s weight'
+    test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set'}
+  - id: FAIL-0073
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'A table could not be drawn as a plain list to read: every table had sort buttons and marks on each heading, a row count under it and pressable rows, so Help''s two actions looked like a data grid (PR 755 orchestrator review of evidence/BRN-0124/help-after.png).'
+    concerns: {code: app/src/table.tsx}
+    status: closed
+    fix: 'PR 755: the table renderer contract takes plain (bool, default false); a plain table draws its headings as labels that do not sort, no row count, and rows that are neither focus stops nor selected, with its outer columns flush to the text around it; cas.help.actions sets it'
+    test: {file: app/src/content.test.tsx, name: 'a plain table draws headings without sorting, no row count and rows that aren''t pressed'}
+  - id: FAIL-0074
+    date: '2026-11-15'
+    kind: platform_code
     what_failed: 'A script could not be read or edited as text: BRN-0111 says a text view shows and edits a script as text, and no renderer, text form or save path existed, so a script could only be changed capsule by capsule.'
     concerns: {code: app/src/script-text.ts}
     status: closed

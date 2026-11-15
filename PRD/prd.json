@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0002",
- "revision": 2,
+ "revision": 3,
  "document": "product_requirements",
  "status": "draft",
  "title": "Product Requirements",
@@ -183,7 +183,7 @@
     {
      "id": "BRN-0124",
      "relation": "derives_from",
-     "reviewed_revision": 1,
+     "reviewed_revision": 2,
      "review_note": "No cheating: everything is a capsule."
     }
    ],
