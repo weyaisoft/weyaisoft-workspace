@@ -360,6 +360,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     // pointer between press and release, and the click would miss it (goal 7's rollback rows in a long History list).
     // Focus taken for a click says where keys go, not that the keyboard is in use, yet browsers count a script's focus
     // as keyboard focus; data-pointer-focus keeps the focus ring (style.css) off until a key is pressed or focus leaves.
+    keyboardInUse()
     pointerFocused = elements.get(id)!
     pointerFocused.dataset.pointerFocus = ''
     pointerFocused.focus({ preventScroll: true })
