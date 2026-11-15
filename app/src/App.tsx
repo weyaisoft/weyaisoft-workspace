@@ -1057,7 +1057,7 @@ function drawing(registry: Record<string, Renderer>, contracts: Record<string, C
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} state={shownState} stateId={stateId} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {runtimeTrace && <MachineTrace trace={runtimeTrace} show={image.text[locale]?.['cas.trace.show']?.text}
-          hide={image.text[locale]?.['cas.trace.hide']?.text} />}
+          hide={image.text[locale]?.['cas.trace.hide']?.text} words={key => image.text[locale]?.[key]?.text ?? key} />}
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>

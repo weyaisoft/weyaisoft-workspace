@@ -1854,7 +1854,7 @@
 ### cas.pages.showcase.trace.text
 
 - Type: text
-- Title: Press Order more to run a script that checks the stock first. It fails, and Show trace lists each step it took, with the values it read and gave and the time it took each.
+- Title: Press Order more to run a script that checks the stock first. It fails, and Show trace lists each step it took, with the time it took each, the note it logged and the values it read and gave.
 - Intent: Say what the Trace button does.
 - Description: The body of the Trace panel.
 

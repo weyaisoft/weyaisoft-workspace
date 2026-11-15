@@ -933,7 +933,7 @@
     "cas.tests.spending.merge.help": "Checks one row is put into the expenses by its reference.",
     "cas.pages.showcase.trace.title": "Trace",
     "cas.pages.showcase.trace.help": "Each run of a script can be traced: the steps it took, the values each read and gave, and when.",
-    "cas.pages.showcase.trace.text.title": "Press Order more to run a script that checks the stock first. It fails, and Show trace lists each step it took, with the values it read and gave and the time it took each.",
+    "cas.pages.showcase.trace.text.title": "Press Order more to run a script that checks the stock first. It fails, and Show trace lists each step it took, with the time it took each, the note it logged and the values it read and gave.",
     "cas.pages.showcase.trace.text.help": "This line is the Trace panel's content.",
     "cas.pages.showcase.trace.order.title": "Order more",
     "cas.pages.showcase.trace.order.help": "Runs a script that logs a note, checks the stock and, with none left, fails.",
