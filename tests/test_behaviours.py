@@ -17,7 +17,7 @@ from unittest import mock
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
-from synapse_hud.core.programs import CREATE_NO_WINDOW, System
+from synapse_hud.core.programs import CREATE_NO_WINDOW, Programs, System, problem
 from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
@@ -207,6 +207,69 @@ class BehaviourTests(unittest.TestCase):
         refused = self.hud.run("agent:beta", "button.tool")
         self.assertEqual(refused["state"], "failed")
         self.assertIn("may not run program.start", refused["error"])
+
+    # Review regressions (IMP-0007 security review A).
+
+    def test_batch_argument_cannot_reach_cmd(self):
+        folder = Path(tempfile.mkdtemp(prefix="hud-bat-"))
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        script, marker = folder / "noop.bat", folder / "made.txt"
+        script.write_text("@exit /b 0\r\n")
+        self.tree.create(button("button.bat", "dock.control", "button.bat.run"))
+        self.tree.create(behaviour("button.bat.run", "button.bat", "program.start",
+                                   {"program": str(script), "args": [f"x>{marker}"]}))
+        done = self.hud.runs.wait(self.hud.run("owner", "button.bat")["run_id"])
+        self.assertEqual(done["state"], "failed", done)
+        self.assertIn("character cmd would act on", done["error"])
+        self.assertFalse(marker.exists())  # cmd never saw the redirect.
+
+    def test_network_program_path_is_refused_before_windows_looks_at_it(self):
+        with mock.patch.object(Path, "is_file", side_effect=AssertionError("looked at a network path")):
+            why = problem({"program": r"\\192.0.2.1\share\tool.exe"})
+        self.assertIn("not a full path on a drive of this machine", why)
+
+    def test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open(self):
+        script = r"C:\Scripts\backup.ps1"
+        ps = r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+
+        class Seen(System):
+            def processes(self):
+                return [(10, r"C:\Windows\System32\notepad.exe", ["notepad.exe", script]),
+                        (11, ps, [ps, "-NoProfile", "-File", script])]
+        self.assertEqual(Programs(Seen()).pids_of({"program": script}), {11})
+
+    def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
+        asked = []
+
+        class Launcher(System):
+            def processes(self):
+                return [(100, r"C:\Games\launcher.exe", []), (200, r"C:\Games\game.exe", [])]
+
+            def family(self, pid):
+                return {100, 200} if pid == 100 else {pid}
+
+            def windows(self):
+                return [(1, 100), (2, 200)]
+
+        user32 = mock.Mock()
+        user32.PostMessageW.side_effect = lambda hwnd, *_: asked.append(hwnd)
+        launcher = Programs(Launcher())
+        with mock.patch("synapse_hud.core.programs._user32", return_value=user32):
+            self.assertEqual(launcher.system.close_windows(launcher.pids_of({"program": r"C:\Games\launcher.exe"})),
+                             1)
+        self.assertEqual(asked, [1])
+
+    def test_tool_run_asks_permission_on_the_service_it_runs_on(self):
+        self.tree.create(node("service.closed", "service", "store.services",
+                              {"name": "closed", "manual_url": "http://127.0.0.1:9/utcp", "token_variable": None,
+                               "token_secret": None},
+                              permissions=[{"who": "agent:*", "what": "capability:tool.run", "answer": "deny"}]))
+        self.tree.create(button("button.closed", "dock.control", "button.closed.run"))
+        self.tree.create(behaviour("button.closed.run", "button.closed", "tool.run",
+                                   {"service": "closed", "tool": "anything", "inputs": {}}))
+        refused = self.hud.run("agent:beta", "button.closed")
+        self.assertEqual(refused["state"], "failed", refused)
+        self.assertIn("may not run tool.run", refused["error"])
 
 
 if __name__ == "__main__":

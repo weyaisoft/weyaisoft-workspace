@@ -1,11 +1,14 @@
 """Starting and closing programs and scripts (ARC-0006, REQ-0007, BRN-0021): the program.start and program.close
 capabilities, and System, the one place that talks to Windows about processes and their windows.
 
-A program is named by the full path of an .exe, or by a packaged app's AppUserModelID; a script by the full path of a
-.ps1, .bat, .cmd or .py file. Everything starts with no shell and hidden: subprocess with shell=False and
-CREATE_NO_WINDOW, so a console program gets no window and a program's own windows are left as they are; a script runs
-through PowerShell (-NonInteractive -NoProfile -ExecutionPolicy Bypass -File), cmd /d /c or this Python, in a process
-group of its own.
+A program is named by the full path of an .exe on a drive of this machine (never a network or device path, which
+Windows would reach out to just to check), or by a packaged app's AppUserModelID; a script by the full path of a .ps1,
+.bat, .cmd or .py file. Everything starts with no shell and hidden: subprocess with shell=False and CREATE_NO_WINDOW,
+so a console program gets no window and a program's own windows are left as they are; a script runs through
+PowerShell (-NonInteractive -NoProfile -ExecutionPolicy Bypass -File), cmd /d /s /c or this Python, in a process group
+of its own. Windows' own programs are named by their full path in the system folder, never searched for. cmd reads its
+command line itself, so a .bat or .cmd script, or an argument for one, holding a character cmd acts on
+(" & | < > ^ % ! ( ) or a line break) is refused rather than quoted.
 
 program.start: a program that is open (one of its processes, however started, has a window the owner sees) is brought
 to the front instead of started again; one this capability is still running for (starting, or a script) is not
@@ -13,9 +16,11 @@ started twice. Otherwise it starts, in the background or brought to the front (i
 dock's `program.start` setting so the dock decides), and the run reports running with the pid, then done with the
 exit code when it ends.
 
-program.close: a program's windows are asked to close as their own close button would (WM_CLOSE): it is never
-killed, so unsaved work still asks. A script has no window: its process tree is asked to end (taskkill /T), and only
-if it is still there after `program.end_wait_s` is it ended (/F). The close warning before it is the menu entry's
+program.close: the program's own windows are asked to close as their own close button would (WM_CLOSE): it is never
+killed, so unsaved work still asks, and what it started (a launcher's games) is left alone. A script has no window: a
+script's processes are its interpreter running that file (not an editor that has it open); its process tree is asked
+to end (taskkill), and only what is still there after `program.end_wait_s` is ended. The tree is taken once, each
+process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning before it is the menu entry's
 confirmation line (REQ-0006), not code.
 
 How long to wait for a started program's first window before bringing it to the front, and for a script to end, are
@@ -31,7 +36,7 @@ import sys
 import threading
 import time
 from ctypes import wintypes
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import psutil
 
@@ -40,6 +45,11 @@ from .capabilities import Capability
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 SCRIPTS = (".ps1", ".bat", ".cmd", ".py")
+INTERPRETERS = {".ps1": ("powershell.exe", "pwsh.exe"), ".bat": ("cmd.exe",), ".cmd": ("cmd.exe",),
+                ".py": ("python", "pythonw", "py.exe", "pyw.exe")}  # exe names (or how they start) running a script
+CMD_SPECIAL = re.compile(r'["&|<>^%!()\r\n]')
+CMD_QUOTE = re.compile(r"[\s,;=]")
+LOCAL_DRIVE = re.compile(r"^[A-Za-z]:$")
 ARGS_MAX, ARG_CHARS, PATH_CHARS = 50, 1000, 1000
 APP_ID = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}_[a-z0-9]{13}![A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
 WM_CLOSE, SW_RESTORE, GW_OWNER = 0x0010, 9, 4
@@ -61,22 +71,34 @@ CLOSE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": I
                 "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}]}
 
 
+def _local(path):
+    """A full path on a drive of this machine: not a network (\\\\host\\share) or device (\\\\?\\, \\\\.\\) path."""
+    win = PureWindowsPath(path)
+    return "\0" not in path and win.is_absolute() and bool(LOCAL_DRIVE.match(win.drive))
+
+
 def problem(inputs):
-    """None when the program or script can start as given, else why not (when set and again when run)."""
+    """None when the program or script can start as given, else why not (when set and again when run). Nothing is
+    looked at on disk until the paths are known to be local."""
     if "app_id" in inputs:
         return None
-    program, folder = inputs["program"], inputs.get("folder")
+    program, folder, args = inputs["program"], inputs.get("folder"), inputs.get("args", [])
     path = Path(program)
-    if "\0" in program or not path.is_absolute():
-        return f"program {program[:200]} is not a full path"
+    if not _local(program):
+        return f"program {program[:200]} is not a full path on a drive of this machine"
     if path.suffix.lower() not in (".exe", *SCRIPTS):
         return f"program {program[:200]} is not an .exe or a script ({', '.join(SCRIPTS)})"
+    if any("\0" in a for a in args):
+        return "an argument holds a NUL character"
+    if path.suffix.lower() in (".bat", ".cmd") and any(CMD_SPECIAL.search(a) for a in (program, *args)):
+        return ("a .bat or .cmd script or its arguments hold a character cmd would act on "
+                "(\" & | < > ^ % ! ( ) or a line break)")
+    if folder is not None and not _local(folder):
+        return f"folder {folder[:200]} is not a full path on a drive of this machine"
     if not path.is_file():
         return f"program {program[:200]} does not exist"
-    if any("\0" in a for a in inputs.get("args", [])):
-        return "an argument holds a NUL character"
-    if folder is not None and ("\0" in folder or not Path(folder).is_absolute() or not Path(folder).is_dir()):
-        return f"folder {folder[:200]} is not a folder's full path"
+    if folder is not None and not Path(folder).is_dir():
+        return f"folder {folder[:200]} is not a folder"
     return None
 
 
@@ -84,15 +106,26 @@ def is_script(inputs):
     return "program" in inputs and Path(inputs["program"]).suffix.lower() in SCRIPTS
 
 
+def system_program(name):
+    """The full path of one of Windows' own programs, so it is never searched for (the current folder first)."""
+    buf = ctypes.create_unicode_buffer(260)
+    if not ctypes.windll.kernel32.GetSystemDirectoryW(buf, 260):
+        raise OSError("the Windows system folder could not be read")
+    return os.path.join(buf.value, name)
+
+
 def command(inputs, python=sys.executable):
-    """The argument list Windows is given (never through a shell)."""
+    """What Windows is given (never through a shell): an argument list, or for a .bat or .cmd script the whole command
+    line as cmd reads it (/s: everything between its first and last quote, as written; problem() has refused every
+    character cmd would act on, so quoting is all that is left)."""
     program, args = inputs["program"], list(inputs.get("args", []))
     suffix = Path(program).suffix.lower()
     if suffix == ".ps1":
-        return ["powershell.exe", "-NonInteractive", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", program,
-                *args]
+        return [system_program(r"WindowsPowerShell\v1.0\powershell.exe"), "-NonInteractive", "-NoProfile",
+                "-ExecutionPolicy", "Bypass", "-File", program, *args]
     if suffix in (".bat", ".cmd"):
-        return ["cmd.exe", "/d", "/c", program, *args]
+        quoted = "".join(f' "{a}"' if not a or CMD_QUOTE.search(a) else f" {a}" for a in args)
+        return f'"{system_program("cmd.exe")}" /d /s /c ""{program}"{quoted}"'
     if suffix == ".py":
         return [python, program, *args]
     return [program, *args]
@@ -155,32 +188,53 @@ class System:
         return bool(hwnd) and _to_front(hwnd)
 
     def close_windows(self, pids):
-        """WM_CLOSE to each window of pids and what they started; returns how many were asked. Never ends a process."""
-        family = set().union(*(self.family(p) for p in pids)) if pids else set()
+        """WM_CLOSE to each window of pids (not of what they started); returns how many were asked. Never ends a
+        process."""
         user32 = _user32()
         asked = 0
         for hwnd, pid in self.windows():
-            if pid in family:
+            if pid in pids:
                 user32.PostMessageW(hwnd, WM_CLOSE, 0, 0)
                 asked += 1
         return asked
 
-    def end_tree(self, pid, force):
-        """Ask (taskkill /T) or, with force, make (/F) the process tree end; hidden, no shell."""
-        argv = ["taskkill.exe", "/PID", str(pid), "/T", *(["/F"] if force else [])]
-        return subprocess.run(argv, shell=False, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW).returncode == 0
-
-    def wait_gone(self, pids, wait_s):
-        """The pids still running after waiting up to wait_s for them to end."""
-        procs = []
+    def tree(self, pids):
+        """The processes of pids and everything they started, taken now: each psutil.Process is bound to its start
+        time, so one whose pid Windows later gives to another process is never acted on."""
+        procs = {}
         for pid in pids:
             try:
-                procs.append(psutil.Process(pid))
+                root = psutil.Process(pid)
+                for p in (root, *root.children(recursive=True)):
+                    procs.setdefault(p.pid, p)
             except psutil.Error:
                 pass
+        return list(procs.values())
+
+    def end_tree(self, procs, wait_s):
+        """Ask each process to end (taskkill, no /F; hidden, no shell), wait up to wait_s, then end what is left of
+        them and anything they started since. Returns the pids that had to be ended."""
+        taskkill = system_program("taskkill.exe")
+        for p in procs:
+            if p.is_running():  # False once its pid names another process.
+                subprocess.run([taskkill, "/PID", str(p.pid)], shell=False, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
         _, alive = psutil.wait_procs(procs, timeout=wait_s)
-        return {p.pid for p in alive}
+        left = {}
+        for p in alive:
+            try:
+                for q in (p, *p.children(recursive=True)):
+                    left.setdefault(q.pid, q)
+            except psutil.Error:
+                pass
+        forced = set()
+        for p in left.values():
+            try:
+                p.kill()  # psutil refuses a pid that now names another process.
+                forced.add(p.pid)
+            except psutil.Error:
+                pass
+        return forced
 
 
 class Programs:
@@ -210,17 +264,18 @@ class Programs:
             return out
         target = _norm(inputs["program"])
         if is_script(inputs):
-            return {pid for pid, _, cmdline in self.system.processes() if any(_norm(a) == target for a in cmdline)}
+            runners = INTERPRETERS[Path(target).suffix]
+            return {pid for pid, exe, cmdline in self.system.processes()
+                    if Path(exe).name.lower().startswith(runners) and any(_norm(a) == target for a in cmdline[1:])}
         return {pid for pid, exe, _ in self.system.processes() if exe and _norm(exe) == target}
 
     def open_pids(self, inputs):
-        """The program's processes that have a window the owner sees ([] for a script, which has none)."""
+        """The program's own processes that have a window the owner sees ([] for a script, which has none). What it
+        started is not it: a launcher with no window of its own is not open because a game it started is."""
         pids = self.pids_of(inputs)
         if not pids or is_script(inputs):
             return set()
-        family = set().union(*(self.system.family(p) for p in pids))
-        windowed = {pid for _, pid in self.system.windows()}
-        return pids if family & windowed else set()
+        return pids & {pid for _, pid in self.system.windows()}
 
     def prepare(self, ctx):
         why = problem(ctx.inputs)
@@ -278,14 +333,11 @@ class Programs:
             ctx.report("done", result={"asked": self.system.close_windows(pids)})
             return
         wait_s = ctx.settings().get("program", {}).get("end_wait_s", 5)
+        procs = self.system.tree(pids)  # Taken now, before anything ends and its pid can be given out again.
 
         def end():
-            for pid in pids:
-                self.system.end_tree(pid, force=False)
-            left = self.system.wait_gone(pids, wait_s)
-            for pid in left:
-                self.system.end_tree(pid, force=True)
-            ctx.report("done", result={"ended": sorted(pids), "forced": sorted(left)})
+            forced = self.system.end_tree(procs, wait_s)
+            ctx.report("done", result={"ended": sorted(p.pid for p in procs), "forced": sorted(forced)})
         ctx.spawn(end)
 
 

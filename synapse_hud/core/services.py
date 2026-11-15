@@ -92,11 +92,15 @@ class Services:
         for name in ("utcp", "utcp_http"):  # Their logs quote what a service sent, past the token scrub.
             logging.getLogger(name).setLevel(logging.CRITICAL + 1)
 
+    def record(self, name):
+        """The service record named name, or None."""
+        return next((n for n in self.store.nodes("service") if n["fields"].get("name") == name), None)
+
     def setup(self, name):
         """(manual_url, token_variable, token) for a service record, or CapabilityError."""
         if not isinstance(name, str) or not re.match(SERVICE_NAME, name):
             raise CapabilityError(f"{str(name)[:40]!r} is not a service name")
-        record = next((n for n in self.store.nodes("service") if n["fields"].get("name") == name), None)
+        record = self.record(name)
         if record is None:
             raise CapabilityError(f"there is no service {name}")
         fields = record["fields"]
@@ -259,6 +263,11 @@ class ToolRun:
             return [str(e)]
         return input_problems(view, i["inputs"])
 
+    def targets(self, inputs, element):
+        """The service record the tool runs on, so its own permission rules count as well as the element's."""
+        record = self.services.record(inputs.get("service")) if self.services is not None else None
+        return [record["id"]] if record else []
+
     def run(self, ctx):
         i = ctx.inputs
 
@@ -271,4 +280,5 @@ class ToolRun:
 def capabilities(services=None):
     tool_run = ToolRun(services)
     return [Capability("tool.run", "Runs a tool from a service's UTCP manual with the inputs, checked against the "
-                       "tool's own input schema.", RUN_SCHEMA, tool_run.run, prepare=tool_run.prepare)]
+                       "tool's own input schema.", RUN_SCHEMA, tool_run.run, prepare=tool_run.prepare,
+                       targets=tool_run.targets)]
