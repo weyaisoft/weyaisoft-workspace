@@ -13,6 +13,12 @@
 // {basePath}/.well-known/jwks.json, no user-info endpoint in its discovery document), a client id that is the app's
 // origin, a redirect_uri that must be on that origin, and a token endpoint that takes a public client only: client_id
 // in the body, and any client secret or Authorization header refused as invalid_client.
+//
+// Set to layout "gitlab" it serves GitLab's paths under its issuer (/oauth/authorize, /oauth/token,
+// /oauth/discovery/keys, /oauth/userinfo), so gitlab() pointed at the fake's issuer as a self-managed GitLab finds every
+// endpoint by GitLab's own rule (IMP-0106). setUserinfoClaims lays claims over the user-info answer, as setIdTokenClaims
+// does for the id_token, for a service whose profile is in the user-info answer only (Slack's picture, LinkedIn's
+// profile).
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { Socket } from "node:net";
@@ -118,6 +124,8 @@ export interface FakeOidcOptions {
    * exchange (Apple's signed JWT). Given the secret, the presented client id and the fake's clock in seconds.
    */
   readonly checkClientSecret?: (secret: string, clientId: string, nowSeconds: number) => Promise<boolean>;
+  /** "gitlab": GitLab's endpoint paths under the issuer, as the module comment describes. The usual paths by default. */
+  readonly layout?: "gitlab";
 }
 
 export interface FakeOidc {
@@ -133,6 +141,8 @@ export interface FakeOidc {
   setAlg(alg: FakeOidcAlg): void;
   /** Claims laid over every id_token from now on (auth_time, for one); a member set to undefined is left out. */
   setIdTokenClaims(claims: Readonly<Record<string, unknown>>): void;
+  /** Claims laid over every user-info answer from now on; a member set to undefined is left out. */
+  setUserinfoClaims(claims: Readonly<Record<string, unknown>>): void;
   /** Makes the next id_token wrong in the given way. Calls queue. */
   nextIdToken(fault: IdTokenFault): void;
   /** Makes the next request to a step fail. Calls queue; a failing request is answered before any check. */
@@ -183,6 +193,16 @@ const SECRET_LAYOUT: FakeOidcPaths = {
   token: FAKE_OIDC_TOKEN_PATH,
   jwks: JWKS_PATH,
   userinfo: USERINFO_PATH,
+  discovery: DISCOVERY_PATH,
+};
+
+/** GitLab's layout under its issuer (IMP-0106). */
+const GITLAB_LAYOUT: FakeOidcPaths = {
+  base: "",
+  authorize: "/oauth/authorize",
+  token: FAKE_OIDC_TOKEN_PATH,
+  jwks: "/oauth/discovery/keys",
+  userinfo: "/oauth/userinfo",
   discovery: DISCOVERY_PATH,
 };
 
@@ -279,11 +299,12 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
   const clientId = options.clientId ?? FAKE_OIDC_CLIENT_ID;
   const clientSecret = options.clientSecret ?? random(32);
   const publicClient = options.tokenAuth === "none";
-  const paths = publicClient ? hubLayout(options.hubBasePath ?? "/auth") : SECRET_LAYOUT;
+  const paths = publicClient ? hubLayout(options.hubBasePath ?? "/auth") : options.layout === "gitlab" ? GITLAB_LAYOUT : SECRET_LAYOUT;
   const clock = options.clock ?? Date.now;
   let user: FakeOidcUser = { sub: "oidc-user-1", preferred_username: "grace", name: "Grace Hopper", picture: null, ...options.user };
   let alg: FakeOidcAlg = options.alg ?? "RS256";
   let claimOverlay: Readonly<Record<string, unknown>> = {};
+  let userinfoOverlay: Readonly<Record<string, unknown>> = {};
   let discoveryOverlay: Readonly<Record<string, unknown>> = {};
   const idTokenFaults: IdTokenFault[] = [];
   const failures: Record<FakeOidcStep, string[]> = { token: [], userinfo: [], jwks: [] };
@@ -531,6 +552,10 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
       name: subject.name,
       ...(subject.picture === null ? {} : { picture: subject.picture }),
     };
+    for (const [name, value] of Object.entries(userinfoOverlay)) {
+      if (value === undefined) delete answer[name];
+      else answer[name] = value;
+    }
     if (failure === "no_id") delete answer["sub"];
     if (failure === "other_sub") answer["sub"] = `${subject.sub}-other`;
     sendJson(response, 200, answer);
@@ -616,6 +641,9 @@ export function createFakeOidc(options: FakeOidcOptions = {}): FakeOidc {
     },
     setIdTokenClaims(claims) {
       claimOverlay = { ...claims };
+    },
+    setUserinfoClaims(claims) {
+      userinfoOverlay = { ...claims };
     },
     nextIdToken(fault) {
       idTokenFaults.push(fault);

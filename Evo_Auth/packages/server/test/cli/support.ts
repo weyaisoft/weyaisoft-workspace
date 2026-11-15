@@ -11,7 +11,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach } from "vitest";
-import { validateConfig } from "@evo-auth/core";
+import { type ConfigProvider, validateConfig } from "@evo-auth/core";
 import { createSqliteStorage } from "../../src/storage/adapter.js";
 import { main, type CliIo } from "../../src/cli/main.js";
 import type { WebhookEventType } from "../../src/webhooks/index.js";
@@ -128,6 +128,9 @@ export interface LiveOptions {
   /** The endpoints of the webhooks option; each gets a secret in the environment unless it is named in `withoutSecret`. */
   readonly webhooks?: readonly { readonly id: string; readonly url: string; readonly events?: readonly WebhookEventType[] }[];
   readonly withoutSecret?: readonly string[];
+  /** Providers enabled beside the fake GitHub, with the variables they read. */
+  readonly providers?: readonly ConfigProvider[];
+  readonly providerEnv?: Readonly<Record<string, string>>;
   /** The database file to use, when a second project is to share one. A new empty file, made by the adapter, when left out. */
   readonly database?: string;
   readonly port?: number;
@@ -156,13 +159,14 @@ export async function liveProject(options: LiveOptions = {}): Promise<LiveProjec
     EVO_AUTH_PUBLIC_KEYS: publicKeys,
     EVO_AUTH_GITHUB_CLIENT_ID: fake.clientId,
     EVO_AUTH_GITHUB_CLIENT_SECRET: fake.clientSecret,
+    ...options.providerEnv,
   };
   for (const { id } of options.webhooks ?? []) {
     if (!(options.withoutSecret ?? []).includes(id)) env[`EVO_AUTH_WEBHOOK_${id.toUpperCase()}_SECRET`] = newSecret();
   }
   const key = join(dir, "options");
   registry.set(key, {
-    config: validateConfig({ publicUrl: PUBLIC_URL, providers: [fake.provider] }),
+    config: validateConfig({ publicUrl: PUBLIC_URL, providers: [fake.provider, ...(options.providers ?? [])] }),
     database: { path: database },
     listen: { port },
     trustedProxies: ["127.0.0.1"],

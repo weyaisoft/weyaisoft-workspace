@@ -18,6 +18,11 @@ export interface ProviderAccount {
 /** What the provider told the callback about the person signing in. */
 export interface SignInProfile extends ProviderAccount {
   readonly login: string;
+  /**
+   * The provider's name, bounded; the empty string when the profile carries no name of its own. Then a new user's
+   * name is the login and an existing user's stored name is kept: data a provider leaves out never overwrites data it
+   * sent before (Apple sends the name only on the first sign-in).
+   */
   readonly displayName: string;
   readonly avatarUrl: string | null;
   /** Display data only, already bounded by the callback; absent when the provider gave none it kept. */

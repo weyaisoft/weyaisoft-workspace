@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 103,
+  "revision": 104,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37430,11 +37430,11 @@
     },
     {
       "id": "IMP-0106",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 15 section 4 step 4: the six OpenID Connect presets with their fakes, marks and the check against the live documents",
       "description": "Builds: ARC-0107, its share of ARC-0109 and ARC-0110, and the profile-update rule of ARC-0009 (REQ-0173, REQ-0175). microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(), each a root export of core, with its endpoints written in code, its credentials, the settings of review 15 sections 3 and 5 (Microsoft's tid rule per tenant option, Apple's team id and key id as options, slack() keyed on sub alone with team_id never in the key) and every item marked confirm settled from the provider's own documentation with the source recorded; one fake provider mode per preset that reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint) and a sign-in test per preset that checks the mapped profile; each brand's official mark downloaded from the brand's own page, its usage rules read, and shipped unmodified as a data URI of at most 8 KB, or the letter tile with the source and the rule recorded in TRADEMARKS.md and beside the constant in logos.ts; and evo-auth check run against the real discovery documents of the six, with the result written into the task's hand-over. evo-auth check accepts a discovery document with no token_endpoint_auth_methods_supported for a preset inside the package whose method was settled from the provider's documentation (linkedin()) and prints a line saying so, while an app's own oidc() keeps the strict reading (ARC-0043). It also builds one rule for every provider, because Apple's test needs it (ARC-0009, review 15 section 5): a sign-in whose profile carries no name keeps the stored name, and only a new user falls back to the login, with a test for an existing provider too (GitHub with no name). It also builds the two things IMP-0105 left to it (ARC-0043): the credential names a provider that computes its secret asks for, which for apple() are EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, with the credentials reader returning the client id and the private key under those names and naming a missing one by its own name, in fromEnv, createAuth and evo-auth check; and evo-auth check for an issuer that the discovery document gives as a template, as Microsoft's does. Build order (review 15 section 4, REQ-0176): IMP-0105 to IMP-0107 (gap 5) touch provider files only and run alongside IMP-0100 to IMP-0104; the machinery IMP-0105 comes before the presets IMP-0106 and IMP-0107, which do not depend on each other. Depends on: IMP-0105. Paths it may change: packages/core/src/providers/**, packages/core/src/secrets/**, packages/core/src/cli/** and packages/core/src/config/** (for the two things above only), packages/core/src/oauth/callback.ts, packages/core/src/storage/flows/signin.ts, packages/core/src/storage/operations.ts and packages/core/src/testing/contract.ts (for the stored-name rule only), packages/core/test/**, TRADEMARKS.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (providers, secrets, cli-check, config, oauth, storage) passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the security-sensitive machinery was reviewed with IMP-0105 and the author rated each preset's map as a normal review (review 15 section 3). Tests it writes: TST-0172, TST-0173 and TST-0174 for the six marks. TST-0176, the owner's check, is his own and blocks nothing.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -37564,7 +37564,23 @@
           "review_note": "Read ARC-0009 r14: this task builds the rule that a sign-in whose profile carries no name keeps the stored name, for every provider."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/presets.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/cli-check/named-presets.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/cli/check.test.ts",
+          "check": "pnpm test:server --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -37577,6 +37593,10 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\" (the task is built on its branch and in review, still accepted): the task builds the stored-name rule for every provider, slack() keyed on sub alone, and the check's acceptance of linkedin()'s document with no token auth list; its paths gain the files the first of these needs. It now links ARC-0009."
+        },
+        {
+          "revision": 4,
+          "summary": "Built on 2026-11-15 and merged (branch head 4b670159, four commits): microsoft(), apple(), gitlab(), slack(), twitch() and linkedin() as root exports of core, each a small file beside google(), endpoints written in code, with the address of the provider's own page that settled each confirm item in the file's header. Rules only a preset inside the package can set were added to oidc.ts: acceptClaims (a check that can only refuse; Microsoft's tid rule per tenant option, with the personal-account tenant id confirmed from Microsoft's id-token claims reference), emailNeverVerified (Microsoft), secretVariable (Apple's private key) and tokenAuthDocumentedAt (LinkedIn). Credential names: apple() reads EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY, with teamId and keyId as options, through fromEnv, createAuth and evo-auth check; an app's own oidc({ id: \"apple\" }) still reads EVO_AUTH_APPLE_CLIENT_SECRET. evo-auth check accepts Microsoft's templated issuer and a missing token auth list for linkedin(), printing a line that says so, and redacts the private key. Rulings of review 15 section 5 built on the branch: a sign-in whose profile carries no name keeps the stored name for every provider and only a new user falls back to the login (oauth/callback.ts, storage/flows/signin.ts, with a storage contract case on the three adapters and a GitHub test); slack() keys on sub alone with Slack's users.identity sentence quoted; evo-auth-server check calls createAuth and reports its SecretsError, so a correct Apple setup passes and a provider with both variables unset is now reported, as the server's start does. Marks: Microsoft, Apple (black on light, white on dark) and Twitch ship their official files unmodified as data URIs; GitLab, Slack and LinkedIn show the letter tile; sources, dates and rules are in logos.ts and TRADEMARKS.md, and the downloads are kept in the lead's scratch. Review: reviewer A found and fixed one bug (the server's check read credentials by the default names) by exporting bindHubClients; the spec's author ruled no new export, and reviewer B rebuilt the fix through createAuth and found nothing else; the lead read B's commit and hand-merged logos.ts, TRADEMARKS.md, the export list and the pinned file list against the four OAuth 2 presets. Checks the lead ran on the merged code, all exit 0 (temp/merge-oidc-presets.log): pnpm install --frozen-lockfile, pnpm build, pnpm test:core --bail 1, pnpm test:convex --bail 1, pnpm test:server --bail 1, pnpm test:local-backend, pnpm check:docs, pnpm check:snippets, pnpm lint, node tests/acceptance/exports/check-exports.mjs. No browser run and no real provider: whether Apple, Slack and LinkedIn accept the PKCE challenge core always sends is not proven. evo-auth check against the six live discovery documents was run by the implementor before the LinkedIn rule was built: five agreed and LinkedIn was flagged; it has not been rerun against LinkedIn's live document since (TST-0173). How the tiles look side by side is not yet rendered (TST-0174). Triage, not fixed: packages/core/src/providers/apple.ts:130 Apple's email_verified as the string \"true\" is stored as not verified; twitch.ts:61 and apple.ts:145 how Twitch and Apple react to prompt=login and max_age=0 is unknown; packages/core/src/oauth/callback.ts:82 an empty name, or one made only of control characters, counts as no name."
         }
       ]
     },
@@ -37897,8 +37917,8 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0106 r3: now also builds the stored-name rule for every provider, slack() keyed on sub alone and the check's acceptance of linkedin()'s document, with the paths that needs. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0106 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0107",
@@ -39971,11 +39991,11 @@
     },
     {
       "id": "TST-0172",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "The six OpenID Connect presets each sign in against their own fake and map the profile",
       "description": "Layer: core, with one fake OIDC provider mode per preset. Proves: REQ-0173 (ARC-0107, ARC-0110). How: run the provider conformance suite and a sign-in for microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(), each against the fake that reproduces its quirk. Passes when: every preset signs in and creates a session; microsoft() refuses an iss that does not equal the template with the token's tid and stores its email as not verified, and checks tid per tenant option: a tenant id accepts only itself, consumers accepts only 9188040d-6c67-4c5b-b112-36a304b66dad, organizations refuses it and common accepts any; apple()'s credentials reader returns the client id and the private key under EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and names a missing one by its own name, its team id and key id are options, its exchange sends a client secret that the fake verifies as an ES256 JWT, form_post is requested when name or email is asked for, and a later sign-in without a name keeps the stored one, for GitHub with no name too, while a new user with none gets the login (ARC-0009); twitch()'s token request is a post and its claims parameter is in the authorize URL; gitlab() takes a self-hosted issuer; evo-auth check treats an issuer the discovery document gives as a template, Microsoft's, as agreeing with the preset's template; each preset finds the account by (provider, sub) only, slack() whatever team_id the profile carries. Written by IMP-0106.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -40065,11 +40085,22 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0106 r3: now also builds the stored-name rule for every provider, slack() keyed on sub alone and the check's acceptance of linkedin()'s document, with the paths that needs. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0106 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/providers/presets.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/cli-check/named-presets.test.ts",
+          "check": "pnpm test:core --bail 1 on the merged code",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -40082,6 +40113,10 @@
         {
           "revision": 3,
           "summary": "Records pass 29 (review 15 section 5, main 6f11e2c; the spec author's rulings of 15 November 2026, DEC-0001): section 5, \"Three points from the build of the six OpenID Connect presets\" (the test is written by IMP-0106, built on its branch and in review, still accepted): the stored-name rule is checked for an existing provider too, and slack() finds the account by sub whatever team_id the profile carries."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0106 and merged: packages/core/test/providers/presets.test.ts signs in with each of the six against the fake's mode for it and checks the mapped profile, including Microsoft's tid rule per tenant option, Apple's signed client secret checked by the fake with the name kept on a later sign-in, Twitch's post token request and claims parameter, GitLab's self-hosted issuer; packages/core/test/cli-check/named-presets.test.ts covers the check's rules for the presets. The lead ran pnpm test:core --bail 1 on the merged code, exit 0 (temp/merge-oidc-presets.log)."
         }
       ]
     },
@@ -40181,8 +40216,8 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0106 r3: now also builds the stored-name rule for every provider, slack() keyed on sub alone and the check's acceptance of linkedin()'s document, with the paths that needs. This item's own change in this pass covers it."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0106 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -40299,8 +40334,8 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0106 r3: now also builds the stored-name rule for every provider, slack() keyed on sub alone and the check's acceptance of linkedin()'s document, with the paths that needs. Read IMP-0106 r3: adds the stored-name rule, slack()'s key and the check's acceptance of linkedin(). The six marks are unchanged."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0106 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0107",
@@ -40537,8 +40572,8 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0106 r3: now also builds the stored-name rule for every provider, slack() keyed on sub alone and the check's acceptance of linkedin()'s document, with the paths that needs. Nothing in this item needs to change."
+          "reviewed_revision": 4,
+          "review_note": "Read IMP-0106 r4: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "IMP-0107",
