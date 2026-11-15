@@ -39,7 +39,8 @@ body { margin: 0; }
 :is([data-form="rail"], [data-form="strip"], [data-form="icon"]) > .pop-out-marker { position: absolute; top: 1px; right: 1px; width: 6px; height: 6px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: var(--theme-accent); font-size: 0; }
 [data-renderer="app"] { min-height: 100dvh; border: 0; border-radius: 0; padding: clamp(8px, 2vw, 24px); background: var(--theme-wallpaper, none), var(--theme-surface); font-family: var(--theme-body_font); }
 [data-renderer="page"] { background: var(--theme-wallpaper, none), var(--theme-surface); }
-.capsule-heading { font-weight: 600; line-height: 1.5; font-size: var(--theme-title_size); }
+/* A heading that wraps (a title used as a line of help) shares its words evenly between its lines, never one word alone. */
+.capsule-heading { font-weight: 600; line-height: 1.5; font-size: var(--theme-title_size); text-wrap: balance; }
 [data-renderer="app"] > .capsule-heading { font-size: calc(var(--theme-title_size) * 1.6); margin-bottom: 16px; }
 /* A foldable capsule's fold control sits at the end of its heading (src/fold.tsx), drawn like the Help panel's close. */
 /* Its line is at least the control's 24 px, so the heading stays one line high with the control inside it. */
@@ -160,13 +161,16 @@ body { margin: 0; }
 /* A table's rows (src/table.tsx): a heading row that sorts, rows that select, a pager. */
 .table-view { margin-top: 8px; line-height: 1.45; }
 .table-scroll { overflow-x: auto; }
-.table-grid { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; line-height: 1.45; font-size: 14px; }
+.table-grid { width: 100%; border-collapse: collapse; line-height: 1.45; font-size: 14px; }
 .table-grid th { padding: 0; border-bottom: 1px solid var(--theme-line_2); color: var(--theme-text_2); font-weight: 600; line-height: 1.45; font-size: 12.5px; text-align: left; white-space: nowrap; }
+/* Numbers line up in their column; text keeps its own spacing (tabular figures widen a hyphen in Inter). */
 .table-grid th[data-numeric], .table-grid td[data-numeric] { text-align: right; }
+.table-grid td[data-numeric] { font-variant-numeric: tabular-nums; }
 .table-sort { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 8px 12px; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
-th[data-numeric] .table-sort { flex-direction: row-reverse; }
+/* The sort mark follows the label on every column; a number column's pair sits at its right edge. */
+th[data-numeric] .table-sort { justify-content: flex-end; }
 .table-sort:hover { color: var(--theme-text); }
-.table-sort-mark { width: 9px; height: 9px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: 0.35; }
+.table-sort-mark { width: 11px; height: 11px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0.6; }
 .table-sort-mark:not([data-sort="none"]) { opacity: 1; color: var(--theme-accent); }
 .table-sort-mark[data-sort="ascending"] path:last-child, .table-sort-mark[data-sort="descending"] path:first-child { opacity: 0; }
 .table-grid td { padding: 9px 12px; border-bottom: 1px solid var(--theme-line_2); white-space: nowrap; }
@@ -186,9 +190,12 @@ th[data-numeric] .table-sort { flex-direction: row-reverse; }
 .table-pager button { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--theme-line_2); border-radius: 6px; background: none; color: var(--theme-text); cursor: pointer; }
 .table-pager button:disabled { opacity: 0.4; cursor: default; }
 .table-pager svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-/* A text's body (src/text-body.tsx), its filled values marked. */
+/* A text's body (src/text-body.tsx), its filled values marked. Bare prose keeps a reading measure; a framed text (a card,
+   a notice bar) fills its frame, so its lines don't break early inside it. No line ends on a lone word: pretty where the
+   browser has it, balanced lines where it doesn't (Firefox), which drops the declaration it doesn't know. */
 .text-body { margin-top: 6px; color: var(--theme-text); line-height: 1.55; max-width: 72ch; }
-.text-body p { margin: 0 0 0.6em; }
+[data-renderer="text"]:not([data-frameless]) > .text-body { max-width: none; }
+.text-body p { margin: 0 0 0.6em; text-wrap: balance; text-wrap: pretty; }
 .text-body p:last-child { margin-bottom: 0; }
 .text-value { font-weight: 650; font-variant-numeric: tabular-nums; }
 /* A setting field (src/setting-field.tsx): label, value with its unit, provenance tag and reset in one row that wraps
@@ -325,9 +332,10 @@ th[data-numeric] .table-sort { flex-direction: row-reverse; }
 [data-form="line"] { padding: 4px var(--theme-pad); border-width: 0 0 1px; border-radius: 0; background: none; }
 [data-form="line"] > .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 /* A capsule's status line (src/renderers.tsx): plain text. full draws it below the body and compact under the title,
-   wrapping at the part's width so none of it is lost at 320 px (decision status_line_wraps); line draws it in the
-   title's place, inside the heading, on one line cut off with an ellipsis as the title would be. */
-.capsule-status-line { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+   wrapping at the part's width so none of it is lost at 320 px (decision status_line_wraps), and starting a new line
+   where its text has a line break (BRN-0133's where-it-is line); line draws it in the title's place, inside the
+   heading, on one line cut off with an ellipsis as the title would be. */
+.capsule-status-line { display: block; min-width: 0; max-width: 100%; overflow-wrap: anywhere; white-space: pre-line; }
 [data-form="line"] > .capsule-heading > .capsule-status-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* A capsule's count badge (src/renderers.tsx): its number after the title, or in the icon's top corner. */
 .capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
@@ -578,9 +586,17 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .control-refusal, .input-refusal { flex-basis: 100%; font-size: 13px; color: var(--theme-loss); }
 .input-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .input-field > label, .input-field > legend { padding: 0; font-size: 13px; color: var(--theme-text_2); }
-.input-field > input { min-height: 30px; box-sizing: border-box; width: 100%; max-width: 24em; padding: 4px 10px; font: inherit; color: var(--theme-text);
+.input-field > input, .input-row > input { min-height: 30px; box-sizing: border-box; width: 100%; max-width: 24em; padding: 4px 10px; font: inherit; color: var(--theme-text);
   background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); color-scheme: inherit; }
-.input-field > input[aria-invalid="true"] { border-color: var(--theme-loss); }
+.input-field > input[aria-invalid="true"], .input-row > input[aria-invalid="true"] { border-color: var(--theme-loss); }
+/* An input whose contents fill it (layout.place_contents fill) takes its capsule's whole width, not 24em. */
+[data-place-contents="fill"] > .input-field input { max-width: none; }
+/* A field's send button (submit_key) sits after it on its row, in the accent colour, as tall as the field. */
+.input-row { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.input-row > input { flex: 1 1 auto; min-width: 0; }
+.input-submit { flex: none; padding: 0 18px; border: 0; border-radius: var(--theme-radius); background: var(--theme-accent); color: var(--theme-surface_2);
+  font: inherit; font-weight: 600; cursor: pointer; }
+.input-submit:hover { filter: brightness(1.08); }
 .input-choices { display: inline-flex; width: fit-content; padding: 2px; gap: 2px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius);
   background: var(--theme-surface); }
 .input-choice-option { position: relative; display: inline-flex; }
@@ -589,7 +605,7 @@ a.launcher-tile:focus-visible { outline: 3px solid var(--theme-accent); outline-
 .input-choice-option > input:checked + span { background: var(--theme-accent); color: var(--theme-surface); font-weight: 600; }
 .input-choice-option > input:focus-visible + span { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .control-button:focus-visible, .control-switch:focus-visible .control-switch-track, .control-step:focus-visible,
-.control-value-box > input:focus-visible, .input-field > input:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.control-value-box > input:focus-visible, .input-field > input:focus-visible, .input-row > input:focus-visible, .input-submit:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .control-button, .control-switch-track, .control-switch-thumb { transition: none; }
 }

@@ -13,8 +13,8 @@
   "text": {
     "title_key": "cas.pages.gallery.where.title",
     "help_key": "cas.pages.showcase.where.help",
-    "intent": "Show the box layout.box reports for this capsule.",
-    "description": "A program drawn compact with spatial awareness on; its script stores the box each layout.box event reports for it, and its status line gives that box."
+    "intent": "Show the box layout.box reports for this capsule, as fractions of the screen, and where the capsule it names is.",
+    "description": "A program drawn compact with spatial awareness on; its script stores the box, the fraction of the screen and the relation to the capsule its beside field names (Kept between visits) from each layout.box event about it, and its status line gives all three."
   },
   "home": {
     "capsule": "cas.pages.showcase",
@@ -34,6 +34,136 @@
   "wires": [
     {
       "from": {
+        "capsule": "cas.pages.showcase.where.across",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.across_rounded",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.down",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.down_rounded",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.wide",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.wide_rounded",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.high",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.high_rounded",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.across_rounded",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.share",
+        "port": "x"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.down_rounded",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.share",
+        "port": "y"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.wide_rounded",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.share",
+        "port": "width"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.high_rounded",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.share",
+        "port": "height"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.share",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.share_line",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.at",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.parts",
+        "port": "at"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.share_line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.parts",
+        "port": "share"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.beside_line",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.parts",
+        "port": "beside"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.showcase.where.parts",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.showcase.where.status",
+        "port": "args"
+      }
+    },
+    {
+      "from": {
         "capsule": "cas.pages.showcase.where.status",
         "port": "out"
       },
@@ -51,6 +181,15 @@
     "behaviour.pop_out": false
   },
   "state_fields": {
+    "beside": {
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "default": "cas.pages.showcase.kept",
+      "lifetime": "session",
+      "audience": "shared"
+    },
     "folded": {
       "value_type": {
         "kind": "bool"

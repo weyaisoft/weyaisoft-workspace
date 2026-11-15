@@ -14,7 +14,7 @@
     "title_key": "cas.tests.showcase.where.moved.title",
     "help_key": "cas.tests.showcase.where.moved.help",
     "intent": "Check the script stores the box when the event is about its capsule.",
-    "description": "A layout.box event about the where-it-is capsule runs through the keep step."
+    "description": "A layout.box event about the where-it-is capsule, with its home and Kept between visits as relations, runs through the keep steps and stores the box, the fraction and the relation to Kept between visits."
   },
   "test": {
     "target": {
@@ -58,16 +58,45 @@
             }
           },
           "fraction": {
-            "x": "0",
-            "y": "0",
-            "width": "0.2",
-            "height": "0.05"
+            "x": "0.008680556",
+            "y": "0.044444444",
+            "width": "0.208333333",
+            "height": "0.053333333"
           },
           "screen": {
             "width": "1440",
             "height": "900"
           },
-          "relations": []
+          "relations": [
+            {
+              "capsule": "cas.pages.showcase",
+              "box": {
+                "x": "0",
+                "y": "0",
+                "width": "1440",
+                "height": "2000"
+              },
+              "left_of": false,
+              "above": false,
+              "inside": false,
+              "overlapping": true,
+              "distance": "0"
+            },
+            {
+              "capsule": "cas.pages.showcase.kept",
+              "box": {
+                "x": "12.5",
+                "y": "-24",
+                "width": "300",
+                "height": "48"
+              },
+              "left_of": false,
+              "above": true,
+              "inside": false,
+              "overlapping": false,
+              "distance": "16"
+            }
+          ]
         }
       }
     ],
@@ -82,10 +111,50 @@
           "exit": "next"
         },
         {
+          "capsule": "cas.pages.showcase.where.moved.share",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.where.moved.near",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.showcase.where.moved.each",
+          "exit": "done"
+        },
+        {
           "capsule": "cas.pages.showcase.where.moved.end",
           "exit": null
         }
-      ]
+      ],
+      "writes": {
+        "cas.pages.showcase.where.box": {
+          "x": "12.5",
+          "y": "40",
+          "width": "300",
+          "height": "48"
+        },
+        "cas.pages.showcase.where.fraction": {
+          "x": "0.008680556",
+          "y": "0.044444444",
+          "width": "0.208333333",
+          "height": "0.053333333"
+        },
+        "cas.pages.showcase.where.beside": {
+          "capsule": "cas.pages.showcase.kept",
+          "box": {
+            "x": "12.5",
+            "y": "-24",
+            "width": "300",
+            "height": "48"
+          },
+          "left_of": false,
+          "above": true,
+          "inside": false,
+          "overlapping": false,
+          "distance": "16"
+        }
+      }
     },
     "effects": {
       "mode": "stub",
