@@ -30,6 +30,7 @@ ENVELOPE_ID = "urn:synapse-hud:node"
 KIND_PREFIX = "kind."
 KIND_ID = re.compile(r"^kind\.[a-z][a-z0-9_]{0,63}$")
 ANY = "*"
+KIND_URN = "urn:synapse-hud:kind:"
 
 
 def kind_urn(name):
@@ -82,6 +83,10 @@ class Kinds:
                                          f"kind.{catalogue[key][0]}")
                 else:
                     catalogue[key] = (name, declared)
+        for name, rec in sorted(self.by_name.items()):  # A kind whose schema uses another kind's needs that kind.
+            for ref in sorted(_kind_refs((rec.get("fields") or {}).get("schema"))):
+                if ref not in self.by_name:
+                    self.problems.append(f"{rec['id']}: fields/schema: refers to kind {ref!r}, which is not there")
         self.registry = Registry().with_resources(resources)
         self.settings = {key: name for key, (name, _) in catalogue.items()}  # setting -> kind that declares it
         self._settings = self._validator({"type": "object", "additionalProperties": False,
@@ -180,6 +185,17 @@ class Kinds:
                 seen.add(up)
                 up = by_id[up].get("parent_id")
         return out
+
+
+def _kind_refs(value):
+    """The kind names a schema's $refs point at (urn:synapse-hud:kind:<name>)."""
+    if isinstance(value, dict):
+        ref = value.get("$ref")
+        found = {ref[len(KIND_URN):].split("#", 1)[0]} if isinstance(ref, str) and ref.startswith(KIND_URN) else set()
+        return found.union(*(_kind_refs(v) for v in value.values()))
+    if isinstance(value, list):
+        return set().union(*(_kind_refs(v) for v in value))
+    return set()
 
 
 def _refs(schema):

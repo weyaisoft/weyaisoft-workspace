@@ -1,0 +1,198 @@
+"""The capability registry (ARC-0006, REQ-0007, BRN-0005, BRN-0010): the fixed set of named code capabilities that
+behaviour records call by name. No window code.
+
+Code supplies what data cannot: talking to Windows, to a service's UTCP manual, to the live view. Everything else is
+data: which capability a behaviour calls and with what inputs (the behaviour record), which kinds may use it (each
+kind record's `capabilities` list), who may run it (permission rules on `capability:<name>`). A new feature is a new
+kind plus, only where no capability does the job yet, one new entry here.
+
+A Capability has a name, a plain description, a JSON Schema (2020-12) for its inputs, `targets(inputs, element)`: the
+other nodes a run acts on (a setting it changes, a dock it opens), whose permissions are checked as well as the
+element's, `prepare(ctx)`: checks that need the outside world (a tool's own schema from its manual, a program's file),
+returning problems, and `run(ctx)`: does the work and reports through ctx.report (behaviours.py). The framework's own
+capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts); starting and closing
+programs and scripts are in programs.py and running a service's tool is in services.py.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from typing import Callable
+
+from jsonschema import Draft202012Validator
+
+from .store import StaleRevision
+
+NODE_ID = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"}
+SETTING_PATH = {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[A-Za-z0-9_]{1,64}){0,7}$"}
+
+
+class CapabilityError(ValueError):
+    """A run that cannot go ahead, in plain words."""
+
+
+@dataclass(frozen=True)
+class Capability:
+    name: str
+    description: str
+    input_schema: dict
+    run: Callable
+    prepare: Callable = lambda ctx: []
+    targets: Callable = lambda inputs, element: []
+    validator: Draft202012Validator = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self):
+        object.__setattr__(self, "validator", Draft202012Validator(
+            {"$schema": "https://json-schema.org/draft/2020-12/schema", **self.input_schema}))
+
+    def problems(self, inputs, ignore=()):
+        """'inputs.path: message' for inputs against the input schema; errors at or under a key in ignore (inputs
+        bound to something not readable yet) are left out."""
+        out = []
+        for e in sorted(self.validator.iter_errors(inputs), key=lambda e: list(map(str, e.absolute_path))):
+            path = list(e.absolute_path)
+            if path and path[0] in ignore:
+                continue
+            if e.validator == "required" and any(repr(k) in e.message for k in ignore):
+                continue
+            out.append(f"inputs{''.join(f'.{p}' for p in path)}: {e.message[:300]}")
+        return out
+
+
+class Registry:
+    def __init__(self, capabilities=()):
+        self._by_name = {}
+        for cap in capabilities:
+            self.register(cap)
+
+    def register(self, capability):
+        if capability.name in self._by_name:
+            raise ValueError(f"capability {capability.name} is already registered")
+        self._by_name[capability.name] = capability
+
+    def get(self, name):
+        cap = self._by_name.get(name)
+        if cap is None:
+            raise CapabilityError(f"there is no capability {name!r}")
+        return cap
+
+    def names(self):
+        return sorted(self._by_name)
+
+    def describe(self):
+        """Every capability's name, description and input schema, for the generated matrix and the manual."""
+        return [{"name": c.name, "description": c.description, "input_schema": c.input_schema}
+                for _, c in sorted(self._by_name.items())]
+
+
+# The framework's own capabilities. ctx is behaviours.Context.
+
+def _send_event(ctx):
+    ctx.events.post(ctx.element["owner"], {"type": "event", "event": ctx.inputs["event"],
+                                           "element": ctx.element["id"], "caller": ctx.caller,
+                                           "values": {**ctx.controls(), **ctx.inputs.get("values", {})}})
+    ctx.report("done")
+
+
+def _setting_target(inputs, element):
+    return [inputs.get("target") or element["id"]]
+
+
+def _change_setting(ctx):
+    target_id = ctx.inputs.get("target") or ctx.element["id"]
+    path = ctx.inputs["setting"].split(".")
+    store, last = ctx.store, None
+    for _ in range(3):  # Another write between the read and this one: read again.
+        target = store.get(target_id)
+        if target is None:
+            raise CapabilityError(f"no node {target_id!r}")
+        settings = _copy(target["settings"])
+        if ctx.inputs.get("clear"):
+            _clear(settings, path)
+        else:
+            here = settings
+            for key in path[:-1]:
+                here = here.setdefault(key, {})
+                if not isinstance(here, dict):
+                    raise CapabilityError(f"{'.'.join(path)} is not inside an object setting")
+            here[path[-1]] = ctx.inputs["value"]
+        try:
+            store.update(target_id, {"settings": settings}, target["revision"])
+        except StaleRevision as e:
+            last = e
+            continue
+        ctx.report("done", result={"target": target_id, "setting": ctx.inputs["setting"]})
+        return
+    raise last
+
+
+def _open(ctx):
+    target = ctx.store.get(ctx.inputs["target"])
+    if target is None or target["kind"] not in ("menu", "dock"):
+        raise CapabilityError(f"{ctx.inputs['target']} is not a menu or dock")
+    ctx.view.open(target["id"], beside=ctx.element["id"])
+    ctx.report("done", result={"opened": target["id"]})
+
+
+def _show(ctx):
+    for node_id in ctx.inputs["targets"]:
+        if ctx.store.get(node_id) is None:
+            raise CapabilityError(f"no node {node_id!r}")
+    shown = ctx.view.show(ctx.inputs["targets"], ctx.inputs["mode"])
+    ctx.report("done", result={"shown": shown})
+
+
+SEND_EVENT = Capability(
+    "event.send", "Sends an event to the element's owner with the values of its controls.",
+    {"type": "object", "additionalProperties": False, "required": ["event"],
+     "properties": {"event": {"type": "string", "pattern": "^[a-z][a-z0-9_.]{0,63}$"},
+                    "values": {"type": "object"}}},
+    _send_event)
+
+CHANGE_SETTING = Capability(
+    "setting.change", "Sets (or clears) one setting on a node: the element itself unless target names another.",
+    {"type": "object", "additionalProperties": False, "required": ["setting"],
+     "properties": {"target": NODE_ID, "setting": SETTING_PATH, "value": {}, "clear": {"const": True}},
+     "oneOf": [{"required": ["value"]}, {"required": ["clear"]}]},
+    _change_setting, targets=_setting_target)
+
+OPEN = Capability(
+    "open", "Opens a menu or a dock beside the element.",
+    {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
+    _open, targets=lambda inputs, element: [inputs["target"]])
+
+SHOW = Capability(
+    "show", "Shows, hides or toggles parts (docks, buttons, any node drawn).",
+    {"type": "object", "additionalProperties": False, "required": ["targets", "mode"],
+     "properties": {"targets": {"type": "array", "minItems": 1, "maxItems": 200, "uniqueItems": True,
+                                "items": NODE_ID},
+                    "mode": {"enum": ["show", "hide", "toggle"]}}},
+    _show, targets=lambda inputs, element: list(inputs["targets"]))
+
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW)
+
+
+def framework_registry(programs=None, services=None):
+    """The registry with every framework capability: the four above, starting and closing programs (programs.py, with
+    the given programs.System) and running a service's tool (services.py, with the given services.Services)."""
+    from . import programs as programs_mod
+    from . import services as services_mod
+    return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services)])
+
+
+def _copy(value):
+    return json.loads(json.dumps(value))
+
+
+def _clear(settings, path):
+    """Remove one setting (or key of one) and any object left empty above it, so the cascade fills it from above."""
+    chain, here = [settings], settings
+    for key in path[:-1]:
+        here = here.get(key)
+        if not isinstance(here, dict):
+            return
+        chain.append(here)
+    here.pop(path[-1], None)
+    for parent, key in zip(reversed(chain[:-1]), reversed(path[:-1])):
+        if parent.get(key) == {}:
+            del parent[key]

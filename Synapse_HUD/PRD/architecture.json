@@ -133,10 +133,10 @@
     },
     {
       "id": "ARC-0004",
-      "revision": 3,
+      "revision": 4,
       "kind": "data_model",
       "title": "Kinds and their schemas",
-      "description": "Every kind is a record holding a JSON Schema (2020-12) for its nodes' fields, the kinds it may sit under and hold, default settings, default menu, actions, inputs, outputs, the tools that work on it and the capabilities it may use. The pinned Python jsonschema library (ARC-0002) validates every record on write. Shipped kinds: dock, button, menu, menu entry, behaviour, permission, tool, provider, store, asset, theme, skin, principal, render, comment, the content kinds (heading, text, list, code, status, toggle, choice, text input, number input) and the mark kinds (box, arrow, label, spot). A new kind is a new record; code changes only for a new capability.",
+      "description": "Every kind is a record holding a JSON Schema (2020-12) for its nodes' fields, the kinds it may sit under and hold, default settings, default menu, actions, inputs, outputs, the tools that work on it and the capabilities it may use. The pinned Python jsonschema library (ARC-0002) validates every record on write. Shipped kinds: dock, button, menu, menu entry, behaviour, permission, tool, provider, store, asset, service, theme, skin, principal, render, comment, the content kinds (heading, text, list, code, status, toggle, choice, text input, number input) and the mark kinds (box, arrow, label, spot). A new kind is a new record; code changes only for a new capability.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -183,6 +183,10 @@
         {
           "revision": 3,
           "summary": "Stack correction: the validator is Python's jsonschema on the pinned stack (ARC-0002), not Ajv, which was left from the earlier stack. Corrected in IMP-0005's review; meaning otherwise unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "15 November 2026 (IMP-0007): the service kind added to the shipped kinds, for the services store that tool.run reads (REQ-0011)."
         }
       ],
       "evidence": []
