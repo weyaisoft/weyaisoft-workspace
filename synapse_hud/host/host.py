@@ -169,7 +169,7 @@ class Window:
         self.scale_seen = None  # The window's scale at the host's last look at the display (Host.watch_display).
         self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
         self.click_through = False
-        self.hover = self.focused = False
+        self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
         self.turns, self.turn = threading.Condition(), 0  # Page messages handled in the page's order (Turn).
         self.press = None  # The real press bound to the page's last mouse-down (bind_press), until a click uses it.
@@ -313,6 +313,7 @@ class Window:
         if self.click_through or not self.hwnd:
             return
         with self.lock:
+            self.over = on  # The pointer is over a field (the page says so as it enters and leaves one).
             if on and not self.hover:
                 self.hover = True
                 front = win32.foreground()
@@ -347,11 +348,16 @@ class Window:
         with self.lock:
             if seq != self.blur_seq or not self.focused:
                 return
-            self.focused = self.hover = False
-            win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
+            self.focused = False
             prev, self.prev = self.prev, 0
+            if not self.over:
+                self.hover = False
+                win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
             gave = win32.foreground() == self.hwnd and win32.give_foreground(prev)
-        self.host.log(f"{self.node_id}: field blurred; foreground given back {gave}")
+            if self.over:  # Still under the pointer: the next click may focus it again (Synapse_Overlay panel.html's
+                self.prev = prev  # field blur says field on again), and gives focus back to the same window.
+        self.host.log(f"{self.node_id}: field blurred; foreground given back {gave}"
+                      + ("; the field is still under the pointer" if self.over else ""))
 
 
 class Host:

@@ -169,6 +169,53 @@ class Patch(unittest.TestCase):
             "self.browser.webview.Focus()", "pass")}))
 
 
+class FieldFocus(unittest.TestCase):
+    def test_a_field_still_under_the_pointer_after_tab_or_enter_takes_the_next_click(self):
+        """fix/hide-and-fields item 2 (seen in the VM): after Tab gave focus back, a second click on the field under
+        the still pointer left the window unable to activate, so the typing went to Notepad. As Synapse_Overlay's
+        field blur (panel.html: still hovered, it says field on again), the window stays able to take focus while the
+        pointer is over the field and gives focus back to the same window; once the pointer has left, a blur puts
+        WS_EX_NOACTIVATE back as before."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Window
+        own, notepad, front, calls = 7, 99, [99], []
+        host = SimpleNamespace(hwnds=lambda: {own}, log=lambda line: None)
+        window = Window(host, "hud.test")
+        self.addCleanup(window.jobs.put, None)
+        window.hwnd = own
+        with mock.patch.multiple(win32, foreground=lambda: front[0],
+                                 set_ex=lambda hwnd, add=0, remove=0: calls.append(("add", add) if add else ("remove", remove)),
+                                 give_foreground=lambda prev: calls.append(("give", prev)) or front.__setitem__(0, prev)
+                                 or True):
+            def focus_and_blur():
+                front[0] = own  # the owner's click activated the window.
+                window.page_focus()
+                window.page_blur()
+                window._blur_settled(window.blur_seq)
+
+            window.field(True)
+            focus_and_blur()  # Tab: the pointer is still over the field.
+            self.assertEqual(calls, [("remove", win32.WS_EX_NOACTIVATE), ("give", notepad)])
+            self.assertTrue(window.hover)
+            focus_and_blur()  # The next click focuses it again; Escape gives focus back to Notepad again.
+            self.assertEqual(calls[2:], [("give", notepad)])
+            window.field(False)  # The pointer leaves: it can no longer take focus.
+            self.assertEqual(calls[3:], [("add", win32.WS_EX_NOACTIVATE)])
+            del calls[:]
+            window.field(True)
+            front[0] = own
+            window.page_focus()
+            window.field(False)  # Left while focused: it keeps the keyboard until the field blurs.
+            window.page_blur()
+            window._blur_settled(window.blur_seq)
+            self.assertEqual(calls, [("remove", win32.WS_EX_NOACTIVATE), ("add", win32.WS_EX_NOACTIVATE),
+                                     ("give", notepad)])
+            self.assertFalse(window.hover)
+
+
 class PageScale(unittest.TestCase):
     def test_the_page_draws_at_the_windows_own_scale_whatever_the_text_size(self):
         """At 150% with Windows' text size at 110% WebView2 drew the page at 1.65 device px per page px while the host
