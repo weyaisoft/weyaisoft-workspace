@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "blank.watering-round.set-collection",
+ "type": {
+  "id": "step",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "agent",
+  "id": "claude"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "agent",
+   "id": "claude"
+  },
+  "created_ms": 1794724233466
+ },
+ "text": {
+  "title_key": "blank.watering-round.set-collection.title",
+  "intent": "Sets blank.collection to the out of blank.watering-round.plants.",
+  "description": "A step of blank.watering-round. Sets blank.collection to the out of blank.watering-round.plants."
+ },
+ "home": {
+  "capsule": "blank.watering-round",
+  "host": "steps"
+ },
+ "logic": {
+  "op": {
+   "name": "set",
+   "variable": "blank.collection"
+  }
+ }
+}

@@ -76,8 +76,9 @@ to open; `--world demo --stop` stops it. Its four pages sit behind one navigatio
 
 - **Today**: a greeting for the time of day and a line saying what the plants need, three cards (plants that need
   water, plants doing well, the last watering round), the watering list as a table, and soil moisture over the last
-  fortnight as a chart. **Mark round done** runs a script that sets the count to 0 and the last round to now, hides the
-  list and shows a done note naming the day the next round is due, whose **Start a new round** puts them back.
+  fortnight as a chart. **Mark round done** runs a script that sets the count to 0 and the last round to now, marks the
+  plants on the list watered today (so Plants shows them doing well), hides the list and shows a done note naming the
+  day the next round is due, whose **Start a new round** puts them back.
 - **Plants**: the eight plants in a table; the **Show care tips** switch shows and hides the care tips under it.
 - **Journal**: type a note and press **Save note** or Enter; a script numbers it, stamps the time and saves it to your
   profile, so it is still there after a reload.
@@ -88,6 +89,10 @@ The words that follow the state (the greeting, the line under it, the doing-well
 done note and the holiday notice) come from one program, Today words, which the runtime works out again whenever the
 clock, the last round, the days between rounds or the thirsty count changes.
 
+The seeded dates (the last round, when each plant was watered, the moisture readings and the journal's notes) are
+written as of 15 Nov 2026 (`as_of` on each variable), so they move with the day the demo is opened: the last round is
+always three days back and the next one due that day, until you mark a round done.
+
 Screenshots at 1440 by 900, taken with `app/shots.mjs` from a clean clone opened with the command above:
 
 | | |
@@ -96,6 +101,7 @@ Screenshots at 1440 by 900, taken with `app/shots.mjs` from a clean clone opened
 | ![Plants](docs/manual/img/fernhouse-plants-1440.png) Plants | ![Plants with care tips shown](docs/manual/img/fernhouse-tips-1440.png) Plants, care tips shown |
 | ![Journal](docs/manual/img/fernhouse-journal-1440.png) Journal | ![Journal after adding two notes and reloading](docs/manual/img/fernhouse-notes-after-reload-1440.png) Journal, two new notes after a reload |
 | ![Preferences](docs/manual/img/fernhouse-preferences-1440.png) Preferences | ![Today with Holiday mode on](docs/manual/img/fernhouse-holiday-1440.png) Today, Holiday mode on |
+| ![Plants after Mark round done](docs/manual/img/fernhouse-plants-round-done-1440.png) Plants, round done | |
 
 Every page change writes `?page=` to the address, so Back, Forward and reload work. Values you set are saved for your
 profile; to start again from the package, stop it and run `scripts/dev_store.py --world demo --reset --data-dir temp/cas-demo`,
