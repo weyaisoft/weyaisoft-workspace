@@ -53,7 +53,9 @@
       var o = out.overlay.getBoundingClientRect();
       l = Math.min(l, o.left); t = Math.min(t, o.top); r = Math.max(r, o.right); b = Math.max(b, o.bottom);
     }
-    var x = Math.floor(l - c.left), y = Math.floor(t - c.top);
+    // Shifted by whole device pixels, so an image (an app icon) is not drawn across two of them and blurred.
+    var dpr = window.devicePixelRatio || 1;
+    var x = Math.floor((l - c.left) * dpr + 1e-6) / dpr, y = Math.floor((t - c.top) * dpr + 1e-6) / dpr;
     if (f) hud.style.setProperty("transform", "translate(" + (-x) + "px, " + (-y) + "px)");
     post({type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
           dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio});

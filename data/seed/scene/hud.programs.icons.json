@@ -1,0 +1,17 @@
+{
+  "id": "hud.programs.icons",
+  "parent_id": "hud.programs",
+  "kind": "behaviour",
+  "label": "Programs' own icons",
+  "description": "At every start, gives each program button on the Programs dock its program's own icon from Windows, and takes again any taken too small.",
+  "order": 99,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.own_icons",
+    "inputs": {},
+    "at_start": "each"
+  },
+  "settings": {},
+  "permissions": []
+}

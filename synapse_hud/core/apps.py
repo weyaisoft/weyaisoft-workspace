@@ -37,7 +37,7 @@ from .programs import APP_ID
 
 USERASSIST = r"Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist"
 APPS_FOLDER = "shell:AppsFolder\\"
-ICON_PX = 32  # Drawn at about 22 CSS px on a dock; 32 keeps it sharp up to 150% scaling.
+ICON_PX = 64  # Taken large and drawn smaller, so it stays sharp at any scaling (32 px looked blurred at 150%).
 APPS_MAX = 400
 NAME_MAX = 60
 PATH_MAX = 260
@@ -533,14 +533,30 @@ class Fill:
         except (AppsError, OSError):
             return None
 
+    def _stale(self, store, icon_id):
+        """An app icon taken smaller than ICON_PX (or missing its file): it is taken again."""
+        icon = store.get(icon_id) if icon_id else None
+        if icon is None:
+            return True
+        try:
+            head = store.file_path(icon["fields"]["source"]["file"]).read_bytes()[:24]
+        except (KeyError, OSError, ValueError):
+            return True
+        return head[12:16] != b"IHDR" or int.from_bytes(head[16:20], "big") < ICON_PX
+
     def _own_icons(self, ctx, dock):
-        """Buttons already on the dock that start a program get that program's own icon, as every slot in
-        Synapse_Overlay has (docks.slot_record): a shipped button's drawn icon is replaced once Windows gives one."""
-        store = ctx.store
+        """Buttons on the dock that start a program show that program's own icon, as every slot in Synapse_Overlay
+        does (docks.slot_record): a drawn icon is replaced, and an app icon taken smaller than ICON_PX is taken again
+        (the same asset, its file replaced). Returns how many icons it set."""
+        store, done = ctx.store, 0
         for b in store.children(dock["id"]):
             ref = b["fields"].get("behaviour") if b["kind"] == "button" else None
             beh = store.get(ref) if ref else None
-            if beh is None or beh["fields"].get("capability") != "program.start"                     or str(b["fields"].get("icon") or "").startswith("icon.app."):
+            if beh is None or beh["fields"].get("capability") != "program.start":
+                continue
+            current = str(b["fields"].get("icon") or "")
+            mine = current.startswith("icon.app.")
+            if mine and not self._stale(store, current):
                 continue
             inputs = beh["fields"].get("inputs") or {}
             app = ({"app_id": inputs["app_id"], "id": inputs["app_id"]} if isinstance(inputs.get("app_id"), str)
@@ -551,16 +567,28 @@ class Fill:
             if not png:
                 continue
             file = store.add_file(png)
+            source = {"file": file, "media_type": "image/png"}
             with store.tx():
-                tail = b["id"].rsplit(".", 1)[-1]
-                icon_id, n = f"icon.app.{tail}", 2
-                while store.get(icon_id) is not None:
-                    icon_id, n = f"icon.app.{tail}-{n}", n + 1
-                store.create({"id": icon_id, "parent_id": "store.assets", "kind": "asset", "label": b["label"],
-                              "description": f"{b['label']}'s own icon, as Windows shows it.", "owner": dock["owner"],
-                              "fields": {"asset_type": "icon", "source": {"file": file, "media_type": "image/png"}}})
-                now = store.get(b["id"])
-                store.update(b["id"], {"fields": {**now["fields"], "icon": icon_id}}, now["revision"])
+                icon = store.get(current) if mine else None
+                if icon is not None:
+                    store.update(current, {"fields": {**icon["fields"], "source": source}}, icon["revision"])
+                else:
+                    tail = b["id"].rsplit(".", 1)[-1]
+                    icon_id, n = f"icon.app.{tail}", 2
+                    while store.get(icon_id) is not None:
+                        icon_id, n = f"icon.app.{tail}-{n}", n + 1
+                    store.create({"id": icon_id, "parent_id": "store.assets", "kind": "asset", "label": b["label"],
+                                  "description": f"{b['label']}'s own icon, as Windows shows it.",
+                                  "owner": dock["owner"], "fields": {"asset_type": "icon", "source": source}})
+                    now = store.get(b["id"])
+                    store.update(b["id"], {"fields": {**now["fields"], "icon": icon_id}}, now["revision"])
+            done += 1
+        return done
+
+    def icons(self, ctx):
+        def work():
+            ctx.report("done", result={"icons": self._own_icons(ctx, ctx.element)})
+        ctx.spawn(work)
 
     def _add(self, ctx, dock, chosen, icons):
         from .tree import Tree
@@ -603,6 +631,9 @@ class Fill:
 
 def capabilities(windows=None):
     fill = Fill(windows)
-    return [Capability("dock.fill_most_used", "Fills the dock with the apps Windows has recorded the owner using most "
+    return [Capability("dock.own_icons", "Gives each program button on the dock its program's own icon from Windows, "
+                       "and takes again any app icon taken smaller than the size it is kept at.",
+                       {"type": "object", "additionalProperties": False, "properties": {}}, fill.icons),
+            Capability("dock.fill_most_used", "Fills the dock with the apps Windows has recorded the owner using most "
                        "(UserAssist), less those already on it, each a button made from the template with the app's "
                        "own icon.", FILL_SCHEMA, fill.run, prepare=fill.prepare)]

@@ -161,7 +161,7 @@ class FillTests(unittest.TestCase):
 
         for reseed in (False, True):
             self.restart(reseed)
-            self.assertEqual(self.behaviours.run_at_start(OWNER), {})
+            self.assertEqual(list(self.behaviours.run_at_start(OWNER)), ["hud.programs.icons"])  # Not the fill.
             self.assertEqual(self.buttons(), ["App 1", "App 3", "Calculator", "App 4", "App 5", "App 6", "App 7",
                                               "App 8"])
         self.assertEqual(self.store.check(), [])
@@ -196,6 +196,26 @@ class FillTests(unittest.TestCase):
         copy = self.store.get("hud.programs.app-1.agent_start")
         self.assertEqual(copy["owner"], "agent:x")  # Still the agent's, so the next start does not run it as the owner.
         self.assertNotIn(copy["id"], self.behaviours.run_at_start(OWNER))
+
+    def test_app_icons_taken_too_small_are_taken_again_at_every_start(self):
+        # the owner's PC: icons taken at 32 px looked blurred at 150%. A small one is taken again at the next start,
+        # in the same asset; one already at ICON_PX is left alone.
+        big = apps._png(apps.ICON_PX, apps.ICON_PX, b"\x10\x20\x30\xff" * apps.ICON_PX * apps.ICON_PX)
+        self.behaviours.run_at_start(OWNER)
+        icon = self.store.get("icon.app.calculator")
+        width = lambda: int.from_bytes(  # noqa: E731
+            (self.dir / "assets" / self.store.get("icon.app.calculator")["fields"]["source"]["file"]).read_bytes()[16:20],
+            "big")
+        self.assertEqual(width(), 1)  # The fake's one-pixel icon: too small.
+        self.windows.icon = lambda app: big
+        runs = self.behaviours.run_at_start(OWNER)
+        self.assertEqual(runs["hud.programs.icons"]["state"], "done")
+        self.assertEqual(width(), apps.ICON_PX)
+        self.assertEqual(self.store.get("hud.programs.calculator")["fields"]["icon"], "icon.app.calculator")
+        self.assertGreater(self.store.get("icon.app.calculator")["revision"], icon["revision"])
+        again = self.behaviours.run_at_start(OWNER)["hud.programs.icons"]
+        self.assertEqual(again["result"], {"icons": 0})  # Sharp now: nothing taken again.
+        self.assertIsNotNone(self.store.get("hud.programs.icons"))  # It stays for every start.
 
     def test_no_record_leaves_the_fill_for_the_next_start(self):
         self.windows.ranked = []

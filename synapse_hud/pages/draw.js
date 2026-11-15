@@ -102,7 +102,7 @@
       row.style.width = size.width + "px"; row.style.height = size.height + "px";
     }
     d.appendChild(row);
-    if (edit && !frame.locked && !layer) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
+    if (edit && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
     return d;
   }
   function at(obj, dotted) {

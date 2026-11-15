@@ -13,7 +13,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | code | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |
 | config | - | - | - | describe, find | - |
-| dock | - | - | show, hide, edit | describe, find, act, create, move, delete, render | dock.fill_most_used |
+| dock | - | - | show, hide, edit | describe, find, act, create, move, delete, render | dock.fill_most_used, dock.own_icons |
 | heading | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | kind | - | - | - | describe, find, act, create, move, delete | - |
 | list | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |

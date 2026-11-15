@@ -845,6 +845,8 @@ class Host:
         settings = self.settings(window.node_id)
         if window.ask or not self.view.edit or (settings.get("frame") or {}).get("locked") or not window.dock:
             return
+        if what == "resize" and not place.resizable(settings):
+            return  # A dock of buttons is as big as its buttons, as in Synapse_Overlay.
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
         scale = win32.scale(window.hwnd)
@@ -887,7 +889,7 @@ class Host:
                      f"offsets now {moved['offset_x']},{moved['offset_y']}")
         elif what == "resize" and (nw, nh) != (d0[2], d0[3]):
             size = {"width": max(1, round(nw / scale)), "height": max(1, round(nh / scale))}
-            self.set_setting(window.node_id, "sizing", {"mode": "resizable", "size": size})
+            self.set_setting(window.node_id, "sizing", {**(settings.get("sizing") or {}), "mode": "resizable", "size": size})
             self.log(f"{window.node_id}: resized to {size}")
         if window.drawn:
             self.fit(window, window.drawn)
