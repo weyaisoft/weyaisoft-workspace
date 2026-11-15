@@ -3,7 +3,8 @@
 A tool is a record of the tool kind in store.tools: name, description, input and output schemas, the kinds it works on,
 the permission it needs and the capability it calls. Tools.call(caller, name, args) finds the record, checks args
 against its input schema (nothing is ever fetched), and runs the capability it names from CAPABILITIES; a new tool
-record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix.
+record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix, and
+answer: the owner's answer to the caller's own ask (with the grant, once, when he approved).
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -71,12 +72,12 @@ class Call:
 
 
 class Tools:
-    def __init__(self, store, permissions, behaviours):
-        self.store, self.permissions, self.behaviours = store, permissions, behaviours
+    def __init__(self, store, permissions, behaviours, answers=None):
+        self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
                              "node.create": self.create, "node.move": self.move, "node.delete": self.delete,
-                             "matrix.read": self.matrix}
+                             "matrix.read": self.matrix, "ask.answer": self.ask_answer}
 
     # Records.
 
@@ -295,6 +296,16 @@ class Tools:
         m = matrix_mod.matrix(self.store)
         m["for_you"] = {t["name"]: self.answer(call.caller, t["permission"], BASE) for t in m["tools"]}
         return {"answer": "allow", **m}
+
+    def ask_answer(self, call):
+        """the owner's answer to one of the caller's own asks, from the trusted surface (core/answers.py): the grant
+        comes once, with approved."""
+        asked = self.permit(call, [BASE], [call.permission])
+        if asked:
+            return asked
+        if self.answers is None:
+            raise Refused(501, "no_capability", "this build has no trusted ask surface")
+        return self.answers.collect(call.caller, call.args["ask_id"])
 
     # Acting and writing.
 

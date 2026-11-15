@@ -8,7 +8,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | --- | --- | --- | --- | --- | --- |
 | asset | - | - | - | describe, find, act, create, move, delete | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
-| button | - | state | press | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| button | - | state | press | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
 | choice | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | code | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |
@@ -22,7 +22,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mark_label | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_spot | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | menu | - | - | open | describe, find, act, create, move, delete | - |
-| menu_entry | - | - | choose | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| menu_entry | - | - | choose | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
 | number_input | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |
@@ -32,6 +32,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | skin | - | - | - | describe, find, act, create, move, delete | - |
 | status | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | store | - | - | - | describe, find, act, create, move, delete | - |
+| style | - | - | - | describe, find, act, create, move, delete | - |
 | text | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | text_input | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | theme | - | - | - | describe, find, act, create, move, delete | - |
@@ -43,6 +44,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | Tool | Permission | Capability | Works on | Description |
 | --- | --- | --- | --- | --- |
 | act | tool:act | node.act | * | Does one of an element's actions (press a button, show a dock, open a menu) or sets one of its inputs (a control's value). |
+| answer | tool:answer | ask.answer | - | the owner's answer to one of your own asks, given on the trusted ask surface: waiting, approved (with the grant, given once: call the asking tool again with the same inputs and this grant), refused, or unknown. |
 | create | tool:create | node.create | * | Creates an element under a parent (null: at the top), checked against its kind; you become its owner. |
 | delete | tool:delete | node.delete | * | Deletes an element and everything under it. |
 | describe | tool:describe | node.describe | * | Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot. |

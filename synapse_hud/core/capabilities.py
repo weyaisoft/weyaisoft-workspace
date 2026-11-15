@@ -10,7 +10,7 @@ A Capability has a name, a plain description, a JSON Schema (2020-12) for its in
 other nodes a run acts on (a setting it changes, a dock it opens), whose permissions are checked as well as the
 element's, `prepare(ctx)`: checks that need the outside world (a tool's own schema from its manual, a program's file),
 returning problems, and `run(ctx)`: does the work and reports through ctx.report (behaviours.py). The framework's own
-capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts); starting and closing
+capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode); starting and closing
 programs and scripts are in programs.py and running a service's tool is in services.py.
 """
 from __future__ import annotations
@@ -142,6 +142,10 @@ def _show(ctx):
     ctx.report("done", result={"shown": shown})
 
 
+def _edit(ctx):
+    ctx.report("done", result={"edit": ctx.view.set_edit(ctx.inputs["mode"])})
+
+
 SEND_EVENT = Capability(
     "event.send", "Sends an event to the element's owner with the values of its controls.",
     {"type": "object", "additionalProperties": False, "required": ["event"],
@@ -169,11 +173,17 @@ SHOW = Capability(
                     "mode": {"enum": ["show", "hide", "toggle"]}}},
     _show, targets=lambda inputs, element: list(inputs["targets"]))
 
-FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW)
+EDIT = Capability(
+    "edit", "Turns edit mode on, off or over: every dock shows its title bar and can be moved and resized.",
+    {"type": "object", "additionalProperties": False, "required": ["mode"],
+     "properties": {"mode": {"enum": ["on", "off", "toggle"]}}},
+    _edit)
+
+FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, EDIT)
 
 
 def framework_registry(programs=None, services=None):
-    """The registry with every framework capability: the four above, starting and closing programs (programs.py, with
+    """The registry with every framework capability: the five above, starting and closing programs (programs.py, with
     the given programs.System) and running a service's tool (services.py, with the given services.Services)."""
     from . import programs as programs_mod
     from . import services as services_mod

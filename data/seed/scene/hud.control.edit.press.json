@@ -2,19 +2,15 @@
   "id": "hud.control.edit.press",
   "parent_id": "hud.control.edit",
   "kind": "behaviour",
-  "label": "Edit (not built yet)",
-  "description": "Says that Edit is not built yet.",
+  "label": "Edit",
+  "description": "Turns edit mode on or off: every dock shows its title bar and can be moved and resized.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "edit",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "Edit",
-        "message": "Edit is not built yet."
-      }
+      "mode": "toggle"
     }
   },
   "settings": {},

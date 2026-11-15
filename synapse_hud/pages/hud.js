@@ -1,8 +1,10 @@
 /* The live dock window (IMP-0010 hosts it): the host hands the page a model from synapse_hud/core/drawing.py with
    window.synapseHud.draw(model); the page draws it with SynapseDraw (the render tool draws with the same code) and
-   reports what the user does as messages: press, menu, choose, change, and drawn with the size it needs. Hover
-   tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to decide
-   (IMP-0003): nothing here reads document.activeElement. */
+   reports what the user does as messages: press, menu, choose, change, control, and drawn with the size it needs
+   (the dock's own and with its open menu or tooltip). For the window host: down (a mouse-down anywhere, which brings
+   the window to the front), drag (the title bar or the corner grip in edit mode), and field, focus and blur for text
+   fields. Hover tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to
+   decide (IMP-0003): the page says what happened and never reads document.activeElement. */
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
@@ -29,7 +31,8 @@
     Array.prototype.forEach.call(hud.querySelectorAll(".menu, .tip"), function (o) {
       var b = o.getBoundingClientRect(); w = Math.max(w, b.right - r.left); h = Math.max(h, b.bottom - r.top);
     });
-    post({type: "drawn", root: model.root, width: Math.ceil(w), height: Math.ceil(h)});
+    post({type: "drawn", root: model.root, width: Math.ceil(w), height: Math.ceil(h),
+          dock_width: Math.ceil(r.width), dock_height: Math.ceil(r.height)});
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
 
@@ -57,7 +60,8 @@
     var control = e.target.closest("[data-control]");
     if (control) { post({type: "control", node: nodeOf(e), control: control.dataset.control}); return; }
     var k = e.target.closest(".key");
-    if (k) { post({type: "press", node: k.dataset.node}); return; }
+    // pointer: a real click with the mouse (not a key, not a script); the trusted ask surface needs it.
+    if (k) { post({type: "press", node: k.dataset.node, pointer: e.isTrusted && e.detail > 0}); return; }
     if (local.menu && !e.target.closest(".menu")) { local.menu = null; redraw(); }
   });
   hud.addEventListener("change", function (e) {
@@ -68,7 +72,28 @@
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && local.menu) { local.menu = null; redraw(); }
+    if (e.key === "Enter" && e.target.matches("input")) e.target.blur();  // Done typing: the host gives focus back.
   });
+
+  // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode.
+  document.addEventListener("pointerdown", function (e) {
+    post({type: "down", button: e.button});
+    if (e.button !== 0 || !model || !model.view.edit) return;
+    if (e.target.closest(".grip")) { post({type: "drag", what: "resize"}); return; }
+    if (e.target.closest(".tbar") && !e.target.closest("[data-control]")) post({type: "drag", what: "move"});
+  }, true);
+  // Text fields: the host makes the window able to take focus only while the pointer is over one, and decides
+  // whether a page focus is real (its window must be the foreground).
+  var FIELD = "input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea", hovered = null;
+  document.addEventListener("pointerover", function (e) {
+    var f = e.target.closest(FIELD);
+    if (f && f !== hovered) { hovered = f; post({type: "field", on: true}); }
+  });
+  document.addEventListener("pointerout", function (e) {
+    if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) { hovered = null; post({type: "field", on: false}); }
+  });
+  document.addEventListener("focusin", function (e) { if (e.target.matches(FIELD)) post({type: "focus"}); });
+  document.addEventListener("focusout", function (e) { if (e.target.matches(FIELD)) post({type: "blur"}); });
 
   window.synapseHud = {
     draw: function (m) { model = m; if (local.menu && !m.menus[local.menu]) local.menu = null; redraw(); return true; }
