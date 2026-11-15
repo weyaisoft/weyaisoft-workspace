@@ -4,7 +4,7 @@
 // trace: IMP-0008 REQ-0025 REQ-0026
 // trace: IMP-0015 IMP-0022 REQ-0027 REQ-0029 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0013
 // trace: REQ-0030 IMP-0017
-use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
+use super::{nearest, World, EVENT_WAITS, LIST_CALLS, SHOWN_PORT};
 use crate::{
     entries, integer, list, s,
     schema::{same, Schemas},
@@ -275,7 +275,7 @@ fn content_ports(renderer: &str, contract: &Value, c: &Value, cap: &str, path: &
     }
     for (i, p) in &inputs {
         let name = s(&p["name"]);
-        if contract["ports"].get(name).is_none() && contract.get("placeholders").is_none() {
+        if contract["ports"].get(name).is_none() && contract.get("placeholders").is_none() && name != SHOWN_PORT {
             issue(errors, "T_PORT_UNKNOWN", cap, &format!("{path}.ports[{i}]"), format!("{renderer}: reads no input port {name}"));
             errors.last_mut().unwrap().nearest = nearest(name, entries(&contract["ports"]).map(|(n, _)| n.as_str()));
         } else if !list(&c["bindings"]).iter().any(|b| b["port"] == p["name"]) {
@@ -2564,6 +2564,22 @@ mod tests {
         typed(&w, &schemas, &mut errors);
         let undeclared = errors.iter().find(|e| e.code == "T_TYPE_VARIABLE").expect("an undeclared type variable is named");
         assert_eq!((undeclared.message.as_str(), undeclared.path.as_str()), ("undeclared type variable T", "probe-op.json"));
+    }
+    /// Logic may show and hide any drawn capsule through its shown port (a bool variable binding, app/src/frame.tsx), a
+    /// table or chart too: the port is no content input, so the contract's ports leave it alone, but it must be bound.
+    #[test]
+    fn the_shown_port_is_no_content_input() {
+        let contract = json!({"ports": {"rows": {"shape": "records"}}});
+        let table = |port: &str, bindings: Value| json!({"ports": [{"name": port, "direction": "in", "value_type": {"kind": "bool"}}], "bindings": bindings});
+        let bound = |port: &str| json!([{"port": port, "source": {"kind": "variable", "ref": "probe.shown"}}]);
+        let codes = |c: &Value| {
+            let mut errors = vec![];
+            content_ports("table", &contract, c, "probe", "$", &mut errors);
+            errors.iter().map(|e| e.code).collect::<Vec<_>>()
+        };
+        assert!(codes(&table("shown", bound("shown"))).is_empty());
+        assert_eq!(codes(&table("shown", json!([]))), ["T_PORT_UNBOUND"]);
+        assert_eq!(codes(&table("records", bound("records"))), ["T_PORT_UNKNOWN"]);
     }
     #[test]
     fn cached_format_compile_errors_are_preserved() {
