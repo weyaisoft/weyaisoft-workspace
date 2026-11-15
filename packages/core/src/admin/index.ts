@@ -56,7 +56,9 @@ import { type AuthConfig, isUserIdText, isValidatedConfig } from "../config/inde
 import { AuthError, type ErrorCode, renderAuthError } from "../errors/index.js";
 import type { Logger } from "../log/index.js";
 import { requireRecentVerification } from "../oauth/reverify.js";
-import { deliverInvitation, type InvitationHook, newInvitationLink } from "../api/invitation.js";
+import { deliverInvitation, type InvitationHook, newInvitationLink, readInvitationAddress, sendInvitationEmail } from "../api/invitation.js";
+import { countEmailSend } from "../email/limits.js";
+import type { EmailSender } from "../email/message.js";
 import { bucketKey } from "../ratelimit/index.js";
 import { organizationPolicy } from "../config/organizations.js";
 import {
@@ -159,6 +161,10 @@ export interface AdminContext {
   readonly logger: Logger;
   /** The app's onInvitationCreated for this request, run after an invitation's operation has committed; optional. */
   readonly onInvitationCreated?: InvitationHook | undefined;
+  /** The sender for this request (ARC-0094): an invitation to an address is sent through it; undefined with no sender. */
+  readonly sendEmail?: EmailSender | undefined;
+  /** The client-address HMAC, the email_send bucket's subject; needed only for an invitation sent to an address. */
+  readonly addressHash?: string | undefined;
 }
 
 /** The most bytes an admin POST reads from its body. */
@@ -211,6 +217,8 @@ interface Context {
   readonly clock: () => number;
   readonly logger: Logger;
   readonly onInvitationCreated: InvitationHook | undefined;
+  readonly sendEmail: EmailSender | undefined;
+  readonly addressHash: string | undefined;
   /** organizationPolicy(config) while organisations are on, otherwise null. */
   readonly policy: OrganizationPolicy | null;
 }
@@ -257,6 +265,10 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
   requireFunction(clock, "ctx.clock");
   requireFunction(logger, "ctx.logger");
   if (onInvitationCreated !== undefined) requireFunction(onInvitationCreated, "ctx.onInvitationCreated");
+  const sendEmail: unknown = ctx.sendEmail;
+  const addressHash: unknown = ctx.addressHash;
+  if (sendEmail !== undefined) requireFunction(sendEmail, "ctx.sendEmail");
+  if (addressHash !== undefined && (typeof addressHash !== "string" || addressHash.length === 0)) throw fault("ctx.addressHash", "the addressHash of resolveClientAddress");
   return Object.freeze({
     config,
     admins: new Set(config.admins.userIds),
@@ -265,6 +277,8 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
     clock: clock as () => number,
     logger: logger as Logger,
     onInvitationCreated: onInvitationCreated as InvitationHook | undefined,
+    sendEmail: sendEmail as EmailSender | undefined,
+    addressHash: addressHash as string | undefined,
     policy: config.organizations.enabled ? organizationPolicy(config) : null,
   });
 }
@@ -919,9 +933,16 @@ async function organizationInvitation(c: Context, route: AdminRouteName, request
         throw unnamed("revokeInvitation");
     }
   }
-  const body = await readOrganizationBody(request, ["organizationId", "role"], ["expiresInSeconds"]);
+  const body = await readOrganizationBody(request, ["organizationId", "role"], ["expiresInSeconds", "email"]);
   const expiresInSeconds = body === null ? null : readExpiry(body);
   if (body === null || expiresInSeconds === null || !areIds(body, ["organizationId"]) || !isRoleText(body.role)) return refuse(c, "invalid_request");
+  // An address is taken only while email.sender is configured; it is for delivery and never reaches storage (REQ-0162).
+  const address = readInvitationAddress(body);
+  if (address === null || (address !== undefined && (c.sendEmail === undefined || c.addressHash === undefined))) return refuse(c, "invalid_request");
+  if (address !== undefined) {
+    const emailLimited = await countEmailSend(c.storage, c.config, c.addressHash as string, address);
+    if (emailLimited !== null) return refuse(c, "rate_limited", emailLimited.retryAfterSeconds);
+  }
   const link = await newInvitationLink(c.config.organizations.invitationUrl as string);
   const created = await storage.createInvitation(
     actor,
@@ -935,6 +956,10 @@ async function organizationInvitation(c: Context, route: AdminRouteName, request
         { organization: created.organization, role: created.invitation.role, url: link.url, invitedBy: created.invitation.invitedBy },
         c.logger,
       );
+      if (address !== undefined) {
+        const sent = { to: address, url: link.url, organizationName: created.organization.name, expiresAt: created.invitation.expiresAt };
+        await sendInvitationEmail(c.sendEmail, c.config, sent, c.clock, c.logger);
+      }
       return success({ invitation: invitationView(created.invitation), url: link.url });
     case "not_found":
     case "user_not_found":

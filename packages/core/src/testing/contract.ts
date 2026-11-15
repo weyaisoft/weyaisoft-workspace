@@ -44,7 +44,7 @@ import {
 } from "../storage/index.js";
 // The passkey operations' input types are not names of the storage entry: an adapter needs only the record and
 // answer types (ARC-0076, ARC-0077).
-import type { PasskeyAssertion, PasskeyRegistration } from "../storage/operations.js";
+import type { EmailProof, PasskeyAssertion, PasskeyRegistration } from "../storage/operations.js";
 import { prefixRange } from "../storage/records.js";
 
 /** The test functions the suite needs; vitest's describe and it fit. */
@@ -346,6 +346,26 @@ function invitationRow(organizationId: string, tokenHash: string, now: number) {
   return { organizationId, role: "member", tokenHash, invitedBy: "users:1", issuer: "api" as const, createdAt: now, expiresAt: now + 1 };
 }
 
+/** An emailChallenges row with every required field, for the cases that write rows directly. */
+function challengeRow(linkHash: string, emailLower: string, expiresAt: number) {
+  return { purpose: "sign_in" as const, emailLower, codeHash: "c".repeat(43), linkHash, attempts: 0, binding: "b".repeat(22), expiresAt };
+}
+
+/** A keyed hash as a route would make one: 32 random bytes in base64url. The suite never needs the real key. */
+function randomHash(): string {
+  return base64urlEncode(randomBytes(32));
+}
+
+/** An emailChallenges row nothing was sent for: no hashes. */
+function unsentRow(emailLower: string, expiresAt: number) {
+  return { purpose: "sign_in" as const, emailLower, attempts: 0, binding: "b".repeat(22), expiresAt };
+}
+
+/** A challenge's input with a fresh binding, for an address. */
+function challengeInput(emailLower: string) {
+  return { purpose: "sign_in" as const, emailLower, binding: base64urlEncode(randomBytes(16)) };
+}
+
 /**
  * Runs the contract against the adapters `createAdapter` makes, a fresh one for each case. Returns which cases are
  * registered and which are pending.
@@ -409,6 +429,7 @@ export function runStorageContract(
         organizations: await tx.insert("organizations", organizationRow("id-rule", now)),
         memberships: await tx.insert("memberships", membershipRow("organizations:1", "users:1", now)),
         invitations: await tx.insert("invitations", invitationRow("organizations:1", "t".repeat(43), now)),
+        emailChallenges: await tx.insert("emailChallenges", challengeRow("l".repeat(43), "id-rule@example.com", now + 1)),
       }));
       same(Object.keys(inserted).sort(), [...TABLE_NAMES].sort(), "the tables the suite inserted into");
       for (const table of TABLE_NAMES) {
@@ -2543,6 +2564,294 @@ export function runStorageContract(
       same((await rows(adapter, "authCodes")).length, 0, "the code rows after the successor ran");
       same((await guard()).length, 0, "the guard once the table is empty");
       same(adapter.jobs.list().length, 0, "the jobs once the table is empty");
+    });
+
+    // ---- email challenges (TST-0157, ARC-0096; review 15 section 5, the code route's timing) ----
+
+    /** The purposes a route takes while sign-in mails what it takes: the only purpose built so far. */
+    const SIGN_IN_ONLY = ["sign_in"] as const;
+    const EMAIL_JOB_FLOWS: readonly OperationName[] = ["startEmailChallenge", "claimEmailChallenge"];
+    const EMAIL_FLOWS: readonly OperationName[] = [...EMAIL_JOB_FLOWS, "completeEmailSignIn", ...SIGN_IN_FLOWS];
+    const emailSignIn = async (adapter: StorageContractAdapter, proof: EmailProof, signUp = true) =>
+      adapter.completeEmailSignIn(proof, signUp, randomHash(), "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
+    const codeProof = (challengeId: string, sent: { readonly binding: string; readonly codeHash: string }): EmailProof => ({
+      kind: "code",
+      challengeId,
+      binding: sent.binding,
+      codeHash: sent.codeHash,
+      purposes: SIGN_IN_ONLY,
+    });
+    /** The route's write, then the email job's claim with fresh hashes, as a sent challenge has them. */
+    const sendChallenge = async (adapter: StorageContractAdapter, emailLower: string, signUp = true) => {
+      const input = challengeInput(emailLower);
+      const started = await adapter.startEmailChallenge(input);
+      const codeHash = randomHash();
+      const linkHash = randomHash();
+      const found = await adapter.claimEmailChallenge(started.challengeId, signUp, codeHash, linkHash);
+      check(found.outcome === "send", `the job's claim for ${emailLower} says send, not ${found.outcome}`);
+      return { challengeId: started.challengeId, binding: input.binding, codeHash, linkHash };
+    };
+    /** A user with an email account for the address, banned or deleted when asked. */
+    const emailUser = async (adapter: StorageContractAdapter, emailLower: string, state: "active" | "banned" | "deleted" = "active") =>
+      adapter.transact(async (tx) => {
+        const now = tx.now();
+        const userId = await tx.insert("users", {
+          displayName: emailLower,
+          avatarUrl: null,
+          createdAt: now,
+          updatedAt: now,
+          publicMetadata: {},
+          privateMetadata: {},
+          ...(state === "banned" ? { bannedAt: now } : {}),
+          ...(state === "deleted" ? { deletedAt: now } : {}),
+        });
+        await tx.insert("accounts", { userId, provider: "email", providerUserId: emailLower, login: emailLower, linkedAt: now });
+        return userId;
+      });
+
+    always("TST-0157: keeps the unique index of a link hash, leaves rows without one out of it, and reads challenges through all three indexes", async () => {
+      const adapter = createAdapter({});
+      const now = adapter.clock.now();
+      await adapter.transact(async (tx) => {
+        await tx.insert("emailChallenges", challengeRow("a".repeat(43), "ada@example.com", now + 30));
+        await tx.insert("emailChallenges", challengeRow("b".repeat(43), "ada@example.com", now + 10));
+        await tx.insert("emailChallenges", challengeRow("d".repeat(43), "bob@example.com", now + 20));
+      });
+      await refused(adapter.transact((tx) => tx.insert("emailChallenges", challengeRow("a".repeat(43), "eve@example.com", now + 40))), "a second challenge with the same link hash");
+      // Rows nothing was sent for have no link hash; any number of them may exist.
+      await adapter.transact(async (tx) => {
+        await tx.insert("emailChallenges", unsentRow("eve@example.com", now + 50));
+        await tx.insert("emailChallenges", unsentRow("eve@example.com", now + 60));
+      });
+      const read = await adapter.transact(async (tx) => ({
+        byLink: (await tx.query("emailChallenges", "by_linkHash", { eq: ["d".repeat(43)] })).map((row) => row.emailLower),
+        byAddress: (await tx.query("emailChallenges", "by_emailLower", { eq: ["ada@example.com"] })).map((row) => row.linkHash?.[0]),
+        byExpiry: (await tx.query("emailChallenges", "by_expiresAt", { lte: now + 20 })).map((row) => row.linkHash?.[0]),
+        unsent: (await tx.query("emailChallenges", "by_emailLower", { eq: ["eve@example.com"] })).map((row) => [row.codeHash, row.linkHash]),
+      }));
+      same(
+        read,
+        { byLink: ["bob@example.com"], byAddress: ["a", "b"], byExpiry: ["b", "d"], unsent: [[undefined, undefined], [undefined, undefined]] },
+        "the reads through the three indexes",
+      );
+    });
+
+    contractCase("TST-0157: startEmailChallenge stores the binding and no hashes, the same whether the address has an account, and voids the address's earlier challenge", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      await emailUser(adapter, "known@example.com");
+      const known = challengeInput("known@example.com");
+      const unknown = challengeInput("nobody@example.com");
+      const startedKnown = await adapter.startEmailChallenge(known);
+      const startedUnknown = await adapter.startEmailChallenge(unknown);
+      same(Object.keys(startedKnown).sort(), ["challengeId", "expiresAt", "outcome"], "the answer's members");
+      same(Object.keys(startedUnknown).sort(), ["challengeId", "expiresAt", "outcome"], "the answer's members for an unknown address");
+      const stored = await rows(adapter, "emailChallenges");
+      const fieldsOf = (row: (typeof stored)[number] | undefined) => Object.keys(row ?? {}).filter((key) => !key.startsWith("_")).sort();
+      const knownRow = stored.find((row) => row.emailLower === "known@example.com");
+      const unknownRow = stored.find((row) => row.emailLower === "nobody@example.com");
+      same(fieldsOf(knownRow), ["attempts", "binding", "emailLower", "expiresAt", "purpose"], "the fields of a stored challenge");
+      same(fieldsOf(unknownRow), fieldsOf(knownRow), "the fields of an unknown address's challenge");
+      same([knownRow?.binding, knownRow?.attempts, knownRow?.expiresAt], [known.binding, 0, adapter.clock.now() + 600_000], "the stored binding, attempts and expiry");
+
+      // A new code for the same address and purpose voids the earlier one, whichever browser asked (review 15 section 5).
+      const second = await sendChallenge(adapter, "known@example.com", false);
+      same(
+        (await rows(adapter, "emailChallenges")).filter((row) => row.emailLower === "known@example.com").map((row) => row._id),
+        [second.challengeId],
+        "the challenges of the address after a second code",
+      );
+      same(await adapter.claimEmailChallenge(startedKnown.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "the job of the replaced challenge");
+      same((await emailSignIn(adapter, codeProof(second.challengeId, second))).outcome, "signed_in", "the newest code");
+    });
+
+    contractCase("TST-0157: the email job's claim sends for a usable account, or for a new address with sign-up on, and writes the hashes only when it sends", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      await emailUser(adapter, "ada@example.com");
+      await emailUser(adapter, "banned@example.com", "banned");
+      await emailUser(adapter, "gone@example.com", "deleted");
+      const start = async (address: string) => {
+        const input = challengeInput(address);
+        return { ...input, ...(await adapter.startEmailChallenge(input)) };
+      };
+      const hashesOf = async (challengeId: string) => {
+        const row = (await rows(adapter, "emailChallenges")).find((each) => each._id === challengeId);
+        return [row?.codeHash, row?.linkHash, row?.attempts];
+      };
+      const ada = await start("ada@example.com");
+      const codeHash = randomHash();
+      const linkHash = randomHash();
+      const found = await adapter.claimEmailChallenge(ada.challengeId, false, codeHash, linkHash);
+      check(found.outcome === "send", "a known address with sign-up off is sent to");
+      same(
+        [Object.keys(found).sort(), found.purpose, found.emailLower, found.expiresAt],
+        [["emailLower", "expiresAt", "outcome", "purpose"], "sign_in", "ada@example.com", ada.expiresAt],
+        "the claim's answer for a known address with sign-up off",
+      );
+      same(await hashesOf(ada.challengeId), [codeHash, linkHash, 0], "the hashes written for the known address");
+      const banned = await start("banned@example.com");
+      const gone = await start("gone@example.com");
+      const fresh = await start("new@example.com");
+      for (const signUp of [false, true]) {
+        same(await adapter.claimEmailChallenge(banned.challengeId, signUp, randomHash(), randomHash()), { outcome: "none" }, `a banned user, sign-up ${signUp}`);
+        same(await adapter.claimEmailChallenge(gone.challengeId, signUp, randomHash(), randomHash()), { outcome: "none" }, `a deleted user, sign-up ${signUp}`);
+      }
+      same(await adapter.claimEmailChallenge(fresh.challengeId, false, randomHash(), randomHash()), { outcome: "none" }, "a new address with sign-up off");
+      for (const row of [banned, gone, fresh]) same(await hashesOf(row.challengeId), [undefined, undefined, 0], "a challenge nothing is sent for keeps no hashes");
+      same((await adapter.claimEmailChallenge(fresh.challengeId, true, randomHash(), null)).outcome, "send", "a new address with sign-up on");
+      same(await adapter.claimEmailChallenge(`${fresh.challengeId}x`, true, randomHash(), randomHash()), { outcome: "none" }, "an id no challenge has");
+      await refused(adapter.claimEmailChallenge(banned.challengeId, true, "short", randomHash()), "a code hash that is not one");
+      await refused(adapter.claimEmailChallenge(banned.challengeId, true, null, null), "a claim with neither hash");
+    });
+
+    contractCase("TST-0157: the row was voided between the route and the job: nothing is written and nothing is sent", EMAIL_JOB_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = await adapter.startEmailChallenge(challengeInput("ada@example.com"));
+      // The person asks again before the first job runs: the newer challenge voids the first.
+      const second = await adapter.startEmailChallenge(challengeInput("ada@example.com"));
+      same(await adapter.claimEmailChallenge(first.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "the voided challenge's job");
+      same((await rows(adapter, "emailChallenges")).map((row) => [row._id, row.codeHash, row.linkHash]), [[second.challengeId, undefined, undefined]], "the rows after it");
+      // A challenge that expired before its job ran is the same.
+      adapter.clock.set(second.expiresAt);
+      same(await adapter.claimEmailChallenge(second.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "an expired challenge's job");
+      same((await rows(adapter, "emailChallenges")).map((row) => [row.codeHash, row.linkHash]), [[undefined, undefined]], "the expired row");
+    });
+
+    contractCase("TST-0157: the hashes are already written: nothing is written again and nothing is sent", EMAIL_JOB_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const input = challengeInput("ada@example.com");
+      const started = await adapter.startEmailChallenge(input);
+      const codeHash = randomHash();
+      const linkHash = randomHash();
+      same((await adapter.claimEmailChallenge(started.challengeId, true, codeHash, linkHash)).outcome, "send", "the first run");
+      same(await adapter.claimEmailChallenge(started.challengeId, true, randomHash(), randomHash()), { outcome: "none" }, "a second run");
+      const [row] = await rows(adapter, "emailChallenges");
+      same([row?.codeHash, row?.linkHash, row?.binding], [codeHash, linkHash, input.binding], "the stored hashes");
+    });
+
+    contractCase("TST-0157: a challenge nothing was sent for refuses every code and link, counts the codes and is voided by the fifth", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const input = challengeInput("nobody@example.com");
+      const started = await adapter.startEmailChallenge(input);
+      same(await adapter.claimEmailChallenge(started.challengeId, false, randomHash(), randomHash()), { outcome: "none" }, "the job's claim with sign-up off");
+      for (let attempt = 1; attempt <= 4; attempt += 1) {
+        same((await emailSignIn(adapter, codeProof(started.challengeId, { binding: input.binding, codeHash: randomHash() }))).outcome, "refused", `code ${attempt}`);
+        same((await rows(adapter, "emailChallenges"))[0]?.attempts, attempt, `attempts after code ${attempt}`);
+      }
+      same((await emailSignIn(adapter, { kind: "link", linkHash: randomHash(), binding: input.binding, purposes: SIGN_IN_ONLY })).outcome, "refused", "a link");
+      same((await emailSignIn(adapter, codeProof(started.challengeId, { binding: input.binding, codeHash: randomHash() }))).outcome, "refused", "code 5");
+      same((await rows(adapter, "emailChallenges")).length, 0, "challenges after the fifth code");
+      same([(await rows(adapter, "users")).length, (await rows(adapter, "accounts")).length], [0, 0], "users and accounts");
+    });
+
+    contractCase("TST-0157: only the hash of what was sent is written, so a code completes no challenge sent as a link only, nor a link one sent as a code only", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const linkOnly = challengeInput("ada@example.com");
+      const linkStarted = await adapter.startEmailChallenge(linkOnly);
+      const linkHash = randomHash();
+      same((await adapter.claimEmailChallenge(linkStarted.challengeId, true, null, linkHash)).outcome, "send", "the link-only claim");
+      const codeOnly = challengeInput("bob@example.com");
+      const codeStarted = await adapter.startEmailChallenge(codeOnly);
+      const codeHash = randomHash();
+      same((await adapter.claimEmailChallenge(codeStarted.challengeId, true, codeHash, null)).outcome, "send", "the code-only claim");
+      const stored = await rows(adapter, "emailChallenges");
+      same(stored.map((row) => [row.emailLower, row.codeHash, row.linkHash]), [["ada@example.com", undefined, linkHash], ["bob@example.com", codeHash, undefined]], "the hashes stored");
+      same(await adapter.claimEmailChallenge(linkStarted.challengeId, true, randomHash(), null), { outcome: "none" }, "a later code hash on the link-only challenge");
+      await refused(adapter.claimEmailChallenge(codeStarted.challengeId, true, null, null), "a claim with neither hash");
+
+      same((await emailSignIn(adapter, codeProof(linkStarted.challengeId, { binding: linkOnly.binding, codeHash: randomHash() }))).outcome, "refused", "a code for the link-only challenge");
+      same((await rows(adapter, "emailChallenges")).find((row) => row._id === linkStarted.challengeId)?.attempts, 1, "the code counts as a wrong one");
+      same((await emailSignIn(adapter, { kind: "link", linkHash: randomHash(), binding: codeOnly.binding, purposes: SIGN_IN_ONLY })).outcome, "refused", "a link for the code-only challenge");
+      same((await rows(adapter, "users")).length, 0, "users after the refusals");
+      same((await emailSignIn(adapter, { kind: "link", linkHash, binding: linkOnly.binding, purposes: SIGN_IN_ONLY })).outcome, "signed_in", "the link that was sent");
+      same((await emailSignIn(adapter, codeProof(codeStarted.challengeId, { binding: codeOnly.binding, codeHash }))).outcome, "signed_in", "the code that was sent");
+    });
+
+    contractCase("TST-0157: a route takes a challenge only when its purpose is one whose message carried what the route takes", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await sendChallenge(adapter, "ada@example.com");
+      same((await emailSignIn(adapter, { ...codeProof(sent.challengeId, sent), purposes: [] })).outcome, "refused", "the right code at a route that takes no sign-in code");
+      same((await emailSignIn(adapter, { kind: "link", linkHash: sent.linkHash, binding: sent.binding, purposes: [] })).outcome, "refused", "the right link at a route that takes no sign-in link");
+      same((await emailSignIn(adapter, { kind: "link", linkHash: sent.linkHash, binding: null, purposes: [] })).outcome, "refused", "the link without its cookie there, not other_browser");
+      same((await rows(adapter, "emailChallenges"))[0]?.attempts, 0, "nothing counted");
+      same((await rows(adapter, "users")).length, 0, "users after the refusals");
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, sent))).outcome, "signed_in", "the same code where sign-in codes are taken");
+    });
+
+    contractCase("TST-0157: a sent code signs in once through the email account, which sign-up off never makes", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await sendChallenge(adapter, "ada@example.com", true);
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, sent), false)).outcome, "refused", "an unknown address with sign-up off");
+      same((await rows(adapter, "users")).length, 0, "users after the refusal");
+
+      const signed = await emailSignIn(adapter, codeProof(sent.challengeId, sent), true);
+      check(signed.outcome === "signed_in", `the right code signs in, not ${signed.outcome}`);
+      const [account] = await rows(adapter, "accounts");
+      same([account?.provider, account?.providerUserId, account?.emailVerified, account?.userId], ["email", "ada@example.com", true, signed.userId], "the email account");
+      same((await rows(adapter, "emailChallenges")).length, 0, "challenges after the sign-in");
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, sent))).outcome, "refused", "the same code again");
+
+      // The account now exists, so sign-up off finds it, and the user keeps its name.
+      const again = await sendChallenge(adapter, "ada@example.com", false);
+      const second = await emailSignIn(adapter, codeProof(again.challengeId, again), false);
+      check(second.outcome === "signed_in", "the second sign-in");
+      same([second.userId, second.displayName, (await rows(adapter, "users")).length], [signed.userId, "ada", 1], "the same user");
+      same((await rows(adapter, "authEvents")).filter((event) => event.type === "sign_in").length, 2, "sign_in events");
+    });
+
+    contractCase("TST-0157: each wrong code counts, the fifth voids the challenge, and the right code then fails", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await sendChallenge(adapter, "ada@example.com");
+      const wrong = codeProof(sent.challengeId, { binding: sent.binding, codeHash: randomHash() });
+      for (let attempt = 1; attempt <= 4; attempt += 1) {
+        same((await emailSignIn(adapter, wrong)).outcome, "refused", `wrong code ${attempt}`);
+        same((await rows(adapter, "emailChallenges"))[0]?.attempts, attempt, `attempts after wrong code ${attempt}`);
+      }
+      same((await emailSignIn(adapter, wrong)).outcome, "refused", "wrong code 5");
+      same((await rows(adapter, "emailChallenges")).length, 0, "challenges after the fifth wrong code");
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, sent))).outcome, "refused", "the right code after the fifth wrong one");
+      same((await rows(adapter, "users")).length, 0, "users");
+    });
+
+    contractCase("TST-0157: a code without the challenge's binding is refused before it counts, so it uses up none of the five tries", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await sendChallenge(adapter, "ada@example.com");
+      // Someone without the email cookie names the challenge with another binding: every wrong code is refused and none counts.
+      const stranger = codeProof(sent.challengeId, { binding: "x".repeat(22), codeHash: randomHash() });
+      for (let attempt = 1; attempt <= 5; attempt += 1) same((await emailSignIn(adapter, stranger)).outcome, "refused", `a code without the binding, ${attempt}`);
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, { binding: "x".repeat(22), codeHash: sent.codeHash }))).outcome, "refused", "the right code without the binding");
+      same((await rows(adapter, "emailChallenges")).map((row) => row.attempts), [0], "attempts after the codes without the binding");
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, sent))).outcome, "signed_in", "the person who asked, with the right code");
+    });
+
+    contractCase("TST-0157: a link completes only with its challenge's binding, and an expired challenge is refused", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const start = adapter.clock.now();
+      const sent = await sendChallenge(adapter, "ada@example.com");
+      same((await emailSignIn(adapter, { kind: "link", linkHash: sent.linkHash, binding: null, purposes: SIGN_IN_ONLY })).outcome, "other_browser", "the link with no cookie");
+      same((await emailSignIn(adapter, { kind: "link", linkHash: sent.linkHash, binding: "x".repeat(22), purposes: SIGN_IN_ONLY })).outcome, "other_browser", "the link with another challenge's cookie");
+      same((await emailSignIn(adapter, { kind: "link", linkHash: randomHash(), binding: sent.binding, purposes: SIGN_IN_ONLY })).outcome, "refused", "an unknown link");
+      same((await rows(adapter, "users")).length, 0, "users after the refusals");
+      // Time only moves forward on every adapter: the first link signs in a moment before its expiry, the second is
+      // refused at its own.
+      const later = await sendChallenge(adapter, "bob@example.com");
+      adapter.clock.set(start + 599_999);
+      same((await emailSignIn(adapter, { kind: "link", linkHash: sent.linkHash, binding: sent.binding, purposes: SIGN_IN_ONLY })).outcome, "signed_in", "the link a moment before its expiry");
+      const laterExpiry = (await rows(adapter, "emailChallenges")).find((row) => row.linkHash === later.linkHash)?.expiresAt as number;
+      adapter.clock.set(laterExpiry);
+      same((await emailSignIn(adapter, { kind: "link", linkHash: later.linkHash, binding: later.binding, purposes: SIGN_IN_ONLY })).outcome, "refused", "the link at its expiry");
+    });
+
+    contractCase("TST-0157: startEmailChallenge starts one sweep, which deletes expired challenges, sent or not, and clears its guard", ["startEmailChallenge", "sweepEmailChallenges"], async () => {
+      const adapter = createAdapter({});
+      const guard = async () => (await rows(adapter, "cleanupJobs")).filter((row) => row.key === "email_challenges_sweep");
+      await adapter.startEmailChallenge(challengeInput("ada@example.com"));
+      await adapter.startEmailChallenge(challengeInput("bob@example.com"));
+      same((await guard()).length, 1, "the guard after two challenges");
+      same(swept(await adapter.sweepEmailChallenges()), ["swept", 0, false], "a sweep before the expiry");
+      adapter.clock.advance(600_000);
+      same(swept(await adapter.sweepEmailChallenges()), ["swept", 2, false], "the sweep at the expiry");
+      same((await rows(adapter, "emailChallenges")).length, 0, "challenges after the sweep");
+      same((await guard()).length, 0, "the guard once the table is empty");
     });
   });
 

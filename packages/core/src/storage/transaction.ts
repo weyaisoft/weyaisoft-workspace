@@ -31,7 +31,11 @@ export interface IndexRange {
 /** The fields of a patch. A field set to undefined is removed from the row. */
 export type Patch<T extends TableName> = { [K in keyof TableFields[T]]?: TableFields[T][K] | undefined };
 
-/** The work a scheduled job runs, as a call of one storage operation in a transaction of its own. */
+/**
+ * The work a scheduled job runs: a call of one storage operation in a transaction of its own, or, for
+ * sendEmailChallenge, the email job, which the host runs with the auth's keys and sender (auth.sendEmailChallenge),
+ * never a storage operation, since it makes a code and calls the sender. Its only argument is the challenge's id.
+ */
 export type ScheduledJob =
   | { readonly operation: "cleanupBatch"; readonly userId: string }
   | { readonly operation: "sweepRateLimits" }
@@ -39,7 +43,9 @@ export type ScheduledJob =
   | { readonly operation: "sweepSessions" }
   | { readonly operation: "sweepAuthCodes" }
   | { readonly operation: "organizationCleanupBatch"; readonly organizationId: string }
-  | { readonly operation: "sweepInvitations" };
+  | { readonly operation: "sweepInvitations" }
+  | { readonly operation: "sweepEmailChallenges" }
+  | { readonly operation: "sendEmailChallenge"; readonly challengeId: string };
 
 export interface Transaction extends OperationContext {
   /** The time, in milliseconds since the epoch, for the whole operation. */

@@ -46,7 +46,8 @@
 //
 // Answers are built field by field: never privateMetadata, publicMetadata, createdBy or an email.
 
-import { deliverInvitation, invitationTokenHash, isInvitationToken, newInvitationLink } from "../api/invitation.js";
+import { deliverInvitation, invitationTokenHash, isInvitationToken, newInvitationLink, readInvitationAddress, sendInvitationEmail } from "../api/invitation.js";
+import { countEmailSend } from "../email/limits.js";
 import { type AuthConfig, isUserIdText } from "../config/index.js";
 import { organizationPolicy } from "../config/organizations.js";
 import type { Storage } from "../storage/index.js";
@@ -594,12 +595,19 @@ async function invitations(run: OrganizationRun, request: Request): Promise<Resp
 async function createInvitation(run: OrganizationRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
   if (caller instanceof Response) return caller;
-  const body = await readOrganizationBody(request, ["organizationId", "role"], ["expiresInSeconds"]);
+  const body = await readOrganizationBody(request, ["organizationId", "role"], ["expiresInSeconds", "email"]);
   const expiresInSeconds = body === null ? null : readExpiry(body);
   if (body === null || expiresInSeconds === null || !areIds(body, ["organizationId"]) || !isRoleText(body.role)) return refuse(run.c, "invalid_request");
+  // An address is taken only while email.sender is configured; it is for delivery and never reaches storage (REQ-0162).
+  const address = readInvitationAddress(body);
+  if (address === null || (address !== undefined && run.c.sendEmail === undefined)) return refuse(run.c, "invalid_request");
   const organizationId = body.organizationId as string;
   const limited = await countSelfService(run.c, caller);
   if (limited !== null) return limited;
+  if (address !== undefined) {
+    const emailLimited = await countEmailSend(run.c.storage, run.c.config, run.c.addressHash, address);
+    if (emailLimited !== null) return refuse(run.c, "rate_limited", emailLimited.retryAfterSeconds);
+  }
   const link = await newInvitationLink(run.c.config.organizations.invitationUrl as string);
   const created = await run.storage.createInvitation(
     { kind: "member", userId: caller.userId },
@@ -613,6 +621,10 @@ async function createInvitation(run: OrganizationRun, request: Request): Promise
         { organization: created.organization, role: created.invitation.role, url: link.url, invitedBy: created.invitation.invitedBy },
         run.c.logger,
       );
+      if (address !== undefined) {
+        const sent = { to: address, url: link.url, organizationName: created.organization.name, expiresAt: created.invitation.expiresAt };
+        await sendInvitationEmail(run.c.sendEmail, run.c.config, sent, run.c.clock, run.c.logger);
+      }
       return success({ invitation: invitationView(created.invitation), url: link.url });
     case "not_found":
       return refuse(run.c, "not_found");

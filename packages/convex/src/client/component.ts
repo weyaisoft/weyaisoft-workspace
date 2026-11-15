@@ -96,13 +96,22 @@ function readHooks(hooks: unknown, caller: string): HookReferences {
 }
 
 /**
- * Reads the options object once: an object holding config and, optionally, hooks, and nothing else. The config must
- * be the object validateConfig returned.
+ * Reads the options object once: an object holding config and, optionally, hooks and the caller's own `extraKeys`
+ * (registerRoutes' emailJob), and nothing else. The config must be the object validateConfig returned. The caller reads
+ * its own keys.
  */
-export function readOptions(options: unknown, caller: string): { readonly config: AuthConfig; readonly hooks: HookReferences } {
+export function readOptions(
+  options: unknown,
+  caller: string,
+  extraKeys: readonly string[] = [],
+): { readonly config: AuthConfig; readonly hooks: HookReferences } {
   if (options === null || typeof options !== "object") throw new TypeError(`${caller}: options must be { config, hooks }`);
+  const allowed = ["config", "hooks", ...extraKeys];
   for (const key of Reflect.ownKeys(options)) {
-    if (!OPTION_KEYS.has(key)) throw new TypeError(`${caller}: options may hold only config and hooks; ${String(key)} is not one of them`);
+    if (!OPTION_KEYS.has(key) && !extraKeys.includes(key as string)) {
+      const names = `${allowed.slice(0, -1).join(", ")} and ${allowed[allowed.length - 1] as string}`;
+      throw new TypeError(`${caller}: options may hold only ${names}; ${String(key)} is not one of them`);
+    }
   }
   const { config, hooks } = options as { readonly config?: unknown; readonly hooks?: unknown };
   requireValidatedConfig(config);

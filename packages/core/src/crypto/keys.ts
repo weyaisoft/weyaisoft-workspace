@@ -80,6 +80,28 @@ export function deriveOAuthFlowKey(masterSecretBytes: Uint8Array): Promise<Crypt
   return importDerived(masterSecretBytes, HKDF_LABELS.oauthFlow, { name: "AES-GCM" }, ["encrypt", "decrypt"]);
 }
 
+/**
+ * The label of the email-challenge key (review 15 section 1, ARC-0095), in the style of the phase 1 labels. It is kept
+ * beside HKDF_LABELS rather than in it, which lists the phase 1 labels only.
+ */
+export const EMAIL_CHALLENGE_LABEL = "evo-auth/v1/email-challenge";
+
+/**
+ * The email-challenge key: a non-extractable HMAC-SHA-256 key from evo-auth/v1/email-challenge, which a challenge's code
+ * and link token are hashed with, so a stolen table cannot be reversed to a code. Refuses a master secret under 32 bytes.
+ */
+export async function deriveEmailChallengeKey(masterSecretBytes: Uint8Array): Promise<CryptoKey> {
+  if (!isUint8Array(masterSecretBytes) || masterSecretBytes.length < MIN_MASTER_SECRET_BYTES) {
+    throw new TypeError(`deriveEmailChallengeKey: the master secret must be at least ${MIN_MASTER_SECRET_BYTES} bytes`);
+  }
+  const raw = await hkdfSha256(masterSecretBytes, utf8(HKDF_SALT), utf8(EMAIL_CHALLENGE_LABEL), 32);
+  try {
+    return await crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  } finally {
+    raw.fill(0);
+  }
+}
+
 /** The refresh MAC key: a non-extractable HMAC-SHA-256 key from evo-auth/v1/refresh-mac (REQ-0008). */
 export function deriveRefreshMacKey(masterSecretBytes: Uint8Array): Promise<CryptoKey> {
   return importDerived(masterSecretBytes, HKDF_LABELS.refreshMac, { name: "HMAC", hash: "SHA-256" }, ["sign"]);

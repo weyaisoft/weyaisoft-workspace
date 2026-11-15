@@ -140,6 +140,7 @@ class Harness {
   private readonly settings: StorageSettings;
   private readonly hooks: Hooks;
   private handles: Promise<HookHandles> | null = null;
+  private emailJob: Promise<string> | null = null;
   private readonly timers: HeldTimer[] = [];
   private pending: PendingJobView[] = [];
 
@@ -168,6 +169,12 @@ class Harness {
       return made;
     }) as Promise<HookHandles>;
     return this.handles;
+  }
+
+  /** The handle of the test app's email job action, which startEmailChallenge schedules; made as the hook handles are. */
+  emailJobHandle(): Promise<string> {
+    this.emailJob ??= this.t.query(async () => createFunctionHandle(internal.emails.job as Any)) as Promise<string>;
+    return this.emailJob;
   }
 
   async context(): Promise<{ settings: StorageSettings; hooks: HookHandles }> {
@@ -401,6 +408,19 @@ class Harness {
       previewInvitation: (tokenHash, policy) => q("previewInvitation")({ tokenHash, policy: plain(policy) }),
       acceptInvitation: (userId, tokenHash, policy) => m("mutations.acceptInvitation")({ userId, tokenHash, policy: plain(policy) }),
       sweepInvitations: () => m("jobs.sweepInvitations")({}),
+      startEmailChallenge: async (input) => m("mutations.startEmailChallenge")({ input: plain(input), emailJob: await this.emailJobHandle() }),
+      claimEmailChallenge: (challengeId, signUp, codeHash, linkHash) => m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash }),
+      completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.completeEmailSignIn")({
+          proof: plain(proof),
+          signUp,
+          accountSubject,
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
+      sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
     };
     return adapter;
   }

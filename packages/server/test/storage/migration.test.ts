@@ -3,7 +3,9 @@
 // list: the older file is a current file without users.bannedAt and its index, labelled with an older version, and the
 // list's last step adds them back with indexedFieldStep. TST-0125: a real version 1 file, made from the version 1
 // statements kept in schema-v1.ts, is migrated by this release's own list. TST-0129: a real version 2 file, made from the
-// statements kept in schema-v2.ts and holding users, sessions and a passkey, is migrated to version 3.
+// statements kept in schema-v2.ts and holding users, sessions and a passkey, is migrated to the current version.
+// TST-0157: a real version 3 file, made from the statements kept in schema-v3.ts and holding a user, an account, a
+// session and an organisation, is migrated to version 4 with the email challenges table.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -18,6 +20,7 @@ import { SchemaVersionRefusal, indexedFieldStep, timestamp, type SchemaPlan } fr
 import { SCHEMA_VERSION } from "../../src/storage/schema.js";
 import { SCHEMA_V1_STATEMENTS } from "./schema-v1.js";
 import { SCHEMA_V2_STATEMENTS } from "./schema-v2.js";
+import { SCHEMA_V3_STATEMENTS } from "./schema-v3.js";
 import { closeAfter, context, freshPath, secondConnection } from "./support.js";
 
 const AT = Date.UTC(2026, 10, 13, 10, 45, 12, 345);
@@ -454,13 +457,13 @@ describe("TST-0129: a version 2 file holding users, sessions and a passkey", () 
     });
   }
 
-  it("is backed up, then migrated to version 3, its rows intact and the three organisation tables present with their indexes", async () => {
+  it("is backed up, then migrated to the current version, its rows intact and the three organisation tables present with their indexes", async () => {
     const path = freshPath();
     versionTwoFile(path);
     const copy = `${path}.pre-v2-${STAMP}.bak`;
     const adapter = open(path, {});
-    expect(adapter.opened).toEqual({ kind: "migrated", from: 2, to: 3, backup: copy });
-    expect(versionOf(path)).toBe(3);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 2, to: SCHEMA_VERSION, backup: copy });
+    expect(versionOf(path)).toBe(SCHEMA_VERSION);
 
     const [users, sessions, passkeys] = await adapter.transact(context(), async (tx) => [
       (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName]),
@@ -520,7 +523,7 @@ describe("TST-0129: a version 2 file holding users, sessions and a passkey", () 
     });
 
     // Opened again it is current, and its schema is a new file's.
-    expect(open(path, {}).opened).toEqual({ kind: "current", version: 3 });
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: SCHEMA_VERSION });
     const created = freshPath();
     expect(open(created, {}).opened).toEqual({ kind: "fresh" });
     expect(schemaOf(path)).toEqual(schemaOf(created));
@@ -549,6 +552,90 @@ describe("TST-0129: a version 2 file holding users, sessions and a passkey", () 
       "index invitations_by_tokenHash",
       "index invitations_by_tokenHash_unique",
       "index sqlite_autoindex_invitations_1",
+    ]);
+  });
+});
+
+describe("TST-0157: a version 3 file holding a user, an account, a session and an organisation", () => {
+  /** A version 3 file as a release before email challenges wrote it: its own statements and a few rows, user_version 3. */
+  function versionThreeFile(path: string): void {
+    withConnection(path, (c) => {
+      for (const statement of SCHEMA_V3_STATEMENTS) c.exec(statement);
+      c.run(`INSERT INTO "users" ("_id", "_creationTime", "doc", "bannedAt") VALUES (?, ?, ?, ?)`, ["v3-user", 1, JSON.stringify(user("Version Three")), null]);
+      const account = { userId: "v3-user", provider: "github", providerUserId: "42", login: "three", linkedAt: 1 };
+      c.run(`INSERT INTO "accounts" ("_id", "_creationTime", "doc", "provider", "providerUserId", "userId") VALUES (?, ?, ?, ?, ?, ?)`, [
+        "v3-account",
+        1,
+        JSON.stringify(account),
+        account.provider,
+        account.providerUserId,
+        account.userId,
+      ]);
+      const organization = { name: "Acme", slug: "acme", imageUrl: null, createdBy: "v3-user", createdAt: 1, updatedAt: 1, publicMetadata: {}, privateMetadata: {}, memberCount: 1 };
+      c.run(`INSERT INTO "organizations" ("_id", "_creationTime", "doc", "slug") VALUES (?, ?, ?, ?)`, ["v3-org", 1, JSON.stringify(organization), "acme"]);
+      c.exec("PRAGMA user_version = 3");
+    });
+  }
+
+  it("is backed up, then migrated to version 4, its rows intact and the email challenges table present with its indexes", async () => {
+    const path = freshPath();
+    versionThreeFile(path);
+    expect(schemaOf(path).some((line) => line.includes("emailChallenges"))).toBe(false);
+    const copy = `${path}.pre-v3-${STAMP}.bak`;
+    const adapter = open(path, {});
+    expect(SCHEMA_VERSION).toBe(4);
+    expect(adapter.opened).toEqual({ kind: "migrated", from: 3, to: 4, backup: copy });
+    expect(versionOf(path)).toBe(4);
+
+    const [users, accounts, organizations] = await adapter.transact(context(), async (tx) => [
+      (await tx.query("users", "by_creationTime")).map((row) => [row._id, row.displayName]),
+      (await tx.query("accounts", "by_provider_providerUserId", { eq: ["github", "42"] })).map((row) => [row._id, row.userId, row.login]),
+      (await tx.query("organizations", "by_slug", { eq: ["acme"] })).map((row) => [row._id, row.name, row.memberCount]),
+    ]);
+    expect(users).toEqual([["v3-user", "Version Three"]]);
+    expect(accounts).toEqual([["v3-account", "v3-user", "three"]]);
+    expect(organizations).toEqual([["v3-org", "Acme", 1]]);
+
+    // The new table takes rows, keeps its unique index and answers through its three indexes.
+    const challenge = {
+      purpose: "sign_in" as const,
+      emailLower: "ada@example.com",
+      codeHash: "c".repeat(43),
+      linkHash: "l".repeat(43),
+      attempts: 0,
+      binding: "b".repeat(22),
+      expiresAt: 600_001,
+    };
+    const id = await adapter.transact(context(), (tx) => tx.insert("emailChallenges", challenge));
+    await expect(adapter.transact(context(), (tx) => tx.insert("emailChallenges", { ...challenge, emailLower: "bob@example.com" }))).rejects.toThrow();
+    const found = await adapter.transact(context(), async (tx) => [
+      (await tx.query("emailChallenges", "by_linkHash", { eq: ["l".repeat(43)] })).map((row) => row._id),
+      (await tx.query("emailChallenges", "by_emailLower", { eq: ["ada@example.com"] })).map((row) => row._id),
+      (await tx.query("emailChallenges", "by_expiresAt", { lte: 600_001 })).map((row) => row._id),
+    ]);
+    expect(found).toEqual([[id], [id], [id]]);
+    await adapter.close();
+
+    // The copy is the file as it was: version 3, its rows, no email challenges table.
+    withConnection(copy, (c) => {
+      expect(Number(c.get("PRAGMA user_version", [])?.["user_version"])).toBe(3);
+      expect(c.all(`SELECT "_id" FROM "organizations"`, []).map((row) => row["_id"])).toEqual(["v3-org"]);
+      expect(c.get(`SELECT count(*) AS "n" FROM "sqlite_schema" WHERE "tbl_name" = 'emailChallenges'`, [])?.["n"]).toBe(0);
+    });
+
+    // Opened again it is current, and its schema is a new file's.
+    expect(open(path, {}).opened).toEqual({ kind: "current", version: 4 });
+    const created = freshPath();
+    expect(open(created, {}).opened).toEqual({ kind: "fresh" });
+    expect(schemaOf(path)).toEqual(schemaOf(created));
+    expect(schemaOf(path).filter((line) => line.split(" ")[2] === "emailChallenges").map((line) => line.split(" ").slice(0, 2).join(" "))).toEqual([
+      "table emailChallenges",
+      "index emailChallenges_by_creationTime",
+      "index emailChallenges_by_emailLower",
+      "index emailChallenges_by_expiresAt",
+      "index emailChallenges_by_linkHash",
+      "index emailChallenges_by_linkHash_unique",
+      "index sqlite_autoindex_emailChallenges_1",
     ]);
   });
 });
