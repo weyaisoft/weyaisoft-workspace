@@ -7,7 +7,7 @@
 // The dialog's own input ports are supplied by the frame from its subject (a context the caller gives, as the capsule
 // schema's context binding says), and the capsules inside it read them through context bindings to those ports. Every
 // word it shows comes from those capsules' text keys, or from the subject's own text; no word is written here.
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { bindingOf } from './content'
@@ -95,7 +95,9 @@ export function dialogInput(image: AppImage, dialog: string, facts: (name: strin
 // capsule's menu raises capsule-dialog with the target and subject. A world with no dialog for the target opens nothing.
 // Closing gives focus back to where it was opened from, or to the capsule the screen names (a hidden capsule's host); a
 // live update whose image no longer has the dialog or its subject closes it quietly.
-export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>) {
+// forced is a dialog the app shows whatever else is open, while it lasts: History's redraw banner, or the question an
+// address naming a missing app asks (src/dialog-screens.tsx); its screen closes it.
+export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, forced?: DialogAsk) {
   const [open, setOpen] = useState<OpenDialog>()
   useEffect(() => {
     const element = elements.get(root)
@@ -134,6 +136,8 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
   }, [open, elements])
   const gone = open !== undefined && (!dialogTarget(image.capsules[open.id]) || !Object.hasOwn(image.capsules, open.subject))
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
+  const shown = forced && Object.hasOwn(image.capsules, forced.subject) ? dialogFor(image, forced.target) : undefined
+  if (forced && shown) return { open: { id: shown, subject: forced.subject, back: forced.subject }, close }
   return { open: gone ? undefined : open, close }
 }
 
@@ -203,7 +207,27 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
+  // A banner (History's redraw) is not modal: it sits over the app's bottom edge while everything else the app draws
+  // beside it is inert, however many elements the app adds meanwhile, and Escape anywhere closes it. Any other dialog is
+  // modal, in the top layer.
+  const banner = dialogTarget(image.capsules[open.id]) === 'redraw'
+  useEffect(() => { if (!banner && dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
+  // In the layout phase, so the app is inert before anything is drawn behind the banner and stops being inert before the
+  // control that opened the redraw takes focus back (src/redraw.tsx).
+  useLayoutEffect(() => {
+    const at = dialog.current
+    if (!at || !banner) return
+    const host = at.parentElement
+    if (!host) return
+    const made = new Set<Element>()
+    const mark = () => { for (const child of host.children) if (child !== at && !child.hasAttribute('inert')) { child.setAttribute('inert', ''); made.add(child) } }
+    mark()
+    const watch = new MutationObserver(mark)
+    watch.observe(host, { childList: true })
+    const key = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); now.current() } }
+    window.addEventListener('keydown', key)
+    return () => { watch.disconnect(); window.removeEventListener('keydown', key); for (const child of made) child.removeAttribute('inert') }
+  }, [])
   const facts = useMemo(() => subjectFacts(image, locale, open.subject), [image, locale, open.subject])
   const values = useCallback((port: string) => { const own = screen?.facts?.(port); return own !== undefined ? own : facts(port) }, [screen, facts])
   const inside = useMemo((): Frame => {
@@ -256,7 +280,8 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
   const label = (() => { try { return inside.title!(open.id, capsuleTitle(image, locale, open.id)) } catch { return undefined } })()
   // Closed at once, not on the dialog's queued close event, so a key pressed straight after can open it again. A screen
   // that is saving can't be left: a refusal must still be shown in it.
-  const shut = () => { if (screen?.busy) return; dialog.current?.close(); close() }
+  const shut = () => { if (screen?.busy) return; if (!banner) dialog.current?.close(); close() }
+  const now = useRef(shut); now.current = shut
   const keys = (event: KeyboardEvent<HTMLDialogElement>) => {
     const target = event.target as HTMLElement
     // Enter takes the screen's action from anywhere but a button, field or link; a switch or checkbox is set with Space.
@@ -278,8 +303,9 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
     }
   }
   return <dialog ref={dialog} className="capsule-dialog" style={style} data-over-frame="" data-dialog={open.id} aria-label={label}
+    data-banner={banner || undefined} open={banner || undefined}
     aria-busy={screen?.busy || undefined} onCancel={event => { event.preventDefault(); shut() }} onKeyDown={keys}>
-    {name !== undefined && <button type="button" className="capsule-dialog-close" autoFocus aria-label={name} title={name} onClick={shut}
+    {name !== undefined && !banner && <button type="button" className="capsule-dialog-close" autoFocus aria-label={name} title={name} onClick={shut}
       disabled={screen?.busy}>
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
     </button>}

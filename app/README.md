@@ -671,13 +671,20 @@ with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 ### Dialogs
 <!-- trace: BRN-0124 -->
 
-A capsule whose `placement.target` is `about`, `help`, `rename`, `hide`, `save_layout` or `settings` is a dialog
+A capsule whose `placement.target` is `about`, `help`, `rename`, `hide`, `save_layout`, `settings`, `missing` or
+`redraw` is a dialog
 (`src/dialog.tsx`): it is never drawn in its home's host, and while it is open the frame draws it by its own renderer
 in a modal dialog beside the app root, outside every capsule, so the keymap leaves its keys to the browser. `about`
 opens from the app's brand, about the app drawn; `help` opens from the `help` action, about the capsule it targets;
 the other four open from a capsule's menu (Rename, Hide when it asks first, Layouts > Save layout, Settings), about
-that capsule. The platform's own dialogs (`cas.about`, `cas.help`, `cas.rename`, `cas.hide`, `cas.save_layout`,
-`cas.settings_dialog`) are in
+that capsule. Two the app opens by itself, about the app drawn, until their screen closes them: `missing` when the
+address's `?app=` names an app the store doesn't hold and no refused entry says why (issue 648; the app holding the
+launcher is drawn under it, and All apps, the close button or Escape put that app's address in place of the one asked),
+and `redraw` while History shows how the app looked after a revision (goal 24d). `redraw` is a banner, not modal:
+fixed over the bottom edge, with everything else the app draws inert while it shows, Back to now or Escape anywhere
+returning to now; it is drawn from now's image, so a revision from before the banner existed still has it. The
+platform's own dialogs (`cas.about`, `cas.help`, `cas.rename`, `cas.hide`, `cas.save_layout`, `cas.settings_dialog`,
+`cas.app_missing`, `cas.redraw`) are in
 `capsuleer-schemas/platform/`, part of the baseline every world holds (crates/capsule-store/build.rs, capc's default
 world), with their words in the catalogue text; a store loaded before them gains them on its next refresh
 (`scripts/dev_store.py` platform_capsules). A world with no such capsule opens nothing. The capsule the

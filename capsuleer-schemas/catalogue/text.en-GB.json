@@ -1382,6 +1382,14 @@
   "cas.store.unread": "The store could not be read.",
   "cas.intent.apply_layout": "Apply layout {name}",
   "cas.intent.save_layout": "Save layout {name}",
-  "cas.layouts.not_applied.reason": "{line} {reason}"
+  "cas.layouts.not_applied.reason": "{line} {reason}",
+  "cas.launcher.missing.asked.title": "What the address asks for",
+  "cas.launcher.missing.hint.title": "Why it may be missing",
+  "cas.launcher.missing.actions.title": "Missing app actions",
+  "cas.launcher.missing.help": "Says an address named an app this store doesn't hold; All apps shows the ones it does.",
+  "cas.history.redraw.banner.title": "Showing a past revision",
+  "cas.history.redraw.line.title": "Which revision",
+  "cas.history.redraw.actions.title": "Redraw actions",
+  "cas.history.redraw.help": "The app as it looked right after a saved revision, read-only. Back to now, or Escape, returns."
  }
 }
