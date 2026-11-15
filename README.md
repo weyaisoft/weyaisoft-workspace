@@ -71,8 +71,8 @@ temp/traceability-venv/bin/python -B scripts/cas.py --world demo
 ```
 
 (on Windows, `temp/traceability-venv/Scripts/python.exe`). It starts a store of its own (`capsuleer-demo`, data in
-`temp/cas-demo/`) and prints the address to open; `--world demo --stop` stops it, and `--port` and `--app-port` run it
-beside another world. Its four pages sit behind one navigation, the left bar:
+`temp/cas-demo/`) on ports of its own (3499, and 5373 for the app), so it runs beside CAS's world, and prints the address
+to open; `--world demo --stop` stops it. Its four pages sit behind one navigation, the left bar:
 
 - **Today**: three cards (plants that need water, plants doing well, the last watering round), the watering list as a
   table, and soil moisture over the last fortnight as a chart. **Mark round done** runs a script that sets the count to
