@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 51,
+  "revision": 52,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -13540,7 +13540,7 @@
     },
     {
       "id": "REQ-0163",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "SignIn: an email field, the code step, the email-link landing, and the examples' development mailbox page",
       "description": "SignIn gains an email field and, after it, a step to type the one-time code (review 15 sections 1 and 2, React); the password step and the Forgot password link come with REQ-0170. SignIn also handles the email-link landing: when it reads evo_email_link it shows the button that completes the link, or the other-browser message (REQ-0160), and removes the token from the address bar. It shows these only when publicConfig says emailAuth is on (REQ-0164). The two example apps get the development-only mailbox page of REQ-0158. The new screens are drawn as mockups first, PRD/mockups/REQ-0163.html, shown to the owner and built to that look, as the passkey screens were (REQ-0135). Check: in three browsers, with the mailbox page, a person types an address, reads the code on the mailbox page, types it and is signed in; opens the link in the same browser, presses the button and is signed in; opens it in another browser and sees the message; the address bar no longer shows the token after the link page loads.",
@@ -13644,6 +13644,10 @@
         {
           "revision": 2,
           "summary": "The mockup exists and the mockup field names it; the lead looked at its screenshots at desktop size in light and dark and showed them to the owner. The approval note says it was shown and not asked about, under the owner's rule for screens in the approved look."
+        },
+        {
+          "revision": 3,
+          "summary": "The mockup PRD/mockups/REQ-0163.html gained six states for the later rulings of review 15 section 5, with every earlier state unchanged: the step after the address is sent when only the link is on (B7) and when only the code is on (B8), the two sign-in emails for those cases in the mailbox page (E4, E5), and the admin page's invitation form with the optional address field and its made state (D3, D4). The lead looked at the new screenshots at desktop size in light and dark and showed them to the owner on 15 November 2026; the approval note stands, under the owner's rule for screens in the approved look."
         }
       ],
       "mockup": {
@@ -14368,8 +14372,8 @@
         {
           "id": "REQ-0163",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0169",
