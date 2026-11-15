@@ -32,6 +32,15 @@ function script(world: World, id: unknown): Json {
   if (opOf(found).name !== 'script') throw new Refused(`${found.id} isn't a script; add_script makes one.`)
   return found
 }
+const isProgram = (c: Json | undefined) => c?.type?.id === 'program'
+// A script or a program, which holds rules: a script's in its steps host, a program's in its nodes host. A program has no
+// steps: the runtime works out its rules whenever it is read, and its outputs (add_output) are what capsules bind to.
+function holder(world: World, id: unknown): { c: Json; host: string } {
+  const found = capsule(world, id)
+  if (isProgram(found)) return { c: found, host: 'nodes' }
+  if (opOf(found).name !== 'script') throw new Refused(`${found.id} is neither a script nor a program; add_script makes a script, create with type program a program.`)
+  return { c: found, host: 'steps' }
+}
 
 // One logic change being put together: the capsules it adds or replaces, those it deletes, its text, and the ids it
 // has taken, so two new capsules never share one.
@@ -281,12 +290,13 @@ async function stepInto(store: Store, options: Options, a: Json, step: Step, op:
   return { ...done, script: s.id, step: id }
 }
 
-// The logic capsule `id` and the script it belongs to.
+// The logic capsule `id` and the script or program it belongs to.
 function logicPart(world: World, id: unknown) {
   const c = capsule(world, id)
-  if (opOf(c).name === 'script') return { c, s: c }
+  if (opOf(c).name === 'script' || isProgram(c)) return { c, s: c }
   const s = world.capsules.get(c.home?.capsule)
-  if (opOf(s).name !== 'script' || !['step', 'rule'].includes(c.type?.id)) throw new Refused(`${c.id} is neither a script nor one of a script's steps, triggers or rules.`)
+  if (!(opOf(s).name === 'script' || isProgram(s)) || !['step', 'rule'].includes(c.type?.id))
+    throw new Refused(`${c.id} is neither a script or program nor one of a script's steps, triggers or rules or a program's rules.`)
   return { c, s: s! }
 }
 
@@ -296,7 +306,7 @@ async function changeLogic(store: Store, options: Options, a: Json) {
   const { c, s } = logicPart(world, a.capsule)
   let what: string
   if (c === s) {
-    throw new Refused(`${c.id} is a script: change its steps and triggers by their ids, rename it with rename, or remove it with remove_logic.`)
+    throw new Refused(`${c.id} is a ${isProgram(c) ? 'program' : 'script'}: change its ${isProgram(c) ? 'rules' : 'steps and triggers'} by their ids, rename it with rename, or remove it with remove_logic.`)
   } else if (c.type?.id === 'rule') {
     throw new Refused(`${c.id} is a rule: remove it with remove_logic and add the one wanted with add_rule.`)
   } else if (opOf(c).name === 'trigger') {
@@ -322,8 +332,13 @@ async function removeLogic(store: Store, options: Options, a: Json) {
   const { c, s } = logicPart(world, a.capsule)
   const removed = c === s ? [...draft.homedIn(s.id).map(x => x.id), s.id] : [c.id, ...ownConsts(draft, s.id, c.id)]
   for (const gone of removed) draft.drop(gone)
-  if (c !== s) rejoin(draft, s.id)
-  const done = await send(store, world, options, 'remove_logic', c === s ? `Remove script ${titleOf(world, s)}` : `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`, draft.change())
+  // A program's wires to a rule go with it; a script's are redone from its steps.
+  if (c !== s && isProgram(s)) draft.edit(s.id, next => {
+    next.wires = (next.wires ?? []).filter((w: Json) => w.from?.capsule !== c.id && w.to?.capsule !== c.id)
+    if (!next.wires.length) delete next.wires
+  })
+  else if (c !== s) rejoin(draft, s.id)
+  const done = await send(store, world, options, 'remove_logic', c === s ? `Remove ${isProgram(s) ? 'program' : 'script'} ${titleOf(world, s)}` : `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`, draft.change())
   return { ...done, removed }
 }
 
@@ -359,10 +374,24 @@ async function bind(store: Store, options: Options, a: Json) {
   const draft = new Draft(world, options)
   const c = capsule(world, a.capsule)
   const port = text(a.port, 'port')
-  if (!('variable' in a)) throw new Refused('variable is required: the variable the port reads, or null to unbind it.')
+  if (!('variable' in a) && a.output === undefined) throw new Refused('variable or output is required: the variable the port reads (null to unbind it), or a program\'s output as <program>/<port>.')
+  if ('variable' in a && a.output !== undefined) throw new Refused('Give variable or output, not both.')
   const logicNode = !!opOf(c).name
   let what: string
-  if (a.variable === null) {
+  if (a.output !== undefined) {
+    // A program's output, read by a drawn capsule (a text, table or chart); a logic capsule takes one by wire instead.
+    const ref = text(a.output, 'output'), at = ref.lastIndexOf('/')
+    const program = capsule(world, at < 0 ? ref : ref.slice(0, at))
+    const out = (program.ports ?? []).find((p: Json) => p.direction === 'out' && p.name === ref.slice(at + 1))
+    if (at < 0 || !isProgram(program)) throw new Refused(`output is a program's output as <program>/<port>, such as blank.words/greeting; ${program.id} isn't a program.`)
+    if (!out) throw new Refused(`${program.id} has no output ${JSON.stringify(ref.slice(at + 1))}; its outputs are ${(program.ports ?? []).filter((p: Json) => p.direction === 'out').map((p: Json) => p.name).join(', ') || 'none yet (add_output)'}.`)
+    if (logicNode) throw new Refused(`${c.id} is a logic capsule: wire the program's output into it instead.`)
+    draft.edit(c.id, next => {
+      next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== port), { name: port, direction: 'in', value_type: out.value_type }]
+      next.bindings = [...(next.bindings ?? []).filter((b: Json) => b.port !== port), { port, source: { kind: 'output', ref } }]
+    })
+    what = `Bind ${port} of ${titleOf(world, c)} to ${out.name} of ${titleOf(world, program)}`
+  } else if (a.variable === null) {
     if (!(c.bindings ?? []).some((b: Json) => b.port === port)) throw new Refused(`${c.id}'s port ${port} isn't bound.`)
     draft.edit(c.id, next => {
       next.bindings = (next.bindings ?? []).filter((b: Json) => b.port !== port)
@@ -383,21 +412,23 @@ async function bind(store: Store, options: Options, a: Json) {
   return { ...done, capsule: c.id, port }
 }
 
-// A wire inside a script, from a port of a rule or trigger to a port of a rule or step, both the script's.
-function wired(draft: Draft, scriptId: string, from: End, to: End) {
+// A wire inside a script or program, from a port of a rule or trigger to a port of a rule or step, all of them its own;
+// in a program, a wire into the program itself feeds one of its outputs.
+function wired(draft: Draft, holderId: string, from: End, to: End) {
   for (const end of [from, to]) {
-    if (draft.get(end.capsule)?.home?.capsule !== scriptId) throw new Refused(`${end.capsule} isn't in ${scriptId}, so a wire there can't reach it.`)
+    if (end === to && end.capsule === holderId && isProgram(draft.get(holderId))) continue
+    if (draft.get(end.capsule)?.home?.capsule !== holderId) throw new Refused(`${end.capsule} isn't in ${holderId}, so a wire there can't reach it.`)
   }
   return { from, to }
 }
 
-// A rule in a script: one op of the logic engine (record_make, records_put, math, compare, clock, format...), its inputs
-// bound to variables (bind) or wired from rules and triggers in the same script (inputs), its output read by a set
-// step's from or another rule's input.
+// A rule in a script or program: one op of the logic engine (record_make, records_put, math, compare, clock, format...),
+// its inputs bound to variables (bind) or wired from rules and triggers in the same script or program (inputs), its
+// output read by a set step's from, another rule's input or a program's output.
 async function addRule(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const draft = new Draft(world, options)
-  const s = script(world, a.script)
+  const { c: s, host } = holder(world, a.program ?? a.script)
   const name = text(a.name, 'name')
   const op = a.op as Json
   if (!op || typeof op !== 'object' || typeof op.name !== 'string') throw new Refused('op is the rule\'s op, such as {"name": "clock"} or {"name": "math", "fn": "add"}.')
@@ -410,7 +441,7 @@ async function addRule(store: Store, options: Options, a: Json) {
   // An op whose ports take a type variable (select, math, compare...) has them declared on the rule, fixing the type.
   if (a.ports !== undefined && !(Array.isArray(a.ports) && a.ports.every((p: Json) => p && typeof p.name === 'string' && ['in', 'out'].includes(p.direction))))
     throw new Refused('ports lists each port of the rule with its value type, such as [{"name": "then", "direction": "in", "value_type": {"kind": "int"}}].')
-  draft.add(id, 'rule', { capsule: s.id, host: 'steps' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
+  draft.add(id, 'rule', { capsule: s.id, host }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
     { logic: { op }, ...(a.ports?.length ? { ports: a.ports } : {}), ...(bindings.length ? { bindings } : {}) })
   const wires = Object.entries((a.inputs ?? {}) as Record<string, unknown>).map(([port, from]) => wired(draft, s.id, endOf(from, `inputs.${port}`), { capsule: id, port }))
   if (wires.length) draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
@@ -418,15 +449,40 @@ async function addRule(store: Store, options: Options, a: Json) {
   return { ...done, rule: id }
 }
 
+// A port takes one wire: a new one into it replaces the old.
+const rewire = (draft: Draft, holderId: string, w: { from: End; to: End }) => draft.edit(holderId, next => {
+  next.wires = [...(next.wires ?? []).filter((x: Json) => !(x.to?.capsule === w.to.capsule && x.to?.port === w.to.port)), w]
+})
+
 async function wire(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const draft = new Draft(world, options)
-  const s = script(world, a.script)
+  const { c: s } = holder(world, a.program ?? a.script)
   const w = wired(draft, s.id, endOf(a.from, 'from'), endOf(a.to, 'to'))
-  // A port takes one wire: a new one into it replaces the old.
-  draft.edit(s.id, next => { next.wires = [...(next.wires ?? []).filter((x: Json) => !(x.to?.capsule === w.to.capsule && x.to?.port === w.to.port)), w] })
+  rewire(draft, s.id, w)
   const done = await send(store, world, options, 'wire', `Wire ${w.from.capsule}/${w.from.port} into ${w.to.capsule}/${w.to.port}`, draft.change())
-  return { ...done, script: s.id }
+  return { ...done, [isProgram(s) ? 'program' : 'script']: s.id }
+}
+
+// An output of a program: a port of the program, of a value type, fed by the port of one of its rules. A drawn capsule
+// binds to it (bind with output), and shows it as the runtime works it out, again whenever what it reads changes.
+async function addOutput(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const program = capsule(world, a.program)
+  if (!isProgram(program)) throw new Refused(`${program.id} isn't a program; create one with type program in an app's logic host.`)
+  const name = text(a.name, 'name')
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Refused('name is a port name: lower-case letters, digits and _, such as greeting.')
+  const type = valueType(a.value_type, 'value_type')
+  const from = endOf(a.from, 'from')
+  const w = wired(draft, program.id, from, { capsule: program.id, port: name })
+  draft.edit(program.id, next => {
+    next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== name), { name, direction: 'out', value_type: type }]
+  })
+  rewire(draft, program.id, w)
+  const had = (program.ports ?? []).some((p: Json) => p.name === name)
+  const done = await send(store, world, options, 'add_output', `${had ? 'Change' : 'Add'} output ${name} of ${titleOf(world, program)}, from ${from.capsule}/${from.port}`, draft.change())
+  return { ...done, program: program.id, output: `${program.id}/${name}` }
 }
 
 const id = { type: 'string', description: 'A capsule id, such as blank.app-1.' }
@@ -464,7 +520,7 @@ export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json
     description: 'Change one of a script\'s steps (give step, as add_step takes it) or triggers (give from, event or both).',
     inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id, step: STEP, from: FROM, event: EVENT } } },
   { name: 'remove_logic', run: removeLogic,
-    description: 'Remove a script with all its steps, or one step, trigger or rule from its script (the steps around it are joined up, and wires to a rule go with it).',
+    description: 'Remove a script with all its steps or a program with all its rules, or one step, trigger or rule from its script or program (the steps around it are joined up, and wires to a rule go with it).',
     inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id } } },
   { name: 'add_variable', run: addVariable,
     description: 'Add a variable to the logic of the app holding attach_to: a named, typed value with a starting value, such as a list of records a table shows. bind reads it into a capsule\'s port; set steps change it. lifetime person (default) keeps what is set in the store for the person, across reloads and devices; device keeps it on this device; session until the page closes.',
@@ -476,19 +532,27 @@ export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json
       lifetime: { enum: ['person', 'device', 'session'], description: 'How long a value set lasts (default person).' },
       audience: { enum: ['shared', 'local'], description: 'shared (default): every capsule reading it sees one value.' } } } },
   { name: 'bind', run: bind,
-    description: 'Bind a capsule\'s port to a variable, so it reads that value: a table\'s or chart\'s rows, a control\'s or input\'s value, shown (whether it is drawn), or a rule\'s input. A drawn capsule gets the port, of the variable\'s value type. variable null unbinds it.',
-    inputSchema: { type: 'object', required: ['capsule', 'port', 'variable'], properties: { capsule: id, port: { type: 'string', description: 'Such as rows, value or shown.' },
-      variable: { type: ['string', 'null'], description: 'The variable\'s id, or null to unbind.' } } } },
+    description: 'Bind a capsule\'s port to a variable, so it reads that value: a table\'s or chart\'s rows, a control\'s or input\'s value, shown (whether it is drawn), or a rule\'s input. Or, with output, bind a drawn capsule\'s port (a text\'s {placeholder}, a table\'s or chart\'s rows) to a program\'s output, worked out live from what the program reads. A drawn capsule gets the port, of the variable\'s or output\'s value type. variable null unbinds it.',
+    inputSchema: { type: 'object', required: ['capsule', 'port'], properties: { capsule: id, port: { type: 'string', description: 'Such as rows, value, shown, or a text\'s placeholder name.' },
+      variable: { type: ['string', 'null'], description: 'The variable\'s id, or null to unbind.' },
+      output: { type: 'string', description: 'In place of variable: a program\'s output as <program>/<port>, such as blank.words/greeting.' } } } },
   { name: 'add_rule', run: addRule,
-    description: 'Add a rule to a script: one op of the logic engine, such as clock (now), math, compare, record_make (a record from its field inputs), records_put (a list with a record put by its key) or format. Its inputs read variables (bind) or the outputs of rules and triggers in the script (inputs); a set step\'s from or another rule reads its output (port out). The compiler checks every port.',
-    inputSchema: { type: 'object', required: ['script', 'name', 'intent', 'description', 'op'], properties: { script: id,
+    description: 'Add a rule to a script or a program: one op of the logic engine, such as clock (now), math, compare, select, time_parts, date_add, record_make (a record from its field inputs), records_put (a list with a record put by its key) or format. Its inputs read variables (bind) or the outputs of rules and triggers in the same script or program (inputs); a set step\'s from, another rule or a program\'s output (add_output) reads its output (port out). The compiler checks every port.',
+    inputSchema: { type: 'object', required: ['name', 'intent', 'description', 'op'], properties: { script: { ...id, description: 'The script it goes in.' },
+      program: { ...id, description: 'In place of script: the program it goes in (create with type program in an app\'s logic host makes one).' },
       name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
       description: { type: 'string', description: '20 to 1000 characters: what it works out.' },
       op: { type: 'object', description: 'The op with its params, such as {"name": "records_put", "value_type": {...}, "key": "id"}.' },
       ports: { type: 'array', description: 'For an op whose ports take a type variable (select, math, compare, not...): each port with its value type, such as [{"name": "when", "direction": "in", "value_type": {"kind": "bool"}}, {"name": "then", "direction": "in", "value_type": {"kind": "int"}}, ...].' },
       bind: { type: 'object', description: 'Input ports bound to variables, such as {"items": "blank.journal"}.' },
-      inputs: { type: 'object', description: 'Input ports wired from ports in the script, such as {"note": {"capsule": "blank.save.on-blank-note", "port": "value"}}.' } } } },
+      inputs: { type: 'object', description: 'Input ports wired from ports in the script or program, such as {"note": {"capsule": "blank.save.on-blank-note", "port": "value"}}.' } } } },
   { name: 'wire', run: wire,
-    description: 'Wire a port of a rule or trigger into a port of a rule or step in the same script; a port takes one wire, so this replaces any wire already into it.',
-    inputSchema: { type: 'object', required: ['script', 'from', 'to'], properties: { script: id, from: END, to: END } } },
+    description: 'Wire a port of a rule or trigger into a port of a rule or step in the same script, or between rules of the same program; a port takes one wire, so this replaces any wire already into it.',
+    inputSchema: { type: 'object', required: ['from', 'to'], properties: { script: id, program: { ...id, description: 'In place of script: the program.' }, from: END, to: END } } },
+  { name: 'add_output', run: addOutput,
+    description: 'Give a program an output: a port of the program, of a value type, fed by a port of one of its rules. bind with output then shows it in a drawn capsule, such as a text\'s {placeholder}, worked out again whenever a variable the program reads changes, and every second while it reads the clock. Giving an output name it already has changes it.',
+    inputSchema: { type: 'object', required: ['program', 'name', 'value_type', 'from'], properties: { program: id,
+      name: { type: 'string', description: 'The output\'s port name: lower-case letters, digits and _, such as greeting.' },
+      value_type: { type: 'object', description: 'Its value type, the same as the rule port feeding it, such as {"kind": "text", "max_bytes": 80, "format": "plain"} or {"kind": "date"}.' },
+      from: { ...END, description: 'The rule port that feeds it, such as {"capsule": "blank.words.greeting", "port": "out"}.' } } } },
 ]
