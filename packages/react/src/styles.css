@@ -112,6 +112,8 @@
   /* surfaces that float */
   --evo-color-scrim: rgba(27, 26, 24, 0.34);
   --evo-color-toast-bg: #1b1a18;
+  /* The QR code reads only dark on light, so its plate is white in every theme. */
+  --evo-color-qr-plate: #ffffff;
   --evo-color-toast-text: #f4f3ef;
   --evo-color-skeleton: #eeede9;
   --evo-color-skeleton-shine: #f8f7f5;
@@ -237,6 +239,7 @@
     --evo-color-code-punct: #85837b;
     --evo-color-scrim: rgba(0, 0, 0, 0.58);
     --evo-color-toast-bg: #2b2a27;
+    --evo-color-qr-plate: #ffffff;
     --evo-color-toast-text: #efeee9;
     --evo-color-skeleton: #252421;
     --evo-color-skeleton-shine: #2f2e2a;
@@ -326,6 +329,8 @@
   --evo-color-code-punct: #73716a;
   --evo-color-scrim: rgba(27, 26, 24, 0.34);
   --evo-color-toast-bg: #1b1a18;
+  /* The QR code reads only dark on light, so its plate is white in every theme. */
+  --evo-color-qr-plate: #ffffff;
   --evo-color-toast-text: #f4f3ef;
   --evo-color-skeleton: #eeede9;
   --evo-color-skeleton-shine: #f8f7f5;
@@ -412,6 +417,7 @@
   --evo-color-code-punct: #85837b;
   --evo-color-scrim: rgba(0, 0, 0, 0.58);
   --evo-color-toast-bg: #2b2a27;
+  --evo-color-qr-plate: #ffffff;
   --evo-color-toast-text: #efeee9;
   --evo-color-skeleton: #252421;
   --evo-color-skeleton-shine: #2f2e2a;
@@ -6149,8 +6155,7 @@
   padding: 7px;
   border: 1px solid var(--evo-color-border-subtle);
   border-radius: var(--evo-radius-md);
-  /* A QR code reads only dark on light, so the plate stays white in the dark theme too. */
-  background: #ffffff;
+  background: var(--evo-color-qr-plate);
   box-shadow: var(--evo-shadow-xs);
 }
 
