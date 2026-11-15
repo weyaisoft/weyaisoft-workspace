@@ -459,3 +459,11 @@ failures:
     status: closed
     fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
     test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}
+  - id: FAIL-0062
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The address named a page by its whole id (page=blank.today), and the browser tab said Capsuleer whatever the app was called.'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 726: the address names a page by the end of its id and opens it by either, and the tab takes the app''s title'
+    test: {file: app/src/frame.test.tsx, name: 'the address names a page by the end of its id, either opens it, and the tab is named after the app'}
