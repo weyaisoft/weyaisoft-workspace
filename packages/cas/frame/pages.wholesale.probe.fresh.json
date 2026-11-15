@@ -1,0 +1,52 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.wholesale.probe.fresh",
+  "type": {
+    "id": "rule",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.wholesale.probe.fresh.title",
+    "help_key": "cas.pages.wholesale.probe.fresh.help",
+    "intent": "Word a live reading.",
+    "description": "Formats a live reading into the status line."
+  },
+  "home": {
+    "capsule": "cas.pages.wholesale.probe",
+    "host": "nodes"
+  },
+  "logic": {
+    "op": {
+      "name": "format",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "celsius": {
+            "kind": "decimal",
+            "unit": "none"
+          }
+        },
+        "required": [
+          "celsius"
+        ]
+      },
+      "text_key": "cas.pages.wholesale.probe.line.live"
+    }
+  },
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794700800000
+  }
+}

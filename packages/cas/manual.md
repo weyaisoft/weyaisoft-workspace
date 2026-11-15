@@ -2797,6 +2797,104 @@
 - Intent: Hold this month's wholesale orders for the orders table.
 - Description: A shared list of order records: number, café, city, date placed, status, bags of coffee, value in pounds and whether it is a priority. The orders table reads it through its rows binding.
 
+### cas.pages.wholesale.probe
+
+- Type: program
+- Title: Roaster probe
+- Intent: Show the roaster drum's temperature, riding out short gaps in the probe's feed.
+- Description: A program drawn compact whose status line gives the roaster drum's temperature from the probe's world variable. A cache keeps the last reading through a gap in the feed for up to 30 seconds, and the line says it is the last reading; once the gap is longer, the line says there is no reading.
+
+### cas.pages.wholesale.probe.args
+
+- Type: rule
+- Title: Temperature
+- Intent: Gather the temperature for the line.
+- Description: A record of the kept reading for the line's text.
+
+### cas.pages.wholesale.probe.fresh
+
+- Type: rule
+- Title: Live line
+- Intent: Word a live reading.
+- Description: Formats a live reading into the status line.
+
+### cas.pages.wholesale.probe.gap
+
+- Type: rule
+- Title: Gap in the feed
+- Intent: Stand for a missing reading.
+- Description: Always unknown, so a missing reading reaches the cache as unknown rather than as the fallback 0.
+
+### cas.pages.wholesale.probe.held
+
+- Type: rule
+- Title: Held line
+- Intent: Word a kept reading.
+- Description: Formats the kept reading into the status line, saying it is the last reading.
+
+### cas.pages.wholesale.probe.kept
+
+- Type: rule
+- Title: Last reading
+- Intent: Ride out a short gap in the probe's feed.
+- Description: Passes the live reading through and remembers it; while the reading is unknown it gives the last one until that is 30 seconds old, then unknown.
+
+### cas.pages.wholesale.probe.line
+
+- Type: rule
+- Title: Reading line
+- Intent: Pick the line for the reading.
+- Description: Gives the live line while a reading is present, else the held line, which is unknown once the kept reading has aged out.
+
+### cas.pages.wholesale.probe.live
+
+- Type: rule
+- Title: Live reading
+- Intent: Turn a missing reading into unknown.
+- Description: Gives the reading while it is present and the unknown gap while it is not.
+
+### cas.pages.wholesale.probe.present
+
+- Type: rule
+- Title: Reading present
+- Intent: Unwrap the probe's reading.
+- Description: Reads the probe's reading and says whether it is there.
+
+### cas.pages.wholesale.probe.reading
+
+- Type: variable
+- Title: Probe reading
+- Intent: Hold the roaster probe's latest reading.
+- Description: A world variable the probe's feed writes: the drum temperature in degrees Celsius, or none when the feed has no reading.
+
+### cas.pages.wholesale.probe.said
+
+- Type: rule
+- Title: Status line
+- Intent: Fall back to the stale line.
+- Description: Gives the reading line when it is known, otherwise the stale line.
+
+### cas.pages.wholesale.probe.stale
+
+- Type: rule
+- Title: Stale line
+- Intent: Word a missing reading.
+- Description: Formats the line that says there is no reading.
+
+### cas.pages.wholesale.probe.window
+
+- Type: rule
+- Title: Gap allowed
+- Intent: Give the stale line its number.
+- Description: A record of the 30 seconds the cache keeps a reading for, which the stale line names.
+
+### cas.pages.wholesale.probe.zero
+
+- Type: rule
+- Title: No reading
+- Intent: Give optional_read its fallback.
+- Description: A constant 0 that optional_read gives when the probe has no reading; the select below never shows it.
+
 ### cas.pages.wholesale.revenue
 
 - Type: variable
