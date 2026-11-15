@@ -10,7 +10,7 @@ import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import { LAYERS, object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
-import { machineStatesFor } from './capsule-machines'
+import { compiledSource, machineStatesFor } from './capsule-machines'
 import type { CommandEffect, StoredRow } from './runtime'
 import { precheck, settle } from './precheck'
 import { ConvexHttpClient } from 'convex/browser'
@@ -23,6 +23,8 @@ export interface StoredValue {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
   scope: 'system' | 'shared' | 'personal' | 'locale' | 'override'
   value: unknown; person?: string; locale?: string; enabled?: boolean; revision: number
+  // When it was saved, as the store's document says; with revision it names which save this value is (BRN-0120).
+  changed_ms?: number
   // A secret value: records and histories say it changed, never what it is.
   secret?: boolean
 }
@@ -1163,30 +1165,81 @@ const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', 
 // Only what a stored value changes is copied (goal 27d, TST-0020): the capsules it reaches and, in them, the entries it
 // fills; everything else is shared with the given image, so a live update on a large world doesn't copy the whole image.
 export function withStoredValues(image: AppImage, values: StoredValue[], profile: string): { image: AppImage; errors: StoredValueError[] } {
+  return applyStored(image, values, profile)
+}
+
+// BRN-0120: a capsule's settings as the stored values resolve them, kept in the app (never as copies in the store) for
+// as long as the compiled image's source and the profile stay the same (the store re-emits its image after every save,
+// the same source at a later world revision: compiledSource), keyed by the revisions of the stored values that reach it.
+// A live update then fills again only the capsules whose stored values changed; every other capsule is the object the
+// last update drew, with the same errors. The key also holds each value, so a value reset and saved again at the same
+// revision is filled again. What it draws is exactly what withStoredValues draws.
+export type ResolvedSettings = (image: AppImage, values: StoredValue[], profile: string) => { image: AppImage; errors: StoredValueError[] }
+export function resolvedSettings(): ResolvedSettings {
+  let image: AppImage | undefined, profile: string | undefined, kept = new Map<string, Filled>()
+  return (compiled, values, person) => {
+    if (person !== profile || (compiled !== image && (!image || compiledSource(compiled) !== compiledSource(image)))) kept = new Map()
+    image = compiled; profile = person
+    return applyStored(compiled, values, person, kept)
+  }
+}
+
+// One capsule's stored values filled in: the capsule as drawn (the compiled one when nothing fits), and each value's
+// error or undefined, in the values' order. key is the revisions and values it was filled from.
+type Capsule = AppImage['capsules'][string]
+interface Filled { key: string; capsule?: Capsule; errors: (StoredValueError | undefined)[] }
+const revisionKey = (values: StoredValue[]) => JSON.stringify(values.map(v =>
+  [v.setting, v.scope, v.person, v.locale, v.enabled, v.secret, v.revision, v.changed_ms, v.value]))
+function applyStored(image: AppImage, values: StoredValue[], profile: string, kept?: Map<string, Filled>): { image: AppImage; errors: StoredValueError[] } {
   const result: AppImage = { ...image, capsules: { ...image.capsules } }, errors: StoredValueError[] = []
-  const copied = new Set<string>()
   const secret = values.filter(v => v.secret === true).map(v => v.setting)
   if (secret.length) result.confidential_settings = [...new Set([...result.confidential_settings ?? [], ...secret])].sort()
+  const groups = new Map<string, StoredValue[]>()
   for (const stored of values) {
-    const layer = LAYER[stored.scope]
-    if (!layer || (stored.scope === 'personal' && stored.person !== profile) || (stored.scope === 'override' && stored.enabled !== true)) continue
-    const capsule = Object.hasOwn(result.capsules, stored.capsule) ? result.capsules[stored.capsule] : undefined
-    const entry = capsule && settingEntry(result, capsule, stored.setting)
-    const slot = entry?.layers?.[layer] as Fields | undefined
-    if (!capsule || !entry || entry.policy === 'off' || !slot || Object.hasOwn(slot, 'closed')) continue
-    const type = definition(image, stored.setting)?.value_type
-    const why = type ? misfit(image, stored.setting, type, stored.value) : 'the setting has no known value type'
-    if (why) {
-      errors.push({ capsule: stored.capsule, setting: stored.setting,
-        message: `${stored.setting}: the stored ${stored.scope} value ${JSON.stringify(stored.value)} is ignored: ${why}.` })
-      continue
+    const group = groups.get(stored.capsule)
+    if (group) group.push(stored)
+    else groups.set(stored.capsule, [stored])
+  }
+  const filled = new Map<string, Filled>()
+  for (const [id, group] of groups) {
+    const key = kept ? revisionKey(group) : ''
+    let done = kept?.get(id)
+    if (!done || done.key !== key) {
+      done = fill(image, id, group, profile, key)
+      kept?.set(id, done)
     }
-    if (!copied.has(stored.capsule)) {
-      copied.add(stored.capsule)
-      result.capsules[stored.capsule] = { ...capsule, settings: { ...capsule.settings } }
-    }
-    result.capsules[stored.capsule].settings![stored.setting] =
-      { ...entry, layers: { ...entry.layers, [layer]: { ...slot, value: structuredClone(stored.value) } } } as typeof entry
+    filled.set(id, done)
+    if (done.capsule) result.capsules[id] = done.capsule
+  }
+  if (kept) for (const id of [...kept.keys()]) if (!groups.has(id)) kept.delete(id)
+  const seen = new Map<string, number>()
+  for (const stored of values) {
+    const at = seen.get(stored.capsule) ?? 0
+    seen.set(stored.capsule, at + 1)
+    const error = filled.get(stored.capsule)!.errors[at]
+    if (error) errors.push(error)
   }
   return { image: result, errors }
+}
+function fill(image: AppImage, id: string, values: StoredValue[], profile: string, key: string): Filled {
+  let capsule = Object.hasOwn(image.capsules, id) ? image.capsules[id] : undefined, copied = false
+  const errors = values.map(stored => {
+    const layer = LAYER[stored.scope]
+    if (!layer || (stored.scope === 'personal' && stored.person !== profile) || (stored.scope === 'override' && stored.enabled !== true)) return undefined
+    const entry = capsule && settingEntry(image, capsule, stored.setting)
+    const slot = entry?.layers?.[layer] as Fields | undefined
+    if (!capsule || !entry || entry.policy === 'off' || !slot || Object.hasOwn(slot, 'closed')) return undefined
+    const type = definition(image, stored.setting)?.value_type
+    const why = type ? misfit(image, stored.setting, type, stored.value) : 'the setting has no known value type'
+    if (why) return { capsule: stored.capsule, setting: stored.setting,
+      message: `${stored.setting}: the stored ${stored.scope} value ${JSON.stringify(stored.value)} is ignored: ${why}.` }
+    if (!copied) {
+      copied = true
+      capsule = { ...capsule, settings: { ...capsule.settings } }
+    }
+    capsule.settings![stored.setting] =
+      { ...entry, layers: { ...entry.layers, [layer]: { ...slot, value: structuredClone(stored.value) } } } as typeof entry
+    return undefined
+  })
+  return { key, ...(copied ? { capsule } : {}), errors }
 }
