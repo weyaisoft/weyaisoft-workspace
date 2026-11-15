@@ -547,3 +547,11 @@ failures:
     status: closed
     fix: 'PR 748: core 21 gives a variable as_of {date, zone}; until it is set, the runtime moves every date and timestamp in its starting value by the days from that day to today'
     test: {file: crates/capsule-runtime/tests/lifetimes.rs, name: 'a_starting_value_written_as_of_a_day_moves_its_dates_to_the_day_it_is_read'}
+  - id: FAIL-0068
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'The frame could not draw a capsule as a dialog or give one what it was opened about, so About and Help were hand-written React screens with English fallbacks in the code (BRN-0124); and a text paragraph that was one whole filled value was drawn bold, as a figure within prose.'
+    concerns: {code: app/src/dialog.tsx}
+    status: closed
+    fix: 'PR 755: a capsule whose placement.target is about or help is a dialog the frame draws while it is open, its ports taking what the frame knows of its subject and its capsules reading them through context bindings; About and Help are the cas.about and cas.help capsules; a whole-value paragraph takes the body''s weight'
+    test: {file: app/src/help.test.tsx, name: 'the floating note''s Help is the cas.help capsule: its title, its help text and What you can do with Reset and Set'}
