@@ -15,6 +15,7 @@ import argparse
 import subprocess
 import sys
 import time
+import warnings
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -48,11 +49,14 @@ def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print):
                             creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     _wait(lambda: lifecycle.read_state(runtime) is not None or proc.poll() is not None, wait_s)
-    state = lifecycle.read_state(runtime)
+    state, launcher, code = lifecycle.read_state(runtime), proc.pid, proc.poll()
+    with warnings.catch_warnings():  # A launcher still running is the detached service itself, not a leak.
+        warnings.simplefilter("ignore", ResourceWarning)
+        del proc
     if state:
         out(f"started: pid {state['pid']}")
         return 0
-    out(f"did not start (launcher pid {proc.pid}, exit {proc.poll()})")
+    out(f"did not start (launcher pid {launcher}, exit {code})")
     return 1
 
 

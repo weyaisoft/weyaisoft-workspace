@@ -14,7 +14,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "runtime"
-PORT = 8850  # Reserved for the later tool server; never 8840, which is Synapse_Overlay's.
 MUTEX, STOP = "Local\\SynapseHUD.Service", "Local\\SynapseHUD.Stop"
 ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS = 5, 183
 SYNCHRONIZE, EVENT_MODIFY_STATE, INFINITE = 0x00100000, 0x0002, 0xFFFFFFFF
