@@ -120,8 +120,9 @@ class Tools:
             return "allow"
         return answer
 
-    def permit(self, call, nodes, actions):
-        """None when the caller may go ahead; an ask answer to return; Refused when denied."""
+    def permit(self, call, nodes, actions, inputs=None):
+        """None when the caller may go ahead; an ask answer to return; Refused when denied. inputs: what a grant is
+        bound to, when more than the call's own inputs."""
         pairs = [(a, n) for a in _unique(actions) for n in _unique(nodes)]
         worst, chosen = -1, pairs[0]
         for action, node_id in pairs:
@@ -129,7 +130,7 @@ class Tools:
             if rank > worst:
                 worst, chosen = rank, (action, node_id)
         action, node_id = chosen
-        decision = self.permissions.request(call.caller, action, node_id, call.inputs, grant=call.grant)
+        decision = self.permissions.request(call.caller, action, node_id, inputs or call.inputs, grant=call.grant)
         if decision.answer == "deny":
             raise Refused(403, "denied", f"{call.caller} may not {action} on {node_id} "
                                          f"({'refused at ' + decision.source if decision.source else 'no rule allows it'})")
@@ -404,12 +405,15 @@ class Tools:
     def delete(self, call):
         node = self.node(call, call.args["node"])
         self.kind_allows(call, node)
-        nodes = self.tree.subtree(node["id"])
-        for n in nodes:  # Every node removed, not only the top: a store holds config and tool records.
-            self.kind_allows(call, n)
-            self.guard(call.caller, n, None)
-        asked = self.permit(call, [n["id"] for n in nodes], [call.permission, "tool:delete"])
-        if asked:
-            return asked
-        self.tree.delete(node["id"], node["revision"])
+        with self.store.tx():  # The subtree checked is the one removed: nothing moves into it in between.
+            nodes = self.tree.subtree(node["id"])
+            for n in nodes:  # Every node removed, not only the top: a store holds config and tool records.
+                self.kind_allows(call, n)
+                self.guard(call.caller, n, None)
+            # A grant covers the nodes the owner saw go: one moved in after his Approve needs its own.
+            removes = {**call.inputs, "removes": [[n["id"], n["revision"]] for n in nodes]}
+            asked = self.permit(call, [n["id"] for n in nodes], [call.permission, "tool:delete"], removes)
+            if asked:
+                return asked
+            self.tree.delete(node["id"], node["revision"])
         return {"answer": "allow", "deleted": [n["id"] for n in nodes]}

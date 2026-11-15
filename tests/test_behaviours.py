@@ -267,6 +267,7 @@ class BehaviourTests(unittest.TestCase):
         with mock.patch.object(Path, "is_file", side_effect=AssertionError("looked at a network path")):
             why = problem({"program": r"\\192.0.2.1\share\tool.exe"})
         self.assertIn("not a full path on a drive of this machine", why)
+        self.assertNotIn("192.0.2.1", why)  # Names the input, never its value (REQ-0052).
 
     def test_script_close_finds_only_its_interpreter_not_an_editor_with_it_open(self):
         script = r"C:\Scripts\backup.ps1"

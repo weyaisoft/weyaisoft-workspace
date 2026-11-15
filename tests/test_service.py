@@ -270,6 +270,17 @@ class ServiceTests(unittest.TestCase):
         self.assertIsNotNone(self.store.get("config.service"))
         self.assertEqual(self.tool("describe", {"node": "dock.control"}, self.alpha)[0], 200)
 
+    def test_a_delete_grant_covers_only_the_nodes_owner_saw_go(self):
+        self.store.create(node("dock.empty", "dock", None, {"title": "Empty"}))
+        status, asked = self.tool("delete", {"node": "dock.empty"}, self.alpha)
+        self.assertEqual((status, asked["answer"]), (202, "ask"))
+        grant = self.perms.approve(asked["ask_id"], by="owner")
+        ping = self.store.get("button.ping")  # Moved in after the Approve: not what the owner approved removing.
+        self.store.update("button.ping", {"parent_id": "dock.empty"}, ping["revision"])
+        status, reply = self.tool("delete", {"node": "dock.empty", "grant": grant}, self.alpha)
+        self.assertEqual((status, reply["answer"]), (202, "ask"))
+        self.assertIsNotNone(self.store.get("button.ping"))
+
     def test_a_client_that_drips_its_request_is_dropped_at_the_deadline(self):
         config = self.store.get("config.service")
         self.store.update("config.service", {"fields": {**config["fields"], "request_timeout_s": 1,

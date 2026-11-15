@@ -82,27 +82,27 @@ def _local(path):
 
 
 def problem(inputs):
-    """None when the program or script can start as given, else why not (when set and again when run). Nothing is
-    looked at on disk until the paths are known to be local."""
+    """None when the program or script can start as given, else why not (when set and again when run), naming the
+    input, never its value (REQ-0052). Nothing is looked at on disk until the paths are known to be local."""
     if "app_id" in inputs:
         return None
     program, folder, args = inputs["program"], inputs.get("folder"), inputs.get("args", [])
     path = Path(program)
     if not _local(program):
-        return f"program {program[:200]} is not a full path on a drive of this machine"
+        return "inputs.program is not a full path on a drive of this machine"
     if path.suffix.lower() not in (".exe", *SCRIPTS):
-        return f"program {program[:200]} is not an .exe or a script ({', '.join(SCRIPTS)})"
+        return f"inputs.program is not an .exe or a script ({', '.join(SCRIPTS)})"
     if any("\0" in a for a in args):
         return "an argument holds a NUL character"
     if path.suffix.lower() in (".bat", ".cmd") and any(CMD_SPECIAL.search(a) for a in (program, *args)):
         return ("a .bat or .cmd script or its arguments hold a character cmd would act on "
                 "(\" & | < > ^ % ! ( ) or a line break)")
     if folder is not None and not _local(folder):
-        return f"folder {folder[:200]} is not a full path on a drive of this machine"
+        return "inputs.folder is not a full path on a drive of this machine"
     if not path.is_file():
-        return f"program {program[:200]} does not exist"
+        return "inputs.program does not exist"
     if folder is not None and not Path(folder).is_dir():
-        return f"folder {folder[:200]} is not a folder"
+        return "inputs.folder is not a folder"
     return None
 
 
