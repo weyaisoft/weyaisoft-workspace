@@ -49,7 +49,8 @@
 // The 30 s bound on a send (core's deliverEmail) holds here too: the job and the HTTP action stop waiting and log
 // email.send_failed. A function sender is handed the AbortSignal. The app's sender action is not: ctx.runAction takes
 // only Convex values as arguments and has no way to cancel the action it started, so that action runs on to its own
-// limit while nothing waits for it.
+// limit while nothing waits for it. It is given `deadline` instead, the time core stops waiting in milliseconds since
+// the epoch, so it can set its own request timeout from it.
 //
 // Methods: every method Convex routes to an HTTP action (ROUTABLE_HTTP_METHODS) is mounted under basePath, so a method
 // outside a path's table still reaches the handler and gets its 405 with Allow. Convex runs a HEAD request through the
@@ -172,9 +173,13 @@ export function senderReference(config: AuthConfig): FunctionReference<"action",
   throw new TypeError(`${CALLER}: config email.sender must be a function or a reference to one of the app's actions, such as internal.email.send`);
 }
 
-/** The message as an action's arguments: each member copied, the optional ones only when present. */
-export function messageArgs(message: EmailMessage): Record<string, string | number> {
+/**
+ * The message as an action's arguments: each member copied, the optional ones only when present, and `deadline`, the
+ * time core stops waiting for the send.
+ */
+export function messageArgs(message: EmailMessage, deadline: number): Record<string, string | number> {
   return {
+    deadline,
     type: message.type,
     to: message.to,
     subject: message.subject,
@@ -254,8 +259,8 @@ export function registerRoutes(http: HttpRouter, component: EvoAuthComponent, op
     const sendEmail: EmailSender | undefined =
       senderAction === null
         ? undefined
-        : async (message: EmailMessage): Promise<void> => {
-            await ctx.runAction(senderAction, messageArgs(message));
+        : async (message: EmailMessage, { deadline }): Promise<void> => {
+            await ctx.runAction(senderAction, messageArgs(message, deadline));
           };
     const extra = { ...(onInvitationCreated === undefined ? {} : { onInvitationCreated }), ...(sendEmail === undefined ? {} : { sendEmail }) };
     if (current.proxyMode) return current.auth.handler(request, { storage, ...extra });
@@ -287,8 +292,8 @@ export function createEmailJob(component: EvoAuthComponent, options: EmailJobOpt
       const sendEmail: EmailSender | undefined =
         senderAction === null
           ? undefined
-          : async (message: EmailMessage): Promise<void> => {
-              await ctx.runAction(senderAction, messageArgs(message));
+          : async (message: EmailMessage, { deadline }): Promise<void> => {
+              await ctx.runAction(senderAction, messageArgs(message, deadline));
             };
       await current.auth.sendEmailChallenge(challengeId, { storage, ...(sendEmail === undefined ? {} : { sendEmail }) });
     },

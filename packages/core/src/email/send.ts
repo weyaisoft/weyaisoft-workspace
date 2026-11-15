@@ -8,6 +8,8 @@
 // A send has a bound: after EMAIL_SEND_TIMEOUT_MS the signal handed to the sender is aborted, the wait ends and the
 // send counts as failed, with no retry, so a mail service that never answers cannot hold up the job runner behind it
 // (review 15, the email job's bound). A sender that ignores the signal keeps running on its own; nothing waits for it.
+// The sender is also given `deadline`, the time in milliseconds since the epoch at which the wait ends, a plain number
+// a host can pass on where a signal cannot go, such as the arguments of a Convex action.
 
 import type { Logger } from "../log/index.js";
 import type { EmailMessage, EmailSender } from "./message.js";
@@ -19,7 +21,7 @@ export const EMAIL_SEND_FAILED = "email.send_failed";
 export const EMAIL_SEND_TIMEOUT_MS = 30_000;
 
 /**
- * Builds the message and hands it to the sender with an AbortSignal; a failure of either, or no answer within
+ * Builds the message and hands it to the sender with an AbortSignal and the deadline; a failure of either, or no answer within
  * EMAIL_SEND_TIMEOUT_MS, is logged as email.send_failed and goes no further.
  */
 export async function deliverEmail(sender: EmailSender | undefined, build: () => EmailMessage, logger: Logger): Promise<void> {
@@ -28,6 +30,7 @@ export async function deliverEmail(sender: EmailSender | undefined, build: () =>
   try {
     if (sender === undefined) throw new Error("no sender");
     const message = build();
+    const deadline = Date.now() + EMAIL_SEND_TIMEOUT_MS;
     const timedOut = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
         const reason = new Error("the sender did not answer in time");
@@ -35,7 +38,7 @@ export async function deliverEmail(sender: EmailSender | undefined, build: () =>
         reject(reason);
       }, EMAIL_SEND_TIMEOUT_MS);
     });
-    await Promise.race([sender(message, { signal: controller.signal }), timedOut]);
+    await Promise.race([sender(message, { signal: controller.signal, deadline }), timedOut]);
   } catch {
     logger(EMAIL_SEND_FAILED);
   } finally {

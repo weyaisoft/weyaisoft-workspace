@@ -2798,6 +2798,17 @@ export function runStorageContract(
       same((await rows(adapter, "users")).length, 0, "users");
     });
 
+    contractCase("TST-0157: a code without the challenge's binding is refused before it counts, so it uses up none of the five tries", EMAIL_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await sendChallenge(adapter, "ada@example.com");
+      // Someone without the email cookie names the challenge with another binding: every wrong code is refused and none counts.
+      const stranger = codeProof(sent.challengeId, { binding: "x".repeat(22), codeHash: randomHash() });
+      for (let attempt = 1; attempt <= 5; attempt += 1) same((await emailSignIn(adapter, stranger)).outcome, "refused", `a code without the binding, ${attempt}`);
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, { binding: "x".repeat(22), codeHash: sent.codeHash }))).outcome, "refused", "the right code without the binding");
+      same((await rows(adapter, "emailChallenges")).map((row) => row.attempts), [0], "attempts after the codes without the binding");
+      same((await emailSignIn(adapter, codeProof(sent.challengeId, sent))).outcome, "signed_in", "the person who asked, with the right code");
+    });
+
     contractCase("TST-0157: a link completes only with its challenge's binding, and an expired challenge is refused", EMAIL_FLOWS, async () => {
       const adapter = createAdapter({});
       const start = adapter.clock.now();

@@ -28,8 +28,10 @@ export const evoOrganizationValidator = organizationDoc;
 
 /**
  * The arguments of the app's sender action (email.sender on Convex, ARC-0094): the message's members, code, url and
- * expiresAt only when the message has them. `args: evoEmailMessageValidator.fields` declares them. The code and the url
- * sign someone in: the action must not log them.
+ * expiresAt only when the message has them, and `deadline`, the time in milliseconds since the epoch at which Evo Auth
+ * stops waiting for the send, from which the action can set its mail request's timeout (an action cannot be given an
+ * AbortSignal). `args: evoEmailMessageValidator.fields` declares them. The code and the url sign someone in: the action
+ * must not log them.
  */
 export const evoEmailMessageValidator = v.object({
   type: v.union(
@@ -47,4 +49,5 @@ export const evoEmailMessageValidator = v.object({
   code: v.optional(v.string()),
   url: v.optional(v.string()),
   expiresAt: v.optional(v.number()),
+  deadline: v.number(),
 });

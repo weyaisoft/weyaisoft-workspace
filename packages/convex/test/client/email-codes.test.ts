@@ -77,11 +77,18 @@ describe("TST-0158: email codes and links on the Convex component", () => {
     expect(asker.cookie("uat")).toBeDefined();
   });
 
-  it("sends through the app's internal action with ctx.runAction when email.sender is its reference", async () => {
+  it("sends through the app's internal action with ctx.runAction when email.sender is its reference, passing it the deadline", async () => {
     const world = await createWorld({ config: { email: { sender: internal.email.sendEmail as object }, emailAuth: { code: true, signUp: true } } });
     const browser = new Browser(world);
+    const before = Date.now();
     expect((await askForCode(browser)).status).toBe(200);
+    const after = Date.now();
     expect(control.mail.map((message) => [message.type, message.to])).toEqual([["sign_in", ADA]]);
+    // The action cannot be given the AbortSignal, so it is given the time the job stops waiting, 30 s after the send began.
+    const { deadline } = control.mail[0] as EmailMessage & { deadline?: unknown };
+    expect(typeof deadline).toBe("number");
+    expect(deadline as number).toBeGreaterThanOrEqual(before + 30_000);
+    expect(deadline as number).toBeLessThanOrEqual(after + 30_000);
     const signedIn = await post(browser, "/email/verify", { code: control.mail[0]?.code });
     expect(signedIn.status).toBe(200);
   });
