@@ -19,9 +19,11 @@ Built and tested on the owner's PC inside the repo only: the repo `.venv`, temp 
 - **Permissions** (`synapse_hud/core/permissions.py`): rules read from the permission defaults node
   (`store.permissions`) and then each node from the top down. On one node the most specific matching rule wins;
   down the tree the strictest answer so far stands, so a child can only tighten and a moved node gets no more than its
-  new parent allows; no matching rule is deny. `request` lets an ask answer through with a matching grant (spending
+  new parent allows; every node starts from the defaults' answer, which is deny when none of their rules match, so
+  no rule below can turn that deny into ask or allow. `request` lets an ask answer through with a matching grant (spending
   it) or the caller's bypass mode, else opens an ask. `approve` takes only `owner` and returns the grant token once;
-  only its SHA-256 is kept, bound to caller, action and the canonical-JSON SHA-256 of the inputs. `refuse`,
+  only its SHA-256 is kept, bound to caller, action, node and the canonical-JSON SHA-256 of the inputs, timed on a
+  monotonic clock. `refuse`,
   `pending`, approval modes (`set_approval_mode`, bypass only from `owner`, `standing_warnings`, `warning_closed`).
 - **Data**: `kind.permission` declares `grant_lapse_s` (default 300) and `ask_timeout_s` (default 600), read from
   `store.permissions` only; `data/seed/stores/permissions.json` holds the defaults (the owner allow everything; agents
@@ -59,3 +61,16 @@ core, so the store tests and the project's small set ran too).
   defaults cover the tree tools.
 - Asks, grants and approval modes are held in memory: a restart ends pending asks, lapses grants and starts every
   caller at ask. Keeping approval modes across restarts belongs with the modes store (REQ-0011).
+
+## Review A (security size, loop 1)
+
+- A child could loosen the defaults' deny: with no matching rule in `store.permissions` (any `screen:` caller), a
+  node's own `allow` became the answer. Fixed: the defaults' answer (deny when nothing matches) is where every node
+  starts. Regression check in `test_child_cannot_loosen_a_permission`.
+- A grant was not bound to the node: approved for one node, it was redeemed (and spent) on another with the same
+  inputs. Fixed: the grant carries the ask's node. Regression check in the grant test.
+- Grants and asks were timed on the wall clock, so changing the PC's time stretched them. Now `time.monotonic`.
+- After merging main, deleting `kind.button` was accepted again (the branch's `kind.dock` holds `*`, so nothing named
+  it) and left thirteen content kinds whose schemas `$ref` the button's face unresolvable. Fixed: a kind record whose
+  schema refers to a kind or definition not in the store is refused, so the delete is refused. Caught by main's
+  existing check in `test_record_breaking_its_kind_is_refused`.

@@ -89,6 +89,9 @@ class Engine(unittest.TestCase):
         self.assertEqual(self.perms.resolve("agent:t3-1", "tool:describe", "button.t3").answer, "allow")
         self.assertEqual(self.perms.resolve("owner", "tool:move", "button.t3").answer, "allow")
         self.assertEqual(self.perms.resolve("screen:tv", "tool:describe", "button.t3").answer, "deny")  # No rule.
+        self.store.update("dock.control", {"permissions": [{"who": "screen:tv", "what": "*", "answer": "allow"}]},
+                          self.store.get("dock.control")["revision"])
+        self.assertEqual(self.perms.resolve("screen:tv", "tool:describe", "button.t3").answer, "deny")  # Not loosened.
         self.store.update("button.t3", {"permissions": [{"who": "everyone", "what": "*", "answer": "deny"}]},
                           self.store.get("button.t3")["revision"])
         self.assertEqual(self.perms.resolve("owner", "tool:move", "button.t3").answer, "deny")  # Tightening works.
@@ -101,11 +104,13 @@ class Engine(unittest.TestCase):
             self.perms.approve(ask.ask_id, by="agent:t3-1")
         token = self.perms.approve(ask.ask_id, by="owner")
         self.assertNotIn(token, repr(self.perms.__dict__))  # Kept only as its SHA-256.
-        mismatches = [("agent:t3-2", "tool:move", inputs), ("agent:t3-1", "tool:delete", inputs),
-                      ("agent:t3-1", "tool:move", {**inputs, "parent": "dock.programs"})]
-        for caller, action, given in mismatches:
-            with self.subTest(caller=caller, action=action):
-                self.assertEqual(self.perms.request(caller, action, "button.t3", given, grant=token).answer, "ask")
+        mismatches = [("agent:t3-2", "tool:move", "button.t3", inputs),
+                      ("agent:t3-1", "tool:delete", "button.t3", inputs),
+                      ("agent:t3-1", "tool:move", "button.t3", {**inputs, "parent": "dock.programs"}),
+                      ("agent:t3-1", "tool:move", "dock.programs", inputs)]
+        for caller, action, node, given in mismatches:
+            with self.subTest(caller=caller, action=action, node=node):
+                self.assertEqual(self.perms.request(caller, action, node, given, grant=token).answer, "ask")
         used = self.perms.request("agent:t3-1", "tool:move", "button.t3", dict(reversed(inputs.items())), grant=token)
         self.assertEqual((used.answer, used.via), ("allow", "grant"))  # Same inputs in another key order.
         again = self.perms.request("agent:t3-1", "tool:move", "button.t3", inputs, grant=token)
