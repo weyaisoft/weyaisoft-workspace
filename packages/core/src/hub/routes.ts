@@ -457,8 +457,8 @@ export async function hubAuthorize(request: Request, ctx: HubRouteContext): Prom
 
   // A rerun: for prompt=none, which shows no page, login_required once the refresh values are checked; otherwise the
   // upstream sign-in again. The refresh values are checked first in both cases, so reuse still revokes the session.
-  // reverifyStart refuses a user with a confirmed authenticator (ARC-0120): a provider rerun alone would skip the second
-  // factor they turned on. For them the rerun becomes a fresh sign-in at the hub (toSignIn), with the hub's own second
+  // While secondFactor.enabled is on, reverifyStart refuses a user with a confirmed authenticator (ARC-0120): a provider
+  // rerun alone would skip the second factor they turned on. For them the rerun becomes a fresh sign-in at the hub (toSignIn), with the hub's own second
   // step, which makes a new session and so a newer auth_time; the way back carries no prompt or max_age, so it does not
   // loop, and a silent request still gets login_required (review 16 section 17 point 12).
   const rerunSignIn = async (): Promise<Response> => {
