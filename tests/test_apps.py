@@ -130,6 +130,8 @@ class FillTests(unittest.TestCase):
         self.assertEqual(self.buttons(), ["T3 Code", "App 1", "App 2", "App 3", "Calculator", "App 4", "App 5",
                                           "App 6", "App 7", "App 8"])  # The top 10 less T3 Code, which the dock holds.
         self.assertIsNone(self.store.get("hud.programs.fill"))
+        # The shipped T3 Code button shows T3 Code's own icon from Windows, not a drawn one (the owner, 15 November).
+        self.assertEqual(self.store.get("hud.programs.t3code")["fields"]["icon"], "icon.app.t3code")
         calc = self.store.get("hud.programs.calculator")
         self.assertEqual(calc["fields"]["icon"], "icon.app.calculator")
         self.assertEqual((calc["label"], calc["description"]),
