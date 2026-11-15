@@ -2,7 +2,8 @@
 // A text's body in the built app (src/text-body.tsx, style.css), on CAS's Wholesale page. Fernhouse's walkthrough found
 // a notice bar whose text broke at about 620 px inside a full-width frame, and a line ending on one word: every text's
 // body was held to 72ch, framed or not. Bare (frameless) prose keeps that reading measure; a framed text fills its frame;
-// and no paragraph leaves a lone last word (text-wrap: pretty).
+// and no paragraph leaves a lone last word (text-wrap: pretty, or balance where a browser lacks pretty); a heading that
+// wraps, such as a title used as a line of help, balances its lines.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
@@ -40,7 +41,8 @@ async function measure(image) {
     const seen = await body.evaluate(element => {
       const capsule = element.parentElement, style = getComputedStyle(capsule)
       return { body: element.getBoundingClientRect().width, inner: capsule.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-        font: parseFloat(getComputedStyle(element).fontSize), wrap: [...element.querySelectorAll('p')].map(p => getComputedStyle(p).textWrapStyle || getComputedStyle(p).textWrap) }
+        font: parseFloat(getComputedStyle(element).fontSize),
+        heading: getComputedStyle(capsule.querySelector(':scope > .capsule-heading')).textWrapStyle, wrap: [...element.querySelectorAll('p')].map(p => getComputedStyle(p).textWrapStyle || getComputedStyle(p).textWrap) }
     })
     expect(errors).toEqual([])
     return seen
@@ -53,6 +55,7 @@ test('a framed text fills its frame, bare prose keeps a reading measure, and nei
   expect(Math.round(framed.body)).toBe(Math.round(framed.inner))
   expect(framed.wrap.length).toBeGreaterThan(0)
   for (const wrap of framed.wrap) expect(wrap).toContain('pretty')
+  expect(framed.heading).toBe('balance')
   const image = structuredClone(cas)
   setFixed(image.capsules[TEXT], 'appearance.frameless', true)
   const bare = await measure(image)
