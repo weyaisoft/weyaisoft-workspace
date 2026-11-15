@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "work": "merging a change",
+  "files": [],
+  "commands": [
+    "git merge",
+    "gh pr merge"
+  ],
+  "tools": [
+    "mcp__plugin_github_github__merge_pull_request"
+  ],
+  "brief": [],
+  "prompt": []
+}
