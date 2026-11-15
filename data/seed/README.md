@@ -16,7 +16,7 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
   button and menu new ones are copied from; all sit in `store.templates`.
 - `tools/`: the tool records (`tool.<name>`, REQ-0009) the UTCP manual and the matrix are generated from. A new tool is
   a new file here, plus code only for a capability that does not exist yet.
-- `config/`: the service's config record (`config.service`: port, allowed web pages, manual version).
+- `config/`: the service's config record (`config.service`: port, allowed web pages, manual version, request limits).
 
 The whole set is checked before any of it is loaded. It loads on first start and whenever a file here changes: new
 records are added, a changed record replaces the stored one only if the owner has not changed it since, and a shipped

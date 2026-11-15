@@ -282,6 +282,21 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual((status, reply["answer"]), (202, "ask"))
         self.assertIsNotNone(self.store.get("button.ping"))
 
+    def test_the_store_is_never_read_while_the_permission_lock_is_held(self):
+        # delete holds the store's lock and then takes the permissions lock, so the reverse order anywhere (an ask
+        # or an Approve reading its timeout from the store) deadlocks two concurrent calls.
+        held, get = [], self.store.get
+        self.store.get = lambda node_id: (held.append(self.perms.lock.locked()), get(node_id))[1]
+        self.addCleanup(vars(self.store).pop, "get", None)
+        self.store.create(node("dock.empty", "dock", None, {"title": "Empty"}))
+        status, asked = self.tool("delete", {"node": "dock.empty"}, self.alpha)
+        self.assertEqual((status, asked["answer"]), (202, "ask"))
+        grant = self.perms.approve(asked["ask_id"], by="owner")
+        self.assertEqual(self.tool("delete", {"node": "dock.empty", "grant": grant}, self.alpha)[1]["answer"],
+                         "allow")
+        self.assertTrue(held)
+        self.assertNotIn(True, held)
+
     def test_a_client_that_drips_its_request_is_dropped_at_the_deadline(self):
         config = self.store.get("config.service")
         self.store.update("config.service", {"fields": {**config["fields"], "request_timeout_s": 1,
