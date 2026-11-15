@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "behaviour",
-  "description": "Everything an element can do: a named capability and its inputs, which may be bound to sibling controls with {\"$control\": id}.",
+  "description": "Everything an element can do: a named capability and its inputs; any input may be bound to a sibling control's value with {\"$control\": id} or to a setting as the cascade resolves it at the element with {\"$setting\": name}.",
   "order": 7,
   "owner": "synapse",
   "lifetime": null,
@@ -24,8 +24,47 @@
         "inputs"
       ]
     },
-    "declares_settings": {},
-    "default_settings": {},
+    "declares_settings": {
+      "program": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "enum": [
+              "background",
+              "front"
+            ],
+            "description": "How a program starts when its behaviour binds start to this setting."
+          },
+          "front_wait_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "How long a started program may take to show its first window before it is brought to the front."
+          },
+          "end_wait_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120,
+            "description": "How long a script asked to end has before its process tree is ended."
+          }
+        }
+      },
+      "events_kept": {
+        "type": "integer",
+        "minimum": 10,
+        "maximum": 100000,
+        "description": "How many events are kept for each owner (read at store.principals)."
+      }
+    },
+    "default_settings": {
+      "program": {
+        "start": "background",
+        "front_wait_s": 10,
+        "end_wait_s": 5
+      },
+      "events_kept": 1000
+    },
     "sits_under": [
       "*"
     ],
