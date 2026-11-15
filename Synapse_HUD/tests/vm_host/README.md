@@ -20,7 +20,9 @@ Evidence from the last run: `docs/evidence/window-host.md`.
    them. `bash rawclick.sh VMNAME` (push `lagprobe.py` to `C:/hud/lagprobe.py` first) checks that SendInput and
    `mouse_event` clicks are ignored and hardware clicks accepted at 100% and 125% scaling, the click delay with the HUD
    off and on, and typing; for 150%, `./g.sh run dpi150`, reboot the guest, rerun the `target`, `notepad`, `layout`
-   and `fg` steps, then `ROUNDS=150 LAG=0 bash rawclick.sh VMNAME`. `bash meddle.sh VMNAME` (push `meddle.py` to
+   and `fg` steps, then `ROUNDS=150 LAG=0 bash rawclick.sh VMNAME`. The owner's PC also has Windows' text size at 110%
+   (`HKCU:/Software/Microsoft/Accessibility` `TextScaleFactor` 110, set before the HUD starts), which WebView2 multiplies
+   into a page's scale unless the host pins it: test with it set (`docs/evidence/hud-dpi/`). `bash meddle.sh VMNAME` (push `meddle.py` to
    `C:/hud/meddle.py` first) has another program in the guest click right after a hardware click and move the cursor
    during hardware drags on QEMU's tablet and its PS/2 mouse (`qclick.py ... --rel DX DY`); `rawprobe.py` logs each
    raw mouse report's point and data. `bash lostrelease.sh VMNAME` drags with Ctrl+Alt+Del or Alt+Tab pressed while
