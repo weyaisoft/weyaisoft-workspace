@@ -396,7 +396,8 @@
       "render"
     ],
     "capabilities": [
-      "dock.fill_most_used"
+      "dock.fill_most_used",
+      "dock.own_icons"
     ],
     "render": "dock"
   },
