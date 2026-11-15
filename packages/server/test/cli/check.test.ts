@@ -79,6 +79,20 @@ describe("evo-auth-server check", () => {
     expect(result.out).not.toContain("EVO_AUTH_APPLE_CLIENT_SECRET");
     expect(result.code).toBe(0);
     for (const value of Object.values(live.env)) expect(result.out).not.toContain(value);
+    const { EVO_AUTH_APPLE_PRIVATE_KEY: _key, ...withoutKey } = live.env;
+    const refused = await runWith(live.dir, { env: withoutKey }, "check");
+    expect(refused.code).toBe(1);
+    expect(refused.out).toMatch(/PROBLEM: EVO_AUTH_APPLE_PRIVATE_KEY /);
+    expect(refused.out).not.toContain("EVO_AUTH_APPLE_CLIENT_SECRET");
+  });
+
+  it("names a GitHub client secret that is missing, once, and exits 1", async () => {
+    const live = await liveProject();
+    const { EVO_AUTH_GITHUB_CLIENT_SECRET: _secret, ...env } = live.env;
+    const result = await runWith(live.dir, { env }, "check");
+    expect(result.code).toBe(1);
+    expect(result.out.match(/PROBLEM: EVO_AUTH_GITHUB_CLIENT_SECRET /g)).toHaveLength(1);
+    expect(result.out.endsWith("1 problem found.")).toBe(true);
   });
 
   it("shows each endpoint's events list, and names a bad list as a problem", async () => {

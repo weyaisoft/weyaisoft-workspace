@@ -194,7 +194,6 @@ describe("the package root", () => {
       [
         "createAuth",
         "fromEnv",
-        "bindHubClients",
         "validateConfig",
         "isValidatedConfig",
         "createAccessTokenVerifier",

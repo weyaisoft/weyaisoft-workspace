@@ -76,7 +76,6 @@
         "WebhookMembership",
         "WebhookOrganization",
         "apple",
-        "bindHubClients",
         "createAccessTokenVerifier",
         "createAuth",
         "createAuthApi",
