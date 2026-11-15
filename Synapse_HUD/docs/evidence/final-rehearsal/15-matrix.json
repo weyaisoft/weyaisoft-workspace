@@ -1,0 +1,871 @@
+{
+ "answer": "allow",
+ "kinds": [
+  {
+   "kind": "asset",
+   "description": "An entry in a store: an icon, image, sound, font and so on, from a file, a URL or inline SVG.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "behaviour",
+   "description": "Everything an element can do: a named capability and its inputs; any input may be bound to a sibling control's value with {\"$control\": id} or to a setting as the cascade resolves it at the element with {\"$setting\": name}.",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "result",
+     "description": "started or failed, then running, waiting, done, failed or cancelled, with an exit code when there is one."
+    }
+   ],
+   "actions": [
+    {
+     "name": "run",
+     "description": "Runs the capability with the inputs."
+    }
+   ],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "button",
+   "description": "Every icon or button, in any dock: label, icon, tooltip, hotkey, behaviour, states and a line saying what it does.",
+   "inputs": [],
+   "outputs": [
+    {
+     "name": "state",
+     "description": "The button's current state."
+    }
+   ],
+   "actions": [
+    {
+     "name": "press",
+     "description": "Runs the button's behaviour."
+    }
+   ],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run",
+    "edit"
+   ]
+  },
+  {
+   "kind": "choice",
+   "description": "A choice among options, each with an id and label.",
+   "inputs": [
+    {
+     "name": "value",
+     "description": "Sets the chosen option."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "changed",
+     "description": "The new chosen option, sent to the element's owner."
+    }
+   ],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "code",
+   "description": "A block of code or command output.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "comment",
+   "description": "A comment on a saved render, from an agent or the owner, optionally pinned to a spot or element.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "config",
+   "description": "The service's config: the tool server's port, the web pages allowed to call it, the UTCP manual's version and the request limits (ARC-0007, REQ-0051, REQ-0052).",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "dock",
+   "description": "Every dock and window-like surface: control and program docks, panels, toasts, the launcher and the marks layer, told apart by settings (BRN-0016). Holds any kind whose own sits_under names dock.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [
+    {
+     "name": "show",
+     "description": "Shows the dock."
+    },
+    {
+     "name": "hide",
+     "description": "Hides the dock."
+    },
+    {
+     "name": "edit",
+     "description": "Turns edit mode on or off."
+    }
+   ],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "heading",
+   "description": "A heading in a dock.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "kind",
+   "description": "A type of node: its fields' schema, where it may sit, what it holds, its settings, menu, actions, inputs, outputs, tools and capabilities.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "list",
+   "description": "A list of items, numbered or not.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "mark_arrow",
+   "description": "A see-through arrow over other apps, relative to its dock.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "mark_box",
+   "description": "A see-through box over other apps, relative to its dock.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "mark_label",
+   "description": "A see-through label over other apps, relative to its dock.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "mark_spot",
+   "description": "A see-through spot over other apps, relative to its dock.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "menu",
+   "description": "Every right-click menu: a title, sections and an omit list; its entries are menu entry nodes.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [
+    {
+     "name": "open",
+     "description": "Opens the menu."
+    }
+   ],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "menu_entry",
+   "description": "One menu entry: an action, toggle, slider, text field, picker or choice, running a behaviour or changing a setting.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [
+    {
+     "name": "choose",
+     "description": "Runs the entry's behaviour or changes its setting."
+    }
+   ],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run",
+    "edit"
+   ]
+  },
+  {
+   "kind": "number_input",
+   "description": "A number field with limits and a step, whole numbers only or not.",
+   "inputs": [
+    {
+     "name": "value",
+     "description": "Sets the number."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "changed",
+     "description": "The new number, sent to the element's owner."
+    }
+   ],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "permission",
+   "description": "Who may do what on a node and below: allow, ask the owner or deny; a child may only tighten.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "principal",
+   "description": "Who may connect: the owner, an agent, a provider or a screen; its id is principal.<name> and it calls as owner or <type>:<name>; its token kept only as a SHA-256, issued and revoked with scripts/hud_tokens.py; answer_to, when set, is where the owner's answers to its asks go instead of the thread or pane its agent claims.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "provider",
+   "description": "An agent host: how its agents are identified, how the owner's answer reaches them (or none: the agent waits through the answer tool) and how their status is read. Adding a host is adding a provider record in store.principals; code only where the host needs a new adapter capability.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "render",
+   "description": "A saved render: what was rendered, when, by whom, the image as an asset, and its labels.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render",
+    "render_label",
+    "render_comment"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "service",
+   "description": "A service whose UTCP manual the tool.run capability calls: its name, manual URL (this machine only) and the token it needs, by secret name.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "create",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "skin",
+   "description": "A skin: a theme with changes for some parts. It points at a theme record.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "status",
+   "description": "A status line with optional progress.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "store",
+   "description": "A reusable library holding entries of the kinds it names, used by id.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render",
+    "render_save"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "style",
+   "description": "How a kind is drawn (ARC-0010): CSS values and named looks that point at theme tokens, and the map from a theme record to those tokens.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "text",
+   "description": "A block of text in a dock, with a tone.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "text_input",
+   "description": "A text field, one line or several.",
+   "inputs": [
+    {
+     "name": "value",
+     "description": "Sets the text."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "changed",
+     "description": "The new text, sent to the element's owner."
+    }
+   ],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "theme",
+   "description": "A theme: every token the HUD is drawn from. A new theme is a new record.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete"
+   ],
+   "capabilities": []
+  },
+  {
+   "kind": "toggle",
+   "description": "An on or off control.",
+   "inputs": [
+    {
+     "name": "value",
+     "description": "Sets the value."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "changed",
+     "description": "The new value, sent to the element's owner."
+    }
+   ],
+   "actions": [
+    {
+     "name": "toggle",
+     "description": "Flips the value."
+    }
+   ],
+   "tools": [
+    "describe",
+    "find",
+    "act",
+    "create",
+    "move",
+    "delete",
+    "render"
+   ],
+   "capabilities": [
+    "event.send",
+    "open",
+    "program.close",
+    "program.start",
+    "setting.change",
+    "show",
+    "tool.run"
+   ]
+  },
+  {
+   "kind": "tool",
+   "description": "A tool record: name, input and output schemas, the kinds it works on, the permission it needs and the capability it calls; the UTCP manual is generated from these.",
+   "inputs": [],
+   "outputs": [],
+   "actions": [],
+   "tools": [
+    "describe",
+    "find"
+   ],
+   "capabilities": []
+  }
+ ],
+ "tools": [
+  {
+   "name": "act",
+   "description": "Does one of an element's actions (press a button, show a dock, open a menu) or sets one of its inputs (a control's value).",
+   "permission": "tool:act",
+   "capability": "node.act",
+   "works_on": [
+    "*"
+   ]
+  },
+  {
+   "name": "answer",
+   "description": "the owner's answer to one of your own asks, given on the trusted ask surface: waiting, approved (with the grant, given once: call the asking tool again with the same inputs and this grant), refused, or unknown.",
+   "permission": "tool:answer",
+   "capability": "ask.answer",
+   "works_on": []
+  },
+  {
+   "name": "create",
+   "description": "Creates an element under a parent (null: at the top), checked against its kind; you become its owner.",
+   "permission": "tool:create",
+   "capability": "node.create",
+   "works_on": [
+    "*"
+   ]
+  },
+  {
+   "name": "delete",
+   "description": "Deletes an element and everything under it.",
+   "permission": "tool:delete",
+   "capability": "node.delete",
+   "works_on": [
+    "*"
+   ]
+  },
+  {
+   "name": "describe",
+   "description": "Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot.",
+   "permission": "tool:describe",
+   "capability": "node.describe",
+   "works_on": [
+    "*"
+   ]
+  },
+  {
+   "name": "find",
+   "description": "Finds elements you may see, by kind, by text in the id, label or description, and under a node.",
+   "permission": "tool:find",
+   "capability": "node.find",
+   "works_on": [
+    "*"
+   ]
+  },
+  {
+   "name": "matrix",
+   "description": "The element and tool matrix, generated from the kind and tool records: every kind's inputs, outputs, actions, tools and capabilities, every tool's permission, and what each tool answers for you by default.",
+   "permission": "tool:matrix",
+   "capability": "matrix.read",
+   "works_on": []
+  },
+  {
+   "name": "move",
+   "description": "Moves an element and everything under it to another parent (null: the top); it keeps what is set on it and takes the rest from its new place. A move that would put it inside itself is refused.",
+   "permission": "tool:move",
+   "capability": "node.move",
+   "works_on": [
+    "*"
+   ]
+  },
+  {
+   "name": "render",
+   "description": "Renders part of the HUD to a PNG off-screen, from its records and the HUD's own drawing code, with nothing shown on the owner's screen: an asset sheet of captioned tiles, one per subject, state and theme, with the layers asked for; or before and after against a saved render; or a saved render with its labels and pinned comments. The image is kept until render_save saves it.",
+   "permission": "tool:render",
+   "capability": "render.make",
+   "works_on": [
+    "dock",
+    "button",
+    "heading",
+    "text",
+    "list",
+    "code",
+    "status",
+    "toggle",
+    "choice",
+    "text_input",
+    "number_input",
+    "mark_box",
+    "mark_arrow",
+    "mark_label",
+    "mark_spot",
+    "store",
+    "asset",
+    "render"
+   ]
+  },
+  {
+   "name": "render_comment",
+   "description": "Comments on a saved render, optionally pinned to a spot in the image ({x, y} in its pixels) or to an element drawn in it ({node}, plus tile when the element is in more than one tile).",
+   "permission": "tool:render_comment",
+   "capability": "render.comment",
+   "works_on": [
+    "render"
+   ]
+  },
+  {
+   "name": "render_label",
+   "description": "Adds labels to a saved render (short tags such as before or dock v2), or removes them (only the render's owner or the owner removes a label).",
+   "permission": "tool:render_label",
+   "capability": "render.label",
+   "works_on": [
+    "render"
+   ]
+  },
+  {
+   "name": "render_save",
+   "description": "Saves a render you made with render as a render record (in store.renders unless store names another store of renders): what was rendered, when, by whom, the image as an asset, where each tile and element sits, the problems found, and labels.",
+   "permission": "tool:render_save",
+   "capability": "render.save",
+   "works_on": [
+    "store"
+   ]
+  }
+ ],
+ "for_you": {
+  "act": "allow",
+  "answer": "allow",
+  "create": "ask",
+  "delete": "ask",
+  "describe": "allow",
+  "find": "allow",
+  "matrix": "allow",
+  "move": "ask",
+  "render": "allow",
+  "render_comment": "allow",
+  "render_label": "allow",
+  "render_save": "allow"
+ }
+}

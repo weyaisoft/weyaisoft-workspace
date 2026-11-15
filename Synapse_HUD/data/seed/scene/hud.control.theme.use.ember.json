@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.ember",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Ember",
+  "description": "Puts Ember in use: the themes store's theme setting.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.ember"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -98,6 +98,31 @@
             "minimum": -20000,
             "maximum": 20000
           },
+          "beside": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "dock"
+                ],
+                "properties": {
+                  "dock": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  },
+                  "gap": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 200
+                  }
+                }
+              }
+            ],
+            "description": "The dock this one sits beside in a row, so it moves as that dock grows or shrinks: on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom, gap page pixels apart; the offsets then move it from there. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
+          },
           "pin": {
             "anyOf": [
               {
@@ -299,6 +324,7 @@
         "offset_x": 0,
         "offset_y": 0,
         "region": null,
+        "beside": null,
         "pin": null
       },
       "orientation": "row",

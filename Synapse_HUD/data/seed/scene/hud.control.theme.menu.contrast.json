@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.contrast",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "High contrast classic",
+  "description": "The theme picker's High contrast classic entry.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "High contrast classic",
+    "behaviour": "hud.control.theme.use.contrast"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.tokyo-night",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Tokyo Night",
+  "description": "The theme picker's Tokyo Night entry.",
+  "order": 20,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Tokyo Night",
+    "behaviour": "hud.control.theme.use.tokyo-night"
+  },
+  "settings": {},
+  "permissions": []
+}

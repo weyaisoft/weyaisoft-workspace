@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.contrast",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use High contrast classic",
+  "description": "Puts High contrast classic in use: the themes store's theme setting.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.contrast"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.ember",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Ember",
+  "description": "The theme picker's Ember entry.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Ember",
+    "behaviour": "hud.control.theme.use.ember"
+  },
+  "settings": {},
+  "permissions": []
+}

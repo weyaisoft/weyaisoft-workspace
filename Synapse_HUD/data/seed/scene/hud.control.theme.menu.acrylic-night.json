@@ -1,0 +1,18 @@
+{
+  "id": "hud.control.theme.menu.acrylic-night",
+  "parent_id": "hud.control.theme.menu",
+  "kind": "menu_entry",
+  "label": "Acrylic Night",
+  "description": "The theme picker's Acrylic Night entry.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "theme",
+    "entry_type": "action",
+    "label": "Acrylic Night",
+    "behaviour": "hud.control.theme.use.acrylic-night"
+  },
+  "settings": {},
+  "permissions": []
+}

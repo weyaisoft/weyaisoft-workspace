@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.synthwave",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Synthwave",
+  "description": "Puts Synthwave in use: the themes store's theme setting.",
+  "order": 27,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.synthwave"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

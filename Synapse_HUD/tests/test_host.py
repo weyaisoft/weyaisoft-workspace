@@ -49,6 +49,20 @@ class Placement(unittest.TestCase):
         self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
                                      [300, 60])["size"], {"width": 300, "height": 60})
 
+    def test_a_dock_beside_another_follows_it_as_it_grows(self):
+        """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
+        dock, which sat at a fixed offset. Placed beside Control, it moves along instead, gap apart."""
+        where = [0, 0, 1280, 760]
+        pl = {"anchor": "top_right", "beside": {"dock": "hud.control", "gap": 8}, "offset_x": 0, "offset_y": 0}
+        control = place.dock_rect({"anchor": "top_right", "offset_x": -16, "offset_y": 16}, where, [386, 44])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], beside=control), [878 - 8 - 120, 16, 120, 44])
+        wider = place.dock_rect({"anchor": "top_right", "offset_x": -16, "offset_y": 16}, where, [424, 44])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], beside=wider)[0], 840 - 8 - 120)
+        self.assertEqual(place.dock_rect(pl, where, [120, 44], beside=wider, scale=1.5)[0], 840 - 12 - 120)
+        left = {"anchor": "bottom_left", "beside": {"dock": "x"}, "offset_x": 5}
+        self.assertEqual(place.dock_rect(left, where, [50, 30], beside=[10, 700, 100, 44]), [10 + 100 + 5, 714, 50, 30])
+        self.assertEqual(place.dock_rect(pl, where, [120, 44]), [1280 - 120, 0, 120, 44])  # That dock not shown.
+
     def test_size_fit_kept_and_limits(self):
         self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])
         kept = {"sizing": {"mode": "resizable", "size": {"width": 300, "height": 200}}}
@@ -442,6 +456,63 @@ console.log(draws);
         self.assertEqual(report(0x10041, 0), ([], False))
         self.assertEqual(win32.RAWMOUSE.usButtonFlags.offset, 4)  # Where Windows puts it (winuser.h).
         self.assertEqual(win32.RAWINPUT.mouse.offset, 24 if win32.ctypes.sizeof(win32.H) == 8 else 16)
+
+    def test_theme_opens_the_picker_and_a_picked_theme_is_put_in_use(self):
+        """IMP-0014 rehearsal (TST-0013): Theme on the control dock only said it was not built. Its press now opens
+        its menu through the open capability, which the host hands the page once (view.open, numbered); picking an
+        entry with the owner's real click puts that theme in use."""
+        from synapse_hud.core.themes import theme_in_use
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        window = self._window(ask=False, node_id="hud.control", frame=None, model=None)
+        window.model = host.model_for(window)
+        self.assertNotIn("open", window.model["view"])
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "press", "node": "hud.control.theme", "pointer": True, "x": 100, "y": 50})
+        host.sync_opened()
+        window.model = host.model_for(window)
+        opened = window.model["view"]["open"]
+        self.assertEqual(opened["node"], "hud.control.theme")
+        entries = [e["id"] for s in window.model["menus"]["hud.control.theme"]["sections"] for e in s["entries"]]
+        themes = [e for e in entries if e.startswith("hud.control.theme.menu.")]
+        self.assertEqual(len(themes), 21)
+        self.assertEqual(host.model_for(window)["view"]["open"], opened)  # The same opening, not a new one.
+        self._click(host, now, 110.0, window)
+        host.on_message(window, {"type": "choose", "node": "hud.control.theme", "entry": "hud.control.theme.menu.midnight",
+                                 "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
+        host.on_message(window, {"type": "choose", "node": "hud.control.theme",  # A made-up click picks nothing.
+                                 "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
+
+    def test_a_press_on_another_window_closes_an_open_menu(self):
+        """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked
+        Notepad or the desktop, because the dock never has the keyboard or sees that click. A press Windows sends to
+        another window closes it (the page is told once, numbered: view.close); a press on the dock itself does not."""
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        host.clicks.on_press = host.outside_press
+        window = self._window(ask=False, node_id="hud.control", frame=None, model=None, visible=True)
+        host.windows["hud.control"] = window
+        host.on_message(window, {"type": "menu", "node": "hud.control.theme"})
+        host.clicks.record(False, 600, 350, ["down"], hit=1)  # On the dock (its menu entry, say): stays open.
+        self.assertNotIn("close", host.model_for(window)["view"])
+        host.clicks.record(False, 900, 500, ["down"], hit=77)  # On Notepad.
+        closed = host.model_for(window)["view"]["close"]
+        host.clicks.record(False, 900, 500, ["down"], hit=77)  # Nothing open now: nothing to tell the page again.
+        self.assertEqual(host.model_for(window)["view"]["close"], closed)
+
+    def test_a_dock_left_with_nothing_to_draw_shows_only_in_edit_mode(self):
+        """IMP-0014 rehearsal: moving T3 Code out of the Programs dock left a dark dot (the dock's padding) on screen.
+        Out of edit mode a dock is its buttons only, so an empty one is not shown; in edit mode its title bar is."""
+        host = self._host([100.0], [0, 0, 44, 44])
+        self.assertIn("hud.programs", host.wanted())
+        t3 = self.store.get("hud.programs.t3code")
+        self.store.update(t3["id"], {"parent_id": "hud.control"}, t3["revision"])
+        self.assertNotIn("hud.programs", host.wanted())
+        self.assertIn("hud.control", host.wanted())
+        self.hud.view.set_edit("on")
+        self.assertIn("hud.programs", host.wanted())
 
     def test_edit_capability_turns_edit_mode_over_and_tells_the_view_listeners(self):
         heard = []

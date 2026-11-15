@@ -350,6 +350,9 @@ class Host:
         self.dirty = threading.Event()
         self.stopping = threading.Event()
         self.raises = []
+        self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
+        self.closes = {}  # dock id -> n: its open menu closed by a press on another window, numbered like opens
+        self.clicks.on_press = self.outside_press
         self.webview = None
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
@@ -474,9 +477,16 @@ class Host:
         out = []
         for dock in drawing.shown_docks(self.store):
             show = self.tree.settings(dock["id"])["values"].get("show") or {}
-            if not show.get("held_hidden") and self.view.shown(dock["id"]):
+            if not show.get("held_hidden") and self.view.shown(dock["id"]) \
+                    and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    def _draws_something(self, dock_id):
+        """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
+        kinds = self.store.kinds.by_name
+        return any(c["kind"] != "menu" and (kinds.get(c["kind"]) or {}).get("fields", {}).get("render")
+                   for c in self.store.children(dock_id))
 
     def _open(self, dock_id):
         window = Window(self, dock_id)
@@ -506,7 +516,45 @@ class Host:
         view = {"edit": self.view.edit, "states": states}
         if window.frame:
             view["frame"] = window.frame
+        if window.node_id in self.opens:
+            view["open"] = self.opens[window.node_id]
+        if window.node_id in self.closes:
+            view["close"] = self.closes[window.node_id]
         return drawing.model(self.store, window.node_id, view)
+
+    def outside_press(self, hit):
+        """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
+        menu, as a click outside a menu does in any program: the dock never has the keyboard or that click itself.
+        Closing acts for no one, so any press counts. Called on the raw input thread."""
+        with self.lock:
+            for window in self.windows.values():
+                if getattr(window, "menu_open", False) and window.hwnd and win32.root(window.hwnd) != hit:
+                    window.menu_open = False
+                    self.open_count += 1
+                    self.closes[window.node_id] = self.open_count
+                    self.dirty.set()
+
+    def sync_opened(self):
+        """Menus the open capability opened (a press that opens a picker): each is drawn as the menu of the element it
+        opened beside, in that element's dock. The page is handed it numbered, so it opens once and the owner closes it
+        as any menu; a menu that is not that element's own is left alone."""
+        with self.view.lock:
+            menus = {t: b for t, b in self.view.opened.items() if (self.store.get(t) or {}).get("kind") == "menu"}
+            for target in menus:
+                self.view.opened.pop(target)
+        for target, beside in menus.items():
+            try:
+                if self.store.get(target)["parent_id"] != beside:
+                    self.log(f"open {target}: not a menu of {beside}; not shown")
+                    continue
+                dock = self.tree.path(beside)[0]["id"]
+            except (NotFound, StoreError, TypeError):
+                continue
+            with self.lock:
+                self.open_count += 1
+                self.opens[dock] = {"node": beside, "n": self.open_count}
+                if dock in self.windows:
+                    self.windows[dock].menu_open = True
 
     def _edit_buttons(self):
         out = []
@@ -519,6 +567,7 @@ class Host:
 
     def sync(self):
         """Windows for the docks wanted now; each drawn from its records and the view."""
+        self.sync_opened()
         wanted = self.wanted()
         with self.lock:
             for dock_id in [d for d in self.windows if self.store.get(d) is None
@@ -574,10 +623,11 @@ class Host:
         if not window.draw(model) and window.want and not window.visible and window.drawn:
             self.fit(window, window.drawn)
 
-    def fit(self, window, drawn):
+    def fit(self, window, drawn, seen=()):
         """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
         monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
-        (the dock with its open menu or tooltip), so the dock stays put whatever opens."""
+        (the dock with its open menu or tooltip), so the dock stays put whatever opens. Docks placed beside this one
+        are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
         if not window.hwnd or window.dragging:
             return
         settings = self.settings(window.node_id)
@@ -591,9 +641,12 @@ class Host:
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale)
-        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale), work)
+        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
+                                            beside=self._beside(placement)), work)
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size)
-        window.dock = dock
+        moved, window.dock = dock != window.dock, dock
+        if moved:
+            self.fit_beside(window.node_id, (*seen, window.node_id))
         if frame != window.frame:
             window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
             self.present(window, self.model_for(window))
@@ -612,10 +665,29 @@ class Host:
             if not window.shown_before:
                 win32.show(window.hwnd)
             window.visible = True
+            self.fit_beside(window.node_id, (*seen, window.node_id))  # Shown (again): docks beside it come along.
             if not window.shown_before or window.ask:
                 window.shown_before = True
                 self.raise_(window)  # A first show comes to the front (the ask surface every time); showing again
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
+
+    def _beside(self, placement):
+        """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing); None
+        until it has been placed (its own anchor applies)."""
+        other = self.windows.get((placement.get("beside") or {}).get("dock"))
+        return other.dock if other is not None and other.dock else None
+
+    def fit_beside(self, dock_id, seen=()):
+        """Place again every shown dock that sits beside dock_id (it moved, grew, shrank or was shown)."""
+        for other in list(self.windows.values()):
+            if other.node_id in seen or not other.want or not other.drawn:
+                continue
+            try:
+                beside = (self.settings(other.node_id).get("placement") or {}).get("beside") or {}
+            except (NotFound, StoreError):
+                continue
+            if beside.get("dock") == dock_id:
+                self.fit(other, other.drawn, (*seen, dock_id))
 
     # Page messages (each on its own pywebview bridge thread).
 
@@ -649,6 +721,8 @@ class Host:
                 self.bind_press(window, message, turn.late)
                 turn.done()
                 self.raise_(window)
+            elif kind == "menu":
+                window.menu_open = True  # A right-click menu: a press on another window closes it (outside_press).
             elif kind == "field":
                 window.field(message.get("on") is True)
             elif kind == "focus":

@@ -297,6 +297,7 @@ class Clicks:
         self.real_moved = (0, 0)
         self._forget()
         self.thread, self.thread_id, self.on = None, 0, False
+        self.on_press = None  # Called with the window hit by each press (any, real or not), outside the lock.
 
     def _forget(self):
         # (number, "down" | "up", at, x, y, injected, window hit, input tick), oldest first, not yet used by a page.
@@ -378,6 +379,8 @@ class Clicks:
             if presses:
                 del self.events[:-KEEP]
                 self.changed.notify_all()
+        if "down" in presses and self.on_press is not None:
+            self.on_press(hit)
 
     def _input(self, handle, pt, tick):
         raw, size = RAWINPUT(), wt.UINT(ctypes.sizeof(RAWINPUT))

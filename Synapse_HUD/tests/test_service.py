@@ -222,6 +222,21 @@ class ServiceTests(unittest.TestCase):
         status, reply = self.tool("create", bad, self.alpha)  # Behaviours.check() before it is written.
         self.assertEqual((status, reply["error"].split(":")[0]), (400, "bad_behaviour"))
 
+    def test_a_move_or_create_the_store_would_refuse_is_refused_before_any_ask(self):
+        # IMP-0014 rehearsal: a loop move raised an ask on the trusted surface, then failed after the owner's Approve.
+        for name, args in (("move", {"node": "dock.control", "parent_id": "button.ping"}),  # A loop.
+                           ("move", {"node": "dock.control", "parent_id": "dock.control"}),  # Into itself.
+                           ("create", {"record": {k: v for k, v in node("dock.under", "dock", "button.ping",
+                                                                       {"title": "Under"}).items() if k != "owner"}})):
+            status, reply = self.tool(name, args, self.alpha)
+            self.assertEqual((status, reply["error"].split(":")[0]), (400, "refused"), (name, args, reply))
+        self.assertIn("which is inside dock.control; nothing was changed", self.tool(
+            "move", {"node": "dock.control", "parent_id": "button.ping"}, self.alpha)[1]["error"])
+        self.assertEqual(self.perms.pending(), {})  # Nothing reached the owner's ask surface.
+        self.assertIsNone(self.store.get("dock.control")["parent_id"])
+        status, asked = self.tool("move", {"node": "button.ping", "parent_id": "dock.control", "order": 3}, self.alpha)
+        self.assertEqual((status, asked["answer"]), (202, "ask"))  # A move the store takes still asks.
+
     def test_agent_cannot_point_a_service_at_a_secret_or_take_over_owner_service(self):
         self.store.create(node("service.hud", "service", "store.services",
                                {"name": "hud", "manual_url": f"{self.server.base_url}/utcp",

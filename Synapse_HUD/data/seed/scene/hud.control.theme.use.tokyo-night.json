@@ -1,0 +1,20 @@
+{
+  "id": "hud.control.theme.use.tokyo-night",
+  "parent_id": "hud.control.theme",
+  "kind": "behaviour",
+  "label": "Use Tokyo Night",
+  "description": "Puts Tokyo Night in use: the themes store's theme setting.",
+  "order": 30,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "setting.change",
+    "inputs": {
+      "target": "store.themes",
+      "setting": "theme",
+      "value": "theme.tokyo-night"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
