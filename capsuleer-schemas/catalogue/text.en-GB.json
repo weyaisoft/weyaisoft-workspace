@@ -857,6 +857,7 @@
   "cas.command.and": "{first}, then {next}",
   "cas.command.blocked": "Enter can't save this: {reason}",
   "cas.command.done": "Done",
+  "cas.command.sofar": "Preview of the steps so far. Finish this one, then Enter saves",
   "cas.command.no_place": "{capsule} can't go {place} {other}.",
   "cas.command.immovable": "It can't be moved",
   "cas.command.unknown_order": "{capsule} can't take the order {action}.",

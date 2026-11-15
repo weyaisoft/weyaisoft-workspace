@@ -142,7 +142,7 @@ test('Escape closes the suggestions first, then clears the text, and the arrows 
   expect(fake.changeSets()).toEqual([])
 })
 
-test('text that reads to steps is previewed and said to be; incomplete text previews nothing; Enter alone saves', async () => {
+test('text that reads to steps is previewed and said to be; incomplete text previews only its finished steps; Enter alone saves', async () => {
   const { fake, input, type, key } = await line()
   const status = () => screen.queryByRole('status')
   type('cas.floating set setting appearance.opacity value')
@@ -161,14 +161,15 @@ test('text that reads to steps is previewed and said to be; incomplete text prev
   type('cas.floating set setting appearance.opacity value 600')
   expect(lines.preview).toBeUndefined()
   expect(status()).toBeNull()
-  // So does text the save would refuse: a valid step, then a reset of a value the person doesn't hold, or a set of a
-  // setting with no value of their own. The parser refuses the whole of it.
+  // Text the save would refuse (a valid step, then a reset of a value the person doesn't hold, or a set of a setting with
+  // no value of their own) is refused whole by the parser; BRN-0135: the step before the ":" still previews, as it does
+  // while the next step is typed, and the status says only the steps so far show.
   for (const text of ['cas.floating set setting appearance.opacity value 60 : reset setting text.name',
     'cas.floating set setting appearance.opacity value 60 : set setting lifecycle.protected value true']) {
     type(text)
     expect(lines.parse!(text)).toMatchObject({ refused: { at: 9 } })
-    expect(lines.preview).toBeUndefined()
-    expect(status()).toBeNull()
+    expect(lines.preview).toEqual([{ capsule: 'cas.floating', action: 'set', setting: 'appearance.opacity', value: 60 }])
+    expect(status()).toHaveTextContent(word('cas.command.sofar'))
   }
   // And so does a hide Hide would refuse: the parser reads it, but the map tree is protected, so the status never says Preview.
   type('cas.pages.map.tree set setting placement.shown value false')
@@ -503,9 +504,10 @@ test('a chained command previews as it is typed, deleting words reverses it, and
   type(text)
   expect(lines.preview).toEqual([...moved, renamed, hidden])
   expect(status()).toHaveTextContent('Preview: Enter saves, then presses Steep for a minute, then moves focus to The pot. Escape clears')
-  // Each step deleted takes its effect away; a part of a step previews what comes before it.
+  // A step still being typed previews the steps before it, and says so; each step deleted takes its effect away.
   type('"Steep" move before "The pot" : rename to "Brewing" : "While you wait" hi')
-  expect(lines.preview).toBeUndefined()
+  expect(lines.preview).toEqual([...moved, renamed])
+  expect(status()).toHaveTextContent('Preview of the steps so far. Finish this one, then Enter saves')
   type('"Steep" move before "The pot" : rename to "Brewing"')
   expect(lines.preview).toEqual([...moved, renamed])
   type('"Steep" move before "The pot"')

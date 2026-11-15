@@ -14691,6 +14691,7 @@
    "cas.command.requests": {"source":{"path":"/entries/cas.command.requests","text":"en-GB"},"text":"Effects you asked for"},
    "cas.command.running": {"source":{"path":"/entries/cas.command.running","text":"en-GB"},"text":"Running the command…"},
    "cas.command.saved": {"source":{"path":"/entries/cas.command.saved","text":"en-GB"},"text":"Saved"},
+   "cas.command.sofar": {"source":{"path":"/entries/cas.command.sofar","text":"en-GB"},"text":"Preview of the steps so far. Finish this one, then Enter saves"},
    "cas.command.suggestions": {"source":{"path":"/entries/cas.command.suggestions","text":"en-GB"},"text":"Suggestions"},
    "cas.command.then": {"source":{"path":"/entries/cas.command.then","text":"en-GB"},"text":"Preview: Enter saves, then {orders}. Escape clears"},
    "cas.command.unknown_order": {"source":{"path":"/entries/cas.command.unknown_order","text":"en-GB"},"text":"{capsule} can't take the order {action}."},

@@ -80,6 +80,7 @@ const WORDS = {
   focus: ['cas.command.focus', 'moves focus to {capsule}'], press: ['cas.command.press', 'presses {capsule}'],
   and: ['cas.command.and', '{first}, then {next}'],
   blocked: ['cas.command.blocked', 'Enter can\'t save this: {reason}'], done: ['cas.command.done', 'Done'],
+  sofar: ['cas.command.sofar', 'Preview of the steps so far. Finish this one, then Enter saves'],
   pending: ['cas.command.pending', 'Enter saves and asks for your approval to run: {effects}'],
   asked: ['cas.command.asked', 'Saved. It waits for your approval below.'],
   requests: ['cas.command.requests', 'Effects you asked for'],
@@ -131,6 +132,19 @@ export function suggestions(text: string, parse: CommandParse | undefined, focus
   const typed = partial.toLowerCase().replace(/^"/, '')
   const items = reply.refused.choices.filter(choice => choice.toLowerCase().replace(/^"/, '').startsWith(typed))
   return { items: uses?.size ? items.sort((a, b) => (uses.get(b) ?? 0) - (uses.get(a) ?? 0)) : items, from }
+}
+
+// BRN-0135: the reading the shell previews. Text the parser reads whole is its own; text refused at a token after a ":"
+// (the step after it still being typed, or wrong) previews the steps before that ":", as long as they read, so each
+// finished step shows as the next is typed and deleting words takes their effect away. Anything else previews nothing.
+export function finished(text: string, parse: CommandParse, focus?: string): CommandReply | undefined {
+  const reply = parse(text, focus)
+  if (!reply || !('refused' in reply)) return reply
+  const tokens = [...text.matchAll(TOKEN)].slice(0, reply.refused.at)
+  const colon = [...tokens].reverse().find(token => token[0] === ':')
+  if (!colon) return reply
+  const before = parse(text.slice(0, colon.index), focus)
+  return before && 'steps' in before ? before : reply
 }
 
 // BRN-0139: the state field that counts a person's suggestion uses, as packages/cas/frame/bar.bottom.command.json
@@ -401,7 +415,7 @@ export function useCommandLines(compiled?: AppImage, store?: FoldStore, locale =
   const read = useMemo(() => {
     if (!parse || !values || !profile || !resolve) return []
     const read = [...lines.values()].flatMap(line => {
-      const reply = line.text.trim() ? parse(line.text, line.focus) : undefined
+      const reply = line.text.trim() ? finished(line.text, parse, line.focus) : undefined
       const resolved = reply && 'steps' in reply ? resolve(reply.steps as ParsedStep[]) : undefined
       return resolved && 'steps' in resolved ? resolved.steps : []
     })
@@ -435,10 +449,15 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const open = !closed && offered.items.length > 0
   const reading = useMemo(() => text.trim() || focus !== undefined ? lines.parse?.(text, focus) : undefined, [text, lines.parse, focus])
   const reply = text.trim() ? reading : undefined
-  // BRN-0135: what the text's orders come to, or why they can't be saved.
-  const resolved = useMemo(() => reply && 'steps' in reply ? lines.resolve?.(reply.steps as ParsedStep[]) : undefined, [reply, lines.resolve])
+  // BRN-0135: while a step is still being typed, the steps before it are what the shell previews.
+  const drawnReply = useMemo(() => reply && 'refused' in reply && lines.parse ? finished(text, lines.parse, focus) : reply,
+    [reply, text, lines.parse, focus])
+  const sofar = !!reply && 'refused' in reply && !!drawnReply && 'steps' in drawnReply
+  // What the text's orders come to, or why they can't be saved.
+  const resolved = useMemo(() => drawnReply && 'steps' in drawnReply ? lines.resolve?.(drawnReply.steps as ParsedStep[]) : undefined,
+    [drawnReply, lines.resolve])
   const blocked = resolved && 'refused' in resolved ? resolved.refused : undefined
-  const after = resolved && 'after' in resolved ? resolved.after : []
+  const after = !sofar && resolved && 'after' in resolved ? resolved.after : []
   const previewing = !!lines.preview && !!resolved && 'steps' in resolved && resolved.steps.length > 0
   const effects = reply && 'steps' in reply ? reply.effects ?? [] : []
   const on: CommandOn | undefined = reading?.on
@@ -547,7 +566,8 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   const orders = after.map(({ action, capsule: on }) => fill(said(view.word, WORDS[action]), { capsule: titleOf(on) }))
     .reduce<string | undefined>((first, next) => first === undefined ? next : fill(said(view.word, WORDS.and), { first, next }), undefined)
   const status = shown?.kind === 'running' ? WORDS.running : shown?.kind === 'changed' ? WORDS.changed
-    : blocked ? WORDS.blocked : effects.length ? WORDS.pending : orders ? previewing ? WORDS.then : WORDS.only : previewing ? WORDS.preview
+    : blocked ? WORDS.blocked : sofar && previewing ? WORDS.sofar
+    : effects.length ? WORDS.pending : orders ? previewing ? WORDS.then : WORDS.only : previewing ? WORDS.preview
     : shown?.kind === 'saved' ? shown.asked ? WORDS.asked : shown.nothing ? WORDS.done : WORDS.saved : undefined
   // Goal 25c: the profile's requests, read once the line is drawn; settling one reads them again.
   useEffect(() => { lines.watch?.() }, [])
