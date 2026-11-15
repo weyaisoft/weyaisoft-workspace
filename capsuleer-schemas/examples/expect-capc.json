@@ -1109,6 +1109,16 @@
   "path": ".capsules[0].flow",
   "message": "the flow loops back on itself; repeat steps with a loop step instead"
  },
+ "folders-not-group.json": {
+  "code": "L_FOLDER_GROUP",
+  "path": ".capsules[9].logic.op",
+  "message": "cabinet.folder.list's folder is a granted folder's group capsule; wire a constant naming a group capsule to its folder"
+ },
+ "folders-save-undeclared.json": {
+  "code": "L_FILE_UNDECLARED",
+  "path": ".capsules[17].logic.op",
+  "message": "drawer.folder.save takes save_to_folder, but its script doesn't declare files: [\"write\"]; a script declares the file effects it takes"
+ },
  "group-host-refuses.json": {
   "code": "R_HOST_TYPE",
   "path": ".capsules[2].home.host",

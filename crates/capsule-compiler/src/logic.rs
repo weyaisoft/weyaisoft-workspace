@@ -238,8 +238,12 @@ pub(super) fn sends(w: &World, id: &str, event: &str) -> bool {
     } else if event == "state.changed" {
         w.op(c)["name"] == "variable" || c["state_fields"].is_object()
     } else if event == "file.opened" {
-        // open_file names the script that takes it, and only a script declaring files: ["open"] takes it.
-        w.op(c)["name"] == "script" && list(&w.op(c)["files"]).iter().any(|f| f == "open")
+        // open_file and read_folder_file name the script that takes it, and only a script declaring files: ["open"] or
+        // ["read"] takes it.
+        w.op(c)["name"] == "script" && list(&w.op(c)["files"]).iter().any(|f| f == "open" || f == "read")
+    } else if event == "folder.listed" {
+        // BRN-0141: a granted folder is a group capsule, and folder.listed names it.
+        renderer == "group"
     } else {
         !renderer.is_empty()
     }
@@ -977,18 +981,45 @@ impl<'a> Logic<'a> {
         }
         // Goal 28e: a script reaches files only through the file effects it declares, and reads content only from a file
         // the person picked for it.
-        let file_use = match kind {
-            "effect" => match s(&o["action"]) { "open_file" => Some("open"), "save_file" => Some("save"), _ => None },
-            "csv_read" => Some("open"),
+        // BRN-0141: a folder the person granted is reached only through the folder effects a script declares (folder to pick
+        // and list it, read to read a file in it, write to save into it).
+        let file_use: Option<&[&str]> = match kind {
+            "effect" => match s(&o["action"]) {
+                "open_file" => Some(&["open"]),
+                "save_file" => Some(&["save"]),
+                "open_folder" | "list_folder" => Some(&["folder"]),
+                "read_folder_file" => Some(&["read"]),
+                "save_to_folder" => Some(&["write"]),
+                _ => None,
+            },
+            "csv_read" => Some(&["open", "read"]),
             _ => None,
         };
         if let Some(need) = file_use {
             let owner = self.owner(id);
-            let declared = self.kind(owner) == "script" && list(&self.op(owner)["files"]).iter().any(|f| f == need);
+            let declared = self.kind(owner) == "script" && list(&self.op(owner)["files"]).iter().any(|f| need.iter().any(|n| f == n));
             if !declared {
                 let what = if kind == "csv_read" { "reads a file's content".to_string() } else { format!("takes {}", s(&o["action"])) };
+                let need = need.iter().map(|n| format!("\"{n}\"")).collect::<Vec<_>>().join("] or [");
                 issue(errors, "L_FILE_UNDECLARED", id, &at,
-                    format!("{id} {what}, but its script doesn't declare files: [\"{need}\"]; a script declares the file effects it takes"));
+                    format!("{id} {what}, but its script doesn't declare files: [{need}]; a script declares the file effects it takes"));
+            }
+        }
+        // BRN-0141: a granted folder is a group capsule. A folder effect's folder is a constant naming a group capsule, so
+        // the folder it reaches is the one the person picked for that capsule and no other.
+        if kind == "effect" && matches!(s(&o["action"]), "open_folder" | "list_folder" | "read_folder_file" | "save_to_folder") {
+            let owner = self.owner(id);
+            let into: Vec<&Value> = list(&self.cap(owner)["wires"]).iter()
+                .filter(|w| w["to"]["capsule"] == id && w["to"]["port"] == "folder").collect();
+            let group = |w: &&Value| {
+                let t = self.op(s(&w["from"]["capsule"]));
+                t["name"] == "const" && self.w.get("capsule", s(&t["value"]))
+                    .and_then(|c| self.w.get("type", s(&c["type"]["id"])))
+                    .is_some_and(|ty| ty["renderer"] == "group")
+            };
+            if into.is_empty() || !into.iter().all(group) {
+                issue(errors, "L_FOLDER_GROUP", id, &at,
+                    format!("{id}'s folder is a granted folder's group capsule; wire a constant naming a group capsule to its folder"));
             }
         }
         if kind == "csv_read" {

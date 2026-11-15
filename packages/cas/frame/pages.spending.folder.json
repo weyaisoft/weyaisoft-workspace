@@ -1,0 +1,43 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.folder",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.folder.title",
+    "help_key": "cas.pages.spending.folder.help",
+    "intent": "Be the folder you grant.",
+    "description": "The group capsule a folder you pick is granted to: its status line, the buttons that choose it, list it again and save into it, and the table of its files. The page reaches only this folder, and only while it is open."
+  },
+  "home": {
+    "capsule": "cas.pages.spending",
+    "host": "main"
+  },
+  "values": {
+    "placement.order": 3
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

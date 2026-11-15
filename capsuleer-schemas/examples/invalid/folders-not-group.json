@@ -1,0 +1,928 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "cabinet",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.shelf",
+   "type": {
+    "id": "group",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.shelf.title",
+    "intent": "Be the folder granted.",
+    "description": "The group capsule a folder the person picks is granted to."
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.files",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.files.title",
+    "intent": "Keep the folder's files.",
+    "description": "The files directly in the granted folder, as listed."
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "type": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "size": {
+         "kind": "int",
+         "min": 0,
+         "max": 1099511627776,
+         "unit": "count"
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "size"
+       ]
+      },
+      "max_items": 1000
+     },
+     "value": [],
+     "audience": "shared",
+     "lifetime": "session"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.title",
+    "intent": "Grant a folder, list it, read a file in it and save into it.",
+    "description": "Asks the person to pick a folder, keeps its files as listed, reads one by name, and writes the listing into it once they approve."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 4,
+     "files": [
+      "folder",
+      "read",
+      "write"
+     ]
+    }
+   },
+   "flow": [
+    {
+     "from": "cabinet.folder.choose",
+     "exit": "next",
+     "to": "cabinet.folder.open"
+    },
+    {
+     "from": "cabinet.folder.open",
+     "exit": "next",
+     "to": "cabinet.folder.end"
+    },
+    {
+     "from": "cabinet.folder.listed",
+     "exit": "next",
+     "to": "cabinet.folder.keep"
+    },
+    {
+     "from": "cabinet.folder.keep",
+     "exit": "next",
+     "to": "cabinet.folder.end"
+    },
+    {
+     "from": "cabinet.folder.again",
+     "exit": "next",
+     "to": "cabinet.folder.list"
+    },
+    {
+     "from": "cabinet.folder.list",
+     "exit": "next",
+     "to": "cabinet.folder.end"
+    },
+    {
+     "from": "cabinet.folder.pick",
+     "exit": "next",
+     "to": "cabinet.folder.read"
+    },
+    {
+     "from": "cabinet.folder.read",
+     "exit": "next",
+     "to": "cabinet.folder.end"
+    },
+    {
+     "from": "cabinet.folder.export",
+     "exit": "next",
+     "to": "cabinet.folder.save"
+    },
+    {
+     "from": "cabinet.folder.save",
+     "exit": "next",
+     "to": "cabinet.folder.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "cabinet.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.open",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.listed",
+      "port": "files"
+     },
+     "to": {
+      "capsule": "cabinet.folder.keep",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.list",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.me",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.read",
+      "port": "capsule"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.read",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.march",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.read",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.name",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.write",
+      "port": "name"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.where",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "cabinet.folder.save",
+      "port": "folder"
+     }
+    },
+    {
+     "from": {
+      "capsule": "cabinet.folder.write",
+      "port": "file"
+     },
+     "to": {
+      "capsule": "cabinet.folder.save",
+      "port": "file"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.choose",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.choose.title",
+    "intent": "Start when asked to choose a folder.",
+    "description": "Runs when the script is called to choose a folder."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.where",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.where.title",
+    "intent": "Name the folder capsule.",
+    "description": "The group capsule every folder effect names."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "cabinet.files"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.open",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.open.title",
+    "intent": "Ask for a folder.",
+    "description": "open_folder: grants only the folder picked to the group capsule."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "open_folder",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.listed",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.listed.title",
+    "intent": "Start on the folder listed.",
+    "description": "A folder.listed trigger heard only from the group capsule."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "event",
+     "ref": "folder.listed",
+     "from": [
+      "cabinet.shelf"
+     ]
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.keep",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.keep.title",
+    "intent": "Keep the files.",
+    "description": "Sets the files to those listed."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "cabinet.files"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.again",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.again.title",
+    "intent": "Start when asked to list again.",
+    "description": "Runs when the script is called to list the folder again."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.list",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.list.title",
+    "intent": "List the folder again.",
+    "description": "list_folder: lists the granted folder again."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "list_folder",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.pick",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.pick.title",
+    "intent": "Start when asked to read a file.",
+    "description": "Runs when the script is called to read march.csv."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.me",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.me.title",
+    "intent": "Name this script.",
+    "description": "The capsule read_folder_file names, which file.opened names back."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "value": "cabinet.folder"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.march",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.march.title",
+    "intent": "Name the file to read.",
+    "description": "The name of the file read from the folder."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "value": "march.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.read",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.read.title",
+    "intent": "Read a file in the folder.",
+    "description": "read_folder_file: reads march.csv directly in the granted folder."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "read_folder_file",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.export",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.export.title",
+    "intent": "Start when asked to save.",
+    "description": "Runs when the script is called to save the listing."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.name",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.name.title",
+    "intent": "Name the saved file.",
+    "description": "The name the listing is saved under."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "value": "listing.csv"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.write",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.write.title",
+    "intent": "Write the listing as CSV.",
+    "description": "csv_write of the files listed."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "csv_write",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "type": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "size": {
+         "kind": "int",
+         "min": 0,
+         "max": 1099511627776,
+         "unit": "count"
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "size"
+       ]
+      },
+      "max_items": 1000
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "items",
+     "source": {
+      "kind": "variable",
+      "ref": "cabinet.files"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.save",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.save.title",
+    "intent": "Ask to save into the folder.",
+    "description": "save_to_folder: waits for approval of a preview."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "save_to_folder",
+     "moves_money": false,
+     "needs_approval": true
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "cabinet.folder.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "cabinet"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "cabinet"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.cabinet.folder.end.title",
+    "intent": "End the run.",
+    "description": "Ends the run once its step is done."
+   },
+   "home": {
+    "capsule": "cabinet.folder",
+    "host": "steps"
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   }
+  }
+ ],
+ "text": {
+  "capsule.cabinet.shelf.title": "shelf",
+  "capsule.cabinet.files.title": "files",
+  "capsule.cabinet.folder.title": "folder",
+  "capsule.cabinet.folder.choose.title": "folder choose",
+  "capsule.cabinet.folder.where.title": "folder where",
+  "capsule.cabinet.folder.open.title": "folder open",
+  "capsule.cabinet.folder.listed.title": "folder listed",
+  "capsule.cabinet.folder.keep.title": "folder keep",
+  "capsule.cabinet.folder.again.title": "folder again",
+  "capsule.cabinet.folder.list.title": "folder list",
+  "capsule.cabinet.folder.pick.title": "folder pick",
+  "capsule.cabinet.folder.me.title": "folder me",
+  "capsule.cabinet.folder.march.title": "folder march",
+  "capsule.cabinet.folder.read.title": "folder read",
+  "capsule.cabinet.folder.export.title": "folder export",
+  "capsule.cabinet.folder.name.title": "folder name",
+  "capsule.cabinet.folder.write.title": "folder write",
+  "capsule.cabinet.folder.save.title": "folder save",
+  "capsule.cabinet.folder.end.title": "folder end"
+ }
+}
