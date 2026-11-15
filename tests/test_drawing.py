@@ -3,6 +3,7 @@ menus layer as REQ-0006 says; the theme map keeps the old overlay's skin rule fo
 handed changes when a record changes; and nothing a client wrote reaches the page as markup or raw CSS. The pixels
 themselves are TST-0006's renders in the Windows VM (tests/visual). Every test uses a temp database."""
 import copy
+import re
 import shutil
 import tempfile
 import unittest
@@ -56,6 +57,7 @@ class Drawing(unittest.TestCase):
         entries = {e["id"]: e for s in menu["sections"] for e in s["entries"]}
         self.assertEqual(entries["menu.button.remove"]["confirm"], "Remove T3 Code from Programs?")
         self.assertEqual(entries["hud.programs.t3code.menu.start"]["value"], "background")  # The setting's value.
+        self.assertEqual(entries["menu.button.move"]["value"], "Programs")  # shows: {dock}, as the mockup has it.
         own = self.store.get("hud.programs.t3code.menu")
         self.store.update(own["id"], {"fields": {**own["fields"], "omit": ["menu.button.remove"]}}, own["revision"])
         menu = drawing.menu(self.store, tree, "hud.programs.t3code")
@@ -79,6 +81,36 @@ class Drawing(unittest.TestCase):
         self.store.update(rule["id"], {"fields": fields}, rule["revision"])
         v1 = drawing.theme_vars(self.store, self.store.get("theme.daylight"), skin, "dock")
         self.assertNotEqual(v1["--t-info"], "#123456")
+
+    def test_theme_effects_and_a_legible_accent_come_from_records(self):
+        use_theme(self.store, "theme.jarvis-hud")  # Its effects are switches on the frame, not drawn solid.
+        m = drawing.model(self.store, "hud.control")
+        self.assertEqual(m["theme"]["flags"],
+                         {"border": "bracket", "corner": "notch", "scan": True, "grid": True, "ghead": False})
+        self.assertEqual(m["vars"]["--t-text-glow"], "0.6")
+        use_theme(self.store, "theme.rose-pine-dawn")  # Its accent is 2.74:1 on its surface; icons get 4.5:1.
+        m = drawing.model(self.store, "hud.notifications")
+        palette = self.store.get("theme.rose-pine-dawn")["fields"]["palette"]
+        fg = m["vars"]["--t-accent-fg"]
+        self.assertNotEqual(fg, palette["accent"])
+        self.assertGreaterEqual(drawing._ratio(drawing._rgb(fg), drawing._rgb(palette["surface"])), 4.5)
+        self.assertEqual(m["styles"]["button"]["looks"]["on"]["vars"]["--k-icon"], "var(--t-accent-fg)")
+        use_theme(self.store, "theme.midnight")  # An accent that already reads is left as it is.
+        self.assertEqual(drawing.model(self.store, "hud.control")["vars"]["--t-accent-fg"],
+                         self.store.get("theme.midnight")["fields"]["palette"]["accent"])
+        rule = self.store.get("style.theme")  # The switches are data: a bad word is refused, not drawn.
+        fields = copy.deepcopy(rule["fields"])
+        fields["options"]["flags"]["border"] = {"path": "palette.ink"}
+        self.store.update(rule["id"], {"fields": fields}, rule["revision"])
+        with self.assertRaises(drawing.StyleError):
+            drawing.model(self.store, "hud.control")
+
+    def test_page_styles_name_no_sizes_or_colours(self):
+        """BRN-0005: every size, colour and timing the page draws with comes from the style records."""
+        from synapse_hud.pages import PAGES
+        css = re.sub(r"/\*.*?\*/", "", (PAGES / "draw.css").read_text(encoding="utf-8"), flags=re.S)
+        found = re.findall(r"(?<![\w-])\d*\.?\d+(?:px|ms|s|rem)\b|#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(", css)
+        self.assertEqual([f for f in found if f != "#000"], [])  # #000 is only the gradient border's alpha mask.
 
     def test_a_record_change_changes_what_is_drawn(self):
         dock = self.store.get("style.dock")

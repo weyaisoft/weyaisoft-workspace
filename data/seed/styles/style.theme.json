@@ -359,6 +359,98 @@
             "then": "transparent"
           }
         ]
+      },
+      "t-accent-2": {
+        "path": "palette.accent_2"
+      },
+      "t-accent-fg": {
+        "legible": [
+          {
+            "path": "palette.accent"
+          },
+          {
+            "path": "palette.surface"
+          },
+          4.5,
+          {
+            "path": "palette.ink"
+          }
+        ]
+      },
+      "t-bevel-light": {
+        "blend": [
+          {
+            "path": "palette.ink"
+          },
+          {
+            "path": "palette.raised"
+          },
+          0.35
+        ]
+      },
+      "t-bevel-dark": "#0b0a09",
+      "t-glow-edge": {
+        "mix": [
+          "accent",
+          70
+        ]
+      },
+      "t-bracket-edge": {
+        "mix": [
+          "accent",
+          24
+        ]
+      },
+      "t-bracket-arm": {
+        "px": 18
+      },
+      "t-bracket-width": {
+        "px": 2
+      },
+      "t-gradient-a": {
+        "mix": [
+          "accent",
+          15
+        ]
+      },
+      "t-gradient-b": {
+        "mix": [
+          "accent_2",
+          15
+        ]
+      },
+      "t-notch": {
+        "px": 12
+      },
+      "t-scan-line": "rgb(0 0 0 / .3)",
+      "t-scan-width": {
+        "px": 1
+      },
+      "t-scan-pitch": {
+        "px": 3
+      },
+      "t-grid-line": {
+        "mix": [
+          "accent",
+          7
+        ]
+      },
+      "t-grid-pitch": {
+        "px": 12
+      },
+      "t-text-glow": {
+        "path": "effects.text_glow",
+        "else": 0
+      },
+      "t-glow-blur": {
+        "px": 12
+      },
+      "t-glow-strength": 85,
+      "t-ghead-chip": {
+        "mix": [
+          "on_accent",
+          18
+        ]
       }
     },
     "looks": {},
@@ -422,6 +514,28 @@
           "edge": "shape.border"
         },
         "opacity_var": "t-part-opacity"
+      },
+      "flags": {
+        "border": {
+          "path": "shape.border_style",
+          "else": "solid"
+        },
+        "corner": {
+          "path": "shape.corner",
+          "else": "round"
+        },
+        "scan": {
+          "path": "effects.scanlines",
+          "else": false
+        },
+        "grid": {
+          "path": "effects.grid",
+          "else": false
+        },
+        "ghead": {
+          "path": "effects.gradient_header",
+          "else": false
+        }
       }
     }
   },

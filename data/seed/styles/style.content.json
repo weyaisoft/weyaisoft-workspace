@@ -28,7 +28,125 @@
       },
       "c-pad": {
         "px": 10
-      }
+      },
+      "c-kbd-pad": {
+        "px": 5
+      },
+      "c-kbd-depth": {
+        "px": 2
+      },
+      "c-kbd-radius": 0.35,
+      "c-kbd-weight": 500,
+      "c-kbd-text": {
+        "px": 11
+      },
+      "c-kbd-height": {
+        "px": 16
+      },
+      "c-toggle-w": {
+        "px": 28
+      },
+      "c-toggle-h": {
+        "px": 16
+      },
+      "c-knob": {
+        "px": 10
+      },
+      "c-knob-inset": {
+        "px": 2
+      },
+      "c-motion": "150ms",
+      "c-opts-radius": 0.5,
+      "c-opt-pad": {
+        "px": 7
+      },
+      "c-opt-radius": 0.4,
+      "c-opt-text": {
+        "px": 11.5
+      },
+      "c-opt-height": {
+        "px": 18
+      },
+      "c-range-gap": {
+        "px": 6
+      },
+      "c-range-w": {
+        "px": 84
+      },
+      "c-range-out": {
+        "px": 34
+      },
+      "c-small-text": {
+        "px": 12
+      },
+      "c-field-w": {
+        "px": 110
+      },
+      "c-field-pad": "1px 6px",
+      "c-field-radius": 0.45,
+      "c-heading-gap": {
+        "px": 7
+      },
+      "c-heading-text": {
+        "px": 14
+      },
+      "c-heading-leading": 1.3,
+      "c-heading-icon": {
+        "px": 15
+      },
+      "c-text": {
+        "px": 12.5
+      },
+      "c-leading": 1.5,
+      "c-list-indent": {
+        "px": 18
+      },
+      "c-list-gap": {
+        "px": 2
+      },
+      "c-code-pad": "7px 9px",
+      "c-code-max": {
+        "px": 180
+      },
+      "c-code-edge": {
+        "mix": [
+          "line",
+          70
+        ]
+      },
+      "c-code-radius": 0.5,
+      "c-code-text": {
+        "px": 11.5
+      },
+      "c-code-leading": 1.55,
+      "c-tab": 2,
+      "c-status-gap": {
+        "px": 10
+      },
+      "c-bar-h": {
+        "px": 4
+      },
+      "c-bar-gap": {
+        "px": 6
+      },
+      "c-control-gap": {
+        "px": 12
+      },
+      "c-control-h": {
+        "px": 26
+      },
+      "c-field-wide": {
+        "px": 150
+      },
+      "c-area-h": {
+        "px": 52
+      },
+      "c-area-leading": 1.4,
+      "c-area-pad": "3px 6px",
+      "c-number-w": {
+        "px": 84
+      },
+      "c-strong": 600
     },
     "looks": {
       "plain": {

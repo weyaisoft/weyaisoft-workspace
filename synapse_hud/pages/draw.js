@@ -16,6 +16,7 @@
                    "opacity", "fill-rule", "clip-rule", "fill-opacity", "stroke-opacity", "stroke-dasharray"];
   var VAR = /^--[a-z][a-z0-9-]{0,47}$/;
   var IMAGE = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
+  var FLAG = /^[a-z]{1,16}$/, FLAG_VALUE = /^[a-z0-9_]{1,32}$/;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -71,7 +72,7 @@
     var s = n.settings, d = el("section", "dock"), st = style(ctx, "dock"), o = st.options;
     var frame = s.frame || {}, edit = !!ctx.view.edit;
     d.dataset.orientation = s.orientation || "row";
-    d.setAttribute("aria-label", (n.fields.title || n.label) + " dock");
+    d.setAttribute("aria-label", String(o.aria_label || "{label}").split("{label}").join(n.fields.title || n.label));
     if (typeof frame.opacity === "number") d.style.setProperty("--d-frame", String(frame.opacity));
     look(ctx, d, "dock", edit ? "edit" : "normal");
     var kids = n.children.map(function (id) { return ctx.model.nodes[id]; });
@@ -95,7 +96,7 @@
     var row = el("div", "row");
     kids.forEach(function (k) { row.appendChild(node(ctx, k.id)); });
     if (layer) {  // A marks layer is as big as its marks reach (or the size the view gives).
-      var size = ctx.view.size || extent(kids);
+      var size = ctx.view.size || extent(kids, style(ctx, kids[0].kind).options.extent || {});
       row.style.width = size.width + "px"; row.style.height = size.height + "px";
     }
     d.appendChild(row);
@@ -105,15 +106,16 @@
   function at(obj, dotted) {
     return dotted.split(".").reduce(function (h, p) { return h && typeof h === "object" ? h[p] : undefined; }, obj);
   }
-  function extent(marks) {
-    var w = 0, h = 0;
+  // How far a marks layer's marks reach, with room for their labels (the marks style's options.extent).
+  function extent(marks, o) {
+    var w = 0, h = 0, lw = o.label_width || 0, sw = o.spot_label_width || 0, lh = o.label_height || 0;
     marks.forEach(function (m) {
       var f = m.fields;
-      var xs = [f.x || 0, (f.x || 0) + (f.width || 0) + 140, f.from_x || 0, f.to_x || 0, (f.x || 0) + (f.radius || 0) * 2 + 120];
-      var ys = [(f.y || 0) + (f.height || 0), (f.y || 0) + 24, f.from_y || 0, f.to_y || 0, (f.y || 0) + (f.radius || 0)];
+      var xs = [f.x || 0, (f.x || 0) + (f.width || 0) + lw, f.from_x || 0, f.to_x || 0, (f.x || 0) + (f.radius || 0) * 2 + sw];
+      var ys = [(f.y || 0) + (f.height || 0), (f.y || 0) + lh, f.from_y || 0, f.to_y || 0, (f.y || 0) + (f.radius || 0)];
       w = Math.max.apply(null, [w].concat(xs)); h = Math.max.apply(null, [h].concat(ys));
     });
-    return {width: Math.ceil(w + 16), height: Math.ceil(h + 16)};
+    return {width: Math.ceil(w + (o.margin || 0)), height: Math.ceil(h + (o.margin || 0))};
   }
 
   // ---- buttons
@@ -134,13 +136,13 @@
     if (show !== "labels") {
       var glyph = icon(ctx, face.icon);
       if (glyph) { var sp = el("span", "ic"); sp.appendChild(glyph); b.appendChild(sp); }
-      else b.appendChild(el("span", "letter", (face.label.trim().charAt(0) || "?").toUpperCase()));
+      else b.appendChild(el("span", "letter", (face.label.trim().charAt(0) || o.letter_fallback || "").toUpperCase()));
     }
     if (show !== "icons") b.appendChild(el("span", "lb", face.label));
     if (lk.vars["--k-pip"]) b.appendChild(el("span", "pip"));
     if (lk.flags.indexOf("badge") >= 0 && typeof face.value === "number" && face.value > 0) {
-      var max = o.badge_max || 99;
-      b.appendChild(el("span", "badge", face.value > max ? max + "+" : face.value));
+      var max = o.badge_max;
+      b.appendChild(el("span", "badge", typeof max === "number" && face.value > max ? max + "+" : face.value));
     }
     return b;
   }
@@ -239,18 +241,19 @@
     m.appendChild(el("span", "mk-label", f.text)); return m;
   }
   function markArrow(ctx, n) {
-    var f = n.fields, m = mark(ctx, n, "mk-arrow-wrap");
-    var x0 = Math.min(f.from_x, f.to_x) - 12, y0 = Math.min(f.from_y, f.to_y) - 12;
-    var w = Math.abs(f.to_x - f.from_x) + 24, h = Math.abs(f.to_y - f.from_y) + 24;
+    var f = n.fields, m = mark(ctx, n, "mk-arrow-wrap"), o = style(ctx, n.kind).options.arrow || {};
+    var pad = o.margin || 0, head = o.head || 0, back = o.spread || 0, gap = o.label_gap || 0;
+    var x0 = Math.min(f.from_x, f.to_x) - pad, y0 = Math.min(f.from_y, f.to_y) - pad;
+    var w = Math.abs(f.to_x - f.from_x) + 2 * pad, h = Math.abs(f.to_y - f.from_y) + 2 * pad;
     px(m, "left", x0); px(m, "top", y0); px(m, "width", w); px(m, "height", h);
     var s = document.createElementNS(SVG, "svg");
     s.setAttribute("class", "mk-arrow"); s.setAttribute("width", w); s.setAttribute("height", h);
     s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("aria-hidden", "true");
     var ax = f.from_x - x0, ay = f.from_y - y0, bx = f.to_x - x0, by = f.to_y - y0;
-    var ang = Math.atan2(by - ay, bx - ax), head = 11, back = 0.45;
+    var ang = Math.atan2(by - ay, bx - ax), shaft = head * (o.shaft || 0);
     var line = document.createElementNS(SVG, "line");
     line.setAttribute("x1", ax); line.setAttribute("y1", ay);
-    line.setAttribute("x2", bx - Math.cos(ang) * head * 0.8); line.setAttribute("y2", by - Math.sin(ang) * head * 0.8);
+    line.setAttribute("x2", bx - Math.cos(ang) * shaft); line.setAttribute("y2", by - Math.sin(ang) * shaft);
     var tip = document.createElementNS(SVG, "polygon");
     tip.setAttribute("points", [bx, by, bx - head * Math.cos(ang - back), by - head * Math.sin(ang - back),
                                 bx - head * Math.cos(ang + back), by - head * Math.sin(ang + back)].join(" "));
@@ -258,7 +261,7 @@
     if (f.label) {
       var t = el("span", "mk-label", f.label);
       px(t, "left", ax); px(t, "top", ay);
-      t.style.setProperty("transform", "translate(" + (bx >= ax ? "-100%" : "0") + ", -50%) translate(" + (bx >= ax ? -8 : 8) + "px, 0)");
+      t.style.setProperty("transform", "translate(" + (bx >= ax ? "-100%" : "0") + ", -50%) translate(" + (bx >= ax ? -gap : gap) + "px, 0)");
       m.appendChild(t);
     }
     return m;
@@ -269,7 +272,8 @@
   function menuBox(ctx, id) {
     var n = ctx.model.nodes[id], m = ctx.model.menus[id], st = style(ctx, "menu"), o = st.options;
     if (!n || !m) return null;
-    var box = el("div", "menu"); box.setAttribute("role", "menu"); box.setAttribute("aria-label", m.title + " menu");
+    var box = el("div", "menu"); box.setAttribute("role", "menu");
+    box.setAttribute("aria-label", String(o.aria_label || "{title}").split("{title}").join(m.title));
     box.dataset.menuFor = id;
     var face = n.kind === "button" ? faceOf(ctx, n) : {icon: n.fields.icon, state: null};
     var mt = el("div", "mt"), ti = icon(ctx, face.icon);
@@ -327,17 +331,31 @@
     if (parts.indexOf("description") >= 0) tip.appendChild(el("div", "d", n.fields.tooltip || n.description));
     return tip;
   }
-  // Places an overlay under (or, with no room, over) the element it belongs to, inside the frame.
-  function place(container, box, anchor, mode) {
+  // Places an overlay under (or, with no room, over) the element it belongs to, inside the frame: the menu style's
+  // edge (kept clear of the frame's sides) and gap (from the dock), the button style's tooltip_gap (from the key).
+  function place(ctx, box, anchor, mode) {
+    var container = ctx.container, mo = style(ctx, "menu").options, bo = style(ctx, "button").options;
+    var edge = mo.edge || 0, gap = mo.gap || 0, tipGap = bo.tooltip_gap || 0;
     var c = container.getBoundingClientRect(), a = anchor.getBoundingClientRect();
     var dk = (anchor.closest(".dock") || anchor).getBoundingClientRect();
     var w = box.offsetWidth, h = box.offsetHeight;
-    var left = mode === "tip" ? a.left - c.left + a.width / 2 - w / 2 : a.left - c.left - 4;
-    left = Math.max(4, Math.min(left, Math.max(4, c.width - w - 4)));
-    var below = mode === "tip" ? a.bottom - c.top + 8 : dk.bottom - c.top + 6;
-    var up = c.height > 0 && below + h > c.height - 4 && dk.top - c.top - h - 6 >= 0;
+    var left = mode === "tip" ? a.left - c.left + a.width / 2 - w / 2 : a.left - c.left - edge;
+    left = Math.max(edge, Math.min(left, Math.max(edge, c.width - w - edge)));
+    var below = mode === "tip" ? a.bottom - c.top + tipGap : dk.bottom - c.top + gap;
+    var up = c.height > 0 && below + h > c.height - edge && dk.top - c.top - h - gap >= 0;
     box.style.setProperty("left", left + "px");
-    box.style.setProperty("top", (up ? dk.top - c.top - h - 6 : below) + "px");
+    box.style.setProperty("top", (up ? dk.top - c.top - h - gap : below) + "px");
+  }
+  // The theme effects style.theme switches on (border style, corner, scanlines, grid, gradient header) as data-t-*
+  // attributes on the frame; the ones a previous draw set are cleared first.
+  function flags(container, map) {
+    Array.prototype.slice.call(container.attributes).forEach(function (a) {
+      if (a.name.indexOf("data-t-") === 0) container.removeAttribute(a.name);
+    });
+    Object.keys(map || {}).forEach(function (k) {
+      var v = map[k];
+      if (FLAG.test(k) && (typeof v === "boolean" || FLAG_VALUE.test(String(v)))) container.setAttribute("data-t-" + k, String(v));
+    });
   }
 
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
@@ -360,6 +378,7 @@
     container.classList.toggle("still", !!view.still);
     vars(container, model.vars);
     container.dataset.theme = model.theme.id;
+    flags(container, model.theme.flags);
     var root = node(ctx, model.root);
     container.appendChild(root);
     var overlay = null, anchor = null, mode = null;
@@ -368,7 +387,7 @@
     if (overlay) {
       anchor = container.querySelector('[data-node="' + CSS.escape(view.menu || view.tooltip) + '"]') || root;
       container.appendChild(overlay);
-      place(container, overlay, anchor, mode);
+      place(ctx, overlay, anchor, mode);
     }
     return {root: root, overlay: overlay};
   }

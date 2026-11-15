@@ -29,7 +29,63 @@
       },
       "d-control": {
         "px": 22
-      }
+      },
+      "d-text": {
+        "px": 13
+      },
+      "d-leading": 1.45,
+      "d-selection": {
+        "mix": [
+          "accent",
+          40
+        ]
+      },
+      "d-icon-stroke": 1.8,
+      "d-hair": {
+        "px": 1
+      },
+      "d-pill": {
+        "px": 999
+      },
+      "d-focus": {
+        "px": 2
+      },
+      "d-title-leading": 1.4,
+      "d-tbar-gap": {
+        "px": 6
+      },
+      "d-tbar-pad": "3px 4px 3px 9px",
+      "d-tbar-rule": {
+        "mix": [
+          "line",
+          70
+        ]
+      },
+      "d-group-edge": {
+        "mix": [
+          "line",
+          85
+        ]
+      },
+      "d-group-fill": {
+        "mix": [
+          "ink",
+          5
+        ]
+      },
+      "d-control-icon": {
+        "px": 14
+      },
+      "d-control-hover": {
+        "mix": [
+          "accent",
+          14
+        ]
+      },
+      "d-grip-size": {
+        "px": 12
+      },
+      "d-grip-opacity": 0.7
     },
     "looks": {
       "normal": {
@@ -71,7 +127,8 @@
         "mark_arrow",
         "mark_label",
         "mark_spot"
-      ]
+      ],
+      "aria_label": "{label} dock"
     }
   },
   "settings": {},

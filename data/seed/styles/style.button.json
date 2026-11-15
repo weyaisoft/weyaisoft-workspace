@@ -31,6 +31,72 @@
       },
       "b-pressed-edge": {
         "token": "accent"
+      },
+      "b-ring": {
+        "px": 2
+      },
+      "b-letter-weight": 600,
+      "b-letter-scale": 0.95,
+      "b-motion": "120ms",
+      "b-ease": "cubic-bezier(.2,.8,.2,1)",
+      "b-label-gap": {
+        "px": 7
+      },
+      "b-label-pad": {
+        "px": 11
+      },
+      "b-label-weight": 500,
+      "b-label-size": {
+        "px": 12.5
+      },
+      "b-pip-inset": {
+        "px": 3
+      },
+      "b-pip-size": {
+        "px": 6
+      },
+      "b-pulse-time": "1.6s",
+      "b-pulse-dim": 0.3,
+      "b-pulse-scale": 0.7,
+      "b-badge-inset": {
+        "px": 1
+      },
+      "b-badge-size": {
+        "px": 15
+      },
+      "b-badge-pad": {
+        "px": 4
+      },
+      "b-badge-radius": {
+        "px": 8
+      },
+      "b-badge-weight": 700,
+      "b-badge-text": {
+        "px": 10
+      },
+      "b-ring-time": "1.4s",
+      "b-ring-delay": "0.5s",
+      "b-tip-width": {
+        "px": 280
+      },
+      "b-tip-pad": "7px 10px 8px",
+      "b-tip-fill": {
+        "mix": [
+          "paper",
+          96
+        ]
+      },
+      "b-tip-radius": 0.6,
+      "b-tip-text": {
+        "px": 12
+      },
+      "b-tip-leading": 1.4,
+      "b-tip-gap": {
+        "px": 8
+      },
+      "b-tip-weight": 600,
+      "b-tip-line-gap": {
+        "px": 2
       }
     },
     "looks": {
@@ -53,7 +119,7 @@
           ]
         },
         "icon": {
-          "token": "accent"
+          "token": "accent_fg"
         }
       },
       "off": {
@@ -156,7 +222,10 @@
         "hotkey",
         "description"
       ],
-      "badge_max": 99
+      "badge_max": 99,
+      "tooltip_delay_ms": 450,
+      "tooltip_gap": 8,
+      "letter_fallback": "?"
     }
   },
   "settings": {},

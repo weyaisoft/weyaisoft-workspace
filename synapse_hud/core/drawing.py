@@ -38,6 +38,8 @@ UNSAFE = re.compile(r"(?i)url|expression|image|attr|var\(")
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 VAR = re.compile(r"^[a-z][a-z0-9-]{0,47}$")
 TOKEN = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+FLAG = re.compile(r"^[a-z]{1,16}$")
+FLAG_VALUE = re.compile(r"^[a-z0-9_]{1,32}$")
 
 
 class StyleError(ValueError):
@@ -102,7 +104,7 @@ def model(store, root_id, view=None):
             "kinds": {k: {"render": kinds[k]["fields"]["render"]} for k in sorted({n["kind"] for n in drawn.values()})},
             "styles": out_styles, "vars": frame, "assets": assets, "menus": menus,
             "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
-                      "skin": skin["id"] if skin else None},
+                      "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
             "view": {**json.loads(json.dumps(VIEW)), **(view or {})}, "problems": problems}
 
 
@@ -158,6 +160,8 @@ def menu(store, tree, node_id):
             item["confirm"] = fill(f["confirm"])
         if "setting" in f:
             item["value"] = _at(values, f["setting"])
+        elif f.get("shows"):
+            item["value"] = fill(item.pop("shows"))
         grouped.setdefault(sid, []).append(item)
     out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
     return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
@@ -282,6 +286,19 @@ def theme_vars(store, theme, skin=None, part=None):
     return out
 
 
+def theme_flags(store, theme):
+    """The theme effects drawn as switches on the frame (style.theme options.flags: name -> value form), each a
+    boolean or a plain word such as the border style or the corner (the page sets them as data-t-<name>)."""
+    rec = store.get("style.theme")
+    out = {}
+    for name, form in ((rec["fields"]["options"].get("flags") or {}) if rec else {}).items():
+        v = _eval(form, theme["fields"])
+        if not FLAG.match(name) or not (isinstance(v, bool) or isinstance(v, str) and FLAG_VALUE.match(v)):
+            raise StyleError(f"not a theme switch: {name}={str(v)[:40]!r}")
+        out[name] = v
+    return out
+
+
 def css(value, doc=None):
     """A style value as a CSS value. doc is the theme record's fields, for the forms that read it."""
     v = _eval(value, doc)
@@ -328,8 +345,17 @@ def _eval(value, doc):
         top, under, amount = (_eval(value["blend"][0], doc), _eval(value["blend"][1], doc), value["blend"][2])
         if not (isinstance(top, str) and HEX.match(top) and isinstance(under, str) and HEX.match(under)):
             raise StyleError("blend needs two #rrggbb colours")
-        a, b = _rgb(top), _rgb(under)
-        return "#" + "".join(f"{round(x * amount + y * (1 - amount)):02x}" for x, y in zip(a, b))
+        return _hex(_mix(_rgb(top), _rgb(under), amount))
+    if "legible" in value:
+        fg, bg, want, toward = (_eval(value["legible"][0], doc), _eval(value["legible"][1], doc),
+                                value["legible"][2], _eval(value["legible"][3], doc))
+        if not all(isinstance(c, str) and HEX.match(c) for c in (fg, bg, toward)):
+            raise StyleError("legible needs three #rrggbb colours")
+        for step in range(21):  # The fewest twentieths toward the fourth colour that reach the ratio.
+            c = _hex(_mix(_rgb(toward), _rgb(fg), step / 20))
+            if _ratio(_rgb(c), _rgb(bg)) >= want:
+                return c
+        return toward.lower()
     if "pick" in value:
         key, table = value["pick"]
         got = _get(doc, key)
@@ -378,6 +404,23 @@ def _test(doc, test):
 def _rgb(hex_):
     n = int(hex_[1:], 16)
     return n >> 16, (n >> 8) & 255, n & 255
+
+
+def _mix(top, under, amount):
+    return [round(x * amount + y * (1 - amount)) for x, y in zip(top, under)]
+
+
+def _hex(rgb):
+    return "#" + "".join(f"{v:02x}" for v in rgb)
+
+
+def _ratio(a, b):
+    """The WCAG contrast ratio of two colours."""
+    def lum(c):
+        lin = [v / 255 / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in c]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    x, y = lum(a), lum(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
 
 
 def _num(n):

@@ -68,6 +68,12 @@
         "setting": {
           "$ref": "urn:synapse-hud:node#/$defs/name"
         },
+        "shows": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "What the entry shows as its current value when it changes no setting; {label} and {dock} are filled."
+        },
         "minimum": {
           "type": "number"
         },

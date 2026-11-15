@@ -13,7 +13,8 @@
     "label": "Move to dock",
     "icon": "icon.dock",
     "tip": "Moves the button with its action, menu and permissions.",
-    "behaviour": "behaviour.move_to_dock"
+    "behaviour": "behaviour.move_to_dock",
+    "shows": "{dock}"
   },
   "settings": {},
   "permissions": []

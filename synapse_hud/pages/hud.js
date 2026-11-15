@@ -37,7 +37,8 @@
     var k = e.target.closest(".key");
     clearTimeout(hoverTimer);
     if (!k || local.menu) return;
-    hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, 450);
+    var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
+    hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
   });
   hud.addEventListener("pointerleave", function () {
     clearTimeout(hoverTimer);
