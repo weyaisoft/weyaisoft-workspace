@@ -305,7 +305,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const reverifyIdEarly = reverifyProvider(accounts, publicConfig);
   const methods = identityMethods({
     accounts,
-    authenticator: userResult.user?.secondFactor?.authenticator === true,
+    // A leftover factor restricts nothing while two-step sign-in is off (review 16 section 17 point 13).
+    authenticator: publicConfig.secondFactor?.enabled === true && userResult.user?.secondFactor?.authenticator === true,
     passkey: passkeyOffered,
     emailAuth,
     provider: reverifyIdEarly === null ? null : { label: labelOf(reverifyIdEarly), index: placeOf(reverifyIdEarly) },

@@ -124,7 +124,8 @@ function HostDialog({
   const providerIndex = providerId === null ? -1 : publicConfig.providers.findIndex((provider) => provider.id === providerId);
   const methods = identityMethods({
     accounts,
-    authenticator: user?.secondFactor?.authenticator === true,
+    // A leftover factor restricts nothing while two-step sign-in is off (review 16 section 17 point 13).
+    authenticator: publicConfig.secondFactor?.enabled === true && user?.secondFactor?.authenticator === true,
     passkey: publicConfig.passkeys && supported && passkeys.passkeys.length > 0,
     emailAuth: publicConfig.emailAuth,
     provider: providerId === null ? null : { label: publicConfig.providers[providerIndex]?.label ?? providerId, index: providerIndex },

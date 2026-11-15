@@ -418,7 +418,8 @@ function DeleteZone({ inDialog, resume, onResumed, onDeleted }: DeleteZoneProps)
   const providerChoice = providerId === null ? null : { label: providerLabel, index: config.providers.findIndex((provider) => provider.id === providerId) };
   // A person with an authenticator confirms in place with it, a backup code or a passkey, never the provider, which the
   // server refuses for them (review 16 section 8), as in UserProfile.
-  const twoStep = user?.secondFactor?.authenticator === true;
+  // A leftover factor restricts nothing while two-step sign-in is off (section 17 point 13).
+  const twoStep = config.secondFactor?.enabled === true && user?.secondFactor?.authenticator === true;
   const retry = useRef<() => void>(() => undefined);
   const codeConfirm = useIdentityConfirm({
     methods: { passkey: passkeyOffered, password: null, provider: null, code: null, secondFactor: true },

@@ -127,7 +127,8 @@ function PanelBody({ me, mayReturn }: { readonly me: string; readonly mayReturn:
   const text = useAdminText();
   const myself = useUser().user;
   const myAccounts = myself?.accounts;
-  const mySecondFactor = myself?.secondFactor?.authenticator === true;
+  // A leftover factor restricts nothing while two-step sign-in is off (review 16 section 17 point 13).
+  const mySecondFactor = publicConfig.secondFactor?.enabled === true && myself?.secondFactor?.authenticator === true;
   // The signed-in admin's own passkeys: a confirmation offers one when there is one this browser can use.
   const myPasskeys = usePasskeys();
   const [supported, setSupported] = useState(false);

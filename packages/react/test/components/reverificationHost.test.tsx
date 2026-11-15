@@ -44,13 +44,13 @@ async function type(element: Element | null, value: string): Promise<void> {
 }
 
 /** The real provider around a component that wraps fn; returns the wrapped call. */
-async function provided<Result>(fn: () => Promise<Result>, options: Parameters<typeof useReverification>[1] = {}): Promise<() => Promise<Result>> {
+async function provided<Result>(fn: () => Promise<Result>, options: Parameters<typeof useReverification>[1] = {}, publicConfig: PublicConfig = NOTES): Promise<() => Promise<Result>> {
   let wrapped: (() => Promise<Result>) | undefined;
   function Probe(): ReactNode {
     wrapped = useReverification(fn, options);
     return null;
   }
-  await mountProvided(() => createElement(Probe), { publicConfig: NOTES, initialState: signedIn(makeToken({ ttl: 300 })) });
+  await mountProvided(() => createElement(Probe), { publicConfig, initialState: signedIn(makeToken({ ttl: 300 })) });
   if (wrapped === undefined) throw new Error("test: the hook did not run");
   return wrapped;
 }
@@ -103,6 +103,22 @@ describe("the provider's confirm-identity dialog", () => {
     expect(result).toBe(REFUSED);
     expect(fn).toHaveBeenCalledTimes(1);
   });
+  // Regression: a leftover factor with two-step sign-in off offered only the authenticator and a backup code, whose
+  // route is not mounted then, so the person could not confirm (review 16 section 17 point 13).
+  it("with two-step sign-in off, a leftover authenticator restricts nothing: the provider is offered", async () => {
+    const fn = vi.fn(async () => REFUSED);
+    const { secondFactor: _off, ...off } = NOTES;
+    const wrapped = await provided(fn, {}, off);
+    api.current.on("GET", "/me", me({ authenticator: true, backupCodesRemaining: 9, enabledAt: NOW - 86_400_000 }));
+    await act(async () => {
+      void wrapped();
+    });
+    await settle();
+    const offered = choiceButtons().map((button) => text(button));
+    expect(offered).not.toContain(en.useAuthenticatorApp);
+    expect(offered.some((label) => label.includes("GitHub"))).toBe(true);
+  });
+
   it("does not take a token for another session from the answer, and refreshes instead", async () => {
     const fn = vi.fn<() => Promise<unknown>>().mockResolvedValueOnce(REFUSED).mockResolvedValueOnce({ ok: true, value: "done" });
     const wrapped = await provided(fn);
