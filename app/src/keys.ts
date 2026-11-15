@@ -256,7 +256,10 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (!progress.size) history = []
     if (preview && !live.has(identity(preview.use))) cancelPreview()
   }
+  let pointerFocused: HTMLElement | undefined
+  const keyboardInUse = () => { if (pointerFocused) delete pointerFocused.dataset.pointerFocus; pointerFocused = undefined }
   function focus(event: FocusEvent) {
+    if (event.target !== pointerFocused) keyboardInUse()
     const id = owner(event.target)
     if (id && event.target !== elements.get(id) && !focusStop(event.target)) { elements.get(id)!.focus(); return }
     if (state.focused !== id) { state.focused = id; cancelPreview(); cancelPress(); rescope() }
@@ -278,6 +281,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (leaving && event.relatedTarget === null) cancelPress()
   }
   function keydown(event: KeyboardEvent) {
+    keyboardInUse()
     if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
     const name = key(event)
     if (!name) return
@@ -354,7 +358,11 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (!id || event.button !== 0) return
     // The pointer is on the capsule already, so taking focus never scrolls: a scroll here would move the control under the
     // pointer between press and release, and the click would miss it (goal 7's rollback rows in a long History list).
-    elements.get(id)!.focus({ preventScroll: true })
+    // Focus taken for a click says where keys go, not that the keyboard is in use, yet browsers count a script's focus
+    // as keyboard focus; data-pointer-focus keeps the focus ring (style.css) off until a key is pressed or focus leaves.
+    pointerFocused = elements.get(id)!
+    pointerFocused.dataset.pointerFocus = ''
+    pointerFocused.focus({ preventScroll: true })
     const uses = active().filter(use => use.binding.trigger.kind === 'long_press')
     if (uses.length > 1) { clash(uses); return }
     const use = uses[0]
