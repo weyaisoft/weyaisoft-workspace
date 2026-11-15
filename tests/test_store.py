@@ -57,6 +57,10 @@ class StoreAndKinds(unittest.TestCase):
             with self.subTest(name), self.assertRaises(RecordInvalid):
                 self.store.create(record)
         self.assertIsNone(self.store.get("button.t3"))
+        kind = self.store.kind("button")  # Deleting a kind other kinds refer to is refused (no button nodes yet).
+        with self.assertRaises(RecordInvalid):
+            self.store.delete("kind.button", kind["revision"])
+        self.assertEqual(self.store.check(), [])
         kind = self.store.kind("button")  # A kind change that would break a stored node is refused too.
         self.store.create(BUTTON)
         tighter = json.loads(json.dumps(kind["fields"]))

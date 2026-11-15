@@ -59,4 +59,4 @@ fields/schema/type: 5 is not one of ['array', 'boolean', 'integer', 'null', 'num
   enforced by the tree engine (IMP-0006, TST-0003).
 - The theme and skin kinds and their store come with IMP-0008; the other stores of REQ-0011 (layouts, programs,
   services, voices, lighting, text, modes, secrets) arrive with the kinds that fill them.
-- Validation uses the pinned `jsonschema` (ARC-0002); ARC-0004's text still says Ajv, left from the earlier stack.
+- Validation uses the pinned `jsonschema` (ARC-0002); ARC-0004's text was corrected from Ajv in review (revision 3).
