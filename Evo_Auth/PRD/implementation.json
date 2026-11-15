@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 100,
+  "revision": 101,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -870,8 +870,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0031",
@@ -2364,8 +2364,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "IMP-0007",
@@ -5562,8 +5562,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "IMP-0008",
@@ -19726,8 +19726,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0010",
@@ -20530,8 +20530,8 @@
         {
           "id": "ARC-0043",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0043 r4: the check's method-list rule follows the provider's method, and a provider that computes its secret asks for its own variables (records pass 27, review 15). Nothing this item states or builds changes."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "IMP-0011",
@@ -20840,8 +20840,8 @@
         {
           "id": "ARC-0043",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0043 r4: the check's method-list rule follows the provider's method, and a provider that computes its secret asks for its own variables (records pass 27, review 15). Nothing this item states or builds changes."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0049",
@@ -34001,8 +34001,8 @@
         {
           "id": "ARC-0093",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0093 r1: this task builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0093 r2: the operation's reason is a parameter, so a password reset or change can record credential_changed while the two removals keep credential_removed. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0048",
@@ -34019,8 +34019,8 @@
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: the reason credential_removed."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0036",
@@ -34037,8 +34037,8 @@
         {
           "id": "ARC-0022",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the self-service routes it changes."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0079",
@@ -36584,8 +36584,8 @@
         {
           "id": "REQ-0166",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: the hashing ruling that is subject to this spike."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "REQ-0167",
@@ -36596,8 +36596,8 @@
         {
           "id": "ARC-0100",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0100 r1: the hashing design whose speed on Convex this measures."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0100 r2: the iteration count is a constant of core and a stored hash above 2,000,000 is refused before deriving. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "ARC-0101",
@@ -36626,10 +36626,10 @@
     },
     {
       "id": "IMP-0101",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4 step 2: email sending, challenges, codes and links in core, storage, the three adapters and the routes",
-      "description": "Builds: ARC-0094, ARC-0095, ARC-0096 and ARC-0097 (review 15 section 1), and the part of ARC-0099 that sign-in by code needs (REQ-0158 to REQ-0162, REQ-0165). The email.sender and email.templates config rows and the message builder with its templates; sending after commit with email.send_failed; memorySender in @evo-auth/core/testing; the emailChallenges table on the in-memory adapter, the Convex component and the SQLite adapter with SCHEMA_VERSION 4 and its migration step, the contract cases and the sweep; the code and link hashing with its own HKDF label; the sealed __Host-evo_email cookie; the challenge operations with the attempts rule; /email/sign-in/code, /email/verify and /email/verify-link with the email_send and email_recipient buckets; normalizeEmail and the email account that a verified sign-in challenge finds or makes; and the invitation message to an address, sent after commit, which counts against the buckets. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0088 (schema version 3 comes first), IMP-0096. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, storage, handler, config, public-config, cookies, testing), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 3 file migrated to 4; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies and keys. Tests it writes: TST-0156, TST-0157, TST-0158.",
+      "description": "Builds: ARC-0094, ARC-0095, ARC-0096 and ARC-0097 (review 15 section 1), and the part of ARC-0099 that sign-in by code needs (REQ-0158 to REQ-0162, REQ-0165). The email.sender and email.templates config rows and the message builder with its templates, expiresAt present on every type but existing_account_notice; sending after commit with email.send_failed; memorySender in @evo-auth/core/testing; the emailChallenges table on the in-memory adapter, the Convex component and the SQLite adapter with SCHEMA_VERSION 4 and its migration step, the contract cases and the sweep; the code and link hashing with its own HKDF label; the sealed __Host-evo_email cookie; the challenge operations with the attempts rule and the voiding of every earlier unused challenge of the same purpose and address in the operation that creates a new one; /email/sign-in/code, /email/verify and /email/verify-link with the email_send and email_recipient buckets; normalizeEmail and the email account that a verified sign-in challenge finds or makes, made only when emailAuth.signUp is true and with no password (with signUp false an unknown address gets the answer a known one gets and no mail); and the invitation message to an address, sent after commit, which counts against the buckets. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0088 (schema version 3 comes first), IMP-0096. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, storage, handler, config, public-config, cookies, testing), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 3 file migrated to 4; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, sessions, cookies and keys. Tests it writes: TST-0156, TST-0157, TST-0158.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -36713,8 +36713,8 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the sender, the message and sending after commit."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0159",
@@ -36725,56 +36725,56 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the code, link, cookie and completion."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0161",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0161 r1: the two buckets and the attempts limit."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0161 r2: the recipient limit caps how often someone can void another person's code. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0162",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0162 r1: the invitation message to an address."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: the normalising and the email account a verified sign-in finds or makes; sign-up and adding an address come with IMP-0103."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0094 r1: the sender, templates, memorySender and the mailbox page's source."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0095",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0095 r1: the challenge, hashes, cookie and completion."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0096",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0096 r1: the table, the three adapters and version 4."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0097",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0097 r1: the three routes and the buckets."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0097 r2: with signUp false the code route sends no mail for an unknown address. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0099",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0099 r1: normalising and the provider email row; the rest of it comes with IMP-0103."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0099 r2: a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0088",
@@ -36794,15 +36794,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the task now names expiresAt present on every message type but existing_account_notice, the voiding of earlier unused challenges in the creating operation, and the unknown-address rule by emailAuth.signUp."
         }
       ]
     },
     {
       "id": "IMP-0102",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4 step 2 (React): SignIn's email field, code step and link landing, the examples' mailbox page, and the three-browser cases",
-      "description": "Builds: ARC-0104 for REQ-0163 and the mailbox page of ARC-0094 (review 15 sections 1 and 2, React). The mockups first: PRD/mockups/REQ-0163.html draws SignIn's email field, code step and link landing, and the examples' development mailbox page, in the approved look; the lead sets the requirement's mockup field, shows it to the owner and the build follows it. Then SignIn's email field and code step, the link landing with its button and the other-browser message, the removal of evo_email_link from the address bar, the development-only mailbox page in both examples, each to its mockup, and the three-browser cases that read codes from the mailbox page in all three engines. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0101, IMP-0087. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, PRD/mockups/REQ-0163.html (new), docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in and handles the link token in the browser. Tests it writes: TST-0159, TST-0160, TST-0161.",
+      "description": "Builds: ARC-0104 for REQ-0163 and the mailbox page of ARC-0094 (review 15 sections 1 and 2, React). The mockups first: PRD/mockups/REQ-0163.html draws SignIn's email field, code step and link landing, and the examples' development mailbox page, in the approved look; the lead sets the requirement's mockup field, shows it to the owner and the build follows it. Then SignIn's email field and code step, the link landing with its button and the other-browser message, the removal of evo_email_link from the address bar, OrganizationProfile's invitation form with its optional address field shown only when publicConfig says a sender is configured (ARC-0104, REQ-0162), the development-only mailbox page in both examples, each to its mockup, and the three-browser cases that read codes from the mailbox page in all three engines. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0101, IMP-0087. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, PRD/mockups/REQ-0163.html (new), docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in and handles the link token in the browser. Tests it writes: TST-0159, TST-0160, TST-0161.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -36893,32 +36897,38 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the development mailbox page is built here."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0104",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0104 r1: SignIn's steps and the link landing."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0104 r2: OrganizationProfile's invitation form gets the optional address field. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0094 r1: the mailbox page that lists memorySender's messages."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0101 r1: the routes and the cookie the screens call."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0101 r2: the task names expiresAt, the voiding of earlier challenges and the unknown-address rule. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0087",
           "relation": "depends_on",
           "reviewed_revision": 3,
           "review_note": "Read IMP-0087 r3: passkeys in React, the latest change to SignIn this adds to."
+        },
+        {
+          "id": "REQ-0162",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item builds, verifies or serves it, so the link is added in the same pass."
         }
       ],
       "evidence": [],
@@ -36926,15 +36936,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the task now builds OrganizationProfile's invitation form with its optional address field, shown only when a sender is configured, and implements REQ-0162 for it."
         }
       ]
     },
     {
       "id": "IMP-0103",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4 step 3: email and password in core, storage, the three adapters and the routes",
-      "description": "Builds: ARC-0098, the rest of ARC-0099, ARC-0100, ARC-0101, ARC-0102 and ARC-0103 (review 15 section 2; REQ-0164 to REQ-0169). The emailAuth and password config rows and the public config field; the pepper variable in fromEnv, evo-auth init, evo-auth-server init and evo-auth check; sign-up with a pending challenge that creates nothing until verified; hashPassword and verifyPassword with the dummy hash and rehash on sign-in; checkPassword with the Pwned Passwords check; the passwords table on all three adapters with SCHEMA_VERSION 5 and its migration step, the contract cases and the failure and disable operations; the routes /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change, /email/add and /email/add/verify; the three buckets; reset and change ending the user's other sessions; the audit events; and the admin read's password state. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0100 (the spike's result comes first and is read with the author if Convex is slow), IMP-0101. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, passwords, storage, handler, config, public-config, cli, admin, revoke), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 4 file migrated to 5; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, passwords, sessions and keys; the security finding is never dismissed as an edge case. Tests it writes: TST-0162, TST-0163, TST-0164, TST-0165, TST-0166.",
+      "description": "Builds: ARC-0098, the rest of ARC-0099, ARC-0100, ARC-0101, ARC-0102 and ARC-0103 (review 15 section 2; REQ-0164 to REQ-0169). The emailAuth and password config rows (every boolean false until set, the password settings applying only when emailAuth.password is true) and the public config field; the pepper variable in fromEnv, evo-auth init, evo-auth-server init and evo-auth check; sign-up with a pending challenge that creates nothing until verified; hashPassword and verifyPassword with the count fixed at 600,000 in core and never a setting, the refusal of a stored hash whose count is above 2,000,000, the dummy hash and rehash on sign-in; checkPassword with the Pwned Passwords check; the passwords table on all three adapters with SCHEMA_VERSION 5 and its migration step, the contract cases and the failure and disable operations; the routes /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change, /email/add and /email/add/verify; the three buckets; reset and change ending the user's other sessions with the new revoke reason credential_changed (added to the audit writer's list, ARC-0014, and passed as the reason of ARC-0093's operation); the audit events; and the admin read's password state. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0100 (the spike's result comes first and is read with the author if Convex is slow), IMP-0101. Paths it may change: packages/core/src/** except src/providers/**, src/hub/** and src/passkeys/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (email, passwords, storage, handler, config, public-config, cli, admin, revoke), pnpm test:convex and pnpm test:server test/storage test/server pass, including runStorageContract on all three adapters and a version 4 file migrated to 5; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in, passwords, sessions and keys; the security finding is never dismissed as an edge case. Tests it writes: TST-0162, TST-0163, TST-0164, TST-0165, TST-0166.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -37019,20 +37033,20 @@
         {
           "id": "REQ-0164",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0164 r1: the module, the config and publicConfig."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: one account per verified address, sign-up and adding an address."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0166",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: hashing, the pepper and the format."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0167",
@@ -37049,26 +37063,26 @@
         {
           "id": "REQ-0169",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: the flows, other sessions ending, the events."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0098",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0098 r1: the config rows, the pepper and the public field."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0098 r2: the password settings apply only when emailAuth.password is true, and publicConfig gains a boolean for whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0099",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0099 r1: sign-up and adding an address on top of IMP-0101's account code."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0099 r2: a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0100",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0100 r1: the hashing design."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0100 r2: the iteration count is a constant of core and a stored hash above 2,000,000 is refused before deriving. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0101",
@@ -37085,8 +37099,8 @@
         {
           "id": "ARC-0103",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0103 r1: the routes, session ending and events."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0103 r2: a reset and a change record credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0100",
@@ -37097,8 +37111,8 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0101 r1: the challenges, codes and links that sign-up, reset and adding an address reuse."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0101 r2: the task names expiresAt, the voiding of earlier challenges and the unknown-address rule. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -37106,6 +37120,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the task now names the iteration count fixed in core and the 2,000,000 refusal, the new revoke reason credential_changed for a reset and a change, and the emailAuth defaults and the password settings' scope."
         }
       ]
     },
@@ -37211,20 +37229,20 @@
         {
           "id": "ARC-0104",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0104 r1: the React and admin design for these screens."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0104 r2: OrganizationProfile's invitation form gets the optional address field. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: the routes and the admin read these screens call."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0102 r1: SignIn's email field and code step, which this adds to."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0102 r2: the task builds OrganizationProfile's invitation form field. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -37372,10 +37390,10 @@
     },
     {
       "id": "IMP-0106",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4 step 4: the six OpenID Connect presets with their fakes, marks and the check against the live documents",
-      "description": "Builds: ARC-0107, and its share of ARC-0109 and ARC-0110 (REQ-0173, REQ-0175). microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(), each a root export of core, with its endpoints written in code, its credentials, the settings of review 15 section 3 and every item marked confirm settled from the provider's own documentation with the source recorded; one fake provider mode per preset that reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint) and a sign-in test per preset that checks the mapped profile; each brand's official mark downloaded from the brand's own page, its usage rules read, and shipped unmodified as a data URI of at most 8 KB, or the letter tile with the source and the rule recorded in TRADEMARKS.md and beside the constant in logos.ts; and evo-auth check run against the real discovery documents of the six, with the result written into the task's hand-over. Build order (review 15 section 4, REQ-0176): IMP-0105 to IMP-0107 (gap 5) touch provider files only and run alongside IMP-0100 to IMP-0104; the machinery IMP-0105 comes before the presets IMP-0106 and IMP-0107, which do not depend on each other. Depends on: IMP-0105. Paths it may change: packages/core/src/providers/**, packages/core/test/**, TRADEMARKS.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core test/providers passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the security-sensitive machinery was reviewed with IMP-0105 and the author rated each preset's map as a normal review (review 15 section 3). Tests it writes: TST-0172, TST-0173 and TST-0174 for the six marks. TST-0176, the owner's check, is his own and blocks nothing.",
+      "description": "Builds: ARC-0107, and its share of ARC-0109 and ARC-0110 (REQ-0173, REQ-0175). microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(), each a root export of core, with its endpoints written in code, its credentials, the settings of review 15 sections 3 and 5 (Microsoft's tid rule per tenant option, Apple's team id and key id as options) and every item marked confirm settled from the provider's own documentation with the source recorded; one fake provider mode per preset that reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint) and a sign-in test per preset that checks the mapped profile; each brand's official mark downloaded from the brand's own page, its usage rules read, and shipped unmodified as a data URI of at most 8 KB, or the letter tile with the source and the rule recorded in TRADEMARKS.md and beside the constant in logos.ts; and evo-auth check run against the real discovery documents of the six, with the result written into the task's hand-over. It also builds the two things IMP-0105 left to it (ARC-0043): the credential names a provider that computes its secret asks for, which for apple() are EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, with the credentials reader returning the client id and the private key under those names and naming a missing one by its own name, in fromEnv, createAuth and evo-auth check; and evo-auth check for an issuer that the discovery document gives as a template, as Microsoft's does. Build order (review 15 section 4, REQ-0176): IMP-0105 to IMP-0107 (gap 5) touch provider files only and run alongside IMP-0100 to IMP-0104; the machinery IMP-0105 comes before the presets IMP-0106 and IMP-0107, which do not depend on each other. Depends on: IMP-0105. Paths it may change: packages/core/src/providers/**, packages/core/src/secrets/**, packages/core/src/cli/** and packages/core/src/config/** (for the two things above only), packages/core/test/**, TRADEMARKS.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, docs/reference/**. Done when: pnpm test:core for the folders it changes (providers, secrets, cli-check, config) passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the security-sensitive machinery was reviewed with IMP-0105 and the author rated each preset's map as a normal review (review 15 section 3). Tests it writes: TST-0172, TST-0173 and TST-0174 for the six marks. TST-0176, the owner's check, is his own and blocks nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -37460,8 +37478,8 @@
         {
           "id": "REQ-0173",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: the six presets and their quirks."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0175",
@@ -37472,8 +37490,8 @@
         {
           "id": "ARC-0107",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0107 r1: the six presets' settings."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0107 r2: microsoft()'s tid rule per tenant option, and Apple's team id and key id options. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0109",
@@ -37492,6 +37510,12 @@
           "relation": "depends_on",
           "reviewed_revision": 2,
           "review_note": "Read IMP-0105 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
+        },
+        {
+          "id": "ARC-0043",
+          "relation": "implements",
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. This item builds, verifies or serves it, so the link is added in the same pass."
         }
       ],
       "evidence": [],
@@ -37499,6 +37523,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 step 4 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the task now includes the two things IMP-0105 left to it: the credential names a provider that computes its secret asks for, in fromEnv, createAuth and evo-auth check, and evo-auth check for an issuer the discovery document gives as a template; its paths gain src/secrets, src/cli and src/config for those two things only; and it carries section 5's Microsoft tid rule and Apple's options."
         }
       ]
     },
@@ -37636,10 +37664,10 @@
     },
     {
       "id": "IMP-0108",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 15 section 4: the guides for email sending, codes and links, email and password, and the ten providers",
-      "description": "Builds the guides for ARC-0094, ARC-0095, ARC-0100, ARC-0105, ARC-0107 and ARC-0108 as built (REQ-0158, REQ-0160, REQ-0166, REQ-0172, REQ-0173, REQ-0174). docs/email.md (new): the sender, with an example for a plain function and for a Convex action, the message and its types, memorySender and the development mailbox page, the limits, what stays out, and the plain statement that signing in by email code is not NIST-grade (NIST SP 800-63B-4: email shall not be used for out-of-band authentication) and why it is offered. docs/email-password.md (new): the emailAuth and password settings, the 15-character default, the breached-password check and what happens when the service is unreachable, throttling and the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, the spike's result on Convex, and what stays out. docs/providers.md: the ten presets with their variables and options, Apple's team key and paid membership, Microsoft's tenant, the confirm items and their sources, and that nothing is discovered at run time. docs/security-model.md, docs/configuration.md, docs/command-line.md (the pepper in init), docs/server.md, docs/convex.md and docs/upgrading.md (SQLite schema versions 4 and 5) say what changed. Depends on: IMP-0101, IMP-0103, IMP-0106, IMP-0107. Paths it may change: docs/email.md (new), docs/email-password.md (new), docs/providers.md, docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/server.md, docs/convex.md, docs/upgrading.md. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0177.",
+      "description": "Builds the guides for ARC-0094, ARC-0095, ARC-0100, ARC-0105, ARC-0107 and ARC-0108 as built (REQ-0158, REQ-0160, REQ-0166, REQ-0172, REQ-0173, REQ-0174). docs/email.md (new): the sender, with an example for a plain function and for a Convex action, the message and its types, memorySender and the development mailbox page, the limits, what stays out, and the plain statement that signing in by email code is not NIST-grade (NIST SP 800-63B-4: email shall not be used for out-of-band authentication) and why it is offered. docs/email-password.md (new): the emailAuth and password settings, the 15-character default, the breached-password check and what happens when the service is unreachable, throttling and the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, the spike's result on Convex, and what stays out. docs/providers.md: the ten presets with their variables and options, Apple's team key and paid membership, Microsoft's tenant, the confirm items and their sources, and that nothing is discovered at run time. docs/security-model.md, docs/configuration.md, docs/command-line.md (the pepper in init), docs/server.md, docs/convex.md and docs/upgrading.md (SQLite schema versions 4 and 5) say what changed. Review 15 section 5 adds to the guides: docs/email.md says what a code or link does for an unknown address with signUp false (the same answer and no mail) and with signUp true (the sign-up, with no password), that a new code voids the earlier unused ones for that address and purpose, that expiresAt is absent only on existing_account_notice, and that the invitation form's optional address field shows only when email.sender is configured and is delivery only; docs/email-password.md says that every emailAuth boolean defaults to false, that the password settings apply only when emailAuth.password is true, that the iteration count is fixed by core at 600,000 and never a setting and a stored hash above 2,000,000 is refused, and that a reset or change ends the other sessions with the reason credential_changed; docs/providers.md says Microsoft's tid rule for each tenant option and that Apple's team id and key id are options while its client id and private key are variables. Depends on: IMP-0101, IMP-0103, IMP-0106, IMP-0107. Paths it may change: docs/email.md (new), docs/email-password.md (new), docs/providers.md, docs/security-model.md, docs/configuration.md, docs/command-line.md, docs/server.md, docs/convex.md, docs/upgrading.md. Done when: pnpm check:docs and pnpm check:snippets pass, and each statement named above can be found in its guide. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security statements included. Test it feeds: TST-0177.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -37725,20 +37753,20 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the sender guide."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the NIST statement the docs must make plainly."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0166",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: the pepper and the consequence of replacing it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0172",
@@ -37749,8 +37777,8 @@
         {
           "id": "REQ-0173",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: the six OpenID Connect presets' guide."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0174",
@@ -37761,20 +37789,20 @@
         {
           "id": "ARC-0094",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0094 r1: what the sender guide describes."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0095",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0095 r1: what the code and link guide describes."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0100",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0100 r1: the hashing and pepper guide."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0100 r2: the iteration count is a constant of core and a stored hash above 2,000,000 is refused before deriving. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0105",
@@ -37785,8 +37813,8 @@
         {
           "id": "ARC-0107",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0107 r1: the six presets' settings."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0107 r2: microsoft()'s tid rule per tenant option, and Apple's team id and key id options. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0108",
@@ -37797,20 +37825,20 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0101 r1: what the email guide documents."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0101 r2: the task names expiresAt, the voiding of earlier challenges and the unknown-address rule. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: what the password guide documents."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0106 r1: the six presets as built."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0106 r2: the task takes over the credential names and the templated-issuer check from IMP-0105. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0107",
@@ -37824,6 +37852,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 4 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the guides now also say what section 5 settled: the unknown-address rule by signUp, a new code voiding the earlier ones, expiresAt, the invitation form's field, the emailAuth defaults, the iteration count and its bound, credential_changed, Microsoft's tid rule and Apple's options."
         }
       ]
     },
@@ -37908,8 +37940,8 @@
         {
           "id": "REQ-0166",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: the hashing scheme this settles on Convex."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. Built behaviour is unchanged; nothing to change here."
         },
         {
           "id": "REQ-0167",
@@ -37950,10 +37982,10 @@
     },
     {
       "id": "TST-0156",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Email sender: sending after commit, a failing sender, the content rules and memorySender",
-      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0158 and REQ-0159 (ARC-0094). How: run each flow that sends (sign-in code, an invitation to an address) with memorySender and with a sender that throws; read each built-in message; override one template field. Passes when: the sender is called only after the operation has committed (a failure in the operation sends nothing); a throwing sender logs email.send_failed without a code, token or URL and the route answers as it does on success; every type has a text part and an html part; no subject holds the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no image or pixel is in any message; templates[type] replaces only the field it names; memorySender returns the captured messages and the configuration without email.sender is refused where emailAuth needs it. Written by IMP-0101.",
+      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0158 and REQ-0159 (ARC-0094). How: run each flow that sends (sign-in code, an invitation to an address) with memorySender and with a sender that throws; read each built-in message; override one template field. Passes when: the sender is called only after the operation has committed (a failure in the operation sends nothing); a throwing sender logs email.send_failed without a code, token or URL and the route answers as it does on success; every type has a text part and an html part, and expiresAt is present on all of them but existing_account_notice, where it is absent; no subject holds the code; a display name with markup is escaped in the html; every link starts with the app's signInUrl or the invitation page; no image or pixel is in any message; templates[type] replaces only the field it names; memorySender returns the captured messages and the configuration without email.sender is refused where emailAuth needs it. Written by IMP-0101.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -38037,8 +38069,8 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: sending after commit, the failure rule and memorySender."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0159",
@@ -38049,8 +38081,8 @@
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0101 r1: the task that builds the sender and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0101 r2: the task names expiresAt, the voiding of earlier challenges and the unknown-address rule. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -38058,15 +38090,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): Passes when gains: expiresAt present on every message type but existing_account_notice. Written by IMP-0101, not started."
         }
       ]
     },
     {
       "id": "TST-0157",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Email challenges: the table on three adapters, SQLite version 3 to 4, and hashes only",
-      "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0160 at the storage layer (ARC-0096). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 3 SQLite file holding users, sessions and organisations; make challenges and read every row and index. Passes when: the unique refusal on a repeated linkHash and the reads through by_linkHash, by_emailLower and by_expiresAt hold on all three; the attempts counter and the sweep behave the same on all three; the version 3 file is backed up and migrated to 4 with its rows intact and the table present; no row holds a code, a link token or a URL, only the two hashes. Written by IMP-0101.",
+      "description": "Layer: the storage contract and the server's migrations. Proves: REQ-0160 at the storage layer (ARC-0096). How: run runStorageContract with the new cases on the in-memory adapter, the Convex component and the SQLite adapter; open a version 3 SQLite file holding users, sessions and organisations; make challenges and read every row and index. Passes when: the unique refusal on a repeated linkHash and the reads through by_linkHash, by_emailLower and by_expiresAt hold on all three; the attempts counter, the voiding of earlier unused rows of one purpose and address by a new row, and the sweep behave the same on all three; the version 3 file is backed up and migrated to 4 with its rows intact and the table present; no row holds a code, a link token or a URL, only the two hashes. Written by IMP-0101.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -38150,14 +38186,14 @@
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: storing only hashes, and the attempts and expiry the table serves."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0101 r1: the task that builds the table and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0101 r2: the task names expiresAt, the voiding of earlier challenges and the unknown-address rule. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -38165,15 +38201,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): Passes when gains: a new row voids the earlier unused rows of the same purpose and address, on all three adapters. Written by IMP-0101, not started."
         }
       ]
     },
     {
       "id": "TST-0158",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Email codes and links: sign-in, the binding, reuse, expiry, five wrong codes, the limits and invitations to an address",
-      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0160, REQ-0161 and REQ-0162 (ARC-0095, ARC-0097). How: drive the routes with memorySender: ask for a code, sign in with the code, with the link's token through /email/verify-link with and without the __Host-evo_email cookie, with a cookie of another challenge; reuse a code and a link; move the clock past 10 minutes; send five wrong codes then the right one; ask 11 times from one client address and 6 times for one normalised address; ask for a known and an unknown address; create an invitation with an address; read every table row, log line, auth event and job argument. Passes when: the code and the link each sign in once and create a session as a provider sign-in does (new session id, the replaced session revoked, sign_in recorded); a link without the matching cookie signs nobody in and answers the other-browser result; reuse and expiry are refused; the fifth wrong code voids the challenge and the right code then fails; the eleventh send from one address and the sixth to one recipient are refused; the known and the unknown address take the same code path and get the same answer; the invitation message reaches memorySender with the link and the address plays no part in acceptance; nothing stored, logged, recorded or queued holds a code, a token or a URL. Written by IMP-0101.",
+      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0160, REQ-0161 and REQ-0162 (ARC-0095, ARC-0097). How: drive the routes with memorySender: ask for a code, sign in with the code, with the link's token through /email/verify-link with and without the __Host-evo_email cookie, with a cookie of another challenge; reuse a code and a link; move the clock past 10 minutes; send five wrong codes then the right one; ask 11 times from one client address and 6 times for one normalised address; ask for a known and an unknown address, with signUp false and with signUp true; ask twice for one address and purpose, once from each of two browser contexts; create an invitation with an address; read every table row, log line, auth event and job argument. Passes when: the code and the link each sign in once and create a session as a provider sign-in does (new session id, the replaced session revoked, sign_in recorded); a link without the matching cookie signs nobody in and answers the other-browser result; reuse and expiry are refused; the fifth wrong code voids the challenge and the right code then fails; the eleventh send from one address and the sixth to one recipient are refused; the known and the unknown address take the same code path and get the same answer, and with signUp false no message is sent for the unknown one; with signUp true verifying a code for an unknown address creates the user, the email account and a session and no password row; a second request for one address and purpose voids the first code and link, which then get the generic refusal whichever browser asked, and the cookie names the newest; the invitation message reaches memorySender with the link and the address plays no part in acceptance; nothing stored, logged, recorded or queued holds a code, a token or a URL. Written by IMP-0101.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -38257,26 +38297,26 @@
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the code, link, binding, reuse, expiry and attempts."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0161",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0161 r1: the two buckets and the attempts limit."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0161 r2: the recipient limit caps how often someone can void another person's code. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0162",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0162 r1: the invitation sent to an address."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0101",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0101 r1: the task that builds the flows and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0101 r2: the task names expiresAt, the voiding of earlier challenges and the unknown-address rule. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -38284,15 +38324,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): How and Passes when gain: a second request voiding the first code and link whichever browser asked, and the unknown address with signUp false and with signUp true. Written by IMP-0101, being built."
         }
       ]
     },
     {
       "id": "TST-0159",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "SignIn email step, code step and link landing in React",
-      "description": "Layer: React's component tests. Proves: REQ-0163 (ARC-0104). How: render SignIn with publicConfig emailAuth on and off; type an address and a code; load the page with evo_email_link in the address; press the button; render the other-browser result. Passes when: the email field and code step show only when emailAuth says so; loading with evo_email_link shows the button and nothing is sent until it is pressed; the token is removed from the address bar on load; the button sends the token in a POST body; the other-browser result shows its message; an older publicConfig without emailAuth shows the screen as before. Written by IMP-0102.",
+      "description": "Layer: React's component tests. Proves: REQ-0163 and the invitation form of REQ-0162 (ARC-0104). How: render SignIn with publicConfig emailAuth on and off; type an address and a code; load the page with evo_email_link in the address; press the button; render the other-browser result; render OrganizationProfile's invitation form with a sender configured and without. Passes when: the email field and code step show only when emailAuth says so; loading with evo_email_link shows the button and nothing is sent until it is pressed; the token is removed from the address bar on load; the button sends the token in a POST body; the other-browser result shows its message; an older publicConfig without emailAuth shows the screen as before; the invitation form shows its optional address field only when publicConfig says a sender is configured, sends the address with the create request when it is filled and none when it is empty, and shows the link either way. Written by IMP-0102.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -38383,8 +38427,14 @@
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0102 r1: the task that builds the screens and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0102 r2: the task builds OrganizationProfile's invitation form field. This item is changed in the same pass to agree."
+        },
+        {
+          "id": "REQ-0162",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item builds, verifies or serves it, so the link is added in the same pass."
         }
       ],
       "evidence": [],
@@ -38392,6 +38442,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): How and Passes when gain: OrganizationProfile's invitation form shows its optional address field only when a sender is configured; it now also verifies REQ-0162. Written by IMP-0102, being built."
         }
       ]
     },
@@ -38485,8 +38539,8 @@
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the browser-level behaviour of codes and links."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0163",
@@ -38497,14 +38551,14 @@
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0102 r1: the task that builds the screens and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0102 r2: the task builds OrganizationProfile's invitation form field. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "TST-0158",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0158 r1: the core test that covers expiry and the cases a browser stack cannot reach."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0158 r2: How and Passes when gain a second request voiding the first, and the unknown address with signUp false and true. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -38611,14 +38665,14 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the development-only mailbox page."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0102",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0102 r1: the build whose screens are looked at."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0102 r2: the task builds OrganizationProfile's invitation form field. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -38725,20 +38779,20 @@
         {
           "id": "REQ-0165",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: the password row beside the email account."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0166",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: no hash appears in any view, webhook, log or event."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: the task that builds the table and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -38751,10 +38805,10 @@
     },
     {
       "id": "TST-0163",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Password hashing: the format, the pepper, rehash on sign-in, and the dummy hash",
-      "description": "Layer: core, on the in-memory adapter. Proves: REQ-0166 and the same-answer part of REQ-0168 (ARC-0100). How: hash a password and read the stored string; verify it; raise the iteration count and sign in; verify a value of another prefix; start with passwords on and no pepper; sign in with an unknown address and with a wrong password, counting calls to the verifier. Passes when: the stored string has the self-describing format with 600,000 iterations; a right password verifies and a wrong one does not; after the count is raised the next sign-in stores a new hash and the old one no longer differs in behaviour; another prefix fails the check; start-up without the pepper is refused naming EVO_AUTH_PASSWORD_PEPPER; an unknown address verifies against the dummy hash through the same code path and answers the same invalid_credentials as a wrong password (the code path is asserted, never timing). Written by IMP-0103.",
+      "description": "Layer: core, on the in-memory adapter. Proves: REQ-0166 and the same-answer part of REQ-0168 (ARC-0100). How: hash a password and read the stored string; verify it; raise the iteration count and sign in; verify a value of another prefix and values with counts of 2,000,000 and 2,000,001; start with passwords on and no pepper; sign in with an unknown address and with a wrong password, counting calls to the verifier. Passes when: the stored string has the self-describing format with 600,000 iterations and no setting changes the count; a stored hash whose count is above 2,000,000 is refused without deriving anything and one at 2,000,000 is read; a right password verifies and a wrong one does not; after the count is raised the next sign-in stores a new hash and the old one no longer differs in behaviour; another prefix fails the check; start-up without the pepper is refused naming EVO_AUTH_PASSWORD_PEPPER; an unknown address verifies against the dummy hash through the same code path and answers the same invalid_credentials as a wrong password (the code path is asserted, never timing). Written by IMP-0103.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -38839,8 +38893,8 @@
         {
           "id": "REQ-0166",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: PBKDF2, the pepper, the format and rehash."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0168",
@@ -38851,8 +38905,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: the task that builds the hashing and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -38860,15 +38914,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): How and Passes when gain: the count fixed at 600,000 with no setting, and a stored hash above 2,000,000 refused without deriving. Written by IMP-0103, not started."
         }
       ]
     },
     {
       "id": "TST-0164",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Email and password flows on every adapter: sign-up, sign-in, reset, change, adding an address, and other sessions ending",
-      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0164, REQ-0165 and REQ-0169 (ARC-0098, ARC-0099, ARC-0103). How: drive the routes with memorySender: sign up and read the stores before the code; verify the code; sign in with the password; sign up again with the same address; make a GitHub user and an email address that match; reset with two other sessions live; change the password signed in; add an address with and without reverification, one held by another user, then remove it; read the auth events, the webhook slot and publicConfig. Passes when: sign-up creates no user, account, password or session before the code and all four after it; an existing address gets the existing_account_notice and the same answer; the GitHub user and the email account stay two users; a reset ends the other sessions and signs in the completing browser; a change ends the others and keeps the caller's; an address held by another user is reported only after its code; Ada@Example.com and ada@example.com are one address and a.da@example.com another; sign_up, password_set, password_changed, password_reset, account_linked and account_unlinked (provider email) are recorded; a password change sends no webhook; publicConfig carries the emailAuth booleans and nothing of the password settings. Written by IMP-0103.",
+      "description": "Layer: core's handler on the in-memory adapter, and the Convex component. Proves: REQ-0164, REQ-0165 and REQ-0169 (ARC-0098, ARC-0099, ARC-0103). How: drive the routes with memorySender: sign up and read the stores before the code; verify the code; sign in with the password; sign up again with the same address; make a GitHub user and an email address that match; reset with two other sessions live; change the password signed in; add an address with and without reverification, one held by another user, then remove it; read the auth events, the webhook slot and publicConfig. Passes when: sign-up creates no user, account, password or session before the code and all four after it; an existing address gets the existing_account_notice and the same answer; the GitHub user and the email account stay two users; a reset ends the other sessions and signs in the completing browser; a change ends the others and keeps the caller's; both record session_revoked with the reason credential_changed; an address held by another user is reported only after its code; Ada@Example.com and ada@example.com are one address and a.da@example.com another; sign_up, password_set, password_changed, password_reset, account_linked and account_unlinked (provider email) are recorded; a password change sends no webhook; publicConfig carries the emailAuth booleans, whether a sender is configured, and nothing of the password settings; with nothing set every emailAuth boolean is false, and password.minLength and password.breachCheck change nothing while emailAuth.password is false. Written by IMP-0103.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -38953,26 +39011,26 @@
         {
           "id": "REQ-0164",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0164 r1: the config and the public field."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0165",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: one account per verified address and nothing before verification."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0169",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: the flows, sessions ending, events and no webhook."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: the task that builds the flows and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -38980,6 +39038,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): Passes when gains: a reset and a change record credential_changed, the emailAuth booleans default to false, the password settings do nothing while emailAuth.password is false, and publicConfig carries whether a sender is configured. Written by IMP-0103, not started."
         }
       ]
     },
@@ -39079,8 +39141,8 @@
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: the task that builds the rules and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -39187,14 +39249,14 @@
         {
           "id": "REQ-0169",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: the reset route that re-enables a disabled password."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0103 r1: the task that builds the throttling and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0103 r2: the task names the fixed count, the 2,000,000 refusal and credential_changed. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -39409,8 +39471,8 @@
         {
           "id": "REQ-0169",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: sign-up, reset and the other sessions ending, in a browser."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0170",
@@ -39433,8 +39495,8 @@
         {
           "id": "TST-0164",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read TST-0164 r1: the core test of the same flows, which the browser run builds on."
+          "reviewed_revision": 2,
+          "review_note": "Read TST-0164 r2: Passes when gains credential_changed, the false defaults and the sender boolean. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -39807,10 +39869,10 @@
     },
     {
       "id": "TST-0172",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The six OpenID Connect presets each sign in against their own fake and map the profile",
-      "description": "Layer: core, with one fake OIDC provider mode per preset. Proves: REQ-0173 (ARC-0107, ARC-0110). How: run the provider conformance suite and a sign-in for microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(), each against the fake that reproduces its quirk. Passes when: every preset signs in and creates a session; microsoft() refuses an iss that does not equal the template with the token's tid and stores its email as not verified; apple()'s exchange sends a client secret that the fake verifies as an ES256 JWT, form_post is requested when name or email is asked for, and a later sign-in without a name keeps the stored one; twitch()'s token request is a post and its claims parameter is in the authorize URL; gitlab() takes a self-hosted issuer; each preset finds the account by (provider, sub) only. Written by IMP-0106.",
+      "description": "Layer: core, with one fake OIDC provider mode per preset. Proves: REQ-0173 (ARC-0107, ARC-0110). How: run the provider conformance suite and a sign-in for microsoft(), apple(), gitlab(), slack(), twitch() and linkedin(), each against the fake that reproduces its quirk. Passes when: every preset signs in and creates a session; microsoft() refuses an iss that does not equal the template with the token's tid and stores its email as not verified, and checks tid per tenant option: a tenant id accepts only itself, consumers accepts only 9188040d-6c67-4c5b-b112-36a304b66dad, organizations refuses it and common accepts any; apple()'s credentials reader returns the client id and the private key under EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and names a missing one by its own name, its team id and key id are options, its exchange sends a client secret that the fake verifies as an ES256 JWT, form_post is requested when name or email is asked for, and a later sign-in without a name keeps the stored one; twitch()'s token request is a post and its claims parameter is in the authorize URL; gitlab() takes a self-hosted issuer; evo-auth check treats an issuer the discovery document gives as a template, Microsoft's, as agreeing with the preset's template; each preset finds the account by (provider, sub) only. Written by IMP-0106.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0001",
@@ -39895,14 +39957,14 @@
         {
           "id": "REQ-0173",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: the six presets and their quirks."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0106 r1: the task that builds the presets and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0106 r2: the task takes over the credential names and the templated-issuer check from IMP-0105. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -39910,6 +39972,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): Passes when gains: microsoft()'s tid rule per tenant option, Apple's credentials reader and options, and evo-auth check treating a templated issuer as agreeing. Written by IMP-0106, not started."
         }
       ]
     },
@@ -40003,14 +40069,14 @@
         {
           "id": "REQ-0173",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: the presets whose endpoints are compared with the live documents."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0106 r1: the build whose presets are checked."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0106 r2: the task takes over the credential names and the templated-issuer check from IMP-0105. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -40122,8 +40188,8 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0106 r1: builds the six marks and writes this test."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0106 r2: the task takes over the credential names and the templated-issuer check from IMP-0105. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "IMP-0107",
@@ -40250,7 +40316,7 @@
     },
     {
       "id": "TST-0176",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Owner's check: sign in with a real account of a named provider he chooses",
       "description": "The owner's own check of REQ-0173 and REQ-0174 for the presets he chooses (review 15 section 3), like TST-0135; it blocks nothing and there is no check for a preset he does not choose. It needs an app registered in his own account with that provider for the example's address. Apple needs a paid Apple Developer membership, which is a purchase and his call. TST-0172 and TST-0175 prove the same paths against the fakes.",
@@ -40338,8 +40404,8 @@
         {
           "id": "REQ-0173",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: the six presets, of which he chooses which to try."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0174",
@@ -40350,8 +40416,8 @@
         {
           "id": "IMP-0106",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0106 r1: the six presets as built."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0106 r2: the task takes over the credential names and the templated-issuer check from IMP-0105. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0107",
@@ -40365,17 +40431,21 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): step 1 says where Apple's team id and key id go: apple() options, not the env file. The owner's own check, blocks nothing."
         }
       ],
       "steps": [
-        "Register the example's callback address as an app with the chosen provider and put its client id and secret (for Apple, its team key) in the example's env file.",
+        "Register the example's callback address as an app with the chosen provider and put its client id and secret (for Apple, its private key; its team id and key id are options of apple() in the config, not variables) in the example's env file.",
         "Open the example, press the provider's button and sign in with a real account of that provider.",
         "See the signed-in page with the name, and the provider's mark or letter tile, and open the admin page to see the account listed under the provider."
       ]
     },
     {
       "id": "TST-0177",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Guides: the sender, the NIST statement, the pepper, the password rules and the ten providers are written down",
       "description": "Review 15 sections 1 to 3 name what the docs must say: signing in by email code is not NIST-grade, replacing the pepper makes every user reset, the providers' confirmed details and Apple's paid membership. It is read by the lead against the guides, like TST-0153; pnpm check:docs and pnpm check:snippets pass.",
@@ -40464,32 +40534,32 @@
         {
           "id": "REQ-0158",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the sender guide."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0160",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the NIST statement in the docs."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0166",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: the pepper guide."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0173",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: the providers guide."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
         },
         {
           "id": "IMP-0108",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0108 r1: the task that writes the guides."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0108 r2: the guides gain what section 5 settled. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -40497,12 +40567,16 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): steps gain what section 5 added to the guides (see IMP-0108). Read by the lead against the guides."
         }
       ],
       "steps": [
-        "Open docs/email.md and find the sender, the message types, memorySender and the mailbox page, the limits, and the plain statement that signing in by email code is not NIST-grade and why it is offered.",
-        "Open docs/email-password.md and find the 15-character default, the breached-password check and its unreachable case, the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, and the spike's result on Convex.",
-        "Open docs/providers.md and find the ten presets with their variables and options, Apple's team key and paid membership, and that nothing is discovered at run time.",
+        "Open docs/email.md and find the sender, the message types, memorySender and the mailbox page, the limits, what a code or link does for an unknown address with signUp false and with signUp true, that a new code voids the earlier ones, the invitation form's optional address field, and the plain statement that signing in by email code is not NIST-grade and why it is offered.",
+        "Open docs/email-password.md and find the 15-character default, the breached-password check and its unreachable case, the 100-failure disable, EVO_AUTH_PASSWORD_PEPPER and that replacing it makes every user reset their password, that every emailAuth boolean defaults to false, that the iteration count is fixed at 600,000 and a stored hash above 2,000,000 is refused, the reason credential_changed, and the spike's result on Convex.",
+        "Open docs/providers.md and find the ten presets with their variables and options, Apple's team key, its team id and key id options and paid membership, Microsoft's tid rule for each tenant option, and that nothing is discovered at run time.",
         "Run pnpm check:docs and pnpm check:snippets and see them pass."
       ]
     }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 50,
+  "revision": 51,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -1004,8 +1004,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0081",
@@ -1364,8 +1364,8 @@
         {
           "id": "ARC-0022",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0026",
@@ -1840,8 +1840,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0036",
@@ -1904,10 +1904,10 @@
     },
     {
       "id": "ARC-0014",
-      "revision": 15,
+      "revision": 16,
       "kind": "component",
       "title": "Audit event writer",
-      "description": "recordEvent writes an authEvents row inside the same operation as the change it describes, so an event exists exactly when its change committed. Types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (reason sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete, sign_failed or credential_removed, from review 14 section 16.2), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback. Fields: type, userId?, sessionId?, reason?, at, expiresAt. Two writers share the checks and the row (lead ruling, records pass 7): recordEvent, the flow in the flows object and the Operations type, refuses any event with a sessionId property, own or inherited, with a TypeError naming the field, and its input type AuthEventInput, published from @evo-auth/core/storage, has no sessionId; recordSessionEvent, internal to packages/core/src/storage/flows/audit.ts and no flow or operation, writes an event that names a session and is called only by writeSessionEvents, which raises the session row's eventsUntil and purgeAt in the same write (ARC-0036, review 10 section 21). What guards recordEvent's callers is that refusal and the type. The writers accept only the properties type, userId, sessionId and reason, reading each once; reason is required for session_revoked and refused on any other type; any other property is refused; a refusal is a TypeError that names the field and never quotes the value, and nothing is written (lead ruling). userId and sessionId accept any non-empty text, so each flow passes ids only; a sessionId reaches a row only through recordSessionEvent. Every refresh reuse, grace reuse included, and every revocation is recorded. An event never holds a token, a hash of a token, a secret, a raw or hashed address or the rejected redirect value. Dropping a sibling during a normal rotation is not an event. The redirect_fallback gate is a route-side helper, recordRedirectFallback(storage, addressHmac, rateLimits) in packages/core/src/audit, which returns whether the event was recorded: it hits redirect_fallback_site (subject all) first, then redirect_fallback for the address, and calls recordEvent only when both admit; it never throws for a tripped limit (lead ruling, because recordEvent takes no address and a flow file may not import the bucket helpers). So redirect_fallback is written only when the site-wide bucket redirect_fallback_site:all with a limit of 100 per 600 s, hit first, and then the bucket redirect_fallback:{address} with a limit of 1 per 600 s, hit only when redirect_fallback_site admits, both admit it, so at most one per address and 100 across the site in each window, and above 100 per 600 s neither bucket writes a row (recheck finding 4); above either the fallback still happens and only the event is skipped, so rotated IPv6 addresses cannot grow the event table without limit (finding N6). Retention (review 9 ruling 9, which settles the point reviews 4 and 5 left open): recordEvent sets expiresAt when it writes the row, to at plus authEvents.retentionSeconds (default 7,776,000, which is 90 days; 86,400 to 34,560,000, ARC-0004), which the operation reads from its transaction's settings (ARC-0005); sweepAuthEvents, the guarded sweep of ARC-0036, removes rows whose expiresAt is at or before now, at most 1,000 per run, and both writers trigger it through ensureEventSweep, behind the guard key authevents_sweep. Changing the setting does not rewrite rows already written, which keep their expiresAt; the setting's doc text, and so the generated configuration reference (ARC-0039), says so. Deleting an account removes the user's events in its batched cleanup (ARC-0036), except events that carry an actorUserId (review 11, ARC-0045). The storage interface's recordEvent takes only { type: \"redirect_fallback\" } (review 10 section 13 ruling 1), which recordRedirectFallback calls after its two bucket hits, three separate calls (ruling 2); the flow function recordEvent(tx, event) that other flows call keeps every type, and expiresAt and the sweep guard apply alike. A session row is kept at least as long as any event naming it, through its eventsUntil (ARC-0036, review 10 section 8 ruling A and section 21). An event that names a session is written only in the same operation as a change to that session while it is live (section 20). Review 11: recordEvent and writeSessionEvents take an optional actorUserId, which only the admin flows pass (ARC-0045). Review 11 section D adds the event types account_linked and account_unlinked, written by the linking operations of ARC-0048 with userId, provider and providerUserId and no sessionId.",
+      "description": "recordEvent writes an authEvents row inside the same operation as the change it describes, so an event exists exactly when its change committed. Types: sign_in, sign_out, refresh_reuse, refresh_grace_reuse, session_revoked (reason sign_out, self, admin, revoke_all, ban, refresh_reuse, replaced, delete, sign_failed, credential_removed (from review 14 section 16.2) or credential_changed (from review 15 section 5, for a password reset or change)), user_banned, user_unbanned, user_deleted, reverified and redirect_fallback. Fields: type, userId?, sessionId?, reason?, at, expiresAt. Two writers share the checks and the row (lead ruling, records pass 7): recordEvent, the flow in the flows object and the Operations type, refuses any event with a sessionId property, own or inherited, with a TypeError naming the field, and its input type AuthEventInput, published from @evo-auth/core/storage, has no sessionId; recordSessionEvent, internal to packages/core/src/storage/flows/audit.ts and no flow or operation, writes an event that names a session and is called only by writeSessionEvents, which raises the session row's eventsUntil and purgeAt in the same write (ARC-0036, review 10 section 21). What guards recordEvent's callers is that refusal and the type. The writers accept only the properties type, userId, sessionId and reason, reading each once; reason is required for session_revoked and refused on any other type; any other property is refused; a refusal is a TypeError that names the field and never quotes the value, and nothing is written (lead ruling). userId and sessionId accept any non-empty text, so each flow passes ids only; a sessionId reaches a row only through recordSessionEvent. Every refresh reuse, grace reuse included, and every revocation is recorded. An event never holds a token, a hash of a token, a secret, a raw or hashed address or the rejected redirect value. Dropping a sibling during a normal rotation is not an event. The redirect_fallback gate is a route-side helper, recordRedirectFallback(storage, addressHmac, rateLimits) in packages/core/src/audit, which returns whether the event was recorded: it hits redirect_fallback_site (subject all) first, then redirect_fallback for the address, and calls recordEvent only when both admit; it never throws for a tripped limit (lead ruling, because recordEvent takes no address and a flow file may not import the bucket helpers). So redirect_fallback is written only when the site-wide bucket redirect_fallback_site:all with a limit of 100 per 600 s, hit first, and then the bucket redirect_fallback:{address} with a limit of 1 per 600 s, hit only when redirect_fallback_site admits, both admit it, so at most one per address and 100 across the site in each window, and above 100 per 600 s neither bucket writes a row (recheck finding 4); above either the fallback still happens and only the event is skipped, so rotated IPv6 addresses cannot grow the event table without limit (finding N6). Retention (review 9 ruling 9, which settles the point reviews 4 and 5 left open): recordEvent sets expiresAt when it writes the row, to at plus authEvents.retentionSeconds (default 7,776,000, which is 90 days; 86,400 to 34,560,000, ARC-0004), which the operation reads from its transaction's settings (ARC-0005); sweepAuthEvents, the guarded sweep of ARC-0036, removes rows whose expiresAt is at or before now, at most 1,000 per run, and both writers trigger it through ensureEventSweep, behind the guard key authevents_sweep. Changing the setting does not rewrite rows already written, which keep their expiresAt; the setting's doc text, and so the generated configuration reference (ARC-0039), says so. Deleting an account removes the user's events in its batched cleanup (ARC-0036), except events that carry an actorUserId (review 11, ARC-0045). The storage interface's recordEvent takes only { type: \"redirect_fallback\" } (review 10 section 13 ruling 1), which recordRedirectFallback calls after its two bucket hits, three separate calls (ruling 2); the flow function recordEvent(tx, event) that other flows call keeps every type, and expiresAt and the sweep guard apply alike. A session row is kept at least as long as any event naming it, through its eventsUntil (ARC-0036, review 10 section 8 ruling A and section 21). An event that names a session is written only in the same operation as a change to that session while it is live (section 20). Review 11: recordEvent and writeSessionEvents take an optional actorUserId, which only the admin flows pass (ARC-0045). Review 11 section D adds the event types account_linked and account_unlinked, written by the linking operations of ARC-0048 with userId, provider and providerUserId and no sessionId.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -2027,6 +2027,10 @@
         {
           "revision": 15,
           "summary": "Records pass 25 (review 14 section 16.2, DEC-0001): session_revoked gains the reason credential_removed."
+        },
+        {
+          "revision": 16,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): session_revoked gains the reason credential_changed, written when a password reset or change ends the user's other sessions. Built behaviour is unchanged until IMP-0103."
         }
       ],
       "evidence": []
@@ -2605,8 +2609,8 @@
         {
           "id": "ARC-0022",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0037",
@@ -3086,10 +3090,10 @@
     },
     {
       "id": "ARC-0022",
-      "revision": 14,
+      "revision": 15,
       "kind": "interface",
       "title": "Self-service endpoints",
-      "description": "Five routes for the signed-in user, and from review 11 a sixth, POST /account/unlink (ARC-0048), which follows the same rules and also needs reverification. Each verifies the Bearer access token (ARC-0006), then runs checkSession in storage, which applies sessionIsLive (ARC-0008), so a revoked session, a banned or deleted user or a revoke-all ends access at once even with an unexpired token. Each acts only on the caller's own records, identified by the token's sub and sid. GET /me returns the allow-listed {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, login, linkedAt}], session: {id, expiresAt}}; privateMetadata is never included. GET /sessions returns {sessions: [{id, createdAt, lastActiveAt, expiresAt, userAgent cut to 256 characters, current}], truncated}, the bounded list of ARC-0008: at most the 100 most recently created live sessions, truncated true when the list may be incomplete, in which case the docs and the example UI say \"Showing your 100 most recent sessions\" and offer sign-out everywhere through POST /sessions/revoke-all (review 10 section 8 ruling B, section 19 ruling 1). POST /sessions/revoke takes {sessionId}; after the caller's check and one self_service hit it makes one checkSession read of the target, and a session that is missing or belongs to another user, live or ended, gets the same 404 not_found after that same read and nothing else, so neither the answer nor the work behind it shows another user's session state (lead ruling, records pass 7; checkSession's not_live carries the owner for this comparison only); one of the caller's own sessions that has already ended gets the same 200 {revoked: true} as a real revocation, with nothing written, so a click on a stale list shows no error (review 10 section 20); only the caller's own live session reaches revokeSession (reason self, flag first, ARC-0036), and revoking the current session also clears the session and refresh cookies and sets uat to 0, as sign-out does. POST /sessions/revoke-all (review 10 section 19 ruling 1) reads no body and runs revokeAllSessions for the token's sub: one write of users.revokedAllAt (ARC-0036), which ends every session of the user created at or before that instant, the caller's included, and one session_revoked event with the user id, no session id and reason revoke_all; it asks for no reverification, because ending sessions one by one needs none and this is a protective action; it answers 200 {revoked: true} with the signed-out cookies, exactly the Set-Cookie headers sign-out sends; an outcome other than revoked, a user removed between checkSession and the write, is 401 session_ended. POST /sessions/revoke-all adds no new error code, event type or revoke reason; the one revoke reason added later, credential_removed (review 14 section 16.2), belongs to ARC-0093's operations and not to this route. POST /account/delete runs the reverification check (ARC-0037), then deleteUser (reason delete, flag first) and clears the cookies. The POSTs pass the Origin check and the self_service bucket per session; GET /me and GET /sessions count toward self_read per client address only when they carry a Bearer token, and a request without one touches no bucket (ARC-0011); every failure is the one refusal. As built (lead rulings): a missing, malformed or unverifiable Bearer token is 401 unauthenticated with no storage call, and a session that is not live, or whose user is not the token's sub, is 401 session_ended; the POSTs answer 200 {revoked: true} and 200 {deleted: true}; the revoke body is exactly {sessionId}, and a repeated key, an escaped key or value or a second byte-order mark is malformed input, while one leading byte-order mark is accepted; self_read is counted after the token verifies and before checkSession, and self_service after checkSession and the checks that need no storage; an unexpected throw is 503 unavailable; a delete of an account already being deleted answers 200 with the signed-out cookies. Review 11: GET /me's accounts entries gain providerUserId, so UserProfile can name the account to unlink (ARC-0048).",
+      "description": "Five routes for the signed-in user, and from review 11 a sixth, POST /account/unlink (ARC-0048), which follows the same rules and also needs reverification. Each verifies the Bearer access token (ARC-0006), then runs checkSession in storage, which applies sessionIsLive (ARC-0008), so a revoked session, a banned or deleted user or a revoke-all ends access at once even with an unexpired token. Each acts only on the caller's own records, identified by the token's sub and sid. GET /me returns the allow-listed {user: {id, displayName, avatarUrl, publicMetadata, createdAt}, accounts: [{provider, login, linkedAt}], session: {id, expiresAt}}; privateMetadata is never included. GET /sessions returns {sessions: [{id, createdAt, lastActiveAt, expiresAt, userAgent cut to 256 characters, current}], truncated}, the bounded list of ARC-0008: at most the 100 most recently created live sessions, truncated true when the list may be incomplete, in which case the docs and the example UI say \"Showing your 100 most recent sessions\" and offer sign-out everywhere through POST /sessions/revoke-all (review 10 section 8 ruling B, section 19 ruling 1). POST /sessions/revoke takes {sessionId}; after the caller's check and one self_service hit it makes one checkSession read of the target, and a session that is missing or belongs to another user, live or ended, gets the same 404 not_found after that same read and nothing else, so neither the answer nor the work behind it shows another user's session state (lead ruling, records pass 7; checkSession's not_live carries the owner for this comparison only); one of the caller's own sessions that has already ended gets the same 200 {revoked: true} as a real revocation, with nothing written, so a click on a stale list shows no error (review 10 section 20); only the caller's own live session reaches revokeSession (reason self, flag first, ARC-0036), and revoking the current session also clears the session and refresh cookies and sets uat to 0, as sign-out does. POST /sessions/revoke-all (review 10 section 19 ruling 1) reads no body and runs revokeAllSessions for the token's sub: one write of users.revokedAllAt (ARC-0036), which ends every session of the user created at or before that instant, the caller's included, and one session_revoked event with the user id, no session id and reason revoke_all; it asks for no reverification, because ending sessions one by one needs none and this is a protective action; it answers 200 {revoked: true} with the signed-out cookies, exactly the Set-Cookie headers sign-out sends; an outcome other than revoked, a user removed between checkSession and the write, is 401 session_ended. POST /sessions/revoke-all adds no new error code, event type or revoke reason; the revoke reasons added later, credential_removed (review 14 section 16.2) and credential_changed (review 15 section 5), belong to ARC-0093's operation and its callers and not to this route. POST /account/delete runs the reverification check (ARC-0037), then deleteUser (reason delete, flag first) and clears the cookies. The POSTs pass the Origin check and the self_service bucket per session; GET /me and GET /sessions count toward self_read per client address only when they carry a Bearer token, and a request without one touches no bucket (ARC-0011); every failure is the one refusal. As built (lead rulings): a missing, malformed or unverifiable Bearer token is 401 unauthenticated with no storage call, and a session that is not live, or whose user is not the token's sub, is 401 session_ended; the POSTs answer 200 {revoked: true} and 200 {deleted: true}; the revoke body is exactly {sessionId}, and a repeated key, an escaped key or value or a second byte-order mark is malformed input, while one leading byte-order mark is accepted; self_read is counted after the token verifies and before checkSession, and self_service after checkSession and the checks that need no storage; an unexpected throw is 503 unavailable; a delete of an account already being deleted answers 200 with the signed-out cookies. Review 11: GET /me's accounts entries gain providerUserId, so UserProfile can name the account to unlink (ARC-0048).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3238,6 +3242,10 @@
         {
           "revision": 14,
           "summary": "Records pass 25 (review 14 section 16.2, DEC-0001): the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (ARC-0093)."
+        },
+        {
+          "revision": 15,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the one revoke reason added later is now two, credential_removed and credential_changed, and neither belongs to this route. Built behaviour is unchanged."
         }
       ],
       "evidence": []
@@ -4763,8 +4771,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         }
       ],
       "history": [
@@ -5143,8 +5151,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0008",
@@ -5974,10 +5982,10 @@
     },
     {
       "id": "ARC-0043",
-      "revision": 4,
+      "revision": 5,
       "kind": "interface",
       "title": "Credential naming rule: definition, secrets, createAuth, init and check",
-      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without the method the provider uses, client_secret_basic or, for a provider set to post, client_secret_post (review 11 section D; review 15 section 3, ARC-0105), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials. Review 15 section 3 (ARC-0105): a provider that computes its client secret for each exchange asks for its own variables in place of the secret's; for apple(), EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, in fromEnv, createAuth and evo-auth check.",
+      "description": "Review 11 A4. packages/core/src/config/definition.ts drops PROVIDER_CREDENTIALS and exports PROVIDER_ID_PATTERN, ^[a-z][a-z0-9]{1,31}$, and providerCredentialNames(id), which returns {clientId: \"EVO_AUTH_\" + ID + \"_CLIENT_ID\", clientSecret: \"EVO_AUTH_\" + ID + \"_CLIENT_SECRET\"} with the id upper-cased and throws a TypeError for an id outside the pattern; neither is a root export. The definition table has one row for each of the two patterns, EVO_AUTH_{ID}_CLIENT_ID and EVO_AUTH_{ID}_CLIENT_SECRET, role auth, with doc text saying the id is the provider's id in upper case, and the generated reference shows the pattern once (ARC-0039). Secrets (ARC-0031): only the auth role's object has providerCredentials(id); it derives the two names, reads each by property read on the env object fromEnv was given, the first time it is asked for that id within one createAuth instance, which is built per request (Convex keeps no module state), and from then on, within that instance, returns the same frozen {clientId, clientSecret} for that id; nothing is cached across requests (review 11 section D); it returns null when both are unset and throws a SecretsError naming the one that is missing when only one is set, and an empty value is refused as fromEnv refuses one (chosen by the records pass: fromEnv has no config, so it cannot know the ids at load time, and it must not enumerate the environment, REQ-0056). createAuth asks for every configured provider's credentials at creation, except a provider the evoHub() preset made (isEvoHubProvider: the identity of one evoHub() call, ARC-0054), which has none to ask for since its client id is the origin of the app's publicUrl and it has no secret; it refuses, naming both variables and neither value, a provider whose credentials are null. evo-auth init writes both variables, empty, into .env.example for each provider of the config skeleton it writes (github(); none with --hub, whose skeleton lists only the preset). evo-auth check derives the names for each configured provider but the preset, which the naming rule skips in the same way, and reports any missing one by name; for each provider oidc() made (each fetchProfile oidc() makes carries the mark Symbol.for(\"evo-auth.oidc\"), and its settings are found through the provider module) it also fetches {issuer}/.well-known/openid-configuration and reports, by name, an issuer, authorization_endpoint, token_endpoint, jwks_uri or userinfo_endpoint that differs from the configured value, reports a document whose token_endpoint_auth_methods_supported is present without the method the provider uses, client_secret_basic or, for a provider set to post, client_secret_post (review 11 section D; review 15 section 3, ARC-0105), or, for the preset, a list that is absent or lacks none (ARC-0054), and reports a document it cannot read; a provider that carries the mark but whose settings this copy cannot read (another copy of the package's oidc() made it) is reported as not compared; each is a problem that makes check exit 1. A provider the app wrote itself, of any kind, and an oidc() provider whose fetchProfile was replaced carry no mark and are neither compared nor reported (BRN-0081 ruling 3, merged as ac41679). The command line still holds no deployment credentials. Review 15 section 3 (ARC-0105): a provider that computes its client secret for each exchange asks for its own variables in place of the secret's; for apple(), EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY and no client secret variable, in fromEnv, createAuth and evo-auth check. providerCredentials for such a provider returns the client id and the private key read under those names, not a client secret, and a missing or empty one is reported by its own name and never as EVO_AUTH_APPLE_CLIENT_SECRET (review 15 section 5, reading c). The team id and key id are not secret, so they are options of apple() and not variables. evo-auth check compares an issuer that the discovery document itself gives as a template, as Microsoft's does (ARC-0105), as that template, and does not report it as differing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6085,6 +6093,10 @@
         {
           "revision": 4,
           "summary": "Records pass 27 (review 15, BRN-0104; the owner's direction of 14 November 2026, BRN-0103; DEC-0001): evo-auth check's method-list rule now follows the provider's method (client_secret_post for a provider set to post), and a provider that computes its client secret asks for its own variables (apple()). Built behaviour is unchanged until IMP-0105."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): point c: the credentials reader returns the client id and the private key of a provider that computes its secret, under that provider's own variable names, and apple()'s team id and key id are options; and evo-auth check compares an issuer the discovery document gives as a template as that template. Built behaviour is unchanged until IMP-0106, which took these two things over from IMP-0105."
         }
       ]
     },
@@ -6286,8 +6298,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0036",
@@ -6449,8 +6461,8 @@
         {
           "id": "ARC-0022",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -6703,8 +6715,8 @@
         {
           "id": "ARC-0022",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0009",
@@ -7523,8 +7535,8 @@
         {
           "id": "ARC-0043",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0043 r4: the check's method-list rule follows the provider's method, and a provider that computes its secret asks for its own variables (records pass 27, review 15). Nothing this item states or builds changes."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0023",
@@ -10143,8 +10155,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -10278,8 +10290,8 @@
         {
           "id": "ARC-0022",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0046",
@@ -11164,8 +11176,8 @@
         {
           "id": "ARC-0022",
           "relation": "depends_on",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0022 r14: the line that no revoke reason is added is limited to revoke-all, since credential_removed is added elsewhere (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 15,
+          "review_note": "Read ARC-0022 r15: the revoke reasons added later are credential_removed and credential_changed, neither of them this route's. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0078",
@@ -11425,8 +11437,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: session_revoked gains the reason credential_removed (records pass 25, review 14). This item's own contract needs no change; IMP-0097 builds the change."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0082",
@@ -12046,10 +12058,10 @@
     },
     {
       "id": "ARC-0093",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Ending a user's other sessions when a sign-in account or a passkey is removed",
-      "description": "Review 14 section 16.2. revokeForRemovedCredential(tx, userId, spared, actorUserId?) in packages/core/src/storage/flows/revoke.ts ends every session of the user but the spared one with one user-row write, the flag-first write revokeAllSessions makes (ARC-0036): it sets users.revokedAllAt and updatedAt to now and, when a session is spared, that session's sparedAt to the same instant, which sessionIsLive (ARC-0008) reads as still live, so every other session ends however many there are and none is read. It records one session_revoked event with the user's id, no session id and the new reason credential_removed (ARC-0014), with the admin as actorUserId when an admin acted. unlinkAccount(tx, userId, account, sessionId) (ARC-0048) and removePasskey (ARC-0077) call it in their own operation after deleting the row, so there is no moment at which the credential is gone and the other sessions are still live; a user's own removal spares the caller's session when it is still a live session of that user, and an admin's removal of a passkey spares none, so all of the user's sessions end. It calls no webhook slot: the removal calls it once afterwards, so the user.updated it sends carries the new revokedAllAt. sparedAt is a new optional field of the sessions table on both adapters. A later revoke-all writes a later revokedAllAt, which no longer equals sparedAt, so it ends the spared session as well. The self-service unlink route passes the caller's session id, and the confirm dialogs for unlinking an account and removing a passkey add the line \"Your other devices will be signed out.\" (ARC-0048, ARC-0079). docs/security-model.md says that on Convex an access token already issued keeps working until it expires, 300 seconds by default, the same limit as signing out everywhere.",
+      "description": "Review 14 section 16.2. revokeForRemovedCredential(tx, userId, spared, actorUserId?) in packages/core/src/storage/flows/revoke.ts ends every session of the user but the spared one with one user-row write, the flag-first write revokeAllSessions makes (ARC-0036): it sets users.revokedAllAt and updatedAt to now and, when a session is spared, that session's sparedAt to the same instant, which sessionIsLive (ARC-0008) reads as still live, so every other session ends however many there are and none is read. It records one session_revoked event with the user's id, no session id and the new reason credential_removed (ARC-0014), with the admin as actorUserId when an admin acted. unlinkAccount(tx, userId, account, sessionId) (ARC-0048) and removePasskey (ARC-0077) call it in their own operation after deleting the row, so there is no moment at which the credential is gone and the other sessions are still live; a user's own removal spares the caller's session when it is still a live session of that user, and an admin's removal of a passkey spares none, so all of the user's sessions end. It calls no webhook slot: the removal calls it once afterwards, so the user.updated it sends carries the new revokedAllAt. sparedAt is a new optional field of the sessions table on both adapters. A later revoke-all writes a later revokedAllAt, which no longer equals sparedAt, so it ends the spared session as well. The self-service unlink route passes the caller's session id, and the confirm dialogs for unlinking an account and removing a passkey add the line \"Your other devices will be signed out.\" (ARC-0048, ARC-0079). docs/security-model.md says that on Convex an access token already issued keeps working until it expires, 300 seconds by default, the same limit as signing out everywhere. Review 15 section 5: a password reset and a password change (ARC-0103) end the user's other sessions through this same operation, so the reason it records is a parameter of it: those two record the new reason credential_changed, and unlinking an account and removing a passkey keep credential_removed, which would mislead whoever reads the admin events after a reset.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12154,8 +12166,8 @@
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: ARC-0014 lists the revoke reasons, to which credential_removed is added."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0048",
@@ -12175,15 +12187,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 25 from .design/evo-auth-spec-review-14.md section 16 (master b1bd78e). The lead accepted it on the author's ruling in review 14 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the operation also serves a password reset and a password change (ARC-0103), which record the reason credential_changed, so the reason is a parameter; the two removals keep credential_removed. Built behaviour is unchanged until IMP-0103."
         }
       ]
     },
     {
       "id": "ARC-0094",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Email sender: the email config, the message, after-commit sending, templates, memorySender and the development mailbox page",
-      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation; core builds it from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed: in the HTTP action on Convex, where sender is one of the app's actions run with ctx.runAction, and in the handler on the server, as the invitation hook runs (ARC-0084). The message is never queued as a scheduler or job argument, because those keep their arguments and would store a code or a link. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and the route answers as if it had succeeded, so a failure cannot tell which addresses have accounts. The create-invitation route takes an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it after the commit, and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
+      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message) is Promise<void>; core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice and invitation, and expiresAt present on every type but existing_account_notice, which has no code and no link and so nothing to expire (review 15 section 5); core builds it from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed: in the HTTP action on Convex, where sender is one of the app's actions run with ctx.runAction, and in the handler on the server, as the invitation hook runs (ARC-0084). The message is never queued as a scheduler or job argument, because those keep their arguments and would store a code or a link. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and the route answers as if it had succeeded, so a failure cannot tell which addresses have accounts. The create-invitation route takes an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it after the commit, and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The invitation form's address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, whose name IMP-0101 fixes once when it adds emailAuth (ARC-0098) and which carries nothing else of the email config; with no sender the form has no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12258,8 +12274,8 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0159",
@@ -12270,8 +12286,8 @@
         {
           "id": "REQ-0162",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0162 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0004",
@@ -12291,15 +12307,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): expiresAt is optional on the message, absent only on existing_account_notice; the invitation form's address field is shown only when email.sender is configured, which publicConfig tells React with one boolean. Built behaviour is unchanged until IMP-0101."
         }
       ]
     },
     {
       "id": "ARC-0095",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Email codes and links: the challenge, keyed hashes, the __Host-evo_email cookie, the link page and completing",
-      "description": "Review 15 section 1. A challenge is made in one storage operation with a 6-digit code from the random source and a link token of 32 random bytes in base64url, as an invitation's token is (ARC-0084). The two are made and hashed in the HTTP action on Convex, or before the transaction on the server, so only the hashes cross into the component mutation or the storage operation (review 13 section 13 ruling 1). Each hash is HMAC-SHA256 keyed by an HKDF key from EVO_AUTH_SECRET with an info string of its own, named like evo-auth/v1/oauth-flow (for example evo-auth/v1/email-challenge), because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge's id goes into the cookie __Host-evo_email, sealed with seal() under its own name as the passkey challenge cookie is (ARC-0075), named by the cookie module from cookies.prefix like the others (so development mode drops the prefix), and lasting as long as the challenge; it is how the browser that asked is recognised. A code is checked against the challenge that cookie names; a link token is looked up by linkHash and completes only when its challenge's binding equals the cookie's id. Every wrong code adds one to attempts in the same operation, and the fifth wrong code voids the challenge; a used, voided or expired challenge answers the generic refusal. The link is {signInUrl}?evo_email_link={token} (the app's page). That page's SignIn reads the parameter and removes it from the address bar, as AcceptInvitation does (ARC-0090), shows a button, and sends the token in a POST body to /email/verify-link only when the button is pressed; a GET never completes anything, so a mail scanner's pre-fetch cannot use the link. When the cookie is missing or names another challenge, the route answers a code that makes the page say to open the link in the browser where the address was asked for, or to type the code there, and nothing is signed in. Completing a sign-in challenge runs completeSignIn as a provider sign-in does (ARC-0009): the account is found or made by (email, normalised address) (ARC-0099), a new session id is issued, the session named in the request's cookies is revoked with reason replaced, and sign_in is recorded. Completing a verify challenge marks the address verified for the flow that asked (ARC-0099). The same code path runs for a known and an unknown address, and the answer is the same, so no assertion about timing is needed or made. No table, log line, event or job argument holds a code, a token or a URL.",
+      "description": "Review 15 section 1. A challenge is made in one storage operation with a 6-digit code from the random source and a link token of 32 random bytes in base64url, as an invitation's token is (ARC-0084). The two are made and hashed in the HTTP action on Convex, or before the transaction on the server, so only the hashes cross into the component mutation or the storage operation (review 13 section 13 ruling 1). Each hash is HMAC-SHA256 keyed by an HKDF key from EVO_AUTH_SECRET with an info string of its own, named like evo-auth/v1/oauth-flow (for example evo-auth/v1/email-challenge), because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge's id goes into the cookie __Host-evo_email, sealed with seal() under its own name as the passkey challenge cookie is (ARC-0075), named by the cookie module from cookies.prefix like the others (so development mode drops the prefix), and lasting as long as the challenge; it is how the browser that asked is recognised. A code is checked against the challenge that cookie names; a link token is looked up by linkHash and completes only when its challenge's binding equals the cookie's id. Every wrong code adds one to attempts in the same operation, and the fifth wrong code voids the challenge; a used, voided or expired challenge answers the generic refusal. Creating a challenge voids every earlier unused challenge with the same purpose and emailLower in the same operation, whichever browser asked, so there is at most one live challenge per address and purpose and the cookie always names the newest; a replaced code or link answers the same generic refusal as any other dead one, and the recipient limit of 5 an hour (ARC-0097) caps how often someone can void another person's code by asking for a new one (review 15 section 5). The link is {signInUrl}?evo_email_link={token} (the app's page). That page's SignIn reads the parameter and removes it from the address bar, as AcceptInvitation does (ARC-0090), shows a button, and sends the token in a POST body to /email/verify-link only when the button is pressed; a GET never completes anything, so a mail scanner's pre-fetch cannot use the link. When the cookie is missing or names another challenge, the route answers a code that makes the page say to open the link in the browser where the address was asked for, or to type the code there, and nothing is signed in. Completing a sign-in challenge runs completeSignIn as a provider sign-in does (ARC-0009): the account is found or made by (email, normalised address) (ARC-0099), a new session id is issued, the session named in the request's cookies is revoked with reason replaced, and sign_in is recorded. Completing a verify challenge marks the address verified for the flow that asked (ARC-0099). The same code path runs for a known and an unknown address, and the answer is the same, so no assertion about timing is needed or made. For an unknown address, emailAuth.signUp decides what the path ends in: false sends no mail, true is the sign-up (ARC-0099). No table, log line, event or job argument holds a code, a token or a URL.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12378,8 +12398,8 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0163",
@@ -12390,8 +12410,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0094 r1: the sender that delivers the message carrying the code and the link."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0035",
@@ -12417,15 +12437,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): creating a challenge voids every earlier unused one for the same purpose and address in the same operation; and the unknown-address path with signUp false sends nothing and with signUp true is the sign-up. Built behaviour is unchanged until IMP-0101. The HKDF label's style was already stated."
         }
       ]
     },
     {
       "id": "ARC-0096",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "Email challenges: the emailChallenges table on all three adapters and SQLite's next schema version",
-      "description": "Review 15 section 2, Storage, for the table that review 15 section 1's codes and links need. records.ts gains the table emailChallenges: purpose (sign_in, sign_up, verify_address or reset_password), emailLower (the normalised address), userId (optional), codeHash, linkHash, attempts, binding (the id the __Host-evo_email cookie holds), pendingPasswordHash (optional, used by sign-up from IMP-0103 on) and expiresAt. INDEXES gains emailChallenges.by_linkHash, unique, and by_emailLower and by_expiresAt; UNIQUE_INDEXES lists by_linkHash. The Convex component's schema and the SQLite adapter's tables are generated from the same lists. packages/server/src/storage/schema.ts's SCHEMA_VERSION moves from 3 to 4, the next version, with a step in MIGRATIONS that creates the table and its indexes (ARC-0061); the passwords table of ARC-0102 takes the next version after it, because the two tables are built by two tasks. A guarded sweep built like the others (ARC-0036) deletes rows past expiresAt. Every operation on the table runs in one transaction with the existing session issue and revoke code reused (ARC-0008). runStorageContract gains cases for the table, so the three adapters stay in step: the unique refusal on a repeated linkHash, reads through all three indexes, the attempts counter, and the sweep. No row holds a code, a link token or a URL, only the two hashes.",
+      "description": "Review 15 section 2, Storage, for the table that review 15 section 1's codes and links need. records.ts gains the table emailChallenges: purpose (sign_in, sign_up, verify_address or reset_password), emailLower (the normalised address), userId (optional), codeHash, linkHash, attempts, binding (the id the __Host-evo_email cookie holds), pendingPasswordHash (optional, used by sign-up from IMP-0103 on) and expiresAt. INDEXES gains emailChallenges.by_linkHash, unique, and by_emailLower and by_expiresAt; UNIQUE_INDEXES lists by_linkHash. The Convex component's schema and the SQLite adapter's tables are generated from the same lists. packages/server/src/storage/schema.ts's SCHEMA_VERSION moves from 3 to 4, the next version, with a step in MIGRATIONS that creates the table and its indexes (ARC-0061); the passwords table of ARC-0102 takes the next version after it, because the two tables are built by two tasks. A guarded sweep built like the others (ARC-0036) deletes rows past expiresAt. Every operation on the table runs in one transaction with the existing session issue and revoke code reused (ARC-0008). The operation that creates a challenge also voids, in the same transaction, every earlier unused row with the same purpose and emailLower, and a voided row is refused like a used or expired one (review 15 section 5). runStorageContract gains cases for the table, so the three adapters stay in step: the unique refusal on a repeated linkHash, reads through all three indexes, the attempts counter, the voiding of earlier unused rows of one purpose and address by a new row, and the sweep. No row holds a code, a link token or a URL, only the two hashes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12500,14 +12524,14 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0005",
@@ -12545,15 +12569,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a new challenge voids earlier unused rows of the same purpose and address, with a contract case. Built behaviour is unchanged until IMP-0101. The schema versions 4 and 5 were already stated."
         }
       ]
     },
     {
       "id": "ARC-0097",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Email code and link routes: sign-in code, verify and verify-link, and the email_send and email_recipient buckets",
-      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code sends the code and the link, /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code and every route that sends mail answer the same whether or not the address has an account, and run the same code path. Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The createInvitation send to an address passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
+      "description": "Review 15 sections 1 and 2, Routes. All POST, with fixed paths and ids in the body, as the other routes, and with the same Origin check on POST (REQ-0017): /email/sign-in/code sends the code and the link, /email/verify takes a code, and /email/verify-link takes a link token (the button's POST, ARC-0095). Each checks the sealed __Host-evo_email cookie as ARC-0095 says. /email/sign-in/code and every route that sends mail answer the same whether or not the address has an account, and run the same code path. With emailAuth.signUp false, /email/sign-in/code for an address with no account sends no mail and gives the answer a known address gets, so the route cannot be used to mail arbitrary addresses through the app; with signUp true it starts the sign-up (ARC-0099, review 15 section 5). Two buckets are added to the limiter (ARC-0011): email_send, per client address, 10 an hour, and email_recipient, per normalised address, 5 an hour; a challenge's own limit is its attempts column, 5. The createInvitation send to an address passes the same two buckets. Refused requests are refused before anything is sent. The codes' refusals use the generic error (REQ-0018). The routes are added to the route table (ARC-0010) and to the error-code reference only if they add an error code. On the server, the routes are served by createServer and on Convex by the HTTP action; both reach the same flows.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12633,26 +12661,26 @@
         {
           "id": "REQ-0160",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0161",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0161 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0161 r2: the recipient limit caps how often someone can void another person's code. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0095",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0095 r1: the challenge, cookie and completion these routes expose."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0096",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0096 r1: the table the routes read and write."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0010",
@@ -12672,15 +12700,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): with signUp false /email/sign-in/code sends no mail for an unknown address and gives the same answer; with signUp true it starts the sign-up. Built behaviour is unchanged until IMP-0101."
         }
       ]
     },
     {
       "id": "ARC-0098",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Email and password: the emailAuth and password config rows, the pepper variable and the public config field",
-      "description": "Review 15 section 2. The definition table (packages/core/src/config/definition.ts) gains rows for emailAuth.password, emailAuth.code, emailAuth.link and emailAuth.signUp, all booleans that are false until the app sets them, and for password.minLength (an integer, 15 by default, refused below 8, naming password.minLength) and password.breachCheck (a boolean, true by default), the password block placed beside emailAuth as the author wrote it; the generated reference lists them (REQ-0064). validateConfig refuses any of emailAuth switched on without email.sender, naming email.sender, and emailAuth.password switched on without EVO_AUTH_PASSWORD_PEPPER, naming the variable. The pepper is read through fromEnv like the other secrets (ARC-0031); evo-auth init and evo-auth-server init generate it into the env file they write and .env.example lists it, and evo-auth check reports it missing when passwords are on (ARC-0023, ARC-0067). It is its own variable and is not derived from EVO_AUTH_SECRET (ARC-0100). Email and password is not a Provider: PROVIDER_KINDS stays oauth2 and oidc, and the module lives in its own folder beside packages/core/src/passkeys/. publicConfig gains one field, emailAuth: { password, code, link, signUp }, the booleans only, so React knows what to offer; an older React ignores it (ARC-0070, REQ-0125).",
+      "description": "Review 15 section 2. The definition table (packages/core/src/config/definition.ts) gains rows for emailAuth.password, emailAuth.code, emailAuth.link and emailAuth.signUp, all booleans that are false until the app sets them, opt-in like organisations and passkeys (emailAuth.signUp decides what a code or link does for an address with no account, ARC-0099), and for password.minLength (an integer, 15 by default, refused below 8, naming password.minLength) and password.breachCheck (a boolean, true by default), the password block placed beside emailAuth as the author wrote it, applying only when emailAuth.password is true; the generated reference lists them (REQ-0064). validateConfig refuses any of emailAuth switched on without email.sender, naming email.sender, and emailAuth.password switched on without EVO_AUTH_PASSWORD_PEPPER, naming the variable. The pepper is read through fromEnv like the other secrets (ARC-0031); evo-auth init and evo-auth-server init generate it into the env file they write and .env.example lists it, and evo-auth check reports it missing when passwords are on (ARC-0023, ARC-0067). It is its own variable and is not derived from EVO_AUTH_SECRET (ARC-0100). Email and password is not a Provider: PROVIDER_KINDS stays oauth2 and oidc, and the module lives in its own folder beside packages/core/src/passkeys/. publicConfig gains emailAuth: { password, code, link, signUp }, the booleans only, so React knows what to offer, and one more boolean saying whether email.sender is configured, for the invitation form's address field (ARC-0094); an older React ignores it (ARC-0070, REQ-0125).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12756,8 +12788,8 @@
         {
           "id": "REQ-0164",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0164 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0167",
@@ -12786,8 +12818,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0094 r1: email.sender, which emailAuth needs."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0094 r2: expiresAt is optional on the message, and the invitation form's address field needs publicConfig to say whether a sender is configured. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -12795,15 +12827,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the password settings apply only when emailAuth.password is true, every emailAuth boolean is opt-in, emailAuth.signUp decides what a code or link does for an unknown address, and publicConfig gains one boolean for whether a sender is configured. Built behaviour is unchanged until IMP-0103."
         }
       ]
     },
     {
       "id": "ARC-0099",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Email accounts: normalising, the email provider row, sign-up that creates nothing until verified, and adding an address",
-      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up) stores a pending challenge holding emailLower and pendingPasswordHash and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge. A sign-in challenge (purpose sign_in) for an address with no account is completed the same way, creating the user and the account on verification. A request for an address that already has an account sends the existing_account_notice to that address instead of a code and answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
+      "description": "Review 15 section 2. normalizeEmail(address) trims, applies Unicode NFC and lower-cases; it removes no dots and no plus part. A verified address is an accounts row with provider email and providerUserId equal to the normalised address (ARC-0044 for the row's fields); the user is found only by that row, the same lookup by (provider, providerUserId) as any provider, never by the address in another provider's row, so completeSignIn (ARC-0009) is unchanged and email-account linking to another provider's account happens only through explicit linking with reverification (ARC-0048). Sign-up (purpose sign_up) stores a pending challenge holding emailLower and pendingPasswordHash and creates nothing else; when the code or link is verified, one operation creates the user, the email account, the password row (ARC-0102) and the session, and deletes the challenge. A code or link asked for an address with no account depends on emailAuth.signUp (review 15 section 5). With it false nothing is created and no mail is sent, and the answer is the one a known address gets. With it true the request is the sign-up, whether emailAuth.password is on or off: verifying the code or link creates the user, the email account and the session and no password row, and a password can be set from the profile afterwards (ARC-0102). A request for an address that already has an account sends the existing_account_notice to that address instead of a code and answers as if a code had been sent. Adding an address to a signed-in account (purpose verify_address, userId set) needs reverification (ARC-0037); when the code is verified, the operation creates the email account for that user, or, if another user already holds the address, answers that it belongs to someone else, which is said only after the code has proved the mailbox. Removing the address uses unlinkAccount and its last sign-in-method rule (ARC-0048, ARC-0093), and it deletes the password row of that account in the same operation. account_linked and account_unlinked are recorded with provider email.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12883,20 +12919,20 @@
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0096",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0096 r1: the challenge table the flows use."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0095",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0095 r1: the challenge, code and link that verify the address."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0048",
@@ -12916,15 +12952,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a code or link for an unknown address depends on emailAuth.signUp: false creates nothing and sends no mail, true is the sign-up and creates the user and the email account with no password row. Built behaviour is unchanged until IMP-0101."
         }
       ]
     },
     {
       "id": "ARC-0100",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Password hashing: PBKDF2-HMAC-SHA256, the pepper, the stored format, rehash on sign-in, and the dummy hash",
-      "description": "Review 15 section 2. hashPassword(password, pepper) runs in packages/core/src/ beside the email module, using WebCrypto deriveBits with PBKDF2, SHA-256, 600,000 iterations, a 16-byte random salt and a 32-byte output, then an HMAC-SHA256 over that output keyed by the pepper, the value of EVO_AUTH_PASSWORD_PEPPER read as ARC-0031 reads the other secrets. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>; the task fixes its fields once, the iteration count is in the string, and a different layout would take a new prefix. verifyPassword dispatches on the prefix, compares in constant time, and returns whether the stored value was made with older parameters than the current ones; when it was, the same sign-in operation stores a new hash (rehash on sign-in), so raising the iteration count takes effect as people sign in. A value of an unknown prefix fails the check; a later import of other schemes (gap 10) adds prefixes to this dispatch. Hashing and verifying run only in the HTTP action on Convex and in the server's handler, never in a Convex mutation or inside a storage transaction; only the finished hash crosses into storage. For an address with no account, sign-in verifies the password against a fixed dummy hash of the current parameters, so the work done matches a real account, and answers the same invalid_credentials. The pepper is not derived from EVO_AUTH_SECRET: that secret can be replaced and has no previous value, so a derived pepper would force every password to be reset; if the pepper leaks, replacing it means every user resets their password, and docs/security-model.md says so. This design is subject to the spike IMP-0100: if PBKDF2 at 600,000 iterations is too slow in a Convex HTTP action, or Convex lacks it, the spec's author is told before IMP-0103 starts.",
+      "description": "Review 15 section 2. hashPassword(password, pepper) runs in packages/core/src/ beside the email module, using WebCrypto deriveBits with PBKDF2, SHA-256, 600,000 iterations, a 16-byte random salt and a 32-byte output, then an HMAC-SHA256 over that output keyed by the pepper, the value of EVO_AUTH_PASSWORD_PEPPER read as ARC-0031 reads the other secrets. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>; the task fixes its fields once, the iteration count is in the string, and a different layout would take a new prefix. The count the code writes is a constant of core, 600,000, read from no setting and no variable (the definition table has no row for it), and only a release raises it. verifyPassword reads the count from the string first and refuses a value above 2,000,000 before deriving anything, as it refuses an unknown prefix, because Convex's default runtime refuses a count somewhere between 2 and 3 million and an imported or tampered hash must not make it throw or burn CPU; gap 10's import uses the same bound (review 15 section 5). verifyPassword dispatches on the prefix, compares in constant time, and returns whether the stored value was made with older parameters than the current ones; when it was, the same sign-in operation stores a new hash (rehash on sign-in), so raising the iteration count takes effect as people sign in. A value of an unknown prefix fails the check; a later import of other schemes (gap 10) adds prefixes to this dispatch. Hashing and verifying run only in the HTTP action on Convex and in the server's handler, never in a Convex mutation or inside a storage transaction; only the finished hash crosses into storage. For an address with no account, sign-in verifies the password against a fixed dummy hash of the current parameters, so the work done matches a real account, and answers the same invalid_credentials. The pepper is not derived from EVO_AUTH_SECRET: that secret can be replaced and has no previous value, so a derived pepper would force every password to be reset; if the pepper leaks, replacing it means every user resets their password, and docs/security-model.md says so. This design is subject to the spike IMP-0100: if PBKDF2 at 600,000 iterations is too slow in a Convex HTTP action, or Convex lacks it, the spec's author is told before IMP-0103 starts.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13000,8 +13040,8 @@
         {
           "id": "REQ-0166",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0168",
@@ -13024,8 +13064,8 @@
         {
           "id": "ARC-0098",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0098 r1: the pepper requirement in validateConfig and init."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0098 r2: the password settings apply only when emailAuth.password is true, and publicConfig gains a boolean for whether a sender is configured. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -13033,6 +13073,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the iteration count is a constant of core, never a setting, and verifyPassword refuses a stored hash whose count is above 2,000,000 before deriving anything; the import of gap 10 uses the same bound. Built behaviour is unchanged until IMP-0103."
         }
       ]
     },
@@ -13129,8 +13173,8 @@
         {
           "id": "ARC-0100",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0100 r1: the hash that the rules run in front of and the dummy hash."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0100 r2: the iteration count is a constant of core and a stored hash above 2,000,000 is refused before deriving. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0011",
@@ -13228,26 +13272,26 @@
         {
           "id": "REQ-0166",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0169",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0096",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0096 r1: schema version 4 and the challenge table this follows."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0096 r2: a new row voids earlier unused rows of the same purpose and address, with a contract case. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0005",
@@ -13272,10 +13316,10 @@
     },
     {
       "id": "ARC-0103",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Email and password routes, other sessions ending on reset and change, and the audit events",
-      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and send an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the reason credential_removed; a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
+      "description": "Review 15 section 2, Routes, for the routes that ARC-0097 does not cover. All POST, fixed paths with ids in the body, with the same Origin check on POST (REQ-0017): /email/sign-up, /email/sign-in/password, /email/reset/request, /email/reset/complete, /email/password/change (signed in, with reverification), /email/add (signed in, with reverification) and its verify route, /email/add/verify. Removing the address goes through the existing unlink route and its last-method rule. Sign-up and reset requests answer that an email has been sent if the address can use it, whatever the address, and send an existing_account_notice to an address that already has an account; a sign-in with an unknown address and with a wrong password answer the same invalid_credentials (ARC-0100). On a reset and on a password change, every other session of the user ends by revokeForRemovedCredential (ARC-0093) in the same operation, recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5; the reason is a parameter of the operation, ARC-0093, and credential_changed is added to the audit writer's list, ARC-0014); a change spares the caller's session, and a reset spares the new session it issues, so the browser that completed the reset is signed in. Audit events (ARC-0014): sign_up, password_set, password_changed, password_reset, password_disabled, and account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. The routes are added to the route table (ARC-0010), and are served by createServer on the server and by the HTTP action on Convex.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13356,14 +13400,14 @@
         {
           "id": "REQ-0169",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0165",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0168",
@@ -13374,8 +13418,8 @@
         {
           "id": "ARC-0099",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0099 r1: the flows these routes expose."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0099 r2: a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0101",
@@ -13392,20 +13436,20 @@
         {
           "id": "ARC-0097",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0097 r1: the code and link routes these sit beside."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0097 r2: with signUp false the code route sends no mail for an unknown address. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0093",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0093 r1: revokeForRemovedCredential, reused for reset and change."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0093 r2: the operation's reason is a parameter, so a password reset or change can record credential_changed while the two removals keep credential_removed. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0014",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read ARC-0014 r15: the audit event writer that gains the events."
+          "reviewed_revision": 16,
+          "review_note": "Read ARC-0014 r16: session_revoked gains the reason credential_changed. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -13413,15 +13457,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a reset and a change record the new reason credential_changed instead of credential_removed. Built behaviour is unchanged until IMP-0103."
         }
       ]
     },
     {
       "id": "ARC-0104",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Email in React and on the admin page: SignIn's steps, SignUp, the profile's sections and the admin block",
-      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
+      "description": "Review 15 sections 1 and 2, React. SignIn (ARC-0018) gains an email field, then a password step or a code step as publicConfig's emailAuth says, and a Forgot password? link; it also reads evo_email_link on load, removes it from the address bar, and shows the button that completes the link or the other-browser message (ARC-0095). The email-link landing is handled by SignIn and has no component of its own. OrganizationProfile's invitation form (ARC-0090) gains an optional address field, shown only when publicConfig says email.sender is configured (ARC-0094): with an address the create request carries it, and with or without one the link is still shown for copying and nothing in the screen ties acceptance to the address (REQ-0162, review 15 section 5). A new SignUp component is exported from @evo-auth/react, so the export list and the export check change (ARC-0091). UserProfile gains an Email addresses section (add, remove) and a Password section (set, change), each confirming identity as the other sections do. The admin user page shows the email account and whether a password is set and whether it is disabled, from the admin read (ARC-0045), with no hash. Each new screen is drawn first as a mockup, PRD/mockups/REQ-0163.html, REQ-0170.html and REQ-0171.html, shown to the owner and built to that look, in the approved style (REQ-0067, REQ-0029). The two example apps mount SignUp and show the email account on their admin page.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13521,20 +13569,20 @@
         {
           "id": "ARC-0095",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0095 r1: the link, button and message SignIn shows."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0095 r2: a new challenge voids the earlier unused ones for the same purpose and address, and the unknown-address path depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0103",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0103 r1: the routes the screens call."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0103 r2: a reset and a change record credential_changed. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0098",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0098 r1: the public config field that decides what is offered."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0098 r2: the password settings apply only when emailAuth.password is true, and publicConfig gains a boolean for whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0018",
@@ -13553,6 +13601,12 @@
           "relation": "depends_on",
           "reviewed_revision": 2,
           "review_note": "Read ARC-0090 r2: organisations in React and on the admin page, the precedent for the admin block."
+        },
+        {
+          "id": "REQ-0162",
+          "relation": "implements",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0162 r2: the invitation form gets an optional address field, shown only when email.sender is configured, delivery only. This item builds, verifies or serves it, so the link is added in the same pass."
         }
       ],
       "evidence": [],
@@ -13560,6 +13614,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): OrganizationProfile's invitation form gains the optional address field, shown only when email.sender is configured. Built behaviour is unchanged until IMP-0102."
         }
       ]
     },
@@ -13660,8 +13718,8 @@
         {
           "id": "ARC-0043",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read ARC-0043 r4: the credential naming rule and check, which Apple's variables change."
+          "reviewed_revision": 5,
+          "review_note": "Read ARC-0043 r5: the credentials reader returns the client id and the private key of a provider that computes its secret, and a templated issuer is compared as a template by evo-auth check. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "ARC-0054",
@@ -13789,10 +13847,10 @@
     },
     {
       "id": "ARC-0107",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "The six OpenID Connect presets: microsoft(), apple(), gitlab(), slack(), twitch() and linkedin()",
-      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oidc() provider with its endpoints written in code, as google() does (ARC-0072); nothing is discovered at run time, and evo-auth check compares the endpoints with the live discovery document, as for any oidc() provider (ARC-0043). Credentials follow the naming rule, EVO_AUTH_<ID>_CLIENT_ID and EVO_AUTH_<ID>_CLIENT_SECRET, except apple(). microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 as a template with the claim tid (ARC-0105); option tenant, common by default, or organizations, consumers or a tenant id; its email claim is unverified, so the email is always stored as not verified. apple(): tokenAuth post only; clientSecret builds an ES256 JWT from the team key in EVO_AUTH_APPLE_PRIVATE_KEY with the team id and key id options; asking for name or email sets response_mode=form_post (ARC-0106); the name arrives only on the first sign-in. gitlab(): issuer https://gitlab.com, option issuer for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are confirmed from Slack's documentation by the task. twitch(): tokenAuth post only; the claims it needs are requested through authorizationParams' claims parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so the task confirms it from LinkedIn's documentation. Every item marked confirm is settled the same way, from the provider's own documentation, by the task that builds the preset, and the source is recorded. Every preset finds accounts by (provider, sub) only (ARC-0009), keeps the id_token checks of ARC-0041, and carries a logo or the letter tile by ARC-0109. evo-auth check agrees with the live discovery documents of all six.",
+      "description": "Review 15 section 3. Each preset is a function in packages/core/src/providers/, a root export of core, that returns an oidc() provider with its endpoints written in code, as google() does (ARC-0072); nothing is discovered at run time, and evo-auth check compares the endpoints with the live discovery document, as for any oidc() provider (ARC-0043). Credentials follow the naming rule, EVO_AUTH_<ID>_CLIENT_ID and EVO_AUTH_<ID>_CLIENT_SECRET, except apple(). microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 as a template with the claim tid (ARC-0105); option tenant, common by default, or organizations, consumers or a tenant id, with tid also required to equal a fixed tenant id (review 15 section 5): the tenant id option requires that id, consumers requires the personal-account tenant id 9188040d-6c67-4c5b-b112-36a304b66dad, which the task confirms from Microsoft's documentation, organizations refuses that id, and common accepts any; its email claim is unverified, so the email is always stored as not verified. apple(): tokenAuth post only; clientSecret builds an ES256 JWT from the team key in EVO_AUTH_APPLE_PRIVATE_KEY with the team id and key id options, which are options because neither is secret, and the credentials reader returns the client id and the private key under Apple's variable names (ARC-0043); asking for name or email sets response_mode=form_post (ARC-0106); the name arrives only on the first sign-in. gitlab(): issuer https://gitlab.com, option issuer for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are confirmed from Slack's documentation by the task. twitch(): tokenAuth post only; the claims it needs are requested through authorizationParams' claims parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so the task confirms it from LinkedIn's documentation. Every item marked confirm is settled the same way, from the provider's own documentation, by the task that builds the preset, and the source is recorded. Every preset finds accounts by (provider, sub) only (ARC-0009), keeps the id_token checks of ARC-0041, and carries a logo or the letter tile by ARC-0109. evo-auth check agrees with the live discovery documents of all six.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13871,8 +13929,8 @@
         {
           "id": "REQ-0173",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item is changed in the same pass to agree."
         },
         {
           "id": "ARC-0105",
@@ -13904,6 +13962,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): microsoft()'s tid rule per tenant option; Apple's team id and key id are options and the credentials reader returns the client id and the private key under Apple's variable names. Built behaviour is unchanged until IMP-0106."
         }
       ]
     },
@@ -14201,8 +14263,8 @@
         {
           "id": "REQ-0173",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0173 r1: this item is the design that builds it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0173 r2: microsoft() checks tid per tenant option, and Apple's team id and key id are options with the credentials reader returning the client id and the private key. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0174",
