@@ -123,8 +123,8 @@
   function faceOf(ctx, n) {
     var state = ctx.view.states[n.id], f = n.fields, st = (f.states || {})[state] || {};
     var value = ctx.view.values.hasOwnProperty(n.id) ? ctx.view.values[n.id] : f.value;
-    return {state: state || null, value: value, label: fill(st.label || f.label || n.label, value), icon: st.icon || f.icon,
-            tooltip: st.tooltip || f.tooltip || n.description};
+    return {state: state || null, look: st.look || state || null, value: value, label: fill(st.label || f.label || n.label, value),
+            icon: st.icon || f.icon, tooltip: st.tooltip || f.tooltip || n.description};
   }
   function button(ctx, n) {
     var face = faceOf(ctx, n), b = el("button", "key"), show = n.settings.item_style || "icons";
@@ -132,7 +132,7 @@
     b.type = "button"; b.dataset.show = show; b.setAttribute("aria-label", face.label);
     if (face.state) b.dataset.state = face.state;
     if (ctx.view.force[n.id]) b.dataset.force = ctx.view.force[n.id];
-    var lk = look(ctx, b, "button", face.state) || {vars: {}, flags: []};
+    var lk = look(ctx, b, "button", face.look) || {vars: {}, flags: []};
     if (show !== "labels") {
       var glyph = icon(ctx, face.icon);
       if (glyph) { var sp = el("span", "ic"); sp.appendChild(glyph); b.appendChild(sp); }
