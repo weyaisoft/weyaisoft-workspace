@@ -759,13 +759,17 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
 // Goal 16 (REQ-0050, decision matrix_in_app_map): an app_map whose view input is types draws the capability matrix
 // (capsuleer-schemas/matrix), generated from the same schemas the image was built and checked against, so it agrees with
 // the image readImage accepted. One row per capsule type, a disclosure that opens to its renderer, forms, parts, what
-// each host can hold, the events it can raise and the actions it accepts (the actions the command bar offers for its
-// capsules). The matrix loads on first draw, in its own chunk.
+// each host can hold, the setting groups it has, the events it can raise, the actions it accepts (the actions the command
+// bar offers for its capsules) and the abilities it can switch on (BRN-0136: its on/off settings, such as
+// behaviour.spatial or the behaviour.signal_* settings), a line for each setting group, each saying whether it starts on.
+// The matrix loads on first draw, in its own chunk.
+export interface Ability { setting: string; on: boolean }
 export interface TypeRow {
   id: string; renderer?: string; forms: string[]; parts: string[]; hosts: { name: string; accepts: string[] }[]
-  events: string[]; actions: string[]
+  groups: string[]; events: string[]; actions: string[]; abilities: Ability[]
 }
-interface MatrixTypes { types: { id: string; renderer?: string; forms: string[]; events_raised: string[]; actions_accepted: string[] }[] }
+interface MatrixTypes { types: { id: string; renderer?: string; forms: string[]; setting_groups?: string[]; events_raised: string[]
+  actions_accepted: string[]; switchable_abilities?: { setting: string; default: unknown }[] }[] }
 interface MatrixContains { types: { type: string; parts: { name: string }[]; hosts: { name: string; accepts: string[] }[] }[] }
 export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[] {
   const held = new Map(contains.types.map(each => [each.type, each]))
@@ -773,8 +777,19 @@ export function typeRows(types: MatrixTypes, contains: MatrixContains): TypeRow[
     const inside = held.get(each.id)
     return { id: each.id, ...(each.renderer === undefined ? {} : { renderer: each.renderer }), forms: each.forms,
       parts: inside?.parts.map(part => part.name) ?? [], hosts: inside?.hosts.map(host => ({ name: host.name, accepts: host.accepts })) ?? [],
-      events: each.events_raised, actions: each.actions_accepted }
+      groups: each.setting_groups ?? [], events: each.events_raised, actions: each.actions_accepted,
+      abilities: (each.switchable_abilities ?? []).map(ability => ({ setting: ability.setting, on: ability.default === true })) }
   })
+}
+// A type's abilities by setting group, in the order they come: [group, the abilities in it].
+export function abilityGroups(abilities: readonly Ability[]): [group: string, abilities: Ability[]][] {
+  const groups = new Map<string, Ability[]>()
+  for (const ability of abilities) {
+    const at = ability.setting.indexOf('.')
+    const group = at > 0 ? ability.setting.slice(0, at) : ''
+    groups.set(group, [...groups.get(group) ?? [], ability])
+  }
+  return [...groups]
 }
 export const loadTypeRows = () => Promise.all([import('../../capsuleer-schemas/matrix/types.json'),
   import('../../capsuleer-schemas/matrix/contains.json')]).then(([types, contains]) => typeRows(types.default, contains.default))
@@ -789,19 +804,29 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
     load().then(found => { if (live) setRows(found) }, (error: Error) => { if (live) setFailed(error.message) })
     return () => { live = false }
   }, [load])
+  const say = useMemo(() => mapSay(view.word), [view.word])
   if (failed !== undefined) return <p role="alert" className="capsule-error">{`${view.word('cas.map.types_failed')} ${failed}`}</p>
   if (!rows) return <p role="status" className="app-map-none">{view.word('cas.map.types_loading')}</p>
   const none = view.word('cas.map.type_none')
   const line = (key: string, list: readonly string[], gaps: Record<string, string> = {}) =>
-    <p className="app-map-ports">{fillWords(view.word(key), { ...gaps, list: list.length > 0 ? list.join(', ') : none })}</p>
+    <p className="app-map-ports">{say(key, { ...gaps, list: list.length > 0 ? list.join(', ') : none })}</p>
+  // An ability's name within its group, marked when it starts on.
+  const ability = (group: string, each: Ability) => {
+    const name = group ? each.setting.slice(group.length + 1) : each.setting
+    return each.on ? say('cas.map.type_ability_on', { name }) : name
+  }
   return <ul className="app-map-types" aria-label={view.title}>{rows.map(row => <li key={row.id} data-map-type={row.id}>
     <details><summary data-focus-stop=""><code>{row.id}</code></summary>
       {line('cas.map.type_renderer', row.renderer === undefined ? [] : [row.renderer])}
       {line('cas.map.type_forms', row.forms)}
       {line('cas.map.type_parts', row.parts)}
       {row.hosts.map(host => <Fragment key={host.name}>{line('cas.map.type_host', host.accepts, { host: host.name })}</Fragment>)}
+      {line('cas.map.type_groups', row.groups)}
       {line('cas.map.type_events', row.events)}
       {line('cas.map.type_actions', row.actions)}
+      {row.abilities.length === 0 ? line('cas.map.type_abilities_none', [])
+        : abilityGroups(row.abilities).map(([group, list]) => <p key={group} className="app-map-ports" data-map-abilities={group}>
+          {say('cas.map.type_abilities', { group, list: list.map(each => ability(group, each)).join(', ') })}</p>)}
     </details></li>)}</ul>
 }
 
@@ -813,6 +838,8 @@ export function MapTypes({ view, load = loadTypeRows }: { view: RendererView; lo
 // ports, with the op ports that give it and the ones that take it. Each is a closed row in its section, which opens to
 // its lines. It loads in its own chunk, as the Types view does. The witnesses of a port group (the test capsules that prove
 // a pairing) are evidence for the checker and are not drawn.
+// BRN-0136: the matrix's dead-end report (report.json's discovery gaps) comes first, a row each for an event nothing
+// listens to or an action nothing can trigger, opening to what it is and, for an event, the capsule types that raise it.
 // A port's type: a value type, a type variable's name, a rule for working it out ({from}), or a list of a type variable.
 type PortType = Record<string, unknown> | string
 interface TypeVar { kinds?: string[]; kinds_when?: { kinds?: string[]; param?: string; values?: string[] }; unit?: string; unit_param?: string }
@@ -824,9 +851,12 @@ interface MatrixDrives {
   effects: { id: string; purpose: string; handler: string; needs_approval: boolean; moves_money: boolean; request_lifetime_ms?: number
     ports: { name: string; value_type: PortType }[] }[]
   port_groups: { value_type: PortType; inputs: { op: string; port: string }[]; outputs: { op: string; port: string }[] }[]
+  discovery_gaps?: { kind: string; id: string }[]
 }
 export interface DriveRow { id: string; purpose?: string; lines: [key: string, list: string[]][] }
-export interface DriveSection { key: 'events' | 'ops' | 'effects' | 'values'; rows: DriveRow[] }
+export interface DriveSection { key: 'dead_ends' | 'events' | 'ops' | 'effects' | 'values'; rows: DriveRow[] }
+// The kinds of dead end the report names; each has a word, and one it doesn't know says so.
+const GAPS = ['event_without_receiver', 'action_without_trigger']
 // A port's type in short words: its kind and what sets it apart - the names it is made of (an object's fields, a union's
 // cases, a choice's values), its unit, format, target, bounds, size limits and whether it is unique or carries its best -
 // then what it holds (a list's item, an optional's or interval's value, a map's values), so each detail sits by the kind it
@@ -896,7 +926,11 @@ export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
   const source = (from: { source: string; direction?: string } | undefined) => from === undefined ? []
     : [from.direction === undefined ? from.source : say('cas.map.drive_source', { source: from.source,
       direction: say(from.direction === 'in' ? 'cas.map.drive_inputs' : 'cas.map.drive_outputs') })]
+  const raisers = new Map(drives.events.map(event => [event.id, event.producer_types]))
   return [
+    { key: 'dead_ends', rows: (drives.discovery_gaps ?? []).map(gap => ({ id: gap.id, lines: [
+      ['cas.map.drive_gap', [say(GAPS.includes(gap.kind) ? `cas.map.drive_gap_${gap.kind}` : 'cas.map.drive_gap_unknown')]],
+      ...(gap.kind === 'event_without_receiver' ? [['cas.map.drive_producers', raisers.get(gap.id) ?? []] as [string, string[]]] : [])] })) },
     { key: 'events', rows: drives.events.map(event => ({ id: event.id, lines: [['cas.map.drive_raised_by', event.raised_by],
       ['cas.map.drive_producers', event.producer_types], ['cas.map.drive_receivers', event.receivers],
       ['cas.map.drive_script_types', event.script_types], ['cas.map.drive_payload', event.payload.map(each => port(each.name, each.value_type))]] })) },
@@ -916,7 +950,8 @@ export function driveSections(drives: MatrixDrives, say: Say): DriveSection[] {
       ['cas.map.drive_from', ends(group.outputs)], ['cas.map.drive_into', ends(group.inputs)]] })) },
   ]
 }
-export const loadDrives = () => import('../../capsuleer-schemas/matrix/drives.json').then(drives => drives.default as unknown as MatrixDrives)
+export const loadDrives = () => Promise.all([import('../../capsuleer-schemas/matrix/drives.json'), import('../../capsuleer-schemas/matrix/report.json')])
+  .then(([drives, report]) => ({ ...drives.default, discovery_gaps: report.default.discovery_gaps }) as unknown as MatrixDrives)
 
 export function MapDrives({ view, load = loadDrives }: { view: RendererView; load?: () => Promise<MatrixDrives> }) {
   const [drives, setDrives] = useState<MatrixDrives>()
@@ -927,8 +962,8 @@ export function MapDrives({ view, load = loadDrives }: { view: RendererView; loa
     // A file without the four lists is refused with a reason rather than drawn half or thrown inside a render.
     load().then(found => {
       if (!live) return
-      const lists = found && typeof found === 'object' ? [found.events, found.ops, found.effects, found.port_groups] : []
-      if (lists.length === 4 && lists.every(Array.isArray)) setDrives(found)
+      const lists = found && typeof found === 'object' ? [found.events, found.ops, found.effects, found.port_groups, found.discovery_gaps ?? []] : []
+      if (lists.length === 5 && lists.every(Array.isArray)) setDrives(found)
       else setFailed(view.word('cas.map.drive_shape'))
     }, (error: Error) => { if (live) setFailed(error.message) })
     return () => { live = false }
@@ -940,11 +975,12 @@ export function MapDrives({ view, load = loadDrives }: { view: RendererView; loa
   return <div className="app-map-drives">{sections.map(section => <section key={section.key} aria-label={say(`cas.map.drive_${section.key}`)}
     data-map-drives={section.key}>
     <p className="app-map-wires-title" role="heading" aria-level={3}>{say(`cas.map.drive_${section.key}`)}</p>
-    <ul className="app-map-types">{section.rows.map((row, at) => <li key={`${at}:${row.id}`} data-map-drive={row.id}>
-      <details><summary data-focus-stop=""><code>{row.id}</code></summary>
-        {row.purpose && <p className="app-map-ports">{row.purpose}</p>}
-        {row.lines.map(([key, list]) => <p key={key} className="app-map-ports">{say(key, { list: list.length > 0 ? list.join(', ') : none })}</p>)}
-      </details></li>)}</ul>
+    {section.rows.length === 0 ? <p className="app-map-none">{none}</p>
+      : <ul className="app-map-types">{section.rows.map((row, at) => <li key={`${at}:${row.id}`} data-map-drive={row.id}>
+        <details><summary data-focus-stop=""><code>{row.id}</code></summary>
+          {row.purpose && <p className="app-map-ports">{row.purpose}</p>}
+          {row.lines.map(([key, list]) => <p key={key} className="app-map-ports">{say(key, { list: list.length > 0 ? list.join(', ') : none })}</p>)}
+        </details></li>)}</ul>}
   </section>)}</div>
 }
 
