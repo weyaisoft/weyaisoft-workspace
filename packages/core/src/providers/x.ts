@@ -17,11 +17,11 @@
 // Email: the user fields list confirmed_email, and this preset does not ask for it. No email is requested or mapped.
 // Where the documentation is silent: whether the code exchange accepts S256 (its examples use plain; oauth2() sends S256),
 // and the token answer's token_type (no page shows a response).
-// ID. Review 15 names the provider x(), but a provider id is a lower-case letter followed by 1 to 31 lower-case letters or
-// digits, so "x" is refused, and the shortest id is two characters. This preset's id is "twitter", the name X's API has
-// answered to since before its rename: its callback is {publicUrl}/twitter/callback and its credentials are
-// EVO_AUTH_TWITTER_CLIENT_ID and EVO_AUTH_TWITTER_CLIENT_SECRET. The button reads X. Whether to widen the id rule
-// (config/definition.ts, PROVIDER_ID_PATTERN) so the id can be x is the spec author's to rule.
+// ID (ruled, review 15 section 5). A provider id is a lower-case letter followed by 1 to 31 lower-case letters or digits,
+// so "x" is refused, and the shortest id is two characters. The exported function stays x() and the button reads X, but
+// this preset's id is "twitter", the name X's API has answered to since before its rename: its callback is
+// {publicUrl}/twitter/callback and its credentials are EVO_AUTH_TWITTER_CLIENT_ID and EVO_AUTH_TWITTER_CLIENT_SECRET. The
+// id is permanent once account rows store it, and the id rule is not widened for one preset.
 // The account is found by data.id alone. X's brand pages give no rule for a sign-in button, and the toolkit page was
 // not readable here, so the button shows the letter tile: see logos.ts.
 

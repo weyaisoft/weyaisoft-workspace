@@ -303,11 +303,11 @@ Create an app in Meta for Developers, add Facebook Login, and add the redirect a
 
 ### x()
 
-Create a project and app in the X developer console, turn on OAuth 2.0 user authentication for a web app (confidential client), and add the redirect address with id `twitter`. The id is `twitter`, not `x`, because an id is at least two characters; the button reads X. Variables: `EVO_AUTH_TWITTER_CLIENT_ID` and `EVO_AUTH_TWITTER_CLIENT_SECRET`. It asks for `users.read` and `tweet.read`, authenticates the token request with HTTP Basic as X requires of a confidential client, and reads `/2/users/me` with `user.fields=profile_image_url`: the id, the handle as the login, the name and the picture. It asks for no email.
+Create a project and app in the X developer console, turn on OAuth 2.0 user authentication for a web app (confidential client), and add the redirect address with id `twitter`. The function is `x()` and the button reads X, but its provider id is `twitter` (an id is at least two characters), so the redirect address to register at X is `{publicUrl}/twitter/callback`, and the variable prefix is `EVO_AUTH_TWITTER`. Variables: `EVO_AUTH_TWITTER_CLIENT_ID` and `EVO_AUTH_TWITTER_CLIENT_SECRET`. It asks for `users.read` and `tweet.read`, authenticates the token request with HTTP Basic as X requires of a confidential client, and reads `/2/users/me` with `user.fields=profile_image_url`: the id, the handle as the login, the name and the picture. It asks for no email.
 
 ### spotify()
 
-Create an app in the Spotify developer dashboard and add the redirect address with id `spotify`. Variables: `EVO_AUTH_SPOTIFY_CLIENT_ID` and `EVO_AUTH_SPOTIFY_CLIENT_SECRET`. It asks for `user-read-email` and reads `/v1/me`: the id, the display name when set and the email, which Spotify says is unverified and is stored as not verified. No avatar is read.
+Create an app in the Spotify developer dashboard and add the redirect address with id `spotify`. Variables: `EVO_AUTH_SPOTIFY_CLIENT_ID` and `EVO_AUTH_SPOTIFY_CLIENT_SECRET`. It asks for `user-read-email` and reads `/v1/me`. The account is found by `account_id`, which Spotify gives as the immutable identifier and says to use for linking (its `id` is not for that); the `id` is kept as the login, for display only. A profile without `account_id` is refused as any failed sign-in is. The display name when set and the email are read too; Spotify says the email is unverified, so it is stored as not verified. No avatar is read.
 
 ## What a provider object is
 

@@ -34,7 +34,8 @@ export interface FakeGithubProfile {
  *   the profile answer, again the test's own, holds email and picture only when the `fields` query names them.
  * - x: the token request must authenticate by HTTP Basic and the body is refused for a secret in the form (X rejects
  *   client_secret_post); the profile answer, the test's own, holds data.profile_image_url only when `user.fields` names it.
- * - spotify: the token request must authenticate by HTTP Basic; the profile answer is the test's own.
+ * - spotify: the token request must authenticate by HTTP Basic; the profile answer is the test's own, holding Spotify's
+ *   account_id (the immutable identifier), id (the login), display_name, email and images.
  */
 export type FakePresetQuirk = "discord" | "facebook" | "x" | "spotify";
 

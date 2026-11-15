@@ -109,11 +109,11 @@ const CASES: readonly Case[] = [
     id: "spotify",
     quirk: "spotify",
     make: spotifyAt,
-    answer: (who) => ({ id: who.id, display_name: "Ada Lovelace", email: who.email, images: [{ url: "https://i.scdn.example/ada", height: null, width: null }] }),
+    answer: (who) => ({ account_id: who.id, id: "ada.lovelace", display_name: "Ada Lovelace", email: who.email, images: [{ url: "https://i.scdn.example/ada", height: null, width: null }] }),
     scope: "user-read-email",
     clientAuth: "basic",
     userQuery: {},
-    account: { provider: "spotify", providerUserId: ADA.id, email: ADA.email },
+    account: { provider: "spotify", providerUserId: ADA.id, login: "ada.lovelace", email: ADA.email, emailVerified: false },
     user: { displayName: "Ada Lovelace" },
   },
 ];
@@ -288,14 +288,28 @@ describe("what each service's quirk leaves out", () => {
     }
   });
 
-  it("spotify(): maps id, as the review rules, and not account_id, which Spotify's profile page recommends for linking", async () => {
+  it("spotify(): keys the account on account_id, with id kept as the login and the email never verified", async () => {
     const spotifyFake = createFakeGithub({ quirk: "spotify" });
     const spotifyBase = await spotifyFake.start();
     try {
       spotifyFake.setExtraClaims({ id: "ada.lovelace", account_id: "a1b2c3d4", display_name: null, email: "ada@example.com" });
       const { w, trip } = await signInAt(spotifyFake, spotifyBase, spotifyAt(endpointsOf(spotifyBase)), "spotify");
       expect(signedIn(trip.callback)).toBe(true);
-      expect(w.adapter.dump("accounts")[0]).toMatchObject({ providerUserId: "ada.lovelace", emailVerified: false });
+      expect(w.adapter.dump("accounts")[0]).toMatchObject({ providerUserId: "a1b2c3d4", login: "ada.lovelace", emailVerified: false });
+    } finally {
+      await spotifyFake.stop();
+    }
+  });
+
+  it("spotify(): a profile without account_id is refused, and id is no fallback", async () => {
+    const spotifyFake = createFakeGithub({ quirk: "spotify" });
+    const spotifyBase = await spotifyFake.start();
+    try {
+      spotifyFake.setExtraClaims({ id: "ada.lovelace", display_name: "Ada", email: "ada@example.com" });
+      const { w, trip } = await signInAt(spotifyFake, spotifyBase, spotifyAt(endpointsOf(spotifyBase)), "spotify");
+      expect(signedIn(trip.callback)).toBe(false);
+      expect(w.adapter.dump("sessions")).toHaveLength(0);
+      expect(w.adapter.dump("accounts")).toHaveLength(0);
     } finally {
       await spotifyFake.stop();
     }
