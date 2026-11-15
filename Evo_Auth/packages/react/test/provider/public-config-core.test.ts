@@ -93,6 +93,15 @@ describe("core's publicConfig output through React's check", () => {
     expect(checkPublicConfig(on).organizations).toEqual({ enabled: true, roles: [{ key: "admin", label: "Admin" }, { key: "member", label: "Member" }] });
   });
 
+  it("carries password through as the server set it while passwords are on, and has none while they are off", () => {
+    const base = { publicUrl: "https://app.example.com/auth", providers: [github()] };
+    const off = publicConfig(validateConfig(base));
+    expect("password" in checkPublicConfig(off)).toBe(false);
+    const on = publicConfig(validateConfig({ ...base, email: { sender: () => Promise.resolve() }, emailAuth: { password: true }, password: { minLength: 10, breachCheck: false } }));
+    expect(checkPublicConfig(on)).toEqual(on);
+    expect(checkPublicConfig(on).password).toEqual({ minLength: 10, breachCheck: false });
+  });
+
   it("accepts the same output with one more field and returns it without that field", () => {
     const given = publicConfig(validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }));
     expect(checkPublicConfig({ ...given, publicUrl: "https://app.example.com/auth" })).toEqual(given);

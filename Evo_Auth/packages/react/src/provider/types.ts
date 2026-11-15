@@ -84,6 +84,12 @@ export interface PublicConfig {
    */
   readonly emailAuth: PublicEmailAuth;
   /**
+   * The password rules (review 15 section 5): the fewest characters a password may have (a whole number from 8 to 128) and
+   * whether new passwords are checked against known breaches. Present only while emailAuth.password is true. Absent when
+   * passwords are off or the server, being older, says nothing; the screens then use 15 and show no breach line.
+   */
+  readonly password?: PublicPassword;
+  /**
    * True when the server can send email (email.sender is configured), so the invitation forms offer an address to send
    * the link to. False when the server says otherwise or, being older, says nothing.
    */
@@ -93,6 +99,12 @@ export interface PublicConfig {
    * has none or, being older, says nothing; the page then shows its host name.
    */
   readonly appName: string | null;
+}
+
+/** The password rules the browser receives. */
+export interface PublicPassword {
+  readonly minLength: number;
+  readonly breachCheck: boolean;
 }
 
 /** The email sign-in settings the browser receives: the booleans only. */
