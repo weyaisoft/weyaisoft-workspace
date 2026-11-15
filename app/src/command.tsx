@@ -446,7 +446,9 @@ export function CommandLine({ view, locale = new URLSearchParams(window.location
   // BRN-0139: this person's suggestion uses, from the command capsule's stored row, rank the suggestions.
   const uses = useMemo(() => usesOf(store?.rows.find(r => r.capsule === capsule && r.field === USES_FIELD)?.value), [store?.rows, capsule])
   const offered = useMemo(() => suggestions(text, lines.parse, focus, uses), [text, lines.parse, focus, uses])
-  const open = !closed && offered.items.length > 0
+  // A list that only repeats the word already typed in full offers nothing (BRN-0135 live walk).
+  const echo = offered.items.length === 1 && offered.items[0].toLowerCase() === text.slice(offered.from).toLowerCase()
+  const open = !closed && offered.items.length > 0 && !echo
   const reading = useMemo(() => text.trim() || focus !== undefined ? lines.parse?.(text, focus) : undefined, [text, lines.parse, focus])
   const reply = text.trim() ? reading : undefined
   // BRN-0135: while a step is still being typed, the steps before it are what the shell previews.
