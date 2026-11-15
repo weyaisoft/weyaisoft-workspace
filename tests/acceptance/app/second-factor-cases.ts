@@ -276,7 +276,10 @@ export function secondFactorCases(test: AnyTest, label: string): void {
         // quiet there: the signed-out header is what is waited for, and the next sign-in asks for set-up again.
         expect((await context.request.post(`${origin}/auth/token`, { headers: { Origin: origin } })).status()).toBe(401);
         await page.goto("/");
-        await expect(page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true })).toBeVisible({ timeout: 30_000 });
+        const signInLink = page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true });
+        await expect(signInLink).toBeVisible({ timeout: 30_000 });
+        // WebKit reports a page error when a navigation cuts the page's module loads short: leave once it is hydrated.
+        await expect.poll(() => signInLink.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$")))).toBe(true);
         await toPasswordStep(page, address);
         await page.getByLabel("Password", { exact: true }).fill(password);
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
