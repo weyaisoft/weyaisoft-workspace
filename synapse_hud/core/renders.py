@@ -95,6 +95,7 @@ class Renders:
         for frame in tile["frames"]:
             m = frame["model"]
             out += list(m["nodes"]) + list(m["assets"]) + [m["theme"]["id"]]
+            out += [n for a in m["assets"] for n in self.shows(a)]  # A saved render's image drawn as an icon.
             named += [m["theme"]["skin"]] if m["theme"]["skin"] else []
             shown = m["view"].get("menu")
             if shown in m["nodes"] and shown in m["menus"]:
@@ -107,9 +108,38 @@ class Renders:
 
     def _saved_touches(self, render_id):
         f = self._saved(render_id)["fields"]
-        drawn = [n for t in f.get("tiles") or [] for n in t["nodes"]] + list(f["subject"].get("nodes") or [])
-        drawn += list(f["subject"].get("themes") or []) + [f["image"], f.get("compare_image")]
-        return [render_id] + [n for n in drawn if n and self.store.get(n) is not None]  # Since deleted: only pixels.
+        out = [render_id] + [n for n in (f["image"], f.get("compare_image")) if n and self.store.get(n) is not None]
+        out += [c["id"] for c in self.store.children(render_id) if c["kind"] == "comment"]  # Shown with it.
+        return out + self.shows(render_id)
+
+    def shows(self, node_id):
+        """The nodes that still exist which a saved render, or either of its images, shows: what it drew and its
+        themes, and the render it was compared with and what that shows. Empty for any other node. The tool layer
+        checks these wherever the render or its images are seen, so a saved render never shows what the caller may
+        not see."""
+        out, todo, seen = [], [node_id], set()
+        while todo:
+            rec = self._render_of(todo.pop())
+            if rec is None or rec["id"] in seen:
+                continue
+            seen.add(rec["id"])
+            f = rec["fields"]
+            drawn = [n for t in f.get("tiles") or [] for n in t["nodes"]] + list(f["subject"].get("nodes") or [])
+            drawn += list(f["subject"].get("themes") or []) + [f["subject"].get("compare")]
+            for n in drawn:
+                if n and n != node_id and n not in out and self.store.get(n) is not None:  # Since deleted: pixels.
+                    out.append(n)
+                    todo.append(n)
+        return out
+
+    def _render_of(self, node_id):
+        """The saved render node_id is, or whose image or before-and-after image it is; else None."""
+        node = self.store.get(node_id)
+        if node is not None and node["kind"] == "asset":
+            node = self.store.get(node_id.rsplit(".", 1)[0])
+            if node is None or node_id not in (node["fields"].get("image"), node["fields"].get("compare_image")):
+                return None
+        return node if node is not None and node["kind"] == "render" else None
 
     def themes(self, args):
         asked = args.get("themes") or [theme_in_use(self.store)["id"]]

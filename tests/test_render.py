@@ -196,6 +196,39 @@ class RenderTests(unittest.TestCase):
         status, body = self.tool("render", {"nodes": ["hud.notifications"]}, self.beta)  # No menu open: drawn.
         self.assertEqual(status, 200, body)
 
+    def test_a_saved_render_image_drawn_as_an_icon_is_checked_as_the_render_is(self):
+        # Review A round 2 (IMP-0011): a saved render's image asset, rendered alone or with its store, showed what the
+        # render drew without checking those nodes for the caller.
+        status, made = self.tool("render", {"nodes": ["hud.control"]}, self.alpha)
+        self.assertEqual(status, 200, made)
+        status, saved = self.tool("render_save", {"render": made["render"]}, self.alpha)
+        self.assertEqual(status, 200, saved)
+        key = self.store.get("hud.control.theme")
+        self.store.update(key["id"], {"permissions": [{"who": "agent:beta", "what": "*", "answer": "deny"}]},
+                          key["revision"])
+        jobs = len(self.capture.jobs)
+        status, body = self.tool("render", {"nodes": [saved["image"]]}, self.beta)
+        self.assertEqual((status, body["error"].split(":")[0]), (403, "denied"), body)
+        self.assertEqual(len(self.capture.jobs), jobs)
+
+    def test_a_saved_render_is_hidden_from_an_agent_that_cannot_see_what_it_shows(self):
+        # Review A round 2 (IMP-0011, L10): describe and find gave a saved render's tiles, subject and title, which
+        # name the nodes it drew, to an agent that cannot see those nodes.
+        status, made = self.tool("render", {"nodes": ["icon.bell"]}, self.alpha)
+        self.assertEqual(status, 200, made)
+        status, saved = self.tool("render_save", {"render": made["render"]}, self.alpha)
+        self.assertEqual(status, 200, saved)
+        status, body = self.tool("find", {"text": "icon.bell"}, self.beta)
+        self.assertIn(made["render"], [n["id"] for n in body["found"]], body)
+        assets = self.store.get("store.assets")
+        self.store.update(assets["id"], {"fields": {**assets["fields"], "sealed": True}}, assets["revision"])
+        for node_id in (made["render"], saved["image"]):
+            status, body = self.tool("describe", {"node": node_id}, self.beta)
+            self.assertEqual(status, 404, body)
+            self.assertNotIn("icon.bell", json.dumps(body))
+        status, body = self.tool("find", {"text": "icon.bell"}, self.beta)
+        self.assertEqual((status, body["found"]), (200, []), body)
+
     def test_a_service_start_deletes_the_images_of_renders_never_saved(self):
         # Review B (IMP-0011): unsaved renders are kept in memory only, so their images stayed on disk after a restart.
         made = []
