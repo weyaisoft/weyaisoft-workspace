@@ -36,8 +36,19 @@
     s.setProperty("width", f.width + "px"); s.setProperty("height", f.height + "px");
     s.setProperty("padding-left", f.x + "px"); s.setProperty("padding-top", f.y + "px");
   }
+  // The host sets the page's scale to its window's when the display's scaling or resolution changes (Host.watch_display):
+  // drawn again at the new device pixel ratio, so the drawn message carries it and the dock sits on whole device pixels.
+  var ratio = null;
+  function watchRatio() {
+    var dpr = window.devicePixelRatio || 1;
+    if (!window.matchMedia || (ratio && ratio.dpr === dpr)) return;
+    if (ratio) ratio.query.removeEventListener("change", redraw);
+    ratio = {dpr: dpr, query: window.matchMedia("(resolution: " + dpr + "dppx)")};
+    ratio.query.addEventListener("change", redraw);
+  }
   function redraw() {
     if (!model) return;
+    watchRatio();
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
                                               pick: local.pick});
