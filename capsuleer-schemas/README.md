@@ -193,9 +193,9 @@ stored.
 | menu | menu | a right-click menu, opened at the pointer, anchored, or pinned on a page as a palette |
 | keymap | keymap | a set of hotkeys any capsule can use, shown as a cheat sheet |
 | launcher | launcher | the store's apps as tiles, each with its mark, name and purpose; choosing one opens it |
-| script_text | script_text | any script in the image as text, edited and saved as its capsules (core 22) |
+| script_text | script_text | any script in the image as text, edited and saved as its capsules (core 23) |
 
-### Scripts as text (BRN-0111, core 22)
+### Scripts as text (BRN-0111, core 23)
 
 A `script_text` capsule (CAS's is `cas.pages.map.scripts`, on the Map page) shows any script in the image as text and
 saves an edit as the script's own capsules; the capsules stay the source and the text is drawn from them each time they
@@ -333,6 +333,9 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
 | [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |
 | [variable-as-of-zone.json](examples/invalid/variable-as-of-zone.json) | A variable's as_of (core 21, #742) names a zone the pinned tzdata release doesn't have |
+| [folders.json](examples/valid/folders.json) | A script that grants a folder to a group capsule, lists it, reads a file in it and saves into it, through the folder effects of core 22 (BRN-0141) |
+| [folders-not-group.json](examples/invalid/folders-not-group.json) | A folder effect's folder names a variable: a granted folder is a group capsule |
+| [folders-save-undeclared.json](examples/invalid/folders-save-undeclared.json) | A script takes save_to_folder without declaring files: ["write"] |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
 ## Named layouts

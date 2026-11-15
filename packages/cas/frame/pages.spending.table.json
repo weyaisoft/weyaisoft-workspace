@@ -79,7 +79,7 @@
     }
   ],
   "values": {
-    "placement.order": 6,
+    "placement.order": 7,
     "content.table.columns": [
       "date",
       "description",

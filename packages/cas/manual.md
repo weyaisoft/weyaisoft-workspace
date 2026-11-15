@@ -2038,7 +2038,7 @@
 - Type: script
 - Title: Open and export files
 - Intent: Open a statement and export the expenses.
-- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval.
+- Description: Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval; on Choose a folder, asks you to grant a folder to the page and keeps its files as listed; on a file picked in that folder, reads it into the preview as a picked file; and on Save expenses to folder, asks to save the expenses CSV into that folder, which waits for your approval.
 
 ### cas.pages.spending.files_script.choose
 
@@ -2053,6 +2053,20 @@
 - Title: Asked
 - Intent: End the run.
 - Description: Returns once the file picker is asked for.
+
+### cas.pages.spending.files_script.choose_folder
+
+- Type: step
+- Title: Choose a folder pressed
+- Intent: Start on Choose a folder.
+- Description: The button trigger of Choose a folder.
+
+### cas.pages.spending.files_script.choose_folder_end
+
+- Type: step
+- Title: Folder asked
+- Intent: End once asked.
+- Description: Ends the run once the folder picker is asked for.
 
 ### cas.pages.spending.files_script.clear_preview
 
@@ -2110,6 +2124,13 @@
 - Intent: End the run.
 - Description: Returns once the save waits for your approval.
 
+### cas.pages.spending.files_script.folder
+
+- Type: rule
+- Title: This folder
+- Intent: Name the folder's group capsule.
+- Description: The group capsule every folder effect names: the folder granted to it is the only one this script reaches.
+
 ### cas.pages.spending.files_script.import
 
 - Type: step
@@ -2123,6 +2144,20 @@
 - Title: Imported
 - Intent: End the run.
 - Description: Returns once the preview is kept and cleared.
+
+### cas.pages.spending.files_script.keep_folder_files
+
+- Type: step
+- Title: Keep the files
+- Intent: Keep the folder's files.
+- Description: Sets the files in the folder to those listed.
+
+### cas.pages.spending.files_script.keep_folder_name
+
+- Type: step
+- Title: Keep the folder name
+- Intent: Keep the folder's name.
+- Description: Sets the folder granted to its name.
 
 ### cas.pages.spending.files_script.keep_items
 
@@ -2165,6 +2200,27 @@
 - Title: Keep the row count
 - Intent: Keep the row count.
 - Description: Sets the rows read to the file's row count.
+
+### cas.pages.spending.files_script.list
+
+- Type: step
+- Title: List the folder
+- Intent: List the folder again.
+- Description: list_folder: the app lists the granted folder's files again and raises folder.listed.
+
+### cas.pages.spending.files_script.listed
+
+- Type: step
+- Title: Folder listed
+- Intent: Start on a folder listed.
+- Description: A folder.listed trigger carrying the folder's name and its files, heard only from this page's folder.
+
+### cas.pages.spending.files_script.listed_end
+
+- Type: step
+- Title: Listed
+- Intent: End once listed.
+- Description: Ends the run once the folder's files are kept.
 
 ### cas.pages.spending.files_script.me
 
@@ -2229,6 +2285,13 @@
 - Intent: Ask the person to pick a CSV file.
 - Description: open_file: the app shows the file picker and reads only the file picked.
 
+### cas.pages.spending.files_script.open_folder
+
+- Type: step
+- Title: Ask for a folder
+- Intent: Ask the person to pick a folder.
+- Description: open_folder: the app shows the folder picker, grants only the folder picked to the group capsule, and lists its files.
+
 ### cas.pages.spending.files_script.opened
 
 - Type: step
@@ -2243,12 +2306,47 @@
 - Intent: End the run.
 - Description: Returns once the file is previewed.
 
+### cas.pages.spending.files_script.pick
+
+- Type: step
+- Title: File picked in the folder
+- Intent: Start on a file picked in the folder.
+- Description: A table.row_selected trigger on the folder's table, whose key is the file's name.
+
+### cas.pages.spending.files_script.pick_end
+
+- Type: step
+- Title: Asked to read
+- Intent: End once asked.
+- Description: Ends the run once the file is asked for; its rows come with file.opened.
+
 ### cas.pages.spending.files_script.read
 
 - Type: rule
 - Title: Read the rows
 - Intent: Read the file's rows.
 - Description: csv_read: the picked file's content parsed as CSV into expense records, dates written dd/mm/yyyy and amounts that may carry £ and commas, with each row that doesn't fit and why.
+
+### cas.pages.spending.files_script.read_file
+
+- Type: step
+- Title: Read the file
+- Intent: Read the picked file from the folder.
+- Description: read_folder_file: the app reads the named file directly in the granted folder, keeps its content by hash and raises file.opened for this script.
+
+### cas.pages.spending.files_script.refresh
+
+- Type: step
+- Title: List again pressed
+- Intent: Start on List files again.
+- Description: The button trigger of List files again.
+
+### cas.pages.spending.files_script.refresh_end
+
+- Type: step
+- Title: Asked to list
+- Intent: End once asked.
+- Description: Ends the run once the listing is asked for.
 
 ### cas.pages.spending.files_script.refused_end
 
@@ -2264,12 +2362,96 @@
 - Intent: Ask to save the expenses.
 - Description: save_file: the save waits as a request until you approve its preview and choose where it goes.
 
+### cas.pages.spending.files_script.save_folder
+
+- Type: step
+- Title: Ask to save into the folder
+- Intent: Ask to save the expenses into the folder.
+- Description: save_to_folder: the save waits as a request until you approve its preview, which says where it goes and whether it replaces a file there.
+
+### cas.pages.spending.files_script.save_here
+
+- Type: step
+- Title: Save to folder pressed
+- Intent: Start on Save expenses to folder.
+- Description: The button trigger of Save expenses to folder.
+
+### cas.pages.spending.files_script.save_here_end
+
+- Type: step
+- Title: Asked to save
+- Intent: End once asked.
+- Description: Ends the run once the save waits for your approval.
+
 ### cas.pages.spending.files_script.write
 
 - Type: rule
 - Title: Write the CSV
 - Intent: Write the expenses as CSV.
 - Description: csv_write: the expenses as CSV content, a header row then one row each, in the table's column order with dates written dd/mm/yyyy, so the file imports again; with a handle to it.
+
+### cas.pages.spending.folder
+
+- Type: group
+- Title: Folder
+- Intent: Be the folder you grant.
+- Description: The group capsule a folder you pick is granted to: its status line, the buttons that choose it, list it again and save into it, and the table of its files. The page reaches only this folder, and only while it is open.
+
+### cas.pages.spending.folder.actions
+
+- Type: panel
+- Title: Folder actions
+- Intent: Hold the folder's buttons.
+- Description: A panel of the three buttons that choose the folder, list it again and save into it.
+
+### cas.pages.spending.folder.actions.choose
+
+- Type: control
+- Title: Choose a folder
+- Intent: Grant a folder.
+- Description: A button whose press asks you to pick a folder; only the folder you pick is granted, and only to this page while it is open.
+
+### cas.pages.spending.folder.actions.refresh
+
+- Type: control
+- Title: List files again
+- Intent: List the folder again.
+- Description: A button whose press lists the files in the granted folder again.
+
+### cas.pages.spending.folder.actions.save
+
+- Type: control
+- Title: Save expenses to folder
+- Intent: Save into the folder.
+- Description: A button whose press asks to save your expenses as expenses.csv in the granted folder; it waits for your approval of a preview.
+
+### cas.pages.spending.folder.files
+
+- Type: table
+- Title: Files in the folder
+- Intent: List the folder's files.
+- Description: A table of the files directly in the granted folder, by name; picking a row reads that file into the preview.
+
+### cas.pages.spending.folder.status
+
+- Type: text
+- Title: Folder status
+- Intent: Say which folder is granted.
+- Description: A text whose body names the folder granted to the page, filled from a session variable.
+
+### cas.pages.spending.folder_files
+
+- Type: variable
+- Title: Files in the folder
+- Intent: List the folder's files.
+- Description: The files directly in the folder granted to the page, each with its name, type and size, as folder.listed gave them; the folder's table shows them.
+
+### cas.pages.spending.folder_name
+
+- Type: variable
+- Title: Folder granted
+- Intent: Name the folder granted.
+- Description: The name of the folder granted to the page, which the folder's status line shows.
 
 ### cas.pages.spending.form
 
@@ -3313,6 +3495,41 @@
 - Title: Export the expenses
 - Intent: Check Export asks to save.
 - Description: Export to CSV pressed writes the expenses as CSV and takes save_file, stubbed here, which waits for approval.
+
+### cas.tests.spending.folder_choose
+
+- Type: test
+- Title: Choose a folder
+- Intent: Check Choose a folder asks for a folder.
+- Description: Choose a folder pressed takes open_folder, stubbed here, naming the page's folder group capsule.
+
+### cas.tests.spending.folder_listed
+
+- Type: test
+- Title: Keep a folder listed
+- Intent: Check a folder listed is kept.
+- Description: folder.listed for the page's folder keeps the folder's name and its two files.
+
+### cas.tests.spending.folder_read
+
+- Type: test
+- Title: Read a file in the folder
+- Intent: Check a file picked in the folder is read.
+- Description: A row of the folder's table picked, keyed march.csv, takes read_folder_file, stubbed here, for this script.
+
+### cas.tests.spending.folder_refresh
+
+- Type: test
+- Title: List a folder again
+- Intent: Check List files again lists the folder.
+- Description: List files again pressed takes list_folder, stubbed here, naming the page's folder.
+
+### cas.tests.spending.folder_save
+
+- Type: test
+- Title: Save into the folder
+- Intent: Check Save expenses to folder asks to save.
+- Description: Save expenses to folder pressed writes the expenses as CSV and takes save_to_folder, stubbed here, which waits for approval.
 
 ### cas.tests.spending.import
 

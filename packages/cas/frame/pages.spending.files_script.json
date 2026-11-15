@@ -14,15 +14,18 @@
     "title_key": "cas.pages.spending.files_script.title",
     "help_key": "cas.pages.spending.files_script.help",
     "intent": "Open a statement and export the expenses.",
-    "description": "Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; and on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval."
+    "description": "Starts on Choose a CSV file, asking you to pick one; on the file you picked, reads its rows into the preview with those that don't fit listed, or, when the file is refused whole, says why and clears the preview; on Import ready rows, puts the preview into the expenses by reference; on Export to CSV, writes the expenses as CSV and asks to save them, which waits for your approval; on Choose a folder, asks you to grant a folder to the page and keeps its files as listed; on a file picked in that folder, reads it into the preview as a picked file; and on Save expenses to folder, asks to save the expenses CSV into that folder, which waits for your approval."
   },
   "logic": {
     "op": {
       "name": "script",
-      "max_effects": 2,
+      "max_effects": 6,
       "files": [
         "open",
-        "save"
+        "save",
+        "folder",
+        "read",
+        "write"
       ]
     }
   },
@@ -137,6 +140,61 @@
       "from": "cas.pages.spending.files_script.clear_preview",
       "exit": "next",
       "to": "cas.pages.spending.files_script.import_end"
+    },
+    {
+      "from": "cas.pages.spending.files_script.choose_folder",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.open_folder"
+    },
+    {
+      "from": "cas.pages.spending.files_script.open_folder",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.choose_folder_end"
+    },
+    {
+      "from": "cas.pages.spending.files_script.listed",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.keep_folder_name"
+    },
+    {
+      "from": "cas.pages.spending.files_script.keep_folder_name",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.keep_folder_files"
+    },
+    {
+      "from": "cas.pages.spending.files_script.keep_folder_files",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.listed_end"
+    },
+    {
+      "from": "cas.pages.spending.files_script.refresh",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.list"
+    },
+    {
+      "from": "cas.pages.spending.files_script.list",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.refresh_end"
+    },
+    {
+      "from": "cas.pages.spending.files_script.pick",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.read_file"
+    },
+    {
+      "from": "cas.pages.spending.files_script.read_file",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.pick_end"
+    },
+    {
+      "from": "cas.pages.spending.files_script.save_here",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.save_folder"
+    },
+    {
+      "from": "cas.pages.spending.files_script.save_folder",
+      "exit": "next",
+      "to": "cas.pages.spending.files_script.save_here_end"
     }
   ],
   "wires": [
@@ -308,6 +366,96 @@
       "to": {
         "capsule": "cas.pages.spending.files_script.clear_problem",
         "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.folder",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.open_folder",
+        "port": "folder"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.listed",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.keep_folder_name",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.listed",
+        "port": "files"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.keep_folder_files",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.folder",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.list",
+        "port": "folder"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.me",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.read_file",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.folder",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.read_file",
+        "port": "folder"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.pick",
+        "port": "key"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.read_file",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.folder",
+        "port": "out"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.save_folder",
+        "port": "folder"
+      }
+    },
+    {
+      "from": {
+        "capsule": "cas.pages.spending.files_script.write",
+        "port": "file"
+      },
+      "to": {
+        "capsule": "cas.pages.spending.files_script.save_folder",
+        "port": "file"
       }
     }
   ]

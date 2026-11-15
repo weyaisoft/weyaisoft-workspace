@@ -79,7 +79,7 @@
     }
   ],
   "values": {
-    "placement.order": 3,
+    "placement.order": 4,
     "behaviour.foldable": false
   },
   "state_fields": {

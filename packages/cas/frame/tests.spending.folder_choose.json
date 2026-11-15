@@ -1,0 +1,122 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.spending.folder_choose",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.spending.folder_choose.title",
+    "help_key": "cas.tests.spending.folder_choose.help",
+    "intent": "Check Choose a folder asks for a folder.",
+    "description": "Choose a folder pressed takes open_folder, stubbed here, naming the page's folder group capsule."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.spending.files_script",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "items",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.merged",
+        "port": "initial",
+        "value": []
+      },
+      {
+        "capsule": "cas.pages.spending.files_script.write",
+        "port": "items",
+        "value": []
+      }
+    ],
+    "triggers": [
+      {
+        "capsule": "cas.pages.spending.files_script.choose_folder",
+        "payload": {
+          "capsule": "cas.pages.spending.folder.actions.choose"
+        }
+      }
+    ],
+    "expect": {
+      "exits": [
+        {
+          "capsule": "cas.pages.spending.files_script.open_folder",
+          "exit": "next"
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.choose_folder_end",
+          "exit": null
+        }
+      ]
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": [
+        {
+          "capsule": "cas.pages.spending.files_script.open",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.open_folder",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.list",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.read_file",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        },
+        {
+          "capsule": "cas.pages.spending.files_script.save_folder",
+          "outputs": {},
+          "exit": "next",
+          "error_code": null
+        }
+      ]
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}
