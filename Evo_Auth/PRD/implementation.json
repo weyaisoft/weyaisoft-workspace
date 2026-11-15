@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 104,
+  "revision": 105,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -36907,8 +36907,8 @@
         {
           "id": "REQ-0163",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0158",
@@ -38519,8 +38519,8 @@
         {
           "id": "REQ-0163",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0102",
@@ -38647,8 +38647,8 @@
         {
           "id": "REQ-0163",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
         },
         {
           "id": "IMP-0102",
@@ -38761,8 +38761,8 @@
         {
           "id": "REQ-0163",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0163 r2: the mockup field was set; the behaviour is unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0163 r3: its mockup gained states for the later rulings; the requirement's behaviour is unchanged. No change needed here."
         },
         {
           "id": "REQ-0158",

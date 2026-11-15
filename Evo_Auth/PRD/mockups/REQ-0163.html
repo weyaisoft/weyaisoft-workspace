@@ -511,10 +511,10 @@ input { caret-color: var(--evo-color-accent); }
 /* --- Mock strip, grouped by screen (not part of the design) --- */
 .mockbar { gap: 2px; }
 .mockbar .grp { flex: none; display: flex; align-items: center; gap: 3px; }
-.mockbar .grp + .grp { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--mock-line); }
-.mockbar .grp > span { color: var(--mock-dim); margin-right: 4px; }
-.mockbar .grp button { min-width: 28px; padding: 0 6px; font-family: var(--evo-font-family-mono); font-size: 11px; }
-.mockbar .cap { flex: 1 1 auto; min-width: 0; margin-left: 14px; color: var(--mock-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mockbar .grp + .grp { margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--mock-line); }
+.mockbar .grp > span { color: var(--mock-dim); margin-right: 2px; }
+.mockbar .grp button { min-width: 24px; padding: 0 5px; font-family: var(--evo-font-family-mono); font-size: 11px; }
+.mockbar .cap { flex: 1 1 auto; min-width: 0; margin-left: 10px; color: var(--mock-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mockbar .end { margin-left: 8px; }
 
 /* =====================================================================================================================
@@ -710,12 +710,83 @@ html[data-evo-theme="dark"] .select option { background: var(--evo-color-bg); }
 .empty p { color: var(--evo-color-text-muted); max-width: 520px; }
 .empty .types { margin-top: var(--evo-space-4); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 560px; }
 .empty .link { margin-top: var(--evo-space-4); }
+
+/* =====================================================================================================================
+   B7. Only the link is on: nothing to type, so the step takes the link landing's halo and says where the link works.
+   ===================================================================================================================== */
+.landing > p b { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); overflow-wrap: anywhere; }
+.sent-facts { width: 100%; margin-top: var(--evo-space-5); border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-md); background: var(--evo-color-bg-subtle); }
+.sent-facts li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; font-size: var(--evo-font-size-sm); line-height: 20px; color: var(--evo-color-text-muted); }
+.sent-facts li + li { border-top: 1px solid var(--evo-color-border-subtle); }
+.sent-facts .i { margin-top: 2px; color: var(--evo-color-text-subtle); }
+
+/* =====================================================================================================================
+   D3 and D4. The admin page's organisation, as built (REQ-0148's page with the built invitations card), behind the
+   same invitation dialog. Scoped to .adm so none of it touches the screens above.
+   ===================================================================================================================== */
+.adm { max-width: 1184px; margin: 0 auto; padding: var(--evo-space-6) 0 128px; }
+.adm .panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--evo-space-5); margin-bottom: var(--evo-space-5); }
+.adm .panel-title { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-2xl); line-height: 36px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.015em; }
+.adm .panel-desc { margin-top: var(--evo-space-1); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-md); }
+.adm .aseg { display: inline-flex; padding: 3px; gap: 2px; background: var(--evo-color-bg-pressed); border: 1px solid var(--evo-color-border-subtle); border-radius: 10px; }
+.adm .aseg button { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 7px; font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-muted); }
+.adm .aseg button[aria-pressed="true"] { background: var(--evo-color-bg); color: var(--evo-color-text); box-shadow: var(--evo-shadow-xs), 0 0 0 1px var(--evo-color-border-subtle); }
+.adm .aseg button[aria-pressed="true"] .i { color: var(--evo-color-accent); }
+.adm .crumbs { display: flex; align-items: center; gap: 6px; margin-bottom: var(--evo-space-4); font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.adm .crumbs a { color: var(--evo-color-text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; border-radius: var(--evo-radius-xs); padding: 2px 4px; margin-left: -4px; }
+.adm .crumbs .cur { color: var(--evo-color-text); font-weight: var(--evo-font-weight-medium); }
+.adm .uhead { position: relative; }
+.adm .ohead-band { position: absolute; inset: 0 0 auto 0; height: 64px; background: linear-gradient(180deg, color-mix(in srgb, var(--hue-bg) 70%, var(--evo-color-bg)) 0%, var(--evo-color-bg) 100%); pointer-events: none; }
+.adm .uhead-top { display: flex; align-items: flex-start; gap: var(--evo-space-5); padding: var(--evo-space-6) var(--evo-space-6) var(--evo-space-5); position: relative; }
+.adm .omark { width: 72px; height: 72px; flex: none; border-radius: 18px; display: inline-grid; place-items: center; font-size: 26px; font-weight: var(--evo-font-weight-bold); line-height: 1; letter-spacing: 0.01em; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent), 0 0 0 4px var(--evo-color-bg), 0 0 0 5px var(--evo-color-border-subtle), var(--evo-shadow-md); }
+.adm .uhead-id { flex: 1; min-width: 0; padding-top: 4px; }
+.adm .uhead-name h2 { font-family: var(--evo-font-family-display); font-size: var(--evo-font-size-xl); line-height: 28px; font-weight: var(--evo-font-weight-bold); letter-spacing: -0.01em; }
+.adm .uhead-meta { margin-top: 6px; display: flex; align-items: center; gap: var(--evo-space-4); flex-wrap: wrap; color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.adm .uhead-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.adm .uhead-meta .i { color: var(--evo-color-text-subtle); width: 14px; height: 14px; }
+.adm .uhead-chips { margin-top: var(--evo-space-3); display: flex; gap: var(--evo-space-2); align-items: center; }
+.adm .uhead-actions { display: flex; gap: var(--evo-space-2); align-items: center; padding-top: 4px; }
+.adm .idchip { height: 26px; display: inline-flex; align-items: center; gap: 2px; padding: 0 2px 0 8px; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-sm); background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); font-family: var(--evo-font-family-mono); font-size: var(--evo-font-size-xs); white-space: nowrap; }
+.adm .idchip .lbl { font-family: var(--evo-font-family); color: var(--evo-color-text-subtle); margin-right: 4px; }
+.adm .idchip button { width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--evo-radius-xs); color: var(--evo-color-text-subtle); }
+.adm .idchip .i { width: 14px; height: 14px; }
+.adm .agrid { display: grid; grid-template-columns: minmax(0, 1fr) 368px; gap: var(--evo-space-5); margin-top: var(--evo-space-5); align-items: start; }
+.adm .astack { display: grid; gap: var(--evo-space-5); }
+.adm .card-h { display: flex; align-items: center; gap: var(--evo-space-3); min-height: 56px; padding: 0 var(--evo-space-5); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.adm .card-h h3 { font-size: var(--evo-font-size-md); font-weight: var(--evo-font-weight-bold); display: flex; align-items: center; gap: 8px; }
+.adm .card-h h3 .i { color: var(--evo-color-text-subtle); }
+.adm .card-h .sub { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); }
+.adm .card-h .end { margin-left: auto; display: flex; gap: var(--evo-space-2); align-items: center; margin-right: calc(-1 * var(--evo-space-2)); }
+.adm .orow { display: grid; grid-template-columns: 32px minmax(0, 1fr) 132px 112px 28px; align-items: center; gap: var(--evo-space-4); min-height: 60px; padding: 0 var(--evo-space-4) 0 var(--evo-space-5); border-bottom: 1px solid var(--evo-color-border-subtle); }
+.adm .orow:last-child { border-bottom: 0; }
+.adm .orow-head { min-height: 36px; background: var(--evo-color-bg-subtle); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); color: var(--evo-color-text-subtle); }
+.adm .orow .t { min-width: 0; display: grid; gap: 1px; }
+.adm .orow .t b { font-weight: var(--evo-font-weight-medium); display: flex; align-items: center; gap: 8px; min-width: 0; }
+.adm .orow .t .s { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm .orow .d { font-size: var(--evo-font-size-sm); color: var(--evo-color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adm .orow .rm { color: var(--evo-color-text-subtle); }
+.adm .orow.is-fresh { background: color-mix(in srgb, var(--evo-color-accent-subtle) 55%, var(--evo-color-bg)); box-shadow: inset 2px 0 0 var(--evo-color-accent); }
+.adm .irow2 { grid-template-columns: 32px minmax(0, 1fr) 160px 72px; }
+.adm .irow2 .tk { width: 32px; height: 32px; border-radius: var(--evo-radius-control); display: grid; place-items: center; background: var(--evo-color-bg-subtle); border: 1px solid var(--evo-color-border-subtle); color: var(--evo-color-text-muted); }
+.adm .you { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border: 1px solid var(--evo-color-accent-border); border-radius: var(--evo-radius-full); background: var(--evo-color-accent-subtle); color: var(--evo-color-accent-text); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); line-height: 1; }
+.adm .role { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: var(--evo-radius-full); border: 1px solid var(--evo-color-border-subtle); background: var(--evo-color-bg-subtle); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-xs); font-weight: var(--evo-font-weight-medium); line-height: 1; }
+.adm .rolebtn { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 6px 0 10px; border: 1px solid var(--evo-color-border-subtle); border-radius: var(--evo-radius-control); background: var(--evo-color-bg); font-size: var(--evo-font-size-sm); font-weight: var(--evo-font-weight-medium); white-space: nowrap; justify-self: start; }
+.adm .rolebtn .i { width: 14px; height: 14px; color: var(--evo-color-text-subtle); }
+.adm .card-f { display: flex; align-items: flex-start; gap: 8px; min-height: 44px; padding: 10px var(--evo-space-5); border-top: 1px solid var(--evo-color-border-subtle); font-size: var(--evo-font-size-xs); color: var(--evo-color-text-subtle); background: color-mix(in srgb, var(--evo-color-bg-subtle) 60%, var(--evo-color-bg)); }
+.adm .card-f .i { width: 13px; height: 13px; flex: none; margin-top: 2px; }
+.adm .kv { display: grid; grid-template-columns: 112px minmax(0, 1fr); padding: var(--evo-space-2) var(--evo-space-5); }
+.adm .kv dt, .adm .kv dd { min-height: 48px; display: flex; align-items: center; border-bottom: 1px solid var(--evo-color-border-subtle); }
+.adm .kv dt { color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.adm .kv dd { margin: 0; min-width: 0; }
+.adm .kv dt:last-of-type, .adm .kv dd:last-of-type { border-bottom: 0; }
+.adm .json-empty { display: flex; align-items: center; gap: 10px; padding: var(--evo-space-5); background: var(--evo-color-code-bg); color: var(--evo-color-text-muted); font-size: var(--evo-font-size-sm); }
+.adm .json-empty .i { color: var(--evo-color-text-subtle); }
 </style>
 </head>
 <body data-requirement="REQ-0163">
 
 <!-- Icons: the approved mockups' set, 16 px, 1.5 stroke. Nothing new is drawn except "text", a page of lines for the
-     plain-text part. -->
+     plain-text part; the admin page (D3, D4) brings its own from REQ-0148. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-passkey" viewBox="0 0 16 16"><circle cx="6.25" cy="5.25" r="2.75"/><path d="M1.75 13.75a4.5 4.5 0 0 1 7.5-3.35"/><circle cx="12" cy="8.25" r="1.85"/><path d="M12 10.1v4.15"/><path d="M12 12.6h1.4"/></symbol>
@@ -743,6 +814,16 @@ html[data-evo-theme="dark"] .select option { background: var(--evo-color-bg); }
     <symbol id="i-sliders" viewBox="0 0 16 16"><path d="M2.75 4.5h6.5M12.25 4.5h1M2.75 11.5h1M6.75 11.5h6.5"/><circle cx="10.75" cy="4.5" r="1.5"/><circle cx="5.25" cy="11.5" r="1.5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3.25v9.5M3.25 8h9.5"/></symbol>
     <symbol id="i-text" viewBox="0 0 16 16"><path d="M3.25 4h9.5M3.25 7h9.5M3.25 10h9.5M3.25 13h5.5"/></symbol>
+    <!-- The admin page's own, as REQ-0148 draws them -->
+    <symbol id="i-building" viewBox="0 0 16 16"><rect x="3" y="2.25" width="10" height="11.5" rx="1.5"/><path d="M6 5.25h1M9 5.25h1M6 8h1M9 8h1"/><path d="M7 13.75v-2.5h2v2.5"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 16 16"><path d="M1.75 8.5h2.5l1.9-5 3.7 9 1.9-4h2.5"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 16 16"><path d="M3 6h10.5M2.5 10H13M6.5 2.5 5.5 13.5M10.5 2.5l-1 11"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 16 16"><rect x="2.25" y="3" width="11.5" height="10.75" rx="1.5"/><path d="M2.25 6.5h11.5M5.25 1.75v2.5M10.75 1.75v2.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2.75 4.25h10.5"/><path d="M6.25 4.25v-1.5h3.5v1.5"/><path d="M4 4.25l.6 8.4a1.25 1.25 0 0 0 1.25 1.1h4.3a1.25 1.25 0 0 0 1.25-1.1l.6-8.4"/><path d="M6.75 7v4M9.25 7v4"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 16 16"><circle cx="6.5" cy="5.25" r="2.75"/><path d="M1.75 13.75a4.75 4.75 0 0 1 9.5 0"/><path d="M12.75 5.5v4M10.75 7.5h4"/></symbol>
+    <symbol id="i-braces" viewBox="0 0 16 16"><path d="M5.5 2.5c-1.4 0-2 .7-2 2v1.6c0 .9-.5 1.5-1.5 1.9 1 .4 1.5 1 1.5 1.9v1.6c0 1.3.6 2 2 2"/><path d="M10.5 2.5c1.4 0 2 .7 2 2v1.6c0 .9.5 1.5 1.5 1.9-1 .4-1.5 1-1.5 1.9v1.6c0 1.3-.6 2-2 2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.25 7V5a2.75 2.75 0 0 1 5.5 0v2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.75"/><path d="M8 7.5v3.25"/><path d="M8 5.25h.01"/></symbol>
   </defs>
 </svg>
 
@@ -825,16 +906,22 @@ const STATES = [
   ['B4', 'Code step: void after five wrong codes', { ...code, at: -1, void: true }],
   ['B5', 'Code step: the code has expired', { ...code, at: -1, expired: true }],
   ['B6', 'Code step: new code sent', { ...code, at: 0, resent: true }],
+  ['B7', 'Only the link on: a link was sent', { v: 'linkonly' }],
+  ['B8', 'Only the code on: waiting for the code', { ...code, at: 0, only: 'code' }],
   ['C1', 'Link landing: same browser', { v: 'link', kind: 'same' }],
   ['C2', 'Link landing: finishing', { v: 'link', kind: 'same', finishing: true }],
   ['C3', 'Link landing: another browser or device', { v: 'link', kind: 'other' }],
   ['C4', 'Link landing: used or expired', { v: 'link', kind: 'dead' }],
   ['D1', 'Invitation form: the empty form', { ...org, modal: 'invite' }],
   ['D2', 'Invitation form: sent, with the link', { ...org, modal: 'made' }],
+  ['D3', 'Admin page invitation form: the empty form', { v: 'admin', modal: 'invite' }],
+  ['D4', 'Admin page invitation form: sent, with the link', { v: 'admin', modal: 'made' }],
   ['E1', 'Mailbox: empty', { ...mail, list: 'empty' }],
   ['E2', 'Mailbox: several emails, newest first', { ...mail }],
   ['E2b', 'Mailbox: the plain-text part', { ...mail, text: true }],
   ['E3', 'Mailbox: a long address and a long subject', { ...mail, list: 'long', sel: 'mL' }],
+  ['E4', 'Mailbox: a sign-in email with only the link', { ...mail, list: 'linkOnly', sel: 'mK' }],
+  ['E5', 'Mailbox: a sign-in email with only the code', { ...mail, list: 'codeOnly', sel: 'mC' }],
 ];
 const GROUPS = [['A', 'Card'], ['B', 'Code'], ['C', 'Link'], ['D', 'Invite'], ['E', 'Mailbox']];
 
@@ -876,12 +963,12 @@ window.mockTheme = (t) => { document.documentElement.dataset.evoTheme = t; rende
    The host app's shell. Signed out on the sign-in screens and the mailbox, signed in on the organisation page.
    =================================================================================================================== */
 function site() {
-  const signedIn = S.v === 'org';
+  const signedIn = S.v === 'org' || S.v === 'admin';
   const cur = p => (S.v === 'org' && p === 'org') || (S.v === 'mail' && p === 'mail') ? 'aria-current="page"' : '';
   return `
     <a class="site-name" ${nop}>${APP}</a>
     <nav class="site-nav" aria-label="Pages">
-      <a ${nop}>Home</a><a ${nop}>Notes</a><a ${nop} ${cur('org')}>Organisation</a><a ${nop}>Profile</a>
+      <a ${nop}>Home</a><a ${nop}>Notes</a><a ${nop} ${cur('org')}>Organisation</a><a ${nop}>Profile</a>${S.v === 'admin' ? `<a ${nop} aria-current="page">Admin</a>` : ''}
       <a ${nop} ${cur('mail')}>Mailbox<span class="badge badge-sm badge-warning dev" title="Shown only in development">Dev</span></a>
     </nav>
     <div class="site-account">${signedIn
@@ -893,7 +980,9 @@ function view() {
   if (S.v === 'card') return `<div class="signin-wrap">${cardView()}</div>`;
   if (S.v === 'code') return `<div class="signin-wrap">${codeView()}</div>`;
   if (S.v === 'link') return `<div class="signin-wrap">${linkView()}</div>`;
+  if (S.v === 'linkonly') return `<div class="signin-wrap">${linkOnlyView()}</div>`;
   if (S.v === 'org') return orgView();
+  if (S.v === 'admin') return adminView();
   return mailView();
 }
 
@@ -967,7 +1056,28 @@ function codeView() {
         </div>
         ${action}
       </form>
-      ${dead ? '' : `<p class="hint">${ic('link')}<span>The email also holds a link. Opening it in this browser signs you in too.</span></p>`}
+      ${dead || S.only === 'code' ? '' : `<p class="hint">${ic('link')}<span>The email also holds a link. Opening it in this browser signs you in too.</span></p>`}
+      <div class="card-foot">
+        <a class="link back" ${nop} data-act="back">${ic('chevron-left')}Use a different address</a>
+        ${right}
+      </div>
+    </section>`;
+}
+
+/* B7. Only the link is on: no code input, the same two compact controls. "Send a new link" swaps in the quiet
+   confirmation, as B6 does for a code. */
+function linkOnlyView() {
+  const right = S.resent
+    ? `<span class="sent-note" role="status">${ic('check')}New link sent</span>`
+    : `<a class="link" ${nop} data-act="resend">Send a new link</a>`;
+  return `<section class="evo-card landing" role="group" aria-labelledby="h-sent">
+      <span class="halo accent" aria-hidden="true">${ic('mail', 'i-lg')}</span>
+      <h2 class="evo-title" id="h-sent">Check your email</h2>
+      <p>We sent ${S.resent ? 'a new link' : 'a link'} to <b>${esc(ADDR)}</b>. Open it to finish signing in.</p>
+      <ul class="sent-facts">
+        <li>${ic('clock')}<span>It works for 10 minutes.</span></li>
+        <li>${ic('laptop')}<span>It only works in this browser, so open the email on this device.</span></li>
+      </ul>
       <div class="card-foot">
         <a class="link back" ${nop} data-act="back">${ic('chevron-left')}Use a different address</a>
         ${right}
@@ -1035,14 +1145,91 @@ function orgView() {
     </section>
   </div>`;
 }
+/* D3 and D4: the admin page's organisation, as built, behind the same dialog. */
+const ADM_ORG = 'Harbour Lights Studio';
+const ADM_INVITED = 'lena.marsh@example.com';
+const ADM_INVITE_URL = 'https://fernhill.example.com/invite?evo_invitation=Lm5tQ2wX8rK1nV7cZ4yB9pD3hJ6sF0aGe2uTo8iRk5W';
+const ADM_MEMBERS = [
+  ['Isla Moreno', 'isla', 'Admin', '4 Mar 2026'],
+  ['Tomasz Brandt', 'tbrandt', 'Admin', '4 Mar 2026'],
+  ['Priya Raman', 'priya.r', 'Member', '19 May 2026'],
+  ['Owen Achterberg', 'owenach', 'Member', '2 Jul 2026'],
+  ['Celeste Moreau', 'cmoreau', 'Member', '15 Sep 2026'],
+  ['Jun Takeda', 'juntakeda', 'Member', '11 Nov 2026'],
+];
+function adminView() {
+  const h = hue(ADM_ORG);
+  const invites = [
+    ...(S.modal === 'made' ? [{ role: 'Member', by: ME, made: '14 Nov 2026, 14:22', exp: '21 Nov 2026, 14:22', fresh: true }] : []),
+    { role: 'Member', by: 'Tomasz Brandt', made: '10 Nov 2026, 09:15', exp: '17 Nov 2026, 09:15' },
+  ];
+  const members = ADM_MEMBERS.map(([name, login, role, joined]) => `<div class="orow" role="row">${avatar(name, 32)}
+      <div class="t"><b><span>${esc(name)}</span>${name === ME ? '<span class="you">You</span>' : ''}</b><span class="s">@${esc(login)}</span></div>
+      <span class="d">Joined ${joined}</span>
+      <button type="button" class="rolebtn" aria-haspopup="menu" aria-label="Role of ${esc(name)}: ${role}">${role}${ic('chevron-down')}</button>
+      <button type="button" class="icon-btn rm" aria-label="Remove ${esc(name)}">${ic('trash')}</button></div>`).join('');
+  const invRows = invites.map(v => `<div class="orow irow2${v.fresh ? ' is-fresh' : ''}"><span class="tk" aria-hidden="true">${ic('ticket')}</span>
+      <div class="t"><b>Joins as <span class="role">${v.role}</span></b><span class="s">Made by ${esc(v.by)}, ${v.made}</span></div>
+      <span class="d">Expires ${v.exp}</span>
+      <button type="button" class="btn btn-quiet btn-sm" aria-label="Revoke the ${v.role} invitation made by ${esc(v.by)}">Revoke</button></div>`).join('');
+  return `<div class="adm">
+    <div class="panel-head">
+      <div><h1 class="panel-title">Admin</h1><p class="panel-desc">Find an organisation by name or slug, manage its members and invitations, or delete it.</p></div>
+      <div class="aseg" role="group" aria-label="Admin sections">
+        <button type="button" aria-pressed="false">${ic('users')}Users</button><button type="button" aria-pressed="true">${ic('building')}Organisations</button><button type="button" aria-pressed="false">${ic('activity')}Events</button>
+      </div>
+    </div>
+    <nav class="crumbs" aria-label="Breadcrumb"><a ${nop}>${ic('chevron-left', 'i-sm')}Organisations</a><span>/</span><span class="cur">${ADM_ORG}</span></nav>
+    <section class="surface uhead" aria-label="${ADM_ORG}" style="--hue-bg: var(--evo-color-avatar-${h}-bg)">
+      <div class="ohead-band"></div>
+      <div class="uhead-top">
+        <span class="omark av-c${h}" aria-hidden="true">${initials(ADM_ORG)}</span>
+        <div class="uhead-id">
+          <div class="uhead-name"><h2>${ADM_ORG}</h2></div>
+          <div class="uhead-meta"><span>${ic('hash')}<span class="mono">harbour-lights</span></span><span class="num">${ic('users')}6 members</span><span class="num">${ic('calendar')}Created 4 Mar 2026 by Isla Moreno</span></div>
+          <div class="uhead-chips"><span class="idchip"><span class="lbl">ID</span><span>o4hq8x2m6w1c9v5b3n7z0j4r8t2y6u1k</span><button type="button" aria-label="Copy organisation id">${ic('copy')}</button></span></div>
+        </div>
+        <div class="uhead-actions"><button type="button" class="btn btn-danger-soft">${ic('trash')}Delete organisation</button></div>
+      </div>
+    </section>
+    <div class="agrid">
+      <div class="astack">
+        <section class="surface" aria-labelledby="h-amem">
+          <div class="card-h"><h3 id="h-amem">${ic('users')}Members</h3><span class="sub num">6</span><div class="end"><button type="button" class="btn btn-secondary btn-sm">${ic('user-plus', 'i-sm')}Add member</button></div></div>
+          <div class="orow orow-head" role="row"><span></span><span>Member</span><span>Joined</span><span>Role</span><span></span></div>
+          ${members}
+        </section>
+        <section class="surface" aria-labelledby="h-ainv">
+          <div class="card-h"><h3 id="h-ainv">${ic('ticket')}Pending invitations</h3><span class="sub num">${invites.length}</span><div class="end"><button type="button" class="btn btn-secondary btn-sm" data-act="invite">${ic('plus', 'i-sm')}Create invitation</button></div></div>
+          ${invRows}
+          <div class="card-f">${ic('info')}<span>A link is shown only when it’s created. If one is lost, revoke it and create another.</span></div>
+        </section>
+      </div>
+      <div class="astack">
+        <section class="surface" aria-labelledby="h-adet">
+          <div class="card-h"><h3 id="h-adet">${ic('building')}Details</h3></div>
+          <dl class="kv"><dt>Name</dt><dd>${ADM_ORG}</dd><dt>Slug</dt><dd class="mono">harbour-lights</dd><dt>Image</dt><dd class="subtle">None, so initials are shown</dd><dt>Created</dt><dd class="num">4 Mar 2026, 10:20</dd><dt>Updated</dt><dd class="num">2 Oct 2026, 17:20</dd></dl>
+        </section>
+        <section class="surface" aria-labelledby="h-apub">
+          <div class="card-h"><h3 id="h-apub">${ic('braces')}Public metadata</h3><div class="end"><span class="badge">${ic('lock')}Read-only</span></div></div>
+          <div class="json-empty">${ic('braces')}<span>No public metadata. The app’s server hasn’t set any.</span></div>
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+
 function layer() {
-  if (S.v !== 'org' || !S.modal) return '';
+  if ((S.v !== 'org' && S.v !== 'admin') || !S.modal) return '';
+  const admin = S.v === 'admin';
+  const orgName = admin ? ADM_ORG : ORG;
+  const invited = admin ? ADM_INVITED : INVITED;
   const opt = (v, l, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`;
   if (S.modal === 'invite') {
     return `<div class="scrim"><form class="fdlg" role="dialog" aria-modal="true" aria-labelledby="inv-title" onsubmit="return false">
       <div class="fdlg-h"><h2 id="inv-title">Create invitation</h2><button type="button" class="icon-btn" data-act="close" aria-label="Close">${ic('x')}</button></div>
       <div class="fdlg-b">
-        <p class="lede">You get a link to share. The first person to open it and sign in joins ${ORG} with this role.</p>
+        <p class="lede">You get a link to share. The first person to open it and sign in joins ${orgName} with this role.</p>
         <div class="fld-row">
           <div class="fld"><label class="fld-label" for="inv-role">Role</label><span class="select"><select class="input" id="inv-role">${opt('member', 'Member', 'member')}${opt('admin', 'Admin', 'member')}</select>${ic('chevron-down')}</span></div>
           <div class="fld"><label class="fld-label" for="inv-days">Link expires after</label><span class="select"><select class="input" id="inv-days">${opt('1', '1 day', '7')}${opt('7', '7 days', '7')}${opt('14', '14 days', '7')}${opt('30', '30 days', '7')}</select>${ic('chevron-down')}</span></div>
@@ -1060,10 +1247,10 @@ function layer() {
   return `<div class="scrim"><div class="fdlg" role="dialog" aria-modal="true" aria-labelledby="link-title">
       <div class="fdlg-h"><h2 id="link-title">Invitation link</h2></div>
       <div class="fdlg-b">
-        <div class="banner banner-success" role="status">${ic('check-circle')}<div class="t"><b>Sent to ${esc(INVITED)}</b><span>The email holds this link. It’s also shown here once, so copy it now if you want to send it another way.</span></div></div>
+        <div class="banner banner-success" role="status">${ic('check-circle')}<div class="t"><b>Sent to ${esc(invited)}</b><span>The email holds this link. It’s also shown here once, so copy it now if you want to send it another way.</span></div></div>
         <div class="fld"><span class="fld-label" id="inv-link-l">Link</span>
-          <div class="linkbox"><output aria-labelledby="inv-link-l">${INVITE_URL}</output><button type="button" class="btn btn-secondary btn-sm">${ic('copy', 'i-sm')}Copy link</button></div></div>
-        <dl class="facts"><dt>Joins as</dt><dd>Member</dd><dt>Works</dt><dd>Once</dd><dt>Expires</dt><dd>21 Nov 2026, 14:22</dd><dt>Sent to</dt><dd>${esc(INVITED)}</dd></dl>
+          <div class="linkbox"><output aria-labelledby="inv-link-l">${admin ? ADM_INVITE_URL : INVITE_URL}</output><button type="button" class="btn btn-secondary btn-sm">${ic('copy', 'i-sm')}Copy link</button></div></div>
+        <dl class="facts"><dt>Joins as</dt><dd>Member</dd><dt>Works</dt><dd>Once</dd><dt>Expires</dt><dd>21 Nov 2026, 14:22</dd><dt>Sent to</dt><dd>${esc(invited)}</dd></dl>
       </div>
       <div class="fdlg-f"><button type="button" class="btn btn-secondary" data-act="close">Done</button></div>
     </div></div>`;
@@ -1094,13 +1281,24 @@ const MSGS = {
   m7: { type: 'sign_in', to: ADDR, subject: `Your ${APP} sign-in code`, at: '2026-11-13T18:05', exp: '2026-11-13T18:15', code: '058371', url: 'https://fernhill.example.com/sign-in?evo_email_link=Kx3vB8nQw5ZrT1cYp7mLd4sHf9aJg2eUo6iRn0TkWq' },
   mL: { type: 'invitation', to: LONG_ADDR, subject: `${LONG_BY} invited you to join ${LONG_ORG}`, at: '2026-11-14T14:25', exp: '2026-11-21T14:25', org: LONG_ORG, by: LONG_BY, url: 'https://fernhill.example.com/invite?evo_invitation=Zp4rW8tN2xKc6vB1qYm9sLd3hFa7gJe5uOi0TnRkXw' },
 };
-const LISTS = { normal: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'], long: ['mL', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'], empty: [] };
+// E4 and E5: an app with only the link on, and one with only the code on. Their lists hold only emails that setting
+// sends as drawn: the sign-in emails, the invitation and the account notice.
+Object.assign(MSGS, {
+  mK: { type: 'sign_in', to: ADDR, subject: `Your ${APP} sign-in link`, at: '2026-11-14T14:22', exp: '2026-11-14T14:32', url: SIGN_IN_URL },
+  mK2: { type: 'sign_in', to: 'callum.reyes@example.com', subject: `Your ${APP} sign-in link`, at: '2026-11-13T18:05', exp: '2026-11-13T18:15', url: 'https://fernhill.example.com/sign-in?evo_email_link=Kx3vB8nQw5ZrT1cYp7mLd4sHf9aJg2eUo6iRn0TkWq' },
+  mC: { type: 'sign_in', to: ADDR, subject: `Your ${APP} sign-in code`, at: '2026-11-14T14:22', exp: '2026-11-14T14:32', code: '482913' },
+  mC2: { type: 'sign_in', to: 'callum.reyes@example.com', subject: `Your ${APP} sign-in code`, at: '2026-11-13T18:05', exp: '2026-11-13T18:15', code: '058371' },
+});
+const LISTS = { normal: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'], long: ['mL', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'], empty: [], linkOnly: ['mK', 'm2', 'm3', 'mK2'], codeOnly: ['mC', 'm2', 'm3', 'mC2'] };
 
 // The built-in template, per type: a heading, what to do, the code if there is one, the link as a button and as text,
 // when it stops working, and why the message came. No image, no tracking, no marketing line.
 function content(m) {
   const until = m.exp ? `${time(m.exp)} on ${day(m.exp)}` : '';
   const why = 'If you didn’t ask for this, you can ignore this email.';
+  // An app with only the link or only the code on sends a sign-in email with just that part; the rest closes up.
+  if (m.type === 'sign_in' && !m.code) return { h: `Your ${APP} sign-in link`, lead: `Open this link in the browser where you asked to sign in to ${APP}.`, or: '', btn: `Sign in to ${APP}`, same: true, exp: `The link works once, until ${until}.`, end: `${why} Nobody can sign in without the link.` };
+  if (m.type === 'sign_in' && !m.url) return { h: `Your ${APP} sign-in code`, lead: `Enter this code on the ${APP} sign-in page to finish signing in.`, code: m.code, or: '', exp: `The code works once, until ${until}.`, end: `${why} Nobody can sign in without the code.` };
   switch (m.type) {
     case 'sign_in': return { h: `Your ${APP} sign-in code`, lead: `Enter this code on the ${APP} sign-in page to finish signing in.`, code: m.code, or: 'Or open this link in the same browser:', btn: `Sign in to ${APP}`, exp: `The code and the link work once, until ${until}.`, end: `${why} Nobody can sign in without the code or the link.` };
     case 'sign_up': return { h: `Finish creating your ${APP} account`, lead: `Enter this code on the ${APP} sign-in page to finish creating your account.`, code: m.code, or: 'Or open this link in the same browser:', btn: 'Finish creating your account', exp: `The code and the link work once, until ${until}.`, end: why };
@@ -1118,15 +1316,16 @@ function mailHtml(m) {
     <p>${esc(c.lead)}</p>
     ${c.code ? `<div class="code" aria-label="Code ${c.code.split('').join(' ')}">${c.code}</div>` : ''}
     ${c.or ? `<p class="or">${esc(c.or)}</p>` : ''}
-    <a class="mbtn" ${nop}>${esc(c.btn)}</a>
-    <p class="quiet">If the button doesn’t work, copy this into ${c.code ? 'that browser' : 'your browser'}:<a class="url" ${nop}>${esc(m.url)}</a></p>
+    ${m.url ? `<a class="mbtn" ${nop}>${esc(c.btn)}</a>
+    <p class="quiet">If the button doesn’t work, copy this into ${c.code || c.same ? 'that browser' : 'your browser'}:<a class="url" ${nop}>${esc(m.url)}</a></p>` : ''}
     ${c.exp ? `<p class="quiet">${esc(c.exp)}</p>` : ''}
     <p class="end">${esc(c.end)}</p>
   </article>`;
 }
 function mailText(m) {
   const c = content(m);
-  return [APP, '', c.h, '', c.lead, ...(c.code ? ['', c.code] : []), '', c.or ? `${c.or}` : `${c.btn}:`, m.url, ...(c.exp ? ['', c.exp] : []), '', c.end].join('\n');
+  const link = m.url ? ['', c.or ? `${c.or}` : `${c.btn}:`, m.url] : [];
+  return [APP, '', c.h, '', c.lead, ...(c.code ? ['', c.code] : []), ...link, ...(c.exp ? ['', c.exp] : []), '', c.end].join('\n');
 }
 
 function mailView() {
@@ -1192,8 +1391,9 @@ function onAct(act, t) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim())) { S.addr = v; S.invalid = true; render(); return; }
     S.addr = v; S.invalid = false; S.limited = false; S.sending = true; render();
     later(() => go('B1'));
-  } else if (act === 'check') { S.digits = '482913'; S.at = -1; S.checking = true; S.wrong = false; render(); later(() => go('B3')); }
-  else if (act === 'resend') { go('B6'); }
+  } else if (act === 'check') { const only = S.only; S.digits = '482913'; S.at = -1; S.checking = true; S.wrong = false; render(); later(() => { go('B3'); if (only) { S.only = only; render(); } }); }
+  else if (act === 'resend' && S.v === 'linkonly') { S.resent = true; render(); }
+  else if (act === 'resend') { const only = S.only; go('B6'); if (only) { S.only = only; render(); } }
   else if (act === 'back') { go('A1'); }
   else if (act === 'finish') { S.finishing = true; render(); }
   else if (act === 'invite') { S.modal = 'invite'; render(); }
