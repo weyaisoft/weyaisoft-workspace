@@ -22,6 +22,22 @@ Backward compatible does not mean reversible. Once rows hold a new optional fiel
 
 A field is never removed or retyped in the same release that stops writing it. The release that stops writing a field keeps the field as it was, so rows written by the earlier release stay valid.
 
+Email sign-in and passwords add two tables to the component, `emailChallenges` (the codes and links being waited for) and `passwords` (one hash for each user who has a password). New tables are backward compatible, so Convex needs no migration for them. Setting `EVO_AUTH_PASSWORD_PEPPER` is a step of its own: see [Email and password](email-password.md#the-pepper).
+
+## The standalone server's SQLite file
+
+The file of [the standalone server](server.md) holds its schema version, and each release reads one. `evo-auth-server migrate`, or the first `start` of a newer release, copies an older file to `<file>.pre-v<N>-<timestamp>.bak` and runs every step after its version in one transaction (see [Upgrading the server](server.md#8-upgrading)). A file a newer release wrote is refused and left unchanged.
+
+| Version | Adds |
+| --- | --- |
+| 1 | The first tables. |
+| 2 | The `passkeys` table. |
+| 3 | The `organizations`, `memberships` and `invitations` tables. |
+| 4 | The `emailChallenges` table and its indexes: the codes and links that email sign-in is waiting for. |
+| 5 | The `passwords` table and its indexes, and an index of `emailChallenges` by user. |
+
+A file already at version 4 gets only the version 5 step, and a file from before version 4 gets both. A release that reads an earlier version refuses a migrated file, so to roll the server back, restore the `.bak` copy made before the migration.
+
 ## What `pnpm check:schema` enforces
 
 The check reads the tables from the built component and compares them with `scripts/fixtures/schema/released.json`, a snapshot of the tables of the previous release. Each table in the snapshot lists its fields, with each field's validator and whether it is optional, and its indexes.
