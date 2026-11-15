@@ -81,7 +81,8 @@ async function call(address: StoreAddress, name: string, args: Record<string, un
     ? [args.name, args.change_set] as const : undefined
   if (change) {
     const refused = await precheck(address, ...change)
-    if (refused !== undefined) throw Error(`Refused before sending: ${(refusalMessages(refused).join('; ') || 'the compiler refused the change')}.`)
+    // The report goes with it, so a caller can say where each refusal is (src/script-text.ts names the line).
+    if (refused !== undefined) throw new StoreRefused(refused, `Refused before sending: ${(refusalMessages(refused).join('; ') || 'the compiler refused the change')}.`)
   }
   const guarded = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = input instanceof Request ? input.url : String(input)
@@ -643,6 +644,27 @@ export async function saveLayout(address: StoreAddress, base: number, capsule: F
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [{ capsule, replaces_revision: null }], delete: [], text, state: [] }
   await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
+}
+
+// A script edited as text (BRN-0111, src/script-text.ts): one change set at the given world revision with the puts, deletes
+// and title text that make the script's capsules what the text says. It resolves when the store accepted it; a refusal,
+// before sending or by the store, rejects with a StoreRefused whose reason is the compiler's report.
+export async function saveScript(address: StoreAddress, base: number, edit: { put: { capsule: Fields; replaces_revision: number | null }[];
+  delete: { id: string; revision: number }[]; text: Record<string, Record<string, string>> }, intent: string,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `scripts.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: edit.put, delete: edit.delete, text: edit.text, state: [] }
+  await post(address, 'apply_change_set', { name: id, change_set: JSON.stringify(change) }, fetcher)
+}
+// The compiler's refusals in a StoreRefused's reason, each with the capsule and path it names; none when it holds no report.
+export function refusalsOf(error: unknown): { code: string; capsule: string; path: string; message: string }[] {
+  if (!(error instanceof StoreRefused)) return []
+  let report: unknown
+  try { report = JSON.parse(error.reason) } catch { return [] }
+  if (!object(report) || !Array.isArray(report.refusals)) return []
+  return report.refusals.filter(object).map(r => ({ code: String(r.code ?? ''), capsule: String(r.capsule ?? ''), path: String(r.path ?? ''),
+    message: String(r.message ?? '') }))
 }
 
 // Moving a use up (goal 20, decision use_revision_latest): one change set at the given world revision that puts the exact

@@ -19,6 +19,7 @@ import { SettingField, type BoundSetting } from './setting-field'
 import { aboutBrandName } from './about'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
 import { History } from './history'
+import { ScriptTextView } from './script-text-view'
 import { Launcher, type AppTile } from './launcher'
 import { CommandLine } from './command'
 import { ControlRenderer as ControlKinds, InputRenderer, type Act } from './interact'
@@ -69,7 +70,7 @@ export interface RendererView {
   boxes?: BoxOf
   // An app_map's Locate (goal 23, src/locate.tsx): shows the capsule in the shell, or gives the reason it can't.
   locate?: (id: string) => string | undefined
-  // A history's or command line's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
+  // A history's, command line's or script text's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
   // (src/rollback.tsx).
   world?: { image: AppImage; locale: string }
   // A control's or input's press, bound variable and input event (goal 28b, src/interact.tsx).
@@ -83,7 +84,7 @@ export type Renderer = ComponentType<RendererView>
 export const outerParts: Record<string, string> = {
   app: 'page', app_map: 'frame', bar: 'bar', cell: 'cell', chart: 'frame', command: 'field', control: 'control', dock: 'frame', frame: 'frame',
   group: 'frame', history: 'frame', input: 'field', launcher: 'frame', keymap: 'sheet', logic_graph: 'frame', logic_node: 'node', menu: 'menu', page: 'page',
-  setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
+  script_text: 'frame', setting_field: 'field', tab: 'tab', table: 'frame', text: 'frame',
 }
 // A bar closed to a rail or a strip is drawn as that part instead.
 export const outerPart = (renderer: string, form: string) =>
@@ -175,6 +176,8 @@ function AppMapRenderer(v: RendererView) {
 }
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }
+// Any script in the image as text, edited and saved as its capsules (BRN-0111, src/script-text-view.tsx).
+function ScriptTextRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><ScriptTextView view={v} /></Surface> }
 // The store's apps as tiles; choosing one opens it (goal 28f, src/launcher.tsx).
 function LauncherRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><Launcher view={v} /></Surface> }
 // A labelled field whose text, on Enter, runs as one strict command (src/command.tsx); its title is the field's label.
@@ -185,5 +188,5 @@ export const renderers: Record<string, Renderer> = {
   app: AppRenderer, app_map: AppMapRenderer, bar: BarRenderer, cell: CellRenderer, chart: ChartRenderer, command: CommandRenderer, control: ControlRenderer,
   dock: DockRenderer, frame: FrameRenderer, group: GroupRenderer, history: HistoryRenderer, input: InputRenderer, keymap: KeymapRenderer, launcher: LauncherRenderer,
   logic_graph: LogicGraphRenderer, logic_node: LogicNodeRenderer, menu: MenuRenderer, page: PageRenderer,
-  setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
+  script_text: ScriptTextRenderer, setting_field: SettingFieldRenderer, tab: TabRenderer, table: TableRenderer, text: TextRenderer,
 }
