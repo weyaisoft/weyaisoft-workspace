@@ -16,7 +16,7 @@ Exports: `@evo-auth/react` (everything below), `@evo-auth/react/convex` (`Convex
 | Prop | What it is |
 | --- | --- |
 | `initialState` | What `getAuth` returned for this request. Leave it out for a page rendered only in the browser. A `handshake` state is treated as signed out. |
-| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Its fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`{ id, label }` each), `passkeys` (`true` while the server has passkeys on) and `organizations` (`{ enabled, roles }`, each role `{ key, label }`; see [Organisations](organizations.md)). A field the package does not know is ignored. |
+| `publicConfig` | The object `publicConfig(config)` from `@evo-auth/core` returns, built on the server and passed as data. Its fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`{ id, label }` each), `passkeys` (`true` while the server has passkeys on), `organizations` (`{ enabled, roles }`, each role `{ key, label }`; see [Organisations](organizations.md)), `emailAuth` (`{ code, link, signUp }`, which ways of signing in by email are on) and `emailDelivery` (`true` while the server has `email.sender`). A field the package does not know is ignored, and an older server's config without `emailAuth` or `emailDelivery` reads as every one off. |
 | `appearance` | `{ classNames?, variables? }`. See [Look](#look). |
 | `localization` | Text overrides. See [Strings](#strings). |
 
@@ -97,7 +97,7 @@ Start sign-in with `SignInButton` or a link, never with a form: a content securi
 
 | Component | What it does |
 | --- | --- |
-| `SignIn` | A card with one button per provider, and "Sign in with a passkey" while passkeys are on and the browser can use one. Takes `redirect?`; without it, a `redirect` in the page's own address that is a safe relative path is used. Renders nothing while loading or signed in, except on a shared sign-in server asked to confirm someone (`intent=reverify`, see [the hub guide](hub.md)). |
+| `SignIn` | A card with one button per provider, "Sign in with a passkey" while passkeys are on and the browser can use one, and an email address field while `emailAuth.code` or `emailAuth.link` is on (see [Signing in by email](#signing-in-by-email)). Takes `redirect?`; without it, a `redirect` in the page's own address that is a safe relative path is used. Renders nothing while loading or signed in, except on a shared sign-in server asked to confirm someone (`intent=reverify`, see [the hub guide](hub.md)). |
 | `UserButton` | The avatar as a menu button with the profile and sign out. Takes no props. |
 | `UserProfile` | The user's own id with a copy button, linked accounts with Disconnect, Connect for each other configured provider, while passkeys are on a Passkeys section with add, rename and remove, sessions with Revoke, a "Sign out everywhere" button that is always shown, and account deletion. Takes no props and renders nothing when signed out, so give the page its own signed-out content. |
 | `OrganizationSwitcher`, `CreateOrganization`, `OrganizationProfile`, `AcceptInvitation`, `Protect` | While organisations are on: the active organisation as a menu, creating one, an organisation's members, invitations and settings, the page an invitation link opens, and a gate on a role or permission. `Protect` only hides what the page shows and protects nothing. See [Organisations](organizations.md#components). |
@@ -109,6 +109,19 @@ import "@evo-auth/react/styles.css";
 ```
 
 Account deletion asks for a recent confirmation with the provider (`reverification.maxAgeSeconds`, ten minutes by default). If it is too old, the dialog sends the user to the provider and back, then asks once more.
+
+### Signing in by email
+
+While `emailAuth.code` or `emailAuth.link` is on, `SignIn`'s card ends with "or" and an email address field. Continue sends `POST {basePath}/email/sign-in/code` with `{ "email": "..." }`; the server gives the same answer for every address it takes, with or without an account, and ties the message to this browser with a cookie. The card then becomes the next step:
+
+- With codes on, the code step: the address the code went to, six digits to type, Sign in (`POST {basePath}/email/verify` with `{ "code": "..." }`), "Send a new code" and "Use a different address". The server answers every failed code the same way, so the step says a code is wrong, and after the fifth refusal that it no longer works (the server's limit of five tries), or that it has expired once ten minutes have passed. While links are on too, a line says the email also holds a link.
+- With only links on, no code to type: the step says a link was sent, that it works for ten minutes and only in this browser, with "Send a new link" and "Use a different address".
+
+A link opens the app's `signInUrl` with `?evo_email_link=` and a token. `SignIn` takes the token out of the address bar as soon as the page loads and keeps it in memory only; while `emailAuth.link` is on it shows a "Finish signing in" button, and nothing is sent until it is pressed (`POST {basePath}/email/verify-link` with `{ "token": "..." }`), so a mail scanner that opens the link uses nothing up. Opened in a browser that did not ask, the page says to open the link where the address was entered and signs nobody in; a used or expired link says it no longer works. After signing in by code or link the browser goes where a passkey sign-in goes: the `redirect` prop, else the page the user is on.
+
+The address typed is kept in this browser's `localStorage`, under `evo-auth:email-address`, for the ten minutes a code or link works, so the link's page, usually opened in a new tab, can name it. It is removed when the sign-in finishes or the person chooses another address. The code and the token are never stored.
+
+While `emailDelivery` is true, the invitation forms of `OrganizationProfile` and the admin page have an optional "Send the invitation to" address. With one, the create request carries it as `email` and the server emails the link; the link is still shown for copying either way, and acceptance is not tied to the address.
 
 Before it leaves for the provider, for a delete, a Connect, a Disconnect, or adding or removing a passkey, the profile keeps only the user's id, the action (`delete`, `link.{provider}`, `unlink.{provider}`, `passkey-add` or `passkey-remove.{id}`), a random nonce and an expiry ten minutes on in this tab's `sessionStorage`, under the key `evo-auth:profile-pending`, and the address back carries only the nonce, as `evo_reverified=profile-{nonce}`. The confirmation and its "You confirmed with {provider}" line reopen only when that nonce matches the entry this tab stored, the entry has not expired, it is the signed-in user's, and the profile still offers that action; the entry and the nonce are removed either way. So a link cannot open the profile's confirmations, on its own page or in `UserButton`'s menu: someone else's link, an old one, or one opened in another tab is a plain visit. When the browser refuses `sessionStorage`, the round trip still happens and nothing reopens; clicking the action again goes through, since the confirmation is fresh.
 
@@ -250,6 +263,55 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `passkeyWaitNote` | Your browser is asking for your passkey. Use your fingerprint, face or screen lock to continue. |
 | `passkeySignInFailed` | Couldn't sign you in with a passkey. Try again, or use another way to sign in. |
 | `signInFailed` | Sign-in did not finish. Try again. |
+| `emailOr` | or |
+| `emailLabel` | Email address |
+| `emailPlaceholder` | name@example.com |
+| `emailContinue` | Continue |
+| `emailSendingCode` | Sending code… |
+| `emailSendingLink` | Sending link… |
+| `emailInvalid` | Enter a full address, like name@example.com. |
+| `emailRateLimited` | Too many codes asked for. Try again later, or sign in another way. |
+| `emailSendFailed` | Couldn't send the email. Try again. |
+| `emailCheckTitle` | Check your email |
+| `emailCodeSent` | We sent a code to {address}. It works for 10 minutes. |
+| `emailNewCodeSent` | We sent a new code to {address}. It works for 10 minutes. |
+| `emailCodeSentDead` | We sent a code to {address}. |
+| `emailCodeLabel` | Code |
+| `emailSignIn` | Sign in |
+| `emailSigningIn` | Signing in… |
+| `emailCodeWrong` | That code isn't right. Check it and try again. |
+| `emailCodeVoid` | Too many wrong codes, so this code no longer works. Send a new one. |
+| `emailCodeExpired` | This code has expired. Send a new one. |
+| `emailCodeLinkHint` | The email also holds a link. Opening it in this browser signs you in too. |
+| `emailDifferentAddress` | Use a different address |
+| `emailResendCode` | Send a new code |
+| `emailCodeResent` | New code sent |
+| `emailLinkSent` | We sent a link to {address}. Open it to finish signing in. |
+| `emailNewLinkSent` | We sent a new link to {address}. Open it to finish signing in. |
+| `emailLinkWorksFor` | It works for 10 minutes. |
+| `emailLinkThisBrowser` | It only works in this browser, so open the email on this device. |
+| `emailResendLink` | Send a new link |
+| `emailLinkResent` | New link sent |
+| `emailLinkTitle` | Sign in to {site} |
+| `emailLinkBody` | Press the button to finish signing in with this email address. |
+| `emailLinkBodyNoAddress` | Press the button to finish signing in. |
+| `emailLinkFinish` | Finish signing in |
+| `emailLinkFine` | Didn't ask to sign in? Close this page; nothing has happened. |
+| `emailLinkOtherTitle` | Open the link where you asked |
+| `emailLinkOtherBody` | This link only works in the browser where the email address was entered. Open the email there, or type the code from the email on that sign-in page. |
+| `emailLinkOtherBodyNoCode` | This link only works in the browser where the email address was entered. Open the email there. |
+| `emailLinkOtherBack` | Sign in on this device instead |
+| `emailLinkDeadTitle` | This link no longer works |
+| `emailLinkDeadBody` | It has already been used, or it has expired. |
+| `emailLinkBack` | Back to sign in |
+| `orgInviteLedeEmail` | You get a link to share. The first person to open it and sign in joins {name} with this role. |
+| `orgInviteTo` | Send the invitation to |
+| `orgInviteToOptional` | Optional |
+| `orgInviteToHelp` | We email the link to this address as well as showing it to you. Whoever opens the link can join, whatever address they sign in with. |
+| `orgInviteToInvalid` | Enter a full address, like name@example.com, or leave it empty. |
+| `orgLinkSentTitle` | Sent to {address} |
+| `orgLinkSentBody` | The email holds this link. It's also shown here once, so copy it now if you want to send it another way. |
+| `orgSentTo` | Sent to |
 | `passkeysTitle` | Passkeys |
 | `passkeysEmptyTitle` | No passkeys yet |
 | `passkeysEmptyBody` | A passkey lets you sign in with your fingerprint, face or screen lock. |
