@@ -896,6 +896,18 @@
   "cas.help.none.title": "No help",
   "cas.help.actions.label": "Action",
   "cas.help.actions.settings": "Settings",
-  "cas.help.actions.help": "What it does"
+  "cas.help.actions.help": "What it does",
+  "cas.files.folder_save_title": "Save this file into the folder?",
+  "cas.files.in_folder": "in",
+  "cas.files.replaces": "A file of this name is in the folder already; saving replaces it.",
+  "cas.files.folder_save_help": "Nothing is written until you approve it.",
+  "cas.files.approve_folder": "Approve and save",
+  "cas.files.folder_gone": "The folder isn't granted to this page any more, so it can only be denied; choose the folder again and save again.",
+  "cas.files.folder_refused": "Not saved: the browser wasn't allowed to change the folder.",
+  "cas.files.not_listed": "The folder's files couldn't be listed:",
+  "cas.files.no_session_folder": "The app's logic isn't running, so the folder wasn't listed:",
+  "cas.files.no_folder_pick": "No folder was granted:",
+  "cas.files.no_grant": "No folder is granted here yet; choose the folder first.",
+  "cas.files.not_in_folder": "That isn't a file in the folder, so it wasn't opened:"
  }
 }

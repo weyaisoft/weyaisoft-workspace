@@ -277,6 +277,8 @@ function names(d: Fields): [string, string][] {
     : ['timer_start', 'timer_cancel'].includes(op.name as string) ? 'timer'
     : op.name === 'trigger' && ['button', 'change', 'timer'].includes(op.on as string) ? 'ref' : undefined
   if (field) at(field, op[field])
+  const valueType = (op.value_type ?? {}) as Fields
+  if (op.name === 'const' && valueType.kind === 'ref' && valueType.to === 'capsule') at('value', op.value)
   if (op.name === 'trigger' && op.on === 'event') for (const from of list(op.from)) at('from', from)
   for (const wire of list(d.wires)) for (const end of ['from', 'to']) at('wire', (wire[end] as Fields | undefined)?.capsule)
   for (const binding of list(d.bindings)) {

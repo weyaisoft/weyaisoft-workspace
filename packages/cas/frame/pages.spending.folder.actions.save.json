@@ -1,0 +1,74 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.spending.folder.actions.save",
+  "type": {
+    "id": "control",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.spending.folder.actions.save.title",
+    "help_key": "cas.pages.spending.folder.actions.save.help",
+    "intent": "Save into the folder.",
+    "description": "A button whose press asks to save your expenses as expenses.csv in the granted folder; it waits for your approval of a preview."
+  },
+  "home": {
+    "capsule": "cas.pages.spending.folder.actions",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "kind": "button"
+    }
+  },
+  "values": {
+    "placement.order": 3,
+    "placement.display": "inline",
+    "design.parts": {
+      "label": {
+        "base": {
+          "background": {
+            "token": "surface"
+          },
+          "text_colour": {
+            "token": "text"
+          },
+          "font_weight": 600,
+          "radius": {
+            "token": "radius"
+          },
+          "padding": [
+            6,
+            16,
+            6,
+            16
+          ]
+        },
+        "hover": {
+          "shadow": "glow"
+        }
+      }
+    }
+  },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1795132800000
+  }
+}

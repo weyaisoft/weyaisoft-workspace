@@ -2022,7 +2022,7 @@ export namespace capsule {
   export type OpSelectFallbackReturnName = "select" | "fallback" | "return";
 
   /**
-   * A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file.
+   * A capsule of steps. max_effects: the most effects one run may take, counting each effect step once per pass of every loop it sits in and a call as the called script's own maximum. files: the file effects it may take (goal 28e), open for open_file and csv_read, save for save_file; from core 22 (BRN-0141), folder for open_folder and list_folder, read for read_folder_file and csv_read, write for save_to_folder.
    */
   export interface OpScript {
     name: OpScriptName;
@@ -2032,7 +2032,7 @@ export namespace capsule {
 
   export type OpScriptName = "script";
 
-  export type OpScriptFilesItem = "open" | "save";
+  export type OpScriptFilesItem = "open" | "save" | "folder" | "read" | "write";
 
   /**
    * Input value, output out, one value type. Passes value through and remembers it; while value is unknown or an error, keeps giving the last known value until it is older than max_age_ms, then gives unknown. Stateful, like sample, so a loop may run through it.

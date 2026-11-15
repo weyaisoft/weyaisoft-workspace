@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 21,
+ "version": 22,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -6882,7 +6882,7 @@
   },
   {
    "id": "file.opened",
-   "purpose": "The person picked a file an open_file effect asked for, and the app read it and kept its content once by hash. A script that starts on this event reads the file through csv_read; a script that serves one open among several compares capsule.",
+   "purpose": "The person picked a file an open_file effect asked for, or read_folder_file read one from a folder they granted, and the app read it and kept its content once by hash. A script that starts on this event reads the file through csv_read; a script that serves one open among several compares capsule.",
    "raised_by": [
     "renderer"
    ],
@@ -6893,7 +6893,7 @@
       "kind": "ref",
       "to": "capsule"
      },
-     "purpose": "The capsule the open_file effect named."
+     "purpose": "The capsule the open_file or read_folder_file effect named."
     },
     {
      "name": "file",
@@ -6930,6 +6930,66 @@
       ]
      },
      "purpose": "The file picked: its name, type and size, and the hash its content is kept by."
+    }
+   ]
+  },
+  {
+   "id": "folder.listed",
+   "purpose": "The files in the folder granted to a group capsule were listed, after the person picked it (open_folder) or when list_folder asked. A script that starts on this event keeps the listing; it reads a file through read_folder_file.",
+   "raised_by": [
+    "renderer"
+   ],
+   "payload": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the folder is granted to."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 255,
+      "format": "plain"
+     },
+     "purpose": "The folder's own name."
+    },
+    {
+     "name": "files",
+     "value_type": {
+      "kind": "list",
+      "item": {
+       "kind": "object",
+       "fields": {
+        "name": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "type": {
+         "kind": "text",
+         "max_bytes": 255,
+         "format": "plain"
+        },
+        "size": {
+         "kind": "int",
+         "min": 0,
+         "max": 1099511627776,
+         "unit": "count"
+        }
+       },
+       "required": [
+        "name",
+        "type",
+        "size"
+       ]
+      },
+      "max_items": 1000
+     },
+     "purpose": "The files directly in the folder, by name, the first 1000: each one's name, type and size in bytes. Folders inside it aren't listed."
     }
    ]
   }
@@ -7081,6 +7141,128 @@
       ]
      },
      "purpose": "The content to write, as csv_write gives it; its name is the name offered."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": true,
+   "request_lifetime_ms": 3600000
+  },
+  {
+   "id": "open_folder",
+   "purpose": "Asks the person to pick a folder on their computer for a group capsule. Picking it grants that one folder to the capsule while the app is open: its files can be listed, read and saved to, and nothing outside it. The app lists its files and raises folder.listed. Nothing is granted when they pick nothing.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "list_folder",
+   "purpose": "Lists the files in the folder granted to a group capsule again and raises folder.listed. Nothing is listed when no folder is granted to it.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "read_folder_file",
+   "purpose": "Reads one file, by name, from the folder granted to a group capsule: the app keeps its content once by its hash and raises file.opened with a handle to it, as open_file does. A name that isn't a file directly in that folder reads nothing.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "capsule",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The capsule the file is for; file.opened names it."
+    },
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    },
+    {
+     "name": "name",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 256,
+      "format": "plain"
+     },
+     "purpose": "The file's name in the folder, as folder.listed gives it (a table row's key carries it)."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "save_to_folder",
+   "purpose": "Writes a file's content into the folder granted to a group capsule, under the file's name, replacing a file of that name there. It waits as a request until the person has seen a preview of what will be written and where, and approved it.",
+   "handler": "files",
+   "ports": [
+    {
+     "name": "folder",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The group capsule the granted folder is: the folder the person picked for it."
+    },
+    {
+     "name": "file",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "name": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "type": {
+        "kind": "text",
+        "max_bytes": 255,
+        "format": "plain"
+       },
+       "size": {
+        "kind": "int",
+        "min": 0,
+        "max": 1048576,
+        "unit": "count"
+       },
+       "hash": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "plain"
+       }
+      },
+      "required": [
+       "name",
+       "type",
+       "size",
+       "hash"
+      ]
+     },
+     "purpose": "The content to write, as csv_write gives it; its name is the file's name in the folder."
     }
    ],
    "moves_money": false,

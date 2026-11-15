@@ -158,3 +158,19 @@ fn a_runs_file_save_waits_for_approval_without_a_change_set() {
     assert_eq!(effect_requests(&store, "mia", 0).len(), 1, "a refused request keeps nothing");
     assert!(request_effects(&mut store, "", &json!([{"effect":"save_file","ports":{"file":file}}]).to_string()).is_err());
 }
+
+/// BRN-0141: a run's save into a granted folder waits as a request too, naming the folder's group capsule, which must be
+/// a capsule the store holds; settled done before the app writes, it may still turn failed with why.
+#[test]
+fn a_runs_folder_save_waits_for_approval_naming_a_capsule_the_store_holds() {
+    let mut store = loaded();
+    let file = json!({"name":"listing.csv","type":"text/csv","size":42,"hash":"b".repeat(64)});
+    let refused = request_effects(&mut store, "mia", &json!([{"effect":"save_to_folder","ports":{"folder":"nowhere.shelf","file":file}}]).to_string()).unwrap_err();
+    assert!(refused.contains("doesn't fit save_to_folder's folder"), "{refused}");
+    let ids = request_effects(&mut store, "mia", &json!([{"effect":"save_to_folder","ports":{"folder":"binder.shelf","file":file}}]).to_string()).unwrap();
+    let row = &effect_requests(&store, "mia", 0)[0];
+    assert_eq!((ids, row.revision, row.effect.as_str(), row.state.as_str()), (vec![1], 0, "save_to_folder", "awaiting"));
+    settle_request(&mut store, 1, "mia", "done", "").unwrap();
+    settle_request(&mut store, 1, "mia", "failed", "the browser was not allowed to change the folder").unwrap();
+    assert_eq!(states(&store, 0), vec![(1, "failed".into(), SAVED_MS, "the browser was not allowed to change the folder".into())]);
+}

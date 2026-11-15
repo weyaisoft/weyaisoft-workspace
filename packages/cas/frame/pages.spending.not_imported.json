@@ -68,7 +68,7 @@
     }
   ],
   "values": {
-    "placement.order": 5,
+    "placement.order": 6,
     "content.table.columns": [
       "row",
       "reason"

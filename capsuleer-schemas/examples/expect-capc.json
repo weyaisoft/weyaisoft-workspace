@@ -19,10 +19,20 @@
   "path": ".put[0].capsule.trace.access[5]",
   "message": "trace access names a capsule its target cannot reach"
  },
+ "app-reach-const.json": {
+  "code": "R_APP_REACH",
+  "path": ".put[0].capsule.logic.op.value",
+  "message": "pair.kettle.on_boil.jot_home is in app pair.kettle.app and names pair.jot.home, a capsule of app pair.jot.app"
+ },
  "app-reach-loose.json": {
   "code": "R_APP_REACH",
   "path": ".put[3].capsule.logic.op.ref",
   "message": "pair.both.kettle names pair.kettle.boil, which ties app pair.jot.app to app pair.kettle.app"
+ },
+ "app-reach-loose-use.json": {
+  "code": "R_APP_REACH",
+  "path": ".put[4].capsule.logic.op.component",
+  "message": "pair.kettle.on_boil.share uses pair.share, which names a capsule of app pair.jot.app, from app pair.kettle.app"
  },
  "app-reach-other-app.json": {
   "code": "R_APP_REACH",
@@ -1108,6 +1118,16 @@
   "code": "L_FLOW_CYCLE",
   "path": ".capsules[0].flow",
   "message": "the flow loops back on itself; repeat steps with a loop step instead"
+ },
+ "folders-not-group.json": {
+  "code": "L_FOLDER_GROUP",
+  "path": ".capsules[9].logic.op",
+  "message": "cabinet.folder.list's folder is a granted folder's group capsule; wire a constant naming a group capsule to its folder"
+ },
+ "folders-save-undeclared.json": {
+  "code": "L_FILE_UNDECLARED",
+  "path": ".capsules[17].logic.op",
+  "message": "drawer.folder.save takes save_to_folder, but its script doesn't declare files: [\"write\"]; a script declares the file effects it takes"
  },
  "group-host-refuses.json": {
   "code": "R_HOST_TYPE",
@@ -2950,9 +2970,9 @@
   "message": "length unit is not allowed"
  },
  "types-ref-value.json": {
-  "code": "T_VALUE",
+  "code": "R_UNKNOWN_NAME",
   "path": ".put[0].capsule.logic.op.value",
-  "message": "invalid reference id"
+  "message": "unknown capsule Not An Id"
  },
  "types-style-value.json": {
   "code": "T_VALUE",
