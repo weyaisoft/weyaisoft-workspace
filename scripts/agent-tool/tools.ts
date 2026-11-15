@@ -283,7 +283,9 @@ async function listTypes(store: Store, _options: Options, a: Json) {
   return {
     type: t!.id, version: t!.version, purpose: t!.purpose, defaults: t!.defaults ?? {},
     hosts: t!.hosts ?? [], parts: (t!.parts ?? []).map((p: Json) => p.name),
-    settings: settings.map(({ s, p }) => ({ id: s.id, value_type: s.value_type, default: s.default, ...(p === 'locked' ? { locked: true } : {}) })),
+    // Each setting in the catalogue's own words (the label and help people see in Settings), so it can be chosen by meaning.
+    settings: settings.map(({ s, p }) => ({ id: s.id, label: world.text.get(s.label_key), help: world.text.get(s.help_key),
+      value_type: s.value_type, default: s.default, ...(p === 'locked' ? { locked: true } : {}) })),
     text: ['text.title', 'text.help', 'text.purpose'], content: 'content.props.<name>: an input for the type\'s renderer',
   }
 }
@@ -292,7 +294,7 @@ const id = { type: 'string', description: 'A capsule id, such as blank.first.' }
 /** The tools the server offers, each with its MCP input schema and handler. */
 export const TOOLS: { name: string; description: string; inputSchema: Json; run: (store: Store, options: Options, args: Json) => Promise<unknown> }[] = [
   { name: 'create', run: create,
-    description: 'Create a capsule of a drawable type inside a parent capsule, with a name, in one checked change made by the agent. Returns the new capsule\'s id.',
+    description: 'Create a capsule of a drawable type inside a parent capsule, with a name, in one checked change made by the agent. Returns the new capsule\'s id. Capsules beside each other are drawn in placement.order, lowest first, then by id. A page is shown one at a time: of all the pages in an app, the first in that order shows until a script\'s open step opens another, while the capsules beside the pages (a banner, say) stay on screen; to have a content area swap for pages, make it a page too (set_setting type page) and order it first. History is a capsule too (type history): it lists every change, newest first, with who made it.',
     inputSchema: { type: 'object', required: ['type', 'parent', 'name', 'intent', 'description'], properties: {
       type: { type: 'string', description: 'A drawable type id (list_types names them), such as panel, group, bar, text or control.' },
       parent: id, name: { type: 'string', description: 'Its title, as people see it.' },
@@ -307,7 +309,7 @@ export const TOOLS: { name: string; description: string; inputSchema: Json; run:
     inputSchema: { type: 'object', required: ['capsule', 'into'], properties: { capsule: id, into: id,
       host: { type: 'string', description: 'Which host of the target holds it (default: the first that accepts its type).' } } } },
   { name: 'set_setting', run: setSetting,
-    description: 'Set one setting on a capsule as a world change: any catalogue setting (layout.width, layout.height, layout.weight, layout.columns, layout.place_contents, layout.edge, placement.shown, design.parts, appearance.*, ...), text.title, text.help or text.purpose, content.props.<name>, or type (a drawable type id, to make it, say, a panel that holds capsules). A value of null goes back to the default.',
+    description: 'Set one setting on a capsule as a world change: any catalogue setting (layout.width, layout.height, layout.weight, layout.columns, layout.place_contents, layout.edge, placement.shown, design.parts, appearance.*, ...), text.title, text.help or text.purpose, content.props.<name>, or type (a drawable type id, to make it, say, a panel that holds capsules). placement.order says where a capsule sits among the ones beside it, lowest first. list_types with a type says what each setting does. A value of null goes back to the default.',
     inputSchema: { type: 'object', required: ['capsule', 'setting', 'value'], properties: { capsule: id,
       setting: { type: 'string' }, value: { description: 'The new value, of the setting\'s value type; null for its default.' } } } },
   { name: 'delete', run: remove, description: 'Delete a capsule and every capsule inside it.',
@@ -316,7 +318,7 @@ export const TOOLS: { name: string; description: string; inputSchema: Json; run:
     description: 'Undo the agent\'s last change that is not yet undone, as a new change in History. Repeat to step further back.',
     inputSchema: { type: 'object', properties: {} } },
   { name: 'list_types', run: listTypes,
-    description: 'The drawable types this world offers, with their hosts and parts; with a type, the settings it takes (value type, default, locked).',
+    description: 'The drawable types this world offers, with their hosts and parts; with a type, the settings it takes, each with its label and help (what it does), value type, default and whether it is locked.',
     inputSchema: { type: 'object', properties: { type: { type: 'string' } } } },
   ...SIGHT_TOOLS,
   ...LOGIC_TOOLS,

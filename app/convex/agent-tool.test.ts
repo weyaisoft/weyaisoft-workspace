@@ -91,7 +91,10 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
   // list_types: the drawable types from the running world's catalogue, and the settings a type takes.
   expect((await ok('list_types')).types.map((type: { type: string }) => type.type)).toEqual(expect.arrayContaining(['panel', 'group', 'bar', 'text', 'tab']))
   const panel = await ok('list_types', { type: 'panel' })
-  expect(panel.settings.find((s: { id: string }) => s.id === 'layout.place_contents').value_type.values).toEqual(['start', 'centre', 'fill'])
+  const place = panel.settings.find((s: { id: string }) => s.id === 'layout.place_contents')
+  expect(place.value_type.values).toEqual(['start', 'centre', 'fill'])
+  // Each setting says what it does, in the catalogue's own words, so an agent can pick one without guessing (TST-0002).
+  expect([place.label, place.help]).toEqual(['Place contents', expect.stringContaining('fill stretches it to fill the capsule')])
   expect(panel.hosts.map((h: { name: string }) => h.name)).toEqual(['children'])
 
   // The first capsule made a panel that fills the screen and renamed Viewport; app 1 created in it, then main, and app 1
