@@ -5,6 +5,7 @@
 // can take the caret there. The text is drawn from the capsules each time they change, so it is only ever a view of them;
 // an unsaved edit is kept while the person works on it, and Discard edits goes back to the capsules as they are.
 import { useContext, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import type { AppImage } from './image'
 import type { RendererView } from './renderers'
 import { SettingEditContext } from './setting-field'
 import { capsuleTitle } from './rename'
@@ -35,13 +36,15 @@ export function ScriptTextView({ view }: { view: RendererView }) {
     try { return { text: scriptText(world.image, script).text } }
     catch (error) { if (error instanceof TextProblem) return { problem: error.problem }; throw error }
   }, [world, script])
-  // The person's edit: undefined while the text follows the capsules.
+  // The person's edit, undefined while the text follows the capsules, and the image it was drawn from: the save reads it
+  // against that image, so a capsule of the script changed since then refuses the save rather than being overwritten.
   const [draft, setDraft] = useState<string>()
+  const [drawnFrom, setDrawnFrom] = useState<AppImage>()
   const [outcome, setOutcome] = useState<Outcome>()
   if (!world) return null
   if (script === undefined || !shown) return <p className="script-text-note">{say(view.word, 'cas.script_text.none')}</p>
   const title = scripts.find(s => s.script === script)!.title
-  const choose = (next: string) => { setChosen(next); setDraft(undefined); setOutcome(undefined) }
+  const choose = (next: string) => { setChosen(next); setDraft(undefined); setDrawnFrom(undefined); setOutcome(undefined) }
   const chooser = <label className="script-text-choose">
     <span>{say(view.word, 'cas.script_text.script')}</span>
     <select value={script} data-focus-stop="" onChange={event => choose(event.target.value)}>
@@ -72,7 +75,7 @@ export function ScriptTextView({ view }: { view: RendererView }) {
     if (!store || saving) return
     let change
     try {
-      change = readScriptText(world.image, script, text, { profile: store.address.profile, locale: world.locale, now: Date.now(),
+      change = readScriptText(drawnFrom ?? world.image, script, text, { profile: store.address.profile, locale: world.locale, now: Date.now(),
         describe: intent => say(view.word, 'cas.script_text.new_description', { script: title, intent }),
         title: name => { const words = name.replace(/[_.-]+/g, ' ').trim(); return words.charAt(0).toUpperCase() + words.slice(1) } })
     } catch (error) {
@@ -103,6 +106,7 @@ export function ScriptTextView({ view }: { view: RendererView }) {
       return
     }
     setDraft(undefined)
+    setDrawnFrom(undefined)
     setOutcome({ saved: true })
     await store.refresh?.().catch(() => undefined)
   }
@@ -125,7 +129,7 @@ export function ScriptTextView({ view }: { view: RendererView }) {
         aria-describedby={refused.length ? `${id}-refusals` : undefined}
         onScroll={event => { if (gutter.current) gutter.current.scrollTop = event.currentTarget.scrollTop }}
         onKeyDown={event => { if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') { event.preventDefault(); void save() } }}
-        onChange={event => { setDraft(event.target.value); if (outcome && !saving && !('refused' in outcome)) setOutcome(undefined) }} />
+        onChange={event => { if (draft === undefined) setDrawnFrom(world.image); setDraft(event.target.value); if (outcome && !saving && !('refused' in outcome)) setOutcome(undefined) }} />
     </div>
     {refused.length > 0 && <ul id={`${id}-refusals`} className="script-text-refusals" role="alert">
       {refused.map((r, n) => <li key={n}>{r.line > 0 && <button type="button" className="reset-link script-text-line" data-focus-stop=""
@@ -137,7 +141,7 @@ export function ScriptTextView({ view }: { view: RendererView }) {
       <button type="button" className="script-text-save" data-focus-stop="" disabled={readOnly || saving} aria-busy={saving}
         onClick={() => { void save() }}>{say(view.word, 'cas.script_text.save')}</button>
       <button type="button" className="reset-link" data-focus-stop="" disabled={readOnly || draft === undefined}
-        onClick={() => { setDraft(undefined); setOutcome(undefined) }}>{say(view.word, 'cas.script_text.discard')}</button>
+        onClick={() => { setDraft(undefined); setDrawnFrom(undefined); setOutcome(undefined) }}>{say(view.word, 'cas.script_text.discard')}</button>
       <span className="script-text-status" role="status" aria-live="polite">{status}</span>
     </div>
   </div>
