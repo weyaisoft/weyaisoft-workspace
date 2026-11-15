@@ -79,7 +79,8 @@ You need Node 26.3 or later and pnpm 10.
 
 To sign in by email instead, type an address on the sign-in card and choose Continue. The example sends no email: its
 sender is a development mailbox, which keeps each message in the app's memory. Open `http://localhost:3010/mailbox`
-(Mailbox in the header) to read the six-digit code or open the link.
+(Mailbox in the header) to read the six-digit code or open the link. Each email is shown as it would arrive, named for
+the app by `appName: "Example app"` in `shared/auth-config.ts`; Refresh, under the list, reads the mailbox again.
 
 The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example
 opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set

@@ -27,6 +27,18 @@ function hasControl(text: string): boolean {
   return false;
 }
 
+/** The app's name as core's validator accepts it: 1 to 64 code points, no control character, no unpaired surrogate. */
+function isAppName(value: unknown): value is string {
+  if (typeof value !== "string" || value === "") return false;
+  let count = 0;
+  for (const character of value) {
+    count += 1;
+    const point = character.codePointAt(0) as number;
+    if (count > 64 || point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
+  }
+  return true;
+}
+
 function refuse(field: string, rule: string): never {
   throw new TypeError(`AuthProvider: publicConfig.${field} ${rule}`);
 }
@@ -105,6 +117,9 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   // An older server sends no emailDelivery field, which reads as no email sent (review 15 section 5).
   const emailDelivery = value.emailDelivery;
   if (emailDelivery !== undefined && typeof emailDelivery !== "boolean") refuse("emailDelivery", "must be true or false");
+  // An older server sends no appName field, and a server without the setting sends null: both read as unset.
+  const appName = value.appName;
+  if (appName !== undefined && appName !== null && !isAppName(appName)) refuse("appName", "must be null or text of 1 to 64 characters with no control character");
   return Object.freeze({
     basePath,
     signInUrl,
@@ -116,6 +131,7 @@ export function checkPublicConfig(value: unknown): PublicConfig {
     organizations,
     emailAuth,
     emailDelivery: emailDelivery === true,
+    appName: appName ?? null,
   });
 }
 

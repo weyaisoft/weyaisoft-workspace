@@ -622,7 +622,7 @@ async function createInvitation(run: OrganizationRun, request: Request): Promise
         run.c.logger,
       );
       if (address !== undefined) {
-        const sent = { to: address, url: link.url, organizationName: created.organization.name, expiresAt: created.invitation.expiresAt };
+        const sent = { to: address, url: link.url, organizationName: created.organization.name, inviterName: caller.name, expiresAt: created.invitation.expiresAt };
         await sendInvitationEmail(run.c.sendEmail, run.c.config, sent, run.c.clock, run.c.logger);
       }
       return success({ invitation: invitationView(created.invitation), url: link.url });

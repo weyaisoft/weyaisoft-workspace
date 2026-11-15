@@ -239,7 +239,7 @@ The JWKS body at `{publicUrl}/.well-known/jwks.json` is fixed when `createAuth` 
 
 ## Signing in by email in the example
 
-`examples/tanstack-convex` has email sign-in on, by a six-digit code and by a link. It sends no email: `email.sender` is `internal.devMailbox.send` (`convex/devMailbox.ts`), a development mailbox that keeps each message in a table, and the app's Mailbox page (`http://localhost:3000/mailbox`, in the header in development) shows them live.
+`examples/tanstack-convex` has email sign-in on, by a six-digit code and by a link. It sends no email: `email.sender` is `internal.devMailbox.send` (`convex/devMailbox.ts`), a development mailbox that keeps each message in a table, and the app's Mailbox page (`http://localhost:3000/mailbox`, in the header in development) shows them live. Each email is shown as it would arrive: the app's name (`appName: "Example app"` in `shared/auth-config.ts`) over a rule, a heading, the code in a box, a sign-in button and the link written out, with the plain-text part a click away.
 
 The development mailbox works only when the app is reached on this machine: a local Convex backend, or the Node example opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is switched off. To receive codes there, set `email.sender` to a real sender: an internal action of your own that calls your mail service.
 

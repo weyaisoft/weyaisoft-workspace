@@ -6,6 +6,7 @@
 import {
   BASE_PATH_PATTERN,
   DEFAULT_ORGANIZATION_ROLES,
+  MAX_APP_NAME_LENGTH,
   MAX_APP_PERMISSION_LENGTH,
   MAX_ROLE_LABEL_LENGTH,
   MAX_ROLE_PERMISSIONS,
@@ -50,6 +51,7 @@ export interface AuthConfigInput {
   readonly publicUrl: string;
   readonly basePath?: string;
   readonly appId?: string;
+  readonly appName?: string;
   readonly cookies?: { readonly prefix?: string; readonly devMode?: boolean };
   readonly allowedOrigins?: readonly string[];
   readonly allowedRedirectOrigins?: readonly string[];
@@ -83,6 +85,8 @@ export interface AuthConfig {
   readonly publicUrl: string;
   readonly basePath: string;
   readonly appId: string;
+  /** The app's name in emails and on the link landing; null until given, when the host name of publicUrl is shown. */
+  readonly appName: string | null;
   readonly cookies: { readonly prefix: string; readonly devMode: boolean };
   readonly allowedOrigins: readonly string[];
   readonly allowedRedirectOrigins: readonly string[];
@@ -287,6 +291,8 @@ function checkString(setting: SettingDefinition, value: string): Problem {
       return checkBasePath(value);
     case "appId":
       return value === "" || value.length > MAX_URL_OR_AUDIENCE_LENGTH || hasControl(value) ? `must be ${setting.limitsText}` : undefined;
+    case "appName":
+      return isLabelText(value, MAX_APP_NAME_LENGTH) ? undefined : `must be ${setting.limitsText}`;
     case "cookiePrefix":
       return COOKIE_PREFIX.test(value) ? undefined : `must be ${setting.limitsText}`;
     case "redirectTarget":
@@ -352,16 +358,21 @@ function isPermission(value: unknown): value is string {
   return parts !== null && parts[1] !== "org" && parts[2] !== "org";
 }
 
-/** True for a role label: 1 to 64 code points with no control character and no unpaired surrogate. */
-function isRoleLabel(value: unknown): value is string {
+/** True for text of 1 to `max` code points with no control character (C0, DEL or C1) and no unpaired surrogate. */
+function isLabelText(value: unknown, max: number): value is string {
   if (typeof value !== "string" || value.length === 0) return false;
   let count = 0;
   for (const character of value) {
     count += 1;
     const point = character.codePointAt(0) as number;
-    if (count > MAX_ROLE_LABEL_LENGTH || point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
+    if (count > max || point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
   }
   return true;
+}
+
+/** True for a role label: 1 to 64 code points with no control character and no unpaired surrogate. */
+function isRoleLabel(value: unknown): value is string {
+  return isLabelText(value, MAX_ROLE_LABEL_LENGTH);
 }
 
 /** A fresh, unfrozen copy of the roles, built with defineProperty so no key reaches a prototype setter. */

@@ -12,6 +12,8 @@ import { providers } from "./providers.js";
 export const authConfig = validateConfig({
   publicUrl: "http://localhost:3000/auth",
   cookies: { devMode: true },
+  // The app's name, as the header shows it: the emails and the page a sign-in link opens name the app with it.
+  appName: "Example app",
   providers,
   // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
   // is publicUrl's host name, localhost, which browsers accept on http.
