@@ -87,6 +87,7 @@ const JOBS = {
   sweepInvitations: internal.jobs.sweepInvitations,
   sweepEmailChallenges: internal.jobs.sweepEmailChallenges,
   sweepSecondFactors: internal.jobs.sweepSecondFactors,
+  sweepSignInChallenges: internal.jobs.sweepSignInChallenges,
 } as const;
 
 /** Convex's name for the index core calls by_creationTime, and its one field. */
@@ -388,6 +389,8 @@ class ConvexTransaction implements Transaction {
         return writer.scheduler.runAfter(delayMs, JOBS.sweepEmailChallenges, context);
       case "sweepSecondFactors":
         return writer.scheduler.runAfter(delayMs, JOBS.sweepSecondFactors, context);
+      case "sweepSignInChallenges":
+        return writer.scheduler.runAfter(delayMs, JOBS.sweepSignInChallenges, context);
       case "sendEmailChallenge": {
         if (this.extras.emailJob === undefined) throw new Error("schedule: the email job needs the handle of the app's email job action");
         // The challenge's id and nothing else: no settings, no hooks.
@@ -412,7 +415,10 @@ export function mutationTransaction(ctx: MutationContext, settings: StorageSetti
   return new ConvexTransaction(ctx.db, ctx, settings, hooks, extras);
 }
 
-/** The transaction of a query: reads only. */
-export function queryTransaction(ctx: QueryContext): Transaction {
-  return new ConvexTransaction(ctx.db, null, null, {});
+/**
+ * The transaction of a query: reads only. A query that reads a setting (readSignInChallenge, whose methods depend on
+ * passkeys.enabled) passes the settings it received; any other reads none.
+ */
+export function queryTransaction(ctx: QueryContext, settings: StorageSettings | null = null): Transaction {
+  return new ConvexTransaction(ctx.db, null, settings, {});
 }

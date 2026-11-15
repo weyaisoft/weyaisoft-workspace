@@ -21,6 +21,7 @@ import * as revoke from "./revoke.js";
 import * as secondFactor from "./second-factor.js";
 import * as session from "./session.js";
 import * as signin from "./signin.js";
+import * as signinChallenge from "./signin-challenge.js";
 import { isNotBuilt } from "./not-built.js";
 
 export { isNotBuilt, isNotBuiltError, notBuilt } from "./not-built.js";
@@ -96,6 +97,7 @@ export const FLOW_FAMILIES = Object.freeze({
     "removeSecondFactor",
     "sweepSecondFactors",
   ] as const),
+  signinChallenge: Object.freeze(["readSignInChallenge", "completeSignInChallenge", "cancelSignInChallenge", "sweepSignInChallenges"] as const),
 });
 
 export type FlowFamily = keyof typeof FLOW_FAMILIES;
@@ -193,6 +195,10 @@ export const flows: Operations = Object.freeze({
   regenerateBackupCodes: secondFactor.regenerateBackupCodes,
   removeSecondFactor: secondFactor.removeSecondFactor,
   sweepSecondFactors: secondFactor.sweepSecondFactors,
+  readSignInChallenge: signinChallenge.readSignInChallenge,
+  completeSignInChallenge: signinChallenge.completeSignInChallenge,
+  cancelSignInChallenge: signinChallenge.cancelSignInChallenge,
+  sweepSignInChallenges: signinChallenge.sweepSignInChallenges,
 });
 
 /** True when the operation's flow function is no longer a stub. */

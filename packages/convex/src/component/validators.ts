@@ -12,12 +12,15 @@ import { v, type Infer, type VLiteral, type VUnion } from "convex/values";
 import {
   AUTH_EVENT_TYPES,
   EMAIL_CHALLENGE_PURPOSES,
+  FIRST_FACTORS,
   REVOKE_REASONS,
   type Hooks,
   type OrganizationActor,
   type OrganizationPolicy,
   type SecondFactorRemover,
   type SecondFactorStarter,
+  type PendingSlot,
+  type SecondStepProof,
   type StorageSettings,
   type TableFields,
   type TableName,
@@ -207,6 +210,21 @@ export const tableFields = {
     pendingSecretSealed: v.optional(v.string()),
     pendingCreatedAt: v.optional(v.number()),
   },
+  // Pending sign-in challenges (ARC-0116): a new table, one row per challenge between a first factor and the second,
+  // holding the binding's SHA-256, never the binding, and no token, code, secret or session id.
+  signInChallenges: {
+    challengeId: v.string(),
+    userId: v.string(),
+    firstFactor: oneOf(FIRST_FACTORS),
+    provider: v.optional(v.string()),
+    providerUserId: v.optional(v.string()),
+    bindingHash: v.string(),
+    attempts: v.number(),
+    redirect: v.optional(v.string()),
+    setupOnly: v.boolean(),
+    expiresAt: v.number(),
+    createdAt: v.number(),
+  },
 } as const;
 
 /** A user row as a hook receives it: the stored fields with the document id and creation time. */
@@ -224,6 +242,7 @@ export const settings = v.object({
   authEventsRetentionSeconds: v.number(),
   signInAccountLimit: rateLimitSetting,
   sessionRefreshLimit: rateLimitSetting,
+  secondFactor: v.object({ enabled: v.boolean(), required: v.boolean(), passkeys: v.boolean() }),
 });
 
 const userEvent = v.function({ fnType: "mutation", args: { user: userDoc } });
@@ -350,6 +369,27 @@ export const organizationChanges = v.object({
   imageUrl: v.optional(v.union(v.string(), v.null())),
 });
 
+/**
+ * The slot a first factor's sign-in gives for a pending challenge (ARC-0116): the challenge id and the binding's SHA-256,
+ * made in the HTTP action, and the redirect; never the binding itself.
+ */
+export const pendingSlot = v.object({ challengeId: v.string(), bindingHash: v.string(), redirect: v.union(v.string(), v.null()) });
+
+/**
+ * What passes the second step (ARC-0117), as the HTTP action checked it: an authenticator code's matched step against the
+ * sealed secret, a backup code's keyed hash, a verified passkey assertion, or set-up's sealed secret, step and backup
+ * codes' hashes. Never a code, a secret in the clear or a backup code.
+ */
+export const secondStepProof = v.union(
+  v.object({ method: v.literal("authenticator"), secretSealed: v.string(), step: v.union(v.number(), v.null()) }),
+  v.object({ method: v.literal("backup_code"), hash: v.union(v.string(), v.null()), notify: v.boolean() }),
+  v.object({ method: v.literal("passkey"), assertion: v.union(passkeyAssertion, v.null()) }),
+  v.object({ method: v.literal("set_up"), secretSealed: v.string(), step: v.number(), backupCodeHashes: v.array(v.string()), notify: v.boolean() }),
+);
+
+/** The failure buckets the second step counts a wrong attempt in: each key, limit and window. */
+export const failureBuckets = v.array(v.object({ key: v.string(), limit: v.number(), windowSeconds: v.number() }));
+
 /** The session named in uat, with its verified candidates, for sign-in to replace. */
 export const replacedSession = v.object({ sessionId: v.string(), candidates: v.array(candidate) });
 
@@ -405,7 +445,9 @@ export type TablesAgreeWithCore = Assert<
                         ? Agrees<FieldsOf<"emailChallenges">, TableFields["emailChallenges"]> extends true
                           ? Agrees<FieldsOf<"passwords">, TableFields["passwords"]> extends true
                             ? Agrees<FieldsOf<"secondFactors">, TableFields["secondFactors"]> extends true
-                              ? Equal<keyof typeof tableFields, TableName>
+                              ? Agrees<FieldsOf<"signInChallenges">, TableFields["signInChallenges"]> extends true
+                                ? Equal<keyof typeof tableFields, TableName>
+                                : false
                               : false
                             : false
                           : false
@@ -434,4 +476,8 @@ export type PolicyAgreesWithCore = Assert<
 >;
 export type SecondFactorStarterAgreesWithCore = Assert<Agrees<Infer<typeof secondFactorStarter>, SecondFactorStarter>>;
 export type SecondFactorRemoverAgreesWithCore = Assert<Agrees<Infer<typeof secondFactorRemover>, SecondFactorRemover>>;
+export type PendingSlotAgreesWithCore = Assert<Agrees<Infer<typeof pendingSlot>, PendingSlot>>;
+export type SecondStepProofAgreesWithCore = Assert<
+  Infer<typeof secondStepProof> extends SecondStepProof ? (Equal<Infer<typeof secondStepProof>["method"], SecondStepProof["method"]> extends true ? true : false) : false
+>;
 export type ActorAgreesWithCore = Assert<Equal<Infer<typeof organizationActor>["kind"], OrganizationActor["kind"]>>;

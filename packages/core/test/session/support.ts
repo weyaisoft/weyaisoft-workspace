@@ -214,6 +214,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
     sessionLifetimeSeconds: config.session.lifetimeSeconds,
     refreshReuseGraceSeconds: config.refresh.reuseGraceSeconds,
     sessionRefreshLimit: config.rateLimits.session_refresh,
+    secondFactor: { enabled: config.secondFactor.enabled, required: config.secondFactor.required, passkeys: config.passkeys.enabled },
   };
   const clock = createMemoryClock();
   const adapter = createMemoryAdapter({ clock, settings });

@@ -54,3 +54,8 @@ export const sweepSecondFactors = internalMutation({
   args: operationContext,
   handler: (ctx, { settings, hooks }) => flows.sweepSecondFactors(mutationTransaction(ctx, settings, hooks)),
 });
+
+export const sweepSignInChallenges = internalMutation({
+  args: operationContext,
+  handler: (ctx, { settings, hooks }) => flows.sweepSignInChallenges(mutationTransaction(ctx, settings, hooks)),
+});

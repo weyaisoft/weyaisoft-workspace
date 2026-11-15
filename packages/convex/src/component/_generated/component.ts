@@ -125,6 +125,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -242,6 +247,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -358,6 +368,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -461,6 +476,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -567,6 +587,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -689,6 +714,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -796,6 +826,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -920,6 +955,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1022,6 +1062,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           };
           newNonceHash: string;
           newSessionId: string;
+          pending?: {
+            bindingHash: string;
+            challengeId: string;
+            redirect: string | null;
+          } | null;
           proof:
             | {
                 binding: string;
@@ -1069,6 +1114,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1174,6 +1224,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           };
           newNonceHash: string;
           newSessionId: string;
+          pending?: {
+            bindingHash: string;
+            challengeId: string;
+            redirect: string | null;
+          } | null;
           proof: {
             binding: string;
             challengeId: string;
@@ -1201,6 +1256,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1304,6 +1364,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           };
           newNonceHash: string;
           newSessionId: string;
+          pending?: {
+            bindingHash: string;
+            challengeId: string;
+            redirect: string | null;
+          } | null;
           profile: {
             avatarUrl: string | null;
             displayName: string;
@@ -1320,6 +1385,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1441,6 +1511,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1556,6 +1631,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1670,6 +1750,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1773,6 +1858,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1879,6 +1969,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -1984,6 +2079,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2096,6 +2196,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2206,6 +2311,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2320,6 +2430,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2435,6 +2550,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2539,6 +2659,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           };
           newNonceHash: string;
           newSessionId: string;
+          pending?: {
+            bindingHash: string;
+            challengeId: string;
+            redirect: string | null;
+          } | null;
           rehash: string | null;
           replaced: {
             candidates: Array<{ generation: number; nonceHash: string }>;
@@ -2547,6 +2672,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2652,6 +2782,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2757,6 +2892,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2860,6 +3000,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -2974,6 +3119,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3081,6 +3231,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3185,6 +3340,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3290,6 +3450,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3394,6 +3559,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3517,6 +3687,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3627,6 +3802,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3731,6 +3911,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3835,6 +4020,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -3951,6 +4141,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4067,6 +4262,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4171,6 +4371,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4274,6 +4479,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4378,6 +4588,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4484,12 +4699,264 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
           step: number;
           userId: string;
+        },
+        any,
+        Name
+      >;
+      cancelSignInChallenge: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          bindingHash: string;
+          challengeId: string;
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
+        any,
+        Name
+      >;
+      completeSignInChallenge: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          bindingHash: string;
+          challengeId: string;
+          emailJob: string | null;
+          failureBuckets: Array<{ key: string; limit: number; windowSeconds: number }>;
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          newNonceHash: string;
+          newSessionId: string;
+          proof:
+            | { method: "authenticator"; secretSealed: string; step: number | null }
+            | { hash: string | null; method: "backup_code"; notify: boolean }
+            | {
+                assertion: {
+                  backedUp: boolean;
+                  backupEligible: boolean;
+                  credentialIdHash: string;
+                  signCount: number;
+                  userHandle: string | null;
+                } | null;
+                method: "passkey";
+              }
+            | {
+                backupCodeHashes: Array<string>;
+                method: "set_up";
+                notify: boolean;
+                secretSealed: string;
+                step: number;
+              };
+          replaced: {
+            candidates: Array<{ generation: number; nonceHash: string }>;
+            sessionId: string;
+          } | null;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userAgent: string;
         },
         any,
         Name
@@ -4589,6 +5056,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4695,6 +5167,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4802,6 +5279,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4906,6 +5388,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5021,6 +5508,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5126,6 +5618,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5230,6 +5727,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5333,6 +5835,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5437,6 +5944,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5542,6 +6054,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5649,6 +6166,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5764,6 +6286,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5870,6 +6397,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -5973,6 +6505,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -6078,6 +6615,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -6194,6 +6736,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -6420,6 +6967,28 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         { userId: string },
+        any,
+        Name
+      >;
+      readSignInChallenge: FunctionReference<
+        "query",
+        "internal",
+        {
+          bindingHash: string;
+          challengeId: string;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+        },
         any,
         Name
       >;

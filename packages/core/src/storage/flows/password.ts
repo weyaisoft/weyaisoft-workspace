@@ -32,6 +32,7 @@ import type {
   PasswordFailureBucket,
   PasswordFailureTarget,
   PasswordSignInOutcome,
+  PendingSlot,
   ReadPasswordOutcome,
   RecordPasswordFailureOutcome,
   ReplacedSession,
@@ -45,7 +46,7 @@ import { sessionIsLive } from "./match.js";
 import { recentlyVerified, requireMaxAge } from "./passkey.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { revokeForRemovedCredential } from "./revoke.js";
-import { completeSignIn, readReplaced } from "./signin.js";
+import { readReplaced, signInWithProfile } from "./signin.js";
 import { userUpdatedSlot } from "./webhook-slot.js";
 
 /** The consecutive failures that turn a password off until a reset by email (ARC-0101, NIST's ceiling). */
@@ -223,8 +224,9 @@ export async function checkResetCode(tx: Transaction, proof: EmailCodeProof, spe
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. A session with `newSessionId` already exists: `session_exists`, nothing written.
  * 3. The password of `accountId`: gone, changed since it was read (its value is not `verifiedHash`) or off is `refused`.
- * 4. completeSignIn with the email account's profile, exactly as a code sign-in makes one.
- * 5. On `signed_in` the failure count goes back to 0, and `rehash`, when given, replaces the stored value; updatedAt,
+ * 4. completeSignIn with the email account's profile, exactly as a code sign-in makes one: a session, or the pending
+ *    challenge (`second_factor`) when a second step applies.
+ * 5. On `signed_in` or `second_factor` the failure count goes back to 0, and `rehash`, when given, replaces the stored value; updatedAt,
  *    when a person last set the password, stays.
  */
 export async function passwordSignIn(
@@ -237,6 +239,7 @@ export async function passwordSignIn(
   replaced: ReplacedSession | null,
   newSessionId: string,
   newNonceHash: string,
+  pending?: PendingSlot | null,
 ): Promise<PasswordSignInOutcome> {
   const caller = "passwordSignIn";
   const id = requireString(accountId, caller, "accountId");
@@ -256,8 +259,9 @@ export async function passwordSignIn(
   if (account === null || account.provider !== EMAIL_PROVIDER) return REFUSED;
   const user = await tx.get("users", account.userId);
 
-  const outcome = await completeSignIn(tx, emailProfile(account.providerUserId, user), subject, agent, toReplace, sessionId, nonceHash);
-  if (outcome.outcome !== "signed_in") return outcome;
+  const outcome = await signInWithProfile(tx, emailProfile(account.providerUserId, user), subject, agent, toReplace, sessionId, nonceHash, pending, "password");
+  // The password was right whether the session is made now or after the second step: the count goes back to 0 either way.
+  if (outcome.outcome !== "signed_in" && outcome.outcome !== "second_factor") return outcome;
   if (password.failedCount !== 0 || newHash !== null) {
     await tx.patch("passwords", password._id, { failedCount: 0, ...(newHash === null ? {} : { hash: newHash }) });
   }
@@ -271,9 +275,11 @@ export async function passwordSignIn(
  * 3. The code against the reset challenge the email cookie names: a wrong code counts and the fifth voids it; a missing,
  *    used, expired or other challenge is `refused`.
  * 4. The email account by (email, address) and its user: none, or a banned or deleted user, is `refused`.
- * 5. completeSignIn signs in the browser that completed the reset; any other answer ends here with the challenge kept.
+ * 5. completeSignIn signs in the browser that completed the reset, or, when a second step applies, makes the pending
+ *    challenge instead (`second_factor`), so the browser is signed in only after the step; any other answer ends here
+ *    with the challenge kept.
  * 6. The password becomes `hash`, with the failure count at 0 and any disable cleared; every other session of the user
- *    ends (reason credential_changed), the new one spared; password_reset is recorded when a password was replaced, and
+ *    ends (reason credential_changed), the new one spared, and every one when no session was made; password_reset is recorded when a password was replaced, and
  *    password_set when the account had none (review 15 section 5, the twelve readings, point 4); the challenge is deleted.
  */
 export async function completePasswordReset(
@@ -285,6 +291,7 @@ export async function completePasswordReset(
   replaced: ReplacedSession | null,
   newSessionId: string,
   newNonceHash: string,
+  pending?: PendingSlot | null,
 ): Promise<CompletePasswordResetOutcome> {
   const caller = "completePasswordReset";
   const given = readCodeProof(proof, caller);
@@ -304,10 +311,11 @@ export async function completePasswordReset(
   const user = await tx.get("users", account.userId);
   if (!usable(user)) return REFUSED;
 
-  const outcome = await completeSignIn(tx, emailProfile(proven.emailLower, user), subject, agent, toReplace, sessionId, nonceHash);
-  if (outcome.outcome !== "signed_in") return outcome;
+  const outcome = await signInWithProfile(tx, emailProfile(proven.emailLower, user), subject, agent, toReplace, sessionId, nonceHash, pending, "reset");
+  if (outcome.outcome !== "signed_in" && outcome.outcome !== "second_factor") return outcome;
   const stored = await storePassword(tx, account, newHash);
-  const [issued] = await tx.query("sessions", "by_sessionId", { eq: [outcome.sessionId], limit: 1 });
+  // With a second step pending no session was made, so every session of the user ends here (review 16 section 14 point 12).
+  const [issued] = outcome.outcome === "signed_in" ? await tx.query("sessions", "by_sessionId", { eq: [outcome.sessionId], limit: 1 }) : [];
   await revokeForRemovedCredential(tx, user._id, issued ?? null, undefined, "credential_changed");
   await recordEvent(tx, { type: stored === "set" ? "password_set" : "password_reset", userId: user._id });
   await tx.delete("emailChallenges", proven._id);
