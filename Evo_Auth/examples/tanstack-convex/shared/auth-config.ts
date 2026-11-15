@@ -7,7 +7,7 @@
 
 import { validateConfig } from "@evo-auth/core";
 import { internal } from "../convex/_generated/api.js";
-import { providers } from "./providers.js";
+import { passwordBreachCheck, providers } from "./providers.js";
 
 export const authConfig = validateConfig({
   publicUrl: "http://localhost:3000/auth",
@@ -23,13 +23,17 @@ export const authConfig = validateConfig({
   // who may do everything, and member, who may see the members. A link opens /accept-invitation, the page that renders
   // AcceptInvitation.
   organizations: { enabled: true, invitationUrl: "http://localhost:3000/accept-invitation" },
-  // Signing in by email: a six-digit code and a link, and an address with no account yet signs up that way. The sender is
+  // Signing in by email: a six-digit code, a link or a password; an address with no account yet signs up. The sender is
   // the development mailbox (convex/devMailbox.ts), which sends nothing and keeps each message for the Mailbox page
   // (/mailbox, development only); it works only on a local Convex backend in the development cookie mode. An app that sends real email gives
   // email.sender its own action, which calls its mail service. The same sender delivers an invitation to the address
   // typed on the invitation form.
   email: { sender: internal.devMailbox.send },
-  emailAuth: { code: true, link: true, signUp: true },
+  // Passwords too: sign-in with the address and a password, sign-up at /sign-up, the reset by email, and the profile's
+  // Password section. The hashes are keyed by EVO_AUTH_PASSWORD_PEPPER, which `evo-auth init` writes beside
+  // EVO_AUTH_SECRET; the auth side refuses to start without it.
+  emailAuth: { password: true, code: true, link: true, signUp: true },
+  password: { breachCheck: passwordBreachCheck },
   // The admins: user ids, one per person who may open the admin page (/admin). Empty, the admin routes do not exist and
   // the page shows "Not available". To add yourself, sign in, open Profile, copy the id under your name, put it in this
   // list as a string, and deploy.

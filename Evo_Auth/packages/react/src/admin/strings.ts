@@ -39,6 +39,12 @@ export const defaultAdminLocalization = Object.freeze({
   columnOpen: "Open",
   openUser: "Open {name}",
   noLogin: "No login",
+  // The email account's row (PRD/mockups/REQ-0171.html, states D1 to D4): the password's state, never a hash.
+  emailAccount: "Email",
+  passwordSet: "Password set",
+  passwordNone: "No password",
+  passwordTurnedOff: "Password turned off",
+  passwordTurnedOffNote: "Turned off after 100 failed sign-ins in a row. No admin control turns it back on: {name} resets it by email.",
   noEmail: "No email",
   statusActive: "Active",
   statusBanned: "Banned",

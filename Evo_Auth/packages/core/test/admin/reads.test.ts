@@ -188,6 +188,27 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     }
   });
 
+  it("passes the password's state through on the email account only, as two booleans and nothing else of the password", async () => {
+    const { world, admin, target } = fixture;
+    world.replace("adminGetUser", async () => ({
+      user: { id: target.userId, displayName: "T", avatarUrl: null, createdAt: 1, bannedAt: null, publicMetadata: {} },
+      accounts: [
+        { provider: "email", login: "t@example.test", email: "t@example.test", emailVerified: true, linkedAt: 1, passwordSet: true, passwordDisabled: true, hash: PRIVATE_MARKER },
+        { provider: "github", login: target.login, linkedAt: 2, passwordSet: true, passwordDisabled: false },
+      ],
+    }));
+    try {
+      const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
+      expect(detail.accounts).toEqual([
+        { provider: "email", login: "t@example.test", email: "t@example.test", emailVerified: true, linkedAt: 1, passwordSet: true, passwordDisabled: true },
+        { provider: "github", login: target.login, emailVerified: false, linkedAt: 2 },
+      ]);
+      expect(JSON.stringify(detail)).not.toContain(PRIVATE_MARKER);
+    } finally {
+      world.replace("adminGetUser", undefined);
+    }
+  });
+
   it("returns from adminGetUser the allow-listed fields only, never privateMetadata", async () => {
     const { world, target } = fixture;
     const view = await run(world, (tx) => adminGetUser(tx, target.userId));

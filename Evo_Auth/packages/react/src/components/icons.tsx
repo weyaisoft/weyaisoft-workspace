@@ -36,6 +36,13 @@ const PATHS = {
   copy: ["M7 5.25h5a1.75 1.75 0 0 1 1.75 1.75v5a1.75 1.75 0 0 1-1.75 1.75h-5a1.75 1.75 0 0 1-1.75-1.75v-5a1.75 1.75 0 0 1 1.75-1.75z", "M10.75 5.25v-1.5a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5"],
   image: ["M3.75 2.75h8.5a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-8.5a1.5 1.5 0 0 1-1.5-1.5v-7.5a1.5 1.5 0 0 1 1.5-1.5z", "M5.75 5.15a1.1 1.1 0 1 0 0 2.2a1.1 1.1 0 1 0 0-2.2z", "M13.75 10.25 10.5 7.25l-6.25 6"],
   xCircle: ["M8 2.25a5.75 5.75 0 1 0 0 11.5a5.75 5.75 0 1 0 0-11.5z", "M6 6l4 4M10 6l-4 4"],
+  // The email-and-password screens (PRD/mockups/REQ-0170.html, REQ-0171.html): the envelope, the open circle of a rule not
+  // yet met, showing and hiding a password, and the turned-off mark.
+  mail: ["M3.25 3.25h9.5a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5v-6.5a1.5 1.5 0 0 1 1.5-1.5z", "M2.25 4.25 8 8.5l5.75-4.25"],
+  circle: ["M8 2.25a5.75 5.75 0 1 0 0 11.5a5.75 5.75 0 1 0 0-11.5z"],
+  eye: ["M1.75 8s2.25-4.25 6.25-4.25S14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8z", "M8 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4z"],
+  eyeOff: ["M6.4 3.95A6.3 6.3 0 0 1 8 3.75C12 3.75 14.25 8 14.25 8a11 11 0 0 1-1.6 2.1", "M10.6 11.6A6 6 0 0 1 8 12.25C4 12.25 1.75 8 1.75 8a11.3 11.3 0 0 1 2.4-2.9", "M6.6 6.6a2 2 0 0 0 2.8 2.8", "M2.25 2.25l11.5 11.5"],
+  ban: ["M8 2.25a5.75 5.75 0 1 0 0 11.5a5.75 5.75 0 1 0 0-11.5z", "M3.95 3.95l8.1 8.1"],
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -88,6 +95,15 @@ export function PasskeyTile(): ReactNode {
   return (
     <span data-evo-passkey-tile="" aria-hidden="true">
       <Icon name="passkey" />
+    </span>
+  );
+}
+
+/** The outlined tile of a way in that is not a provider (a name, an address, a password), drawn as the passkey's is. */
+export function OutlineTile({ name }: { readonly name: IconName }): ReactNode {
+  return (
+    <span data-evo-passkey-tile="" data-evo-outline={name} aria-hidden="true">
+      <Icon name={name} />
     </span>
   );
 }

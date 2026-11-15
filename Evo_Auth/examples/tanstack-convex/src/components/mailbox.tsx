@@ -30,6 +30,8 @@ const TYPES: Readonly<Record<string, readonly [string, string]>> = {
   verify_address: ["Verify address", "info"],
   reset_password: ["Reset password", "warning"],
   existing_account_notice: ["Account notice", "neutral"],
+  password_disabled: ["Password turned off", "neutral"],
+  reverify: ["Confirm it's you", "accent"],
   invitation: ["Invitation", "violet"],
 };
 

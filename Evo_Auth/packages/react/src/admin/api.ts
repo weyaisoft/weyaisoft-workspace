@@ -48,6 +48,9 @@ export interface DetailAccount {
   /** undefined when the response carries no email field; null when the account has none. */
   readonly email: string | null | undefined;
   readonly emailVerified: boolean | undefined;
+  /** The email account only: whether it has a password, and whether that password is turned off. Never a hash. */
+  readonly passwordSet?: boolean;
+  readonly passwordDisabled?: boolean;
 }
 
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
@@ -246,7 +249,17 @@ function account(entry: unknown): DetailAccount | undefined {
   const emailVerified = entry.emailVerified === undefined ? undefined : typeof entry.emailVerified === "boolean" ? entry.emailVerified : null;
   if (provider === undefined || login === undefined || linkedAt === undefined) return undefined;
   if ((entry.email !== undefined && email === undefined) || emailVerified === null) return undefined;
-  return { provider, login, linkedAt, email, emailVerified };
+  const { passwordSet, passwordDisabled } = entry;
+  if ((passwordSet !== undefined && typeof passwordSet !== "boolean") || (passwordDisabled !== undefined && typeof passwordDisabled !== "boolean")) return undefined;
+  return {
+    provider,
+    login,
+    linkedAt,
+    email,
+    emailVerified,
+    ...(passwordSet === undefined ? {} : { passwordSet }),
+    ...(passwordDisabled === undefined ? {} : { passwordDisabled }),
+  };
 }
 
 function passkey(entry: unknown): AdminPasskey | undefined {

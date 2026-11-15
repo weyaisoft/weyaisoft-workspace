@@ -59,7 +59,7 @@ function expectOnlyUserB(root: HTMLElement): void {
   expect(root.textContent).not.toContain("ada-lovelace");
   expect(root.textContent).not.toContain("Ada Lovelace");
   expect(root.querySelector(".evo-profile-name")?.textContent).toBe("Name of user_b");
-  expect([...root.querySelectorAll(".evo-row-text")].map((element) => element.textContent)).toEqual(["bee-login"]);
+  expect([...root.querySelectorAll(".evo-account-row .evo-row-text")].map((element) => element.textContent)).toEqual(["bee-login"]);
   expect([...root.querySelectorAll(".evo-session-row .evo-row-label")].map((element) => element.textContent)).toEqual(["Firefox on Linux"]);
 }
 
@@ -127,7 +127,7 @@ describe("UserProfile keeps nothing of one user for the next", () => {
     loadedProfile();
     const tab = await mount(UserProfile);
     api.current.on("POST", "/sessions/revoke", refused(503, "unavailable"));
-    await click(tab.container.querySelector("button.evo-revoke-button"));
+    await click(tab.container.querySelector(".evo-session-row button.evo-revoke-button"));
     expect(tab.container.querySelector('[role="alert"]')).not.toBeNull();
     await change(tab);
     expectOnlyUserB(tab.container);
@@ -248,7 +248,7 @@ describe("requests in flight across a change of user", () => {
     loadedProfile();
     const tab = await mount(UserProfile);
     const release = api.current.hold("POST", "/sessions/revoke");
-    await click(tab.container.querySelector("button.evo-revoke-button"));
+    await click(tab.container.querySelector(".evo-session-row button.evo-revoke-button"));
     queueUserB();
     await tab.setContext(userB());
     release(reply);
@@ -364,7 +364,7 @@ describe("busy state", () => {
     loadedProfile();
     const tab = await mount(UserProfile);
     const release = api.current.hold("POST", "/sessions/revoke");
-    const revoke = tab.container.querySelector("button.evo-revoke-button") as HTMLButtonElement;
+    const revoke = tab.container.querySelector(".evo-session-row button.evo-revoke-button") as HTMLButtonElement;
     await click(revoke);
     expect(revoke.getAttribute("aria-busy")).toBe("true");
     expect(revoke.getAttribute("aria-disabled")).toBe("true");

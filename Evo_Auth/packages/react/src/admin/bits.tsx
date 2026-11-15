@@ -5,9 +5,9 @@
 
 import { type ButtonHTMLAttributes, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 
-import { ProviderTile } from "../components/icons.js";
+import { OutlineTile, ProviderTile } from "../components/icons.js";
 import type { Json } from "./api.js";
-import { labelOf, placeOf, usePanel } from "./context.js";
+import { accountLabelOf, placeOf, usePanel } from "./context.js";
 import type { Tone } from "./format.js";
 import { AdminIcon, type AdminIconName } from "./icons.js";
 
@@ -57,11 +57,11 @@ export function StatusBadge({ banned }: { readonly banned: boolean }): ReactNode
 
 /** A provider by its configured label, falling back to the id, beside its tile. */
 export function ProviderChip({ provider }: { readonly provider: string }): ReactNode {
-  const { part, config } = usePanel();
-  const label = labelOf(config, provider);
+  const { part, config, text } = usePanel();
+  const label = accountLabelOf(config, provider, text.emailAccount);
   return (
     <span className={part("providerChip")}>
-      <ProviderTile index={placeOf(config, provider)} label={label} />
+      {provider === "email" && label === text.emailAccount ? <OutlineTile name="mail" /> : <ProviderTile index={placeOf(config, provider)} label={label} />}
       {label}
     </span>
   );
