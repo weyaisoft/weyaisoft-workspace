@@ -1,0 +1,24 @@
+13:25:25 at start: hud.programs.icons: done {'icons': 0}
+13:25:25 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+13:25:25 hud.ask: window 0x50382 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:25:25 hud.notifications: window 0x70370 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:25:25 hud.control: window 0x502e6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:25:25 hud.programs: window 0x502e0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:25:25 hud.test: window 0xa0068 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:25:25 hud.test.ct: window 0x502cc blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+13:25:26 hud.test.ct: shown at [60, 380, 298, 59]; foreground 0x1022e
+13:25:26 hud.test: shown at [60, 180, 298, 48]; foreground 0x1022e
+13:25:26 hud.notifications: shown at [750, 16, 120, 44]; foreground 0x1022e
+13:25:26 hud.programs: shown at [561, 692, 158, 44]; foreground 0x1022e
+13:25:26 hud.control: shown at [878, 16, 386, 44]; foreground 0x1022e
+13:25:26 raw mouse input on
+13:25:42 display changed (monitors); drawn again at the window's scale: hud.notifications 1.0 -> 1.0, hud.control 1.0 -> 1.0, hud.programs 1.0 -> 1.0, hud.test 1.0 -> 1.0, hud.test.ct 1.0 -> 1.0, hud.ask 1.0 -> 1.0
+13:25:42 hud.control: the page draws at 1 device px per page px, the window's scale is 1.25
+13:25:42 hud.notifications: the page draws at 1 device px per page px, the window's scale is 1.25
+13:25:42 hud.programs: the page draws at 1 device px per page px, the window's scale is 1.25
+13:25:42 hud.test: the page draws at 1 device px per page px, the window's scale is 1.25
+13:25:42 hud.test.ct: the page draws at 1 device px per page px, the window's scale is 1.25
+13:25:43 display changed; drawn again at the window's scale: hud.notifications 1.0 -> 1.25, hud.control 1.0 -> 1.25, hud.programs 1.0 -> 1.25, hud.test 1.0 -> 1.25, hud.test.ct 1.0 -> 1.25
+13:25:53 ask ask-0f8c13b1d4f6a350 on the surface: agent:alpha tool:move on hud.control.lights
+13:25:53 hud.ask: shown at [491, 302, 298, 145]; foreground 0x1022e
+13:26:10 ask ask-0f8c13b1d4f6a350: approved by the owner's click
