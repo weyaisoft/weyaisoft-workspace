@@ -721,9 +721,10 @@ test('a script run made again later leaves what it left when it ran, a timer\'s 
 // finds the device has moved on, and takes what the first left instead of running the script again.
 test('two pages on one device wake a script timer once between them', async () => {
   const storage = deviceStorage(), woken = []
+  // A script runs as a live run where the session has them (BRN-0130), else through run; either way the wake is counted.
   const counting = name => ({ open(...given) {
-    const session = runtime.open(...given), run = session.run
-    session.run = (script, trigger, ...rest) => {
+    const session = runtime.open(...given), runs = session.live ?? session, run = runs.run
+    runs.run = (script, trigger, ...rest) => {
       const done = run(script, trigger, ...rest)
       if (trigger === 'cas.pages.tea.brew_script.done') woken.push(name)
       return done
