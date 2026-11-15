@@ -12,7 +12,8 @@
     "entry_type": "action",
     "label": "Reset size",
     "icon": "icon.sync",
-    "behaviour": "behaviour.reset_size"
+    "behaviour": "behaviour.reset_size",
+    "tip": "Back to fitting what it holds: the size you gave it by its corner is cleared."
   },
   "settings": {},
   "permissions": []

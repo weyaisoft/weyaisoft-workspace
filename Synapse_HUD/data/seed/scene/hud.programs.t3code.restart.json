@@ -1,0 +1,21 @@
+{
+  "id": "hud.programs.t3code.restart",
+  "parent_id": "hud.programs.t3code",
+  "kind": "behaviour",
+  "label": "Restart T3 Code",
+  "description": "Closes T3 Code and, once it has gone, starts it again.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.restart",
+    "inputs": {
+      "program": "C:\\Users\\owner\\AppData\\Local\\Programs\\t3code\\T3 Code (Beta).exe",
+      "start": {
+        "$setting": "program.start"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,44 @@
+10:49:34 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad', 'WordPad']}
+10:49:35 hud.ask: window 0x400e4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:49:35 hud.notifications: window 0x2013a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:49:35 hud.control: window 0x20194 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:49:35 hud.programs: window 0x20190 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:49:35 hud.test: window 0x3014e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+10:49:35 hud.test.ct: window 0x10238 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+10:49:37 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x200b8
+10:49:37 hud.test: shown at [90, 270, 447, 72]; foreground 0x200b8
+10:49:37 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200b8
+10:49:37 raw mouse input on
+10:49:37 hud.programs: shown at [493, 638, 294, 66]; foreground 0x200b8
+10:49:37 hud.control: shown at [677, 24, 579, 66]; foreground 0x200b8
+10:51:02 hud.control: pressed hud.control.edit: done
+10:53:16 hud.programs: resized to {'width': 200, 'height': 40}
+10:55:41 hud.programs: chose menu.dock.reset for hud.programs: done
+10:56:16 hud.control: pressed hud.control.edit: done
+10:57:05 hud.programs: chose menu.button.move (hud.control) for hud.programs.paint: done
+10:58:36 hud.control: chose menu.button.move (hud.programs) for hud.programs.paint: done
+10:59:22 hud.programs: chose menu.button.remove for hud.programs.snipping-tool: done
+10:59:28 hud.programs: chose menu.button.remove for hud.programs.notepad: done
+10:59:35 hud.programs: chose menu.button.remove for hud.programs.wordpad: done
+10:59:41 hud.programs: chose menu.button.remove for hud.programs.paint: done
+11:00:15 hud.control: pressed hud.control.edit: done
+11:05:33 hud.ask: window 0x30230 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+11:05:33 hud.notifications: window 0x500e4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+11:05:33 hud.control: window 0x2027a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+11:05:33 hud.programs: window 0x2025c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+11:05:33 hud.test: window 0x20254 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+11:05:33 hud.test.ct: window 0x2025a blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+11:05:35 hud.test: shown at [90, 270, 447, 72]; foreground 0x101e6
+11:05:35 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x101e6
+11:05:35 hud.programs: shown at [580, 638, 120, 66]; foreground 0x101e6
+11:05:35 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x101e6
+11:05:35 hud.control: shown at [677, 24, 579, 66]; foreground 0x101e6
+11:05:35 raw mouse input on
+11:06:11 hud.control: pressed hud.control.edit: done
+11:06:58 hud.control: pressed hud.control.edit: done
+11:07:43 hud.programs: chose menu.button.move (hud.control) for hud.programs.t3code: done
+11:08:39 hud.control: chose menu.button.move (hud.programs) for hud.programs.t3code: done
+11:08:39 hud.programs: shown again at [580, 638, 120, 66]
+11:09:12 hud.control: pressed hud.control.edit: done
+11:10:02 hud.programs: resized to {'width': 200, 'height': 40}
+11:10:10 hud.programs: chose menu.dock.reset for hud.programs: done

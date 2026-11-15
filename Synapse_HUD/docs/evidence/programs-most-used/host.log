@@ -1,0 +1,21 @@
+08:04:33 hud.ask: window 0x702f4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:04:33 hud.notifications: window 0x80288 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:04:33 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Notepad', 'ODBC Data Sources (64-bit)', 'Paint', 'WordPad', 'Character Map', 'Remote Desktop Connection', 'Steps Recorder', 'System Information', 'Windows PowerShell ISE']}
+08:04:33 hud.control: window 0x302de blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:04:33 hud.programs: window 0x402f2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:04:34 hud.notifications: shown at [484, 24, 180, 66]; foreground 0x1014a
+08:04:34 hud.control: shown at [676, 24, 579, 66]; foreground 0x1014a
+08:04:34 hud.programs: shown at [322, 638, 636, 66]; foreground 0x1014a
+08:04:34 raw mouse input on
+08:05:19 hud.programs: chose menu.button.remove for hud.programs.odbc-data-sources-64-bit: done
+08:05:28 hud.ask: window 0xb02da blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:05:28 hud.notifications: window 0x702ec blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:05:28 hud.control: window 0x40300 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:05:28 hud.programs: window 0x502b2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+08:05:28 hud.notifications: shown at [484, 24, 180, 66]; foreground 0x1014a
+08:05:28 hud.programs: shown at [350, 638, 579, 66]; foreground 0x1014a
+08:05:28 hud.control: shown at [676, 24, 579, 66]; foreground 0x1014a
+08:05:28 raw mouse input on
+08:06:12 hud.programs: pressed hud.programs.notepad: running
+08:06:18 hud.programs: pressed hud.programs.paint: running
+08:06:25 hud.programs: pressed hud.programs.notepad: done

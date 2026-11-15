@@ -4,7 +4,7 @@
   "kind": "menu_entry",
   "label": "Bring to front",
   "description": "The T3 Code menu's Bring to front entry.",
-  "order": 0,
+  "order": 1,
   "owner": "synapse",
   "lifetime": null,
   "fields": {

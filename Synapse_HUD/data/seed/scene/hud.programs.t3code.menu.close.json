@@ -4,7 +4,7 @@
   "kind": "menu_entry",
   "label": "Close {label}",
   "description": "The T3 Code menu's Close {label} entry.",
-  "order": 1,
+  "order": 2,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
@@ -12,7 +12,8 @@
     "entry_type": "action",
     "label": "Close {label}",
     "icon": "icon.close",
-    "behaviour": "hud.programs.t3code.close"
+    "behaviour": "hud.programs.t3code.close",
+    "confirm": "Close {label}? Unsaved work still asks first."
   },
   "settings": {},
   "permissions": []

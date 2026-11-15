@@ -8,7 +8,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null}, hoverTimer = 0, waiting = [], opened = 0, closed = 0;
+  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null}, hoverTimer = 0, waiting = [], opened = 0, closed = 0;
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -38,11 +38,14 @@
   }
   function redraw() {
     if (!model) return;
-    var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu});
+    if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
+    var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
+                                              pick: local.pick});
     var f = model.view.frame || null;
     frame(f);
     var out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})), dock = out.root;
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
+    if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
     var c = hud.getBoundingClientRect(), d = dock.getBoundingClientRect();
     var l = d.left, t = d.top, r = d.right, b = d.bottom;
     if (out.overlay) {
@@ -55,6 +58,12 @@
           dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio});
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
+  // A picker entry of a node's menu that carries a list to pick from (Move to dock's docks), or null.
+  function pickerOf(node, id) {
+    var m = model && model.menus[node], found = null;
+    (m ? m.sections : []).forEach(function (s) { s.entries.forEach(function (x) { if (x.id === id && x.options) found = x; }); });
+    return found;
+  }
 
   hud.addEventListener("pointerover", function (e) {
     var k = e.target.closest(".key");
@@ -74,7 +83,7 @@
     e.preventDefault();
     var id = nodeOf(e);
     if (!id || !model.menus[id]) return;
-    local.menu = id; local.tooltip = null; redraw();
+    local.menu = id; local.pick = null; local.tooltip = null; redraw();
     post({type: "menu", node: id});
   });
   // How a click came: pointer, with the mouse (not a key, not a script), and where (page px). The host acts as the owner
@@ -82,7 +91,14 @@
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   hud.addEventListener("click", function (e) {
     var entry = e.target.closest("[data-entry]");
-    if (entry) { post(how(e, {type: "choose", node: local.menu, entry: entry.dataset.entry})); local.menu = null; redraw(); return; }
+    if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
+      local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
+    }
+    if (entry) {
+      var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};
+      if (entry.dataset.option !== undefined) chose.option = entry.dataset.option;
+      post(how(e, chose)); local.menu = null; local.pick = null; redraw(); return;
+    }
     var control = e.target.closest("[data-control]");
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
     var k = e.target.closest(".key");
@@ -96,7 +112,7 @@
     }
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && local.menu) { local.menu = null; redraw(); }
+    if (e.key === "Escape" && local.menu) { if (local.pick) local.pick = null; else local.menu = null; redraw(); }
     if (e.key === "Enter" && e.target.matches("input")) e.target.blur();  // Done typing: the host gives focus back.
   });
 

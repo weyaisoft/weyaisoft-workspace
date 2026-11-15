@@ -1,0 +1,19 @@
+{
+  "id": "hud.programs.t3code.right",
+  "parent_id": "hud.programs.t3code",
+  "kind": "behaviour",
+  "label": "Move T3 Code right",
+  "description": "Moves the button one place towards the dock's end.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "node.reorder",
+    "inputs": {
+      "target": "hud.programs.t3code",
+      "step": 1
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

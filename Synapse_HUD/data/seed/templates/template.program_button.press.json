@@ -1,0 +1,21 @@
+{
+  "id": "template.program_button.press",
+  "parent_id": "template.program_button",
+  "kind": "behaviour",
+  "label": "Start {name}",
+  "description": "Starts {name} hidden with no shell, as the start setting says, or brings it to the front.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "program.start",
+    "inputs": {
+      "program": "{program}",
+      "start": {
+        "$setting": "program.start"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
