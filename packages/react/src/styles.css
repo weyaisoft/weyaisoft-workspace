@@ -5408,3 +5408,605 @@
 :where(.evo-banner [data-evo-banner-body]) {
   color: var(--evo-color-text-muted);
 }
+
+/* ---- Email and password (PRD/mockups/REQ-0170.html and REQ-0171.html) -------------------------------------------- */
+
+/* The password step: the address it is for, at the top of the card, as the link's page draws it. */
+:where(.evo-card:not([data-evo-landing]) > [data-evo-who]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-3);
+  margin-block-end: var(--evo-space-5);
+  padding: 10px 12px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg-subtle);
+}
+
+:where(.evo-card:not([data-evo-landing]) > [data-evo-who] > b) {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--evo-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-card:not([data-evo-landing]) [data-evo-who-mark]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg);
+  box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-card > [data-evo-password-form]) {
+  display: grid;
+  gap: var(--evo-space-4);
+}
+
+:where(.evo-card > [data-evo-password-form] > .evo-button) {
+  margin-block-start: var(--evo-space-1);
+}
+
+/* A field's label with one compact control on its row: "Forgot password?" on the password's label row. */
+:where(.evo-root [data-evo-label-row]) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--evo-space-3);
+}
+
+:where(.evo-root [data-evo-label-row] > label) {
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 20px;
+}
+
+/* The password input: the address field's frame with a lock, and show or hide inside its end. */
+:where(.evo-root [data-evo-password]) {
+  position: relative;
+  display: block;
+}
+
+:where(.evo-root [data-evo-password="card"] > .evo-input) {
+  padding-inline-end: 44px;
+}
+
+:where(.evo-root [data-evo-password] > input[type="password"]) {
+  letter-spacing: 0.08em;
+}
+
+:where(.evo-root [data-evo-password-eye]) {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-sm);
+  background: none;
+  color: var(--evo-color-text-subtle);
+  cursor: pointer;
+  transition:
+    background-color var(--evo-duration) var(--evo-ease),
+    color var(--evo-duration) var(--evo-ease);
+}
+
+:where(.evo-root [data-evo-password-eye]:hover) {
+  background: var(--evo-color-bg-pressed);
+  color: var(--evo-color-text);
+}
+
+:where(.evo-root [data-evo-password-eye]:focus-visible) {
+  outline: none;
+  box-shadow: var(--evo-focus-ring);
+}
+
+/* In the profile's editor and the dialog: the 32 px field, the control smaller to fit it. */
+:where(.evo-root [data-evo-password="row"]) {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:where(.evo-root [data-evo-password="row"] > .evo-passkey-field) {
+  width: 100%;
+  padding-inline-end: 36px;
+}
+
+:where(.evo-root [data-evo-password="row"] > [data-evo-password-eye]) {
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  width: 28px;
+  height: 28px;
+}
+
+/* The refusal can hold the way to a reset as a link in its sentence. */
+:where(.evo-root [data-evo-inline-link]) {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-xs);
+  background: none;
+  color: var(--evo-color-accent-text);
+  font: inherit;
+  font-weight: var(--evo-font-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* One quiet line under the card: "New to …? Create an account" and "Already have an account? Sign in". */
+:where(.evo-card > [data-evo-alt-line]) {
+  margin: var(--evo-space-5) 0 0;
+  padding-block-start: var(--evo-space-4);
+  border-block-start: 1px solid var(--evo-color-border-subtle);
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+  text-align: center;
+}
+
+:where(.evo-card > [data-evo-alt-line] > [data-evo-text-button]) {
+  display: inline;
+}
+
+/* A new password's rules: one segment per character the minimum asks for, so the bar counts rather than grades. */
+:where(.evo-root [data-evo-rules]) {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 2px;
+}
+
+:where(.evo-root [data-evo-ticks]) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  height: 4px;
+}
+
+:where(.evo-root [data-evo-ticks] > span) {
+  border-radius: 2px;
+  background: var(--evo-color-neutral-200);
+  transition: background-color var(--evo-duration) var(--evo-ease);
+}
+
+:where(.evo-root [data-evo-ticks] > span[data-evo-on]) {
+  background: var(--evo-color-accent);
+}
+
+:where(.evo-root [data-evo-rules="met"] [data-evo-ticks] > span[data-evo-on]) {
+  background: var(--evo-color-success);
+}
+
+:where(.evo-root [data-evo-rules="short"] [data-evo-ticks] > span[data-evo-on]) {
+  background: var(--evo-color-danger-outline);
+}
+
+:where(.evo-root [data-evo-rule]) {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-xs);
+  line-height: 16px;
+}
+
+:where(.evo-root [data-evo-rule] > svg[data-evo-icon]) {
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-root [data-evo-rule-count]) {
+  color: var(--evo-color-text-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:where(.evo-root [data-evo-rule="ok"]) {
+  color: var(--evo-color-text);
+}
+
+:where(.evo-root [data-evo-rule="ok"] > svg[data-evo-icon]) {
+  color: var(--evo-color-success);
+}
+
+:where(.evo-root [data-evo-rule="bad"], .evo-root [data-evo-rule="bad"] > svg[data-evo-icon], .evo-root [data-evo-rule="bad"] > [data-evo-rule-count]) {
+  color: var(--evo-color-danger);
+}
+
+/* The reset's finished step: the landing's halo in the success tone. */
+:where(.evo-card[data-evo-landing] > [data-evo-halo="success"]) {
+  border-color: var(--evo-color-success-border);
+  background: var(--evo-color-success-subtle);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--evo-color-success-subtle) 60%, var(--evo-color-bg));
+  color: var(--evo-color-success);
+}
+
+:where(.evo-card[data-evo-landing] > [data-evo-sent-facts] + .evo-button) {
+  justify-self: stretch;
+}
+
+/* UserProfile: the Name, Email address and Password rows, in the pattern of a passkey's row. */
+:where(.evo-list > [data-evo-row-x]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-3);
+  min-height: 60px;
+  padding: var(--evo-space-3) var(--evo-space-2) var(--evo-space-3) var(--evo-space-4);
+}
+
+:where(.evo-list > [data-evo-row-x] > div) {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+}
+
+:where(.evo-list > [data-evo-row-x] .evo-row-label, .evo-list > [data-evo-row-x] .evo-row-text) {
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-list > [data-evo-row-x] > [data-evo-passkey-tile]) {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--evo-color-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-list > [data-evo-row-x][data-evo-fresh]) {
+  background: color-mix(in srgb, var(--evo-color-accent-subtle) 62%, var(--evo-color-bg));
+  box-shadow: inset 2px 0 0 var(--evo-color-accent);
+  border-radius: calc(var(--evo-radius-md) - 1px);
+}
+
+:where(.evo-list > [data-evo-off] .evo-row-text) {
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-root [data-evo-row-actions]) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+:where(.evo-root [data-evo-label-line]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--evo-space-2);
+  min-width: 0;
+}
+
+/* "Turned off": a small danger badge beside the row's label. */
+:where(.evo-root [data-evo-badge="danger"]) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--evo-color-danger-border);
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-danger);
+  font-size: var(--evo-font-size-xs);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The row's one compact action when it is the way back: "Set a new password", outlined as Add a passkey is. */
+:where(.evo-list > [data-evo-row-x] > .evo-revoke-button[data-evo-add], .evo-root [data-evo-edit-actions] > .evo-revoke-button[data-evo-add]) {
+  border: 1px solid var(--evo-color-border);
+  background: var(--evo-color-bg);
+  box-shadow: var(--evo-shadow-xs);
+  color: var(--evo-color-text);
+}
+
+/* The editors on a row: the passkey naming row's frame, with room for a code or a password's rules. */
+:where(.evo-passkey-edit > form[data-evo-editor]) {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] label) {
+  margin-block-end: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] label b) {
+  font-weight: var(--evo-font-weight-bold);
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] [data-evo-edit-hint]) {
+  align-items: baseline;
+  margin-block-start: 0;
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] [data-evo-edit-hint] > [data-evo-text-button]) {
+  flex: none;
+  font-size: var(--evo-font-size-xs);
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] .evo-field-help) {
+  margin: 0;
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] > [data-evo-refusal]) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin: 4px 0 0;
+  padding: 10px var(--evo-space-3);
+  border: 1px solid var(--evo-color-danger-border);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-text);
+  line-height: 20px;
+}
+
+:where(.evo-passkey-edit > form[data-evo-editor] > [data-evo-refusal] > svg[data-evo-icon]) {
+  margin-block-start: 2px;
+  color: var(--evo-color-danger);
+}
+
+:where(.evo-passkey-edit > [data-evo-passkey-tile]) {
+  width: 32px;
+  height: 32px;
+}
+
+:where(.evo-root [data-evo-edit-note]) {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin: 0;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-xs);
+  line-height: 16px;
+}
+
+:where(.evo-root [data-evo-edit-note] > svg[data-evo-icon]) {
+  margin-block-start: 1px;
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-root [data-evo-edit-actions]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-2);
+  margin-block-start: 4px;
+}
+
+/* The code for a new address: the sign-in card's cells, smaller, on the editor's line. */
+:where(.evo-root [data-evo-otp="small"]) {
+  position: relative;
+  width: 264px;
+}
+
+:where(.evo-root [data-evo-otp="small"] [data-evo-otp-cells]) {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 6px repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+:where(.evo-root [data-evo-otp="small"] [data-evo-otp-cell]) {
+  height: 40px;
+  font-size: 18px;
+}
+
+:where(.evo-root [data-evo-otp="small"] [data-evo-otp-cell][data-evo-at]:empty)::before {
+  height: 18px;
+}
+
+/* The code cells outside the card, in the profile's editor and the dialog: the card's own cells. */
+:where(.evo-profile [data-evo-otp], .evo-dialog [data-evo-otp]) {
+  position: relative;
+}
+
+:where(.evo-profile [data-evo-otp-cells], .evo-dialog [data-evo-otp-cells]) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 8px repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+}
+
+:where(.evo-profile [data-evo-otp-cell], .evo-dialog [data-evo-otp-cell]) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border: 1px solid var(--evo-color-border);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg);
+  box-shadow: var(--evo-shadow-xs);
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family-mono);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--evo-font-weight-bold);
+}
+
+:where(.evo-profile [data-evo-otp-gap], .evo-dialog [data-evo-otp-gap]) {
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--evo-color-neutral-400);
+}
+
+:where(.evo-profile [data-evo-otp-cell][data-evo-at], .evo-dialog [data-evo-otp-cell][data-evo-at]) {
+  border-color: var(--evo-color-accent);
+  box-shadow: 0 0 0 3px var(--evo-color-accent-subtle);
+}
+
+:where(.evo-profile [data-evo-otp-cell][data-evo-at]:empty, .evo-dialog [data-evo-otp-cell][data-evo-at]:empty)::before {
+  content: "";
+  width: 1.5px;
+  height: 22px;
+  background: var(--evo-color-accent);
+  animation: evo-caret 1.1s steps(1) infinite;
+}
+
+:where(.evo-profile [data-evo-otp][data-evo-state="wrong"] [data-evo-otp-cell], .evo-dialog [data-evo-otp][data-evo-state="wrong"] [data-evo-otp-cell]) {
+  border-color: var(--evo-color-danger-outline);
+}
+
+:where(.evo-profile [data-evo-otp][data-evo-state="held"] [data-evo-otp-cell], .evo-dialog [data-evo-otp][data-evo-state="held"] [data-evo-otp-cell]) {
+  border-color: var(--evo-color-border-subtle);
+  background: var(--evo-color-bg-subtle);
+  box-shadow: none;
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-profile [data-evo-otp] > input, .evo-dialog [data-evo-otp] > input) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  opacity: 0;
+  cursor: text;
+}
+
+/* The confirm-identity dialog's password and code forms. */
+:where(.evo-dialog-body [data-evo-via] > form) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin-block-start: var(--evo-space-4);
+}
+
+:where(.evo-dialog-body [data-evo-via] > form > label, .evo-dialog-body [data-evo-via] [data-evo-label-row] > label) {
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 20px;
+}
+
+:where(.evo-dialog-body [data-evo-via] [data-evo-label-row] > [data-evo-text-button]) {
+  flex: none;
+  font-size: var(--evo-font-size-xs);
+}
+
+:where(.evo-dialog-body [data-evo-via] [data-evo-password="row"] > .evo-passkey-field) {
+  height: 36px;
+}
+
+:where(.evo-dialog-body [data-evo-via] [data-evo-password="row"] > [data-evo-password-eye]) {
+  inset-block-start: 4px;
+}
+
+:where(.evo-dialog-body p b) {
+  color: var(--evo-color-text);
+  font-weight: var(--evo-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+:where(.evo-dialog-body [data-evo-refusal]) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin: var(--evo-space-4) 0 0;
+  padding: 10px var(--evo-space-3);
+  border: 1px solid var(--evo-color-danger-border);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-text);
+  line-height: 20px;
+}
+
+:where(.evo-dialog-body [data-evo-refusal] > svg[data-evo-icon]) {
+  margin-block-start: 2px;
+  color: var(--evo-color-danger);
+}
+
+:where(.evo-dialog-body [data-evo-text-button]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-xs);
+  background: none;
+  color: var(--evo-color-accent-text);
+  font: inherit;
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  cursor: pointer;
+}
+
+/* "Other ways to confirm" at the footer's start, in the place a back control takes on the sign-in card. */
+:where(.evo-dialog-footer > [data-evo-footer-start]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-xs);
+  background: none;
+  color: var(--evo-color-text-muted);
+  font: inherit;
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  cursor: pointer;
+}
+
+:where(.evo-dialog-footer > [data-evo-footer-start]:hover) {
+  color: var(--evo-color-text);
+}
+
+/* A dialog's line about other devices. */
+:where(.evo-dialog-body [data-evo-consequence]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-start: var(--evo-space-4);
+  color: var(--evo-color-warning);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-dialog-body [data-evo-consequence] > svg[data-evo-icon]) {
+  flex: none;
+  margin-block-start: 3px;
+}
+
+/* AdminPanel: the email account's password, never a hash. */
+:where(.evo-admin-account [data-evo-password-state] > svg[data-evo-icon]) {
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-admin-account [data-evo-account-note]) {
+  display: grid;
+  grid-template-columns: 13px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-xs);
+  line-height: 16px;
+}
+
+:where(.evo-admin-account [data-evo-account-note] > svg[data-evo-icon]) {
+  margin-block-start: 1px;
+  color: var(--evo-color-text-subtle);
+}

@@ -365,6 +365,8 @@
         "SignInProps",
         "SignOutButton",
         "SignOutButtonProps",
+        "SignUp",
+        "SignUpProps",
         "SignedIn",
         "SignedInInitialState",
         "SignedOut",

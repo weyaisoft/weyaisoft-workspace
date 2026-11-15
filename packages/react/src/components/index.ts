@@ -3,6 +3,7 @@
 // The styled components. Their look is @evo-auth/react/styles.css with the provider's appearance option.
 
 export { SignIn, type SignInProps } from "./signIn.js";
+export { SignUp, type SignUpProps } from "./signUp.js";
 export { UserButton, type UserButtonProps } from "./userButton.js";
 export { UserProfile, type UserProfileProps } from "./userProfile.js";
 export { AcceptInvitation, type AcceptInvitationProps } from "./organizations/acceptInvitation.js";

@@ -40,7 +40,7 @@ import { ROOT_CLASS, usePartClass, useVariablesRef } from "../appearance/index.j
 import { SignInButton } from "../controls/index.js";
 import { navigation } from "../controls/navigate.js";
 import { currentRedirect, isRelativeRedirect } from "../controls/redirect.js";
-import { signInWithText, useLocalization } from "../localization/index.js";
+import { formatMessage, signInWithText, useLocalization } from "../localization/index.js";
 import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
 import { requestEmailSignIn } from "../email/api.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
@@ -49,16 +49,26 @@ import { useAuthContext } from "../provider/index.js";
 import { EmailIcon } from "./emailIcons.js";
 import { EmailCodeStep, EmailLinkPage, EmailLinkSentStep, takeEmailLinkToken } from "./emailSignIn.js";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
+import { PasswordReset, PasswordStep } from "./passwordSignIn.js";
+import { SignUpCard } from "./signUp.js";
 
 export interface SignInProps {
   /** Where to land after signing in, passed to each provider button. Default: the page the user is on. */
   readonly redirect?: string;
+  /**
+   * Where "Create an account" goes while password sign-up is on: a page that renders SignUp. Without it the card shows
+   * the sign-up form in its own place.
+   */
+  readonly signUpUrl?: string;
 }
 
 type PasskeyState = "idle" | "waiting" | "refused";
 
-/** The step after the address: the code to type, or the link-only message. */
-type EmailStep = { readonly kind: "code" | "link"; readonly address: string };
+/**
+ * The step after the address: the code to type, the link-only message or the password; the reset, which starts from
+ * the password step; or the sign-up form shown in the card's place.
+ */
+type EmailStep = { readonly kind: "code" | "link" | "password" | "reset"; readonly address: string } | { readonly kind: "signup" };
 
 /** What the page's own address asks of the card: a way back, whether it is a re-confirmation, and whether a sign-in failed. */
 interface PageLink {
@@ -80,7 +90,7 @@ function readPageLink(): PageLink {
   return { back, reverify: back !== null && single(params, "intent") === "reverify", failed: params.has("error") };
 }
 
-export function SignIn({ redirect }: SignInProps): ReactNode {
+export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
   const { isLoaded, isSignedIn, publicConfig, localization } = useAuthContext();
   const [supported, setSupported] = useState(false);
   const [link, setLink] = useState<PageLink | null>(null);
@@ -126,6 +136,7 @@ export function SignIn({ redirect }: SignInProps): ReactNode {
       back={given ?? link?.back ?? null}
       offerPasskey={publicConfig.passkeys && supported}
       returnedFailed={link?.failed === true}
+      signUpUrl={signUpUrl}
       localization={localization}
       mounted={mounted}
     />
@@ -140,11 +151,12 @@ interface SignInCardProps {
   readonly offerPasskey: boolean;
   /** The page's address says a sign-in did not finish (error=<code>). */
   readonly returnedFailed: boolean;
+  readonly signUpUrl: string | undefined;
   readonly localization: unknown;
   readonly mounted: { readonly current: boolean };
 }
 
-function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization, mounted }: SignInCardProps): ReactNode {
+function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, localization, mounted }: SignInCardProps): ReactNode {
   const { publicConfig } = useAuthContext();
   const part = usePartClass();
   const text = useLocalization();
@@ -160,8 +172,8 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
   const [emailRefusal, setEmailRefusal] = useState<string | null>(null);
   const [step, setStep] = useState<EmailStep | null>(null);
   const [cameBack, setCameBack] = useState(false);
-  const { code: codeOn, link: linkOn } = publicConfig.emailAuth;
-  const emailOn = codeOn || linkOn;
+  const { code: codeOn, link: linkOn, password: passwordOn, signUp: signUpOn } = publicConfig.emailAuth;
+  const emailOn = codeOn || linkOn || passwordOn;
   const waiting = state === "waiting";
   const held = waiting || sending;
   const refusal =
@@ -205,6 +217,11 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
     setAddressError(false);
     setEmailRefusal(null);
     setState("idle");
+    // With passwords on, the address leads to the password step and nothing is sent yet.
+    if (passwordOn) {
+      setStep({ kind: "password", address: typed });
+      return;
+    }
     setSending(true);
     const result = await requestEmailSignIn(publicConfig.basePath, typed);
     if (!mounted.current) return;
@@ -220,18 +237,54 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
     } else setEmailRefusal(result.error === "rate_limited" ? text.emailRateLimited : text.emailSendFailed);
   };
 
+  // "Email me a code" on the password step: the request Continue sends without passwords; a refusal stays on the step.
+  const emailMe = async (typed: string): Promise<string | null> => {
+    const result = await requestEmailSignIn(publicConfig.basePath, typed);
+    if (!mounted.current) return null;
+    if (result.ok) {
+      rememberAddress(typed);
+      setStep({ kind: codeOn ? "code" : "link", address: typed });
+      return null;
+    }
+    return result.error === "rate_limited" ? text.emailRateLimited : text.emailSendFailed;
+  };
+
   const leaveStep = (): void => {
     forgetAddress();
     setCameBack(true);
     setStep(null);
   };
 
+  const toSignUp = (): void => {
+    if (held) return;
+    if (signUpUrl !== undefined) navigation.assign(signUpUrl);
+    else setStep({ kind: "signup" });
+  };
+
   if (step !== null) {
-    return step.kind === "code" ? (
-      <EmailCodeStep basePath={publicConfig.basePath} address={step.address} back={back} linkOn={linkOn} mounted={mounted} onBack={leaveStep} />
-    ) : (
-      <EmailLinkSentStep basePath={publicConfig.basePath} address={step.address} mounted={mounted} onBack={leaveStep} />
-    );
+    switch (step.kind) {
+      case "code":
+        return <EmailCodeStep basePath={publicConfig.basePath} address={step.address} back={back} linkOn={linkOn} mounted={mounted} onBack={leaveStep} />;
+      case "link":
+        return <EmailLinkSentStep basePath={publicConfig.basePath} address={step.address} mounted={mounted} onBack={leaveStep} />;
+      case "password":
+        return (
+          <PasswordStep
+            basePath={publicConfig.basePath}
+            address={step.address}
+            back={back}
+            other={codeOn ? "code" : linkOn ? "link" : null}
+            mounted={mounted}
+            onBack={leaveStep}
+            onForgot={() => setStep({ kind: "reset", address: step.address })}
+            onEmailMe={() => emailMe(step.address)}
+          />
+        );
+      case "reset":
+        return <PasswordReset basePath={publicConfig.basePath} address={step.address} back={back} appName={publicConfig.appName} mounted={mounted} onLeave={leaveStep} />;
+      case "signup":
+        return <SignUpCard back={back} mounted={mounted} onSignIn={leaveStep} />;
+    }
   }
 
   const hasList = publicConfig.providers.length > 0 || offerPasskey;
@@ -327,6 +380,14 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, localization
             </button>
           </form>
         </>
+      ) : null}
+      {passwordOn && signUpOn ? (
+        <p data-evo-alt-line="">
+          {publicConfig.appName === null ? text.signUpPromptNoApp : formatMessage(text.signUpPrompt, { app: publicConfig.appName })}{" "}
+          <button type="button" data-evo-text-button="" aria-disabled={held ? true : undefined} onClick={toSignUp}>
+            {text.createAccountLink}
+          </button>
+        </p>
       ) : null}
       {waiting ? (
         <p role="status" className={part("notice")} data-evo-wait-note="">

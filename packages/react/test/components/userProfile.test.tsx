@@ -168,7 +168,7 @@ describe("UserProfile states", () => {
     const tab = await mount(UserProfile);
     const order = tabOrder(tab.container);
     expect(order[0]?.getAttribute("aria-label")).toBe("Copy user id");
-    expect(order.slice(1).map((element) => element.textContent)).toEqual(["Revoke", "Revoke", "Sign out everywhere", "Delete account"]);
+    expect(order.slice(1).map((element) => element.textContent)).toEqual(["Change", "Revoke", "Revoke", "Sign out everywhere", "Delete account"]);
   });
 
   it("goes when the user signs out", async () => {
