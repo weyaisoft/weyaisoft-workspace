@@ -22,7 +22,7 @@ import { mapRows, type MapRow } from './app-map'
 import { activeTheme, capsuleOpacity, capsuleShape, themeShape, designSheet, framelessStyle, opacitySheet, ruleEdges, themeStyle, useColourScheme, useReducedMotion, useThemeClock } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
-import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
+import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, pageNamed, useFrame, useFrameState, type Form, type Frame } from './frame'
 import { HelpPanel, useHelp } from './help'
 import { AboutPanel } from './about'
 // trace: TST-0018
@@ -430,8 +430,12 @@ export function ImageView({ image: saved, locale = 'en-GB', appId, pageId, barRu
   // A ?page= naming no page this app places shows the first page, as Back to such an entry does (frame.tsx): one whose
   // own entry is broken (left out, or with no drawable home), whose error shows on the root so the rest of the app is
   // still drawn (goal 6), and an address CAS wrote for a page since removed (issue 703).
-  const shownPage = pageId !== undefined && pages.includes(pageId) ? pageId : undefined
+  // The address names a page by its id or by its name (frame.tsx pageName).
+  const shownPage = pageNamed(pages, pageId)
   const frame = useFrameState(root, pages, shownPage, frameRuntime, barSizes)
+  // The browser tab is named after the app it shows, as the app names itself (its title in the locale's text table).
+  const appTitle = useMemo(() => { try { return capsuleTitle(image, locale, root) } catch { return undefined } }, [image, locale, root])
+  useEffect(() => { if (appTitle) document.title = appTitle }, [appTitle])
   // Goal 15: each capsule that switches on a signal is told when it flips (src/signals.ts). A capsule with no client box
   // (display: none, as a hidden form) isn't drawn. Its status is error while the runtime left it out or its alert says a
   // machine or script of it failed, otherwise the state its frame shows (goal 21: stale, loading or empty), or ready.

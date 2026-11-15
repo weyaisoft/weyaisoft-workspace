@@ -52,6 +52,24 @@ export function useFrame(): Frame {
 export const phoneWidth = 700
 const stripPx = 8
 
+// A page's name in the address (?page=): the shortest end of its id, in whole dot-separated parts, that no other page of
+// the app ends with, so the address reads as the app does (?page=today, ?page=settings) rather than its world's ids. Its
+// full id when every shorter end is shared.
+export function pageName(pages: readonly string[], id: string): string {
+  const parts = id.split('.')
+  for (let n = 1; n < parts.length; n++) {
+    const name = parts.slice(-n).join('.')
+    if (pages.filter(page => page === name || page.endsWith(`.${name}`)).length === 1) return name
+  }
+  return id
+}
+// The page an address names: by its full id (as addresses CAS wrote before page names, and links made by hand), or by
+// the name pageName gives it; none when it names no page of the app.
+export function pageNamed(pages: readonly string[], asked: string | null | undefined): string | undefined {
+  if (asked === null || asked === undefined) return undefined
+  return pages.includes(asked) ? asked : pages.find(page => pageName(pages, page) === asked)
+}
+
 export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime, sizes?: BarSizes): Frame {
   const [phone, setPhone] = useState(() => window.innerWidth < phoneWidth)
   const [chosen, setChosen] = useState<{ from?: string; page?: string }>()
@@ -79,16 +97,15 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
     if (page && previousPages.includes(page) && !pages.includes(page))
       setChosen({ from: pageId, page: pageId && pages.includes(pageId) ? pageId : pages[0] })
   }
-  // Issue 703: the shown page is a page change in the address, as in a web app. Choosing another page records it as
-  // ?page= in a new history entry (the parameter the app opens on, so a reload or a shared link shows it), and the
+  // Issue 703: the shown page is a page change in the address, as in a web app. Choosing another page records its name
+  // (pageName) as ?page= in a new history entry (the parameter the app opens on, so a reload or a shared link shows it), and the
   // browser's Back and Forward show the page their entry names, or the first page for an entry with none.
   const now = useRef({ page, pageId, pages })
   now.current = { page, pageId, pages }
   useEffect(() => {
     const returned = () => {
-      const asked = new URLSearchParams(window.location.search).get('page')
       const { pageId: from, pages: shown } = now.current
-      setChosen({ from, page: asked !== null && shown.includes(asked) ? asked : shown[0] })
+      setChosen({ from, page: pageNamed(shown, new URLSearchParams(window.location.search).get('page')) ?? shown[0] })
     }
     window.addEventListener('popstate', returned)
     return () => window.removeEventListener('popstate', returned)
@@ -96,7 +113,7 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
   const choosePage = useCallback((next: string) => {
     if (next !== now.current.page) {
       const address = new URL(window.location.href)
-      address.searchParams.set('page', next)
+      address.searchParams.set('page', pageName(now.current.pages, next))
       window.history.pushState(window.history.state, '', address)
     }
     setChosen({ from: now.current.pageId, page: next })
