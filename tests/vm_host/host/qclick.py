@@ -2,7 +2,8 @@
 """A real (hardware) left click or drag in a cua QEMU VM: moved and pressed through QMP on the VM's USB tablet, so
 Windows in the guest sees device input, not injected input (unlike SendInput or mouse_event inside the guest). Runs on
 linux-host.
-Usage: qclick.py VMNAME X Y [--to X2 Y2]   (guest screen pixels on its 1280x800 screen; --to drags there)"""
+Usage: qclick.py VMNAME X Y [--to X2 Y2] [--right] [--move]   (guest screen pixels on its 1280x800 screen; --to drags
+there, --right clicks the right button, --move only moves the pointer there)"""
 import json
 import socket
 import subprocess
@@ -18,6 +19,7 @@ if "--to" in args:
 if "--rel" in args:  # Drag by DX DY mickeys on QEMU's relative (PS/2) mouse instead: Windows applies its ballistics.
     i = args.index("--rel")
     rel, args = (int(args[i + 1]), int(args[i + 2])), args[:i]
+button = "right" if "--right" in args else "left"
 name, x, y = args[0], int(args[1]), int(args[2])
 sock = None
 ps = subprocess.run(["pgrep", "-a", "qemu-system"], capture_output=True, text=True,
@@ -56,9 +58,15 @@ def move(px, py):
 
 f.readline()  # greeting
 call({"execute": "qmp_capabilities"})
+if "--move" in args:  # Only move the pointer there (a hardware hover), in a few steps so the guest sees motion.
+    for i in range(1, 6):
+        move(x - 5 + i, y)
+        time.sleep(0.05)
+    print(f"hardware move to ({x},{y})")
+    sys.exit(0)
 move(x, y)
 time.sleep(0.3)
-send([{"type": "btn", "data": {"down": True, "button": "left"}}])
+send([{"type": "btn", "data": {"down": True, "button": button}}])
 if to:
     time.sleep(0.3)
     for i in range(1, 21):
@@ -74,6 +82,6 @@ elif rel:
     time.sleep(0.6)
 else:
     time.sleep(0.08)
-send([{"type": "btn", "data": {"down": False, "button": "left"}}])
+send([{"type": "btn", "data": {"down": False, "button": button}}])
 print(f"hardware {'drag' if to or rel else 'click'} at ({x},{y}){f' to {to}' if to else ''}"
       f"{f' by {rel} mickeys' if rel else ''}")
