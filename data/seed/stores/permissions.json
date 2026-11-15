@@ -73,7 +73,47 @@
     },
     {
       "who": "agent:*",
+      "what": "tool:render",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:render_save",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:render_label",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:render_comment",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
       "what": "tool:answer",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:render",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:render_save",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:render_label",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:render_comment",
       "answer": "allow"
     },
     {

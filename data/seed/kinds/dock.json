@@ -352,7 +352,8 @@
       "act",
       "create",
       "move",
-      "delete"
+      "delete",
+      "render"
     ],
     "capabilities": [],
     "render": "dock"

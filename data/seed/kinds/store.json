@@ -58,7 +58,9 @@
       "act",
       "create",
       "move",
-      "delete"
+      "delete",
+      "render",
+      "render_save"
     ],
     "capabilities": [],
     "render": null

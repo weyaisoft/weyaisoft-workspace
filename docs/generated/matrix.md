@@ -6,37 +6,37 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 
 | Kind | Inputs | Outputs | Actions | Tools | Capabilities |
 | --- | --- | --- | --- | --- | --- |
-| asset | - | - | - | describe, find, act, create, move, delete | - |
+| asset | - | - | - | describe, find, act, create, move, delete, render | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
-| button | - | state | press | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
-| choice | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| code | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| button | - | state | press | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
+| choice | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| code | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |
 | config | - | - | - | describe, find | - |
-| dock | - | - | show, hide, edit | describe, find, act, create, move, delete | - |
-| heading | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| dock | - | - | show, hide, edit | describe, find, act, create, move, delete, render | - |
+| heading | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | kind | - | - | - | describe, find, act, create, move, delete | - |
-| list | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| mark_arrow | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| mark_box | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| mark_label | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| mark_spot | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| list | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| mark_arrow | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| mark_box | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| mark_label | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| mark_spot | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | menu | - | - | open | describe, find, act, create, move, delete | - |
 | menu_entry | - | - | choose | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run, edit |
-| number_input | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| number_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |
 | provider | - | - | - | describe, find, act, create, move, delete | - |
-| render | - | - | - | describe, find, act, create, move, delete | - |
+| render | - | - | - | describe, find, act, create, move, delete, render, render_label, render_comment | - |
 | service | - | - | - | describe, find, create, delete | - |
 | skin | - | - | - | describe, find, act, create, move, delete | - |
-| status | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| store | - | - | - | describe, find, act, create, move, delete | - |
+| status | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| store | - | - | - | describe, find, act, create, move, delete, render, render_save | - |
 | style | - | - | - | describe, find, act, create, move, delete | - |
-| text | - | - | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
-| text_input | value | changed | - | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| text | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| text_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | theme | - | - | - | describe, find, act, create, move, delete | - |
-| toggle | value | changed | toggle | describe, find, act, create, move, delete | event.send, open, program.close, program.start, setting.change, show, tool.run |
+| toggle | value | changed | toggle | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | tool | - | - | - | describe, find | - |
 
 ## Tools
@@ -51,3 +51,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | find | tool:find | node.find | * | Finds elements you may see, by kind, by text in the id, label or description, and under a node. |
 | matrix | tool:matrix | matrix.read | - | The element and tool matrix, generated from the kind and tool records: every kind's inputs, outputs, actions, tools and capabilities, every tool's permission, and what each tool answers for you by default. |
 | move | tool:move | node.move | * | Moves an element and everything under it to another parent (null: the top); it keeps what is set on it and takes the rest from its new place. A move that would put it inside itself is refused. |
+| render | tool:render | render.make | dock, button, heading, text, list, code, status, toggle, choice, text_input, number_input, mark_box, mark_arrow, mark_label, mark_spot, store, asset, render | Renders part of the HUD to a PNG off-screen, from its records and the HUD's own drawing code, with nothing shown on the owner's screen: an asset sheet of captioned tiles, one per subject, state and theme, with the layers asked for; or before and after against a saved render; or a saved render with its labels and pinned comments. The image is kept until render_save saves it. |
+| render_comment | tool:render_comment | render.comment | render | Comments on a saved render, optionally pinned to a spot in the image ({x, y} in its pixels) or to an element drawn in it ({node}, plus tile when the element is in more than one tile). |
+| render_label | tool:render_label | render.label | render | Adds labels to a saved render (short tags such as before or dock v2), or removes them (only the render's owner or the owner removes a label). |
+| render_save | tool:render_save | render.save | store | Saves a render you made with render as a render record (in store.renders unless store names another store of renders): what was rendered, when, by whom, the image as an asset, where each tile and element sits, the problems found, and labels. |

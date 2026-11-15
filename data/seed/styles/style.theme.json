@@ -390,6 +390,69 @@
           }
         ]
       },
+      "t-title-fg": {
+        "legible": [
+          {
+            "legible": [
+              {
+                "path": "palette.accent"
+              },
+              {
+                "path": "palette.surface"
+              },
+              4.5,
+              {
+                "path": "palette.ink"
+              }
+            ]
+          },
+          {
+            "cases": [
+              {
+                "when": [
+                  {
+                    "path": "material.kind",
+                    "in": [
+                      "glass"
+                    ]
+                  }
+                ],
+                "then": {
+                  "blend": [
+                    {
+                      "path": "palette.raised"
+                    },
+                    {
+                      "path": "palette.surface"
+                    },
+                    0.35
+                  ]
+                }
+              },
+              {
+                "when": [
+                  {
+                    "path": "light",
+                    "is": true
+                  }
+                ],
+                "then": {
+                  "path": "palette.raised"
+                }
+              },
+              {
+                "then": {
+                  "path": "palette.surface"
+                }
+              }
+            ]
+          },
+          4.5,
+          {
+            "path": "palette.ink"
+          }
+        ]
+      },
       "t-bevel-light": {
         "blend": [
           {

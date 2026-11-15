@@ -1,0 +1,20 @@
+{
+  "id": "store.renders",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Renders",
+  "description": "Saved renders (REQ-0015, ARC-0012): each render record with its labels and the comments pinned on it, and its images as asset records.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "render",
+      "asset"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}

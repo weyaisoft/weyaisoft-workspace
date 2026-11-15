@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 8,
+  "revision": 9,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -103,7 +103,7 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "The VM step."
         }
       ],
@@ -162,13 +162,13 @@
         {
           "id": "ARC-0002",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Stack."
         },
         {
           "id": "IMP-0002",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Needs the VM."
         }
       ],
@@ -231,13 +231,13 @@
         {
           "id": "ARC-0002",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Stack."
         },
         {
           "id": "IMP-0003",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 4,
           "review_note": "Only once the window host is proven."
         }
       ],
@@ -313,19 +313,19 @@
         {
           "id": "ARC-0003",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Store."
         },
         {
           "id": "ARC-0004",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 4,
           "review_note": "Kinds."
         },
         {
           "id": "IMP-0004",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 4,
           "review_note": "Scaffold first."
         }
       ],
@@ -391,13 +391,13 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Engine."
         },
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Store first."
         }
       ],
@@ -457,13 +457,13 @@
         {
           "id": "ARC-0006",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Capabilities."
         },
         {
           "id": "IMP-0006",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Permissions first."
         }
       ],
@@ -523,13 +523,13 @@
         {
           "id": "ARC-0013",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Theme store."
         },
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Store first."
         }
       ],
@@ -619,25 +619,25 @@
         {
           "id": "ARC-0010",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Drawing engine."
         },
         {
           "id": "ARC-0016",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Scene."
         },
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Behaviours first."
         },
         {
           "id": "IMP-0008",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Themes first."
         }
       ],
@@ -703,13 +703,13 @@
         {
           "id": "ARC-0011",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 5,
           "review_note": "Window host."
         },
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Drawing first."
         }
       ],
@@ -737,11 +737,11 @@
     },
     {
       "id": "IMP-0011",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Render tool",
       "description": "Off-screen renders, asset sheets, the agreed layers, saved renders with labels and comments (ARC-0012).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -769,13 +769,13 @@
         {
           "id": "ARC-0012",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Render tool."
         },
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Drawing first."
         }
       ],
@@ -787,9 +787,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0011-render (feat/imp-0009-drawing with main and feat/imp-0012-service merged): off-screen WebView2 capture in a hidden child process (synapse_hud/core/capture.py), the render page drawing every tile with draw.js (render.html, render.js, render.css), synapse_hud/core/renders.py (asset sheets, layers, saved renders, labels, pinned comments, before and after), style.render and store.renders as data, and the tool records render, render_save, render_label and render_comment on the IMP-0012 service."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/render-tool.md",
+          "check": "unittest discover -s tests -f ran 64 tests OK; hud_matrix.py --check matches; tests/visual/render_tool_vm.py in a Windows VM (WebView2 157.0.4341.60, signed bootstrapper) made every render over the tool server with no window on screen and no foreground change, images inspected; impeccable detect exit 0.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0012",
@@ -831,19 +841,19 @@
         {
           "id": "ARC-0007",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Server."
         },
         {
           "id": "ARC-0014",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Matrix."
         },
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Behaviours first."
         }
       ],
@@ -910,19 +920,19 @@
         {
           "id": "ARC-0008",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Bridge."
         },
         {
           "id": "ARC-0009",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Providers."
         },
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Server first."
         }
       ],
@@ -979,25 +989,25 @@
         {
           "id": "ARC-0015",
           "relation": "implements",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Final proof only on his PC."
         },
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Window host."
         },
         {
           "id": "IMP-0011",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Render tool."
         },
         {
           "id": "IMP-0013",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Bridge and providers."
         }
       ],
@@ -1059,7 +1069,7 @@
         {
           "id": "IMP-0005",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0005."
         }
       ],
@@ -1125,7 +1135,7 @@
         {
           "id": "IMP-0006",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0006."
         }
       ],
@@ -1185,7 +1195,7 @@
         {
           "id": "IMP-0007",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0007."
         }
       ],
@@ -1245,7 +1255,7 @@
         {
           "id": "IMP-0008",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0008."
         }
       ],
@@ -1319,13 +1329,13 @@
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0009."
         },
         {
           "id": "IMP-0011",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0011."
         }
       ],
@@ -1375,7 +1385,7 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0010."
         }
       ],
@@ -1435,7 +1445,7 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0012."
         }
       ],
@@ -1463,11 +1473,11 @@
     },
     {
       "id": "TST-0009",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Render tool",
       "description": "An asset sheet renders with IDs, bounds and problem highlights; a render saves with a label and a pinned comment; before and after outlines the change.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1495,7 +1505,7 @@
         {
           "id": "IMP-0011",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 3,
           "review_note": "Proves IMP-0011."
         }
       ],
@@ -1507,9 +1517,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 in a Windows VM on linux-host (tests/visual/render_tool_vm.py): an asset sheet rendered with ids, bounds and problem highlights; it saved with a label and comments pinned to buttons; before and after outlined the change."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/render-tool.md",
+          "check": "tests/visual/render_tool_vm.py in VM synhud-imp11b: render 200 with ids, bounds and problems (Recorder's missing icon found), render_save 200 with label, render_comment 200 pinned to spec.scripts.recorder and hud.control.theme, render with compare 200 with 9 changed areas outlined; images in docs/evidence/render-tool inspected.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0010",
@@ -1546,7 +1566,7 @@
         {
           "id": "IMP-0013",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Proves IMP-0013."
         }
       ],
@@ -1609,7 +1629,7 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Checks IMP-0014."
         }
       ],
@@ -1673,7 +1693,7 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Checks IMP-0014."
         }
       ],
@@ -1731,7 +1751,7 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Checks IMP-0014."
         }
       ],
@@ -1787,7 +1807,7 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Checks IMP-0014."
         }
       ],
@@ -1856,7 +1876,7 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Checks IMP-0014."
         }
       ],
@@ -1913,7 +1933,7 @@
         {
           "id": "IMP-0014",
           "relation": "depends_on",
-          "reviewed_revision": 1,
+          "reviewed_revision": 2,
           "review_note": "Checks IMP-0014."
         }
       ],

@@ -50,6 +50,11 @@
               "properties": {
                 "node": {
                   "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                "tile": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Which tile of the render, when the element is in more than one (default the first)."
                 }
               },
               "required": [
