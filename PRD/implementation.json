@@ -425,11 +425,11 @@
     },
     {
       "id": "IMP-0007",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Behaviours and capabilities",
       "description": "The capability registry and the framework's capabilities (ARC-0006).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -475,9 +475,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Implemented 15 November 2026 on branch feat/imp-0007-behaviours (on feat/imp-0006-engine with main merged): synapse_hud/core/capabilities.py (the registry and event.send, setting.change, open, show), synapse_hud/core/behaviours.py (bindings to sibling controls and cascaded settings, checks when set and when run, permission on the element and every target, runs and events to the owner, the live view), synapse_hud/core/programs.py (program.start and program.close, hidden with no shell), synapse_hud/core/services.py (tool.run over a service's UTCP manual); the capabilities listed in every element kind, the behaviour kind's program and events_kept settings, kind.service and store.services as data."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/behaviours-and-capabilities.md",
+          "check": "unittest tests.test_behaviours -f ran 4 tests OK on temp databases with an injected clock and a loopback UTCP service; unittest discover -s tests -f ran 27 tests OK; each test failed with its behaviour patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0008",
@@ -1113,11 +1123,11 @@
     },
     {
       "id": "TST-0004",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Behaviours",
       "description": "A tool run takes a bound control's value; a program starts hidden with no shell and reports its result; an event reaches the owner.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -1157,9 +1167,19 @@
         {
           "revision": 2,
           "summary": "Accepted by the owner on 15 November 2026 after the read-back of the architecture and build order on the old overlay's stack."
+        },
+        {
+          "revision": 3,
+          "summary": "Verified 15 November 2026 by tests/test_behaviours.py on temp databases with an injected clock (IMP-0007)."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "docs/evidence/behaviours-and-capabilities.md",
+          "check": "unittest tests.test_behaviours -f: test_tool_run_takes_a_bound_controls_value, test_program_starts_hidden_with_no_shell_and_reports_its_result, test_event_reaches_the_owner_after_an_ask_and_a_single_use_grant and test_moved_button_takes_its_new_docks_behaviour passed, and each failed when its behaviour was patched out.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0005",

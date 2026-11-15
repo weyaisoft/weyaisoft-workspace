@@ -1,0 +1,213 @@
+"""TST-0004 Behaviours (IMP-0007): a tool run takes a bound control's value; a program starts hidden with no shell and
+reports its result; an event reaches the owner. Plus the brief's proof: a button moved to another dock runs with the
+new dock's behaviour, with no change to the button or code. Temp databases, an injected clock, no sleeps; the only
+stand-ins are true boundaries (a loopback HTTP service with a real UTCP manual, Windows' window calls)."""
+import json
+import secrets
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest import mock
+
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.programs import CREATE_NO_WINDOW, System
+from synapse_hud.core.services import Services
+from synapse_hud.core.store import Store
+from synapse_hud.core.tree import Tree
+
+TOKEN = secrets.token_urlsafe(16)  # Made per run; the loopback service checks it.
+
+
+def node(node_id, kind, parent_id, fields, owner="owner", settings=None, permissions=None):
+    return {"id": node_id, "parent_id": parent_id, "kind": kind, "label": node_id, "description": f"{node_id}.",
+            "owner": owner, "fields": fields, "settings": settings or {}, "permissions": permissions or []}
+
+
+def button(node_id, parent_id, behaviour, owner="owner"):
+    return node(node_id, "button", parent_id, {"label": node_id, "behaviour": behaviour, "does": "Test."}, owner)
+
+
+def behaviour(node_id, parent_id, capability, inputs, owner="owner"):
+    return node(node_id, "behaviour", parent_id, {"capability": capability, "inputs": inputs}, owner)
+
+
+class Windows(System):
+    """Windows' window calls stood in for: no program has a window, and bringing one forward is recorded."""
+
+    def __init__(self):
+        self.fronted = []
+
+    def windows(self):
+        return []
+
+    def front(self, pids, wait_s):
+        self.fronted.append((set(pids), wait_s))
+        return True
+
+
+class QuestionsService:
+    """A loopback service with a real UTCP manual: one tool, questions_list, taking {"status"} as its body."""
+
+    def __init__(self):
+        self.calls = []
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def _reply(self, code, body):
+                data = json.dumps(body).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_GET(self):
+                if self.headers.get("Authorization") != f"Bearer {TOKEN}":
+                    return self._reply(401, {"error": "token"})
+                self._reply(200, outer.manual())
+
+            def do_POST(self):
+                if self.headers.get("Authorization") != f"Bearer {TOKEN}":
+                    return self._reply(401, {"error": "token"})
+                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                outer.calls.append(body)
+                self._reply(200, {"questions": [], "status": body.get("status")})
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}"
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def manual(self):
+        auth = {"auth_type": "api_key", "api_key": "Bearer ${QUESTIONS_TOKEN}", "var_name": "Authorization",
+                "location": "header"}
+        schema = {"type": "object", "additionalProperties": False, "required": ["status"],
+                  "properties": {"status": {"enum": ["open", "answered"]}}}
+        return {"utcp_version": "1.0.1", "manual_version": "1.0.0", "tools": [
+            {"name": "questions_list", "description": "Lists questions.", "tags": ["questions"],
+             "inputs": {"type": "object", "properties": {"args": schema}, "required": ["args"]},
+             "outputs": {"type": "object"},
+             "tool_call_template": {"call_template_type": "http", "url": f"{self.url}/tools/questions_list",
+                                    "http_method": "POST", "content_type": "application/json",
+                                    "body_field": "args", "auth": auth}}]}
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+class BehaviourTests(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-behaviours-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.tree = Tree(self.store)
+        self.now = 1_000_000.0
+        self.perms = Permissions(self.store, clock=lambda: self.now)
+        self.windows = Windows()
+        self.services = Services(self.store, secret=lambda name: TOKEN if name == "secret.questions" else None)
+        self.addCleanup(self.services.close)
+        self.hud = Behaviours(self.store, self.perms, framework_registry(self.windows, self.services),
+                              clock=lambda: self.now)
+        self.tree.create(node("dock.control", "dock", None, {"title": "Control"}))
+
+    def test_tool_run_takes_a_bound_controls_value(self):
+        service = QuestionsService()
+        self.addCleanup(service.close)
+        self.tree.create(node("service.questions", "service", "store.services",
+                              {"name": "questions", "manual_url": f"{service.url}/utcp",
+                               "token_variable": "QUESTIONS_TOKEN", "token_secret": "secret.questions"}))
+        self.tree.create(node("input.status", "choice", "dock.control",
+                              {"label": "Status", "value": "answered",
+                               "options": [{"id": "open", "label": "Open"}, {"id": "answered", "label": "Answered"}]}))
+        self.tree.create(button("button.list", "dock.control", "button.list.run"))
+        run_rec = behaviour("button.list.run", "button.list", "tool.run",
+                            {"service": "questions", "tool": "questions_list",
+                             "inputs": {"status": {"$control": "input.status"}}})
+        self.assertEqual(self.hud.check(run_rec), [])  # When set: against the tool's schema from its manual.
+        self.tree.create(run_rec)
+        wrong = {**run_rec, "fields": {**run_rec["fields"], "inputs": {**run_rec["fields"]["inputs"],
+                                                                       "inputs": {"status": "lost"}}}}
+        self.assertIn("inputs.inputs.status", " ".join(self.hud.check(wrong)))
+
+        control = self.store.get("input.status")
+        self.store.update("input.status", {"fields": {**control["fields"], "value": "open"}}, control["revision"])
+        run = self.hud.run("owner", "button.list")
+        done = self.hud.runs.wait(run["run_id"])
+        self.assertEqual(done["state"], "done", done)
+        self.assertEqual(service.calls, [{"status": "open"}])  # The control's value when pressed, as the body.
+        self.assertEqual(done["result"]["status"], "open")
+        self.assertNotIn(TOKEN, json.dumps(self.hud.events.read("owner")))
+
+    def test_program_starts_hidden_with_no_shell_and_reports_its_result(self):
+        self.tree.create(button("button.prog", "dock.control", "button.prog.run"))
+        self.tree.create(behaviour("button.prog.run", "button.prog", "program.start",
+                                   {"program": sys.executable, "args": ["-c", "raise SystemExit(3)"]}))
+        with mock.patch.object(subprocess, "Popen", wraps=subprocess.Popen) as popen:
+            run = self.hud.run("owner", "button.prog")
+            done = self.hud.runs.wait(run["run_id"])
+        argv, kwargs = popen.call_args.args[0], popen.call_args.kwargs
+        self.assertEqual(argv, [sys.executable, "-c", "raise SystemExit(3)"])
+        self.assertIs(kwargs["shell"], False)
+        self.assertTrue(kwargs["creationflags"] & CREATE_NO_WINDOW)
+        self.assertEqual((done["state"], done["exit_code"]), ("done", 3), done)
+        states = [(e["state"], e.get("pid") is not None) for e in self.hud.events.read("owner") if e["type"] == "run"]
+        self.assertEqual(states, [("running", True), ("done", True)])
+
+    def test_event_reaches_the_owner_after_an_ask_and_a_single_use_grant(self):
+        self.tree.create(node("toggle.loud", "toggle", "dock.control", {"label": "Loud", "value": True},
+                              owner="agent:alpha"))
+        self.tree.create(button("button.ping", "dock.control", "button.ping.run", owner="agent:alpha"))
+        self.tree.create(behaviour("button.ping.run", "button.ping", "event.send", {"event": "pinged"},
+                                   owner="agent:alpha"))
+        waiting = self.hud.run("agent:beta", "button.ping")
+        self.assertEqual(waiting["state"], "waiting")  # Agents ask by default (store.permissions).
+        self.assertEqual(self.hud.events.read("agent:alpha", after=0)[-1]["state"], "waiting")
+        grant = self.perms.approve(waiting["ask_id"], by="owner")
+        done = self.hud.run("agent:beta", "button.ping", grant=grant)
+        self.assertEqual(done["state"], "done", done)
+        event = [e for e in self.hud.events.read("agent:alpha") if e["type"] == "event"]
+        self.assertEqual(len(event), 1)
+        self.assertEqual((event[0]["event"], event[0]["caller"], event[0]["values"]),
+                         ("pinged", "agent:beta", {"toggle.loud": True}))
+        self.assertEqual(self.hud.events.read("agent:beta"), [])  # To the owner only.
+        self.assertEqual(self.hud.run("agent:beta", "button.ping", grant=grant)["state"], "waiting")  # Spent.
+
+    def test_moved_button_takes_its_new_docks_behaviour(self):
+        self.tree.create(node("dock.programs", "dock", None, {"title": "Programs"},
+                              settings={"program": {"start": "front", "front_wait_s": 2}}))
+        self.tree.create(node("dock.scripts", "dock", None, {"title": "Scripts"},
+                              permissions=[{"who": "agent:*", "what": "capability:program.start",
+                                            "answer": "deny"}]))
+        self.tree.create(button("button.tool", "dock.programs", "button.tool.run"))
+        self.tree.create(behaviour("button.tool.run", "button.tool", "program.start",
+                                   {"program": sys.executable, "args": ["-c", "pass"],
+                                    "start": {"$setting": "program.start"}}))
+        first = self.hud.runs.wait(self.hud.run("owner", "button.tool")["run_id"])
+        self.assertEqual((first["state"], first["start"]), ("done", "front"), first)
+        self.assertEqual(self.windows.fronted, [({first["pid"]}, 2)])
+
+        before = {k: self.store.get(k)["fields"] for k in ("button.tool", "button.tool.run")}
+        self.tree.move("button.tool", "dock.scripts", self.store.get("button.tool")["revision"])
+        second = self.hud.runs.wait(self.hud.run("owner", "button.tool")["run_id"])
+        self.assertEqual((second["state"], second["start"]), ("done", "background"), second)
+        self.assertEqual(len(self.windows.fronted), 1)  # Not brought forward in its new dock.
+        self.assertEqual({k: self.store.get(k)["fields"] for k in before}, before)  # Only its parent changed.
+        refused = self.hud.run("agent:beta", "button.tool")
+        self.assertEqual(refused["state"], "failed")
+        self.assertIn("may not run program.start", refused["error"])
+
+
+if __name__ == "__main__":
+    unittest.main()

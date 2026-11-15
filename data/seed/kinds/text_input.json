@@ -77,7 +77,15 @@
       "move",
       "delete"
     ],
-    "capabilities": []
+    "capabilities": [
+      "event.send",
+      "open",
+      "program.close",
+      "program.start",
+      "setting.change",
+      "show",
+      "tool.run"
+    ]
   },
   "settings": {},
   "permissions": []

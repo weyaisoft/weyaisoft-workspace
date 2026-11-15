@@ -1,0 +1,78 @@
+{
+  "id": "kind.service",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "service",
+  "description": "A service whose UTCP manual the tool.run capability calls: its name, manual URL (this machine only) and the token it needs, by secret name.",
+  "order": 29,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "manual_url",
+        "token_variable",
+        "token_secret"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,39}$",
+          "description": "The service's name, also its manual's name."
+        },
+        "manual_url": {
+          "type": "string",
+          "pattern": "^https?://",
+          "maxLength": 2000,
+          "description": "Where its UTCP manual is read; loopback only."
+        },
+        "token_variable": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,99}$"
+            }
+          ],
+          "description": "The variable its call templates use for the bearer token; null: none."
+        },
+        "token_secret": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          ],
+          "description": "The secret holding the token, used by name; null: none."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find",
+      "create",
+      "delete"
+    ],
+    "capabilities": []
+  },
+  "settings": {},
+  "permissions": []
+}

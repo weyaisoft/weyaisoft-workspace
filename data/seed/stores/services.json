@@ -1,0 +1,19 @@
+{
+  "id": "store.services",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Services",
+  "description": "The services whose UTCP manuals buttons may run tools from (tool.run).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "service"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": []
+}
