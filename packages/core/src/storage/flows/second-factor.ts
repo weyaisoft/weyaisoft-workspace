@@ -42,7 +42,7 @@ import type {
   SweepOutcome,
 } from "../operations.js";
 import type { EmailChallengePurpose, SecondFactorDoc, SessionDoc, UserDoc } from "../records.js";
-import type { Transaction } from "../transaction.js";
+import type { SecondFactorPolicy, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { EMAIL_NOTICE_LIFETIME_MS, EMAIL_PROVIDER, ensureEmailChallengeSweep } from "./email.js";
 import { sessionIsLive } from "./match.js";
@@ -142,11 +142,29 @@ async function factorOf(tx: Transaction, userId: string): Promise<SecondFactorDo
 }
 
 /**
- * True when the user has a second factor: a confirmed authenticator (ARC-0120). An unconfirmed set-up is not one, and a
- * pending replacement does not change the answer. The reverify family reads it in the operation that would stamp, so a
- * person who has one confirms identity only by a passkey, an authenticator code or a backup code.
+ * The settings the second step's decision reads (ARC-0117), from the operation's settings; an operation that signs in or
+ * confirms identity refuses to run without them, so neither can skip the setting.
  */
-export async function hasSecondFactor(tx: Transaction, userId: string): Promise<boolean> {
+export function policyOf(tx: Transaction, caller: string): SecondFactorPolicy {
+  const policy = (tx.settings as { readonly secondFactor?: unknown }).secondFactor;
+  if (policy === null || typeof policy !== "object") throw fault(caller, "settings.secondFactor", "{ enabled, required, passkeys }");
+  const { enabled, required, passkeys } = policy as Record<string, unknown>;
+  if (typeof enabled !== "boolean" || typeof required !== "boolean" || typeof passkeys !== "boolean") {
+    throw fault(caller, "settings.secondFactor", "{ enabled, required, passkeys } of booleans");
+  }
+  return { enabled, required, passkeys };
+}
+
+/**
+ * True when the user confirms identity only by a passkey, an authenticator code or a backup code (ARC-0120): while
+ * secondFactor.enabled is on, a user with a confirmed authenticator. An unconfirmed set-up is not one, and a pending
+ * replacement does not change the answer. With the setting off a leftover factor restricts nothing and its row is not
+ * read (review 16 section 17 point 13): a password alone signs that person in, so a password, a provider or an emailed
+ * code confirms them as anyone. The row stays, so the restriction is back when the setting is turned on again. The
+ * reverify family reads it in the operation that would stamp.
+ */
+export async function confirmsOnlyBySecondFactor(tx: Transaction, userId: string, caller: string): Promise<boolean> {
+  if (!policyOf(tx, caller).enabled) return false;
   const row = await factorOf(tx, userId);
   return row !== undefined && row.confirmedAt !== undefined;
 }

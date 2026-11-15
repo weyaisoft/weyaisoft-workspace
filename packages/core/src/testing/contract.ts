@@ -3760,10 +3760,10 @@ export function runStorageContract(
     });
 
     contractCase(
-      "TST-0190: a user with a second factor is refused by the password, emailed-code and provider reverify operations with nothing written; an unconfirmed set-up is no second factor",
+      "TST-0190: while secondFactor.enabled is on, a user with a second factor is refused by the password, emailed-code and provider reverify operations with nothing written; an unconfirmed set-up is no second factor",
       [...SECOND_FACTOR_FLOWS, ...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "startReverifyCode", "reverifyWithCode", "reverifyWithPassword", "reverify", "reverifyStart"],
       async () => {
-        const adapter = createAdapter({});
+        const adapter = createAdapter({ settings: { secondFactor: { enabled: true, required: false, passkeys: false } } });
         const refusedOutcome = { outcome: "refused" };
         const ada = await passwordUser(adapter, "ada@example.com");
         // An emailed code started and sent before the factor was turned on.
@@ -3791,6 +3791,78 @@ export function runStorageContract(
         await reverified(adapter, bob.sessionId);
         same((await adapter.startSecondFactor({ sessionId: bob.sessionId, maxAgeSeconds: CHANGE_WINDOW_SECONDS }, sealedSecret())).outcome, "started", "bob's unconfirmed set-up");
         same(await adapter.reverifyWithPassword(bob.sessionId, bob.accountId, CONTRACT_PASSWORD_HASH), { outcome: "reverified" }, "an unconfirmed set-up refuses nothing");
+      },
+    );
+
+    // Review 16 section 17 point 13: with secondFactor.enabled off a leftover authenticator restricts nothing, and turned
+    // back on it restricts again. The flows read the settings at each operation, so setting `enabled` between operations
+    // is the operator turning the setting off or on over the same data.
+    const switchable = () => {
+      const policy = { enabled: false, required: false, passkeys: false };
+      return { policy, adapter: createAdapter({ settings: { secondFactor: policy } }) };
+    };
+    const stamps = async (adapter: StorageContractAdapter, sessionId: string) =>
+      (await rows(adapter, "authEvents")).filter((event) => event.type === "reverified" && event.sessionId === sessionId).length;
+
+    contractCase(
+      "review 16 section 17 point 13: with secondFactor.enabled off the right password confirms a user with a leftover authenticator; turned back on, it is refused with nothing written",
+      [...SECOND_FACTOR_FLOWS, ...PASSWORD_FLOWS, "reverifyWithPassword"],
+      async () => {
+        const { policy, adapter } = switchable();
+        const ada = await passwordUser(adapter, "ada@example.com");
+        await enrolled(adapter, ada);
+        same(await adapter.reverifyWithPassword(ada.sessionId, ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "reverified" }, "the right password, the setting off");
+        same(await stamps(adapter, ada.sessionId), 1, "the session is stamped");
+        same((await factorRows(adapter, ada.userId))[0]?.confirmedAt !== undefined, true, "the factor row stays");
+        policy.enabled = true;
+        const before = await everything(adapter);
+        same(await adapter.reverifyWithPassword(ada.sessionId, ada.accountId, CONTRACT_PASSWORD_HASH), { outcome: "refused" }, "the right password, the setting back on");
+        same(await everything(adapter), before, "nothing written");
+      },
+    );
+
+    contractCase(
+      "review 16 section 17 point 13: with secondFactor.enabled off a provider confirms a user with a leftover authenticator; turned back on, it is refused with nothing written",
+      [...SECOND_FACTOR_FLOWS, "reverifyStart", "reverify"],
+      async () => {
+        const { policy, adapter } = switchable();
+        const who = profile();
+        const octo = await signIn(adapter, who);
+        await enrolled(adapter, octo);
+        const account = { provider: who.provider, providerUserId: who.providerUserId };
+        same(await adapter.reverifyStart(octo.sessionId, [await candidate(octo.sessionId, 0, octo.nonce)]), { outcome: "accepted" }, "a provider's start, the setting off");
+        same(await adapter.reverify(octo.sessionId, account), { outcome: "reverified" }, "a provider's callback, the setting off");
+        same(await stamps(adapter, octo.sessionId), 1, "the session is stamped");
+        policy.enabled = true;
+        const before = await everything(adapter);
+        same(await adapter.reverifyStart(octo.sessionId, [await candidate(octo.sessionId, 0, octo.nonce)]), { outcome: "refused" }, "a provider's start, the setting back on");
+        same(await adapter.reverify(octo.sessionId, account), { outcome: "refused" }, "a provider's callback, the setting back on");
+        same(await everything(adapter), before, "nothing written");
+      },
+    );
+
+    contractCase(
+      "review 16 section 17 point 13: with secondFactor.enabled off an emailed code confirms a user with a leftover authenticator; turned back on, no code starts and a code sent before is refused, with nothing written",
+      [...SECOND_FACTOR_FLOWS, ...PASSWORD_FLOWS, ...EMAIL_JOB_FLOWS, "startReverifyCode", "reverifyWithCode"],
+      async () => {
+        const { policy, adapter } = switchable();
+        const ada = await passwordUser(adapter, "ada@example.com");
+        await enrolled(adapter, ada);
+        const emailed = async () => {
+          const binding = base64urlEncode(randomBytes(16));
+          const started = await adapter.startReverifyCode(ada.sessionId, "ada@example.com", binding);
+          check(started.outcome === "started", `the code starts with the setting off, not ${started.outcome}`);
+          const sent = await sendPasswordChallenge(adapter, started, binding);
+          return { kind: "code", challengeId: sent.challengeId, binding, codeHash: sent.codeHash, purposes: ["reverify"] } as const;
+        };
+        same(await adapter.reverifyWithCode(await emailed(), ada.sessionId), { outcome: "reverified" }, "the right emailed code, the setting off");
+        same(await stamps(adapter, ada.sessionId), 1, "the session is stamped");
+        const sentBefore = await emailed();
+        policy.enabled = true;
+        const before = await everything(adapter);
+        same((await adapter.startReverifyCode(ada.sessionId, "ada@example.com", base64urlEncode(randomBytes(16)))).outcome, "no_email_account", "a new emailed code, the setting back on");
+        same(await adapter.reverifyWithCode(sentBefore, ada.sessionId), { outcome: "refused" }, "the right emailed code, the setting back on");
+        same(await everything(adapter), before, "nothing written: no stamp, no try counted, no code started");
       },
     );
 

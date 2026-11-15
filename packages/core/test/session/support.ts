@@ -184,6 +184,8 @@ export interface WorldOptions {
   readonly accessTokenSeconds?: number;
   /** rateLimits.session_refresh; the config default when left out. */
   readonly sessionRefresh?: { readonly limit: number; readonly windowSeconds: number };
+  /** secondFactor.enabled; off when left out. */
+  readonly secondFactor?: boolean;
   readonly ids?: IdSource;
   /** Replaces the session flow functions, for the broken fixtures of the invariant suite. */
   readonly ops?: SessionOps;
@@ -208,6 +210,7 @@ export async function createWorld(options: WorldOptions = {}): Promise<World> {
     ...(options.lifetimeSeconds === undefined ? {} : { session: { lifetimeSeconds: options.lifetimeSeconds } }),
     ...(options.accessTokenSeconds === undefined ? {} : { accessToken: { lifetimeSeconds: options.accessTokenSeconds } }),
     ...(options.sessionRefresh === undefined ? {} : { rateLimits: { session_refresh: options.sessionRefresh } }),
+    ...(options.secondFactor === undefined ? {} : { secondFactor: { enabled: options.secondFactor } }),
   };
   const { config, secrets } = await createTestConfig({ config: configInput });
   const settings: Partial<StorageSettings> = {
