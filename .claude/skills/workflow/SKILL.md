@@ -41,6 +41,17 @@ keys and waits, and removes its temp files even when stopped or killed. Never wr
 app or launches a browser: those left gigabytes of folders in the Windows temp folder (issue 660). If the tool can't
 do a step you need, add it to the tool.
 
+## Failure log
+
+When building on the platform hits something a capsule, schema, catalogue or the compiler couldn't express or got
+wrong, the build stops there and the fix is made at that level (BRN-0126). The fix's branch adds an entry to
+`packages/cas/failures.yaml`: its class (`wrong_capsule`, `schema_gap` or `compiler_fault`), what failed, the fix
+(`PR <n>: how`) and the regression test or valid and refused examples it left. Open entries name no fix yet.
+`python -B scripts/failure_log.py` checks the log against `templates/schemas/failure-log.schema.json`. The pre-push
+hook refuses a `fix/` branch, or a commit whose message says it fixes something, that changes the schemas, catalogue
+or compiler without changing the log; a fix that isn't a platform failure says `Failure-log: none, <why>` in a commit
+message. Renderer, runtime, store and tool faults don't go in the log.
+
 ## Review loop
 
 Every review costs a full pass, and a reviewer asked to find problems always finds something, so the review is sized

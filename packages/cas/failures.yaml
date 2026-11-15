@@ -1,6 +1,7 @@
 # trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0024 REQ-0027 ARC-0009 IMP-0013
-# Schema gaps and compiler faults found while building CAS. scripts/failure_log.py checks this file against
-# templates/schemas/failure-log.schema.json; PRD/README.md says how to add an entry.
+# What the platform couldn't do (BRN-0126): wrong capsules, schema gaps and compiler faults found building on it.
+# scripts/failure_log.py checks this file against templates/schemas/failure-log.schema.json. The workflow skill
+# (.claude/skills/workflow/SKILL.md, Failure log) says when to add an entry; the pre-push hook refuses a fix without one.
 schema_version: 1
 failures:
   - id: FAIL-0001
@@ -180,3 +181,81 @@ failures:
     status: closed
     fix: PR 508
     test: {file: crates/capsule-runtime/tests/machines.rs, name: a_machines_event_inputs_are_public_only_when_every_event_it_receives_declares_them}
+  # FAIL-0023 to FAIL-0031 were back-filled on 2026-11-15 from the pull requests and issues merged since FAIL-0022.
+  - id: FAIL-0023
+    date: '2026-11-13'
+    kind: schema_gap
+    what_failed: 'An event trigger couldn''t say which capsules it listens to, so a script on table.row_selected, input.*, signal.*, layout.box or state.changed ran for every capsule that raised the event, across apps (Door''s "Last in" picked up Shopping''s items; issue 584).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 623: core 17, an event trigger names its capsules in from; capc refuses it without from (L_TRIGGER) or naming a capsule that doesn''t raise the event (L_TRIGGER_SOURCE)'
+    test: {file: crates/capsule-runtime/tests/event_sources.rs, name: a_row_selected_in_another_table_does_not_run_wholesales_script}
+    examples: [capsuleer-schemas/examples/invalid/event-trigger-unsourced.json, capsuleer-schemas/examples/invalid/event-trigger-wrong-source.json, capsuleer-schemas/examples/invalid/test-trigger-wrong-source.json]
+  - id: FAIL-0024
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A test capsule could check only which steps ran, not the value a set step wrote, and couldn''t start a trigger later than the recording, so "check-in adds one" or "the wake adds a pot" couldn''t be tested (issue 598).'
+    concerns: {schema: capsuleer-schemas/schemas/test.schema.json}
+    status: closed
+    fix: 'PR 614: expect.writes and a trigger''s at, checked by capc (X_TEST_WRITE, X_TEST_RECORDING) and run by run_test'
+    test: {file: crates/capsule-runtime/tests/cas_script_tests.rs, name: script_tests_check_the_values_a_run_sets_and_when_a_trigger_runs}
+    examples: [capsuleer-schemas/examples/invalid/test-write-not-set.json, capsuleer-schemas/examples/invalid/test-trigger-before-start.json]
+  - id: FAIL-0025
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A set step''s catch exit couldn''t read why the step failed, so when csv_read refused a whole file the Expenses page couldn''t say why and showed nothing (issue 634).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 631: core 18 gives a set step''s catch error_code and error_reason, as state_set has'
+    test: {file: crates/capsule-runtime/tests/cas_script_tests.rs, name: every_cas_script_has_a_passing_test_capsule}
+    examples: [packages/cas/frame/tests.spending.refused.json]
+  - id: FAIL-0026
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'No setting could centre what a capsule holds: capc refuses layout.align on an app and nothing drew it, so the blank world''s first capsule couldn''t sit in the middle of the screen.'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 675: setting catalogue 11 adds layout.place_contents (start, centre), drawn for any capsule'
+    test: {file: crates/capsule-compiler/tests/catalogue_changes.rs, name: the_shipped_migration_loads_with_the_catalogue}
+    examples: [packages/blank/app.json]
+  - id: FAIL-0027
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'A capsule''s contents couldn''t fill it, so Viewport couldn''t fill the screen and a banner and main couldn''t stack like a website (IMP-0003 walkthrough).'
+    concerns: {schema: capsuleer-schemas/catalogue/settings.json}
+    status: closed
+    fix: 'PR 677: setting catalogue 12 adds fill to layout.place_contents, rows sharing the height by layout.weight'
+    test: {file: app/convex/agent-tool.test.ts, name: 'an agent builds, refuses, undoes and deletes through the tool, each change its own checked set in History'}
+  - id: FAIL-0028
+    date: '2026-11-14'
+    kind: schema_gap
+    what_failed: 'The page type locked all of placement, placement.order with it, so once pages could sit in any capsule a page couldn''t be ordered among its siblings and a banner beside the pages couldn''t go above them (issue 688).'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: closed
+    fix: 'PR 695: core 20 turns placement.order on in the page type''s policy; the rest of placement stays locked'
+    test: {file: crates/capsule-compiler/tests/corpus.rs, name: every_example_passes_or_gives_its_pinned_refusal}
+    examples: [capsuleer-schemas/examples/valid/page-order.json, capsuleer-schemas/examples/invalid/page-placement-locked.json]
+  - id: FAIL-0029
+    date: '2026-11-14'
+    kind: wrong_capsule
+    what_failed: 'The words the app''s own code draws in any world (a capsule''s menu, Move, Rename, Help, the Map) lived only in CAS''s frame package, so the blank world''s menu showed "Missing text in en-GB." instead of opening (issue 696).'
+    concerns: {schema: capsuleer-schemas/catalogue/text.en-GB.json}
+    status: closed
+    fix: 'PR 699: the 382 platform words move to the catalogue text every world loads, and a store refresh brings them into existing stores'
+    test: {file: scripts/tests/test_dev_store_refresh.py, name: test_696_a_store_lacking_the_platforms_words_gets_them_and_a_frame_held_copy_is_replaced}
+  - id: FAIL-0030
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc refused a shown port on a table, chart, control or input (T_PORT_UNKNOWN) and on a text with a body (TXT_PLACEHOLDER_PORT), so logic could hide a panel but not a table; found building the Fernhouse demo.'
+    concerns: {schema: capsuleer-schemas/schemas/renderer-contracts.json}
+    status: closed
+    fix: 'PR 710: the content-port and placeholder checks leave the shown port out; it must still be bound'
+    test: {file: crates/capsule-compiler/src/types.rs, name: the_shown_port_is_no_content_input}
+  - id: FAIL-0031
+    date: '2026-11-15'
+    kind: compiler_fault
+    what_failed: 'capc''s refusal of two scripts setting one variable (L_VARIABLE_WRITERS) named neither the variable nor the scripts, so the change couldn''t be fixed from the refusal (BRN-0108).'
+    concerns: {schema: capsuleer-schemas/schemas/capsule.schema.json}
+    status: closed
+    fix: 'PR 717: the refusal names the variable and every script that sets it, and says how to fix it'
+    test: {file: crates/capsule-compiler/tests/variable_writers.rs, name: two_scripts_setting_one_variable_are_refused_naming_the_variable_and_both_scripts}
