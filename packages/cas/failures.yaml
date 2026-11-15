@@ -657,5 +657,5 @@ failures:
     what_failed: 'A table could not offer a choice per row, and a dialog could not be given what it was opened for or the control to give focus back to, so Roll back stayed a hand-written panel of check box rows under History''s entries and the command bar''s requests (BRN-0124, issue 752).'
     concerns: {code: app/src/table.tsx}
     status: closed
-    fix: 'PR 784: the table renderer takes checks and checks_off, a check box per row named by its first and key columns that sends the row''s key; in a dialog a table whose rows bind to a dialog port sends it to that port''s control; a dialog can be asked with facts for its screen and the control that opened it; Roll back is the cas.rollback dialog capsule'
+    fix: 'PR 787: the table renderer takes checks and checks_off, a check box per row named by its first and key columns that sends the row''s key; in a dialog a table whose rows bind to a dialog port sends it to that port''s control; a dialog can be asked with facts for its screen and the control that opened it; Roll back is the cas.rollback dialog capsule'
     test: {file: app/src/content.test.tsx, name: 'a table with checks draws a named check box per row that sends its key; checks_off turns one off'}
