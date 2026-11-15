@@ -8,13 +8,10 @@
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "event.send",
+    "capability": "feature.not_built",
     "inputs": {
-      "event": "feature.not_built",
-      "values": {
-        "feature": "Cameras",
-        "message": "Cameras is not built yet."
-      }
+      "feature": "Cameras",
+      "message": "Cameras is not built yet."
     }
   },
   "settings": {},

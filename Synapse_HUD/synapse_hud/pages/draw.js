@@ -85,6 +85,7 @@
       tb.appendChild(el("span", "ttl", n.fields.title || n.label));
       var grp = el("span", "grp");
       (o.title_bar || []).forEach(function (c) {
+        if (c.when && !at(s, c.when)) return;  // Shown only while the dock's setting says so (the control dock's x).
         var on = c.setting ? !!at(s, c.setting) : false;
         var label = (on && c.label_on ? c.label_on : c.label).split("{label}").join(n.label);
         var b = el("button", "ib"); b.type = "button"; b.title = label; b.setAttribute("aria-label", label);
@@ -287,23 +288,31 @@
       // An open picker (Move to dock): its list in place of the sections, one row per node it offers.
       var ps = el("div", "sec");
       ps.appendChild(el("div", "sh", picked.label));
-      picked.options.forEach(function (x) {
-        var mi = el("button", "mi"); mi.type = "button"; mi.setAttribute("role", "menuitem");
-        mi.dataset.entry = picked.id; mi.dataset.option = x.id;
-        look(ctx, mi, "menu", "normal");
-        mi.appendChild(icSpan(ctx, picked.icon)); mi.appendChild(el("span", "lb", x.label)); mi.appendChild(el("span"));
-        ps.appendChild(mi);
-      });
+      picked.options.forEach(function (x) { ps.appendChild(row(ctx, picked, x)); });
       box.appendChild(ps);
       return box;
     }
     m.sections.forEach(function (sec) {
       var s = el("div", "sec");
       if (sec.label) s.appendChild(el("div", "sh", sec.label));
-      sec.entries.forEach(function (e) { s.appendChild(entry(ctx, e, o)); });
+      sec.entries.forEach(function (e) {
+        if (e.inline && e.options) e.options.forEach(function (x) { s.appendChild(row(ctx, e, x)); });
+        else s.appendChild(entry(ctx, e, o));
+      });
       box.appendChild(s);
     });
     return box;
+  }
+  // One line of a picker's list (Move to dock's docks, the docks list): choosing it picks that node.
+  function row(ctx, e, x) {
+    var mi = el("button", "mi"); mi.type = "button"; mi.setAttribute("role", "menuitem");
+    mi.dataset.entry = e.id; mi.dataset.option = x.id;
+    look(ctx, mi, "menu", "normal");
+    mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", x.label));
+    var trail = el("span", "val");
+    if (x.state) trail.appendChild(el("span", null, x.state));
+    mi.appendChild(trail);
+    return mi;
   }
   // The picker entry of menu m named id that carries a list (options), or null.
   function pickerOf(m, id) {
@@ -313,7 +322,10 @@
     return found;
   }
   function entry(ctx, e, o) {
-    var mi = el("button", "mi"); mi.type = "button"; mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id;
+    // A slider or a field holds its own control, which a button may not contain: that line is not a button.
+    var holds = e.entry_type === "slider" || e.entry_type === "field";
+    var mi = el(holds ? "div" : "button", "mi"); if (!holds) mi.type = "button";
+    mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = e.entry_type;
     look(ctx, mi, "menu", e.confirm ? o.confirm_look : "normal");
     if (e.tip) mi.title = e.tip;
     if (e.confirm) mi.title = e.confirm;
@@ -333,6 +345,7 @@
       trail = el("span", "rng"); var r = el("input"); r.type = "range";
       r.min = e.minimum; r.max = e.maximum; r.step = e.step; r.value = e.value === null || e.value === undefined ? e.minimum : e.value;
       r.setAttribute("aria-label", e.label);
+      r.dataset.scale = e.scale || 1; r.dataset.unit = e.unit || "";  // The page shows the value as it moves.
       trail.appendChild(r); trail.appendChild(el("output", null, e.shown || ""));
     } else if (t === "field") {
       trail = el("input", "fld"); trail.type = "text"; trail.value = e.value === null || e.value === undefined ? "" : e.value;

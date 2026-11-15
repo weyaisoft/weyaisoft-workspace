@@ -12,7 +12,8 @@
     "entry_type": "action",
     "label": "Move left",
     "icon": "icon.move",
-    "behaviour": "template.program_button.left"
+    "behaviour": "template.program_button.left",
+    "unlocked_only": true
   },
   "settings": {},
   "permissions": []

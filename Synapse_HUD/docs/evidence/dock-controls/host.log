@@ -1,0 +1,38 @@
+13:01:15 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+13:01:17 hud.ask: window 0x2016e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:01:17 hud.notifications: window 0x1024c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:01:17 hud.control: window 0x10254 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:01:17 hud.programs: window 0x1025c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:01:19 hud.programs: shown at [521, 638, 237, 66]; foreground 0x300a8
+13:01:19 raw mouse input on
+13:01:19 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x300a8
+13:01:19 hud.control: shown at [677, 24, 579, 66]; foreground 0x300a8
+13:01:58 hud.control: pressed hud.control.cameras: failed Cameras is not built yet.
+13:02:03 hud.control: pressed hud.control.layout: failed Layout is not built yet.
+13:02:13 hud.control: pressed hud.control.edit: done
+13:02:38 hud.programs: set frame.opacity on hud.programs to 0.45
+13:02:52 hud.programs: set frame.opacity on hud.programs to 0.2
+13:02:58 hud.programs: set frame.opacity on hud.programs to 1
+13:03:20 hud.control: pressed hud.control.edit: done
+13:04:03 hud.control: pressed hud.control.edit: done
+13:05:30 hud.programs: moved by -160,-164; anchor bottom, offsets now -107,-133
+13:05:51 hud.programs: resized to {'width': 293, 'height': 102}
+13:06:26 hud.programs: set frame.opacity on hud.programs to 0.45
+13:06:54 hud.programs: chose menu.dock.reset for hud.programs: done
+13:07:11 hud.programs: closed by its x; Docks opens it again
+13:07:21 hud.ask: window 0x70224 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:07:21 hud.notifications: window 0x3016c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:07:21 hud.control: window 0x20274 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:07:22 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200b6
+13:07:22 raw mouse input on
+13:07:22 hud.control: shown at [677, 24, 579, 66]; foreground 0x200b6
+13:07:52 hud.control: pressed hud.control.docks: done
+13:08:04 hud.control: chose hud.control.docks.menu.list (hud.programs) for hud.control.docks: done
+13:08:04 hud.programs: window 0x40252 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+13:08:04 hud.programs: shown at [521, 638, 237, 66]; foreground 0x200b6
+13:08:23 hud.control: pressed hud.control.edit: done
+13:08:28 hud.notifications: closed by its x; Docks opens it again
+13:08:34 hud.control: pressed hud.control.docks: done
+13:08:48 hud.control: chose hud.control.docks.menu.list (hud.notifications) for hud.control.docks: done
+13:08:48 hud.notifications: shown again at [365, 24, 300, 114]
+13:08:55 hud.control: pressed hud.control.edit: done

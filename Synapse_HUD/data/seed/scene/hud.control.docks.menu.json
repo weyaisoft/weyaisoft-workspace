@@ -1,0 +1,22 @@
+{
+  "id": "hud.control.docks.menu",
+  "parent_id": "hud.control.docks",
+  "kind": "menu",
+  "label": "Docks",
+  "description": "The docks list: each dock that can be closed, with Open or Close.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [
+      {
+        "id": "docks",
+        "label": "Your docks"
+      }
+    ],
+    "omit": []
+  },
+  "settings": {},
+  "permissions": []
+}

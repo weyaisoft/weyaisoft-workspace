@@ -1,0 +1,19 @@
+{
+  "id": "hud.control.menu",
+  "parent_id": "hud.control",
+  "kind": "menu",
+  "label": "Control menu",
+  "description": "The Control dock's menu leaves out Clicks pass through: Edit lives on this dock, so making it click-through would leave no way back until the hotkeys (Ctrl+Alt+Enter in Synapse_Overlay) are built.",
+  "order": 50,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": [
+      "menu.dock.click_through"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

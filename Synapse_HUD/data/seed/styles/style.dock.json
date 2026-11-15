@@ -120,7 +120,8 @@
         {
           "id": "close",
           "icon": "icon.close",
-          "label": "Close {label}"
+          "label": "Close {label}",
+          "when": "show.closable"
         }
       ],
       "grip_icon": "icon.grip",

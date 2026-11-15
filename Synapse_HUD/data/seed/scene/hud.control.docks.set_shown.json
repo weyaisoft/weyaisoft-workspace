@@ -1,0 +1,21 @@
+{
+  "id": "hud.control.docks.set_shown",
+  "parent_id": "hud.control.docks",
+  "kind": "behaviour",
+  "label": "Open or close a dock",
+  "description": "Opens the dock picked in the docks list if it is closed, or closes it.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "dock.set_shown",
+    "inputs": {
+      "target": {
+        "$choice": "id"
+      },
+      "mode": "toggle"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

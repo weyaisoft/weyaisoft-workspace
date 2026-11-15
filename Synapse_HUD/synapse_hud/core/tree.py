@@ -72,6 +72,11 @@ class Tree:
                 _layer(flat, setting, value, node["id"])
         return {"values": _unflatten(flat), "sources": {".".join(k): src for k, (_, src) in sorted(flat.items())}}
 
+    def locked(self, node_id):
+        """Whether the node is a locked dock or sits in one (frame.locked as the cascade gives it there). A locked dock
+        is not moved, resized, reset, added to, reordered or emptied (Synapse_Overlay's docks.py lock)."""
+        return bool((self.settings(node_id)["values"].get("frame") or {}).get("locked"))
+
     # Writing.
 
     def create(self, record):

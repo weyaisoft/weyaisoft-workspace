@@ -1,0 +1,18 @@
+{
+  "id": "icon.reset",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Reset",
+  "description": "Reset icon: Synapse_Overlay's reset line drawing (panel.html ICONS), 24 units.",
+  "order": 40,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
