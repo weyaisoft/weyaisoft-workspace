@@ -1,0 +1,54 @@
+12:32:20 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'WordPad', 'Notepad']}
+12:32:22 hud.ask: window 0x5027c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:32:22 hud.notifications: window 0x5026a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:32:22 hud.control: window 0x6023e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:32:22 hud.programs: window 0x80244 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:32:24 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200ba
+12:32:24 raw mouse input on
+12:32:24 hud.programs: shown at [493, 638, 294, 66]; foreground 0x200ba
+12:32:24 hud.control: shown at [677, 24, 579, 66]; foreground 0x200ba
+12:33:20 hud.ask: window 0xb0194 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:33:20 hud.notifications: window 0x50260 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:33:20 hud.control: window 0x90250 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:33:20 hud.programs: window 0x90246 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:33:21 hud.programs: shown at [445, 566, 390, 138]; foreground 0x200ba
+12:33:21 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200ba
+12:33:21 raw mouse input on
+12:33:21 hud.control: shown at [677, 24, 579, 66]; foreground 0x200ba
+12:33:37 hud.control: pressed hud.control.edit: done
+12:34:08 at start: hud.programs.icons: done {'icons': 5}
+12:34:08 hud.ask: window 0xb00a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:34:08 hud.notifications: window 0xa0188 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:34:08 hud.control: window 0x7026a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:34:08 hud.programs: window 0x7023a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:34:08 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200ba
+12:34:08 hud.programs: shown at [493, 638, 294, 66]; foreground 0x200ba
+12:34:09 raw mouse input on
+12:34:09 hud.control: shown at [677, 24, 579, 66]; foreground 0x200ba
+12:34:50 hud.control: pressed hud.control.edit: done
+12:42:20 at start: hud.programs.icons: done {'icons': 0}
+12:42:20 hud.ask: window 0x800d6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:42:20 hud.notifications: window 0x80094 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:42:20 hud.control: window 0x80274 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:42:20 hud.programs: window 0x5028e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:42:21 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200ba
+12:42:21 hud.programs: shown at [493, 638, 294, 66]; foreground 0x200ba
+12:42:21 raw mouse input on
+12:42:21 hud.control: shown at [677, 24, 579, 66]; foreground 0x200ba
+12:49:01 at start: hud.programs.icons: done {'icons': 0}
+12:49:02 hud.ask: window 0xd00a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:49:02 hud.notifications: window 0x140242 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:49:02 hud.control: window 0xb01aa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:49:02 hud.programs: window 0x80282 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+12:49:02 hud.notifications: shown at [485, 24, 180, 66]; foreground 0x200ba
+12:49:02 hud.programs: shown at [493, 638, 294, 66]; foreground 0x200ba
+12:49:02 hud.control: shown at [677, 24, 579, 66]; foreground 0x200ba
+12:49:02 raw mouse input on
+12:49:55 hud.control: pressed hud.control.edit: done
+12:50:13 hud.programs: moved by -200,-200; anchor bottom, offsets now -133,-157
+12:50:18 hud.control: pressed hud.control.edit: done
+12:52:41 hud.programs: chose menu.button.move (hud.control) for hud.programs.paint: done
+12:53:39 hud.control: chose menu.button.move (hud.programs) for hud.programs.paint: done
+12:54:23 hud.programs: chose menu.dock.reset for hud.programs: done
+12:54:38 hud.control: pressed hud.control.edit: done
+12:54:45 hud.control: pressed hud.control.edit: done

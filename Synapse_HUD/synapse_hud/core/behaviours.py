@@ -411,7 +411,7 @@ class Behaviours:
         with caller's permissions, unasked. Returns {behaviour id: final run}."""
         out = {}
         for beh in sorted(self.store.nodes("behaviour"), key=lambda b: (b["order"], b["id"])):
-            if beh["fields"].get("at_start") != "once" or beh["owner"] not in (SHIPPED, caller):
+            if beh["fields"].get("at_start") not in ("once", "each") or beh["owner"] not in (SHIPPED, caller):
                 continue
             try:
                 run = self.run(caller, beh["id"])
@@ -419,7 +419,7 @@ class Behaviours:
                 out[beh["id"]] = {"state": "failed", "error": str(e)[:2000]}
                 continue
             run = self.runs.wait(run["run_id"], wait_s)
-            if run["state"] == "done":
+            if run["state"] == "done" and beh["fields"]["at_start"] == "once":
                 current = self.store.get(beh["id"])
                 if current is not None:
                     self.store.delete(beh["id"], current["revision"])

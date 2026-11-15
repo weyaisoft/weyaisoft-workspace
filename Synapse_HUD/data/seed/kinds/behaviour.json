@@ -20,9 +20,10 @@
         },
         "at_start": {
           "enum": [
-            "once"
+            "once",
+            "each"
           ],
-          "description": "once: Synapse runs it at start, as the owner, until a run of it is done; then the record is removed, so it never runs again."
+          "description": "once: Synapse runs it at start, as the owner, until a run of it is done; then the record is removed, so it never runs again. each: it runs at every start and stays."
         }
       },
       "required": [

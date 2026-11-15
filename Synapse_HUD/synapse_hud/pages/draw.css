@@ -4,7 +4,9 @@
    is in. The theme effects (border style, corner, scanlines, grid, gradient header, label style, active style, key
    style, grain) are switches style.theme sets on the frame as data-t-* attributes. Nothing here names a colour or a size of its own. */
 
-.hud-frame { position: relative; text-align: left; color: var(--t-ink); font: var(--d-text)/var(--d-leading) var(--t-font); -webkit-font-smoothing: antialiased; }
+.hud-frame { position: relative; text-align: left; color: var(--t-ink); font: var(--d-text)/var(--d-leading) var(--t-font); -webkit-font-smoothing: antialiased;
+  user-select: none; }
+.hud-frame :is(input, textarea, .c-code) { user-select: text; }  /* As Synapse_Overlay: the panel is not selectable, its text fields are. */
 .hud-frame *, .hud-frame *::before, .hud-frame *::after { box-sizing: border-box; }
 .hud-frame ::selection { background: var(--d-selection); color: var(--t-ink); }
 .hud-frame svg.i { display: block; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: var(--d-icon-stroke);

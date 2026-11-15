@@ -46,7 +46,7 @@ class Placement(unittest.TestCase):
         drawn = {"x": 599, "y": 342, "width": 272, "height": 394}  # Menu above the dock: from 342 down to the dock.
         self.assertEqual(place.from_page(drawn, where, 1.0), [599, 342, 272, 394])
         self.assertEqual(place.from_page({**drawn, "x": 1100}, where, 1.0)[0], 1280 - 272)
-        self.assertEqual(place.frame(low, where, 1.0, {"mode": "resizable", "size": {"width": 300, "height": 60}},
+        self.assertEqual(place.frame(low, where, 1.0, {"resizable": True, "mode": "resizable", "size": {"width": 300, "height": 60}},
                                      [300, 60])["size"], {"width": 300, "height": 60})
 
     def test_the_window_sits_on_the_dock_to_the_device_pixel(self):
@@ -59,6 +59,44 @@ class Placement(unittest.TestCase):
         self.assertEqual(place.from_page(drawn, work, 1.5, dock), dock)
         above = {**drawn, "y": frame["y"] - 200, "height": 276}  # A menu opened above it: the dock stays put.
         self.assertEqual(place.from_page(above, work, 1.5, dock), [1067, 626 - 300, 213, 414])
+
+    def test_the_page_draws_the_dock_on_whole_device_pixels(self):
+        """VM at 150%: app icons on Programs (x 493, y 638) were blurred. The page was told 329 page px (493.5 device
+        px) and shifted its box back by that, so each image was drawn half a device pixel off, across two pixels. The
+        page is told the dock's exact place and shifts by whole device pixels; the window still sits on the dock."""
+        import json
+        import shutil
+        import subprocess
+        work, dock = [0, 0, 1280, 740], [493, 638, 294, 66]
+        frame = place.frame(dock, work, 1.5, {}, dock[2:])
+        self.assertEqual((frame["x"] * 1.5, frame["y"] * 1.5), (493, 638))
+        self.assertEqual(place.frame([600, 30, 90, 66], work, 1.5, {}, [90, 66])["x"], 400)  # Whole: stays an int.
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const sent = [], props = {};
+const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
+const f = JSON.parse(process.argv[2]);
+const hud = {style: {setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; }},
+  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
+const dock = {style: {setProperty() {}}, getBoundingClientRect: box(f.x, f.y, 196, 44)};
+globalThis.SynapseDraw = {draw: () => ({root: dock, overlay: null})};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({view: {frame: f}, styles: {}, menus: {}}, 1);
+const d = sent.filter((m) => m.type === "drawn").pop();
+console.log(JSON.stringify({x: d.x, y: d.y, width: d.width, height: d.height, transform: props.transform}));
+"""
+        out = subprocess.run([node, "-e", script, str(page), json.dumps(frame)], capture_output=True, text=True,
+                             timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        drawn = json.loads(out.stdout)
+        self.assertEqual((round(drawn["x"] * 1.5, 9), round(drawn["y"] * 1.5, 9)), (493, 638))  # Whole device px.
+        self.assertIn(f"translate({-drawn['x']}px, {-drawn['y']}px)", drawn["transform"])
+        self.assertEqual(place.from_page({**drawn, "frame": frame}, work, 1.5, dock)[:2], dock[:2])
 
     def test_a_dock_beside_another_follows_it_as_it_grows(self):
         """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
@@ -76,15 +114,27 @@ class Placement(unittest.TestCase):
 
     def test_size_fit_kept_and_limits(self):
         self.assertEqual(place.size({}, [120, 44], 1.0), [120, 44])
-        kept = {"sizing": {"mode": "resizable", "size": {"width": 300, "height": 200}}}
+        kept = {"sizing": {"resizable": True, "mode": "resizable", "size": {"width": 300, "height": 200}}}
         self.assertEqual(place.size(kept, [120, 44], 1.25), [375, 250])
         self.assertEqual(place.size({"sizing": {"mode": "fit", "size": {"width": 300, "height": 200}}}, [120, 44], 1),
                          [120, 44])  # A kept size counts only while the dock is resizable.
-        self.assertEqual(place.size({"frame": {"min_width": 150, "max_height": 30}}, [120, 44], 1), [150, 30])
+        self.assertEqual(place.size({"sizing": {"resizable": True}, "frame": {"min_width": 150, "max_height": 30}},
+                                    [120, 44], 1), [150, 30])
+
+    def test_a_dock_of_buttons_is_as_big_as_its_buttons_whatever_size_was_kept(self):
+        # the owner's PC: Programs kept a size he dragged before the fill gave it 10 buttons, so they spilled past its
+        # edge and left empty space below. As in Synapse_Overlay, a dock of buttons does not resize at all.
+        stuck = {"sizing": {"mode": "resizable", "size": {"width": 260, "height": 92}},
+                 "frame": {"min_width": 80, "min_height": 40, "bar_min_width": 200}, "title_bar": "edit_mode"}
+        self.assertFalse(place.resizable(stuck))
+        self.assertEqual(place.size(stuck, [420, 44], 1.5), [630, 66])  # Its buttons' size, not the kept one.
+        self.assertEqual(place.size(stuck, [44, 44], 1.0), [44, 44])  # No 80 px floor: one button, one button wide.
+        self.assertEqual(place.size(stuck, [44, 70], 1.0, bar=True), [200, 70])  # Its title bar still fits.
 
     def test_a_dock_is_never_narrower_than_its_title_bar_needs_while_it_shows(self):
         # the owner resized Programs to 100x59 in edit mode and its title bar's controls covered its name.
-        small = {"title_bar": "edit_mode", "sizing": {"mode": "resizable", "size": {"width": 100, "height": 59}},
+        small = {"title_bar": "edit_mode", "sizing": {"resizable": True, "mode": "resizable",
+                                                      "size": {"width": 100, "height": 59}},
                  "frame": {"min_width": 80, "min_height": 40, "bar_min_width": 200}}
         self.assertTrue(place.bar_shows(small, True))
         self.assertFalse(place.bar_shows(small, False))
@@ -103,7 +153,7 @@ class Placement(unittest.TestCase):
         dock = place.dock_rect(settings["placement"], work, size, 1.5)
         self.assertEqual(dock, [490, 590, 300, 114])
         frame = place.frame(dock, work, 1.5, {}, size, place.limits(settings, bar)[:2])
-        self.assertEqual(frame["min"], {"width": 200, "height": 40})
+        self.assertEqual(frame["min"], {"width": 200, "height": 1})  # A dock of buttons has no 80x40 floor.
         self.assertNotIn("size", frame)  # Not a kept size: the dock still grows with what it holds.
 
 
@@ -646,11 +696,11 @@ console.log(draws);
         host.set_setting("hud.programs", "sizing", sized)
         host.set_setting("hud.programs", "frame.locked", True)
         reset()
-        self.assertEqual(host.settings("hud.programs")["sizing"], sized)
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, **sized})
         host.set_setting("hud.programs", "frame.locked", False)
         reset()
         self.assertNotIn("sizing", self.store.get("hud.programs")["settings"])
-        self.assertEqual(host.settings("hud.programs")["sizing"], {"mode": "fit"})
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit"})
         self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
 
     def test_a_press_on_another_window_closes_an_open_menu(self):
