@@ -38,7 +38,7 @@ Changing `basePath` to a path nested under the old one signs each user out once:
 - `accessToken.lifetimeSeconds`: how long a token is valid. A revoked session's tokens keep working in your Convex functions until they expire.
 - `refresh.reuseGraceSeconds`: the grace window. At 0 the window is off, and any lost response ends the session.
 - `authEvents.retentionSeconds`: changing it rewrites neither the auth event rows already written nor the `purgeAt` of session rows already written. They keep the values set when they were written.
-- `rateLimits.*`: per-bucket limits. `callback_refusal` and `self_read` count per client address, `session_refresh`, `self_service`, `admin_read` and `admin_write` per session, `sign_in_account` per provider account.
+- `rateLimits.*`: per-bucket limits. `callback_refusal` and `self_read` count per client address, `session_refresh`, `self_service`, `admin_read` and `admin_write` per session, `sign_in_account` per provider account. The email buckets are `email_send`, `password_sign_in_address` and `email_sign_up` per client address, and `email_recipient` and `password_sign_in_account` per email address, kept only as a hash. They count only while an email setting is on (see [Email](email.md#limits) and [Email and password](email-password.md#throttling-and-turning-a-password-off)).
 - `allowedOrigins` guards POSTs (the CSRF check); `allowedRedirectOrigins` is a separate list for absolute redirects after sign-in.
 
 ## The routes
@@ -59,6 +59,7 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 | `POST {basePath}/sessions/revoke-all` | Ends every session of the user, this one included. |
 | `POST {basePath}/account/delete` | Deletes the account after a recent confirmation with the provider. |
 | `GET {basePath}/.well-known/jwks.json` | The public keys. |
+| `POST {basePath}/email/...` | Sign-in by an emailed code or link, sign-up, password sign-in, reset, and changing a password or address. Each route exists only while the setting that adds it is on: see [Email](email.md#signing-in-by-code-or-link) and [Email and password](email-password.md#the-routes). |
 
 `HEAD` and `OPTIONS` are not in any entry: there is no CORS, so they answer 405 with an `Allow` header. The JWKS body is fixed when `createAuth` runs, so a key past its `removeAfter` stays published until a host that builds `createAuth` once restarts.
 
@@ -87,11 +88,15 @@ Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or
 
 `publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset), and, only while `emailAuth.password` is true, a twelfth, `password`: `{ minLength, breachCheck }` as configured, so the password field can say how long a password must be and whether it is checked for data breaches. Without it the screens use 15 and show no breach line. Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
 
+## Email and passwords
+
+Signing in by an emailed code or link, and by a password, is off until you turn it on. `email.sender` is the function that delivers every email Evo Auth writes, and the four `emailAuth` booleans (`code`, `link`, `signUp` and `password`) all default to `false`. Any that is on needs `email.sender`, and `password` also needs the `EVO_AUTH_PASSWORD_PEPPER` variable. `password.minLength` and `password.breachCheck` set the password rules. The guides are [Email](email.md) and [Email and password](email-password.md); every setting's type and limits are on the [reference](reference/configuration.md#email).
+
 ## Providers
 
-`providers` lists the enabled sign-in providers: `github()`, whose one option is `selectAccount` (see [Which account](providers.md#which-account-selectaccount)), or a provider object you write yourself (see [Sign-in providers](providers.md)). `validateConfig` checks each one's shape, whichever way it was made, and refuses two with the same id.
+`providers` lists the enabled sign-in providers: any of the twelve named ones (`github()`, `google()`, `microsoft()`, `apple()`, `gitlab()`, `slack()`, `twitch()`, `linkedin()`, `discord()`, `facebook()`, `x()` and `spotify()`, with their options on [The twelve named providers](providers.md#the-twelve-named-providers)), or a provider object you write yourself (see [Sign-in providers](providers.md)). `validateConfig` checks each one's shape, whichever way it was made, and refuses two with the same id.
 
-A provider's id is a lower-case letter followed by 1 to 31 lower-case letters or digits, and its client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with the id in upper case. So `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`, and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`. Only the auth role reads them, the first time `createAuth` asks for that provider, and `createAuth` refuses to start while either is missing for a configured provider. See [Register a GitHub OAuth app](github-oauth-app.md). The label on the sign-in button comes from the provider (`GitHub`); to change the text, use the [React strings](react.md#one-providers-button).
+A provider's id is a lower-case letter followed by 1 to 31 lower-case letters or digits, and its client id and secret are the variables `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET`, with the id in upper case. So `github()` reads `EVO_AUTH_GITHUB_CLIENT_ID` and `EVO_AUTH_GITHUB_CLIENT_SECRET`, and a provider with id `acme` reads `EVO_AUTH_ACME_CLIENT_ID` and `EVO_AUTH_ACME_CLIENT_SECRET`. Two named providers differ from their function name: `x()` has the id `twitter`, so it reads `EVO_AUTH_TWITTER_CLIENT_ID` and `EVO_AUTH_TWITTER_CLIENT_SECRET`, and `apple()` reads `EVO_AUTH_APPLE_CLIENT_ID` and `EVO_AUTH_APPLE_PRIVATE_KEY`. Only the auth role reads them, the first time `createAuth` asks for that provider, and `createAuth` refuses to start while either is missing for a configured provider. See [Register a GitHub OAuth app](github-oauth-app.md). The label on the sign-in button comes from the provider (`GitHub`); to change the text, use the [React strings](react.md#one-providers-button).
 
 ## Hub mode
 
