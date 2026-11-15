@@ -2453,8 +2453,9 @@
 
 :where(.evo-admin-account [data-evo-account-line]) {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px 6px;
   margin-block-start: 2px;
   color: var(--evo-color-text-muted);
   font-size: var(--evo-font-size-sm);
