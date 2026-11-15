@@ -262,3 +262,20 @@ A reviewer agent read sections 1 to 11 against the code on `main` as an attacker
 **Build order:** the same two steps. Step 1 starts after the screens branch merges, at security review. Step 2 moves to security review, because point 5 changes how the options route answers beside a pending second step.
 
 What the reviewer could not check: that browsers offer passkeys on a field with `autocomplete="email webauthn"` (the WebAuthn spec says only that the token goes on a form field); that an abort closes an open prompt in each browser (point 6's by-hand check); Playwright and conditional mediation (step 2's first check).
+
+## 13. The readings of records pass 38, confirmed
+
+Records pass 38 wrote this review into the planning records (BRN-0106, REQ-0193 to REQ-0199, ARC-0125 to ARC-0133, IMP-0117 and IMP-0118, TST-0199 to TST-0209) and took a reading in twelve places where an implementor would otherwise have had to guess. The lead put them to the author on 15 November 2026, before any build; the author confirmed all twelve as read, with one note on point 2. Confidence: 85%.
+
+1. Refusals of the three new routes are reason values on a 400 `invalid_request`; `passkey_failed` and `address_taken` are the two new reasons.
+2. A missing, expired or foreign passkey cookie at verify answers `passkey_failed` without counting. The author's note: after an uncounted `passkey_failed` the card fetches fresh options with `{}` once and tries again, and shows "Couldn't create your passkey. Try again." only if that also fails; an expired passkey cookie is the usual cause and should not cost the person a step.
+3. A missing email cookie at verify answers the generic 404.
+4. Section 4's rule for `/passkeys/signin/options` without `{ conditional: true }` (second-step options only when the pending cookie's row is live; otherwise clear the cookie and answer ordinary options) stands beside section 12 point 5's, and the route refuses any other body member.
+5. The handle is made in the route and passed in to `verifyPasskeySignUp`, not made inside storage.
+6. A registration that fails verification counts toward the row's 5 through the same write a wrong code makes.
+7. A new user's passkey at sign-up sends no separate `user.updated`; `user.created` is the only webhook event.
+8. `email_sign_up`'s description says it counts sign-ups by password and by passkey, and the bucket exists while `emailAuth.signUp` is on with `emailAuth.password` or `passkeys.signUp`.
+9. S2's expired and too-many-attempts lines reuse the existing code step's strings where those say the same thing.
+10. A name the card's check refuses shows the profile's existing `passkeyNameRefused` line.
+11. `passkey_exists` at verify shows S3's generic refusal.
+12. One owner's check (TST-0209, a real browser with Windows Hello) covers both section 11's fallback and section 12 point 6's assumption that an abort closes an open prompt, and is run in either case.
