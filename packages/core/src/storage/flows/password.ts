@@ -320,8 +320,9 @@ export async function completePasswordReset(
  * 2. The session must be live: otherwise `not_live`.
  * 3. The user's email account: none is `no_email_account`, since a password belongs to an email account.
  * 4. The password becomes `hash`, the count at 0 and any disable cleared; every other session of the user ends (reason
- *    credential_changed) while `sessionId` stays; password_set (no password before) or password_changed is recorded.
- *    No webhook: the password is not in the payload.
+ *    credential_changed) while `sessionId` stays, its lastVerifiedAt cleared so one reverification covers one change
+ *    (review 15 section 5, the third security review, point 4); password_set (no password before) or password_changed
+ *    is recorded. No webhook: the password is not in the payload.
  */
 export async function changePassword(tx: Transaction, sessionId: string, hash: string): Promise<ChangePasswordOutcome> {
   const caller = "changePassword";
@@ -333,6 +334,8 @@ export async function changePassword(tx: Transaction, sessionId: string, hash: s
   if (account === undefined) return { outcome: "no_email_account" };
   const stored = await storePassword(tx, account, newHash);
   await revokeForRemovedCredential(tx, live.user._id, live.session, undefined, "credential_changed");
+  // One reverification covers one sensitive change, as it covers one link or one address change.
+  await tx.patch("sessions", live.session._id, { lastVerifiedAt: undefined });
   await recordEvent(tx, { type: stored === "set" ? "password_set" : "password_changed", userId: live.user._id });
   return { outcome: stored };
 }

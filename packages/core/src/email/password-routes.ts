@@ -11,12 +11,14 @@
 //   POST /email/add                 { email }            signed in, with a recent reverification; sends a code
 //   POST /email/add/verify          { code }             signed in, in the browser that asked
 //   POST /email/reverify/password   { password }         signed in; confirms identity by the user's own password
-//   POST /email/reverify/code       {}                   signed in; sends a code to the user's own address, which
-//                                                        POST /email/verify completes with the bearer token
+//   POST /email/reverify/code       {}                   signed in; sends a code to the user's own address
+//   POST /email/reverify/verify     { code }             signed in, in the browser that asked; completes that code
 //
-// /email/reverify/code is listed with the two address routes, while any email sign-in setting is on, and hashes nothing;
-// /email/reverify/password with the other password routes (review 15 section 5, the five points found while the screens
-// of gap 1 were drawn, point 1). Both end in the reverify family's one write of lastVerifiedAt.
+// /email/reverify/code and /email/reverify/verify are listed with the two address routes, while any email sign-in setting
+// is on, and hash nothing; /email/reverify/password with the other password routes (review 15 section 5, the five points
+// found while the screens of gap 1 were drawn, point 1). The confirm-identity code is completed only at its own route,
+// which takes only a reverify challenge of the presenting session; /email/verify takes sign-in purposes only (the third
+// security review, point 2). Each ends in the reverify family's one write of lastVerifiedAt.
 //
 // The fetch handler has already matched the path and refused a POST with a missing, null or unlisted Origin.
 //
@@ -75,7 +77,7 @@ import {
 } from "./routes.js";
 
 /** The storage operations the two address routes call besides the ones every email route has. */
-export const ADD_EMAIL_STORAGE_OPERATIONS = Object.freeze(["startAddEmail", "completeAddEmail", "startReverifyCode"] as const satisfies readonly (keyof Storage)[]);
+export const ADD_EMAIL_STORAGE_OPERATIONS = Object.freeze(["startAddEmail", "completeAddEmail", "startReverifyCode", "reverifyWithCode"] as const satisfies readonly (keyof Storage)[]);
 
 /** The storage operations the password routes call besides the ones every email route and the address routes have. */
 export const PASSWORD_STORAGE_OPERATIONS = Object.freeze([
@@ -90,9 +92,10 @@ export const PASSWORD_STORAGE_OPERATIONS = Object.freeze([
 
 /**
  * The routes listed while any email sign-in setting is on, which hash nothing and so run without the pepper: the two that
- * add or change an address (the twelve readings, point 3) and the code that confirms identity (the five points, point 1).
+ * add or change an address (the twelve readings, point 3) and the code that confirms identity, sent and completed (the
+ * five points, point 1; the third security review, point 2).
  */
-export const ADD_EMAIL_ROUTES = Object.freeze(["emailAdd", "emailAddVerify", "emailReverifyCode"] as const);
+export const ADD_EMAIL_ROUTES = Object.freeze(["emailAdd", "emailAddVerify", "emailReverifyCode", "emailReverifyVerify"] as const);
 
 /** The password routes, by the function each one runs. */
 export const PASSWORD_ROUTES = Object.freeze([
@@ -105,6 +108,7 @@ export const PASSWORD_ROUTES = Object.freeze([
   "emailAddVerify",
   "emailReverifyPassword",
   "emailReverifyCode",
+  "emailReverifyVerify",
 ] as const);
 export type PasswordRouteName = (typeof PASSWORD_ROUTES)[number];
 
@@ -487,7 +491,7 @@ async function reverifyPassword(run: PasswordRun, request: Request): Promise<Res
  * purpose reverify, bound to this session (the five points, point 1); offered whether or not a password is set. The
  * token and the session (401), the body (400 invalid_request), the user's address (getSelf; none is 400 invalid_request
  * with reason no_email_account), email_send and email_recipient (429), then the challenge and the email cookie:
- * 200 { sent: true }. POST /email/verify with the bearer token completes it, with 5 attempts.
+ * 200 { sent: true }. POST /email/reverify/verify completes it, with 5 attempts.
  */
 async function reverifyCode(run: PasswordRun, request: Request): Promise<Response> {
   const caller = await signedIn(run, request);
@@ -503,6 +507,30 @@ async function reverifyCode(run: PasswordRun, request: Request): Promise<Respons
   if (outcome?.outcome === "not_live") return refuse(run.c, "session_ended");
   if (outcome?.outcome === "no_email_account") return refuseFor(run, "no_email_account");
   return started(run, outcome, binding, address);
+}
+
+/**
+ * POST {basePath}/email/reverify/verify with { code }: completes the code of /email/reverify/code (review 15 section 5,
+ * the third security review, point 2). The token and the session (401), the code's form and the email cookie (the
+ * generic 400 invalid_request), then reverifyWithCode, which takes only a reverify challenge this very session started
+ * and stamps the session through the reverify family: 200 { done: true } with the email cookie cleared. Every failure of
+ * the code, a sign-in challenge's included, is the generic refusal; nobody is signed in.
+ */
+async function reverifyVerify(run: PasswordRun, request: Request): Promise<Response> {
+  const caller = await signedIn(run, request);
+  if (caller instanceof Response) return caller;
+  const code = await readOne(request, "code");
+  if (code === null || !isEmailCode(code)) return codeRefused(run, "malformed_input");
+  const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
+  if (cookie === null) return codeRefused(run, "cookie_refused");
+  const codeHash = await emailCodeHash(run.emailKey, cookie.id, code);
+  const outcome = await run.storage.reverifyWithCode({ kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes: ["reverify"] }, caller.sessionId);
+  if (outcome?.outcome === "reverified") {
+    run.c.logger("email.reverified");
+    return success({ done: true }, [run.cookies.clearEmail()]);
+  }
+  if (outcome?.outcome !== "refused") throw new Error("reverifyWithCode gave an outcome the storage interface does not name");
+  return codeRefused(run, "challenge_refused");
 }
 
 /** Runs one password route. A throw past the context check is 503 unavailable, as for every self-service route. */
@@ -529,6 +557,8 @@ export async function handlePassword(route: PasswordRouteName, request: Request,
         return reverifyPassword(run, request);
       case "emailReverifyCode":
         return reverifyCode(run, request);
+      case "emailReverifyVerify":
+        return reverifyVerify(run, request);
     }
   });
 }

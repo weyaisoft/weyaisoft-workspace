@@ -1224,7 +1224,7 @@ export interface Operations {
    */
   reverifyWithPassword(tx: Transaction, sessionId: string, accountId: string, verifiedHash: string): Promise<ReverifyByEmailOutcome>;
   /**
-   * POST /email/verify's change for a signed-in caller (the five points, point 1): checks the code against the reverify
+   * POST /email/reverify/verify's change (the five points, point 1; the third security review, point 2): checks the code against the reverify
    * challenge this session started and, when it is right, deletes the challenge and stamps the session through the
    * reverify family's one write.
    */

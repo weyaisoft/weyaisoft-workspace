@@ -397,11 +397,9 @@ describe("TST-0158: email codes and links through the handler", () => {
       expect([message?.code === undefined, message?.url === undefined]).toEqual(on === "link" ? [true, false] : [false, true]);
       const [row] = world.adapter.dump("emailChallenges");
       expect([row?.[sent] === undefined, row?.[missing] === undefined]).toEqual([false, true]);
-      // Nothing the other route could take was made. /email/verify stays listed with links alone, since it also completes
-      // the code that confirms a signed-in person's identity (review 15 section 5, the five points, point 1), but it takes
-      // no sign-in code then; /email/verify-link is not mounted with codes alone.
+      // The other route is not mounted, and nothing it could take was made.
       const other = on === "link" ? await post(browser, "/email/verify", { code: "123456" }) : await post(browser, "/email/verify-link", { token: "a".repeat(43) });
-      expect(other.status).toBe(on === "link" ? 400 : 404);
+      expect(other.status).toBe(404);
       const proof = on === "link" ? await post(browser, "/email/verify-link", { token: tokenOf(message) }) : await post(browser, "/email/verify", { code: message?.code });
       expect(proof.status).toBe(200);
     }

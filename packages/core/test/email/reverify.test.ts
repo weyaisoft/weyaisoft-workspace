@@ -1,7 +1,7 @@
 // Review 15 section 5, the five points found while the screens of gap 1 were drawn, points 1 and 2, and the ruling "a
 // change on a turned-off password sets a new one", on core's handler and the in-memory adapter: a person whose only
 // sign-in is an email address confirms their identity by their password (POST /email/reverify/password) or by a code
-// sent to their address (POST /email/reverify/code, completed at POST /email/verify with the bearer token); GET /me says
+// sent to their address (POST /email/reverify/code, completed at POST /email/reverify/verify); GET /me says
 // whether the email account has a password, when it was last set and whether it is off. Peppers, secrets and passwords
 // are made up here, every address is under example.test, and the passkey is a software authenticator in memory.
 
@@ -118,6 +118,14 @@ describe("confirming identity by password (review 15 section 5, the five points,
     expect(pw.world.adapter.dump("passwords")[0]?.failedCount).toBe(0);
     expect(await bodyOf(await send(browser, "/email/password/change", { password: NEW_PASSWORD }, bearer()))).toEqual({ done: true });
     expect((await signInPassword(ADA, NEW_PASSWORD, pw.world)).status).toBe(200);
+    // The change used up the reverification: a second change needs a fresh one (the third security review, point 4).
+    expect(lastVerifiedAt(pw.world, browser)).toBeUndefined();
+    const second = await send(browser, "/email/password/change", { password: "yet another long passphrase" }, bearer());
+    expect(await bodyOf(second)).toEqual({ error: "reverification_required" });
+    expect(await bodyOf(await send(browser, "/email/reverify/password", { password: NEW_PASSWORD }, bearer()))).toEqual({ done: true });
+    expect(await bodyOf(await send(browser, "/email/password/change", { password: "yet another long passphrase" }, bearer()))).toEqual({ done: true });
+    expect((await signInPassword(ADA, "yet another long passphrase", pw.world)).status).toBe(200);
+    const NEWEST = "yet another long passphrase";
 
     // A turned-off password confirms nobody, with the same refusal as a wrong one.
     const row = pw.world.adapter.dump("passwords")[0];
@@ -125,7 +133,7 @@ describe("confirming identity by password (review 15 section 5, the five points,
     expect(await bodyOf(await send(browser, "/email/reverify/password", { password: "the hundredth wrong one" }, bearer()))).toEqual(GENERIC);
     expect(pw.world.adapter.dump("passwords")[0]?.disabledAt).toBe(pw.world.clock.now());
     await setLastVerifiedAt(pw.world, browser, undefined);
-    expect(await bodyOf(await send(browser, "/email/reverify/password", { password: NEW_PASSWORD }, bearer()))).toEqual(GENERIC);
+    expect(await bodyOf(await send(browser, "/email/reverify/password", { password: NEWEST }, bearer()))).toEqual(GENERIC);
     expect(lastVerifiedAt(pw.world, browser)).toBeUndefined();
     // No token: 401, and nothing is read.
     expect((await send(new Browser(pw.world), "/email/reverify/password", { password: NEW_PASSWORD })).status).toBe(401);
@@ -148,15 +156,15 @@ describe("confirming identity by an emailed code (review 15 section 5, the five 
     expect(pw.world.adapter.dump("emailChallenges").map((row) => [row.purpose, row.sessionId])).toEqual([["reverify", sessionIdOf(browser)]]);
 
     // This browser's cookie and the right code, but another session's token: refused, no try counted, nothing stamped.
-    const foreign = await send(browser, "/email/verify", { code: message?.code }, elsewhere.accessToken());
+    const foreign = await send(browser, "/email/reverify/verify", { code: message?.code }, elsewhere.accessToken());
     expect(await bodyOf(foreign)).toEqual({ error: "invalid_request" });
     expect(pw.world.adapter.dump("emailChallenges")[0]?.attempts).toBe(0);
     expect([lastVerifiedAt(pw.world, browser), lastVerifiedAt(pw.world, elsewhere)]).toEqual([undefined, undefined]);
-    // Without a token the code is a sign-in code, and a reverify code signs nobody in.
+    // At the sign-in route a reverify code signs nobody in.
     expect(await bodyOf(await send(browser, "/email/verify", { code: message?.code }))).toEqual({ error: "invalid_request" });
 
     pw.world.clock.advance(1000);
-    const confirmed = await send(browser, "/email/verify", { code: message?.code }, browser.accessToken());
+    const confirmed = await send(browser, "/email/reverify/verify", { code: message?.code }, browser.accessToken());
     expect(await bodyOf(confirmed)).toEqual({ done: true });
     expect(lastVerifiedAt(pw.world, browser)).toBe(pw.world.clock.now());
     expect(pw.world.adapter.dump("emailChallenges")).toHaveLength(0);
@@ -167,6 +175,35 @@ describe("confirming identity by an emailed code (review 15 section 5, the five 
     await signInByCode(pw, "new@example.test");
   });
 
+  it("refuses each kind of code at the other route, for a signed-in browser holding a sign-in challenge (the third security review, point 2)", async () => {
+    const pw = await passwordWorld({ code: true });
+    const browser = await signInByCode(pw, ADA);
+    const sessions = (): number => pw.world.adapter.dump("sessions").length;
+    const count = sessions();
+
+    // The confirm-identity code at the sign-in route, with the bearer token: refused, nobody signed in, nothing stamped.
+    await send(browser, "/email/reverify/code", {}, browser.accessToken());
+    const reverifyCode = pw.mail.lastTo(ADA)?.code;
+    const atSignIn = await send(browser, "/email/verify", { code: reverifyCode }, browser.accessToken());
+    expect(await bodyOf(atSignIn)).toEqual({ error: "invalid_request" });
+    expect([sessions(), lastVerifiedAt(pw.world, browser)]).toEqual([count, undefined]);
+
+    // A sign-in challenge in the same signed-in browser: its code at the confirm-identity route is refused, counts no
+    // try, and stamps nothing.
+    await send(browser, "/email/sign-in/code", { email: ADA });
+    const signInCode = pw.mail.lastTo(ADA)?.code;
+    const atReverify = await send(browser, "/email/reverify/verify", { code: signInCode }, browser.accessToken());
+    expect(await bodyOf(atReverify)).toEqual({ error: "invalid_request" });
+    expect([sessions(), lastVerifiedAt(pw.world, browser)]).toEqual([count, undefined]);
+    expect(pw.world.adapter.dump("emailChallenges").find((row) => row.purpose === "sign_in")?.attempts).toBe(0);
+
+    // The sign-in route ignores the bearer token: the sign-in code still signs in, and stamps no reverification.
+    const signedIn = await send(browser, "/email/verify", { code: signInCode }, browser.accessToken());
+    expect(signedIn.status).toBe(200);
+    expect(Object.keys((await bodyOf(signedIn)) as object).sort()).toEqual(["accessToken", "expiresAt"]);
+    expect(pw.world.adapter.dump("sessions").every((row) => row.lastVerifiedAt === undefined)).toBe(true);
+  });
+
   it("refuses a user with no email account, and a code after five wrong ones", async () => {
     const pw = await passwordWorld({ code: true });
     const browser = await signInByCode(pw, ADA);
@@ -174,9 +211,9 @@ describe("confirming identity by an emailed code (review 15 section 5, the five 
     const code = pw.mail.lastTo(ADA)?.code as string;
     const wrong = code === "000000" ? "000001" : "000000";
     for (let attempt = 1; attempt <= 5; attempt += 1) {
-      expect(await bodyOf(await send(browser, "/email/verify", { code: wrong }, browser.accessToken()))).toEqual({ error: "invalid_request" });
+      expect(await bodyOf(await send(browser, "/email/reverify/verify", { code: wrong }, browser.accessToken()))).toEqual({ error: "invalid_request" });
     }
-    expect(await bodyOf(await send(browser, "/email/verify", { code }, browser.accessToken()))).toEqual({ error: "invalid_request" });
+    expect(await bodyOf(await send(browser, "/email/reverify/verify", { code }, browser.accessToken()))).toEqual({ error: "invalid_request" });
     expect(lastVerifiedAt(pw.world, browser)).toBeUndefined();
 
     const userId = pw.world.adapter.dump("users")[0]?._id as string;

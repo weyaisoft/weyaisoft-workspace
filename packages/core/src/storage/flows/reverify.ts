@@ -198,8 +198,8 @@ export async function reverifyWithPassword(tx: Transaction, sessionId: string, a
 }
 
 /**
- * The email code reverify change (review 15 section 5, the five points, point 1), for POST /email/verify with a bearer
- * token, as one operation:
+ * The email code reverify change (review 15 section 5, the five points, point 1), for POST /email/reverify/verify (the
+ * third security review, point 2), as one operation:
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
  * 3. The challenge the proof names must be a reverify challenge of this session's user, started by this very session;

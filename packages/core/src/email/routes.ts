@@ -4,8 +4,10 @@
 //
 //   POST /email/sign-in/code    { email }   starts a challenge whose email job sends one message with the code and
 //                                           the link; in the table while emailAuth.code or emailAuth.link is true
-//   POST /email/verify          { code }    the code typed in the browser that asked; while any email sign-in setting is
-//                                           true; with a bearer token, the code of /email/reverify/code
+//   POST /email/verify          { code }    the code typed in the browser that asked; while emailAuth.code is true, or
+//                                           while a password sign-up's code needs it; sign-in purposes only, and any
+//                                           bearer token is ignored (the confirm-identity code has its own route,
+//                                           /email/reverify/verify, review 15 section 5, the third security review, point 2)
 //   POST /email/verify-link     { token }   the link page's button; while emailAuth.link is true
 //
 // The fetch handler has already matched the path and refused a POST with a missing, null or unlisted Origin.
@@ -41,14 +43,12 @@ import {
   type SelfServiceContext,
   type SelfServiceStorage,
   SELF_SERVICE_CACHE_CONTROL,
-  checkCaller,
   guarded,
   hasExactly,
   readContext,
   readJsonObject,
   refuse,
   success,
-  verifyBearer,
   writtenOnce,
 } from "../selfservice/index.js";
 import { isEmailAddress, normalizeEmail } from "./address.js";
@@ -67,7 +67,7 @@ import { countEmailSend } from "./limits.js";
 export { countEmailSend } from "./limits.js";
 
 /** The storage operations the email routes call besides the ones every self-service route has. */
-export const EMAIL_STORAGE_OPERATIONS = Object.freeze(["startEmailChallenge", "completeEmailSignIn", "reverifyWithCode"] as const satisfies readonly (keyof Storage)[]);
+export const EMAIL_STORAGE_OPERATIONS = Object.freeze(["startEmailChallenge", "completeEmailSignIn"] as const satisfies readonly (keyof Storage)[]);
 
 export type EmailStorage = SelfServiceStorage & Pick<Storage, (typeof EMAIL_STORAGE_OPERATIONS)[number]>;
 
@@ -242,38 +242,11 @@ async function signInWith(run: EmailRun, request: Request, proof: EmailProof, su
 }
 
 /**
- * POST {basePath}/email/verify with { code } and a bearer token: the code of /email/reverify/code (review 15 section 5,
- * the five points found while the screens of gap 1 were drawn, point 1). The token and the session (401), the code's form
- * and the email cookie (the generic 400 invalid_request), then reverifyWithCode, which takes only a reverify challenge
- * this session started and stamps the session through the reverify family: 200 { done: true } with the email cookie
- * cleared. Every failure of the code is the generic refusal; nobody is signed in.
- */
-async function reverifyCode(run: EmailRun, request: Request): Promise<Response> {
-  const claims = await verifyBearer(request, run.c);
-  if (claims === null) return refuse(run.c, "unauthenticated");
-  const caller = await checkCaller(run.c, claims);
-  if (caller === null) return refuse(run.c, "session_ended");
-  const code = await readOne(request, "code");
-  if (code === null || !isEmailCode(code)) return codeRefused(run, "malformed_input");
-  const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);
-  if (cookie === null) return codeRefused(run, "cookie_refused");
-  const codeHash = await emailCodeHash(run.emailKey, cookie.id, code);
-  const outcome = await run.storage.reverifyWithCode({ kind: "code", challengeId: cookie.id, binding: cookie.binding, codeHash, purposes: ["reverify"] }, caller.sessionId);
-  if (outcome?.outcome === "reverified") {
-    run.c.logger("email.reverified");
-    return success({ done: true }, [run.cookies.clearEmail()]);
-  }
-  if (outcome?.outcome !== "refused") throw new Error("reverifyWithCode gave an outcome the storage interface does not name");
-  return codeRefused(run, "challenge_refused");
-}
-
-/**
- * POST {basePath}/email/verify with { code }: the code against the challenge this browser's email cookie names. With a
- * bearer token (an Authorization header) it is the code that confirms a signed-in person's identity; without one, a
- * sign-in. The sign-in screens send none.
+ * POST {basePath}/email/verify with { code }: the code against the challenge this browser's email cookie names, for the
+ * sign-in purposes only (emailProofPurposes). Any Authorization header is ignored: a signed-in browser's bearer token
+ * never turns this into another kind of code (review 15 section 5, the third security review, point 2).
  */
 async function verifyCode(run: EmailRun, request: Request): Promise<Response> {
-  if (request.headers.has("authorization")) return reverifyCode(run, request);
   const code = await readOne(request, "code");
   if (code === null || !isEmailCode(code)) return codeRefused(run, "malformed_input");
   const cookie = await openEmailCookie(cookieContext(run), run.cookies.read(request.headers.get("cookie")).email);

@@ -131,7 +131,7 @@ describe("review 15 section 5: the built-in emails in the mockup's design, with 
       reset_password: "Reset your Fernhill password",
       existing_account_notice: "Your Fernhill account already exists",
       password_disabled: "Your Fernhill password was turned off",
-      reverify: "Your Fernhill confirmation code",
+      reverify: "Confirm it’s you in Fernhill",
       invitation: "You’re invited to join Acme <Labs> & \"Co\" on Fernhill",
     });
     expect(buildEmailMessage({ ...codeOnly, siteName: APP }, null).subject).toBe("Your Fernhill sign-in code");

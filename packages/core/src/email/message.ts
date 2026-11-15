@@ -210,13 +210,15 @@ function wordsOf(context: EmailTemplateContext): Words {
         closing: "Resetting it also signs out your other devices.",
       };
     case "reverify":
+      // The words of review 15 section 5, the third security review of gap 1, point 1: only a signed-in session can ask
+      // for this code, so an unexpected one is evidence someone else is signed in, and the closing says so.
       return {
-        subject: `Your ${app} confirmation code`,
+        subject: `Confirm it’s you in ${app}`,
         heading: "Confirm it’s you",
         lead: `Enter this code in ${app} to confirm it’s you.`,
         button: `Go to ${app}`,
         expiring,
-        closing: `${IGNORE} Nothing changes on your account without the code.`,
+        closing: "If you didn’t ask for this, someone else may be signed in to your account. Don’t share this code, and sign out your other devices from your account page.",
       };
     case "invitation": {
       const organization = context.organizationName ?? "an organisation";

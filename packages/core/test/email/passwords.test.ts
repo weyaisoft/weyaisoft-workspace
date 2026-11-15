@@ -301,6 +301,8 @@ describe("TST-0164: sign-up, sign-in, reset, change and adding an address throug
     expect([await isLive(pw.world, caller), await isLive(pw.world, other)]).toEqual([true, false]);
     expect(events(pw.world).filter((event) => event === "session_revoked:credential_changed")).toHaveLength(1);
     expect(events(pw.world)).toContain("password_changed");
+    // The change used up the reverification (review 15 section 5, the third security review, point 4).
+    await reverified(pw.world, caller);
     const short = await send(caller, "/email/password/change", { password: "short" }, caller.accessToken());
     expect(await bodyOf(short)).toEqual({ error: "invalid_request", reason: "password_too_short" });
   });
@@ -411,12 +413,13 @@ describe("TST-0164: which routes the table lists, and the messages they send", (
     for (const path of ["/email/sign-in/password", "/email/reset/request", "/email/reset/complete", "/email/password/change", "/email/reverify/password"]) {
       expect((await send(new Browser(off.world), path, {})).status).toBe(404);
     }
-    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code"]) expect((await send(new Browser(off.world), path, {})).status).toBe(401);
+    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code", "/email/reverify/verify"]) expect((await send(new Browser(off.world), path, {})).status).toBe(401);
     const link = await passwordWorld({ password: false, link: true });
-    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code"]) expect((await send(new Browser(link.world), path, {})).status).toBe(401);
-    expect((await send(new Browser(link.world), "/email/verify", { code: "123456" })).status).toBe(400);
+    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code", "/email/reverify/verify"]) expect((await send(new Browser(link.world), path, {})).status).toBe(401);
+    // /email/verify takes sign-in codes only, so with links alone it is not listed (the third security review, point 2).
+    expect((await send(new Browser(link.world), "/email/verify", { code: "123456" })).status).toBe(404);
     const none = await passwordWorld({ password: false, signUp: false });
-    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code", "/email/verify"]) expect((await send(new Browser(none.world), path, {})).status).toBe(404);
+    for (const path of ["/email/add", "/email/add/verify", "/email/reverify/code", "/email/reverify/verify", "/email/verify"]) expect((await send(new Browser(none.world), path, {})).status).toBe(404);
   });
 
   it("lets a provider-only user add an address with passwords off, then sign in by a code sent to it", async () => {
