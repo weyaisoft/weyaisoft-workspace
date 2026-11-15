@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 49,
+  "revision": 50,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -13119,10 +13119,10 @@
     },
     {
       "id": "REQ-0158",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Email sending: the app supplies the sender, and core never sends mail",
-      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message) is a function that returns Promise<void>; any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice or invitation. Sending always runs after the operation that asked for it has committed. If the sender throws, the failure is logged as email.send_failed, and the route still gives its normal answer, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit; a sender that throws leaves the route's answer unchanged and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development.",
+      "description": "Evo Auth sends email only through a sender the app supplies; core never sends mail itself (review 15 section 1). The config is email: { sender, templates? }. sender(message) is a function that returns Promise<void>; any mail account or API key lives in the sender's own closure, never in core. On Convex the sender is one of the app's actions, which the HTTP action runs with ctx.runAction, the pattern of the invitation hook (REQ-0143). The message is { type, to, subject, text, html, code?, url?, expiresAt? }, and type is one of sign_in, sign_up, verify_address, reset_password, existing_account_notice or invitation. expiresAt is absent only on existing_account_notice, which carries no code and no link, and present on the other five types; a made-up value on a message with nothing to expire would mislead a template that shows it. Sending always runs after the operation that asked for it has committed. If the sender throws, the failure is logged as email.send_failed, and the route still gives its normal answer, so a failure cannot be used to tell which addresses have accounts. For tests, memorySender() in @evo-auth/core/testing captures the messages, and the two example apps get a development-only mailbox page that lists them, so the three-browser suite reads codes with no mail account. A built-in sender, when one is built, ships in its own package, such as @evo-auth/email with smtp() and an API sender, each returning a sender; a hosted service passes its own sender object; core imports none of them. Not in this version: SMS; a built-in sender in core; tracking; links that work in any browser; codes that last longer than 10 minutes. Check: memorySender tests pass on every adapter; the message reaches the sender only after the commit; expiresAt is present on the sign_in, sign_up, verify_address, reset_password and invitation messages and absent on existing_account_notice; a sender that throws leaves the route's answer unchanged and logs email.send_failed without a code, a link token or a URL; the development mailbox page lists what the example sent and exists only in development.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13171,8 +13171,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 1 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0143",
@@ -13186,6 +13186,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): expiresAt is optional on the message: absent only on existing_account_notice, present on the other five types, with the check."
         }
       ]
     },
@@ -13243,14 +13247,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 1 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the message shape and the types these rules apply to."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -13263,10 +13267,10 @@
     },
     {
       "id": "REQ-0160",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "One-time code and link: one message, 10 minutes, single use, bound to the browser that asked",
-      "description": "One email carries both a 6-digit code and a link (review 15 section 1). The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. An unknown and a known address get the same answer; the check asserts that the same code path runs, never timing. Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge.",
+      "description": "One email carries both a 6-digit code and a link (review 15 section 1). The challenge lasts 10 minutes, works once, and 5 wrong guesses void it. A new challenge for the same purpose and address voids every earlier unused one, in the same operation that creates it and whichever browser asked, because otherwise a second browser could keep an older code alive and widen the five tries. There is at most one live code per address and purpose, and the cookie always names the newest. A replaced code or link gets the same generic refusal as any other dead one. Someone could ask for codes for another person's address and void theirs; the recipient limit of REQ-0161 caps that. The code and the link token are stored only as HMAC hashes, keyed by HKDF from EVO_AUTH_SECRET with a label of their own, because a plain hash of a 6-digit code could be reversed in moments from a stolen database. The challenge is bound to a sealed __Host-evo_email cookie in the browser that asked: the code is typed there, and the link completes only there. Opened in another browser, the link page says to open it in the browser where the address was asked for, or to type the code there, and signs nobody in. Opening the link shows a button, and only the button's POST completes it, so mail scanners that pre-fetch links cannot use them up. The link goes to the app's page with ?evo_email_link= and the token; afterwards the token travels only in POST bodies and is removed from the address bar, as with invitations (REQ-0143). Completing a sign-in code or link creates a session exactly as a provider sign-in does: a new session id, the replaced session revoked, sign_in recorded. Completing a verify code marks the address verified for the flow that asked. No table, log line, event or job argument holds a code, a link token or a URL. An unknown and a known address get the same answer; the check asserts that the same code path runs, never timing. What a code or link does for an unknown address depends on emailAuth.signUp (REQ-0164). With signUp false it signs in existing email accounts only: the unknown address gets the same answer a known one gets, saying a code has been sent, and no mail is sent, because a notice saying there is no account would let anyone mail arbitrary addresses through the app. With signUp true the code or link is the sign-up, whether password is on or off: verifying it creates the user and the email account with no password (REQ-0165). Signing in by email code is not NIST-grade: NIST SP 800-63B-4 says email shall not be used for out-of-band authentication and exempts only confirmation and recovery codes. It is offered because 17 of the 23 competitors researched offer it and anyone with the mailbox can already reset a password, and the docs say so plainly. Check: on all adapters, a code signs in once and is refused the second time and after 10 minutes, five wrong codes void the challenge, and no storage, log, event or job argument holds a code, token or URL; in three browsers: code sign-in, link sign-in after the button press, the other-browser message, reuse refused, expiry refused, five wrong codes void the challenge. On the adapters too: a second request for one address and purpose makes the first code and link fail with the generic refusal, whichever browser asked, and only the newest works; with signUp false an unknown address gets the answer a known one gets and no message reaches the sender; with signUp true the same request sends a message and verifying it creates the user and the email account and a session, and no password.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13315,14 +13319,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 1 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the sender that delivers the message carrying the code and the link."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0143",
@@ -13336,15 +13340,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a new challenge voids every earlier unused one for the same purpose and address; and what a code or link does for an unknown address with signUp false and with signUp true, with the checks."
         }
       ]
     },
     {
       "id": "REQ-0161",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Email limits: per client address, per recipient, and per challenge",
-      "description": "Three limits apply to email (review 15 section 1), each refused by the rate limiter (REQ-0019). email_send is per client address: 10 an hour. email_recipient is per normalised address: 5 an hour, which stops mail-bombing; the address is normalised as REQ-0165 says. The third is per challenge: 5 code attempts, after which the challenge is void (REQ-0160). Sending an invitation to an address counts against these limits (REQ-0162). Check: the eleventh send from one client address in an hour is refused; the sixth message to one normalised address in an hour is refused, whichever client address asked; the fifth wrong code voids the challenge and a correct code then fails.",
+      "description": "Three limits apply to email (review 15 section 1), each refused by the rate limiter (REQ-0019). email_send is per client address: 10 an hour. email_recipient is per normalised address: 5 an hour, which stops mail-bombing; the address is normalised as REQ-0165 says. The third is per challenge: 5 code attempts, after which the challenge is void (REQ-0160). Sending an invitation to an address counts against these limits (REQ-0162). A new challenge voids the earlier unused ones for the same purpose and address (REQ-0160), so someone could ask for codes for another person's address and void theirs; the limit of 5 an hour per recipient caps that. Check: the eleventh send from one client address in an hour is refused; the sixth message to one normalised address in an hour is refused, whichever client address asked; the fifth wrong code voids the challenge and a correct code then fails.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13403,8 +13411,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 1 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0019",
@@ -13415,8 +13423,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the challenge whose attempts are limited."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         }
       ],
       "evidence": [],
@@ -13424,15 +13432,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the recipient limit caps how often someone can void another person's code by asking for a new one."
         }
       ]
     },
     {
       "id": "REQ-0162",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "An invitation may be sent to an address, as delivery only",
-      "description": "An invitation may now be sent to an address (review 15 section 1), which lifts the exclusion of email sending in review 14. It is delivery only: the invitation message (type invitation) carries the link to the invitation page and is sent through the app's sender after the invitation is committed. Acceptance stays a bearer link plus sign-in, never matched or bound to the address, so the email rule holds (REQ-0095, REQ-0143). Sending counts against the email limits (REQ-0161). The onInvitationCreated hook keeps working as before. Check: creating an invitation with an address sends one invitation message to that address through memorySender, carrying the link; a user signed in under any address who opens the link and accepts joins, so the address plays no part in acceptance; no log line, event or job argument holds the token or the URL.",
+      "description": "An invitation may now be sent to an address (review 15 section 1), which lifts the exclusion of email sending in review 14. The invitation form of OrganizationProfile gains an optional address field (review 15 section 5), shown only when email.sender is configured. The field is delivery only: with an address the invitation message is sent as described below; with or without one the link is still shown for copying, the onInvitationCreated hook still fires, and acceptance is never bound to the address. It is delivery only: the invitation message (type invitation) carries the link to the invitation page and is sent through the app's sender after the invitation is committed. Acceptance stays a bearer link plus sign-in, never matched or bound to the address, so the email rule holds (REQ-0095, REQ-0143). Sending counts against the email limits (REQ-0161). The onInvitationCreated hook keeps working as before. Check: creating an invitation with an address sends one invitation message to that address through memorySender, carrying the link; a user signed in under any address who opens the link and accepts joins, so the address plays no part in acceptance; the invitation form shows the optional address field when email.sender is configured and no field when it is not, an empty field makes the invitation as before with the link shown, and a filled one also sends the message and still shows the link and fires the hook; no log line, event or job argument holds the token or the URL.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13484,8 +13496,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 1 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0143",
@@ -13496,8 +13508,8 @@
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the sender and the invitation message type."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0095",
@@ -13511,6 +13523,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 1 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the invitation form gets an optional address field, shown only when email.sender is configured; it is delivery only, so the link is still shown, the hook still fires and acceptance is never bound to the address; with the check."
         }
       ]
     },
@@ -13589,20 +13605,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 1 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the code, the link, the button and the other-browser message this screen shows."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the development mailbox page is part of that requirement and built with this one."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0135",
@@ -13633,10 +13649,10 @@
     },
     {
       "id": "REQ-0164",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Email and password: its own module, the emailAuth config, and what publicConfig gains",
-      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only; the tolerant reader of REQ-0125 means an older React package ignores it. Check: each refusal above names its setting; publicConfig carries emailAuth with booleans and nothing else of the password settings; a React package from before this change reads a publicConfig that carries emailAuth without failing.",
+      "description": "Email and password is its own module beside passkeys, not a Provider, because it is not OAuth (review 15 section 2); PROVIDER_KINDS stays oauth2 and oidc. In the UI it shows as one more way in. The config is emailAuth: { password, code, link, signUp }, all booleans, each false until the app sets it, opt-in as organisations and passkeys are, plus password: { minLength, breachCheck } for the password's two settings (REQ-0167), which sits beside emailAuth and applies only when emailAuth.password is true (review 15 section 5). emailAuth.signUp decides what a code or link does for an address with no account (REQ-0160). It needs email.sender (REQ-0158): a config that switches any of it on without a sender is refused at start-up naming email.sender, and one that switches passwords on without EVO_AUTH_PASSWORD_PEPPER is refused naming that variable (REQ-0166). publicConfig gains emailAuth, the booleans only, and one more boolean saying whether email.sender is configured, which the invitation form's address field needs (REQ-0162, ARC-0094); the tolerant reader of REQ-0125 means an older React package ignores it. Check: with no emailAuth set, every boolean is false and publicConfig says so; password.minLength and password.breachCheck given while emailAuth.password is false change nothing; each refusal above names its setting; publicConfig carries emailAuth with booleans and nothing else of the password settings; a React package from before this change reads a publicConfig that carries emailAuth without failing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13702,14 +13718,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0158",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0158 r1: the module needs the sender it defines."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0158 r2: expiresAt is optional on the message, absent only on existing_account_notice. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0125",
@@ -13729,15 +13745,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): every emailAuth boolean defaults to false, the password settings sit beside emailAuth and apply only when emailAuth.password is true, emailAuth.signUp decides what a code or link does for an unknown address, and publicConfig tells React whether a sender is configured for the invitation form; with the checks."
         }
       ]
     },
     {
       "id": "REQ-0165",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "One account per verified address: the email rule stands, and no account exists until the address is verified",
-      "description": "A verified address is an accounts row with provider email and providerUserId set to the normalised address (review 15 section 2). Codes, links and the password all sign in to that same account. Normalising is: trim, Unicode NFC, lower-case; no dot or plus removal. The email rule stands (REQ-0095, REQ-0096): a user is found only by that row, by provider and providerUserId, exactly as for any provider, so a GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes it. No account exists until the address is verified: sign-up stores a pending challenge holding the address and the password's hash, and the user, account, password and session are created only when the code or link is verified, which stops anyone squatting an address they do not own. Adding an address to a signed-in account needs reverification and says the address belongs to someone else only after the code proves the person controls the mailbox. Removing the address goes through the existing unlink and its last sign-in-method rule (REQ-0131). Check: on all adapters, sign-up creates nothing before the code and creates user, account, password and session after it; a GitHub user and an email address that match stay two users; an address held by another user is reported only after the code is entered; normalising makes Ada@Example.com and ada@example.com one address and leaves a.da@example.com another.",
+      "description": "A verified address is an accounts row with provider email and providerUserId set to the normalised address (review 15 section 2). Codes, links and the password all sign in to that same account. Normalising is: trim, Unicode NFC, lower-case; no dot or plus removal. The email rule stands (REQ-0095, REQ-0096): a user is found only by that row, by provider and providerUserId, exactly as for any provider, so a GitHub account and an email account with the same address stay separate users unless a signed-in user links them explicitly with reverification. Linking by email is the hole class most competitors have shipped, and nothing about passwords changes it. No account exists until the address is verified: sign-up stores a pending challenge holding the address and the password's hash, and the user, account, password and session are created only when the code or link is verified, which stops anyone squatting an address they do not own. A code or link asked for an unknown address is the sign-up too when emailAuth.signUp is true (REQ-0160): verifying it creates the user, the email account and the session with no password, and one can be set from the profile afterwards (REQ-0171); with signUp false it creates nothing. Adding an address to a signed-in account needs reverification and says the address belongs to someone else only after the code proves the person controls the mailbox. Removing the address goes through the existing unlink and its last sign-in-method rule (REQ-0131). Check: on all adapters, sign-up creates nothing before the code and creates user, account, password and session after it; a GitHub user and an email address that match stay two users; an address held by another user is reported only after the code is entered; normalising makes Ada@Example.com and ada@example.com one address and leaves a.da@example.com another; with signUp true a code for an unknown address creates the user, the email account and a session and no password row once it is verified, and with signUp false it creates nothing.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13803,8 +13823,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0095",
@@ -13821,8 +13841,8 @@
         {
           "id": "REQ-0160",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0160 r1: the code and link that verify the address."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0160 r2: a new challenge voids every earlier unused one for the same purpose and address, and a code or link for an unknown address depends on emailAuth.signUp. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0131",
@@ -13836,15 +13856,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a code or link for an unknown address with signUp true is the sign-up too, and creates the user and the email account with no password, which can be set from the profile; with signUp false it creates nothing."
         }
       ]
     },
     {
       "id": "REQ-0166",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Password hashing: PBKDF2-HMAC-SHA256 with a pepper, in a self-describing format, hashed outside the database",
-      "description": "Passwords are hashed with PBKDF2-HMAC-SHA256 at 600,000 iterations, OWASP's figure, with a 16-byte random salt and a 32-byte output, through WebCrypto deriveBits (review 15 section 2). Argon2id and scrypt are not in WebCrypto and would need a dependency or crypto written by hand; PBKDF2 is the one acceptable scheme native in Convex, Node and browsers alike, and OWASP lists it for this case. A pepper is an HMAC-SHA256 over the PBKDF2 output, keyed by its own variable, EVO_AUTH_PASSWORD_PEPPER; evo-auth init and evo-auth-server init generate it, and it is required when passwords are on. It is not derived from EVO_AUTH_SECRET, because that secret can be replaced and has no previous value, so deriving the pepper from it would force every password to be reset. If the pepper leaks, replacing it means every user resets their password, and the docs say so. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>. A sign-in that verifies against older parameters rehashes in the same operation. The verifier dispatches on the prefix, so a later import of other schemes (gap 10) can add them. Hashing runs in the HTTP action or the server's handler, never in a Convex mutation; only the finished hash crosses into storage. The scheme is subject to the spike of review 15 section 4 step 1 (IMP-0100): PBKDF2 at 600,000 iterations timed in a Convex HTTP action and on Node; if Convex is too slow or lacks PBKDF2, the spec's author is told before the build starts. Check: a stored hash has the format above; raising the iteration count rehashes on the next sign-in; a stored value of another prefix is refused by this verifier; starting with passwords on and no pepper is refused naming the variable; no hash appears in any account view, webhook, log or event.",
+      "description": "Passwords are hashed with PBKDF2-HMAC-SHA256 at 600,000 iterations, OWASP's figure, with a 16-byte random salt and a 32-byte output, through WebCrypto deriveBits (review 15 section 2). The count is fixed by core and is never an app setting; only a release raises it (review 15 section 5). Argon2id and scrypt are not in WebCrypto and would need a dependency or crypto written by hand; PBKDF2 is the one acceptable scheme native in Convex, Node and browsers alike, and OWASP lists it for this case. A pepper is an HMAC-SHA256 over the PBKDF2 output, keyed by its own variable, EVO_AUTH_PASSWORD_PEPPER; evo-auth init and evo-auth-server init generate it, and it is required when passwords are on. It is not derived from EVO_AUTH_SECRET, because that secret can be replaced and has no previous value, so deriving the pepper from it would force every password to be reset. If the pepper leaks, replacing it means every user resets their password, and the docs say so. The stored value is a self-describing string, for example $evo-pbkdf2-sha256$i=600000$p=1$<salt>$<hash>. A sign-in that verifies against older parameters rehashes in the same operation. The verifier refuses a stored hash whose iteration count is above 2,000,000, before it derives anything, as it refuses a value of another prefix: Convex's default runtime refuses a count somewhere between 2 and 3 million, and an imported or tampered hash must not be able to make it throw or burn CPU. The later import of other schemes (gap 10) uses the same bound. The verifier dispatches on the prefix, so a later import of other schemes (gap 10) can add them. Hashing runs in the HTTP action or the server's handler, never in a Convex mutation; only the finished hash crosses into storage. The scheme is subject to the spike of review 15 section 4 step 1 (IMP-0100): PBKDF2 at 600,000 iterations timed in a Convex HTTP action and on Node; if Convex is too slow or lacks PBKDF2, the spec's author is told before the build starts. Check: a stored hash has the format above; a release that raises the iteration count rehashes on the next sign-in, and no setting changes the count; a stored hash whose count is above 2,000,000 is refused without deriving and one at 2,000,000 is read; a stored value of another prefix is refused by this verifier; starting with passwords on and no pepper is refused naming the variable; no hash appears in any account view, webhook, log or event.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -13910,14 +13934,14 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0164 r1: the config that switches passwords on and requires the pepper."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0033",
@@ -13931,6 +13955,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): the iteration count is fixed by core at 600,000 and never an app setting; the verifier refuses a stored hash whose count is above 2,000,000, and gap 10's import uses the same bound; with the checks."
         }
       ]
     },
@@ -14005,20 +14033,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0164",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0164 r1: the config block whose password settings these are."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0164 r2: every emailAuth boolean defaults to false, the password settings apply only when emailAuth.password is true, and publicConfig says whether a sender is configured. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0166",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: the hashing these rules sit in front of."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -14100,8 +14128,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0019",
@@ -14112,14 +14140,14 @@
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: the account whose failures are counted and the verified-address rule."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0166",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: the hash the dummy hash stands in for."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -14132,10 +14160,10 @@
     },
     {
       "id": "REQ-0169",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Sign-up, reset and password change: other sessions end, the events, and what stays out",
-      "description": "The flows are sign-up, password sign-in, code sign-in (REQ-0160), reset, password change, adding an address and removing one (review 15 section 2). On a password reset and on a password change every other session of the user ends, by the rule of REQ-0157; the reset also signs in the browser that completed it. A change needs a signed-in user with reverification. The audit events are sign_up, password_set, password_changed, password_reset and password_disabled, plus account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. Not in this version: linking by email, composition rules and periodic expiry, security questions, lockout without a reset route, plain-text or reversible storage, and bot checks (gap 20). Check: on all adapters, sign-up, then the code, then signed in; reset ends the user's other sessions and signs in the completing browser; a password change ends the others and keeps the caller's session; each event above is recorded once with its fields and no hash; no webhook is sent for a password change; adding then removing an address records account_linked and account_unlinked with provider email.",
+      "description": "The flows are sign-up, password sign-in, code sign-in (REQ-0160), reset, password change, adding an address and removing one (review 15 section 2). On a password reset and on a password change every other session of the user ends, by the rule of REQ-0157, each recorded as session_revoked with the new reason credential_changed and not credential_removed, which would mislead whoever reads the admin events after a reset (review 15 section 5); the reset also signs in the browser that completed it. A change needs a signed-in user with reverification. The audit events are sign_up, password_set, password_changed, password_reset and password_disabled, plus account_linked and account_unlinked with provider email. A password change fires no webhook, since the password is not in the payload. Not in this version: linking by email, composition rules and periodic expiry, security questions, lockout without a reset route, plain-text or reversible storage, and bot checks (gap 20). Check: on all adapters, sign-up, then the code, then signed in; reset ends the user's other sessions and signs in the completing browser; a password change ends the others and keeps the caller's session, and both record session_revoked with the reason credential_changed; each event above is recorded once with its fields and no hash; no webhook is sent for a password change; adding then removing an address records account_linked and account_unlinked with provider email.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14202,8 +14230,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0157",
@@ -14214,8 +14242,8 @@
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: the account the flows sign in to, and the verify-before-create rule."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0168",
@@ -14235,6 +14263,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 2 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): a password reset or change ends the user's other sessions with the new revoke reason credential_changed, not credential_removed, with the check."
         }
       ]
     },
@@ -14314,8 +14346,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0163",
@@ -14326,8 +14358,8 @@
         {
           "id": "REQ-0169",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0169 r1: the flows these screens drive."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0169 r2: a password reset or change ends the other sessions with the new reason credential_changed. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0167",
@@ -14420,20 +14452,20 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 2 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0165",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0165 r1: adding and removing an address, with reverification."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0165 r2: a code or link for an unknown address with signUp true creates the user and the email account with no password. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0166",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0166 r1: no hash reaches any view."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0166 r2: the iteration count is fixed by core and the verifier refuses a stored hash whose count is above 2,000,000. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0157",
@@ -14522,8 +14554,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 3 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0092",
@@ -14554,10 +14586,10 @@
     },
     {
       "id": "REQ-0173",
-      "revision": 1,
+      "revision": 2,
       "kind": "requirement",
       "title": "Six named OpenID Connect presets: microsoft(), apple(), gitlab(), slack(), twitch() and linkedin()",
-      "description": "Six presets on oidc() (review 15 section 3); their auth details come from each provider's discovery document where one exists, and the items marked confirm are confirmed from the provider's own documentation by the preset's task. microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 is a template; option tenant is common by default, or organizations, consumers or a tenant id; iss must equal the template with the token's tid; its email claim is unverified, so it is always stored as not verified. apple(): client_secret_post only; the client secret is an ES256 JWT built per exchange from a team key, EVO_AUTH_APPLE_PRIVATE_KEY, with team id and key id options; asking for name or email forces response_mode=form_post; Apple sends the name only on the first sign-in. gitlab(): issuer https://gitlab.com, and an issuer option for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are to be confirmed. twitch(): client_secret_post only, and its claims are requested through the claims authorize parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so that is to be confirmed. Every preset finds accounts by (provider, sub) only. Proof without ten real apps: one fake provider per preset in the test suite reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint); evo-auth check run against the real discovery documents of the six agrees with the presets; real-account checks only for the presets the owner chooses, and Apple needs a paid Apple Developer membership, which is a purchase and his call. Check: each preset's fake sign-in creates a session and maps the profile; Microsoft refuses an iss that does not match the token's tid; Apple's exchange sends a client secret the fake verifies; evo-auth check agrees with the six live discovery documents.",
+      "description": "Six presets on oidc() (review 15 section 3); their auth details come from each provider's discovery document where one exists, and the items marked confirm are confirmed from the provider's own documentation by the preset's task. microsoft(): issuer https://login.microsoftonline.com/{tenantid}/v2.0 is a template; option tenant is common by default, or organizations, consumers or a tenant id; iss must equal the template with the token's tid, and tid must also equal a fixed tenant id (review 15 section 5): a tenant id option requires that id, consumers requires the personal-account tenant id 9188040d-6c67-4c5b-b112-36a304b66dad, which the preset's task confirms from Microsoft's documentation, organizations refuses that id, and common accepts any; its email claim is unverified, so it is always stored as not verified. apple(): client_secret_post only; the client secret is an ES256 JWT built per exchange from a team key, EVO_AUTH_APPLE_PRIVATE_KEY, with team id and key id options, which are options and not variables because neither is secret, and the credentials reader returns the client id and the private key under Apple's variable names, EVO_AUTH_APPLE_CLIENT_ID and EVO_AUTH_APPLE_PRIVATE_KEY (ARC-0043); asking for name or email forces response_mode=form_post; Apple sends the name only on the first sign-in. gitlab(): issuer https://gitlab.com, and an issuer option for self-hosted GitLab. slack(): issuer https://slack.com; its discovery lists only sub, auth_time and iss as claims, so the profile fields are to be confirmed. twitch(): client_secret_post only, and its claims are requested through the claims authorize parameter. linkedin(): issuer https://www.linkedin.com/oauth; its discovery names no token auth method, so that is to be confirmed. Every preset finds accounts by (provider, sub) only. Proof without ten real apps: one fake provider per preset in the test suite reproduces its quirk (Microsoft's tenant issuer, Apple's form_post with its client-secret JWT checked by the fake, Twitch's post-only token endpoint); evo-auth check run against the real discovery documents of the six agrees with the presets; real-account checks only for the presets the owner chooses, and Apple needs a paid Apple Developer membership, which is a purchase and his call. Check: each preset's fake sign-in creates a session and maps the profile; Microsoft refuses an iss that does not match the token's tid and checks tid per tenant option, so consumers accepts only the personal-account tenant id, organizations refuses it and a tenant id accepts only itself; Apple's exchange sends a client secret the fake verifies; evo-auth check agrees with the six live discovery documents.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14626,8 +14658,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 3 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item is changed in the same pass to agree."
         },
         {
           "id": "REQ-0172",
@@ -14653,6 +14685,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 27 from .design/evo-auth-spec-review-15.md section 3 (main dc73f53). The lead accepted it on the owner's direction of 14 November 2026 and the author's ruling in review 15 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 28 (review 15 section 5, main 3275889; the spec author's rulings of 14 November 2026, DEC-0001): microsoft()'s tid rule per tenant option (a tenant id, consumers, organizations, common); Apple's team id and key id are options, and the credentials reader returns the client id and the private key under Apple's variable names; with the checks."
         }
       ]
     },
@@ -14722,8 +14758,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 3 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0172",
@@ -14803,8 +14839,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 3 is where the author ruled this."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         },
         {
           "id": "REQ-0156",
@@ -14862,8 +14898,8 @@
         {
           "id": "BRN-0104",
           "relation": "derives_from",
-          "reviewed_revision": 1,
-          "review_note": "Read BRN-0104 r1: review 15 section 4 is where the author ruled the order."
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0104 r2: section 5 of review 15 is recorded, and the rulings it settles are written into the items that own them. This item already agrees or is not affected; no change needed here."
         }
       ],
       "evidence": [],
