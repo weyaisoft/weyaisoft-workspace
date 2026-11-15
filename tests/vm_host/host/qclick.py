@@ -11,10 +11,13 @@ import time
 
 WIDTH, HEIGHT = 1280, 800
 args = sys.argv[1:]
-to = None
+to = rel = None
 if "--to" in args:
     i = args.index("--to")
     to, args = (int(args[i + 1]), int(args[i + 2])), args[:i]
+if "--rel" in args:  # Drag by DX DY mickeys on QEMU's relative (PS/2) mouse instead: Windows applies its ballistics.
+    i = args.index("--rel")
+    rel, args = (int(args[i + 1]), int(args[i + 2])), args[:i]
 name, x, y = args[0], int(args[1]), int(args[2])
 sock = None
 ps = subprocess.run(["pgrep", "-a", "qemu-system"], capture_output=True, text=True,
@@ -62,7 +65,15 @@ if to:
         move(x + (to[0] - x) * i / 20, y + (to[1] - y) * i / 20)
         time.sleep(0.04)
     time.sleep(0.3)
+elif rel:
+    time.sleep(0.3)
+    for _ in range(20):
+        send([{"type": "rel", "data": {"axis": "x", "value": rel[0] // 20}},
+              {"type": "rel", "data": {"axis": "y", "value": rel[1] // 20}}])
+        time.sleep(0.04)
+    time.sleep(0.6)
 else:
     time.sleep(0.08)
 send([{"type": "btn", "data": {"down": False, "button": "left"}}])
-print(f"hardware {'drag' if to else 'click'} at ({x},{y}){f' to {to}' if to else ''}")
+print(f"hardware {'drag' if to or rel else 'click'} at ({x},{y}){f' to {to}' if to else ''}"
+      f"{f' by {rel} mickeys' if rel else ''}")

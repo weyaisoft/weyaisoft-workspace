@@ -67,7 +67,7 @@ HWND_MESSAGE = H(-3)
 # RAWMOUSE.usButtonFlags for the device's own left and right buttons (with SM_SWAPBUTTON set, Windows makes the right
 # one the primary button).
 LEFT_DOWN, LEFT_UP, RIGHT_DOWN, RIGHT_UP = 0x1, 0x2, 0x4, 0x8
-MOUSE_MOVE_ABSOLUTE = 0x1  # RAWMOUSE.usFlags: the report gives a position, not a move.
+MOUSE_MOVE_ABSOLUTE, MOUSE_VIRTUAL_DESKTOP = 0x1, 0x2  # RAWMOUSE.usFlags: a position (over the virtual desktop).
 KEEP = 32  # Raw presses and releases kept for page clicks to be matched with.
 
 for _name, _res, _args in [
@@ -277,8 +277,9 @@ class Clicks:
     def _forget(self):
         self.events = []  # (number, "down" | "up", at, x, y, injected), oldest first, not yet used by a page click.
         self.count = 0
-        self.pt = None  # The cursor at the last report of any kind.
-        self.real_pt = None  # The cursor at the last real report.
+        self.pt = None  # The cursor when the last report of any kind was posted (before that report moved it).
+        self.mouse_last = False  # Whether that report was a real mouse's (its move is counted once the next comes).
+        self.hand = None  # Where the last real report from a device that gives positions put the cursor.
         self.real_moved = (0, 0)  # The cursor's moves that came with real reports, added up (device px).
         self.real_held = False
 
@@ -322,19 +323,22 @@ class Clicks:
         with self.lock:
             return self.real_held
 
-    def record(self, injected, x, y, presses=(), absolute=False):
-        """One raw mouse report: where the cursor was when Windows posted it, the primary button's presses and
-        releases in it, and whether the device gives positions rather than moves (a pen tablet, a touch screen, remote
-        desktop, a VM's tablet). A real report's move counts as the owner's, an injected one's never: a mouse moves the
-        cursor on from wherever it is (so from the last report of any kind); a device that gives positions puts it
-        where he points (so from his last real report, whatever moved the cursor in between)."""
+    def record(self, injected, x, y, presses=(), hand=None):
+        """One raw mouse report: where the cursor was when Windows posted it (before this report moves it, as the
+        IMP-0010 VM showed), the primary button's presses and releases in it, and for a device that gives positions
+        rather than moves (a pen tablet, a touch screen, remote desktop, a VM's tablet) where it puts the cursor. Only
+        real reports' moves count as the owner's: a mouse's move is from its point to the next report's point (so a
+        made-up move in between is not counted), a position device's from his last real position to this one (so
+        a made-up move it undoes is not counted against him either)."""
         with self.changed:
-            since = self.real_pt if absolute else self.pt
-            if since is not None and not injected:
-                self.real_moved = (self.real_moved[0] + x - since[0], self.real_moved[1] + y - since[1])
-            self.pt = (x, y)
-            if not injected:
-                self.real_pt = (x, y)
+            if self.pt is not None and self.mouse_last:
+                self.real_moved = (self.real_moved[0] + x - self.pt[0], self.real_moved[1] + y - self.pt[1])
+            if hand is not None and not injected:
+                if self.hand is not None:
+                    self.real_moved = (self.real_moved[0] + hand[0] - self.hand[0],
+                                       self.real_moved[1] + hand[1] - self.hand[1])
+                self.hand = hand
+            self.pt, self.mouse_last = (x, y), not injected and hand is None
             for kind in presses:
                 self.count += 1
                 self.events.append((self.count, kind, self.clock(), x, y, injected))
@@ -351,7 +355,12 @@ class Clicks:
         if got in (0, 0xFFFFFFFF) or raw.header.dwType != RIM_TYPEMOUSE:
             return
         presses, injected = buttons(raw, bool(user32.GetSystemMetrics(SM_SWAPBUTTON)))
-        self.record(injected, pt.x, pt.y, presses, bool(raw.mouse.usFlags & MOUSE_MOVE_ABSOLUTE))
+        hand = None
+        if raw.mouse.usFlags & MOUSE_MOVE_ABSOLUTE:  # 0 to 65535 across the virtual desktop or the primary monitor.
+            left, top, width, height = (76, 77, 78, 79) if raw.mouse.usFlags & MOUSE_VIRTUAL_DESKTOP else (-1, -1, 0, 1)
+            m = [user32.GetSystemMetrics(i) if i >= 0 else 0 for i in (left, top, width, height)]
+            hand = (m[0] + raw.mouse.lLastX * m[2] / 65536, m[1] + raw.mouse.lLastY * m[3] / 65536)
+        self.record(injected, pt.x, pt.y, presses, hand)
 
     def _run(self, ready):
         self.thread_id = kernel32.GetCurrentThreadId()

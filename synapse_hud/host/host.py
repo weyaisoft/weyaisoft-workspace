@@ -617,18 +617,25 @@ class Host:
         nw, nh = d0[2], d0[3]
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
+
+        def follow():
+            nonlocal dx, dy, nw, nh
+            cx, cy = self.clicks.moved()
+            cx, cy = round(cx - sx), round(cy - sy)
+            if what == "move":
+                nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], bounds)
+                dx, dy = nx - r0[0], ny - r0[1]
+                win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
+            else:
+                nw, nh = max(1, d0[2] + cx), max(1, d0[3] + cy)
+                win32.place(window.hwnd, [r0[0], r0[1], max(r0[2], nw), max(r0[3], nh)])
+
         try:
             while self.clicks.held() and win32.primary_button_down() and time.monotonic() < until \
                     and not window.closed:
-                cx, cy = self.clicks.moved()
-                if what == "move":
-                    nx, ny, _, _ = place.inside([r0[0] + cx - sx, r0[1] + cy - sy, r0[2], r0[3]], bounds)
-                    dx, dy = nx - r0[0], ny - r0[1]
-                    win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
-                else:
-                    nw, nh = max(1, d0[2] + cx - sx), max(1, d0[3] + cy - sy)
-                    win32.place(window.hwnd, [r0[0], r0[1], max(r0[2], nw), max(r0[3], nh)])
+                follow()
                 time.sleep(DRAG_STEP_S)
+            follow()  # A mouse's last move is known once the next report (the release) is read.
         finally:
             window.dragging = False
         node = self.store.get(window.node_id)

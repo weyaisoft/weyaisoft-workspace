@@ -13,5 +13,5 @@ z=zipfile.ZipFile('$Z','a')
 [z.write(f,'data/seed/vmtest/'+os.path.basename(f)) for f in glob.glob('$H/seed/*.json')]"
 ssh -o BatchMode=yes linux-host 'mkdir -p ~/synhud-imp10/ps ~/synhud-imp10/shots' </dev/null
 scp -q $Z linux-host:synhud-imp10/app.zip
-scp -q $H/agent.py $H/lagprobe.py $H/host/*.sh $H/host/*.py linux-host:synhud-imp10/
+scp -q $H/agent.py $H/lagprobe.py $H/meddle.py $H/host/*.sh $H/host/*.py linux-host:synhud-imp10/
 scp -q $H/ps/*.ps1 linux-host:synhud-imp10/ps/

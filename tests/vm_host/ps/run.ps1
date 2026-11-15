@@ -147,6 +147,7 @@ switch ($Step) {
     $x = [uint32]0; $y = [uint32]0; [K]::GetDpiForMonitor([K]::MonitorFromPoint(0, 1), 0, [ref]$x, [ref]$y) | Out-Null
     "monitor dpi $x ($([math]::Round($x / 96 * 100))%)"
   }
+  'meddle' { Start-Process -WindowStyle Hidden -FilePath ($py -replace 'python.exe$', 'pythonw.exe') -ArgumentList (@('C:/hud/meddle.py', $A) + @($B, $C | Where-Object { $_ })); Start-Sleep -Seconds 1; "meddler $A $B $C waiting" }
   'lagprobe' { Get-Process pythonw -ErrorAction SilentlyContinue | Stop-Process -Force; Remove-Item -Force C:/hud/lag.log -ErrorAction SilentlyContinue; Start-Process -WindowStyle Hidden -FilePath ($py -replace 'python.exe$', 'pythonw.exe') -ArgumentList 'C:/hud/lagprobe.py'; Start-Sleep -Seconds 2; 'lag probe started' }
   'rclick' {
     [W]::SetCursorPos([int]$A, [int]$B) | Out-Null; Start-Sleep -Milliseconds 500

@@ -285,7 +285,8 @@ console.log(draws);
 
     def test_an_edit_drag_follows_only_real_mouse_movement(self):
         """While the owner drags a dock in edit mode, a program moving the cursor does not move the dock: the move written
-        back is his hand's alone, with a mouse (moves) or a device that gives positions (a pen tablet, remote desktop)."""
+        back is his hand's alone, with a mouse (moves) or a device that gives positions (a pen tablet, remote
+        desktop)."""
         from types import SimpleNamespace
         from unittest import mock
 
@@ -298,24 +299,31 @@ console.log(draws);
             host.clicks = win32.Clicks(clock=lambda: now[0])
             window = SimpleNamespace(ask=False, node_id="hud.programs", hwnd=1, dock=[500, 300, 300, 120],
                                      closed=False, dragging=False, drawn=None)
-            cursor, hand = [600, 320], [600]
-            host.clicks.record(False, *cursor, ["down"], absolute)  # His press on the title bar.
+            # Windows posts each raw report with the cursor where it was before that report moved it (seen in the
+            # VM); a mouse moves it on from there, a tablet puts it where the hand is.
+            cursor, hand = [600, 320], [600, 320]
+
+            def report(injected, dx=0, presses=()):
+                hand[0] += 0 if injected else dx
+                host.clicks.record(injected, *cursor, presses, tuple(hand) if absolute and not injected else None)
+                cursor[0] = hand[0] if absolute and not injected else cursor[0] + dx
+
+            report(False, presses=["down"])  # His press on the title bar.
             steps = [(False, 20), (True, 200), (False, 10)]  # Real 20 px, a program's 200 px, real 10 px; let go.
 
             def button_down():
                 if not steps:
+                    report(False, presses=["up"])
                     return False
-                injected, dx = steps.pop(0)
-                if injected:
-                    cursor[0] += dx
-                else:  # A mouse moves the cursor on from where it is; a tablet puts it where the hand is.
-                    hand[0] += dx
-                    cursor[0] = hand[0] if absolute else cursor[0] + dx
-                host.clicks.record(injected, *cursor, (), absolute and not injected)
+                report(*steps.pop(0))
                 return True
 
             written = []
-            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=button_down),                     mock.patch.object(host_module.win32, "cursor", side_effect=lambda: tuple(cursor), create=True),                     mock.patch.object(host_module.win32, "monitors", return_value=MONITORS),                     mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0),                     mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=button_down), \
+                    mock.patch.object(host_module.win32, "cursor", side_effect=lambda: tuple(cursor), create=True), \
+                    mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                    mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
                 host.drag(window, "move")
             moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 30, 0, 1.0)
             self.assertEqual(written[0][:2], ("hud.programs", "placement"))
