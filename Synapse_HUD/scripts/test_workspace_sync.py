@@ -85,6 +85,35 @@ class WorkspaceSync(unittest.TestCase):
         self.assertEqual(sh('git', 'branch', '--format=%(refname:short)', cwd=self.proj).splitlines(),
                          ['agent', 'main'])
 
+    def test_land_gives_git_subtree_splits_commit_when_branches_cross(self):
+        self.send_feature_then_back_to_main()
+        self.ws.merge('feat')
+        heads = {}
+        for name in ('two', 'three', 'four'):  # three branches from the same main
+            sh('git', 'checkout', '--quiet', '-b', name, 'main', cwd=self.proj)
+            self.commit(name.upper())
+            heads[name] = sh('git', 'rev-parse', 'HEAD', cwd=self.proj)
+            if name != 'four':
+                self.ws.send(None, 'T', name)
+        sh('git', 'checkout', '--quiet', 'main', cwd=self.proj)
+        self.other_project_commit()
+        self.ws.merge('two')
+        self.ws.merge('three')  # sent before two merged: split copies GitHub's merge commit
+        self.assertEqual(sh('git', 'log', '-1', '--format=%s %P', 'main', cwd=self.proj),
+                         f'Merge {heads["two"]} {heads["three"]}')
+        self.ws.send('four', 'T', 'four')
+        self.ws.merge('four')  # sent after: the sync commit holds two and three as well, so split copies it
+        self.assertEqual(sh('git', 'log', '-1', '--format=%s', 'main', cwd=self.proj), 'Sync four into Synapse_HUD/')
+        revs = [rev for rev in sh('git', 'rev-list', '--first-parent', 'origin/main', cwd=self.proj).split()
+                if subprocess.run(['git', 'cat-file', '-e', f'{rev}:Synapse_HUD'], cwd=self.proj,
+                                  creationflags=HIDDEN).returncode == 0]
+        self.assertEqual(len(revs), 5)  # merges of feat, two, three and four, and the other project's commit
+        for rev in revs:
+            want = sh('git', 'subtree', 'split', '--prefix=Synapse_HUD', rev, cwd=self.proj)
+            self.assertEqual(self.ws.subtree_split(rev), want, rev)
+            if rev == revs[0]:
+                self.assertEqual(sh('git', 'rev-parse', 'main', cwd=self.proj), want)
+
 
 if __name__ == '__main__':
     unittest.main(failfast=True)
