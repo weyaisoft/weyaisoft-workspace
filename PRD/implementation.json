@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 116,
+  "revision": 117,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -37281,11 +37281,11 @@
     },
     {
       "id": "IMP-0104",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 15 section 4 step 3 (React): SignIn's password step, SignUp, the profile's sections, the admin page, and the three-browser cases",
       "description": "Builds: ARC-0104 for REQ-0170 and REQ-0171 (review 15 section 2, React). The mockups first: PRD/mockups/REQ-0170.html draws SignIn's password step, Forgot password? and the reset screens, and SignUp; PRD/mockups/REQ-0171.html draws UserProfile's Email address and Password sections, a Name section beside them (REQ-0177) and the admin user page's email block; the lead sets each requirement's mockup field, shows them to the owner and the build follows them. Then SignIn's password step and Forgot password? link, the reset screens, the SignUp component and its export, UserProfile's Email address section (the address with \"Change address\", its code step for the new address and the line saying other devices will be signed out, an offer to add one for a user with none, a state for removing the address, and \"This address belongs to another account. Sign in to that account instead, or use a different address.\" shown after the code) and its Password section (\"Set a password\" or \"Change password\" with the date, and for a turned-off password the line, the link to the reset and \"Set a new password\" in place), with a confirm-identity dialog that offers what the person has in this order, passkey, password, providers, email code, and never a turned-off password, and its Name section, which changes the display name through the route of ARC-0103 with no confirm-identity step and shows the route's plain message when a name is refused (empty, longer than 128 UTF-16 units, or holding a control character or a lone surrogate), the admin page's email account block, with \"password set\" and \"password turned off\" on the email account's row only, and the admin user list showing the address as the login of a user whose only account is an email one, \"No login\" only for a user with no account at all (the list's text is chosen in packages/react/src/admin, which this task changes), and the three-browser cases for sign-up, sign-in, reset and changing an address. Build order (review 15 section 4, REQ-0176): the spike IMP-0100, then IMP-0101 (gap 2) and IMP-0103 (gap 1), with IMP-0105 to IMP-0107 (gap 5) alongside because they touch provider files only. Depends on: IMP-0103, IMP-0102. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, PRD/mockups/REQ-0170.html (new), PRD/mockups/REQ-0171.html (new), docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react passes; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, security included, because it changes sign-in and password entry screens. Tests it writes: TST-0167, TST-0168, TST-0169. Review 15 section 5, the last seven parts, as the screens take them (ARC-0103, ARC-0104): the sign-in refusal stays the generic one with \"Forgot password?\" close by, since that is the way back for a turned-off password from the sign-in page; code sign-in is offered from the password step as \"Email me a code\" in the card's footer; the dialog's password method posts to /email/reverify/password and its email-code method to /email/reverify/code and /email/reverify/verify; the profile reads passwordSet, passwordChangedAt and passwordDisabled from GET /me, which the email account's entry alone carries; the password rule's bar follows publicConfig's password.minLength, that many segments with \"At least {minLength} characters\", and \"Checked for data breaches before it's saved\" shows only when password.breachCheck is true, the screens using 15 and no breach line when the member is absent. publicConfig's password member (ARC-0098) is built by its own small task before this one is briefed, and the screens read it; this task does not add it. The screens are run once with minLength 10 to see that the bar follows it.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -37403,7 +37403,28 @@
           "review_note": "Read REQ-0177 r3: the email section is called Email address. This item is changed in the same pass and was read against it."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/components/signUp.tsx",
+          "check": "pnpm test:react --bail 1 on the merged tree, 15 November 2026: 42 files, 2301 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/admin/index.ts",
+          "check": "pnpm test:core --bail 1 on the merged tree: 160 files, 4360 tests passed, 1 skipped",
+          "result": "pass"
+        },
+        {
+          "path": "examples/tanstack-convex/test/env-example.test.ts",
+          "check": "both examples' unit tests whole on the merged tree: 14 files, 107 tests and 3 files, 10 tests passed; pnpm test:local-backend: 5 files, 43 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/password.spec.ts",
+          "check": "run by reviewer A in a virtual machine on the Ubuntu server at 6610aee6, 15 November 2026: the Convex stack's password, email sign-in, passkeys and admin specs 15 of 15 in each of Chromium, Firefox and WebKit, and the Node stack's 7 of 7 in each",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -37420,6 +37441,10 @@
         {
           "revision": 4,
           "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the email section is singular; paragraphs 'Twelve readings', 'Five points found while the screens of gap 1 were drawn' and 'A change on a turned-off password sets a new one': the profile's sections and the dialog; the admin list's login and the cases name a change of address; the last seven parts of section 5 as the screens take them."
+        },
+        {
+          "revision": 5,
+          "summary": "Built on branch t3/email-password-react and merged into main on 15 November 2026 (merge commit 9e656122) after two security review loops (A on the whole diff, B on A's fixes; B changed one sentence of text, so the loop ended); ledger L1 to L7 closed except L6, which is triage. Built: SignIn's password step with Forgot password? and Email me a code, the exported SignUp, the reset screens, UserProfile's Name, Email address and Password sections, one confirm-identity dialog offering passkey, password, providers and email code (never a turned-off password), the admin page's email account with the password's state and the list's login text, a sign-up page and password sign-in in both examples, and the three-browser cases. Fixed in review: core's admin user route dropped passwordSet and passwordDisabled, which storage returned, so the admin page could not show the password's state (packages/core/src/admin/index.ts now passes the two booleans through on the email account only); the Convex example's deploy case and both examples' variable templates lacked EVO_AUTH_PASSWORD_PEPPER, which the examples need now that passwords are on (the template test had failed on main since IMP-0103 was merged, because that merge ran two of the example's test files and not all); the profile's Passkeys section confirmed identity only by passkey or provider, so a person who signs in only by email could not add or remove a passkey, and now uses the one dialog; the reset's code-sent sentence put an article before the app's name. The lead ran on the merged tree: the core and React packages whole, both examples' unit tests whole, the local backend suite, docs, snippets, lint and the exports check; all passed. The browser cases were run by reviewer A in a virtual machine on the Ubuntu server at commit 6610aee6, not rerun by the lead. Triage, not fixed: the opt-in screenshot spec (tests/acceptance/app/password-shots.spec.ts) fails when it runs after the other specs on the same stack, stopping at an Email me a code step, cause not confirmed; while the sign-up code step is open the password is held in memory so Send a new code can call /email/sign-up again, cleared on Back, on success and on unmount, judged not a hole by both reviewers because no route resends a sign-up code without the password; the admin list's state for a user with no account at all cannot be made through the app and is covered by a component test only; several screenshot states (too many attempts, a breached password, an address that is taken, a turned-off password, the minimum-length variants) are produced by the test answering for the server."
         }
       ]
     },
@@ -39777,11 +39802,11 @@
     },
     {
       "id": "TST-0167",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "SignIn's password step, SignUp, the profile's email address and password sections and the admin block in React",
       "description": "Layer: React's component tests. Proves: REQ-0170, REQ-0171 and REQ-0177 (ARC-0104). How: render SignIn with the password step and Forgot password?; render SignUp with a refused password; render UserProfile with the Email address and Password sections, the Name section and the confirm dialog, for a user with a password, one with none and one with a turned-off password; render the admin user page and its user list for a user with a password set, one turned off, one with none and one whose only account is an email one; render SignUp and the reset screens with publicConfig's password member at minLength 10 and absent. Passes when: the password step and SignUp show only when emailAuth says so; a refused password shows its reason; Forgot password? starts the reset screens; the profile's email section shows the address with Change address and a code step for the new address that says the other devices will be signed out, offers to add one when there is none, and removing the address says the same; the password section shows Set a password or Change password with the date, and for a turned-off password the line, the link to the reset and Set a new password in place; each action is behind the confirm-identity dialog, which offers passkey, password, providers, email code in that order and never a turned-off password; an address held by another user shows \"This address belongs to another account. Sign in to that account instead, or use a different address.\" after the code; the rule bar has minLength segments and says \"At least {minLength} characters\" (15 when the member is absent) and the breach line shows only when breachCheck is true; the admin page shows the email account and the password's state, on that row only, and never a hash, and the user list shows an email-only user's address as the login and \"No login\" only for a user with no account; UserProfile shows a Name section beside the other two, changing the name sends the new name and shows it, and an empty name is refused with its reason. Written by IMP-0104.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -39877,8 +39902,8 @@
         {
           "id": "IMP-0104",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0104 r4: the screens take the last seven parts of section 5. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0104 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "REQ-0177",
@@ -39887,7 +39912,18 @@
           "review_note": "Read REQ-0177 r3: the email section is called Email address. This item is changed in the same pass and was read against it."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/components/emailPassword.test.tsx",
+          "check": "pnpm test:react --bail 1 on the merged tree, 15 November 2026: 42 files, 2301 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/admin/emailAccount.test.tsx",
+          "check": "the same run",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39900,16 +39936,20 @@
         {
           "revision": 3,
           "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the cases name the singular email section, a turned-off password, the admin list and the rule bar; the profile, the dialog and the rule bar as ruled; the admin list's login; the title names the email address section in the singular."
+        },
+        {
+          "revision": 4,
+          "summary": "Written by IMP-0104 and run by the lead on the merged tree on 15 November 2026: the component tests of SignIn's password step, SignUp, the reset screens, the profile's Name, Email address and Password sections, the confirm-identity dialog (including a passkey added by a person who signs in only by email) and the admin page's email account passed."
         }
       ]
     },
     {
       "id": "TST-0168",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Email and password in three browsers: sign-up, sign-in, reset and changing an address",
       "description": "Layer: three-browser, on both example stacks, with the development mailbox page. Proves: REQ-0169, REQ-0170 and REQ-0171 end to end (ARC-0103, ARC-0104). How: in Chromium, Firefox and WebKit, sign up with an address and a password and enter the code from the mailbox page; sign out and sign in with the password; ask for a reset with a second browser context signed in, follow the code, choose a new password; in the profile confirm identity by password and by an emailed code, change the address with the code for the new one, and set a new password on a turned-off password; read the admin page and its user list. Passes when: each step ends signed in or with the stated result; the second context is signed out after the reset; the new address replaces the old one and the second context is signed out again; the admin page shows the email account with the password's state and no hash, and the user list shows the address as the login of an email-only user. Run by pnpm exec playwright test on its own spec files, in a VM on the Ubuntu server, never the whole suite. Written by IMP-0104.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -40011,8 +40051,8 @@
         {
           "id": "IMP-0104",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0104 r4: the screens take the last seven parts of section 5. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0104 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         },
         {
           "id": "TST-0164",
@@ -40021,7 +40061,18 @@
           "review_note": "Read TST-0164 r8: the checks of the last seven parts are added as built. This item is changed in the same pass and was read against it."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/password.spec.ts",
+          "check": "run by reviewer A in a virtual machine on the Ubuntu server, 15 November 2026: the Convex stack 15 of 15 in each engine",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-password.spec.ts",
+          "check": "the same run: the Node stack 7 of 7 in each engine",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -40030,6 +40081,10 @@
         {
           "revision": 2,
           "summary": "Records pass 33 (review 15 section 5, the last seven parts, the spec author's rulings of 15 November 2026, DEC-0001): the flow is a change of address with the confirm-identity methods; the passing condition for a change of address and the admin login; the title names changing an address."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0104. Run by reviewer A in a virtual machine on the Ubuntu server at commit 6610aee6 on 15 November 2026, in Chromium, Firefox and WebKit on both example stacks: sign-up with the code from the mailbox page, sign-out and sign-in with the password, a reset from another browser that signs the first one out, the profile's name, address and password changes with the dialog asking each time, a passkey added after confirming with the password, and the admin page showing the email account with the password's state; all passed. The later commit on the branch changed one sentence of text that no browser case reads. The lead did not rerun them."
         }
       ]
     },
@@ -40135,8 +40190,8 @@
         {
           "id": "IMP-0104",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Read IMP-0104 r4: the screens take the last seven parts of section 5. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0104 r5: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
