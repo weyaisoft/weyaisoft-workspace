@@ -58,6 +58,16 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/fleet_hook.sh\" python scripts/test_scope_guard.py",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "SessionEnd": [

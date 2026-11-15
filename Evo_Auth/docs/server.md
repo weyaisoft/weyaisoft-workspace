@@ -19,7 +19,9 @@ command -v node
 
 The last line must print `v26.3.0` or later, and nothing from `v27`. A machine's `node` on the path is often older, so section 10 names the Node binary by its full path.
 
-What this version does not have: new providers, email codes, passwords, MFA, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
+Signing in by an emailed code or link, and by a password, is core's too and works here as it does on Convex: `email.sender` is a function in the config, and the server's job runner sends the messages after the request has been answered (see [Email](email.md) and [Email and password](email-password.md)).
+
+What this version does not have: MFA, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
 
 ## 2. Install and set up
 
@@ -29,10 +31,10 @@ Nothing is on npm. The tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-server-
 npx evo-auth init --server
 ```
 
-It checks everything first and changes nothing if `evo-auth.config.ts`, `.env.example` or `evo-auth.server.mjs` already exists. Otherwise it writes `EVO_AUTH_SECRET` to `.env.local`, the config skeleton, `.env.example` and the server options file, then prints the install command with the server package in the place of the Convex one:
+It checks everything first and changes nothing if `evo-auth.config.ts`, `.env.example` or `evo-auth.server.mjs` already exists. Otherwise it writes `EVO_AUTH_SECRET` and `EVO_AUTH_PASSWORD_PEPPER` to `.env.local`, the config skeleton, `.env.example` and the server options file, then prints the install command with the server package in the place of the Convex one:
 
 ```
-Wrote EVO_AUTH_SECRET to .env.local (mode 0600; on Windows the mode does not restrict access).
+Wrote EVO_AUTH_SECRET and EVO_AUTH_PASSWORD_PEPPER to .env.local (mode 0600; on Windows the mode does not restrict access).
 Wrote evo-auth.config.ts.
 Wrote .env.example.
 Wrote evo-auth.server.mjs.
@@ -51,17 +53,19 @@ The server reads its secrets from environment variables and never from the optio
 | --- | --- |
 | `EVO_AUTH_SECRET` | always |
 | `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` | always |
-| `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` | for each provider in the config, with its id in upper case |
+| `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` | for each provider in the config, with its id in upper case. `apple()` reads `EVO_AUTH_APPLE_CLIENT_ID` and `EVO_AUTH_APPLE_PRIVATE_KEY`, and `x()` has the id `twitter` (see [Sign-in providers](providers.md#the-twelve-named-providers)) |
+| `EVO_AUTH_PASSWORD_PEPPER` | while `emailAuth.password` is on; see [Email and password](email-password.md#the-pepper) |
 | `EVO_AUTH_PROXY_SECRET` | when an app server in front uses `createAuthProxy`; see section 4 |
 | `EVO_AUTH_WEBHOOK_{ID}_SECRET` | for each webhook endpoint; see section 6 |
 | `EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS` | only while rotating a webhook secret |
 
-`evo-auth init` makes `EVO_AUTH_SECRET` and `evo-auth keys generate` makes the two key variables, both into `.env.local`; a provider's pair comes from the provider. Every name and rule is on the [generated reference](reference/configuration.md#environment-variables). `.env.example` lists the `EVO_AUTH_*` names of the config and not the webhook ones, so add those yourself.
+`evo-auth init` makes `EVO_AUTH_SECRET` and `EVO_AUTH_PASSWORD_PEPPER` and `evo-auth keys generate` makes the two key variables, both into `.env.local`; a provider's pair comes from the provider. Every name and rule is on the [generated reference](reference/configuration.md#environment-variables). `.env.example` lists the `EVO_AUTH_*` names of the config and not the webhook ones, so add those yourself.
 
 On a service, put the variables in a file only root can read, `/etc/evo-auth/evo-auth.env`, and let systemd load it (section 10). The signing key and the public key set are JSON, so wrap each of those two values in single quotes there. A systemd environment file strips unquoted double quotes:
 
 ```
 EVO_AUTH_SECRET=<from .env.local>
+EVO_AUTH_PASSWORD_PEPPER=<from .env.local, while passwords are on>
 EVO_AUTH_SIGNING_KEY='<from .env.local>'
 EVO_AUTH_PUBLIC_KEYS='<from .env.local>'
 EVO_AUTH_GITHUB_CLIENT_ID=<from the provider>
@@ -375,7 +379,7 @@ evo-auth-server migrate
 
 Before it changes anything it copies the file beside itself, named `<file>.pre-v<N>-<timestamp>.bak`, where `N` is the version the file had and the timestamp is UTC to the second, for example `auth.db.pre-v1-20261113T104512Z.bak`. A name already taken gets `-2`, `-3` and so on, and no existing file is replaced. All the steps then run in one transaction, so a step that fails leaves the file at its old version and the copy in place. It prints one line, either that the file is already current or the version it moved from and to and the copy's name. A file already at the current version is left alone.
 
-Schema version 1 is the only version so far, so no release has needed a migration yet; the step is there for the first that does.
+This release reads schema version 5. Version 4 adds the table of email challenges (the codes and links being waited for) and version 5 the table of passwords, so a file from before email sign-in is migrated by the first start or `evo-auth-server migrate` of a release with them. The steps are on [Upgrading](upgrading.md#the-standalone-servers-sqlite-file).
 
 A file a **newer** release wrote is refused, naming both versions, and nothing is changed: install the release that wrote it, or restore a backup. Run `migrate` with the server stopped: a migration that cannot get the file because another connection holds it is refused, with the file unchanged.
 
@@ -533,6 +537,8 @@ The server writes core's line format: `[evo-auth] <event>`, or `[evo-auth] <even
 | `runner.failed` | The runner's own transaction failed (renewing the lease, finding the next job). |
 | `job.cleanup_batch.failed` | A batch of the deletion chain failed. |
 | `job.sweep_rate_limits.failed`, `job.sweep_auth_events.failed`, `job.sweep_sessions.failed`, `job.sweep_auth_codes.failed` | An expired-row sweep failed. |
+| `job.sweep_email_challenges.failed` | A sweep of expired email challenges failed. |
+| `job.send_email_challenge.failed` | The email job failed before it saved the hashes of a code or link, so it runs again. A failed send is not this event: it is core's `email.send_failed`, and is not retried. |
 | `job.unknown.failed` | A stored job names an operation the runner does not know. |
 | `webhook.attempt_failed` | One delivery attempt was not answered with a `2xx`; another follows. |
 | `webhook.delivery_failed` | A delivery was given up and marked failed. |
@@ -549,6 +555,7 @@ A failing job is not given up. It runs again after 1 second, 5 seconds, 30 secon
 - **`backup`, `users` and `webhooks` open the file as the server does.** An older file is migrated first, with its copy beside it as in section 8, and a newer file is refused. Only `start` creates a missing file; the other commands refuse a path with no file. `check` only reads: it never migrates, and reports an older file as a problem.
 - **There is no container image.** Run it as a service as in section 10.
 - **There is no TLS in the server.** Caddy or nginx ends it (section 4).
+- **An email waiting to be sent can be lost in a crash.** The runner sends a code or link after the request has been answered, outside any transaction. A crash between saving the hashes and calling `email.sender` loses that one message, and the person presses "Send a new code". Nothing is sent twice. See [Email](email.md#limits-on-a-send).
 - **A clean-up that was waiting finishes after a restart.** Jobs are stored in the database in the same transaction as the change that scheduled them, so a deletion whose clean-up had not run is finished once the server starts again.
 
 ## The commands

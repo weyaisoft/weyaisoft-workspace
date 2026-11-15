@@ -7,11 +7,12 @@
 // demand (too many attempts, a breached password while the copy's breach check is off, an address that belongs to
 // another account, a password turned off after 100 failures) is given by the network layer; and the configuration
 // variants (a password-only app, a minimum of 10, the breach check off) rewrite the public config in the page the
-// server sent. The emails (REQ-0170 D1 to D6) are core's and are not shot here.
+// server sent. The emails (REQ-0170 D1 to D4 and D6) are shot as the example's development mailbox page shows them, in
+// its Email view; D5 (a password turned off) needs a hundred failed sign-ins and is not shot.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import type { Page, Route } from "@playwright/test";
+import type { BrowserContext, Page, Route } from "@playwright/test";
 
 import { clickWhenHydrated, expect, fakeUser, settle, signIn, test } from "./fixtures.js";
 import { askForEmail, emailOf, nameOf, otherCode, readMailbox, typeCode } from "./email-fixtures.js";
@@ -25,6 +26,8 @@ test.use({ viewport: { width: 1440, height: 900 }, actionTimeout: 60_000, naviga
 /** Waits until every transition and finite animation on the page has finished, then two frames. */
 async function still(page: Page): Promise<void> {
   await page.evaluate(async () => {
+    // A theme change starts its colour fades on the next frame: let that frame come before looking for them.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const finite = document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
     await Promise.all(finite.map((animation) => animation.finished.catch(() => undefined)));
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -130,6 +133,25 @@ async function confirmWithPassword(page: Page, password: string): Promise<void> 
 async function closeDialog(page: Page): Promise<void> {
   await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+}
+
+/**
+ * Opens the example's mailbox page in a page of its own, picks the newest message to `address` whose subject matches, in
+ * the Email view (the HTML part as it is received), and waits until the message is drawn. The caller shoots and closes.
+ */
+async function openMail(context: BrowserContext, address: string, subject: RegExp): Promise<Page> {
+  const mail = await context.newPage();
+  await mail.goto("/mailbox");
+  await expect(mail.getByRole("heading", { name: "Mailbox" })).toBeVisible();
+  await settle(mail);
+  const row = mail.getByRole("region", { name: "Emails" }).locator("button.mailbox-row").filter({ hasText: address }).filter({ hasText: subject }).first();
+  await expect(row).toBeVisible({ timeout: 30_000 });
+  await clickWhenHydrated(row);
+  await expect(row).toHaveAttribute("aria-current", "true");
+  await expect(mail.getByRole("tab", { name: "Email" })).toHaveAttribute("aria-selected", "true");
+  await expect(mail.frameLocator("iframe[title='The email as it is received']").locator("body")).toContainText(/\w/, { timeout: 30_000 });
+  await settle(mail);
+  return mail;
 }
 
 async function ownId(page: Page): Promise<string> {
@@ -438,6 +460,54 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
   await showSection(githubPage, "Email address");
   await shot(githubPage, "0171-B2", true);
 
+  // ---- REQ-0171: adding a passkey as a person whose only sign-in is an address and a password ----
+  const keyAddress = emailOf("shots-key", browserName);
+  const keyPassword = passwordOf("shots-key", browserName);
+  const keyed = await newContext();
+  await keyed.credentials.install();
+  const keyedPage = await keyed.newPage();
+  await signUp(keyedPage, keyed, keyAddress, keyPassword);
+  await keyedPage.goto("/profile");
+  await settle(keyedPage);
+  await showSection(keyedPage, "Passkeys");
+  await clickWhenHydrated(keyedPage.getByRole("button", { name: "Add a passkey" }));
+  const keyDialog = keyedPage.getByRole("dialog");
+  await expect(keyDialog.getByRole("button", { name: "Use your password" })).toBeVisible();
+  await shot(keyedPage, "0171-F1", true);
+  await keyDialog.getByRole("button", { name: "Use your password" }).click();
+  await keyDialog.getByLabel("Password", { exact: true }).fill(keyPassword);
+  await shot(keyedPage, "0171-F2");
+  await keyDialog.getByRole("button", { name: "Confirm", exact: true }).click();
+  await expect(keyDialog).toBeHidden({ timeout: 30_000 });
+  await expect(keyedPage.getByText("Confirmed with your password")).toBeVisible();
+  await showSection(keyedPage, "Passkeys");
+  await shot(keyedPage, "0171-F3", true);
+  await keyedPage.getByRole("button", { name: "Cancel" }).click();
+
+  // ---- REQ-0170: the emails, as the development mailbox page shows them in its Email view ----
+  // The notice to an address that already has an account: a sign-up with the address of the account made by code above.
+  const duplicate = await newContext();
+  const duplicatePage = await duplicate.newPage();
+  await duplicatePage.goto("/sign-up");
+  const duplicateField = duplicatePage.getByLabel("Email address");
+  await clickWhenHydrated(duplicateField);
+  await duplicateField.fill(codeOnly);
+  await duplicatePage.getByLabel("Password", { exact: true }).fill(passwordOf("shots-duplicate", browserName));
+  await duplicatePage.getByRole("button", { name: "Create account" }).click();
+  await expect(duplicatePage.getByRole("heading", { name: "Check your email" })).toBeVisible({ timeout: 30_000 });
+  const emails: readonly (readonly [string, string, RegExp])[] = [
+    ["0170-D1", address, /sign-up code/],
+    ["0170-D2", moved, /Confirm your email address/],
+    ["0170-D3", address, /Reset your .* password/],
+    ["0170-D4", codeOnly, /already exists/],
+    ["0170-D6", moved, /Confirm it.s you/],
+  ];
+  for (const [id, to, subject] of emails) {
+    const mail = await openMail(context, to, subject);
+    await shot(mail, id, true);
+    await mail.close();
+  }
+
   // ---- REQ-0171: the admin page ----
   const adminId = await ownId(page);
   for (const each of [page, codedPage, githubPage]) await each.goto("about:blank");
@@ -449,11 +519,13 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
     await shot(page, "0171-D4", true);
     await clickWhenHydrated(page.getByRole("row", { name: `Open ${named}` }));
     await expect(page.locator("[data-evo-accounts] li").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-evo-password-state="set"]')).toBeVisible();
     await shot(page, "0171-D1", true);
     await page.goto("/admin");
     await settle(page);
     await clickWhenHydrated(page.getByRole("row", { name: `Open ${nameOf(codeOnly)}` }));
     await expect(page.locator("[data-evo-accounts] li").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-evo-password-state="none"]')).toBeVisible();
     await shot(page, "0171-D2");
     const adminOff = await rewriteJson(page, "/admin/user", (body) => ({
       ...body,
@@ -463,6 +535,7 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
     await settle(page);
     await clickWhenHydrated(page.getByRole("row", { name: `Open ${named}` }));
     await expect(page.locator("[data-evo-accounts] li").first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-evo-password-state="off"]')).toBeVisible();
     await shot(page, "0171-D3");
     await adminOff();
   } finally {
