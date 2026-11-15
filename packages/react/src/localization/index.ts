@@ -158,7 +158,7 @@ export const defaultLocalization = Object.freeze({
   resetSend: "Send code",
   resetBack: "Back to sign in",
   resetChooseTitle: "Choose a new password",
-  resetCodeSent: "If {address} has a {app} account, we sent a code to it. It works for 10 minutes.",
+  resetCodeSent: "If {address} has an account with {app}, we sent a code to it. It works for 10 minutes.",
   resetCodeSentNoApp: "If {address} has an account here, we sent a code to it. It works for 10 minutes.",
   newPasswordLabel: "New password",
   savePassword: "Save password",
