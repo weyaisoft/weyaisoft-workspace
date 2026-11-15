@@ -84,15 +84,26 @@ class Draft {
   }
 }
 
-// What a step does, as the agent gives it.
-interface Step { do: string; capsule: string; value?: unknown; part?: string }
+// One end of a wire: a capsule's port, as {"capsule": id, "port": name}.
+interface End { capsule: string; port: string }
+function endOf(a: unknown, what: string): End {
+  const e = a as Json
+  if (!e || typeof e !== 'object') throw new Refused(`${what} is an object such as {"capsule": "blank.journal.when", "port": "out"}.`)
+  return { capsule: text(e.capsule, `${what}'s capsule`), port: text(e.port, `${what}'s port`) }
+}
+
+// What a step does, as the agent gives it: a set step takes a fixed value, or `from`, the port of a rule or trigger in
+// the same script whose output it sets.
+interface Step { do: string; capsule: string; value?: unknown; part?: string; from?: End }
 function stepOf(a: unknown): Step {
   const s = a as Json
   if (!s || typeof s !== 'object') throw new Refused('A step is an object such as {"do": "open", "capsule": "blank.page-1"}.')
   if (!['open', 'set', 'show', 'hide'].includes(s.do)) throw new Refused(`A step's do is open, set, show or hide, not ${JSON.stringify(s.do)}.`)
-  if (s.do === 'set' && !('value' in s)) throw new Refused('A set step needs the value to set.')
+  if (s.do === 'set' && ('value' in s) === (s.from !== undefined)) throw new Refused('A set step needs either the value to set or from, the port whose output it sets.')
+  if (s.from !== undefined && s.do !== 'set') throw new Refused('Only a set step takes from.')
   if (s.part !== undefined && !['value', 'shown'].includes(s.part)) throw new Refused(`A set step's part is value or shown, not ${JSON.stringify(s.part)}.`)
-  return { do: s.do, capsule: text(s.capsule, 'A step\'s capsule'), value: s.value, part: s.part }
+  return { do: s.do, capsule: text(s.capsule, 'A step\'s capsule'), value: s.value, part: s.part,
+    ...(s.from !== undefined ? { from: endOf(s.from, 'from') } : {}) }
 }
 
 const BOOL = { kind: 'bool' }
@@ -118,9 +129,11 @@ function variableFor(draft: Draft, target: Json, part: string | undefined): Json
   return variable
 }
 
-// The rules wired into a step of the script.
-const fedBy = (draft: Draft, scriptId: string, step: string): string[] =>
+// The constants a step owns: the const rules wired into it that addStep made for it (<step>.value...). A rule or trigger
+// that feeds it through `from` is the script's, so changing or removing the step leaves it.
+const ownConsts = (draft: Draft, scriptId: string, step: string): string[] =>
   (draft.get(scriptId)?.wires ?? []).filter((w: Json) => w.to?.capsule === step).map((w: Json) => w.from.capsule as string)
+    .filter((rule: string) => rule.startsWith(`${step}.value`) && opOf(draft.get(rule)).name === 'const')
 
 // An action step in `scriptId` and the const rule wired into it, replacing step `replacing` when given.
 function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
@@ -140,12 +153,14 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
     op = { name: 'set', variable: variable.id }
     port = 'value'; valueType = opOf(variable).value_type
     title = step.do === 'set' ? `set ${name}` : `${step.do} ${name}`
-    says = `Sets ${variable.id} to ${JSON.stringify(value)}${step.do === 'set' ? '' : `, so ${target.id} is ${step.do === 'show' ? 'shown' : 'hidden'}`}.`
+    const to = step.from ? `the ${step.from.port} of ${step.from.capsule}` : JSON.stringify(value)
+    says = `Sets ${variable.id} to ${to}${step.do === 'set' ? '' : `, so ${target.id} is ${step.do === 'show' ? 'shown' : 'hidden'}`}.`
   }
   const id = replacing?.id ?? draft.freeId(`${scriptId}.${slug(title)}`)
   const ports = step.do === 'open' ? [{ name: port, direction: 'in', value_type: valueType }] : undefined
   if (replacing) {
-    for (const rule of fedBy(draft, scriptId, id)) draft.drop(rule)
+    for (const rule of ownConsts(draft, scriptId, id)) draft.drop(rule)
+    draft.edit(scriptId, next => { next.wires = (next.wires ?? []).filter((w: Json) => w.to?.capsule !== id) })
     const step = draft.edit(id, next => {
       next.logic = { op }
       if (ports) next.ports = ports; else delete next.ports
@@ -155,6 +170,13 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
     if (step.text?.title_key) draft.text[step.text.title_key] = title
   } else {
     draft.add(id, 'step', home, title, says.slice(0, 160), `A step of ${scriptId}. ${says}`.slice(0, 1000), { logic: { op }, ...(ports ? { ports } : {}) })
+  }
+  // Fed from a port in the script: a wire, and no constant of its own.
+  if (step.from) {
+    const from = step.from
+    if (draft.get(from.capsule)?.home?.capsule !== scriptId) throw new Refused(`${from.capsule} isn't a rule or trigger of ${scriptId}, so its output can't feed this step.`)
+    draft.edit(scriptId, next => { next.wires = [...(next.wires ?? []), { from, to: { capsule: id, port } }] })
+    return id
   }
   const rule = draft.freeId(`${id}.value`)
   draft.add(rule, 'rule', home, `${title} value`, `The fixed ${port} the ${title} step takes.`.slice(0, 160),
@@ -218,10 +240,13 @@ async function addScript(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const draft = new Draft(world, options)
   const name = text(a.name, 'name')
-  if (!Array.isArray(a.steps) || !a.steps.length) throw new Refused('steps must list at least one step, such as [{"do": "open", "capsule": "blank.page-1"}].')
+  // No steps yet is allowed: a script whose steps set what its rules work out gets its rules (add_rule), then its steps.
+  if (!Array.isArray(a.steps)) throw new Refused('steps must list its steps, such as [{"do": "open", "capsule": "blank.page-1"}], or be [] to add them later.')
   const steps = a.steps.map(stepOf)
   const when = a.when as Json | undefined
-  const app = appOf(world, capsule(world, a.attach_to ?? when?.from ?? steps[0].capsule))
+  const owner = a.attach_to ?? when?.from ?? steps[0]?.capsule
+  if (owner === undefined) throw new Refused('A script with no steps and no when needs attach_to: a capsule in the app whose logic holds it.')
+  const app = appOf(world, capsule(world, owner))
   const id = draft.freeId(`${app.id.split('.')[0]}.${slug(name)}`)
   draft.add(id, 'script', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
     { logic: { op: { name: 'script', max_effects: 0 } }, flow: [] })
@@ -261,7 +286,7 @@ function logicPart(world: World, id: unknown) {
   const c = capsule(world, id)
   if (opOf(c).name === 'script') return { c, s: c }
   const s = world.capsules.get(c.home?.capsule)
-  if (opOf(s).name !== 'script' || c.type?.id !== 'step') throw new Refused(`${c.id} is neither a script nor one of a script's steps or triggers.`)
+  if (opOf(s).name !== 'script' || !['step', 'rule'].includes(c.type?.id)) throw new Refused(`${c.id} is neither a script nor one of a script's steps, triggers or rules.`)
   return { c, s: s! }
 }
 
@@ -272,6 +297,8 @@ async function changeLogic(store: Store, options: Options, a: Json) {
   let what: string
   if (c === s) {
     throw new Refused(`${c.id} is a script: change its steps and triggers by their ids, rename it with rename, or remove it with remove_logic.`)
+  } else if (c.type?.id === 'rule') {
+    throw new Refused(`${c.id} is a rule: remove it with remove_logic and add the one wanted with add_rule.`)
   } else if (opOf(c).name === 'trigger') {
     if (a.from === undefined && a.event === undefined) throw new Refused('Changing a trigger needs from, event or both.')
     const had = opOf(c)
@@ -293,19 +320,120 @@ async function removeLogic(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const draft = new Draft(world, options)
   const { c, s } = logicPart(world, a.capsule)
-  const removed = c === s ? [...draft.homedIn(s.id).map(x => x.id), s.id] : [c.id, ...fedBy(draft, s.id, c.id)]
+  const removed = c === s ? [...draft.homedIn(s.id).map(x => x.id), s.id] : [c.id, ...ownConsts(draft, s.id, c.id)]
   for (const gone of removed) draft.drop(gone)
   if (c !== s) rejoin(draft, s.id)
   const done = await send(store, world, options, 'remove_logic', c === s ? `Remove script ${titleOf(world, s)}` : `Remove ${titleOf(world, c)} from ${titleOf(world, s)}`, draft.change())
   return { ...done, removed }
 }
 
+// A value type as value-types.schema.json writes one, such as {"kind": "text", "max_bytes": 200, "format": "plain"}.
+const valueType = (v: unknown, what: string) => {
+  if (!v || typeof v !== 'object' || typeof (v as Json).kind !== 'string') throw new Refused(`${what} is a value type such as {"kind": "bool"} or {"kind": "text", "max_bytes": 200, "format": "plain"}.`)
+  return v as Json
+}
+
+// A variable in the logic of the app holding attach_to: a named, typed value with its starting value, read by bindings
+// and wires and changed by set steps. Its lifetime says how long a value set lasts: person keeps it in the store for
+// the person on every device and across reloads, device on this device, session until the page closes.
+async function addVariable(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const name = text(a.name, 'name')
+  const app = appOf(world, capsule(world, a.attach_to))
+  const type = valueType(a.value_type, 'value_type')
+  if (!('value' in a)) throw new Refused('value is required: the variable\'s starting value, of its value type.')
+  const id = draft.freeId(`${app.id.split('.')[0]}.${slug(name)}`)
+  draft.add(id, 'variable', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20), {
+    logic: { op: { name: 'variable', value_type: type, value: a.value, lifetime: a.lifetime ?? 'person', audience: a.audience ?? 'shared' } },
+    ports: [{ name: 'value', direction: 'out', value_type: type }] })
+  const done = await send(store, world, options, 'add_variable', `Add variable "${name}" to ${titleOf(world, app)}`, draft.change())
+  return { ...done, variable: id }
+}
+
+// A capsule's port bound to a variable, so it reads that variable's value: a table's rows, a chart's rows, a control's or
+// input's value, whether it is shown, or a rule's input. A drawn capsule declares the port, in, of the variable's value
+// type; a rule's ports come from its op. variable null takes the binding (and a drawn capsule's port) away.
+async function bind(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const c = capsule(world, a.capsule)
+  const port = text(a.port, 'port')
+  if (!('variable' in a)) throw new Refused('variable is required: the variable the port reads, or null to unbind it.')
+  const logicNode = !!opOf(c).name
+  let what: string
+  if (a.variable === null) {
+    if (!(c.bindings ?? []).some((b: Json) => b.port === port)) throw new Refused(`${c.id}'s port ${port} isn't bound.`)
+    draft.edit(c.id, next => {
+      next.bindings = (next.bindings ?? []).filter((b: Json) => b.port !== port)
+      if (!next.bindings.length) delete next.bindings
+      if (!logicNode) { next.ports = (next.ports ?? []).filter((p: Json) => p.name !== port); if (!next.ports.length) delete next.ports }
+    })
+    what = `Unbind ${port} of ${titleOf(world, c)}`
+  } else {
+    const variable = capsule(world, a.variable)
+    if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable; add_variable makes one.`)
+    draft.edit(c.id, next => {
+      if (!logicNode) next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== port), { name: port, direction: 'in', value_type: opOf(variable).value_type }]
+      next.bindings = [...(next.bindings ?? []).filter((b: Json) => b.port !== port), { port, source: { kind: 'variable', ref: variable.id } }]
+    })
+    what = `Bind ${port} of ${titleOf(world, c)} to ${titleOf(world, variable)}`
+  }
+  const done = await send(store, world, options, 'bind', what, draft.change())
+  return { ...done, capsule: c.id, port }
+}
+
+// A wire inside a script, from a port of a rule or trigger to a port of a rule or step, both the script's.
+function wired(draft: Draft, scriptId: string, from: End, to: End) {
+  for (const end of [from, to]) {
+    if (draft.get(end.capsule)?.home?.capsule !== scriptId) throw new Refused(`${end.capsule} isn't in ${scriptId}, so a wire there can't reach it.`)
+  }
+  return { from, to }
+}
+
+// A rule in a script: one op of the logic engine (record_make, records_put, math, compare, clock, format...), its inputs
+// bound to variables (bind) or wired from rules and triggers in the same script (inputs), its output read by a set
+// step's from or another rule's input.
+async function addRule(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const s = script(world, a.script)
+  const name = text(a.name, 'name')
+  const op = a.op as Json
+  if (!op || typeof op !== 'object' || typeof op.name !== 'string') throw new Refused('op is the rule\'s op, such as {"name": "clock"} or {"name": "math", "fn": "add"}.')
+  const id = draft.freeId(`${s.id}.${slug(name)}`)
+  const bindings = Object.entries((a.bind ?? {}) as Record<string, unknown>).map(([port, ref]) => {
+    const variable = capsule(world, ref)
+    if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable, so ${port} can't be bound to it.`)
+    return { port, source: { kind: 'variable', ref: variable.id } }
+  })
+  draft.add(id, 'rule', { capsule: s.id, host: 'steps' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
+    { logic: { op }, ...(bindings.length ? { bindings } : {}) })
+  const wires = Object.entries((a.inputs ?? {}) as Record<string, unknown>).map(([port, from]) => wired(draft, s.id, endOf(from, `inputs.${port}`), { capsule: id, port }))
+  if (wires.length) draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
+  const done = await send(store, world, options, 'add_rule', `Add rule "${name}" (${op.name}) to ${titleOf(world, s)}`, draft.change())
+  return { ...done, rule: id }
+}
+
+async function wire(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const s = script(world, a.script)
+  const w = wired(draft, s.id, endOf(a.from, 'from'), endOf(a.to, 'to'))
+  // A port takes one wire: a new one into it replaces the old.
+  draft.edit(s.id, next => { next.wires = [...(next.wires ?? []).filter((x: Json) => !(x.to?.capsule === w.to.capsule && x.to?.port === w.to.port)), w] })
+  const done = await send(store, world, options, 'wire', `Wire ${w.from.capsule}/${w.from.port} into ${w.to.capsule}/${w.to.port}`, draft.change())
+  return { ...done, script: s.id }
+}
+
 const id = { type: 'string', description: 'A capsule id, such as blank.app-1.' }
+const END = { type: 'object', required: ['capsule', 'port'], description: 'A port of a capsule.', properties: { capsule: { type: 'string' }, port: { type: 'string' } } }
 const STEP = { type: 'object', required: ['do', 'capsule'], description: 'What one step does when the script runs.', properties: {
   do: { enum: ['open', 'set', 'show', 'hide'], description: 'open: open the capsule (a page is shown, anything else focused); set: give it a value; show or hide: make it shown or hidden.' },
   capsule: { type: 'string', description: 'The capsule acted on: the page to open, the capsule (or variable) whose value is set, or the one shown or hidden.' },
   value: { description: 'set only: the value, of the variable\'s value type.' },
-  part: { enum: ['value', 'shown'], description: 'set only: value (default) sets the variable itself, or the one bound to the capsule\'s value port; shown sets whether it is shown.' } } }
+  part: { enum: ['value', 'shown'], description: 'set only: value (default) sets the variable itself, or the one bound to the capsule\'s value port; shown sets whether it is shown.' },
+  from: { ...END, description: 'set only, in place of value: the port of a rule or trigger in the same script whose output is set, such as {"capsule": "blank.journal.added", "port": "out"}.' } } }
 const FROM = { type: 'string', description: 'The capsule the press or event comes from.' }
 const EVENT = { type: 'string', description: `A catalogued event the capsule raises (default ${PRESS}: a click, tap or Enter on it), such as input.text.` }
 const BEFORE = { type: 'string', description: 'The step it goes before (default: last).' }
@@ -317,7 +445,7 @@ export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json
     inputSchema: { type: 'object', required: ['name', 'intent', 'description', 'steps'], properties: {
       name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
       description: { type: 'string', description: '20 to 1000 characters: what it does.' },
-      steps: { type: 'array', items: STEP, minItems: 1 },
+      steps: { type: 'array', items: STEP, description: 'Its steps in order; [] to add them after its rules (add_rule, then add_step with from).' },
       when: { type: 'object', required: ['from'], description: 'What starts it.', properties: { from: FROM, event: EVENT } }, attach_to: id } } },
   { name: 'add_trigger', run: addTriggerTool,
     description: `Start a script on a press on a capsule (event ${PRESS}, the default) or another catalogued event the capsule raises. A script can have several triggers; each runs its steps from the first.`,
@@ -325,13 +453,38 @@ export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json
   { name: 'add_step', run: (store, options, a) => stepInto(store, options, a, stepOf(a.step), 'add_step'),
     description: 'Add a step to a script, last or before one of its steps: open a capsule, set a value, show or hide a capsule.',
     inputSchema: { type: 'object', required: ['script', 'step'], properties: { script: id, step: STEP, before: BEFORE } } },
-  { name: 'set_value', run: (store, options, a) => stepInto(store, options, a, stepOf({ do: 'set', capsule: a.capsule, value: a.value, part: a.part }), 'set_value'),
-    description: 'Add a step to a script that sets a value when it runs: a variable, the variable a capsule\'s value port is bound to, or (part shown) whether a capsule is shown.',
-    inputSchema: { type: 'object', required: ['script', 'capsule', 'value'], properties: { script: id, capsule: id, value: STEP.properties.value, part: STEP.properties.part, before: BEFORE } } },
+  { name: 'set_value', run: (store, options, a) => stepInto(store, options, a, stepOf({ do: 'set', capsule: a.capsule, part: a.part,
+      ...('value' in a ? { value: a.value } : {}), ...(a.from !== undefined ? { from: a.from } : {}) }), 'set_value'),
+    description: 'Add a step to a script that sets a value when it runs: a variable, the variable a capsule\'s value port is bound to, or (part shown) whether a capsule is shown; to a fixed value, or from the output of a rule or trigger in the script.',
+    inputSchema: { type: 'object', required: ['script', 'capsule'], properties: { script: id, capsule: id, value: STEP.properties.value, from: STEP.properties.from, part: STEP.properties.part, before: BEFORE } } },
   { name: 'change_logic', run: changeLogic,
     description: 'Change one of a script\'s steps (give step, as add_step takes it) or triggers (give from, event or both).',
     inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id, step: STEP, from: FROM, event: EVENT } } },
   { name: 'remove_logic', run: removeLogic,
-    description: 'Remove a script with all its steps, or one step or trigger from its script (the steps around it are joined up).',
+    description: 'Remove a script with all its steps, or one step, trigger or rule from its script (the steps around it are joined up, and wires to a rule go with it).',
     inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id } } },
+  { name: 'add_variable', run: addVariable,
+    description: 'Add a variable to the logic of the app holding attach_to: a named, typed value with a starting value, such as a list of records a table shows. bind reads it into a capsule\'s port; set steps change it. lifetime person (default) keeps what is set in the store for the person, across reloads and devices; device keeps it on this device; session until the page closes.',
+    inputSchema: { type: 'object', required: ['attach_to', 'name', 'intent', 'description', 'value_type', 'value'], properties: { attach_to: id,
+      name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
+      description: { type: 'string', description: '20 to 1000 characters: what it holds.' },
+      value_type: { type: 'object', description: 'Its value type, such as {"kind": "bool"}, {"kind": "decimal", "unit": "none"} or {"kind": "list", "item": {"kind": "object", "fields": {...}, "required": [...]}, "max_items": 200}.' },
+      value: { description: 'Its starting value, of its value type.' },
+      lifetime: { enum: ['person', 'device', 'session'], description: 'How long a value set lasts (default person).' },
+      audience: { enum: ['shared', 'local'], description: 'shared (default): every capsule reading it sees one value.' } } } },
+  { name: 'bind', run: bind,
+    description: 'Bind a capsule\'s port to a variable, so it reads that value: a table\'s or chart\'s rows, a control\'s or input\'s value, shown (whether it is drawn), or a rule\'s input. A drawn capsule gets the port, of the variable\'s value type. variable null unbinds it.',
+    inputSchema: { type: 'object', required: ['capsule', 'port', 'variable'], properties: { capsule: id, port: { type: 'string', description: 'Such as rows, value or shown.' },
+      variable: { type: ['string', 'null'], description: 'The variable\'s id, or null to unbind.' } } } },
+  { name: 'add_rule', run: addRule,
+    description: 'Add a rule to a script: one op of the logic engine, such as clock (now), math, compare, record_make (a record from its field inputs), records_put (a list with a record put by its key) or format. Its inputs read variables (bind) or the outputs of rules and triggers in the script (inputs); a set step\'s from or another rule reads its output (port out). The compiler checks every port.',
+    inputSchema: { type: 'object', required: ['script', 'name', 'intent', 'description', 'op'], properties: { script: id,
+      name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
+      description: { type: 'string', description: '20 to 1000 characters: what it works out.' },
+      op: { type: 'object', description: 'The op with its params, such as {"name": "records_put", "value_type": {...}, "key": "id"}.' },
+      bind: { type: 'object', description: 'Input ports bound to variables, such as {"items": "blank.journal"}.' },
+      inputs: { type: 'object', description: 'Input ports wired from ports in the script, such as {"note": {"capsule": "blank.save.on-blank-note", "port": "value"}}.' } } } },
+  { name: 'wire', run: wire,
+    description: 'Wire a port of a rule or trigger into a port of a rule or step in the same script; a port takes one wire, so this replaces any wire already into it.',
+    inputSchema: { type: 'object', required: ['script', 'from', 'to'], properties: { script: id, from: END, to: END } } },
 ]
