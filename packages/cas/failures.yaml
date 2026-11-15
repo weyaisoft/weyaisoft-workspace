@@ -451,3 +451,11 @@ failures:
     status: closed
     fix: 'PR 713: cas.py --export writes the built capsules, text and themes as a seed folder, and --world NAME opens a world by name'
     test: {file: scripts/tests/test_dev_store.py, name: test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back}
+  - id: FAIL-0056
+    date: '2026-11-15'
+    kind: platform_code
+    what_failed: 'Every store save made the app throw away its running logic and start fresh, because the store re-sends the compiled image with only the world revision changed and the app counted that as a new app; a cache or any held value was lost on each update.'
+    concerns: {code: app/src/capsule-machines.ts}
+    status: closed
+    fix: 'PR 727: the same-app check ignores the world revision, and the resolved-settings cache resets only when the image content or the profile changes'
+    test: {file: app/src/bar-runtime.test.tsx, name: 'the same image re-emitted keeps the machines; a machine name or a paused program opens a session'}

@@ -746,3 +746,39 @@ test('two pages on one device wake a script timer once between them', async () =
     expect([one.status(POT), one.input(POTS_CHIP, 'value')]).toEqual(['Ready. Pour it now.', '1'])
   } finally { one.close(); two.close() }
 })
+
+// BRN-0120: Wholesale's roaster probe reads the probe's world variable through a cache. A program with a cache runs on the
+// wall clock, stepped each second, so through a gap in the feed (the variable holds none) it shows the last reading,
+// marked as the last one, until that is 30 seconds old, then says there is no reading; a new reading shows again.
+test('the roaster probe keeps its last reading through a gap in the feed for 30 seconds, then says there is none', () => {
+  const PROBE = 'cas.pages.wholesale.probe', READING = `${PROBE}.reading`
+  const { lasting, host } = page(deviceStorage()), machines = startCapsuleMachines(runtime, cas, 'en-GB', cas, {}, host)
+  let revision = 0
+  // The probe's feed writes the world value, and the page takes the store's new rows, as a live update does.
+  const feed = value => {
+    revision++
+    lasting.adopt({ address: { store: 'http://store.test', db: 'capsuleer', profile: 'ann' }, revision, rows: [],
+      lasting: [{ variable: READING, value, revision }], refresh: async () => undefined })
+    machines.retake()
+  }
+  const stale = 'No reading from the roaster probe in the last 30 seconds. Check the probe.'
+  try {
+    expect(timedPrograms(cas).get(PROBE)).toBe(1000)
+    const stop = machines.watch(PROBE, () => {})
+    expect(machines.status(PROBE)).toBe(stale)
+    feed('212.5')
+    vi.advanceTimersByTime(1000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 212.5 °C')
+    feed(null)
+    vi.advanceTimersByTime(1000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 212.5 °C, the last reading: the probe has gone quiet')
+    vi.advanceTimersByTime(27_000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 212.5 °C, the last reading: the probe has gone quiet')
+    vi.advanceTimersByTime(3000)
+    expect(machines.status(PROBE)).toBe(stale)
+    feed('208')
+    vi.advanceTimersByTime(1000)
+    expect(machines.status(PROBE)).toBe('Roaster drum 208 °C')
+    stop()
+  } finally { machines.close() }
+})

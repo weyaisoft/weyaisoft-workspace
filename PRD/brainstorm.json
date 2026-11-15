@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0001",
- "revision": 5,
+ "revision": 6,
  "document": "brainstorm",
  "status": "draft",
  "title": "Brainstorm",
@@ -417,7 +417,7 @@
   },
   {
    "id": "BRN-0120",
-   "revision": 1,
+   "revision": 2,
    "kind": "idea",
    "title": "Capsule caches",
    "description": "Archived as BRN-0020 (kind product_idea). owner asked about capsule caches. Decided with WWUD - a cache op in logic that rides out a data blip by keeping the last known value up to a maximum age; caching a capsule's resolved settings in the app, keyed by revisions, never as stored copies in the Fork; and no separate library cache, since reuse by reference (BRN-0010) already gives one.",
@@ -430,9 +430,24 @@
     {
      "revision": 1,
      "summary": "Restored from archive/planning/PRD/brainstorm.yaml, where it was BRN-0020 at revision 1 with status accepted, after the brainstorm audit of 2026-11-14. Numbers are the archived ones plus 100 because the Fleet kit owns BRN-0001 and BRN-0002."
+    },
+    {
+     "revision": 2,
+     "summary": "Evidence added. (1) Wholesale's Roaster probe (packages/cas/frame/pages.wholesale.probe*.json, words in text.en-GB.json) reads the probe's world variable through a cache with max_age_ms 30000; the app steps a program with a cache each second on the wall clock (app/src/capsule-machines.ts), so through a gap in the feed it shows the last reading, marked as such, and after 30 seconds says there is no reading. Seen in CAS at 1440x900. (2) The live store keeps each capsule's settings as the stored values resolve them between updates, keyed by those values' revisions (and values), in the app only (app/src/store.ts resolvedSettings): what it draws equals withStoredValues; one update over 2101 stored values on CAS's 1055 capsules took a median 26.4 ms before and 1.5 ms after. (3) needs nothing new."
     }
    ],
-   "evidence": []
+   "evidence": [
+    {
+     "path": "app/capsule-machines.test.mjs",
+     "check": "npm test -- capsule-machines.test.mjs -t 'roaster probe'",
+     "result": "pass"
+    },
+    {
+     "path": "app/src/resolved-settings.test.ts",
+     "check": "npm test -- src/resolved-settings.test.ts",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "BRN-0121",
