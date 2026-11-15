@@ -34,12 +34,13 @@ export interface World {
   text: Map<string, string>
   types: Map<string, Json>
   settings: Map<string, Json>
+  themes: Map<string, Json>
 }
 
 // The world as the store gives it (client_world): its revision and every document, materialised from its rows.
 export async function readWorld(store: Store): Promise<World> {
   const reply = JSON.parse(await store.query('client_world', { profile: null }) as string) as { world_revision: number; documents: [string, string][] }
-  const world: World = { revision: reply.world_revision, capsules: new Map(), text: new Map(), types: new Map(), settings: new Map() }
+  const world: World = { revision: reply.world_revision, capsules: new Map(), text: new Map(), types: new Map(), settings: new Map(), themes: new Map() }
   for (const [, source] of reply.documents) {
     const doc = JSON.parse(source)
     if (!doc || typeof doc !== 'object') continue
@@ -50,6 +51,8 @@ export async function readWorld(store: Store): Promise<World> {
     if (doc.schema === 'capsuleer/text@1' && doc.locale === LOCALE) for (const [k, v] of Object.entries(doc.entries ?? {})) world.text.set(k, v as string)
     if (doc.schema === 'capsuleer/package@1') for (const [k, v] of Object.entries(doc.text ?? {})) world.text.set(k, v as string)
     if (doc.schema === 'capsuleer/setting-catalogue@1') for (const s of doc.settings ?? []) world.settings.set(s.id, s)
+    // A theme saved at a newer version comes later in the world's documents, so the last one read is the held one.
+    if (doc.schema === 'capsuleer/theme@1' && (world.themes.get(doc.id)?.version ?? 0) <= doc.version) world.themes.set(doc.id, doc)
   }
   return world
 }
@@ -115,7 +118,7 @@ export const text = (s: unknown, what: string, min = 1) => {
   return s.trim()
 }
 
-export interface Change { put?: Json[]; delete?: Json[]; text?: Record<string, string> }
+export interface Change { put?: Json[]; delete?: Json[]; text?: Record<string, string>; themes?: Json[] }
 // One complete change set made by the agent at the world's revision, sent through apply_change_set. A refusal is the
 // compiler's reasons in words; nothing is written.
 export async function send(store: Store, world: World, options: Options, op: string, intent: string, change: Change) {
@@ -123,6 +126,7 @@ export async function send(store: Store, world: World, options: Options, op: str
     schema: 'capsuleer/change-set@1', id: `agent.${op}`, made_by: { kind: 'agent', id: options.agent }, intent,
     base_world_revision: world.revision, check_only: false, put: change.put ?? [], delete: change.delete ?? [],
     text: change.text && Object.keys(change.text).length ? { [LOCALE]: change.text } : {},
+    ...(change.themes?.length ? { themes: change.themes } : {}),
   }
   try {
     await store.mutation('apply_change_set', { name: `agent.${op}`, change_set: JSON.stringify(set) })
@@ -158,6 +162,13 @@ async function create(store: Store, options: Options, a: Json) {
     home: { capsule: parent.id, host },
   }
   if (a.settings && Object.keys(a.settings).length) body.values = a.settings
+  // A member of the parent's family standing for a page: a tab so made is a navigation entry, choosing that page when
+  // pressed and drawn as chosen while it shows (src/frame.tsx pageTab), as CAS's own navigation is made.
+  if (a.stands_for !== undefined) {
+    const page = capsule(world, a.stands_for)
+    if (world.types.get(page.type?.id)?.renderer !== 'page') throw new Refused(`${page.id} isn't a page, so nothing can stand for it as a navigation entry.`)
+    body.family = { of: parent.id, binding: { kind: 'record', key: page.id } }
+  }
   const done = await send(store, world, options, 'create', `Create ${type!.id} "${name}" in ${titleOf(world, parent)}`,
     { put: [{ capsule: body, replaces_revision: null }], text: { [titleKey]: name } })
   return { ...done, capsule: id, host }
@@ -253,6 +264,34 @@ async function remove(store: Store, options: Options, a: Json) {
   return { ...done, deleted: gone.map(g => g.id) }
 }
 
+// A text entry of a capsule's own, <capsule>.<name>, for what its content props name by key: a table's or chart's column
+// labels (label_keys), a chip's choices, a format rule's template. Changed in place when it is already there.
+async function setText(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const c = capsule(world, a.capsule)
+  const name = text(a.name, 'name')
+  if (!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/.test(name)) throw new Refused('name is lower-case words joined by _ or ., such as label.note.')
+  const key = `${c.id}.${name}`
+  const value = text(a.value, 'value')
+  const done = await send(store, world, options, 'set_text', `${world.text.has(key) ? 'Change' : 'Add'} text ${key} of ${titleOf(world, c)}`, { text: { [key]: value } })
+  return { ...done, key }
+}
+
+// A theme of the agent's own: every token the world's light theme has, of the same kinds, some taken from the theme
+// it is based on when it names one; saved at the next version when the world already holds it. The store refuses an
+// id CAS ships, and the compiler checks contrast. Set appearance.theme on an app to its id to use it.
+async function addTheme(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const id = text(a.id, 'id')
+  const label = text(a.label, 'label')
+  if (!a.tokens || typeof a.tokens !== 'object') throw new Refused('tokens is a map of token name to {"kind", "value"}, such as {"accent": {"kind": "colour", "value": "#2f6b4f"}}.')
+  const held = world.themes.get(id)
+  const theme: Json = { schema: 'capsuleer/theme@1', id, version: (held?.version ?? 0) + 1, label_key: held?.label_key ?? `theme.${id}`,
+    ...(a.colour_scheme !== undefined ? { colour_scheme: a.colour_scheme } : {}), ...(a.based_on !== undefined ? { based_on: a.based_on } : {}), tokens: a.tokens }
+  const done = await send(store, world, options, 'add_theme', `${held ? 'Change' : 'Add'} theme "${label}"`, { themes: [theme], text: { [theme.label_key]: label } })
+  return { ...done, theme: id, version: theme.version }
+}
+
 interface Entry { revision: number; name: string; made_by: { kind: string; id: string }; intent: string }
 async function undo(store: Store, options: Options) {
   const entries = await store.query('history', { limit: 1000, person: null }) as Entry[]
@@ -302,6 +341,7 @@ export const TOOLS: { name: string; description: string; inputSchema: Json; run:
       description: { type: 'string', description: '20 to 1000 characters: what it does and how it behaves.' },
       host: { type: 'string', description: 'Which of the parent\'s hosts holds it (default: the first that accepts its type).' },
       settings: { type: 'object', description: 'Catalogue settings it starts with, by id, such as {"layout.weight": 2}.' },
+      stands_for: { type: 'string', description: 'A page it stands for, making it a navigation entry of its parent (a tab in a bar, say): pressing it shows that page, and it is drawn as chosen while the page shows.' },
       id: { type: 'string', description: 'Its id (default: made from the parent\'s first segment and the name).' } } } },
   { name: 'rename', run: rename, description: 'Rename a capsule: change its title text.',
     inputSchema: { type: 'object', required: ['capsule', 'name'], properties: { capsule: id, name: { type: 'string' } } } },
@@ -320,6 +360,18 @@ export const TOOLS: { name: string; description: string; inputSchema: Json; run:
   { name: 'list_types', run: listTypes,
     description: 'The drawable types this world offers, with their hosts and parts; with a type, the settings it takes, each with its label and help (what it does), value type, default and whether it is locked.',
     inputSchema: { type: 'object', properties: { type: { type: 'string' } } } },
+  { name: 'set_text', run: setText,
+    description: 'Add or change a text entry of a capsule\'s own, <capsule>.<name>, and return its key: for content props that name text by key, such as a table\'s or chart\'s label_keys ({"note": "<key>"}) or a format rule\'s template.',
+    inputSchema: { type: 'object', required: ['capsule', 'name', 'value'], properties: { capsule: id,
+      name: { type: 'string', description: 'Lower-case words joined by _ or ., such as label.note.' }, value: { type: 'string', description: 'The text people see.' } } } },
+  { name: 'add_theme', run: addTheme,
+    description: 'Add a theme of your own, or change one you added (it is saved at its next version): its tokens are the colours, sizes, fonts, shadow, shape, density and wallpaper every capsule\'s design parts refer to. It needs every token the light theme has (surface, surface_2, text, text_2, line_2, accent, warning, gain, loss, radius, pad, body_font, title_size, panel_shadow, attention), of the same kinds, unless based_on names a theme to take the rest from; wallpaper, density and shape are optional. The compiler checks contrast. Then set_setting appearance.theme on the app to its id.',
+    inputSchema: { type: 'object', required: ['id', 'label', 'tokens'], properties: {
+      id: { type: 'string', description: 'Its id: lower case, not one CAS ships (light, dark, market, steeped).' },
+      label: { type: 'string', description: 'Its name, as people see it in Settings.' },
+      colour_scheme: { enum: ['light', 'dark'] },
+      based_on: { type: 'string', description: 'A held theme that gives it each token it doesn\'t declare.' },
+      tokens: { type: 'object', description: 'Token name to {"kind", "value"}: colour "#rrggbb", px 0-400, font inter|system|serif|mono, font_size 8-72, shadow none|standard|deep|glow, animation, wallpaper none|dots|grid|wash, density compact|comfortable|spacious, shape rounded|square|squircle|bevel|notch|scoop.' } } } },
   ...SIGHT_TOOLS,
   ...LOGIC_TOOLS,
 ]
