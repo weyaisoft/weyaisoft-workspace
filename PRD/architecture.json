@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 59,
+  "revision": 60,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -665,8 +665,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0010 r10: the vat claim, its 17 bytes and the 1,141-byte worst case; REQ-0187 states it. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0010 r11 (records pass 35): a reverification changes vat, so subscribed Convex queries re-run once. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0012",
@@ -2647,8 +2647,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item's own text is unaffected."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         }
       ],
       "history": [
@@ -3214,8 +3214,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         }
       ],
       "history": [
@@ -4687,8 +4687,8 @@
         {
           "id": "REQ-0010",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read REQ-0010 r10: the vat claim, its 17 bytes and the 1,141-byte worst case; REQ-0187 states it. This item's own text is unaffected."
+          "reviewed_revision": 11,
+          "review_note": "Read REQ-0010 r11 (records pass 35): a reverification changes vat, so subscribed Convex queries re-run once. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0004",
@@ -5295,10 +5295,10 @@
     },
     {
       "id": "ARC-0037",
-      "revision": 13,
+      "revision": 14,
       "kind": "component",
       "title": "Reverification",
-      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and now minus it is within reverification.maxAgeSeconds (default 600), read from the session row, never from a token claim, so no claim changes and Convex queries do not re-run. Otherwise it returns 403 reverification_required and changes nothing. Reverifying: the UI navigates to GET {basePath}/{provider}/start?intent=reverify&redirect=<relative path>. start runs the reverifyStart operation (ARC-0005, ARC-0008) with the session id in uat and the candidates whose MAC the handler verified (ARC-0032); with no valid candidate start makes no storage call and refuses (review 7 ruling B). It accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window, for the session named in uat; any valid superseded token is reuse and revokes the session, even beside a live one (ARC-0008, review 7 ruling A), and with no live session it refuses. This read rotates and issues nothing. start seals intent reverify and the sessionId into the oauth cookie (ARC-0035; a plain start seals intent signin with a null sessionId), and, when the oauth cookie holds the hub's pending rerun for the same way back, its start time (ARC-0035, ARC-0051) and adds prompt=select_account to the authorize URL, so the round trip is not completely silent. The callback runs the normal state and PKCE checks, then the reverify operation: the provider account must be one already linked to that session's user, or the callback refuses and the session is untouched; the session must still be live; then lastVerifiedAt and lastActiveAt become now and reverified is recorded. Only this flow sets lastVerifiedAt to a time, and the sealed intent reverify shows the authorize request carried prompt=select_account; the link flow (linkAccount, ARC-0048) reads it and clears it after a completed link, so one reverification covers one link (review 11 section F point 2), and nothing else writes it; a new session starts with it unset (ARC-0008), so a session fresh from sign-in is refused (review 4 ruling 2). The session is neither replaced nor revoked, no session is created, no token is issued and only the oauth cookie is cleared before the redirect to the sealed path; after a reverification the hub's authorize started, the callback instead sets the oauth cookie to that pending rerun sealed again, whatever the outcome, so authorize can decide from the session's sign-in time whether the rerun happened (review 12 section 10 point 6; ARC-0035, ARC-0051). Any mismatch refuses with no change. The UI then asks for one more confirm click before it retries the delete (ARC-0018). Reverification guards account deletion and, from review 11, Connect account, unlinking (ARC-0048) and the admin ban, unban and delete (ARC-0046), each through this same flow and confirm click; review 1 named deletion only; deleteUser from server code is not gated. With GitHub, a user who has already authorised the app and is signed in to GitHub is sent straight back after choosing the account, so reverification proves control of the GitHub session rather than fresh entry of a password; the security model says so. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it, and the security model says that too. Review 11 A7: the provider is asked to reauthenticate in its own way (github() prompt=select_account, oidc() prompt=login and max_age=0, oauth2() nothing, ARC-0040), the sealed intent reverify is what allows lastVerifiedAt to be set, and for oidc() an auth_time earlier than the start minus the skew is refused (ARC-0041); with oauth2(), and with oidc() when auth_time is absent, the round trip proves control of the provider session only, and the security model says so. Review 15 section 5 adds two things. First, two more ways to reverify for a person who signs in only by email, through the same reverify family and its one write of lastVerifiedAt, so that nothing but the reverify flow writes it: POST {basePath}/email/reverify/password checks the signed-in user's own password, and POST {basePath}/email/reverify/code with POST {basePath}/email/reverify/verify send and complete an emailed code bound to the session (ARC-0103, ARC-0097). Second, one reverification covers one change, and it is used up when the change starts and not when it completes (the third security review, point 4; \"A reverification is used up when a change starts\"): the storage operation behind /email/add checks that it is recent and clears it in the same operation, and when it is not recent refuses with reverification_required and inserts nothing; the check-and-clear of a password change is in the storage operation that writes the password, so of two changes sent together on one reverification exactly one succeeds; linking keeps its check-and-clear at completion, because it is already one operation and the OAuth start writes nothing; completing an address change at /email/add/verify re-checks nothing and leaves lastVerifiedAt alone. The principle: anything that adds or replaces a way in uses the reverification up (linking, adding or changing an address, setting or changing a password, adding a passkey); removals reduce access and keep using the recent window (removing a passkey, unlinking an account, and the admin's ban, unban and delete, since an admin moderating several users in a row would otherwise confirm their identity for every action and the window already protects against a stolen admin session). Review 16 sections 8 and 9 (ARC-0120, ARC-0121): for a user who has a confirmed authenticator the password, email-code and provider ways above are refused, and the passkey, authenticator code and backup code are the ways (POST {basePath}/second-factor/reverify takes the last two), all through this same family and its one write of lastVerifiedAt; enrolment and the regeneration of the backup codes use the reverification up and removal keeps the window, by the principle above. The JSON reverify routes answer with a new access token at once, so the statement that a reverification issues no token no longer holds for them; the provider's redirect still issues none, and a token made afterwards carries vat (ARC-0121). vat is for an app's own checks: Evo Auth's own checks still read the session row, never the claim. IMP-0113 checks whether a changed vat makes Convex queries re-run and records what it found.",
+      "description": "POST {basePath}/account/delete succeeds only when the session's lastVerifiedAt is set and now minus it is within reverification.maxAgeSeconds (default 600), read from the session row, never from a token claim, so Evo Auth's own checks need no claim (review 16 adds vat for an app's own checks, which a reverification changes; see below). Otherwise it returns 403 reverification_required and changes nothing. Reverifying: the UI navigates to GET {basePath}/{provider}/start?intent=reverify&redirect=<relative path>. start runs the reverifyStart operation (ARC-0005, ARC-0008) with the session id in uat and the candidates whose MAC the handler verified (ARC-0032); with no valid candidate start makes no storage call and refuses (review 7 ruling B). It accepts a current-generation token whose nonce hash the row holds, or the previous one inside the grace window, for the session named in uat; any valid superseded token is reuse and revokes the session, even beside a live one (ARC-0008, review 7 ruling A), and with no live session it refuses. This read rotates and issues nothing. start seals intent reverify and the sessionId into the oauth cookie (ARC-0035; a plain start seals intent signin with a null sessionId), and, when the oauth cookie holds the hub's pending rerun for the same way back, its start time (ARC-0035, ARC-0051) and adds prompt=select_account to the authorize URL, so the round trip is not completely silent. The callback runs the normal state and PKCE checks, then the reverify operation: the provider account must be one already linked to that session's user, or the callback refuses and the session is untouched; the session must still be live; then lastVerifiedAt and lastActiveAt become now and reverified is recorded. Only this flow sets lastVerifiedAt to a time, and the sealed intent reverify shows the authorize request carried prompt=select_account; the link flow (linkAccount, ARC-0048) reads it and clears it after a completed link, so one reverification covers one link (review 11 section F point 2), and nothing else writes it; a new session starts with it unset (ARC-0008), so a session fresh from sign-in is refused (review 4 ruling 2). The session is neither replaced nor revoked, no session is created, no token is issued and only the oauth cookie is cleared before the redirect to the sealed path; after a reverification the hub's authorize started, the callback instead sets the oauth cookie to that pending rerun sealed again, whatever the outcome, so authorize can decide from the session's sign-in time whether the rerun happened (review 12 section 10 point 6; ARC-0035, ARC-0051). Any mismatch refuses with no change. The UI then asks for one more confirm click before it retries the delete (ARC-0018). Reverification guards account deletion and, from review 11, Connect account, unlinking (ARC-0048) and the admin ban, unban and delete (ARC-0046), each through this same flow and confirm click; review 1 named deletion only; deleteUser from server code is not gated. With GitHub, a user who has already authorised the app and is signed in to GitHub is sent straight back after choosing the account, so reverification proves control of the GitHub session rather than fresh entry of a password; the security model says so. A script on the app origin can still navigate the browser to reverification; the account picker then needs a real click on github.com, so this limits script injection but does not defeat it, and the security model says that too. Review 11 A7: the provider is asked to reauthenticate in its own way (github() prompt=select_account, oidc() prompt=login and max_age=0, oauth2() nothing, ARC-0040), the sealed intent reverify is what allows lastVerifiedAt to be set, and for oidc() an auth_time earlier than the start minus the skew is refused (ARC-0041); with oauth2(), and with oidc() when auth_time is absent, the round trip proves control of the provider session only, and the security model says so. Review 15 section 5 adds two things. First, two more ways to reverify for a person who signs in only by email, through the same reverify family and its one write of lastVerifiedAt, so that nothing but the reverify flow writes it: POST {basePath}/email/reverify/password checks the signed-in user's own password, and POST {basePath}/email/reverify/code with POST {basePath}/email/reverify/verify send and complete an emailed code bound to the session (ARC-0103, ARC-0097). Second, one reverification covers one change, and it is used up when the change starts and not when it completes (the third security review, point 4; \"A reverification is used up when a change starts\"): the storage operation behind /email/add checks that it is recent and clears it in the same operation, and when it is not recent refuses with reverification_required and inserts nothing; the check-and-clear of a password change is in the storage operation that writes the password, so of two changes sent together on one reverification exactly one succeeds; linking keeps its check-and-clear at completion, because it is already one operation and the OAuth start writes nothing; completing an address change at /email/add/verify re-checks nothing and leaves lastVerifiedAt alone. The principle: anything that adds or replaces a way in uses the reverification up (linking, adding or changing an address, setting or changing a password, adding a passkey); removals reduce access and keep using the recent window (removing a passkey, unlinking an account, and the admin's ban, unban and delete, since an admin moderating several users in a row would otherwise confirm their identity for every action and the window already protects against a stolen admin session). Review 16 sections 8 and 9 (ARC-0120, ARC-0121): for a user who has a confirmed authenticator the password, email-code and provider ways above are refused, and the passkey, authenticator code and backup code are the ways (POST {basePath}/second-factor/reverify takes the last two), all through this same family and its one write of lastVerifiedAt; enrolment, a replacement of the authenticator and the regeneration of the backup codes use the reverification up and removal keeps the window, by the principle above. The JSON reverify routes answer with a new access token at once, so the statement that a reverification issues no token no longer holds for them; the provider's redirect still issues none, and the page refreshes its token on return, so a token made afterwards carries vat (ARC-0121; review 16 section 13 point 16). vat is for an app's own checks: Evo Auth's own checks still read the session row, never the claim. A reverification therefore changes one claim, and subscribed Convex queries re-run once. That is accepted: it is a rare event, the same as switching organisation, and requireRecentVerification on Convex needs vat in the identity, so it cannot be hidden (section 13 point 17). IMP-0113 checks it on the local backend and records what it found.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -5431,6 +5431,10 @@
         {
           "revision": 13,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). The rest is unchanged."
+        },
+        {
+          "revision": 14,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the JSON reverify routes answer with a new token and the page refreshes it after the provider's redirect (section 13 point 16), a reverification changes one claim so subscribed Convex queries re-run once (point 17), and replacing the authenticator uses the reverification up (point 6)."
         }
       ],
       "evidence": []
@@ -6521,8 +6525,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0045",
@@ -6785,8 +6789,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item's own text is unaffected."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0022",
@@ -7193,8 +7197,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item's own text is unaffected."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0033",
@@ -7351,8 +7355,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item's own text is unaffected."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -8311,10 +8315,10 @@
     },
     {
       "id": "ARC-0061",
-      "revision": 3,
+      "revision": 4,
       "kind": "component",
       "title": "Server: schema versions, migrations and backup",
-      "description": "Review 13 section 4 as refined by section 17 D. The schema version is PRAGMA user_version; migrations are an ordered list in the package. At start, and by evo-auth-server migrate, a file with an older version is migrated: first VACUUM INTO <file>.pre-v<N>-<timestamp>.bak, outside any transaction (the spike measured that VACUUM INTO runs only outside one and refuses a target that already holds data; measured on SQLite 3.53.1 by IMP-0075, it accepts an existing empty file, which the package makes by an exclusive create, with mode 0600 on POSIX, so two copies cannot claim one name and a copy never replaces a file), then BEGIN EXCLUSIVE, a recheck of user_version inside it, and every step in that one transaction; the recheck closes the window where a command-line write lands between the backup and the migration. N is the file's version before the migration; the timestamp is UTC to the second with no punctuation a Windows or POSIX file name refuses, 20261113T104512Z for example, so the copy is <file>.pre-v1-20261113T104512Z.bak; when that name is taken the copy takes the first free <file>.pre-v<N>-<timestamp>-2.bak, -3 and on, and no existing file is ever replaced. A file with a newer version is refused, naming both versions, and nothing is changed. Because rows are JSON, compatible changes (an optional field, a widened union, a new table) need no step; a new index needs a column plus a backfill from the JSON. backup <dest> runs VACUUM INTO <dest>, safe while the server runs, and refuses a destination that already exists, that is the database file or its -wal or -shm file, or that lies in a folder that does not exist; the command refuses a path with no database file rather than creating one, as migrate does. A backup is restored only while the server is stopped; the copy is in delete journal mode with the same user_version, and the server sets WAL again when it opens it. As built (IMP-0075, master e154516): the copy is removed in the two cases where the file was left as it was, which are BEGIN EXCLUSIVE not being taken (the file in use) and the recheck finding another version, because another process migrated the file after the decision, when the decision is made again; a copy whose own write fails is removed too; a step that fails rolls every step back and keeps the copy. A file at version 0 that holds tables, or at a version no step reaches, is refused as a newer one is, naming both versions. evo-auth-server migrate is run with the server stopped: a file another connection holds past the busy timeout is refused as in use and left unchanged. The schema is at version 1, so no migration step exists yet and the migrated result is tested with a stand-in plan. Review 16 (ARC-0115, ARC-0116): SCHEMA_VERSION moves to 6 with secondFactors and to 7 with signInChallenges, each step creating its table and indexes, after version 5's passwords; the second number is the records' reading, since review 16 gives the next version to secondFactors only.",
+      "description": "Review 13 section 4 as refined by section 17 D. The schema version is PRAGMA user_version; migrations are an ordered list in the package. At start, and by evo-auth-server migrate, a file with an older version is migrated: first VACUUM INTO <file>.pre-v<N>-<timestamp>.bak, outside any transaction (the spike measured that VACUUM INTO runs only outside one and refuses a target that already holds data; measured on SQLite 3.53.1 by IMP-0075, it accepts an existing empty file, which the package makes by an exclusive create, with mode 0600 on POSIX, so two copies cannot claim one name and a copy never replaces a file), then BEGIN EXCLUSIVE, a recheck of user_version inside it, and every step in that one transaction; the recheck closes the window where a command-line write lands between the backup and the migration. N is the file's version before the migration; the timestamp is UTC to the second with no punctuation a Windows or POSIX file name refuses, 20261113T104512Z for example, so the copy is <file>.pre-v1-20261113T104512Z.bak; when that name is taken the copy takes the first free <file>.pre-v<N>-<timestamp>-2.bak, -3 and on, and no existing file is ever replaced. A file with a newer version is refused, naming both versions, and nothing is changed. Because rows are JSON, compatible changes (an optional field, a widened union, a new table) need no step; a new index needs a column plus a backfill from the JSON. backup <dest> runs VACUUM INTO <dest>, safe while the server runs, and refuses a destination that already exists, that is the database file or its -wal or -shm file, or that lies in a folder that does not exist; the command refuses a path with no database file rather than creating one, as migrate does. A backup is restored only while the server is stopped; the copy is in delete journal mode with the same user_version, and the server sets WAL again when it opens it. As built (IMP-0075, master e154516): the copy is removed in the two cases where the file was left as it was, which are BEGIN EXCLUSIVE not being taken (the file in use) and the recheck finding another version, because another process migrated the file after the decision, when the decision is made again; a copy whose own write fails is removed too; a step that fails rolls every step back and keeps the copy. A file at version 0 that holds tables, or at a version no step reaches, is refused as a newer one is, naming both versions. evo-auth-server migrate is run with the server stopped: a file another connection holds past the busy timeout is refused as in use and left unchanged. The schema is at version 1, so no migration step exists yet and the migrated result is tested with a stand-in plan. Review 16 (ARC-0115, ARC-0116): SCHEMA_VERSION moves to 6 with secondFactors and to 7 with signInChallenges, each step creating its table and indexes, after version 5's passwords; the second number, 7 for signInChallenges, is the author's ruling (review 16 section 13 point 1).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -8399,6 +8403,10 @@
         {
           "revision": 3,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): SQLite goes to versions 6 and 7 (ARC-0115, ARC-0116). The migration rules are unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): SCHEMA_VERSION 7 for signInChallenges is the author's ruling and no longer a reading (section 13 point 1)."
         }
       ]
     },
@@ -8976,10 +8984,10 @@
     },
     {
       "id": "ARC-0067",
-      "revision": 6,
+      "revision": 7,
       "kind": "component",
       "title": "Server: the evo-auth-server command line, and evo-auth init --server",
-      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Accepted by the author in review 13 section 18: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated delivery rows but never delivers them: the running server's runner sends them, so the lease rule stays the only way delivery happens. The server options are one file that evo-auth init --server writes and every command reads: evo-auth.server.mjs, a module whose default export is { config, database: { path }, listen, trustedProxies?, webhooks?, hooks? }, in which config is what core's validateConfig returns, database.path is the SQLite file, listen is { host?, port, public? } as createServer takes it, and trustedProxies, webhooks and hooks are createServer's. A relative database.path is read against the options file's folder, so a command gives the same answer from any working directory. No other member is allowed, a refusal names the member and never its value, and no secret is in the file: secrets come from the environment through core. The file is evo-auth.server.mjs in the working folder, or the file --options <file> names, an option every command takes. Exit codes: 0 done, 1 refused or failed, 2 unknown command or option, which prints the usage. evo-auth init --server writes the file with config imported from the app's evo-auth.config.ts, so the app and the server share one config, and prints an install line naming the core, server and react tarballs in place of the Convex one; an options file that already exists is refused as core's other files are. As built, in two stages (IMP-0078: stage 1 merged as 392f25a, stage 2 as 6e2228d): the command frame, the options file, migrate, backup and init --server; then start, check, users and webhooks. backup, users and webhooks refuse a path with no database file, as migrate does, and only start creates the file. Only words that start with -- are options, so a user id that starts with - is taken as an id. start prints where it listens and closes on SIGTERM or SIGINT. check is read-only: it reports the schema version, the lease, each webhook URL without credentials or query, and each secret by name. users ban, unban and delete run core's operations with the server's own operation context and write their delivery rows without delivering and without the lease; by the lead's ruling they need no webhook secret, because a secret is needed only to sign at sending and an operator at a shell does not have the service's environment. webhooks failed lists failed deliveries and redeliver makes one due again. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project. Review 15 section 5 (the server's check and a preset's credential names), built with IMP-0106: check read each provider's credentials by the default names, so a correct Apple setup was reported as missing its client secret. It now calls createAuth(config, secrets), core's public surface, which already checks every provider's credentials at start-up and throws one SecretsError naming each missing variable, preset names included, and reports each variable that SecretsError names once, merged with the lines check already prints so a variable is not reported twice. No new public export is added (ARC-0043). A provider with both of its variables unset is reported, as the server's start does. createAuth touches no storage, so the call is safe in a read-only command, and check applies the rule the server applies when it starts, not a second copy that can drift. Check: a correct Apple setup exits 0; with the private key removed it exits 1 and names EVO_AUTH_APPLE_PRIVATE_KEY; a GitHub setup missing its secret still names EVO_AUTH_GITHUB_CLIENT_SECRET; core's export check shows no new name. Review 16 sections 1 and 7 (ARC-0111, ARC-0119): evo-auth-server init writes EVO_AUTH_SECOND_FACTOR_KEY and check reports it while secondFactor.enabled is on; users second-factor remove <id> acts through createAuthApi's removeSecondFactor as users ban does, ends all of the user's sessions, records second_factor_removed with no actor and queues the notice for the running server's job runner, runs no job and takes no lease.",
+      "description": "Review 13 sections 10 and 11. packages/server's bin entry evo-auth-server, its code under the package's src/cli and reachable only from the bin, as core's command line is (ARC-0023): start (createServer, listen(), and on SIGTERM close() and exit, REQ-0123); migrate (ARC-0061); backup <dest> (ARC-0061); check, which reports the file's schema version, the lease's holder and expiry, each webhook URL against ARC-0064's rule and whether each needed secret is present, by name and never by value; users ban <id>, users unban <id> and users delete <id>, which open the database and act through core's createAuthApi; webhooks failed, which lists failed deliveries; and webhooks redeliver <id>, which makes a failed delivery due again with the same id. Commands write through SQLite, never run jobs or deliveries and never take the lease. Accepted by the author in review 13 section 18: a command opens the database with the same server options as start, so the app's hooks and the webhook writer run for its changes and a ban from the command line writes its user.updated delivery rows but never delivers them: the running server's runner sends them, so the lease rule stays the only way delivery happens. The server options are one file that evo-auth init --server writes and every command reads: evo-auth.server.mjs, a module whose default export is { config, database: { path }, listen, trustedProxies?, webhooks?, hooks? }, in which config is what core's validateConfig returns, database.path is the SQLite file, listen is { host?, port, public? } as createServer takes it, and trustedProxies, webhooks and hooks are createServer's. A relative database.path is read against the options file's folder, so a command gives the same answer from any working directory. No other member is allowed, a refusal names the member and never its value, and no secret is in the file: secrets come from the environment through core. The file is evo-auth.server.mjs in the working folder, or the file --options <file> names, an option every command takes. Exit codes: 0 done, 1 refused or failed, 2 unknown command or option, which prints the usage. evo-auth init --server writes the file with config imported from the app's evo-auth.config.ts, so the app and the server share one config, and prints an install line naming the core, server and react tarballs in place of the Convex one; an options file that already exists is refused as core's other files are. As built, in two stages (IMP-0078: stage 1 merged as 392f25a, stage 2 as 6e2228d): the command frame, the options file, migrate, backup and init --server; then start, check, users and webhooks. backup, users and webhooks refuse a path with no database file, as migrate does, and only start creates the file. Only words that start with -- are options, so a user id that starts with - is taken as an id. start prints where it listens and closes on SIGTERM or SIGINT. check is read-only: it reports the schema version, the lease, each webhook URL without credentials or query, and each secret by name. users ban, unban and delete run core's operations with the server's own operation context and write their delivery rows without delivering and without the lease; by the lead's ruling they need no webhook secret, because a secret is needed only to sign at sending and an operator at a shell does not have the service's environment. webhooks failed lists failed deliveries and redeliver makes one due again. Core's evo-auth keeps init, keys and check; init gains --server (packages/core/src/cli/init.ts and main.ts); --convex has no meaning for a server project. Review 15 section 5 (the server's check and a preset's credential names), built with IMP-0106: check read each provider's credentials by the default names, so a correct Apple setup was reported as missing its client secret. It now calls createAuth(config, secrets), core's public surface, which already checks every provider's credentials at start-up and throws one SecretsError naming each missing variable, preset names included, and reports each variable that SecretsError names once, merged with the lines check already prints so a variable is not reported twice. No new public export is added (ARC-0043). A provider with both of its variables unset is reported, as the server's start does. createAuth touches no storage, so the call is safe in a read-only command, and check applies the rule the server applies when it starts, not a second copy that can drift. Check: a correct Apple setup exits 0; with the private key removed it exits 1 and names EVO_AUTH_APPLE_PRIVATE_KEY; a GitHub setup missing its secret still names EVO_AUTH_GITHUB_CLIENT_SECRET; core's export check shows no new name. Review 16 sections 1 and 7 (ARC-0111, ARC-0119): evo-auth init, with or without --server, writes EVO_AUTH_SECOND_FACTOR_KEY (there is no evo-auth-server init) and check reports it while secondFactor.enabled is on; check also counts the confirmed secondFactors rows in the file and, while secondFactor.enabled is off and there are some, reports how many users still have a second factor, as a problem line in the way it reports memberships whose roles the config no longer lists, because turning the setting off quietly stops enforcing them (review 16 section 13 point 12); users second-factor remove <id> acts through createAuthApi's removeSecondFactor as users ban does, ends all of the user's sessions, records second_factor_removed with no actor and queues the notice for the running server's job runner, runs no job and takes no lease.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -9067,8 +9075,8 @@
         {
           "id": "ARC-0061",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0061 r3: SQLite goes to versions 6 and 7 (ARC-0115, ARC-0116). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0061 r4 (records pass 35): schema version 7 for signInChallenges is ruled. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0062",
@@ -9108,6 +9116,10 @@
         {
           "revision": 6,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): init and check handle the key, and users second-factor remove (ARC-0111, ARC-0119). The rest is unchanged."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): check reports second factors left behind while secondFactor.enabled is off (section 13 point 12), and the key is written by evo-auth init alone."
         }
       ]
     },
@@ -9338,8 +9350,8 @@
         {
           "id": "ARC-0067",
           "relation": "depends_on",
-          "reviewed_revision": 6,
-          "review_note": "Read ARC-0067 r6: init and check handle the key, and users second-factor remove (ARC-0111, ARC-0119). This item's own text is unaffected."
+          "reviewed_revision": 7,
+          "review_note": "Read ARC-0067 r7 (records pass 35): check reports second factors left behind while enabled is off. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -10122,8 +10134,8 @@
         {
           "id": "ARC-0061",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0061 r3: SQLite goes to versions 6 and 7 (ARC-0115, ARC-0116). This item's own text is unaffected."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0061 r4 (records pass 35): schema version 7 for signInChallenges is ruled. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -10255,8 +10267,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0036",
@@ -10794,8 +10806,8 @@
         {
           "id": "ARC-0061",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0061 r3: SQLite goes to versions 6 and 7 (ARC-0115, ARC-0116). This item's own text is unaffected."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0061 r4 (records pass 35): schema version 7 for signInChallenges is ruled. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -12332,10 +12344,10 @@
     },
     {
       "id": "ARC-0094",
-      "revision": 8,
+      "revision": 9,
       "kind": "interface",
       "title": "Email sender: the email config, the message, after-commit sending, templates, memorySender and the development mailbox page",
-      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message, { signal, deadline }) is Promise<void> (below); core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, reverify, invitation and second_factor_removed, and expiresAt present on every type but existing_account_notice, password_disabled and second_factor_removed, which carry no code and no link and so have nothing to expire (review 15 section 5, review 16 section 7). password_disabled is the notice that a password was turned off after 100 failed sign-ins in a row (REQ-0159): the storage operation of the failure that turns it off starts it, as a challenge row of the purpose password_disabled that holds no code, and the job sends it to the address of the email account. reverify carries the code that confirms a signed-in person's identity, sent by POST /email/reverify/code through the job and bound to the session (ARC-0103). A sign-in message carries only the code or the link that emailAuth.code and emailAuth.link switch on (ARC-0097); those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign_up, verify-address and reset messages of gap 1 always carry a code (review 15 section 5). Core builds the message from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed, and for every message whose sending depends on whether an address has an account it runs in a job, not in the route (review 15 section 5, the code route's timing; the job is ARC-0095). The sign-in code route and gap 1's sign-up, reset-request, /email/add (verify-address is the message /email/add sends) and /email/reverify/code (reverify is the message it sends) routes schedule one job whose only argument is the challenge's id and answer without waiting for the sender, because a route that waited for the sender only when a message was due would answer later for an address with an account. On Convex the job is a scheduled action, and sender is one of the app's actions that it runs with ctx.runAction; on the server it is a job in the durable jobs runner (ARC-0062), woken on commit, not a promise left unawaited, so mail is not lost on a restart. The message is never a scheduler or job argument, because those keep their arguments and would store a code or a link: the job makes the code, the token and the message in memory and hands the message to the sender. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and nothing is retried; the route's answer is the same either way, so a failure cannot tell which addresses have accounts. The two HTTP create-invitation routes, the member's and the admin's (/admin/organization/invitations/create, ARC-0086), each take an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it in the request, after the commit (the caller is signed in and nothing is looked up, so the answer reveals nothing, and the route makes the link token, which a job could not rebuild into a URL from a hash), and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The app's own server-side createInvitation takes no address, sends no email and runs no hook, as ARC-0084 says: the caller holds the link and delivers it itself, so the delivery address is on the two HTTP routes only (review 15 section 5). The invitation forms' address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, emailDelivery, true when email.sender is configured, which the email sending task (IMP-0101) adds with emailAuth (ARC-0098) and which carries nothing else of the email config; it tells a signed-out visitor only that the app sends email, which is not sensitive, and an older React ignores it (ARC-0070); with no sender the forms have no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development and the app is reached on the developer's own machine (review 15 section 5): the Convex example's send and list work only when the deployment's own address is on a loopback host, and the Node example's page and its listMessages answer only when the request's Host is localhost, 127.0.0.1 or [::1] and no Forwarded or X-Forwarded-For header is present, because a tunnel makes every request arrive from 127.0.0.1, while the intake route POST /dev/mailbox stays as built; the Node page has the mockup's Refresh control, compact, in the list's footer, and the Convex page updates live and needs none; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004). Review 15 section 5, the job. On Convex the job is the app's own scheduled action, because a component cannot read the app's secrets, the job needs the email-challenge key, passing it as a job argument is forbidden by the job ruling itself, and Convex schedules only functions the app has exported from its own files. packages/convex gives createEmailJob(components.evoauth, { config }), which the app exports in a file such as convex/auth.ts, and registerRoutes takes its reference as the option emailJob (internal.auth.emailJob). A missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on is refused when registerRoutes is called, naming emailJob and every one of those flags that is on, not only the first, so that fixing one does not lead to a second refusal with the same cure. emailAuth.password counts even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when emailAuth.signUp is on, so without the job those flows would accept the request and never send, with nothing to show it. validateConfig does not do it, being adapter-neutral. The docs show the two lines beside the registerRoutes call. Retries cover the job's storage steps and never the send: a job that throws before the hashes are written is retried, and one that finds them already written exits without sending. A send is bounded at 30 seconds: the job passes a sender function { signal, deadline }, the signal an AbortSignal that is aborted when the job stops waiting at 30 seconds, after which it logs email.send_failed and moves on with no retry; on Convex the job and the HTTP action stop waiting at 30 seconds too, but the app's sender action cannot be cancelled and is passed deadline, a plain number, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout; the arguments of that action are the message's members and deadline. That is a documented limit of the Convex adapter, where no shared runner exists, and the docs say which adapter gives which. A Convex scheduled action runs at most once, so a storage failure in the Convex job loses that one message (accepted and documented; \"Send a new code\" recovers). A row voided or expired before its job ran makes the job exit quietly. The message's \"verify-address\" is what /email/add sends; /email/add/verify and /email/reset/complete send nothing. Review 15 section 5, the built-in emails and the app's name. The config gains an optional row appName (a string of 1 to 64 characters, control characters refused) in the definition table, so the generated reference lists it (REQ-0064), and publicConfig carries it (REQ-0178); validateConfig refuses an empty value, one over 64 characters and one with a control character, naming appName. The built-in messages are built in packages/core/src/email/message.ts from one frame shared by every type (REQ-0159): a header with the app's name and a rule under it, a heading, a sentence, the code in a boxed row, the button and the fallback address, with the subject of each type as REQ-0159 lists it and none holding a code, inline styles and a table layout only, light only, at most 560 px wide, and the product's own primary colour for the button, with no brand setting. The app's name comes from siteNameOf, which reads appName and falls back to the site's hostname. Every name a message shows (app, organisation, inviter) is escaped in the html, and the text part carries the same content with the address written out in full. The expiry sentence is relative (\"The code and the link work once, for 10 minutes after this email was sent.\"), because the server does not know the reader's time zone. The six message types of gap 1 (sign_up, verify_address, reset_password, existing_account_notice, password_disabled and reverify, IMP-0103) are built in the same frame, with the words REQ-0159 gives. second_factor_removed is the notice that an administrator or the command line removed a person's second factor (ARC-0119): the storage operation starts it as a challenge row of the purpose second_factor_removed that holds no code, and the job sends it to the address of the user's email account.",
+      "description": "Review 15 section 1. The config gains email.sender and email.templates as new rows of the definition table (packages/core/src/config/definition.ts), so the generated reference lists them (REQ-0064). sender(message, { signal, deadline }) is Promise<void> (below); core calls it and nothing else sends mail, and core imports no mail library. The message is { type, to, subject, text, html, code?, url?, expiresAt? } with type one of sign_in, sign_up, verify_address, reset_password, existing_account_notice, password_disabled, reverify, invitation, second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, and expiresAt present on every type but existing_account_notice, password_disabled and the four second-factor types, which carry no code and nothing that expires (review 15 section 5, review 16 sections 7, 13 and 14). password_disabled is the notice that a password was turned off after 100 failed sign-ins in a row (REQ-0159): the storage operation of the failure that turns it off starts it, as a challenge row of the purpose password_disabled that holds no code, and the job sends it to the address of the email account. reverify carries the code that confirms a signed-in person's identity, sent by POST /email/reverify/code through the job and bound to the session (ARC-0103). A sign-in message carries only the code or the link that emailAuth.code and emailAuth.link switch on (ARC-0097); those booleans govern sign-in only, apart from emailAuth.link, which also decides whether gap 1's sign_up message carries a link: the sign_up, verify-address and reset messages of gap 1 always carry a code (review 15 section 5). Core builds the message from built-in templates in packages/core/src/email/, and templates[type] may replace the subject, the text or the html, each on its own. The content rules of REQ-0159 are enforced where the message is built: a plain-text part always, display names escaped for html, links built only from the app's signInUrl or the invitation page, no image or pixel in a built-in template, and the code only in the body. Sending runs only after the storage operation that asked for it has committed, and for every message whose sending depends on whether an address has an account it runs in a job, not in the route (review 15 section 5, the code route's timing; the job is ARC-0095). The sign-in code route and gap 1's sign-up, reset-request, /email/add (verify-address is the message /email/add sends) and /email/reverify/code (reverify is the message it sends) routes schedule one job whose only argument is the challenge's id and answer without waiting for the sender, because a route that waited for the sender only when a message was due would answer later for an address with an account. On Convex the job is a scheduled action, and sender is one of the app's actions that it runs with ctx.runAction; on the server it is a job in the durable jobs runner (ARC-0062), woken on commit, not a promise left unawaited, so mail is not lost on a restart. The message is never a scheduler or job argument, because those keep their arguments and would store a code or a link: the job makes the code, the token and the message in memory and hands the message to the sender. A sender that throws is caught, email.send_failed is logged without the code, the token or the URL, and nothing is retried; the route's answer is the same either way, so a failure cannot tell which addresses have accounts. The two HTTP create-invitation routes, the member's and the admin's (/admin/organization/invitations/create, ARC-0086), each take an optional address; when one is given, an invitation message carrying the link to the invitation page is sent to it in the request, after the commit (the caller is signed in and nothing is looked up, so the answer reveals nothing, and the route makes the link token, which a job could not rebuild into a URL from a hash), and the address plays no part in acceptance (REQ-0162, ARC-0084); the inviter still gets the link in the response. The app's own server-side createInvitation takes no address, sends no email and runs no hook, as ARC-0084 says: the caller holds the link and delivers it itself, so the delivery address is on the two HTTP routes only (review 15 section 5). The invitation forms' address field is shown only when email.sender is configured (REQ-0162): publicConfig tells React with one boolean beside emailAuth, emailDelivery, true when email.sender is configured, which the email sending task (IMP-0101) adds with emailAuth (ARC-0098) and which carries nothing else of the email config; it tells a signed-out visitor only that the app sends email, which is not sensitive, and an older React ignores it (ARC-0070); with no sender the forms have no field and the link is shown as before. memorySender() in packages/core/src/testing/ returns a sender that keeps the messages for a test to read. The two example apps serve a mailbox page that lists what memorySender captured, only while the example runs in development and the app is reached on the developer's own machine (review 15 section 5): the Convex example's send and list work only when the deployment's own address is on a loopback host, and the Node example's page and its listMessages answer only when the request's Host is localhost, 127.0.0.1 or [::1] and no Forwarded or X-Forwarded-For header is present, because a tunnel makes every request arrive from 127.0.0.1, while the intake route POST /dev/mailbox stays as built; the Node page has the mockup's Refresh control, compact, in the list's footer, and the Convex page updates live and needs none; the example stacks use it so the browser tests read codes with no mail account. A built-in sender ships in a package of its own, such as @evo-auth/email, when one is built; this item adds no such package and no dependency to core (REQ-0004). Review 15 section 5, the job. On Convex the job is the app's own scheduled action, because a component cannot read the app's secrets, the job needs the email-challenge key, passing it as a job argument is forbidden by the job ruling itself, and Convex schedules only functions the app has exported from its own files. packages/convex gives createEmailJob(components.evoauth, { config }), which the app exports in a file such as convex/auth.ts, and registerRoutes takes its reference as the option emailJob (internal.auth.emailJob). A missing emailJob while any of emailAuth.code, emailAuth.link or emailAuth.password is on is refused when registerRoutes is called, naming emailJob and every one of those flags that is on, not only the first, so that fixing one does not lead to a second refusal with the same cure. emailAuth.password counts even with code and link both off: with passwords on, the reset request and adding an address always send mail through the job, and sign-up does too when emailAuth.signUp is on, so without the job those flows would accept the request and never send, with nothing to show it. validateConfig does not do it, being adapter-neutral. The docs show the two lines beside the registerRoutes call. Retries cover the job's storage steps and never the send: a job that throws before the hashes are written is retried, and one that finds them already written exits without sending. A send is bounded at 30 seconds: the job passes a sender function { signal, deadline }, the signal an AbortSignal that is aborted when the job stops waiting at 30 seconds, after which it logs email.send_failed and moves on with no retry; on Convex the job and the HTTP action stop waiting at 30 seconds too, but the app's sender action cannot be cancelled and is passed deadline, a plain number, the time in milliseconds since the epoch at which the job stops waiting, so it can set its own request timeout; the arguments of that action are the message's members and deadline. That is a documented limit of the Convex adapter, where no shared runner exists, and the docs say which adapter gives which. A Convex scheduled action runs at most once, so a storage failure in the Convex job loses that one message (accepted and documented; \"Send a new code\" recovers). A row voided or expired before its job ran makes the job exit quietly. The message's \"verify-address\" is what /email/add sends; /email/add/verify and /email/reset/complete send nothing. Review 15 section 5, the built-in emails and the app's name. The config gains an optional row appName (a string of 1 to 64 characters, control characters refused) in the definition table, so the generated reference lists it (REQ-0064), and publicConfig carries it (REQ-0178); validateConfig refuses an empty value, one over 64 characters and one with a control character, naming appName. The built-in messages are built in packages/core/src/email/message.ts from one frame shared by every type (REQ-0159): a header with the app's name and a rule under it, a heading, a sentence, the code in a boxed row, the button and the fallback address, with the subject of each type as REQ-0159 lists it and none holding a code, inline styles and a table layout only, light only, at most 560 px wide, and the product's own primary colour for the button, with no brand setting. The app's name comes from siteNameOf, which reads appName and falls back to the site's hostname. Every name a message shows (app, organisation, inviter) is escaped in the html, and the text part carries the same content with the address written out in full. The expiry sentence is relative (\"The code and the link work once, for 10 minutes after this email was sent.\"), because the server does not know the reader's time zone. The six message types of gap 1 (sign_up, verify_address, reset_password, existing_account_notice, password_disabled and reverify, IMP-0103) are built in the same frame, with the words REQ-0159 gives. The four second-factor notices are second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed (REQ-0159 has their words, ARC-0119 their triggers). Each is started by the storage operation that makes the change, as a challenge row whose purpose names it and holds no code, and the job sends it to the address of the user's email account; with no email account or no email.sender nothing is sent and the change still happens. Where a type has two wordings the row's purpose carries which one: second_factor_removed is the person's own removal or an administrator's or the command line's, and second_factor_changed is the authenticator replaced or new backup codes made; the build names the purposes. backup_code_used carries the number of codes left, which the job reads from the factor's row when it sends, so the count is the one at that moment, and if the factor is gone by then the job sends nothing. second_factor_removed and backup_code_used carry a link to the app's signInUrl; second_factor_enabled and second_factor_changed carry none (section 14 point 16). None carries an expiresAt.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -12410,14 +12422,14 @@
         {
           "id": "REQ-0158",
           "relation": "implements",
-          "reviewed_revision": 7,
-          "review_note": "Read REQ-0158 r7: a ninth message type, second_factor_removed, the notice to a user whose second factor an admin or the command line removed (REQ-0185, ARC-0119); expiresAt is absent on it. This item is changed in the same pass and was read against it."
+          "reviewed_revision": 8,
+          "review_note": "Read REQ-0158 r8 (records pass 35): twelve message types, with expiresAt absent on the four second-factor notices too. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0159",
           "relation": "implements",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0159 r4: a built-in message for a removed second factor (REQ-0185). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0159 r5 (records pass 35): the four second-factor notices with their words, links and count forms. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0162",
@@ -12477,6 +12489,10 @@
         {
           "revision": 8,
           "summary": "Records pass 34 (review 16, BRN-0105; the spec author's ruling of 15 November 2026, DEC-0001): a ninth message type, second_factor_removed (ARC-0119). The rest is unchanged."
+        },
+        {
+          "revision": 9,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): twelve message types and the four second-factor notices: when each is started, which wording the row carries, the count read at send time, which link, and no expiresAt (section 13 point 3, section 14 points 13 to 17)."
         }
       ]
     },
@@ -12576,8 +12592,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0094 r8: a ninth message type, second_factor_removed (ARC-0119). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0035",
@@ -12730,8 +12746,8 @@
         {
           "id": "ARC-0061",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0061 r3: SQLite goes to versions 6 and 7 (ARC-0115, ARC-0116). This item's own text is unaffected."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0061 r4 (records pass 35): schema version 7 for signInChallenges is ruled. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0081",
@@ -13024,8 +13040,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0094 r8: a ninth message type, second_factor_removed (ARC-0119). This item's own text is unaffected."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -13157,8 +13173,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: confirming identity for a user with a second factor, the used-up and kept cases for it, and a new token from the JSON reverify routes (ARC-0120, ARC-0121). This item's own text is unaffected."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -13540,8 +13556,8 @@
         {
           "id": "ARC-0061",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read ARC-0061 r3: SQLite goes to versions 6 and 7 (ARC-0115, ARC-0116). This item's own text is unaffected."
+          "reviewed_revision": 4,
+          "review_note": "Read ARC-0061 r4 (records pass 35): schema version 7 for signInChallenges is ruled. No change to this item's own text was needed."
         }
       ],
       "evidence": [],
@@ -14639,10 +14655,10 @@
     },
     {
       "id": "ARC-0111",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Second factor: the secondFactor and key rows of the definition table, validateConfig, the key in fromEnv, init and check, and publicConfig's member",
-      "description": "Review 16 sections 1 and 10 (REQ-0179, REQ-0188). The definition table (packages/core/src/config/definition.ts, ARC-0004) gains the rows secondFactor.enabled and secondFactor.required, booleans that are false until the app sets them, with their doc text in the generated reference (ARC-0039), and the secret EVO_AUTH_SECOND_FACTOR_KEY, read by role auth only. validateConfig refuses secondFactor.required without secondFactor.enabled, naming secondFactor.required, and any other member of secondFactor, naming it, as it refuses unknown keys elsewhere. fromEnv (ARC-0031) reads the key as it reads EVO_AUTH_SECRET: base64url text without padding that decodes to at least 32 bytes, refused by name and never by value otherwise (the format is a reading: review 16 does not give one, and init writes 32 random bytes as it does for EVO_AUTH_SECRET). The role auth object hands the key out through one method, secondFactorKey(), which returns a fresh copy of the decoded bytes each call and is never a property, as masterSecret() is. createAuth refuses to start without the key while secondFactor.enabled is on, naming the variable, in the one SecretsError that already reports missing variables; with enabled off fromEnv does not require the key and nothing reads it. evo-auth init and evo-auth-server init generate the key into the env file they write and .env.example lists it, and evo-auth check (ARC-0023, ARC-0067) reports it missing while enabled is on. It is its own variable and is not derived from EVO_AUTH_SECRET, because replacing the master secret would otherwise make every authenticator secret unreadable; the guides say that replacing the key means every user sets up their authenticator again. The two new rate-limit buckets join the definition (ARC-0118). publicConfig(config) (ARC-0004) gains the member secondFactor: { enabled, required }, present only while enabled is on and absent otherwise; React checks it as a known member (ARC-0070): both booleans, a malformed value refused naming the field, an absent member meaning the second factor is off, and an older React ignores it. The password minimum is not touched: password.minLength keeps its bounds and its default of 15 (ARC-0098). Check: the definition lists the rows and the generated reference shows them; validateConfig refuses required without enabled and any other member, naming each; createAuth refuses a missing key while enabled is on and does not read it while off; fromEnv refuses a key that is not base64url or decodes to fewer than 32 bytes, naming the variable; secondFactorKey() returns a fresh copy; init writes the key and check reports it; publicConfig carries the member while enabled is on and leaves it out while off; an older React reader given the member still accepts the config and a malformed member is refused.",
+      "description": "Review 16 sections 1 and 10 (REQ-0179, REQ-0188). The definition table (packages/core/src/config/definition.ts, ARC-0004) gains the rows secondFactor.enabled and secondFactor.required, booleans that are false until the app sets them, with their doc text in the generated reference (ARC-0039), and the secret EVO_AUTH_SECOND_FACTOR_KEY, read by role auth only. validateConfig refuses secondFactor.required without secondFactor.enabled, naming secondFactor.required, and any other member of secondFactor, naming it, as it refuses unknown keys elsewhere. fromEnv (ARC-0031) reads the key as it reads EVO_AUTH_SECRET: base64url text without padding that decodes to at least 32 bytes, refused by name and never by value otherwise (review 16 section 13 point 8 rules the format as EVO_AUTH_SECRET's, a value different from it and from the pepper; init writes 32 random bytes for each, as it does for EVO_AUTH_SECRET). The role auth object hands the key out through one method, secondFactorKey(), which returns a fresh copy of the decoded bytes each call and is never a property, as masterSecret() is. createAuth refuses to start without the key while secondFactor.enabled is on, naming the variable, in the one SecretsError that already reports missing variables; with enabled off fromEnv does not require the key and nothing reads it. evo-auth init, with or without --server, generates the key into the env file it writes (there is no evo-auth-server init) and .env.example lists it, and evo-auth check (ARC-0023) and evo-auth-server check (ARC-0067) report it missing while enabled is on; evo-auth-server check also reports how many users still have a second factor while enabled is off (section 13 point 12). It is its own variable and is not derived from EVO_AUTH_SECRET, because replacing the master secret would otherwise make every authenticator secret unreadable; the guides say that replacing the key means every user sets up their authenticator again. The two new rate-limit buckets join the definition (ARC-0118). publicConfig(config) (ARC-0004) gains the member secondFactor: { enabled, required }, present only while enabled is on and absent otherwise; React checks it as a known member (ARC-0070): both booleans, a malformed value refused naming the field, an absent member meaning the second factor is off, and an older React ignores it. The password minimum is not touched: password.minLength keeps its bounds and its default of 15 (ARC-0098). Check: the definition lists the rows and the generated reference shows them; validateConfig refuses required without enabled and any other member, naming each; createAuth refuses a missing key while enabled is on and does not read it while off; fromEnv refuses a key that is not base64url or decodes to fewer than 32 bytes, naming the variable; secondFactorKey() returns a fresh copy; init writes the key and check reports it, and evo-auth-server check reports a second factor left behind while enabled is off and nothing when none is; publicConfig carries the member while enabled is on and leaves it out while off; an older React reader given the member still accepts the config and a malformed member is refused.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14717,14 +14733,14 @@
         {
           "id": "REQ-0179",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0179 r1: the settings, the key and what refuses without it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0188",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0188 r1: publicConfig's secondFactor member."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0188 r2 (records pass 35): the GET read, the reverify route's method values, enabledAt on /me, and the four notices. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0004",
@@ -14750,15 +14766,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md sections 1 and 10 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the key's format is ruled (section 13 point 8), init is evo-auth init alone, and evo-auth-server check reports factors left behind while enabled is off (section 13 point 12)."
         }
       ]
     },
     {
       "id": "ARC-0112",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Authenticator codes in core: the TOTP functions, the secret and its sealing, and the otpauth URI",
-      "description": "Review 16 section 3 (REQ-0181). A folder packages/core/src/second-factor/, beside email/ and passkeys/, holds the authenticator code. generateSecret() makes 20 random bytes with randomBytes (ARC-0003). computeTotp(secret, step) is HMAC-SHA1 through WebCrypto over the step as an 8-byte big-endian counter, truncated as RFC 4226 describes to 6 digits and zero-padded. stepAt(nowSeconds) is the whole number of 30-second steps since the epoch. matchTotp(secret, code, nowSeconds) accepts only a code of exactly 6 ASCII digits and tries the current step and the one either side, comparing all three in constant time, and returns the matching step or nothing. It stores nothing and knows nothing of replay: the route handler, which alone holds the key, reads the row, opens the secret, calls matchTotp, and passes the step to the storage operation acceptTotpStep (ARC-0115), which refuses a step at or before the stored lastUsedStep and writes the new one in the same operation, so two requests with one code cannot both pass; no key and no secret ever cross into storage, as for refresh tokens (ARC-0003). The secret is sealed with seal() of ARC-0003 under a key that hkdf derives from the decoded EVO_AUTH_SECOND_FACTOR_KEY (ARC-0111) with the fixed salt evo-auth and the label evo-auth/v1/second-factor-secret, the name second-factor-secret as additional authenticated data and 12 random bytes of IV; hkdf takes its input key material as an argument for this (ARC-0003 reads EVO_AUTH_SECRET for its three labels). Only the sealed form is stored, as secretSealed. toBase32(secret) is RFC 4648 base32 without padding, the form the set-up screen shows as text. otpauthUri({ issuer, label, secretBase32 }) returns otpauth://totp/{issuer}:{label}?secret=...&issuer={issuer}&algorithm=SHA1&digits=6&period=30 with the issuer and the label percent-encoded and the colon between them literal; the issuer is appName (REQ-0178) and falls back to the hostname of publicUrl, and the label is the user's email address when they have one and otherwise their display name. The scheme is subject to the spike IMP-0109: if HMAC-SHA1 through WebCrypto does not work in a Convex HTTP action, nothing here is built until the lead has told the author. Check: the RFC 6238 Appendix B vectors for the SHA-1 secret give the expected 6-digit codes (the last six digits of the 8-digit values); matchTotp accepts the current step and one either side and refuses two away, a code of 5 or 7 digits and a code with a non-digit; a sealed secret opens only with the same key and name; the URI has the shape above for a label with spaces and an at sign; core's package.json gains no runtime dependency.",
+      "description": "Review 16 section 3 (REQ-0181). A folder packages/core/src/second-factor/, beside email/ and passkeys/, holds the authenticator code. generateSecret() makes 20 random bytes with randomBytes (ARC-0003). computeTotp(secret, step) is HMAC-SHA1 through WebCrypto over the step as an 8-byte big-endian counter, truncated as RFC 4226 describes to 6 digits and zero-padded. stepAt(nowSeconds) is the whole number of 30-second steps since the epoch. matchTotp(secret, code, nowSeconds) accepts only a code of exactly 6 ASCII digits and tries the current step and the one either side, comparing all three in constant time, and returns the matching step or nothing; when two of the three steps share a code it returns the later one, so storage's later-step rule refuses the same code at the other (review 16 section 14 point 2, as built). computeTotp and matchTotp take a secret of at least 16 bytes, while sealing takes exactly 20, as built. It stores nothing and knows nothing of replay: the route handler, which alone holds the key, reads the row, opens the secret, calls matchTotp, and passes the step to the storage operation acceptTotpStep (ARC-0115), which refuses a step at or before the stored lastUsedStep and writes the new one in the same operation, so two requests with one code cannot both pass; no key and no secret ever cross into storage, as for refresh tokens (ARC-0003). The secret is sealed with seal() of ARC-0003 under a key that deriveSecondFactorSecretKey(secondFactorKeyBytes) in packages/core/src/crypto/keys.ts makes: HKDF-SHA-256 over the decoded EVO_AUTH_SECOND_FACTOR_KEY (ARC-0111) with the fixed salt evo-auth and the label evo-auth/v1/second-factor-secret, imported as a non-extractable AES-GCM key and refusing key material under 32 bytes, with the name second-factor-secret as additional authenticated data and 12 random bytes of IV. sealSecret takes exactly 20 bytes and openSecret gives the 20 bytes or nothing, one outcome for every failure. hkdf itself is unchanged, still derives from EVO_AUTH_SECRET for its own labels and refuses any label outside its list; the second factor's two labels sit beside that list in keys.ts, and the third, evo-auth/v1/signin-challenge, is derived from EVO_AUTH_SECRET (ARC-0116); the labels are ruled in review 16 section 13 point 10. Only the sealed form is stored, as secretSealed. toBase32(secret) is RFC 4648 base32 without padding, the form the set-up screen shows as text. otpauthUri({ issuer, label, secretBase32 }) returns otpauth://totp/{issuer}:{label}?secret=...&issuer={issuer}&algorithm=SHA1&digits=6&period=30 with the issuer and the label percent-encoded and the colon between them literal; the issuer is appName (REQ-0178) and falls back to the hostname of publicUrl, and the label is the user's email address when they have one and otherwise their display name. otpauthUri cuts the label and the issuer to 64 UTF-8 bytes each, on a code-point boundary and before it percent-encodes them, and keeps the issuer prefix because several authenticator apps show it; even fully percent-encoded that keeps the URI under about 700 characters. IMP-0110 built it without the cut and IMP-0111 adds it (section 14 point 1). The scheme is subject to the spike IMP-0109: if HMAC-SHA1 through WebCrypto does not work in a Convex HTTP action, nothing here is built until the lead has told the author. Check: the RFC 6238 Appendix B vectors for the SHA-1 secret give the expected 6-digit codes (the last six digits of the 8-digit values); matchTotp accepts the current step and one either side and refuses two away, a code of 5 or 7 digits and a code with a non-digit; a sealed secret opens only with the same key and name; the URI has the shape above for a label with spaces and an at sign; a label or issuer over 64 UTF-8 bytes is cut to 64 on a code-point boundary, never through a character, the issuer prefix stays, and the URI for the longest label, issuer and secret is under 700 characters; matchTotp returns the later step when two steps share a code; core's package.json gains no runtime dependency.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14833,8 +14853,8 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0181 r1: the scheme, the window, the secret and the URI."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0003",
@@ -14845,8 +14865,8 @@
         {
           "id": "ARC-0111",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0111 r1: the key the sealing key is derived from."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0111 r2 (records pass 35): the key's format is ruled, init is evo-auth init alone, and check reports factors left behind while enabled is off. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -14854,15 +14874,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 3 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): what IMP-0110 built: matchTotp returns the later step when two share a code (section 14 point 2), it takes a secret of at least 16 bytes while sealing takes exactly 20, and the keys come from deriveSecondFactorSecretKey in crypto/keys.ts with hkdf unchanged; and otpauthUri's 64-byte cut on the label and the issuer, which IMP-0111 adds (section 14 point 1)."
         }
       ]
     },
     {
       "id": "ARC-0113",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "The QR encoder in core, its SVG output, and the decoder that only the tests use",
-      "description": "Review 16 section 3 (REQ-0181). packages/core/src/second-factor/qr.ts exports encodeQr(text), which returns an SVG string for the text: byte mode, error-correction level M, the smallest version from 1 to 40 that holds the bytes, the mask with the lowest penalty by the standard's four rules, a quiet zone of 4 modules. The SVG is black modules on a white background, whatever the page's theme, so that it scans in the dark theme too; it holds one path of the dark modules and a background, no script, no text and no reference to anything outside it. It refuses text longer than version 40 holds at level M, and the longest otpauth URI the allowed appName, label and secret can make is far below that. core keeps no runtime dependency (ARC-0002), so the encoder is written here and nothing is imported. The decoder the tests use is chosen by the spike IMP-0109, which shows it decoding a known code: either a development dependency used only by core's tests, or a small decoder kept under core's test folder; src never imports it and the packed manifest never lists it (ARC-0028). Check: for a set of texts that includes the shortest, a 100-byte, the longest otpauth URI and one that needs a larger version, the decoder reads each SVG back to exactly the text; an SVG holds no script, no text element and no external reference; encodeQr refuses text over version 40's capacity; the packed manifest check passes with no new runtime dependency.",
+      "description": "Review 16 section 3 (REQ-0181). packages/core/src/second-factor/qr.ts exports encodeQr(text), which returns an SVG string for the text: byte mode, error-correction level M, the smallest version from 1 to 40 that holds the bytes, the mask with the lowest penalty by the standard's four rules, a quiet zone of 4 modules. The SVG is black modules on a white background, whatever the page's theme, so that it scans in the dark theme too; it holds one path of the dark modules and a background, no script, no text and no reference to anything outside it. It refuses text longer than version 40 holds at level M, and, because otpauthUri cuts the label and the issuer to 64 UTF-8 bytes each (ARC-0112), the longest otpauth URI is under about 700 characters, far below that (review 16 section 14 point 1; without the cut, the earlier claim that the longest URI the allowed names make is far below did not hold). core keeps no runtime dependency (ARC-0002), so the encoder is written here and nothing is imported. The decoder the tests use is jsqr 1.4.0, chosen by the spike IMP-0109 (docs/spikes/second-factor.md): a development dependency only, under a permissive licence (Apache-2.0), pinned to an exact version and with no network access (section 13 point 19). It is declared in the repository's root package.json devDependencies, not in core's, so a packed @evo-auth/core neither contains nor lists it (ARC-0028); src never imports it. Check: for a set of texts that includes the shortest, a 100-byte, the longest otpauth URI the cut allows and one that needs a larger version, the decoder reads each SVG back to exactly the text; an SVG holds no script, no text element and no external reference; encodeQr refuses text over version 40's capacity; the packed manifest check passes with no new runtime dependency.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -14931,8 +14955,8 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0181 r1: the QR code in core with no runtime dependency, and tests that decode it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0002",
@@ -14946,15 +14970,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 3 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): as built: jsqr 1.4.0 is declared in the repository's root package.json devDependencies, not in core's, and IMP-0110's paths now say so (section 13 point 19); the URI's 64-byte cap corrects the sentence that the longest URI is far below version 40's limit (section 14 point 1)."
         }
       ]
     },
     {
       "id": "ARC-0114",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Backup codes in core: the code, its keyed hash, and single use through one storage operation",
-      "description": "Review 16 section 4 (REQ-0182). packages/core/src/second-factor/backup-codes.ts. generateBackupCodes() makes ten codes of 10 characters each from Crockford's base32 alphabet, 0123456789ABCDEFGHJKMNPQRSTVWXYZ, which has no I, L, O or U, using randomBytes with rejection sampling so that every character is uniform: 50 bits each. formatBackupCode shows one as xxxxx-xxxxx. normaliseBackupCode makes the spelling a person types comparable: any case, with or without the hyphen (a reading: review 16 gives the display form and says nothing of what is accepted). hashBackupCode(key, code) is HMAC-SHA256 over the normalised code, base64url, with a key that hkdf derives under its own label, evo-auth/v1/backup-code. The key is derived from EVO_AUTH_SECOND_FACTOR_KEY (a reading: review 16 says only that the label is its own), so one secret covers the whole second factor and replacing it ends the authenticator and the backup codes together, which the guides say. Hashes are made in the route handler, which alone holds the key; storage receives hashes and never a code or a key (ARC-0003). Use: the handler hashes the presented code and calls the storage operation consumeBackupCode(userId, hash) (ARC-0115), which removes the matching hash from the factor's row and says whether it found one, in one operation, so a code works once and two simultaneous requests with one code cannot both pass. A code is shown to the person only in the response that made it: the one that confirms the authenticator, and the one that regenerates (REQ-0182), with Cache-Control: no-store; no read, event or log line carries one or its hash. Check: ten codes, each 10 characters of the alphabet, distinct, shown as xxxxx-xxxxx; the characters are uniform over a large sample; the same code hashes to the same value under one key and differently under another; lower case and a missing hyphen are accepted; a code is accepted once and refused after; of two simultaneous requests with one code exactly one passes; regeneration leaves none of the old hashes.",
+      "description": "Review 16 section 4 (REQ-0182). packages/core/src/second-factor/backup-codes.ts. generateBackupCodes() makes ten codes of 10 characters each from Crockford's base32 alphabet, 0123456789ABCDEFGHJKMNPQRSTVWXYZ, which has no I, L, O or U, each character being the low 5 bits of one random byte (byte & 31): 32 divides 256, so every character is exactly uniform and no byte is rejected: 50 bits each, as built. formatBackupCode shows one as xxxxx-xxxxx. normaliseBackupCode makes the spelling a person types comparable as Crockford base32 is read (review 16 section 13 point 9, section 14 point 3): it gives null for anything that is not printable ASCII, before upper-casing, then upper-cases, removes only hyphens and spaces, reads O as 0 and I and L as 1, and gives null unless exactly 10 characters of the alphabet remain; U and any other character stay and give null. hashBackupCode(key, code) is HMAC-SHA256 over the normalised code, base64url, with the key from deriveBackupCodeKey(secondFactorKeyBytes) in packages/core/src/crypto/keys.ts: HKDF-SHA-256 over the decoded EVO_AUTH_SECOND_FACTOR_KEY with the salt evo-auth and the label evo-auth/v1/backup-code, a non-extractable HMAC-SHA-256 key, hkdf itself unchanged. The key is derived from EVO_AUTH_SECOND_FACTOR_KEY (section 13 point 9: keyed from the same key), so one secret covers the whole second factor and replacing it ends the authenticator and the backup codes together, which the guides say. Hashes are made in the route handler, which alone holds the key; storage receives hashes and never a code or a key (ARC-0003). Use: the handler hashes the presented code and calls the storage operation consumeBackupCode(userId, hash) (ARC-0115), which removes the matching hash from the factor's row and says whether it found one, in one operation, so a code works once and two simultaneous requests with one code cannot both pass. A code is shown to the person only in the response that made it: the one that confirms the authenticator, and the one that regenerates (REQ-0182), with Cache-Control: no-store; no read, event or log line carries one or its hash. Check: ten codes, each 10 characters of the alphabet, distinct, shown as xxxxx-xxxxx; the characters are uniform over a large sample; the same code hashes to the same value under one key and differently under another; lower case, a missing hyphen, spaces, O for 0 and I or L for 1 are accepted, and a character that is not printable ASCII, and U, give null and match nothing; a code is accepted once and refused after; of two simultaneous requests with one code exactly one passes; regeneration leaves none of the old hashes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15029,8 +15057,8 @@
         {
           "id": "REQ-0182",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0182 r1: ten codes, 50 bits each, keyed hashes, single use."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0182 r2 (records pass 35): how a typed backup code is read, and the notices for a used code and for new codes. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0003",
@@ -15041,14 +15069,14 @@
         {
           "id": "ARC-0111",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0111 r1: the key the hash key is derived from."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0111 r2 (records pass 35): the key's format is ruled, init is evo-auth init alone, and check reports factors left behind while enabled is off. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0112",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0112 r1: the folder and the way the handler alone holds the key."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0112 r2 (records pass 35): as built: the later step wins, 16-byte minimum against 20-byte sealing, the key derivation in crypto/keys.ts with hkdf unchanged; and the URI's 64-byte cut. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -15056,15 +15084,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 4 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): as built: backup-code characters are byte & 31 with no rejection step, the key is deriveBackupCodeKey in crypto/keys.ts, and the Crockford reading of a typed code is ruled (section 13 point 9, section 14 point 3)."
         }
       ]
     },
     {
       "id": "ARC-0115",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "The secondFactors table on all three adapters, its atomic operations, and SQLite's next schema version",
-      "description": "Review 16 sections 3, 4 and 7 (REQ-0181, REQ-0182, REQ-0185). records.ts gains the table secondFactors: userId, kind (totp), secretSealed, lastUsedStep (a number, or null until a code has been accepted), confirmedAt (optional), backupCodeHashes (a list of base64url hashes) and createdAt, with the index by_userId_kind on (userId, kind) and by_createdAt for the sweep. It is unique by (userId, kind); the Convex component's index is not unique, as rateLimits.by_key is not (ARC-0011), so one row per key rests on every operation below being serializable and reading the index before it inserts, and the contract suite proves it on all three adapters (the in-memory adapter, the Convex component and the SQLite adapter). The component's schema and the SQLite tables are generated from the same lists. SCHEMA_VERSION moves from 5 to 6, the next version after passwords' 5 (ARC-0102), with a step in MIGRATIONS that creates the table and its indexes (ARC-0061). Each operation is one flow function in @evo-auth/core/storage and runs in one transaction; none receives a key, a code or an unsealed secret (ARC-0112, ARC-0114). startSecondFactor(userId, secretSealed, sessionId or null): refuses when the user already has a confirmed authenticator (a reading: review 16 says only that an unconfirmed secret is removed by the next start), removes an unconfirmed row, inserts the new row unconfirmed with lastUsedStep null and no hashes, and, when it is called with a session, checks that the session's last verification is recent and clears it in the same operation, refusing with reverification_required otherwise and inserting nothing (REQ-0186, ARC-0037); called for a pending challenge (ARC-0117) it checks no reverification, since the sign-in is the proof. confirmSecondFactor(userId, secretSealed, step, backupCodeHashes): refuses unless the row is still the unconfirmed row whose secretSealed it was given, so a start that replaced it in between is refused; sets confirmedAt, lastUsedStep to the step the code matched and the hashes; records second_factor_enabled. acceptTotpStep(userId, step): refuses unless the row is confirmed and step is greater than lastUsedStep, and writes lastUsedStep, one operation, so a replayed code and two simultaneous requests are refused. consumeBackupCode(userId, hash): removes the hash from backupCodeHashes and says whether it was there. regenerateBackupCodes(userId, sessionId, hashes): needs a confirmed row, checks and clears the session's recent verification in the same operation, replaces the list and records backup_codes_regenerated. removeSecondFactor(userId, spared, actorUserId or null, sessionId or null): deletes the row, ends the user's other sessions through revokeForRemovedCredential with the reason credential_removed, sparing the caller's session for a user's own removal and none for an admin's or the command line's (ARC-0093), records second_factor_removed with the actor when there is one, and for a user's own removal checks that the verification is recent without clearing it; the admin route and the command line check no verification here (the route checks the admin's, ARC-0119). sweepSecondFactors removes unconfirmed rows an hour old, at most 1,000 a run, through the guarded sweep of ARC-0036 with its own guard key, started by startSecondFactor as the other sweeps are started by their writers. cleanupBatch deletes a user's secondFactors row with the user's other rows. Reads give the route handler the row, with secretSealed, and give every view only whether an authenticator is confirmed, the number of hashes left and confirmedAt. Check (runStorageContract on the three adapters): a second row for one (userId, kind) is never made; two simultaneous acceptTotpStep calls with one step accept exactly one; a step at or before lastUsedStep is refused; two simultaneous consumeBackupCode calls for one hash accept one; confirm refuses a replaced secret; start refuses when a confirmed row exists and replaces an unconfirmed one; start and regenerate without a recent verification refuse and change nothing, and with one they clear it; removal ends the other sessions with credential_removed and keeps the window; the sweep removes an unconfirmed row an hour old and keeps a confirmed one; deleting the user removes the row; a version 5 SQLite file is backed up and migrated to 6 with its rows intact.",
+      "description": "Review 16 sections 3, 4 and 7 (REQ-0181, REQ-0182, REQ-0185). records.ts gains the table secondFactors: userId, kind (totp), secretSealed, lastUsedStep (a number, or null until a code has been accepted), confirmedAt (optional), backupCodeHashes (a list of base64url hashes), createdAt, and the optional pendingSecretSealed and pendingCreatedAt that hold a replacement authenticator until it is confirmed (the two fields are the records' reading, put to the author: review 16 section 13 point 6 lets the old secret keep working while a new one waits, and one row cannot hold both without them), with the index by_userId_kind on (userId, kind) and by_createdAt for the sweep. It is unique by (userId, kind); the Convex component's index is not unique, as rateLimits.by_key is not (ARC-0011), so one row per key rests on every operation below being serializable and reading the index before it inserts, and the contract suite proves it on all three adapters (the in-memory adapter, the Convex component and the SQLite adapter). The component's schema and the SQLite tables are generated from the same lists. SCHEMA_VERSION moves from 5 to 6, the next version after passwords' 5 (ARC-0102), with a step in MIGRATIONS that creates the table and its indexes (ARC-0061). Each operation is one flow function in @evo-auth/core/storage and runs in one transaction; none receives a key, a code or an unsealed secret (ARC-0112, ARC-0114). startSecondFactor(userId, secretSealed, sessionId or null): with no row, inserts the new row unconfirmed with lastUsedStep null and no hashes; with an unconfirmed row, removes it and inserts the new one the same way; with a confirmed authenticator, leaves the row as it is and stores the new secret in pendingSecretSealed with pendingCreatedAt, replacing any earlier pending one, so the old secret keeps working until the new one is confirmed (section 13 point 6), and, when it is called with a session, checks that the session's last verification is recent and clears it in the same operation, refusing with reverification_required otherwise and inserting nothing (REQ-0186, ARC-0037); called for a pending challenge (ARC-0117) it checks no reverification, since the sign-in is the proof. confirmSecondFactor(userId, secretSealed, step, backupCodeHashes or null): for a first confirmation it refuses unless the row is still the unconfirmed row whose secretSealed it was given, so a start that replaced it in between is refused, then sets confirmedAt, lastUsedStep to the step the code matched and the hashes, records second_factor_enabled and starts the second_factor_enabled notice; for a replacement it refuses unless the row's pendingSecretSealed is the one it was given and pendingCreatedAt is within the hour, then makes the pending secret the row's secretSealed, clears the pending fields, sets lastUsedStep to the step the code matched, keeps confirmedAt, so enabledAt is not reset (section 14 point 17), and keeps the backup-code hashes, writes no audit event of its own because review 16 rules none, and starts the second_factor_changed notice with its line for a replaced authenticator. acceptTotpStep(userId, step): refuses unless the row is confirmed and step is greater than lastUsedStep, and writes lastUsedStep, one operation, so a replayed code and two simultaneous requests are refused. consumeBackupCode(userId, hash): removes the hash from backupCodeHashes and says whether it was there, and when it was, starts the backup_code_used notice in the same operation, whether the code was used at the second step or to confirm identity (section 13 point 21). regenerateBackupCodes(userId, sessionId, hashes): needs a confirmed row, checks and clears the session's recent verification in the same operation, replaces the list, records backup_codes_regenerated and starts the second_factor_changed notice with its line for new backup codes. removeSecondFactor(userId, spared, actorUserId or null, sessionId or null): deletes the row, pending replacement included, starts the second_factor_removed notice (the person's own wording when it is called with a session, the administrator's wording otherwise, which is the admin route's call and the command line's), ends the user's other sessions through revokeForRemovedCredential with the reason credential_removed, sparing the caller's session for a user's own removal and none for an admin's or the command line's (ARC-0093), records second_factor_removed with the actor when there is one, and for a user's own removal checks that the verification is recent without clearing it; the admin route and the command line check no verification here (the route checks the admin's, ARC-0119). sweepSecondFactors removes unconfirmed rows an hour old, at most 1,000 a run, through the guarded sweep of ARC-0036 with its own guard key (a pending replacement is not swept: confirm refuses one older than an hour, and the next start or a removal replaces or deletes it), started by startSecondFactor as the other sweeps are started by their writers. cleanupBatch deletes a user's secondFactors row with the user's other rows. Each operation that starts a notice writes its challenge row in the same transaction, holding no code, and only when the user has an email account (ARC-0094); the job sends it. Reads give the route handler the row, with secretSealed and pendingSecretSealed, and give every view only whether an authenticator is confirmed, the number of hashes left and confirmedAt. Check (runStorageContract on the three adapters): a second row for one (userId, kind) is never made; two simultaneous acceptTotpStep calls with one step accept exactly one; a step at or before lastUsedStep is refused; two simultaneous consumeBackupCode calls for one hash accept one; confirm refuses a replaced secret; start with a confirmed row stores a pending replacement and leaves the working secret and the hashes as they were, and start with an unconfirmed row replaces it; confirm of the replacement makes it the working secret, keeps confirmedAt and the hashes, and refuses a second confirm for the same secret, one for a secret that was replaced in between and one older than an hour; the old secret passes acceptTotpStep until then and the replaced one fails after; the notices are queued in the same operation by confirm (first and replacement), regenerate, consumeBackupCode and removal, and none when the user has no email account; start and regenerate without a recent verification refuse and change nothing, and with one they clear it; removal ends the other sessions with credential_removed and keeps the window; the sweep removes an unconfirmed row an hour old and keeps a confirmed one; deleting the user removes the row; a version 5 SQLite file is backed up and migrated to 6 with its rows intact.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15142,20 +15174,20 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0181 r1: the table and the replay rule in one storage operation."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0182 r1: the backup-code hashes on the same row and their single use."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0182 r2 (records pass 35): how a typed backup code is read, and the notices for a used code and for new codes. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0185",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0185 r1: removal by an admin or the command line."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0185 r2 (records pass 35): the notice's wording is REQ-0159's, a target without a factor answers 404, and the passkey-only route back. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0005",
@@ -15181,15 +15213,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md sections 3, 4 and 7 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): a start while an authenticator exists stores a pending replacement instead of being refused, and confirm of a replacement keeps confirmedAt and the hashes (section 13 point 6, section 14 point 17); the operations start the four notices (section 13 point 3, section 14 points 13 to 17)."
         }
       ]
     },
     {
       "id": "ARC-0116",
-      "revision": 1,
+      "revision": 2,
       "kind": "data_model",
       "title": "The signInChallenges table on all three adapters, the __Host-evo_signin cookie, and SQLite's next schema version",
-      "description": "Review 16 section 2 (REQ-0180). records.ts gains the table signInChallenges: id (16 random bytes, base64url, as a session id), userId, firstFactor (password, email_code, email_link, provider or reset), the provider account's provider and providerUserId when there was one, bindingHash (the base64url SHA-256 of the 32 random bytes the cookie carries), attempts (0 to 5), redirect (the relative path or allowed origin the first factor would have gone on to, already checked by checkRedirectTarget (ARC-0033); a reading: review 16 does not list it, and without it a completed second step could not land where the first factor was heading), setupOnly (true when the user must set up under required and has no way to pass a step, ARC-0117), expiresAt (ten minutes after createdAt) and createdAt; indexes by_expiresAt for the sweep and by_userId. The Convex component's schema and the SQLite tables are generated from the same lists. SCHEMA_VERSION moves from 6 to 7 (a reading: review 16 gives the next version to secondFactors only, and each table of review 15 took one version in its own task, ARC-0096, ARC-0102), with a step in MIGRATIONS that creates the table and its indexes (ARC-0061). Expired rows go to a guarded sweep of the kind ARC-0036 describes, found through by_expiresAt, at most 1,000 a run, with its own guard key, started when a row is inserted. The cookie is __Host-{cookies.prefix}_signin (the cookie module derives the name, ARC-0032), written with the attributes of the other sign-in cookies, Max-Age 600. Its value is the challenge id and the binding, sealed with seal() of ARC-0003 under the key hkdf derives from EVO_AUTH_SECRET with the label evo-auth/v1/signin-challenge and the cookie's name as additional authenticated data, so that no other cookie opens as this one. A request opens the cookie, loads the row by id, refuses a missing or expired row, compares the SHA-256 of the binding with bindingHash in constant time, and refuses on a mismatch without counting an attempt, so a stolen id alone can neither use the row nor use up the owner's attempts. A wrong code adds 1 to attempts in the operation that checks it, and the 5th wrong attempt deletes the row. The row is single use: completing deletes it in the operation that makes the session (ARC-0117), cancel deletes it, and the cookie is cleared by completion, cancel, expiry and a refusal that voids the row. The row holds no token, no code, no secret and no session id. Check (runStorageContract on the three adapters): a row is made, read by id and deleted; the 5th wrong attempt deletes it and a 6th request finds none; an expired row is refused and swept; a binding mismatch is refused and leaves attempts where they were; the cookie opens only under its own name; a version 6 SQLite file is backed up and migrated to 7 with its rows intact; no view, event, webhook payload or log line holds a binding or the cookie value.",
+      "description": "Review 16 section 2 (REQ-0180). records.ts gains the table signInChallenges: id (16 random bytes, base64url, as a session id), userId, firstFactor (password, email_code, email_link, provider or reset), the provider account's provider and providerUserId when there was one, bindingHash (the base64url SHA-256 of the 32 random bytes the cookie carries), attempts (0 to 5), redirect (the relative path or allowed origin the first factor would have gone on to, already checked by checkRedirectTarget (ARC-0033); review 16 section 13 point 7: the second step lands where the first factor was heading), setupOnly (true when the user must set up under required and has no way to pass a step, ARC-0117), expiresAt (ten minutes after createdAt) and createdAt; indexes by_expiresAt for the sweep and by_userId. The Convex component's schema and the SQLite tables are generated from the same lists. SCHEMA_VERSION moves from 6 to 7 (review 16 section 13 point 1; each table of review 15 took one version in its own task, ARC-0096, ARC-0102), with a step in MIGRATIONS that creates the table and its indexes (ARC-0061). Expired rows go to a guarded sweep of the kind ARC-0036 describes, found through by_expiresAt, at most 1,000 a run, with its own guard key, started when a row is inserted. The cookie is __Host-{cookies.prefix}_signin (the cookie module derives the name, ARC-0032), written with the attributes of the other sign-in cookies, Max-Age 600. Its value is the challenge id and the binding, sealed with seal() of ARC-0003 under the key hkdf derives from EVO_AUTH_SECRET with the label evo-auth/v1/signin-challenge and the cookie's name as additional authenticated data, so that no other cookie opens as this one. A request opens the cookie, loads the row by id, refuses a missing or expired row, compares the SHA-256 of the binding with bindingHash in constant time, and refuses on a mismatch without counting an attempt, so a stolen id alone can neither use the row nor use up the owner's attempts. The read GET /signin/second-factor (ARC-0117) opens the cookie in the same way, refuses in the same way and counts no attempt. A wrong code adds 1 to attempts in the operation that checks it, and the 5th wrong attempt deletes the row; that request's answer is too_many_attempts (ARC-0117). The row is single use: completing deletes it in the operation that makes the session (ARC-0117), cancel deletes it, and the cookie is cleared by completion, cancel, expiry and a refusal that voids the row. The row holds no token, no code, no secret and no session id. Check (runStorageContract on the three adapters): a row is made, read by id and deleted; the 5th wrong attempt deletes it and a 6th request finds none; an expired row is refused and swept; a binding mismatch is refused and leaves attempts where they were; the cookie opens only under its own name; a version 6 SQLite file is backed up and migrated to 7 with its rows intact; no view, event, webhook payload or log line holds a binding or the cookie value.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15267,8 +15303,8 @@
         {
           "id": "REQ-0180",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0180 r1: the pending challenge, its row, its cookie and its limits."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0180 r2 (records pass 35): the marker and the GET read replace the list of methods in the redirect, verify's reasons, set-up under required, and the reset and hub rules. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0005",
@@ -15285,8 +15321,8 @@
         {
           "id": "ARC-0115",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0115 r1: the schema version it follows (6)."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0115 r2 (records pass 35): a start while an authenticator exists stores a pending replacement; the operations that start the four notices. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -15294,15 +15330,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 2 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the two readings, the redirect held by the row and SCHEMA_VERSION 7, are ruled (section 13 points 7 and 1), the GET counts no attempt (section 13 point 4), and the 5th wrong attempt answers too_many_attempts (section 14 point 6)."
         }
       ]
     },
     {
       "id": "ARC-0117",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Sign-in integration: the pending challenge after every first factor except a passkey, the methods, completing, the reset, set-up under required, and the passkey step",
-      "description": "Review 16 sections 2 and 5 (REQ-0180, REQ-0183, REQ-0179). One decision runs after each first factor in place of the session-creating call: with secondFactor.enabled off it does nothing and the first factor signs in as it does today; with it on, the user's methods are authenticator and backup_code when they have a confirmed authenticator, plus passkey when passkeys are on and they have one. A second step is needed when they have a confirmed authenticator, or when required is on; an existing passkey alone does not need one under enabled only (REQ-0183). Under required, a user with no method at all gets a challenge with setupOnly, which can only set up an authenticator. Where it runs: completeSignIn for a provider (ARC-0009), the completion of an email code or link (ARC-0095), password sign-in and the end of a password reset (ARC-0103); a passkey sign-in (ARC-0077) is untouched. A first factor's own checks, buckets and refusals run exactly as today; what moves to the end of the second step is the session row, the sign_in event, the onSignIn hook and the user webhook event. The first factor then answers with the pending state instead of the session: a JSON first factor (password sign-in, /email/verify, /email/reset/complete) answers with a marker that a second step is pending and the list of methods, and sets the __Host-evo_signin cookie (ARC-0116); a first factor that ends in a redirect (the provider callback, the email link landing) sets the cookie and redirects to signInUrl, and because script cannot read an HttpOnly cookie the redirect carries the method names in one query parameter that SignIn reads (a reading: review 16 says the answer lists the methods and does not say how a redirect carries them; the names are not secret after a correct first factor). The exact field and parameter names are chosen by the build and recorded in IMP-0112. The row keeps the redirect the first factor would have used. A password reset that completes while a second step applies sets the new password and ends the other sessions as it does today (ARC-0103) and then makes the challenge instead of signing in; when no second step applies it signs in as before. POST {basePath}/signin/second-factor/verify opens the cookie (ARC-0116), refuses a missing, expired or mismatched one, and takes the method. authenticator: a code of 6 digits; the handler opens the secret, calls matchTotp and acceptTotpStep. backup_code: the handler hashes the code and calls consumeBackupCode and records backup_code_used. passkey: the passkey options route (ARC-0078), when the request carries a valid pending cookie, makes options for the challenge's user alone, with allowCredentials set to that user's passkeys and user verification required, and seals the purpose second_factor in the passkey challenge cookie (ARC-0075); verify takes the response and checks it as ARC-0077 does at sign-in, with the same counter rule, for that user only, and a response for any other purpose or user is refused. Each wrong attempt adds 1 to the challenge, counts in the buckets of ARC-0118 and answers with the one plain refusal; a right one completes: in one operation the row is deleted and the session is made as completeSignIn makes it, the replaced session revoked, the sign_in event written and a banned user refused as completeSignIn refuses one; the response sets the session cookies and answers with the access token as a passkey sign-in does (ARC-0078), through the signing pipeline (ARC-0034), and with the row's redirect. POST {basePath}/signin/second-factor/cancel deletes the row and clears the cookie. Set-up under required: a challenge with setupOnly lets POST /second-factor/totp/start and /second-factor/totp/confirm (ARC-0119) accept the pending cookie in place of a session (a reading: review 16 lists these two routes once and says a user is taken through set-up during sign-in); a confirm that is right makes the factor and completes the sign-in in one answer that carries the ten backup codes and the session, and no other route accepts the pending cookie. Nothing a pending challenge holds reaches /me, /sessions, an admin route or any route that needs a session. The hub signs a person in only through its own sign-in, so a client of the hub sees a signed-in hub session only after the hub's second step. Check: each of password sign-in, a code, a link, a provider callback and a reset, for a user with an authenticator and enabled on, gives the pending cookie, the methods and no session, token, refresh cookie or session row; a passkey sign-in gives a session; with enabled off every first factor signs in as before; an authenticator code, a backup code and a passkey each complete; the 5th wrong attempt voids the challenge; another browser, an expired challenge and a challenge for another user are refused; a banned user is refused at completion; the completed session replaces the earlier one in that browser and the sign_in event is written once; under required a user with no method is taken through set-up and gets a session only after a right code, and a user with a passkey is asked for it; a pending cookie is refused at every other route.",
+      "description": "Review 16 sections 2 and 5 (REQ-0180, REQ-0183, REQ-0179). One decision runs after each first factor in place of the session-creating call: with secondFactor.enabled off it does nothing and the first factor signs in as it does today; with it on, the user's methods are authenticator and backup_code when they have a confirmed authenticator, plus passkey when passkeys are on and they have one. A second step is needed when they have a confirmed authenticator, or when required is on; an existing passkey alone does not need one under enabled only (REQ-0183). Under required, a user with no method at all gets a challenge with setupOnly, which can only set up an authenticator. Where it runs: completeSignIn for a provider (ARC-0009), the completion of an email code or link (ARC-0095), password sign-in and the end of a password reset (ARC-0103); a passkey sign-in (ARC-0077) is untouched. A first factor's own checks, buckets and refusals run exactly as today; what moves to the end of the second step is the session row, the sign_in event, the onSignIn hook and the user webhook event. The first factor then answers with the pending state instead of the session: a JSON first factor (password sign-in, /email/verify, /email/reset/complete) answers with a marker that a second step is pending and the list of methods, and sets the __Host-evo_signin cookie (ARC-0116); a first factor that ends in a redirect (the provider callback, the email link landing) sets the cookie and redirects to signInUrl with one query parameter, ?evo_step=second_factor, which is only a marker and never carries method names (review 16 section 13 point 4). The field names of the JSON answer are chosen by the build and recorded in IMP-0112. In both cases SignIn then asks GET {basePath}/signin/second-factor and shows what it answers. With the pending cookie the answer is 200 { step, methods, expiresAt, account }: step is verify or set_up; for verify, methods lists those open to this user (above), and for set_up it is [\"authenticator\"]; expiresAt is the challenge's expiresAt; account is the user's email address masked as its first character, then â€¢â€¢â€¢, then the @ and the domain, or the display name when the user has no email address, and is given only after a correct first factor (section 14 points 4 and 5). Without the cookie, with an expired row or from another browser the answer is the generic 404, counts no attempt and touches no bucket, so the page shows the normal sign-in and a crafted link cannot fake a step. The GET is a read: it takes only the cookie, no Origin check and no token, and is mounted while secondFactor.enabled is on. A signed-in person who links a provider account or adds an address or a passkey meets no second step (section 13 point 25). The row keeps the redirect the first factor would have used. A password reset that completes while a second step applies sets the new password and ends the other sessions as it does today (ARC-0103) and then makes the challenge instead of signing in, the step opening with \"Password saved. One more step to sign in.\" (section 14 point 12); when no second step applies it signs in as before. POST {basePath}/signin/second-factor/verify opens the cookie (ARC-0116), refuses a missing, expired or mismatched one, and takes the method. authenticator: a code of 6 digits; the handler opens the secret, calls matchTotp and acceptTotpStep. backup_code: the handler hashes the code and calls consumeBackupCode and records backup_code_used. passkey: the passkey options route (ARC-0078), when the request carries a valid pending cookie, makes options for the challenge's user alone, with allowCredentials set to that user's passkeys and user verification required, and seals the purpose second_factor in the passkey challenge cookie (ARC-0075); verify takes the response and checks it as ARC-0077 does at sign-in, with the same counter rule, for that user only, and a response for any other purpose or user is refused. Each wrong attempt adds 1 to the challenge, counts in the buckets of ARC-0118 and answers 400 invalid_request with the reason wrong_code, a refused passkey response included; the 5th wrong attempt, which voids the row, answers 400 with the reason too_many_attempts instead; a request whose cookie opens and matches but finds no live row answers 400 with the reason challenge_expired, and one whose cookie is missing, cannot be opened or belongs to another browser answers the generic 404 as the GET does (section 14 point 6; that the 5th attempt answers too_many_attempts, and the 404 for a cookie that does not match, are the records' reading of it, put to the author); a full bucket, peeked before any work, answers 429 rate_limited with Retry-After, and the passkey options request for this purpose is refused in the same way while the user's bucket is full (point 8); a right one completes: in one operation the row is deleted and the session is made as completeSignIn makes it, the replaced session revoked, the sign_in event written and a banned user refused as completeSignIn refuses one; the response sets the session cookies and answers with the access token as a passkey sign-in does (ARC-0078), through the signing pipeline (ARC-0034), and with the row's redirect. POST {basePath}/signin/second-factor/cancel deletes the row and clears the cookie. Set-up under required: a challenge with setupOnly lets POST /second-factor/totp/start and /second-factor/totp/confirm (ARC-0119) accept the pending cookie in place of a session (section 13 point 5); a confirm that is right makes the factor and completes the sign-in in one answer that carries the ten backup codes and the session, and starts the second_factor_enabled notice (ARC-0119); React shows the codes, with copy and download, before it continues to the redirect (section 13 point 5), a person who reloads or closes the tab before continuing is signed in and does not see them again (section 14 point 10), and the set_up step offers the authenticator only, not a passkey instead (point 11), and no other route accepts the pending cookie. Nothing a pending challenge holds reaches /me, /sessions, an admin route or any route that needs a session. The hub signs a person in only through its own sign-in, so a client of the hub sees a signed-in hub session only after the hub's second step: the hub's second step runs before it hands the person to the client, with nothing for the client to do (section 13 point 26). Check: each of password sign-in, a code, a link, a provider callback and a reset, for a user with an authenticator and enabled on, gives the pending cookie and the pending marker and no session, token, refresh cookie or session row; a redirecting first factor lands on signInUrl with ?evo_step=second_factor and no method name; the GET answers { step, methods, expiresAt, account } with the masked address, and the generic 404 without the cookie, with an expired row or from another browser; verify answers wrong_code, too_many_attempts on the 5th wrong attempt, challenge_expired and 429 with Retry-After as above; a passkey sign-in gives a session; with enabled off every first factor signs in as before; an authenticator code, a backup code and a passkey each complete; the 5th wrong attempt voids the challenge; another browser, an expired challenge and a challenge for another user are refused; a banned user is refused at completion; the completed session replaces the earlier one in that browser and the sign_in event is written once; under required a user with no method is taken through set-up and gets a session only after a right code, and a user with a passkey is asked for it; a pending cookie is refused at every route other than the GET read, verify, cancel and, under required, the two set-up routes.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15380,32 +15420,32 @@
         {
           "id": "REQ-0180",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0180 r1: the step after each first factor, and completing it."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0180 r2 (records pass 35): the marker and the GET read replace the list of methods in the redirect, verify's reasons, set-up under required, and the reset and hub rules. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0183",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0183 r1: which users are asked, and the passkey step."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0183 r2 (records pass 35): the passkey-only person under required: what the step offers, the line they see and what the admin does. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0179",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0179 r1: required: set-up before a session."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0179 r2 (records pass 35): the key's format, check's report of factors left behind while enabled is off, and removal under required. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0116",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0116 r1: the row and the cookie this uses."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0116 r2 (records pass 35): the redirect and schema version 7 are ruled, and the GET read counts no attempt. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0115",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0115 r1: acceptTotpStep, consumeBackupCode and startSecondFactor."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0115 r2 (records pass 35): a start while an authenticator exists stores a pending replacement; the operations that start the four notices. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0009",
@@ -15425,15 +15465,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md sections 2 and 5 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the pending marker ?evo_step=second_factor and GET /signin/second-factor with its answer's shape, the masked account label and the generic 404 replace the redirect's method names; verify's reasons wrong_code, challenge_expired, too_many_attempts and rate limiting; the readings of set-up under required, the redirect and the hub are ruled (section 13 points 4, 5, 7 and 26, section 14 points 4 to 6, 8, 10, 11 and 12)."
         }
       ]
     },
     {
       "id": "ARC-0118",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Second-step rate limits: second_factor_user and second_factor_address, counted on failures, with no turn-off",
-      "description": "Review 16 section 6 (REQ-0184). Two buckets join the limiter (ARC-0011) and the definition's rateLimits settings (ARC-0004, ARC-0111): second_factor_user, 10 per 900 s, whose subject is the user id, and second_factor_address, 30 per 900 s, whose subject is the client-address HMAC (ARC-0012); each is the setting rateLimits.second_factor_user and rateLimits.second_factor_address with a limit from 1 to 1,000,000 and a window from 1 to 86,400 seconds as the others. They count failures only, as callback_refusal does: before the work the route peeks both and refuses with 429 and Retry-After when either is full, a correct code included (otherwise the limit would protect nothing), and on a wrong authenticator code, a wrong backup code or a refused passkey response it hits both. Authenticator codes, backup codes, passkey responses at the second step and the codes that confirm identity for a user with a second factor (ARC-0120; a reading: review 16 names the second step) go through the same counters. The per-challenge limit is the row's attempts (ARC-0116). A request refused by the Origin check, one without the pending cookie and one the cookie cannot open touch no bucket. There is no turn-off: no count of second-step failures changes any stored state of the user, the factor or the password, because a person with the password could use one to push the victim into recovery. No failure here is counted toward the password's 100 (ARC-0101); the first factor's own buckets are hit by the first factor alone. Check: the 11th wrong code for one user across challenges inside 900 s gets 429 and a correct code then also gets 429 until the window ends; the 31st wrong code from one address gets 429; a wrong backup code and a wrong authenticator code count alike; a correct code hits nothing; no number of failures changes the factor, the password or its failure count; the two settings are in the definition and the generated reference.",
+      "description": "Review 16 section 6 (REQ-0184). Two buckets join the limiter (ARC-0011) and the definition's rateLimits settings (ARC-0004, ARC-0111): second_factor_user, 10 per 900 s, whose subject is the user id, and second_factor_address, 30 per 900 s, whose subject is the client-address HMAC (ARC-0012); each is the setting rateLimits.second_factor_user and rateLimits.second_factor_address with a limit from 1 to 1,000,000 and a window from 1 to 86,400 seconds as the others. They count failures only, as callback_refusal does: before the work the route peeks both and refuses with 429 and Retry-After when either is full, a correct code included (otherwise the limit would protect nothing), and on a wrong authenticator code, a wrong backup code or a refused passkey response it hits both. The request for the passkey options for the second step peeks them in the same way and is refused with 429 and Retry-After while the user's bucket is full, so \"Use a passkey\" is no way round the limit (section 14 point 8). Authenticator codes, backup codes, passkey responses at the second step and the codes that confirm identity for a user with a second factor (ARC-0120; review 16 section 13 point 15) go through the same counters. The per-challenge limit is the row's attempts (ARC-0116). A request refused by the Origin check, one without the pending cookie and one the cookie cannot open touch no bucket. There is no turn-off: no count of second-step failures changes any stored state of the user, the factor or the password, because a person with the password could use one to push the victim into recovery. No failure here is counted toward the password's 100 (ARC-0101); the first factor's own buckets are hit by the first factor alone. Check: the 11th wrong code for one user across challenges inside 900 s gets 429 and a correct code then also gets 429 until the window ends; the 31st wrong code from one address gets 429; a wrong backup code and a wrong authenticator code count alike; a correct code hits nothing; while the user's bucket is full the passkey options request for the step answers 429 with Retry-After; no number of failures changes the factor, the password or its failure count; the two settings are in the definition and the generated reference.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15511,8 +15555,8 @@
         {
           "id": "REQ-0184",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0184 r1: the two buckets, the shared counters and the absence of a turn-off."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0184 r2 (records pass 35): wrong codes at confirming identity count in the same buckets, and a full bucket refuses the passkey option too. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0011",
@@ -15523,8 +15567,8 @@
         {
           "id": "ARC-0116",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0116 r1: the per-challenge attempts on the row."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0116 r2 (records pass 35): the redirect and schema version 7 are ruled, and the GET read counts no attempt. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -15532,15 +15576,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 6 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): wrong codes at confirming identity count in the same buckets (section 13 point 15) and the passkey options request for the step is refused while the user's bucket is full (section 14 point 8)."
         }
       ]
     },
     {
       "id": "ARC-0119",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Enrolment, regeneration and removal routes, and removal by an admin or the command line, with the notice email",
-      "description": "Review 16 sections 3, 4, 7 and 8 (REQ-0181, REQ-0182, REQ-0185, REQ-0186). All are POST, mounted while secondFactor.enabled is on, with the self-service rules of ARC-0022: the Origin check first, then the Bearer token and checkSession, the self_service bucket, the input, then the storage operation. POST {basePath}/second-factor/totp/start makes the secret (ARC-0112), seals it and calls startSecondFactor (ARC-0115), which uses the reverification up; it answers with the secret as base32 text, the otpauth URI and the QR code (ARC-0113), with Cache-Control: no-store, and that is the only response that carries the secret. POST /second-factor/totp/confirm takes { code }: the handler reads the row, opens the secret, matches the code, makes the ten backup codes and their hashes (ARC-0114) and calls confirmSecondFactor; the answer carries the ten codes once. POST /second-factor/backup-codes/regenerate takes no code: the handler makes ten new ones, calls regenerateBackupCodes, which uses the reverification up, and answers with them once. POST /second-factor/remove removes the user's factor, needs a recent reverification and keeps it, ends the other sessions with credential_removed sparing this one, and records second_factor_removed. Under required a user may still remove it; the next sign-in then takes a user who has no passkey through set-up (REQ-0179, ARC-0117; this follows from the rule and review 16 does not say it separately). POST {basePath}/admin/user/second-factor/remove takes { userId } and follows the admin routes' order of checks (ARC-0046): route, method, Origin, token, the admins list, the live session, the bucket, input, target, then the admin's own recent verification, which it keeps; a target who is the caller or another admin is refused as the other admin writes are (REQ-0101); a target with no second factor changes nothing and answers 404 not_found (a reading). It calls removeSecondFactor with no spared session and the admin as actor, so all the user's sessions end with credential_removed and second_factor_removed carries actorUserId. The admin's own verification, for an admin who has a second factor, is confirmed as REQ-0186 says (ARC-0120). The command line is evo-auth-server users second-factor remove <id> in the way users ban, unban and delete are (ARC-0067): it opens the database and acts through the server API, which gains removeSecondFactor(userId) (ARC-0013), writes through SQLite, runs no job and takes no lease; it ends all the user's sessions and records second_factor_removed with no actor. The notice: a message type second_factor_removed, which carries no code and no link and no expiresAt, sent to the address of the user's email account by the job, as password_disabled is (ARC-0094): the storage operation writes a challenge row of the purpose second_factor_removed that holds no code, and the job sends it, so from the command line the running server sends it. It is sent for an admin's removal and the command line's, not for a user's own; a user with no email account, or an app with no email.sender, gets none, and the removal still happens (readings: review 16 says only that the user is sent an email notice). Its words follow the built-in emails' frame and appName (REQ-0159) and say that the second factor was removed by an administrator and that the person should sign in and set it up again. A second factor removal sends no webhook event and no user.updated, because the factor is not in the user payload. Check: start, confirm, regenerate and remove each answer as above and write their events; start and regenerate without a recent verification answer 403 reverification_required and change nothing, and with one use it up; remove keeps it; the secret appears in the start response alone; the ten codes appear in the confirm and regenerate responses alone; an admin's removal ends all the user's sessions, records the actor and queues the notice, and with a recent verification missing answers 403; a non-admin gets 404; the command line removes for the given id and the server sends the notice; no webhook endpoint receives anything for these; start while a confirmed authenticator exists is refused and changes nothing.",
+      "description": "Review 16 sections 3, 4, 7 and 8 (REQ-0181, REQ-0182, REQ-0185, REQ-0186). All are POST, mounted while secondFactor.enabled is on, with the self-service rules of ARC-0022: the Origin check first, then the Bearer token and checkSession, the self_service bucket, the input, then the storage operation. POST {basePath}/second-factor/totp/start makes the secret (ARC-0112), seals it and calls startSecondFactor (ARC-0115), which uses the reverification up; it is allowed while an authenticator exists, when the new secret waits as a pending replacement and the old one keeps working until the new one is confirmed (review 16 section 13 point 6); the URI is built with the 64-byte cut on the label and the issuer (ARC-0112); it answers with the secret as base32 text, the otpauth URI and the QR code (ARC-0113), with Cache-Control: no-store, and that is the only response that carries the secret. POST /second-factor/totp/confirm takes { code }: the handler reads the row, opens the secret, matches the code, makes the ten backup codes and their hashes (ARC-0114) and calls confirmSecondFactor; the answer carries the ten codes once. When the row is a confirmed authenticator with a pending replacement, the handler opens pendingSecretSealed instead, matches the code against that secret, makes no codes and calls confirmSecondFactor for a replacement: the answer carries no codes, because the old ones are kept, and a wrong code leaves the old authenticator in place. POST /second-factor/backup-codes/regenerate takes no code: the handler makes ten new ones, calls regenerateBackupCodes, which uses the reverification up, and answers with them once. POST /second-factor/remove removes the user's factor, needs a recent reverification and keeps it, ends the other sessions with credential_removed sparing this one, and records second_factor_removed. Under required a user may still remove it; the next sign-in then takes a user who has no passkey through set-up (REQ-0179, ARC-0117; section 13 point 18). POST {basePath}/admin/user/second-factor/remove takes { userId } and follows the admin routes' order of checks (ARC-0046): route, method, Origin, token, the admins list, the live session, the bucket, input, target, then the admin's own recent verification, which it keeps; a target who is the caller or another admin is refused as the other admin writes are (REQ-0101); a target with no second factor changes nothing and answers 404 not_found (section 13 point 14). It calls removeSecondFactor with no spared session and the admin as actor, so all the user's sessions end with credential_removed and second_factor_removed carries actorUserId. The admin's own verification, for an admin who has a second factor, is confirmed as REQ-0186 says (ARC-0120). The command line is evo-auth-server users second-factor remove <id> in the way users ban, unban and delete are (ARC-0067): it opens the database and acts through the server API, which gains removeSecondFactor(userId) (ARC-0013), writes through SQLite, runs no job and takes no lease; it ends all the user's sessions and records second_factor_removed with no actor. The notices (section 13 point 3, section 14 points 13 to 17): four message types, second_factor_enabled, second_factor_removed, backup_code_used and second_factor_changed, each built in the frame of REQ-0159 with the words it gives and each sent by the job as password_disabled is (ARC-0094): the storage operation that makes the change writes a challenge row whose purpose names the notice and holds no code (ARC-0115), and the job sends it to the address of the user's email account, so from the command line the running server sends it. Which action sends which: the first confirmation of an authenticator, in the profile or in set-up during sign-in, sends second_factor_enabled; every removal sends second_factor_removed, the person's own with \"Your other devices were signed out.\" and an administrator's or the command line's with \"by an administrator\" and \"You were signed out on every device.\"; a used backup code sends backup_code_used, at the second step and when confirming identity alike, with the number of codes left read when the job sends; a confirmed replacement and new backup codes each send second_factor_changed with their line. None carries a code or an expiresAt; second_factor_removed and backup_code_used link to the sign-in page and the other two carry no link; a user with no email account, or an app with no email.sender, gets none and the change still happens. A second factor removal sends no webhook event and no user.updated, because the factor is not in the user payload. Check: start, confirm, regenerate and remove each answer as above and write their events; start and regenerate without a recent verification answer 403 reverification_required and change nothing, and with one use it up; remove keeps it; the secret appears in the start response alone; the ten codes appear in the confirm and regenerate responses alone; an admin's removal ends all the user's sessions, records the actor and queues the notice, and with a recent verification missing answers 403; a non-admin gets 404; the command line removes for the given id and the server sends the notice; no webhook endpoint receives anything for these; start while a confirmed authenticator exists stores a pending replacement, uses the reverification up and leaves the old secret working, and its confirm swaps the new one in, keeps the backup codes and answers no codes; each of the four notices is queued by the action that names it with its words and none when there is no email account.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15622,50 +15670,50 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0181 r1: start and confirm."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0182",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0182 r1: regeneration and when the codes are shown."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0182 r2 (records pass 35): how a typed backup code is read, and the notices for a used code and for new codes. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0185",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0185 r1: the admin route and the command line."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0185 r2 (records pass 35): the notice's wording is REQ-0159's, a target without a factor answers 404, and the passkey-only route back. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0186",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0186 r1: what each route does with the reverification."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0186 r2 (records pass 35): replacing the authenticator uses the confirmation up, and a passkey-only person keeps the four methods under enabled only. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0115",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0115 r1: the storage operations these routes call."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0115 r2 (records pass 35): a start while an authenticator exists stores a pending replacement; the operations that start the four notices. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0112",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0112 r1: the TOTP functions and the sealing."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0112 r2 (records pass 35): as built: the later step wins, 16-byte minimum against 20-byte sealing, the key derivation in crypto/keys.ts with hkdf unchanged; and the URI's 64-byte cut. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0114",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0114 r1: the codes and their hashes."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0114 r2 (records pass 35): as built: byte & 31 with no rejection, deriveBackupCodeKey, and the Crockford reading of a typed code. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: the reverification rules and the used-up principle."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0046",
@@ -15676,8 +15724,8 @@
         {
           "id": "ARC-0094",
           "relation": "depends_on",
-          "reviewed_revision": 8,
-          "review_note": "Read ARC-0094 r8: the message the notice is."
+          "reviewed_revision": 9,
+          "review_note": "Read ARC-0094 r9 (records pass 35): twelve message types; the four second-factor notices, their wordings, links and no expiresAt. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -15685,15 +15733,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md sections 3, 4, 7 and 8 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): a start while an authenticator exists is a replacement and no longer refused (section 13 point 6), the four notices with their triggers (section 13 point 3, section 14 points 13 to 17), removal under required and a target with no factor are ruled (section 13 points 18 and 14), and the command line's notice says \"by an administrator\" (section 14 point 14)."
         }
       ]
     },
     {
       "id": "ARC-0120",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Confirming identity for a user with a second factor: the methods, the route that takes a code, and what is used up",
-      "description": "Review 16 section 8 (REQ-0186, REQ-0190). A user has a second factor when they have a confirmed authenticator. For such a user the reverify routes that confirm identity by a password (/email/reverify/password), by an emailed code (/email/reverify/code and /email/reverify/verify) and by a provider (the start with intent=reverify) refuse, and change nothing, so that no weaker method than signing in is open; no new error code is added and the build uses the existing refusal that fits. The passkey routes (/passkeys/reverify/options and /passkeys/reverify/verify, ARC-0077) are as they were. One new route, POST {basePath}/second-factor/reverify, takes { method, code }, method being authenticator or backup_code (review 16 names no route for this; the path and body are the records' reading, put to the author). It needs a Bearer token and a live session, passes the Origin check and the second-step buckets (ARC-0118), and the handler matches the code as the second step does (ARC-0112, ARC-0114) and calls a flow in reverify.ts, which stays the only code that writes lastVerifiedAt (ARC-0037): in one operation it accepts the step or consumes the backup code and stamps lastVerifiedAt and lastActiveAt, then records reverified. A backup code used here is used up. The JSON reverify routes answer with a new access token at once, as setActiveOrganization's route does (ARC-0083, ARC-0121), so that vat is fresh; the provider's reverify ends in a redirect and its token is fresh at the next refresh, which the page does on return. The dialog (ARC-0123) reads the user's methods from GET /me, whose secondFactor.authenticator says whether to offer the three methods in the order passkey, authenticator code, backup code, the passkey only when the user has one. What uses the reverification up and what keeps the window follows the principle of ARC-0037: enrolment (startSecondFactor) and regeneration use it up in their own operation (ARC-0115); removing the second factor, and the admin's removal of a user's, keep the window. A user with only a passkey, or no second factor, confirms identity by the methods ARC-0037 lists, the passkey first (REQ-0136). Check: for a user with a confirmed authenticator the password, email code and provider routes refuse and stamp nothing; the passkey, authenticator and backup routes stamp lastVerifiedAt when right and count a wrong code in the buckets; a backup code is used up by confirming identity; the stamp is written by reverify.ts alone; the JSON routes answer with a token whose vat is current; for a user with no authenticator every method of ARC-0037 still works; enrolment and regeneration use the verification up and removal does not.",
+      "description": "Review 16 section 8 (REQ-0186, REQ-0190). A user has a second factor when they have a confirmed authenticator. For such a user the reverify routes that confirm identity by a password (/email/reverify/password), by an emailed code (/email/reverify/code and /email/reverify/verify) and by a provider (the start with intent=reverify) refuse, and change nothing, so that no weaker method than signing in is open; no new error code is added and the build uses the existing refusal that fits. The passkey routes (/passkeys/reverify/options and /passkeys/reverify/verify, ARC-0077) are as they were. One new route, POST {basePath}/second-factor/reverify, takes { method, code }, method being authenticator or backup_code (review 16 section 13 point 2: method is authenticator or backup_code). It needs a Bearer token and a live session, passes the Origin check and the second-step buckets (ARC-0118), and the handler matches the code as the second step does (ARC-0112, ARC-0114) and calls a flow in reverify.ts, which stays the only code that writes lastVerifiedAt (ARC-0037): in one operation it accepts the step or consumes the backup code and stamps lastVerifiedAt and lastActiveAt, then records reverified. A backup code used here is used up and sends the backup_code_used notice (ARC-0119). The JSON reverify routes answer with a new access token at once, as setActiveOrganization's route does (ARC-0083, ARC-0121), so that vat is fresh; the provider's reverify ends in a redirect and its token is fresh at the next refresh, which the page does on return. The dialog (ARC-0123) reads the user's methods from GET /me, whose secondFactor.authenticator says whether to offer the three methods in the order passkey, authenticator code, backup code, the passkey only when the user has one. What uses the reverification up and what keeps the window follows the principle of ARC-0037: enrolment (startSecondFactor) and regeneration use it up in their own operation (ARC-0115); removing the second factor, and the admin's removal of a user's, keep the window. A user with only a passkey, or no second factor, confirms identity by the methods ARC-0037 lists, the passkey first (REQ-0136). Check: for a user with a confirmed authenticator the password, email code and provider routes refuse and stamp nothing; the passkey, authenticator and backup routes stamp lastVerifiedAt when right and count a wrong code in the buckets; a backup code is used up by confirming identity; the stamp is written by reverify.ts alone; the JSON routes answer with a token whose vat is current; for a user with no authenticator every method of ARC-0037 still works; enrolment and regeneration use the verification up and removal does not.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15775,32 +15827,32 @@
         {
           "id": "REQ-0186",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0186 r1: the methods, their order and what uses the reverification up."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0186 r2 (records pass 35): replacing the authenticator uses the confirmation up, and a passkey-only person keeps the four methods under enabled only. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0190",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0190 r1: the dialog's methods for a user with a second factor."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: the reverify family and its one write of lastVerifiedAt."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0115",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0115 r1: acceptTotpStep and consumeBackupCode."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0115 r2 (records pass 35): a start while an authenticator exists stores a pending replacement; the operations that start the four notices. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0118",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0118 r1: the failures count in the second-step buckets."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0118 r2 (records pass 35): the confirm-identity counting is ruled, and the passkey options request is refused while the user's bucket is full. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -15808,15 +15860,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 8 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): POST /second-factor/reverify's body is ruled (section 13 point 2), a wrong code counts in the buckets (point 15) and a backup code used here sends its notice (point 21)."
         }
       ]
     },
     {
       "id": "ARC-0121",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "The vat claim, requireRecentVerification on Node and on Convex, and useReverification",
-      "description": "Review 16 section 9 (REQ-0187). The claim: CLAIM_NAMES (packages/core/src/tokens/claims.ts) gains vat. The signing pipeline (ARC-0034) passes the session's lastVerifiedAt to the signer as claim input; the signer writes vat as whole seconds since the epoch, as iat is, when the session has a last verification, and leaves it out when it has none (a reading: review 16 says the claim is the last verification and does not say what a never-verified session carries; leaving it out also keeps a fresh sign-in's token as small as today's). The verifier checks its shape when present, a non-negative whole number no later than the issue time plus the skew allowance, refuses a token whose vat is malformed as malformed, and returns it in claims; v stays 1 and a version 1 verifier from before this ignores it (ARC-0070). Size: vat adds at most 17 bytes, the comma, the quoted name and a 10-digit value, taking the worst case of the custom claims from 1,124 to 1,141 of the 1,200-byte budget (ARC-0083); both figures are the author's and IMP-0113 measures them first and records what it found, and the cookie bound of REQ-0010 is measured again with vat and o together. Freshness: every token is made from the session row, so a token issued after a reverification carries it; the JSON reverify routes answer with a new access token at once (ARC-0120). Helpers: core's root exports requireRecentVerification(state, { maxAgeSeconds }), which returns { ok: true } when the state's claims carry a vat and the clock's now minus vat is no more than maxAgeSeconds, and otherwise { ok: false, error: \"reverification_required\", maxAgeSeconds }; the state is what getAuth returns (ARC-0021, createGetAuth). @evo-auth/convex exports requireRecentVerification(ctx, config, { maxAgeSeconds }), which reads vat from the identity as getEvoIdentity reads the other claims (ARC-0088) and throws a ConvexError carrying { code: \"reverification_required\", maxAgeSeconds } on the same test; how Convex's getUserIdentity hands over a number claim is checked by IMP-0113 on the local backend, as IMP-0089 checked an object. maxAgeSeconds is a whole number from 60 to 3600, the bounds of reverification.maxAgeSeconds (ARC-0004); another value is a TypeError naming maxAgeSeconds. Neither helper writes anything, so an app's own action does not use the reverification up. React: useReverification(fn) in @evo-auth/react returns a function that calls fn; when the call returns { ok: false, error: \"reverification_required\" } or throws a ConvexError whose data has that code, it opens the confirm-identity dialog (ARC-0123), refreshes the token and calls fn once more, and returns that second result as it is, a throw included. The export surface and its check (ARC-0091) gain the helpers and the hook. Check: a token for a verified session carries vat and one for a never-verified session does not; the worst-case claims measure 1,141 bytes or less and the cookie bound holds; a version 1 verifier from before this change accepts the token; a malformed vat is refused; the helpers return and throw as above on Node and Convex, at maxAgeSeconds exactly and one second past it; a maxAgeSeconds of 59, 3601 or 1.5 is a TypeError; the helpers write nothing; the hook calls fn once when it passes, opens the dialog on the refusal and calls fn once more, and returns the second refusal.",
+      "description": "Review 16 section 9 (REQ-0187). The claim: CLAIM_NAMES (packages/core/src/tokens/claims.ts) gains vat. The signing pipeline (ARC-0034) passes the session's lastVerifiedAt to the signer as claim input; the signer writes vat as whole seconds since the epoch, as iat is, when the session has a last verification, and leaves it out when it has none (section 13 point 11; leaving it out also keeps a fresh sign-in's token as small as today's). The verifier checks its shape when present, a non-negative whole number no later than the issue time plus the skew allowance, refuses a token whose vat is malformed as malformed, and returns it in claims; v stays 1 and a version 1 verifier from before this ignores it (ARC-0070). Size: vat adds at most 17 bytes, the comma, the quoted name and a 10-digit value, taking the worst case of the custom claims from 1,124 to 1,141 of the 1,200-byte budget (ARC-0083); both figures are the author's and IMP-0113 measures them first and records what it found, and the cookie bound of REQ-0010 is measured again with vat and o together. Freshness: every token is made from the session row, so a token issued after a reverification carries it; the JSON reverify routes answer with a new access token at once (ARC-0120), and after the provider's redirect the page refreshes its token (section 13 point 16); a reverification therefore changes vat and subscribed Convex queries re-run once, which is accepted (point 17; ARC-0037). Helpers: core's root exports requireRecentVerification(state, { maxAgeSeconds }), which returns { ok: true } when the state's claims carry a vat and the clock's now minus vat is no more than maxAgeSeconds, and otherwise { ok: false, error: \"reverification_required\", maxAgeSeconds }; the state is what getAuth returns (ARC-0021, createGetAuth). @evo-auth/convex exports requireRecentVerification(ctx, config, { maxAgeSeconds }), which reads vat from the identity as getEvoIdentity reads the other claims (ARC-0088) and throws a ConvexError carrying { code: \"reverification_required\", maxAgeSeconds } on the same test; how Convex's getUserIdentity hands over a number claim is checked by IMP-0113 on the local backend, as IMP-0089 checked an object. maxAgeSeconds is a whole number from 60 to 3600, the bounds of reverification.maxAgeSeconds (ARC-0004); another value is a TypeError naming maxAgeSeconds. Neither helper writes anything, so an app's own action does not use the reverification up. React: useReverification(fn, { title?, description? }) in @evo-auth/react returns a function that calls fn; when the call returns { ok: false, error: \"reverification_required\" } or throws a ConvexError whose data has that code, it opens the confirm-identity dialog (ARC-0123), refreshes the token and calls fn once more, and returns that second result as it is, a throw included. The dialog shows the app's title and description as plain text, never as markup, and without them the neutral defaults, \"Confirm it's you to continue\" and \"{app} needs a recent confirmation that it's you before this.\" (section 14 point 21). The export surface and its check (ARC-0091) gain the helpers and the hook. Check: a token for a verified session carries vat and one for a never-verified session does not; the worst-case claims measure 1,141 bytes or less and the cookie bound holds; a version 1 verifier from before this change accepts the token; a malformed vat is refused; the helpers return and throw as above on Node and Convex, at maxAgeSeconds exactly and one second past it; a maxAgeSeconds of 59, 3601 or 1.5 is a TypeError; the helpers write nothing; the hook calls fn once when it passes, opens the dialog on the refusal and calls fn once more, and returns the second refusal; the dialog shows a title and description the app passes as text, a title with markup shown as text, and the defaults when none is passed; a subscribed Convex query re-runs once after a reverification.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15899,8 +15955,8 @@
         {
           "id": "REQ-0187",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0187 r1: the claim, the helpers, the bounds and the hook."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0187 r2 (records pass 35): useReverification's title and description options, and a reverification changing vat so Convex queries re-run once. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0006",
@@ -15929,8 +15985,8 @@
         {
           "id": "ARC-0037",
           "relation": "depends_on",
-          "reviewed_revision": 13,
-          "review_note": "Read ARC-0037 r13: lastVerifiedAt, the field the claim reads."
+          "reviewed_revision": 14,
+          "review_note": "Read ARC-0037 r14 (records pass 35): a reverification changes vat so Convex queries re-run once, the JSON routes answer with a new token, and a replacement uses the verification up. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -15938,15 +15994,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 9 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): a never-verified session's token leaves vat out (section 13 point 11), the JSON routes' new token and the one re-run of subscribed Convex queries (points 16 and 17), and useReverification's { title?, description? } options with their defaults (section 14 point 21)."
         }
       ]
     },
     {
       "id": "ARC-0122",
-      "revision": 1,
+      "revision": 2,
       "kind": "interface",
       "title": "Second factor routes, audit event types, what GET /me and the admin read carry, and no webhook events",
-      "description": "Review 16 section 10 (REQ-0188, REQ-0185). The route table (ARC-0010) gains, all POST with fixed paths under {basePath}: /second-factor/totp/start, /second-factor/totp/confirm, /second-factor/backup-codes/regenerate, /second-factor/remove, /second-factor/reverify (a reading, ARC-0120), /signin/second-factor/verify, /signin/second-factor/cancel and /admin/user/second-factor/remove. A method the path does not list is 405 and the Origin check comes first, as for every route. They are mounted while secondFactor.enabled is on and otherwise answer the generic 404 with nothing done, as /email/sign-up does (ARC-0103). The routes that need a session follow ARC-0022, the two /signin/second-factor routes need only the pending cookie (ARC-0117), the admin route follows ARC-0046, and the bodies and answers are in ARC-0117, ARC-0119 and ARC-0120. The audit writer (ARC-0014) gains four types in AUTH_EVENT_TYPES: second_factor_enabled, second_factor_removed, backup_codes_regenerated and backup_code_used, each with a userId and no sessionId; second_factor_removed carries actorUserId when an admin does it. Ending the other sessions on removal records session_revoked with credential_removed as ARC-0093 says. A wrong second-step code writes no event (gap 20 covers notices of failed attempts). No webhook event is added and a second-factor change calls no webhook slot, because the factor is not in the user payload (ARC-0064, ARC-0089). GET {basePath}/me gains the member secondFactor: { authenticator, backupCodesRemaining } beside user, accounts and session: authenticator is true when the user has a confirmed authenticator and backupCodesRemaining is the number of hashes left, 0 when there is none; it is carried whether or not the setting is on (a reading: review 16 gives the member without a condition), and the route reads only the caller's own records (ARC-0022). The admin user read (ARC-0045, ARC-0046) carries the same member plus enabledAt, the time the authenticator was confirmed, and nothing else of the factor; its answer is built from an allow-list (REQ-0102). publicConfig's member is ARC-0111's. No view carries the secret, its sealed form, a backup code or a hash. Check: each route is mounted while enabled is on and answers the generic 404 when off; the four events are written by the actions that name them and second_factor_removed carries the actor for an admin; a scan of the events, /me, the admin read, the webhook payloads and the logs after enrolment, use, regeneration and removal finds none of the secret, sealed secret, codes or hashes; GET /me and the admin read carry the members for a user with and one without an authenticator; the user payload of a webhook has no second-factor member.",
+      "description": "Review 16 section 10 (REQ-0188, REQ-0185). The route table (ARC-0010) gains, all POST with fixed paths under {basePath} except one GET, /signin/second-factor (ARC-0117): /second-factor/totp/start, /second-factor/totp/confirm, /second-factor/backup-codes/regenerate, /second-factor/remove, /second-factor/reverify (ARC-0120), /signin/second-factor/verify, /signin/second-factor/cancel and /admin/user/second-factor/remove. A method the path does not list is 405 and the Origin check comes first, as for every route. They are mounted while secondFactor.enabled is on and otherwise answer the generic 404 with nothing done, as /email/sign-up does (ARC-0103). The routes that need a session follow ARC-0022, the /signin/second-factor routes, the GET read, verify and cancel, need only the pending cookie (ARC-0117), the admin route follows ARC-0046, and the bodies and answers are in ARC-0117, ARC-0119 and ARC-0120. The audit writer (ARC-0014) gains four types in AUTH_EVENT_TYPES: second_factor_enabled, second_factor_removed, backup_codes_regenerated and backup_code_used, each with a userId and no sessionId; second_factor_removed carries actorUserId when an admin does it. Ending the other sessions on removal records session_revoked with credential_removed as ARC-0093 says. A wrong second-step code writes no event (gap 20 covers notices of failed attempts). No webhook event is added and a second-factor change calls no webhook slot, because the factor is not in the user payload (ARC-0064, ARC-0089). GET {basePath}/me gains the member secondFactor: { authenticator, backupCodesRemaining } beside user, accounts and session: authenticator is true when the user has a confirmed authenticator and backupCodesRemaining is the number of hashes left, 0 when there is none, and enabledAt is the time the authenticator was first confirmed, left out when there is none (section 13 point 22); it is carried whether or not the setting is on (section 13 point 13), and the route reads only the caller's own records (ARC-0022). The admin user read (ARC-0045, ARC-0046) carries the same member, enabledAt included, and nothing else of the factor; its answer is built from an allow-list (REQ-0102). publicConfig's member is ARC-0111's. No view carries the secret, its sealed form, a backup code or a hash. Check: each route is mounted while enabled is on and answers the generic 404 when off; the four events are written by the actions that name them and second_factor_removed carries the actor for an admin; a scan of the events, /me, the admin read, the webhook payloads and the logs after enrolment, use, regeneration and removal finds none of the secret, sealed secret, codes or hashes; GET /me and the admin read carry the members for a user with and one without an authenticator; the user payload of a webhook has no second-factor member.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16021,14 +16081,14 @@
         {
           "id": "REQ-0188",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0188 r1: the routes, events, reads and the absence of webhook events."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0188 r2 (records pass 35): the GET read, the reverify route's method values, enabledAt on /me, and the four notices. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0185",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0185 r1: the admin route's place in the table."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0185 r2 (records pass 35): the notice's wording is REQ-0159's, a target without a factor answers 404, and the passkey-only route back. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0010",
@@ -16060,15 +16120,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 10 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the GET /signin/second-factor read joins the route table, /me carries enabledAt and the member whether or not the setting is on, and the reverify route is no longer a reading (section 13 points 2, 4, 13 and 22)."
         }
       ]
     },
     {
       "id": "ARC-0123",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Second factor in React and on the admin page: SignIn's second step and set-up, the profile's Two-step sign-in section, the dialog's methods and the admin block",
-      "description": "Review 16 section 10, React (REQ-0189, REQ-0190). Each screen follows its mockup, PRD/mockups/REQ-0189.html and PRD/mockups/REQ-0190.html, drawn first (IMP-0114), and takes every string from the localization object (ARC-0018). SignIn's second step is shown when the first factor's answer, or the redirect's method parameter (ARC-0117), says a second step is pending: a code field, \"Use a backup code\", \"Use a passkey\" when passkey is among the methods, and a way to cancel that calls /signin/second-factor/cancel and returns to the first step; a right answer completes the sign-in through the token manager as a passkey sign-in does, and the card then goes to the answer's redirect; a wrong code shows one plain refusal. The password reset's last screen leads to this step when the reset's answer is the pending state (ARC-0104). Set-up inside SignIn is shown when the pending challenge is setupOnly: the set-up view below, then the backup-codes screen, then the signed-in card. The set-up view shows the QR code from the SVG the start route returns, in the form the page's CSP allows (ARC-0019), the secret as text with a copy button, and a code field that calls confirm. The backup-codes screen shows the ten codes once, with copy and \"download as .txt\", and a line that they will not be shown again. UserProfile's \"Two-step sign-in\" section is shown while publicConfig's secondFactor member says enabled: with no authenticator, \"Set up\" (the confirm-identity dialog first, since start uses the reverification up); with one, the count of backup codes left from GET /me with a warning at two or fewer, \"Regenerate backup codes\" (dialog first) and \"Turn off\", whose dialog says \"Your other devices will be signed out.\" The confirm-identity dialog, which UserProfile and every guarded action share, reads the user's methods from GET /me: with secondFactor.authenticator true it offers passkey (when the user has one), authenticator code and backup code in that order and nothing else, posting a code to /second-factor/reverify, and otherwise it offers what ARC-0104 lists. AdminPanel's user view gains a block beside the passkeys block (ARC-0079): the status, the confirmed time and the number of backup codes left from the admin user read, and \"Remove\" with a confirm step that calls the admin route. The pieces that an app imports, if any beyond SignIn and UserProfile, are named by the build and listed by the export check (ARC-0091). Check: the screens match their mockups in Chromium, Firefox and WebKit, light and dark, at desktop width (TST-0194); in the three-browser cases a person signs in with a password and a computed code, with a backup code and with a passkey, sets up under required, sets up from the profile, regenerates and turns off, and an admin removes a user's factor; the dialog offers three methods for a user with an authenticator and the earlier four for one without; no string is hard-coded.",
+      "description": "Review 16 section 10, React (REQ-0189, REQ-0190). Each screen follows its mockup, PRD/mockups/REQ-0189.html and PRD/mockups/REQ-0190.html, drawn first (IMP-0114), and takes every string from the localization object (ARC-0018). SignIn's second step is shown when the first factor's answer, or the marker ?evo_step=second_factor on the page's address (ARC-0117), says a second step is pending; in both cases SignIn asks GET /signin/second-factor and shows what it answers (step, methods, expiresAt, account), and with no pending cookie that is the generic 404 and the normal sign-in shows (review 16 section 13 point 4). The step names the account with the answer's label and always shows the lost-access line; a wrong code is shown inline with no count of tries left; a rate-limited step shows the wait from Retry-After rounded up to whole minutes and \"Use a passkey\" is refused too; a step that ended says whether the challenge expired or the tries were used up, from verify's reasons; a cancelled passkey prompt is quiet; and the strings of the passkey-only person under required are as REQ-0189 gives them (section 13 points 23, 24 and 27, section 14 points 4 to 9). The step has: a code field, \"Use a backup code\", \"Use a passkey\" when passkey is among the methods, and a way to cancel that calls /signin/second-factor/cancel and returns to the first step; a right answer completes the sign-in through the token manager as a passkey sign-in does, and the card then goes to the answer's redirect; a wrong code shows one plain refusal inline. The password reset's last screen opens the step with \"Password saved. One more step to sign in.\" (section 14 point 12). The password reset's last screen leads to this step when the reset's answer is the pending state (ARC-0104). Set-up inside SignIn is shown when the GET answers step set_up, which offers the authenticator only (section 14 point 11): the set-up view below, then the backup-codes screen, then the signed-in card. The set-up view shows the QR code from the SVG the start route returns, in the form the page's CSP allows (ARC-0019), the QR at a fixed 200 CSS px with its quiet zone, a \"Can't scan?\" control that shows the secret as text in groups of four, monospace, with a copy control, and a code field that calls confirm and shows a wrong code inline. Inside SignIn a right code signs the person in and the answer carries the codes, which the screen shows before it goes on to the redirect; a reload before \"Continue\" loses them (section 13 point 5, section 14 point 10). The backup-codes screen shows the ten codes once, with copy and \"download as .txt\", and a line that they will not be shown again. UserProfile's \"Two-step sign-in\" section is shown while publicConfig's secondFactor member says enabled: with no authenticator, \"Set up\" (the confirm-identity dialog first, since start uses the reverification up); with one, the count of backup codes left from GET /me with a warning at two or fewer, \"New backup codes\" (dialog first; section 14 point 23), \"Replace authenticator\" (dialog first, then the set-up view for the new one, which posts to the same start and confirm routes; section 13 point 6) and \"Turn off\", whose dialog says \"Your other devices will be signed out.\" and, under required for a person with a passkey, \"You'll be asked for your passkey after your password.\"; outside the recent window the confirm-identity dialog comes first and the turn-off dialog after it (section 14 points 18 and 19). The confirm-identity dialog, which UserProfile and every guarded action share, reads the user's methods from GET /me: with secondFactor.authenticator true it offers passkey (when the user has one), authenticator code and backup code in that order and nothing else, posting a code to /second-factor/reverify, and otherwise it offers what ARC-0104 lists. AdminPanel's user view gains a block beside the passkeys block (ARC-0079): the status, the confirmed time and the number of backup codes left from the admin user read, and \"Remove\" with a confirm step that calls the admin route; there is no \"Remove\" on the admin's own account or another admin's, the confirm says \"They'll get an email.\" only when the user has an email address and publicConfig's emailDelivery is true, and the block has a no-factor state and a line that confirms the removal (section 14 points 20 and 22, section 13 point 27). useReverification's { title?, description? } (ARC-0121) reach the same dialog, which shows them as plain text (section 14 point 21). The pieces that an app imports, if any beyond SignIn and UserProfile, are named by the build and listed by the export check (ARC-0091). Check: the screens match their mockups in Chromium, Firefox and WebKit, light and dark, at desktop width (TST-0194); in the three-browser cases a person signs in with a password and a computed code, with a backup code and with a passkey, sets up under required, sets up from the profile, regenerates and turns off, and an admin removes a user's factor; the dialog offers three methods for a user with an authenticator and the earlier four for one without; the states in REQ-0189 and REQ-0190 are each shown, the wait is in whole minutes, the lost-access line is always there, and the marker with no pending cookie shows the normal sign-in; no string is hard-coded.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16151,14 +16215,14 @@
         {
           "id": "REQ-0189",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0189 r1: SignIn's second step and set-up."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0189 r2 (records pass 35): the marker and the GET, the account label, the lost-access and passkey-only lines, the ended-step reasons, and set-up's sizes and codes. This item was revised in the same pass with that in view."
         },
         {
           "id": "REQ-0190",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0190 r1: the profile's section, the dialog's methods and the admin block."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0190 r2 (records pass 35): New backup codes and Replace authenticator controls, the turn-off dialogs, the dialog's text from useReverification, and the admin block's rules. This item was revised in the same pass with that in view."
         },
         {
           "id": "ARC-0018",
@@ -16181,8 +16245,8 @@
         {
           "id": "ARC-0122",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0122 r1: the routes and the reads these screens call."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0122 r2 (records pass 35): the GET read joins the routes, and /me carries enabledAt. This item was revised in the same pass with that in view."
         }
       ],
       "evidence": [],
@@ -16190,6 +16254,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 10, React (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): SignIn reads the pending state through the marker ?evo_step=second_factor and GET /signin/second-factor in place of the redirect's method parameter, the set-up view's sizes and \"Can't scan?\", the controls \"New backup codes\" and \"Replace authenticator\", the turn-off dialogs' order and lines, the admin block's rules and the hook's options reaching the dialog (section 13 points 4, 6 and 27, section 14 points 1, 4 to 12 and 18 to 23); the setupOnly challenge is now the GET's step set_up."
         }
       ]
     },
@@ -16275,8 +16343,8 @@
         {
           "id": "REQ-0181",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0181 r1: the spike and the decoder."
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0181 r2 (records pass 35): an authenticator can be replaced while one exists, the URI's byte cap, and the text secret always offered. No change to this item's own text was needed."
         },
         {
           "id": "REQ-0192",
@@ -16287,14 +16355,14 @@
         {
           "id": "ARC-0112",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0112 r1: the TOTP functions the vectors test."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0112 r2 (records pass 35): as built: the later step wins, 16-byte minimum against 20-byte sealing, the key derivation in crypto/keys.ts with hkdf unchanged; and the URI's 64-byte cut. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0113",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0113 r1: the encoder the decoder tests."
+          "reviewed_revision": 2,
+          "review_note": "Read ARC-0113 r2 (records pass 35): jsqr 1.4.0 in the root package.json, and the URI's cap corrects the capacity sentence. No change to this item's own text was needed."
         },
         {
           "id": "ARC-0025",
