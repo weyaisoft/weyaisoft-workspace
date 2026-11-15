@@ -1530,7 +1530,10 @@ The renderers:
   `pinned_row` part while `content.table.pinned_first` is on, `label_keys` each column's heading as a text key, and
   `tones` a tone (neutral, accent, gain, warning or loss) for values of its choice fields, which draw as chips, and
   `plain`, true for a table to read (a capsule's Help actions): headings that don't sort, no row count, rows that aren't
-  focus stops or pressed, more rows than a page still paged. Pressing
+  focus stops or pressed, more rows than a page still paged, and `checks`, a true/false field each row's check box
+  shows (Roll back's `cas.rollback.rows`): a box at the start of each row, named by the row's first and key columns
+  and described by the others, which sends the row's key as selecting the row does; `checks_off` names a true/false
+  field that turns a row's box off. A table with checks has no pressed rows. Pressing
   a row (a click, or Enter or Space) selects it and raises the core event `table.row_selected` with the table, the
   row's place in the bound list and its key field's value as text, so a script whose trigger names the table in
   `from` can react.

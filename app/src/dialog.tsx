@@ -11,17 +11,20 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { bindingOf } from './content'
-import { dialogTarget, settingEntry, text, type AppImage, type DialogTarget } from './image'
+import { dialogTarget, numberSetting, settingEntry, text, type AppImage, type DialogTarget } from './image'
 import { capsuleTitle } from './rename'
 import { FrameContext, type Frame } from './frame'
 import type { Raised } from './keys'
 import type { Act } from './interact'
 import { fill, type Fills } from './words'
+import type { DialogAsk } from './dialog-ask'
 import './dialog.css'
 
 // The capsule an open dialog draws, the capsule it is about, and the capsule whose element takes focus back when it
 // closes (the brand's bar, or the subject).
-export interface OpenDialog { id: string; subject: string; back: string }
+// facts are what the asker gives the screen (Roll back's revision); opener is the control it was opened from, which takes
+// focus back when it closes.
+export interface OpenDialog { id: string; subject: string; back: string; facts?: Record<string, unknown>; opener?: HTMLElement }
 
 // The first capsule, by id, that is a dialog with the target, so the same image always opens the same one.
 export function dialogFor(image: AppImage, target: DialogTarget): string | undefined {
@@ -115,9 +118,9 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
       if (id && Object.hasOwn(image.capsules, subject)) setOpen({ id, subject, back: subject })
     }
     const asked = (event: Event) => {
-      const { target, subject } = (event as CustomEvent<DialogAsk>).detail ?? {}
+      const { target, subject, facts, opener } = (event as CustomEvent<DialogAsk>).detail ?? {}
       const id = target && dialogFor(image, target)
-      if (id && subject && Object.hasOwn(image.capsules, subject)) setOpen({ id, subject, back: subject })
+      if (id && subject && Object.hasOwn(image.capsules, subject)) setOpen({ id, subject, back: subject, facts, opener })
     }
     element.addEventListener('capsule-about', about)
     element.addEventListener('capsule-dispatch', help)
@@ -127,13 +130,22 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
       element.removeEventListener('capsule-dialog', asked)
     }
   }, [image, root, elements])
+  // Focus goes back once the dialog is gone: while a modal dialog is open everything outside it is inert and takes none.
+  const returning = useRef<HTMLElement>()
   const close = useCallback((to?: string) => {
     if (open) {
       const back = elements.get(to ?? open.back)
-      ;(back?.querySelector<HTMLElement>('[data-about-brand]') ?? back)?.focus()
+      returning.current = to === undefined && open.opener?.isConnected ? open.opener
+        : back?.querySelector<HTMLElement>('[data-about-brand]') ?? back
     }
     setOpen(undefined)
   }, [open, elements])
+  useLayoutEffect(() => {
+    if (open || !returning.current) return
+    const element = returning.current
+    returning.current = undefined
+    element.focus()
+  }, [open])
   const gone = open !== undefined && (!dialogTarget(image.capsules[open.id]) || !Object.hasOwn(image.capsules, open.subject))
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
   const shown = forced && Object.hasOwn(image.capsules, forced.subject) ? dialogFor(image, forced.target) : undefined
@@ -141,10 +153,7 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
   return { open: gone ? undefined : open, close }
 }
 
-// What a capsule's menu raises on the capsule (it bubbles to the app root) to open a dialog about it.
-export interface DialogAsk { target: DialogTarget; subject: string }
-export const askDialog = (element: HTMLElement | undefined, target: DialogTarget, subject: string) =>
-  element?.dispatchEvent(new CustomEvent<DialogAsk>('capsule-dialog', { bubbles: true, detail: { target, subject } }))
+export { askDialog, type DialogAsk } from './dialog-ask'
 // Whether the image has a dialog capsule for the target, so a menu item that opens it can say it is unavailable.
 export const hasDialog = (image: AppImage, target: DialogTarget) => dialogFor(image, target) !== undefined
 
@@ -248,6 +257,12 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
       members: capsule => {
         const port = dialogOf(image, capsule) === open.id ? contextPort(image, open.id, capsule, 'members') : undefined
         return port !== undefined ? screen?.members?.[port] : undefined
+      },
+      // A table whose rows port binds to a dialog port sends a row's key to that port's control (Roll back's check boxes).
+      select: capsule => {
+        const port = dialogOf(image, capsule) === open.id ? contextPort(image, open.id, capsule, 'rows') : undefined
+        const control = port !== undefined ? screen?.controls?.[port] : undefined
+        return control?.set ? (_row: number, key: string) => { if (!control.disabled) control.set!(key) } : frame.select?.(capsule)
       } }
   }, [frame, image, open.id, values, screen])
   // The control the screen names takes focus once it is drawn, and again once a refusal is shown (the control was
@@ -302,7 +317,10 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
       ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
     }
   }
-  return <dialog ref={dialog} className="capsule-dialog" style={style} data-over-frame="" data-dialog={open.id} aria-label={label}
+  // The card is at least as wide as the dialog capsule's layout.min_width (Roll back's table), within the viewport.
+  const wide = numberSetting(image.capsules[open.id], 'layout.min_width', 40)
+  return <dialog ref={dialog} className="capsule-dialog" style={{ ...style, '--dialog-min': `${wide}px` } as CSSProperties} data-over-frame=""
+    data-dialog={open.id} aria-label={label}
     data-banner={banner || undefined} open={banner || undefined}
     aria-busy={screen?.busy || undefined} onCancel={event => { event.preventDefault(); shut() }} onKeyDown={keys}>
     {name !== undefined && !banner && <button type="button" className="capsule-dialog-close" autoFocus aria-label={name} title={name} onClick={shut}
@@ -310,6 +328,6 @@ export function CapsuleDialog({ image, locale, open, frame, style, close, screen
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
     </button>}
     <FrameContext.Provider value={inside}>{children}</FrameContext.Provider>
-    {screen && <p className="capsule-dialog-said" role="alert">{screen.alert}</p>}
+    {screen?.alert && <p className="capsule-dialog-said" role="alert">{screen.alert}</p>}
   </dialog>
 }

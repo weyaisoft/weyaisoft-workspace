@@ -230,8 +230,9 @@ export interface Placement { parent: string; host: string; order: number }
 // (src/dialog.tsx), never in its home's host: about opens from the app's brand, about the app drawn; help opens from
 // the keymap's help action, about the capsule it was raised on; rename, hide, save_layout and settings open from a
 // capsule's menu, about that capsule; missing opens over the app holding the launcher when the address names an app the
-// store doesn't hold; redraw is the banner over History's redraw, about the app drawn.
-export const DIALOG_TARGETS = ['about', 'help', 'rename', 'hide', 'save_layout', 'settings', 'missing', 'redraw'] as const
+// store doesn't hold; redraw is the banner over History's redraw, about the app drawn; rollback opens from History's Roll
+// back and the command bar's requests, about the capsule it was opened from.
+export const DIALOG_TARGETS = ['about', 'help', 'rename', 'hide', 'save_layout', 'settings', 'missing', 'redraw', 'rollback'] as const
 export type DialogTarget = typeof DIALOG_TARGETS[number]
 export function dialogTarget(capsule: Capsule | undefined): DialogTarget | undefined {
   const target = capsule && setting(capsule, 'placement.target')

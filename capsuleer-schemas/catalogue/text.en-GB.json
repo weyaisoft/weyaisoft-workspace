@@ -1389,6 +1389,18 @@
   "cas.history.redraw.banner.title": "Showing a past revision",
   "cas.history.redraw.line.title": "Which revision",
   "cas.history.redraw.actions.title": "Redraw actions",
-  "cas.history.redraw.help": "The app as it looked right after a saved revision, read-only. Back to now, or Escape, returns."
+  "cas.history.redraw.help": "The app as it looked right after a saved revision, read-only. Back to now, or Escape, returns.",
+  "cas.history.rollback.help": "Puts back what the capsules you choose had at a revision, as one change you can undo.",
+  "cas.history.rollback.note.title": "Where the list stands",
+  "cas.history.rollback.rows.title": "What it puts back",
+  "cas.history.rollback.also.title": "Also put back",
+  "cas.history.rollback.refusal.title": "Why it can't be saved",
+  "cas.history.rollback.actions.title": "Roll back actions",
+  "cas.history.rollback.column.title": "Capsule",
+  "cas.history.rollback.column.capsule": "Id",
+  "cas.history.rollback.column.line": "What changes",
+  "cas.history.rollback.column.note": "Note",
+  "cas.history.rollback.column.added": "Capsule",
+  "cas.table.chosen": "Chosen"
  }
 }

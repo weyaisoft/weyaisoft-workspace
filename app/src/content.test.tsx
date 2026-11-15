@@ -74,6 +74,31 @@ test('a plain table draws headings without sorting, no row count and rows that a
   expect(paged.container.querySelector('.table-count')?.textContent).toBe('1–10 of 18')
 })
 
+// Issue 752: a table with checks (Roll back's cas.rollback.rows) draws a check box per row, named by its first and key
+// columns and described by the rest; checks_off turns a row's box off; pressing a box sends its row's key, and the row
+// itself is not pressed.
+test('a table with checks draws a named check box per row that sends its key; checks_off turns one off', () => {
+  const select = vi.fn()
+  const id = 'cas.rollback.rows'
+  const rows = [
+    { title: 'Floating note', capsule: 'cas.floating', line: 'Opacity 55 → 100', note: '', on: true, off: false },
+    { title: 'Navigation', capsule: 'cas.navigation', line: 'Thickness 320 → 300', note: 'New since you opened this', on: false, off: false },
+    { title: 'Gone', capsule: 'spec.gone', line: 'Its definition', note: "The log can't give it", on: false, off: true }]
+  const { container } = render(<renderers.table {...{ ...view(id, { rows }), select }} />)
+  expect([...container.querySelectorAll('thead th')].map(th => th.textContent)).toEqual(['Chosen', 'Capsule', 'Id', 'What changes', 'Note'])
+  const boxes = [...container.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')]
+  expect(boxes.map(box => [box.checked, box.disabled])).toEqual([[true, false], [false, false], [false, true]])
+  expect(boxes[0]).toHaveAccessibleName('Floating note cas.floating')
+  expect(boxes[0]).toHaveAccessibleDescription('Opacity 55 → 100')
+  expect(boxes[1]).toHaveAccessibleDescription('Thickness 320 → 300 New since you opened this')
+  expect(boxes.map(box => box.hasAttribute('data-focus-stop'))).toEqual([true, true, false])
+  fireEvent.click(boxes[1])
+  expect(select).toHaveBeenCalledWith(1, 'cas.navigation')
+  fireEvent.click(container.querySelectorAll('tbody tr')[0])
+  expect(select).toHaveBeenCalledTimes(1)
+  expect([...container.querySelectorAll('tbody tr')].map(tr => tr.getAttribute('data-key'))).toEqual(['cas.floating', 'cas.navigation', 'spec.gone'])
+})
+
 test('a table with no rows bound draws nothing of its own, so its frame says it is empty', () => {
   const { container } = render(<renderers.table {...view('cas.pages.wholesale.table', { rows: [] })} />)
   expect(container.querySelector('table')).toBeNull()

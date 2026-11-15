@@ -1,0 +1,146 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.rollback.rows",
+  "type": {
+    "id": "table",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.history.rollback.rows.title",
+    "intent": "List what the rollback puts back.",
+    "description": "One row per capsule: its title and id, what changes, and a note; its check box chooses it."
+  },
+  "home": {
+    "capsule": "cas.rollback",
+    "host": "children"
+  },
+  "content": {
+    "props": {
+      "key": "capsule",
+      "checks": "on",
+      "checks_off": "off",
+      "plain": true,
+      "label_keys": {
+        "title": "cas.history.rollback.column.title",
+        "capsule": "cas.history.rollback.column.capsule",
+        "line": "cas.history.rollback.column.line",
+        "note": "cas.history.rollback.column.note"
+      }
+    }
+  },
+  "ports": [
+    {
+      "name": "rows",
+      "direction": "in",
+      "value_type": {
+        "kind": "list",
+        "max_items": 512,
+        "item": {
+          "kind": "object",
+          "fields": {
+            "title": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "capsule": {
+              "kind": "text",
+              "max_bytes": 256,
+              "format": "plain"
+            },
+            "line": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "note": {
+              "kind": "text",
+              "max_bytes": 4096,
+              "format": "plain"
+            },
+            "on": {
+              "kind": "bool"
+            },
+            "off": {
+              "kind": "bool"
+            }
+          },
+          "required": [
+            "title",
+            "capsule",
+            "line",
+            "note",
+            "on",
+            "off"
+          ]
+        }
+      }
+    },
+    {
+      "name": "shown",
+      "direction": "in",
+      "value_type": {
+        "kind": "bool"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "port": "rows",
+      "source": {
+        "kind": "context",
+        "ref": "rows"
+      }
+    },
+    {
+      "port": "shown",
+      "source": {
+        "kind": "context",
+        "ref": "has_rows"
+      }
+    }
+  ],
+  "values": {
+    "behaviour.foldable": false,
+    "behaviour.pop_out": false,
+    "placement.moves": "nowhere",
+    "placement.order": 2,
+    "appearance.show_title": false,
+    "content.table.columns": [
+      "title",
+      "capsule",
+      "line",
+      "note"
+    ],
+    "design.parts": {
+      "frame": {
+        "base": {
+          "background": {
+            "token": "surface_2"
+          },
+          "border_width": 0,
+          "padding": 0
+        }
+      },
+      "header_cell": {
+        "base": {
+          "text_colour": {
+            "token": "text_2"
+          }
+        }
+      }
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794787200000
+  }
+}

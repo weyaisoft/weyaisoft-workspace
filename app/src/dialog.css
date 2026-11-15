@@ -3,7 +3,7 @@
    capsule inside (the one capsule not inside another) draws its heading and children by its own renderer, frameless,
    and its children scroll under a heading that keeps the title and the close button in view. It fits the viewport at
    every width. A table in it wraps its cells' text to the card's width rather than cut it off. */
-.capsule-dialog { box-sizing: border-box; width: min(30rem, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
+.capsule-dialog { box-sizing: border-box; width: min(max(30rem, var(--dialog-min, 0px)), calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0;
   border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text);
   font-family: var(--theme-body_font); box-shadow: var(--theme-panel_shadow); overflow: hidden; }
 .capsule-dialog[open] { display: flex; flex-direction: column; }
