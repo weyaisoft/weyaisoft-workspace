@@ -26,7 +26,7 @@ export default new WebAssembly.Module(readFileSync(${JSON.stringify(id)}))` : un
 
 export default defineConfig({
   plugins: [react(), registryCheck()],
-  server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release'] } },
+  server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release', '../scripts/agent-tool'] } },
   test: {
     environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1,
     // Issue 642: the run's own temp folder, checked empty and removed at the end; leftovers of dead runs cleared.

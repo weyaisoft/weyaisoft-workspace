@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 51,
+  "revision": 60,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -499,8 +499,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         }
       ],
       "history": [
@@ -561,8 +561,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         },
         {
           "id": "IMP-0009",
@@ -629,8 +629,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -653,7 +653,7 @@
     },
     {
       "id": "IMP-0012",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "The canvas view: boxes at their positions, opened and arranged",
       "description": "The app_map renderer (app/src/app-map.tsx) gains the Structure | Canvas switch beside the map's title. Canvas draws the zoomed capsule's children (mapZoom) as boxes at placement.map_position, or where the zoom diagram's layout puts them when they have none, with their ports, thin value wires, thick running-order lines and links as curves labelled with their relation. Open, or a double-click on a box, zooms into it, and the breadcrumb zooms out. Dragging a box saves its position with set_setting as the person. The toolbar's Undo undoes the person's last change and History opens the History page. No move handles or corner handles. Every word comes from the text catalogue.\nDone when: on a CAS run on the server host, dragging a box in an app's canvas and reloading leaves it where it was dropped; History lists the move as the person's; the toolbar's Undo puts it back; the agent's tree shows the box's placement.map_position; app/shots.mjs captures of the canvas match the approved mockup's first screen.",
@@ -674,8 +674,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         },
         {
           "id": "IMP-0009",
@@ -688,6 +688,12 @@
           "relation": "depends_on",
           "reviewed_revision": 5,
           "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
+        },
+        {
+          "id": "IMP-0016",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "The canvas shows a person catalogue words for what the operations say."
         }
       ],
       "history": [
@@ -698,6 +704,10 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0016 must land before the canvas runs the operations for a person"
         }
       ],
       "evidence": []
@@ -725,8 +735,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -737,8 +747,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         }
       ],
       "history": [
@@ -776,8 +786,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         },
         {
           "id": "IMP-0011",
@@ -788,8 +798,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         }
       ],
       "history": [
@@ -827,8 +837,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -839,8 +849,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 3,
+          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
         }
       ],
       "history": [
@@ -896,6 +906,47 @@
         "Ask the agent in Claude Code to read the plan: it names each idea, where its box is, and each link's From, To and Relation as the canvas shows them. Ask it to add an idea linked to one of them: the new box and its labelled curve appear on the canvas, and History lists the change as the agent's.",
         "Delete an idea that has a link: the idea and its link go together, as one History entry. Undo it: both come back."
       ]
+    },
+    {
+      "id": "IMP-0016",
+      "revision": 1,
+      "kind": "task",
+      "title": "A person's words from the text catalogue: History lines and refusal reasons of the operations the canvas runs",
+      "description": "The operations in scripts/agent-tool that the canvas runs as a person (create, move, delete, set_setting, wire, bind, add_script, add_variable, add_rule, add_step, undo) take the words of a change's History line and of their own refusal reasons from the caller. The app (app/src/map-operations.ts) gives them text-catalogue words in the person's locale, so nothing a person reads is English held in code (BRN-0124); the agent tool keeps giving its own words, and what the agent sees is unchanged. A compiler refusal is shown as the app already shows one. Done when: an agent-tool test against a real store shows a person's create, delete with links and set_setting listed in History with en-GB catalogue words, and an operation's own refusal carrying catalogue words; app/src/no-english.test.ts passes; and the agent tool's existing tests pass unchanged.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "Keeps the canvas's words in the text catalogue."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "The words half of point 3."
+        },
+        {
+          "id": "IMP-0010",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Changes the operations IMP-0010 opened to a person."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Found by IMP-0010: a person's History messages and refusal reasons would otherwise be the operations' built-in English"
+        }
+      ],
+      "evidence": []
     }
   ]
 }
