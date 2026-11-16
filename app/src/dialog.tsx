@@ -148,7 +148,7 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
     if (open || !returning.current) return
     const element = returning.current
     returning.current = undefined
-    element.focus()
+    giveFocusBack(element)
   }, [open])
   const gone = open !== undefined && (!dialogTarget(image.capsules[open.id]) || !Object.hasOwn(image.capsules, open.subject))
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
@@ -164,10 +164,19 @@ export function useDialog(image: AppImage, root: string, elements: ReadonlyMap<s
     before.current = undefined
     if (document.activeElement && document.activeElement !== document.body) return
     const to = was instanceof HTMLElement && was.isConnected && was !== document.body ? was : elements.get(forced?.subject ?? root)
-    to?.focus()
+    if (to) giveFocusBack(to)
   }, [forcedOn])
   if (forced && shown) return { open: { id: shown, subject: forced.subject, back: forced.subject }, close }
   return { open: gone ? undefined : open, close }
+}
+
+// A dialog handing focus back. The browser has already put focus where it was before the dialog (an open bar), and this
+// moves it on to the control that opened the dialog. data-focus-returning is on the document for that move, so the frame
+// does not read it as focus leaving the bar and shut a bar the dialog held open (src/frame.tsx, covered).
+function giveFocusBack(element: HTMLElement) {
+  const root = element.ownerDocument.documentElement
+  root.setAttribute('data-focus-returning', '')
+  try { element.focus() } finally { root.removeAttribute('data-focus-returning') }
 }
 
 export { askDialog, type DialogAsk } from './dialog-ask'

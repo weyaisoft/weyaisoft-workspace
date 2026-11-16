@@ -795,3 +795,11 @@ failures:
     status: closed
     fix: 'PR 823: the grip''s drag starts from the bar''s drawn height at every width, not only on a phone, so the bar follows the pointer and saves drawn plus drag'
     test: {file: app/bar-size-browser.test.mjs, name: 'dragging a CAS bar''s grip saves its thickness for the person and a reload keeps it'}
+  - id: FAIL-0099
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'An open hover bar closed when a dialog drawn by dialog.tsx (About, Help, Rename and the rest) closed: the dialog handed focus back to its opener after the dialog element was gone, and the bar read that move as focus leaving it, so it shut although the dialog had held it open (issue 818).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 827: while a dialog hands focus back (data-focus-returning, set by dialog.tsx around the focus move) the frame counts the dialog as still covering it, so the bar the dialog held stays open'
+    test: {file: app/about-browser.test.mjs, name: 'D3 About holds an already open bar through pointer leave and window blur, using the loaded theme'}

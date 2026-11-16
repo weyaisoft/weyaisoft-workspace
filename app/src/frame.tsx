@@ -340,8 +340,9 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
     }
     frame.close.current[id] = shut
     // A dialog over the frame (data-over-frame: the Help panel, src/help.tsx) holds it still. The pointer or focus
-    // moving into the dialog, or the window losing focus, closes no bar behind it, so focus can come back.
-    const covered = () => !!element.ownerDocument.querySelector('[data-over-frame]')
+    // moving into the dialog, or the window losing focus, closes no bar behind it, so focus can come back. The same
+    // holds while the dialog hands focus back as it goes (data-focus-returning, src/dialog.tsx).
+    const covered = () => !!element.ownerDocument.querySelector('[data-over-frame], [data-focus-returning]')
     const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => { if (!covered()) shut() })
     const key = unconsumed((event: KeyboardEvent) => { if (event.key === 'Escape' && shut()) event.preventDefault() })
     // The keymap's close action, raised by keys.ts for the key it consumed.
