@@ -26,7 +26,11 @@
         "description": "An app of its own: a page with a button, a launcher listing the store's apps, and its logic and data in its logic host."
       },
       "values": {
-        "appearance.icon": "notes"
+        "appearance.icon": "notes",
+        "placement.map_position": {
+          "x": 40,
+          "y": 60
+        }
       },
       "origin": {
         "made_by": {
@@ -56,6 +60,12 @@
       "home": {
         "capsule": "pair.jot.app",
         "host": "contents"
+      },
+      "values": {
+        "placement.map_position": {
+          "x": 320,
+          "y": 60
+        }
       },
       "origin": {
         "made_by": {
