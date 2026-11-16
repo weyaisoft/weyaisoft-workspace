@@ -368,6 +368,28 @@ class FieldFocus(unittest.TestCase):
 
 
 class PageScale(unittest.TestCase):
+    def test_a_dock_that_keeps_redrawing_is_logged_with_what_changed(self):
+        """the owner, 16 November 2026: tooltips came and went while the pointer rested on a key, and a VM did not show
+        it. A dock drawn more than 5 times in 2 s says so in the log, once per 10 s: host models against the page's own
+        redraws, and what the last model changed."""
+        from types import SimpleNamespace
+
+        from synapse_hud.host import host as host_module
+        lines, t = [], [100.0]
+        window = host_module.Window(SimpleNamespace(log=lines.append), "hud.control")
+        self.addCleanup(window.close)
+        window.draw({"root": "hud.control", "view": {"edit": False}})
+        window.draw({"root": "hud.control", "view": {"edit": False, "states": {"a": "open"}}})
+        for seq in (1, 2, 2, 2, 2):
+            window.note_drawn(seq, now=lambda: t[0])
+            t[0] += 0.2
+        self.assertEqual(lines, [])  # Five in 2 s is not many.
+        for seq in (2, 2, 2):
+            window.note_drawn(seq, now=lambda: t[0])
+            t[0] += 0.2
+        self.assertEqual(lines, ["hud.control: drawn 6 times in 2 s (2 models from the host, 4 redraws of its own); "
+                                 "last change: view.states"])
+
     def test_the_page_draws_at_the_windows_own_scale_whatever_the_text_size(self):
         """At 150% with Windows' text size at 110% WebView2 drew the page at 1.65 device px per page px while the host
         placed, sized and matched clicks at 1.5: docks were cut off and real clicks ignored (the owner's PC; reproduced

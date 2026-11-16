@@ -96,6 +96,7 @@ ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
 APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
 DRAG_STEP_S = 0.015
+REDRAW_S, REDRAW_MANY, REDRAW_LOG_S = 2.0, 5, 10.0  # A dock drawn more than 5 times in 2 s is logged, once per 10 s.
 DRAG_LIMIT_S = 120
 FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
@@ -198,6 +199,8 @@ class Window:
         self.sent = None  # The model JSON last handed to the page.
         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
         self.model = None  # The model last handed to the page.
+        self.changed = None  # What that model changed from the one before (note_drawn).
+        self.draws, self.redraw_logged = [], -REDRAW_LOG_S  # The page's recent draws (monotonic s, seq) and last log.
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px), with its edit-mode title bar if it shows.
         self.seen = None  # The dock's own place at the last fit: its rect without that title bar (place.with_bar).
@@ -248,11 +251,30 @@ class Window:
             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
 
+    def note_drawn(self, seq, now=time.monotonic):
+        """The page drew. A dock drawn more than REDRAW_MANY times in REDRAW_S is logged (at most once per REDRAW_LOG_S):
+        how many draws were new models from the host and how many the page made itself, and what changed in the
+        model, so a dock that keeps redrawing on the owner's PC says why (16 November 2026: tooltips came and went while
+        the pointer rested on a key, which a VM did not show)."""
+        t = now()
+        self.draws = [d for d in self.draws if t - d[0] <= REDRAW_S] + [(t, seq)]
+        if len(self.draws) <= REDRAW_MANY or t - self.redraw_logged < REDRAW_LOG_S:
+            return
+        self.redraw_logged = t
+        models = len({s for _, s in self.draws})
+        self.host.log(f"{self.node_id}: drawn {len(self.draws)} times in {REDRAW_S:g} s ({models} models from the host, "
+                      f"{len(self.draws) - models} redraws of its own); last change: {self.changed or 'none'}")
+
     def draw(self, model):
         text = json.dumps(model, ensure_ascii=False, separators=(",", ":"))
         with self.lock:
             if text == self.sent:
                 return False
+            before = self.model or {}
+            self.changed = ", ".join(sorted(  # What this model changes, for note_drawn: its top keys and view keys.
+                [k for k in set(model) | set(before) if k != "view" and model.get(k) != before.get(k)] +
+                ["view." + k for k in set(model.get("view") or {}) | set(before.get("view") or {})
+                 if (model.get("view") or {}).get(k) != (before.get("view") or {}).get(k)]))
             self.sent, self.model = text, model
             self.seq += 1
             seq = self.seq
@@ -1038,6 +1060,7 @@ class Host:
                 if all(isinstance(message.get(k), (int, float)) for k in ("x", "y", "width", "height",
                                                                         "dock_width", "dock_height")):
                     window.drawn = message
+                    window.note_drawn(message.get("seq"))
                     self.fit(window, message)
                     if window.ask:
                         self.ask_seen(window, message)
