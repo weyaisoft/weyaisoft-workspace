@@ -472,32 +472,97 @@ async function registerVerify(run: PasskeyRun, request: Request): Promise<Respon
   }
 }
 
+/** The most bytes signin/options reads from its body: {} or { "conditional": true } with room for whitespace. */
+const MAX_SIGN_IN_OPTIONS_BODY_BYTES = 256;
+
+/**
+ * signin/options' body (ARC-0128, review 17 section 12 point 5 and section 13 point 4): no body, an empty one or {}
+ * asks for the options as before; { conditional: true } is autofill's request. Anything else is null: another member, a
+ * conditional that is not true, a repeated key, JSON that is not an object, or more than 256 bytes.
+ */
+async function readSignInOptionsBody(request: Request): Promise<{ readonly conditional: boolean } | null> {
+  const stream = request.body;
+  if (stream === null) return { conditional: false };
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!(value instanceof Uint8Array)) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    total += value.byteLength;
+    if (total > MAX_SIGN_IN_OPTIONS_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  if (total === 0) return { conditional: false };
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  let text: string;
+  let parsed: unknown;
+  try {
+    text = fatalUtf8.decode(bytes);
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed) || !writtenOnce({ text, record: parsed })) return null;
+  if (hasExactly(parsed, [])) return { conditional: false };
+  return hasExactly(parsed, ["conditional"]) && parsed.conditional === true ? { conditional: true } : null;
+}
+
 /**
  * POST {basePath}/passkeys/signin/options: the options to sign in with any discoverable passkey for this rpId. No
- * session and no body. 200 with the request options (the challenge, rpId, user verification required, no
- * allowCredentials) and the passkey cookie. Nothing is written and no bucket counted.
+ * session; the body is none, {} or { conditional: true }, and any other body is the generic refusal with nothing else
+ * read or cleared. 200 with the request options (the challenge, rpId, user verification required, no allowCredentials)
+ * and the passkey cookie. Nothing is written and no bucket counted.
  *
- * With a pending sign-in cookie that names a live challenge offering a passkey (ARC-0078, ARC-0117), the options are the
- * second step's instead: allowCredentials lists that user's passkeys alone, user verification is required, and the
- * challenge is sealed for the purpose second_factor and bound to the pending challenge's id. Both second-factor buckets
- * are peeked first, so while either is full this answers 429 with Retry-After and "Use a passkey" is no way round the
- * limit (review 16 section 14 point 8). A cookie that does not name such a challenge gives the ordinary options.
+ * { conditional: true } is autofill's request (review 17 section 12 point 5): it always gets these ordinary options and
+ * leaves a pending sign-in cookie, and its row, alone, so a reload during a second step is not handed the step's options
+ * and a second step in another tab is not cancelled.
+ *
+ * Otherwise, with a pending sign-in cookie that names a live challenge offering a passkey (ARC-0078, ARC-0117), the
+ * options are the second step's instead: allowCredentials lists that user's passkeys alone, user verification is
+ * required, and the challenge is sealed for the purpose second_factor and bound to the pending challenge's id. Both
+ * second-factor buckets are peeked first, so while either is full this answers 429 with Retry-After and "Use a passkey"
+ * is no way round the limit (review 16 section 14 point 8). A live challenge that offers no passkey, or is at its
+ * set-up step, gives the ordinary options and keeps its cookie. A pending cookie whose row is not live (it does not
+ * open, or its row is gone, expired, its user's sign-in refused, or bound to another browser) is cleared beside the
+ * ordinary options (review 17 section 4 and section 13 point 4).
  */
 async function signInOptions(run: PasskeyRun, request: Request): Promise<Response> {
-  if (run.signInKey !== null) {
+  const body = await readSignInOptionsBody(request);
+  if (body === null) return ceremonyRefused(run, "malformed_input");
+  let stale = false;
+  if (!body.conditional && run.signInKey !== null && run.cookies.read(request.headers.get("cookie")).signin !== null) {
     const opened = await openPending(run.signInKey, run.cookies, run.c.clock, request);
     const found = opened === null ? null : await (run.storage as PasskeyStorage & Pick<Storage, "readSignInChallenge">).readSignInChallenge(opened.challengeId, opened.bindingHash);
-    if (opened !== null && found?.outcome === "found" && found.pending.step === "verify" && found.pending.methods.includes("passkey")) {
-      const wait = await peekBuckets(run.storage, secondStepBuckets(run.c.config, found.pending.userId, run.c.addressHash));
-      if (wait !== null) return refuse(run.c, "rate_limited", wait);
-      const passkeys = await run.storage.listPasskeys(found.pending.userId);
-      if (passkeys === null || passkeys.length === 0) return ceremonyRefused(run, "no_passkey");
-      return issueOptions(run, "second_factor", opened.challengeId, (challenge) =>
-        assertionOptions({ challenge, rpId: run.c.config.passkeys.rpId, allow: known(passkeys) }),
-      );
+    if (opened !== null && found?.outcome === "found") {
+      if (found.pending.step === "verify" && found.pending.methods.includes("passkey")) {
+        const wait = await peekBuckets(run.storage, secondStepBuckets(run.c.config, found.pending.userId, run.c.addressHash));
+        if (wait !== null) return refuse(run.c, "rate_limited", wait);
+        const passkeys = await run.storage.listPasskeys(found.pending.userId);
+        if (passkeys === null || passkeys.length === 0) return ceremonyRefused(run, "no_passkey");
+        return issueOptions(run, "second_factor", opened.challengeId, (challenge) =>
+          assertionOptions({ challenge, rpId: run.c.config.passkeys.rpId, allow: known(passkeys) }),
+        );
+      }
+    } else {
+      stale = true;
     }
   }
-  return issueOptions(run, "signin", null, (challenge) => assertionOptions({ challenge, rpId: run.c.config.passkeys.rpId, allow: [] }));
+  const answer = await issueOptions(run, "signin", null, (challenge) => assertionOptions({ challenge, rpId: run.c.config.passkeys.rpId, allow: [] }));
+  if (stale) answer.headers.append("Set-Cookie", run.cookies.clearSignin());
+  return answer;
 }
 
 /** What the second step's passkey check needs (ARC-0117). */
