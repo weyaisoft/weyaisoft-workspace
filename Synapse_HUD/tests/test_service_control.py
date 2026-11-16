@@ -73,6 +73,19 @@ class Control(unittest.TestCase):
         self.assertTrue(lines[0].startswith("started: pid"))
         self.assertTrue(lines[1].startswith("already running"))
         self.assertEqual(lines[-1], "stopped")
+        self.assertRegex((self.runtime / "crash.log").read_text(encoding="utf-8"), r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d started")
+
+    def test_a_log_dates_each_line_and_rolls_over_keeping_three_old_files_as_the_overlays(self):
+        from synapse_hud.__main__ import _log_file
+        path = self.runtime / "host.log"
+        write = _log_file(path, max_bytes=100, kept=3)
+        for n in range(30):
+            write(f"line {n:02d} " + "x" * 40)
+        self.assertEqual(sorted(p.name for p in self.runtime.iterdir()),
+                         ["host.log", "host.log.1", "host.log.2", "host.log.3"])
+        self.assertRegex(path.read_text(encoding="utf-8"), r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d line 29 x")
+        self.assertIn("line 27 ", (self.runtime / "host.log.1").read_text(encoding="utf-8"))  # Newest old file is .1.
+        self.assertNotIn("line 00 ", "".join(p.read_text(encoding="utf-8") for p in self.runtime.iterdir()))
 
 
 if __name__ == "__main__":
