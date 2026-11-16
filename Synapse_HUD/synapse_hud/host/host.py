@@ -1139,6 +1139,14 @@ class Host:
             self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, not offered now (its program's "
                      "state or edit mode changed since it was drawn)")
             return
+        if "options" in drawn:  # A line acts as its words said (the Docks list's Open or Close), as the overlay's
+            # line sends the act it names: one drawn before its dock opened or closed does nothing.
+            now = next((e for s in offered["sections"] for e in s["entries"] if e["id"] == entry_id), {})
+            was = next(o for o in drawn["options"] if o["id"] == option)
+            if was not in now.get("options", []):
+                self.log(f"{window.node_id}: chose {entry_id} ({option}) for {node['id']}: refused, the line said "
+                         f"{was.get('state') or was.get('label')!r} and is not that now")
+                return
         if f.get("setting") and f.get("entry_type") == "slider":
             value = on_step(message.get("value"), f)
             if value is None:
