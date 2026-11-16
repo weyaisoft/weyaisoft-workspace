@@ -119,9 +119,17 @@ export function postLink(page: Page, token: string): Promise<number> {
   }, token);
 }
 
-/** Whether this context holds a session: the refresh route answers 200 only with one. */
+/**
+ * Whether this context holds a session: the refresh route answers 200 only with one. The body is read to its end:
+ * Chromium keeps a fetch whose body is never read in flight, so a later settle() on the same page (U1, which shows with
+ * no page load after it) would never see the network go idle.
+ */
 export function hasSession(page: Page): Promise<boolean> {
-  return page.evaluate(async () => (await fetch("/auth/token", { method: "POST", credentials: "same-origin" })).status === 200);
+  return page.evaluate(async () => {
+    const response = await fetch("/auth/token", { method: "POST", credentials: "same-origin" });
+    await response.arrayBuffer();
+    return response.status === 200;
+  });
 }
 
 /** A code of six digits that is not this one. */

@@ -14,6 +14,8 @@ export { expect };
 interface TestFixtures {
   newContext: (options?: BrowserContextOptions) => Promise<BrowserContext>;
   guards: Guard[];
+  /** Empties the server's rate-limit buckets before each case (ServerStack.clearRateLimits). */
+  freshRateLimits: void;
 }
 
 interface WorkerFixtures {
@@ -54,6 +56,16 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   baseURL: async ({ server }, use) => {
     await use(server.origin);
   },
+
+  // As in fixtures.ts: every case reaches the app from 127.0.0.1, so each case starts with the buckets counted per client
+  // address empty, as it would alone on a new stack.
+  freshRateLimits: [
+    async ({ server }, use) => {
+      server.clearRateLimits();
+      await use();
+    },
+    { auto: true },
+  ],
 
   guards: async ({ server }, use, testInfo) => {
     const guards: Guard[] = [];

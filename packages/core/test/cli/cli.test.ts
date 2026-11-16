@@ -161,6 +161,22 @@ const SHORT_NAMES = ((): boolean => {
   }
 })();
 
+/**
+ * Whether the scratch volume folds letter case (Windows and macOS by default; Linux does not), so that .env.local and
+ * .env.Local name one file. Probed once, in a scratch folder of its own. The guard answers for the file's real name on
+ * disk, so where case is not folded a name typed in another case is a different file, and the guard's answer is the
+ * collision with the tracked name rather than the tracked file itself.
+ */
+const CASE_FOLDS = ((): boolean => {
+  const dir = newScratch();
+  try {
+    writeFileSync(join(dir, ".env.local"), "");
+    return existsSync(join(dir, ".ENV.LOCAL"));
+  } finally {
+    removeScratch(dir);
+  }
+})();
+
 const scratches: string[] = [];
 
 function project(ignored?: readonly string[]): string {
@@ -599,7 +615,8 @@ describe("evo-auth keys generate", () => {
     const before = snapshot(app);
     const result = await run(app, "keys", "generate");
     expect(result.code).toBe(1);
-    expect(result.err).toContain(".env.Local is tracked by git");
+    // Where case is not folded, the default .env.local is a file of its own beside the tracked .env.Local.
+    expect(result.err).toContain(CASE_FOLDS ? ".env.Local is tracked by git" : ".env.local would collide with .env.Local, which git tracks");
     expect(snapshot(app)).toEqual(before);
   });
 
@@ -608,16 +625,23 @@ describe("evo-auth keys generate", () => {
     const before = snapshot(app);
     const result = await run(app, "init");
     expect(result.code).toBe(1);
-    expect(result.err).toContain(".env.Local is tracked by git");
+    expect(result.err).toContain(CASE_FOLDS ? ".env.Local is tracked by git" : ".env.local would collide with .env.Local, which git tracks");
     expect(snapshot(app)).toEqual(before);
   });
 
   it("refuses a typed path whose folder and file differ in letter case from a tracked file", async () => {
     const app = trackingProject("Tracked/.env.local");
+    // Where case is not folded, TRACKED is a folder of its own, made so the guard reaches the index; where it is
+    // folded, this names the existing Tracked and changes nothing.
+    mkdirSync(join(app, "TRACKED"), { recursive: true });
     const before = snapshot(app);
     const result = await run(app, "keys", "generate", "--file", join("TRACKED", ".ENV.LOCAL"));
     expect(result.code).toBe(1);
-    expect(result.err).toContain(`${join("Tracked", ".env.local")} is tracked by git`);
+    expect(result.err).toContain(
+      CASE_FOLDS
+        ? `${join("Tracked", ".env.local")} is tracked by git`
+        : `${join("TRACKED", ".ENV.LOCAL")} would collide with ${join("Tracked", ".env.local")}, which git tracks`,
+    );
     expect(snapshot(app)).toEqual(before);
   });
 
@@ -626,18 +650,33 @@ describe("evo-auth keys generate", () => {
     writeFileSync(join(app, ".env.Local"), "OTHER=1\n");
     const result = await run(app, "keys", "generate");
     expect(result.code).toBe(0);
-    expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to .env.Local (`);
-    expect(readdirSync(app).filter((name) => name.toLowerCase() === ".env.local")).toEqual([".env.Local"]);
-    expect(readFileSync(join(app, ".env.Local"), "latin1").startsWith("OTHER=1\n")).toBe(true);
-    readEnvFile(join(app, ".env.Local"));
+    if (CASE_FOLDS) {
+      expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to .env.Local (`);
+      expect(readdirSync(app).filter((name) => name.toLowerCase() === ".env.local")).toEqual([".env.Local"]);
+      expect(readFileSync(join(app, ".env.Local"), "latin1").startsWith("OTHER=1\n")).toBe(true);
+      readEnvFile(join(app, ".env.Local"));
+    } else {
+      // Where case is not folded the two names are two files: the keys go to the ignored .env.local as typed, and the
+      // other file is left as it was.
+      expect(result.out).toContain(`Wrote ${SIGNING} and ${PUBLIC} to .env.local (`);
+      expect(readdirSync(app).filter((name) => name.toLowerCase() === ".env.local").sort()).toEqual([".env.Local", ".env.local"]);
+      expect(readFileSync(join(app, ".env.Local"), "latin1")).toBe("OTHER=1\n");
+      readEnvFile(join(app, ".env.local"));
+    }
   });
 
   for (const setting of ["true", "false", "unset"] as const) {
     it(`refuses when a tracked .env.Local is missing from disk, with core.ignorecase ${setting}`, async () => {
       const app = trackingProject(".env.Local");
       rmSync(join(app, ".env.Local"));
-      const args = setting === "unset" ? ["config", "--unset", "core.ignorecase"] : ["config", "core.ignorecase", setting];
-      runQuiet(realChild.spawnSync, "git", args, app);
+      if (setting === "unset") {
+        // git init writes core.ignorecase only on a volume that folds case; --unset exits 5 when there is none to unset.
+        const unset = realChild.spawnSync("git", ["config", "--unset", "core.ignorecase"], { cwd: app, encoding: "utf8", windowsHide: true });
+        expect([0, 5]).toContain(unset.status);
+        expect(realChild.spawnSync("git", ["config", "--get", "core.ignorecase"], { cwd: app, encoding: "utf8", windowsHide: true }).status).toBe(1);
+      } else {
+        runQuiet(realChild.spawnSync, "git", ["config", "core.ignorecase", setting], app);
+      }
       const before = snapshot(app);
       const result = await run(app, "keys", "generate");
       expect(result.code).toBe(1);

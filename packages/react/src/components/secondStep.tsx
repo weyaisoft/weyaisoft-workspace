@@ -42,6 +42,7 @@ import { EmailIcon } from "./emailIcons.js";
 import { CODE_LENGTH, CardFrame, CodeField, Refusal, StepFoot } from "./emailSignIn.js";
 import { Icon, PasskeyTile } from "./icons.js";
 import { AccountChip, CodesBlock, SetupView, useAppName, waitMinutes } from "./secondFactorParts.js";
+import { UsernameTakenStep } from "./usernameTaken.js";
 
 /** Where a finished sign-in goes: the redirect the step kept, else the card's own target, else the page the user is on. */
 function finish(redirect: string | null, back: string | null): void {
@@ -67,6 +68,12 @@ export function SecondStep({ pending, afterReset, back, passkeySupported, mounte
   const app = useAppName(publicConfig.appName);
   const [ended, setEnded] = useState<"expired" | "attempts" | null>(null);
   const [leaving, setLeaving] = useState(false);
+  // State U1 after the step (review 18 section 12 point 7): a sign-up whose chosen name was taken, carried in the handoff.
+  const [passed, setPassed] = useState<{ readonly redirect: string | null } | null>(null);
+  const done = (redirect: string | null): void => {
+    if (pending.takenUsername === undefined) finish(redirect, back);
+    else setPassed({ redirect });
+  };
 
   // Leaving cancels the pending step first, so no other first factor starts while it lives (section 17 point 3).
   const leave = (): void => {
@@ -77,12 +84,15 @@ export function SecondStep({ pending, afterReset, back, passkeySupported, mounte
     });
   };
 
+  if (passed !== null && pending.takenUsername !== undefined) {
+    return <UsernameTakenStep basePath={publicConfig.basePath} username={pending.takenUsername} mounted={mounted} onDone={() => finish(passed.redirect, back)} />;
+  }
   if (ended !== null) return <EndedCard account={pending.account} why={ended} leaving={leaving} onStartAgain={leave} />;
   if (pending.step === "set_up") {
-    return <SetUpDuringSignIn account={pending.account} app={app} back={back} mounted={mounted} leaving={leaving} onEnded={() => setEnded("expired")} onBack={leave} />;
+    return <SetUpDuringSignIn account={pending.account} app={app} back={back} mounted={mounted} leaving={leaving} done={done} onEnded={() => setEnded("expired")} onBack={leave} />;
   }
   if (!pending.methods.includes("authenticator")) {
-    return <PasskeyOnlyStep pending={pending} app={app} back={back} supported={passkeySupported} mounted={mounted} leaving={leaving} onEnded={setEnded} onBack={leave} />;
+    return <PasskeyOnlyStep pending={pending} app={app} back={back} supported={passkeySupported} mounted={mounted} leaving={leaving} done={done} onEnded={setEnded} onBack={leave} />;
   }
   return (
     <CodeStep
@@ -94,6 +104,7 @@ export function SecondStep({ pending, afterReset, back, passkeySupported, mounte
       backupOn={pending.methods.includes("backup_code")}
       mounted={mounted}
       leaving={leaving}
+      done={done}
       onEnded={setEnded}
       onBack={leave}
     />
@@ -105,6 +116,8 @@ interface StepBase {
   readonly back: string | null;
   readonly mounted: { readonly current: boolean };
   readonly leaving: boolean;
+  /** The step is passed and the person signed in: follow the redirect, or show U1 first. */
+  readonly done: (redirect: string | null) => void;
   readonly onBack: () => void;
 }
 
@@ -138,7 +151,7 @@ interface CodeStepProps extends StepBase {
 }
 
 /** The code step: the authenticator code or a backup code, and a passkey when the person has one. */
-function CodeStep({ pending, afterReset, app, back, passkeyOn, backupOn, mounted, leaving, onEnded, onBack }: CodeStepProps): ReactNode {
+function CodeStep({ pending, afterReset, app, passkeyOn, backupOn, mounted, leaving, done, onEnded, onBack }: CodeStepProps): ReactNode {
   const { publicConfig } = useAuthContext();
   const part = usePartClass();
   const text = useLocalization();
@@ -168,7 +181,7 @@ function CodeStep({ pending, afterReset, app, back, passkeyOn, backupOn, mounted
       setDigits("");
       setBackup("");
       // The button keeps waiting until the browser leaves.
-      finish(result.redirect, back);
+      done(result.redirect);
       return;
     }
     setDigits("");
@@ -385,7 +398,7 @@ interface PasskeyOnlyProps extends StepBase {
 }
 
 /** Under required, a person with a passkey and no authenticator: the passkey is the step (section 14 point 7). */
-function PasskeyOnlyStep({ pending, app, back, supported, mounted, leaving, onEnded, onBack }: PasskeyOnlyProps): ReactNode {
+function PasskeyOnlyStep({ pending, app, supported, mounted, leaving, done, onEnded, onBack }: PasskeyOnlyProps): ReactNode {
   const { publicConfig } = useAuthContext();
   const part = usePartClass();
   const text = useLocalization();
@@ -402,7 +415,7 @@ function PasskeyOnlyStep({ pending, app, back, supported, mounted, leaving, onEn
     const result = await verifySecondStepWithPasskey(publicConfig.basePath);
     if (!mounted.current) return;
     if (result.ok) {
-      finish(result.redirect, back);
+      done(result.redirect);
       return;
     }
     setWaiting(false);
@@ -477,7 +490,7 @@ interface SetUpProps extends StepBase {
 type SetUpPhase = "loading" | "typing" | "checking" | "wrong" | "failed";
 
 /** Set-up during sign-in, under required: the authenticator only; a right code signs the person in, then the codes. */
-function SetUpDuringSignIn({ app, back, mounted, leaving, onEnded, onBack }: SetUpProps): ReactNode {
+function SetUpDuringSignIn({ app, mounted, leaving, done, onEnded, onBack }: SetUpProps): ReactNode {
   const { publicConfig } = useAuthContext();
   const part = usePartClass();
   const text = useLocalization();
@@ -568,7 +581,7 @@ function SetUpDuringSignIn({ app, back, mounted, leaving, onEnded, onBack }: Set
           onClick={() => {
             const { redirect } = codes;
             setCodes(null);
-            finish(redirect, back);
+            done(redirect);
           }}
         >
           {text.codesContinue}

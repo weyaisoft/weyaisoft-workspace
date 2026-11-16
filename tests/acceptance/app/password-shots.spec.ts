@@ -71,15 +71,25 @@ async function answerOnce(page: Page, path: string, status: number, body: unknow
 
 /** Rewrites the JSON a GET route answers, each time, until the returned function removes the rewrite. */
 async function rewriteJson(page: Page, path: string, edit: (body: Record<string, unknown>) => unknown): Promise<() => Promise<void>> {
-  const handler = async (route: Route): Promise<void> => {
-    if (route.request().method() !== "GET") return route.continue();
-    const response = await route.fetch();
-    await route.fulfill({ response, json: edit((await response.json()) as Record<string, unknown>) });
+  // A rewrite still fetching when the route is removed has its request handled for it, and its own fulfill is then
+  // refused ("Route is already handled"), so removal waits for the rewrites in flight.
+  const inFlight = new Set<Promise<void>>();
+  const handler = (route: Route): Promise<void> => {
+    const done = (async () => {
+      if (route.request().method() !== "GET") return route.continue();
+      const response = await route.fetch();
+      await route.fulfill({ response, json: edit((await response.json()) as Record<string, unknown>) });
+    })();
+    inFlight.add(done);
+    return done.finally(() => inFlight.delete(done));
   };
   // unroute removes a route only when given the matcher it was added with, by identity, so the one matcher is kept.
   const matcher = atAuth(path);
   await page.route(matcher, handler);
-  return () => page.unroute(matcher, handler);
+  return async () => {
+    await Promise.allSettled(inFlight);
+    await page.unroute(matcher, handler);
+  };
 }
 
 /** Opens `path` with its server-rendered public config changed by `edit`; false when the edit found nothing to change. */
