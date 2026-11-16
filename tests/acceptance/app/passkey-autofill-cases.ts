@@ -186,7 +186,13 @@ export function passkeyAutofillCases(test: AnyTest, label: string): void {
       mkdirSync(folder, { recursive: true });
       for (const scheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme: scheme });
-        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        // The theme's colour transitions finish before the picture is taken.
+        await page.evaluate(async () => {
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          const finite = document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+          await Promise.all(finite.map((animation) => animation.finished.catch(() => undefined)));
+          await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        });
         await page.screenshot({ path: join(folder, `REQ-0195-${label}-email-focused-${scheme}-${browserName}.png`) });
       }
     });
