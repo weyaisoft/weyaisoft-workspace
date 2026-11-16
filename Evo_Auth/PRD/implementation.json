@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 355,
+  "revision": 443,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -3649,8 +3649,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; nothing here depends on the guard, so no change here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0005",
@@ -3905,7 +3905,7 @@
     },
     {
       "id": "IMP-0024",
-      "revision": 15,
+      "revision": 16,
       "kind": "task",
       "title": "Acceptance harness and browser suite",
       "description": "Builds: ARC-0025 browser layer and ARC-0024 acceptance in tests/acceptance, on the Playwright configuration and helpers of IMP-0050. The acceptance projects for Chromium, Firefox and WebKit that IMP-0050's playwright.config.ts declares run against the example app in the development cookie mode, after a setup file, tests/acceptance/app/stack.setup.ts, that uses IMP-0050's helpers to start, hidden, the local Convex backend the way IMP-0041's suite does (the binary itself on 127.0.0.1, the command line as a self-hosted deployment, no launcher), the fake GitHub and the example dev server, waits for each to answer, and stops them when the run ends, confirming that no process it started remains (the local backend keeps running after its dev command stops, so the teardown stops it by its own process). Tests: the five acceptance checks (sign in with avatar and a Convex identity; a reload renders signed in with no flash; the session survives several access-token lifetimes through refresh; sign-out in one tab reaches the other; revoking a session from another browser ends it); the dependency audit of acceptance check 6, which also fails when the example pins a framework package (TanStack Start, TanStack Router, Vite, the React plugin) to a range instead of an exact version; the three server-rendering states; the loop guard with a handshake forced to set no cookies, which must end after one handshake, and a transient handshake (no cookie set, marked 307) followed by the provider's single POST /token that signs the user in; the CSP nonce check, which fails when any inline script lacks the nonce and records whether Start's three inline scripts are covered; the 320 px layout; cross-tab sign-out; and the phase 1 export-surface check, which fails when a package exports anything for the features REQ-0038 to REQ-0040 and REQ-0070 leave out. A script runs the full gate of the phase 1 requirement in one command and stops at the first failure. Paths it may change: tests/acceptance/** except tests/acceptance/setup/** and tests/acceptance/cookies/** (IMP-0050), apart from tests/acceptance/setup/processes.ts and its test tests/acceptance/cookies/process-table.spec.ts (lead ruling, records pass 9), scripts/check-dependencies.mjs, scripts/run-gate.mjs, the test:browser and check:repo script lines of the root package.json (lead ruling, records pass 7), and its check:deps line (lead ruling, records pass 9). Done when: pnpm test:browser passes in all three browsers and pnpm check:repo passes: TST-0021 to TST-0026, TST-0037, TST-0062 and TST-0063. Role: standard-coding. Tests it writes: TST-0021, TST-0022, TST-0023, TST-0024, TST-0025, TST-0026, TST-0037, TST-0062, TST-0063. The example under test is a scratch copy of examples/tanstack-convex in which only shared/providers.ts is replaced, by githubForTesting with the fake's origins, and the harness checks that this file is the only difference (review 10 section 16 ruling 2); the example's own tests are not run on the swapped copy, because its source scan would fail there. IMP-0050's global setup builds core only and this suite builds the rest in its own setup; the leftover-process check matches command lines naming tests/acceptance, so the backend is started through the helpers; the acceptance projects run with one worker and no retries. The run records the measured cost of Convex's per-request auth setup (review 10 section 16 ruling C). The gate script also runs the example's typecheck and test scripts and pnpm check:docs, which no gate ran before (lead ruling), and after a passing full-suite run appends the versions it ran on to docs/tested-versions.json (IMP-0049's lead ruling); paths it may change gain docs/tested-versions.json. The example runs on port 3000 and is opened as http://localhost:3000, because publicUrl is http://localhost:3000/auth and on 127.0.0.1 the POST Origin check refuses (lead ruling, records pass 6). Lead rulings (records pass 7): the acceptance copy changes no config, so the tests that need tokens to expire run at the example's 300 s access-token lifetime with the browser's clock advanced by Playwright, an expired session cookie is produced by removing it from the browser, and the handshake cases (a handshake that sets no cookies, a transient handshake) come from request interception in the browser; the gate's last step is check:public, and the gate stops there until IMP-0048 builds it; the browser console lines the product causes on purpose are allowed: the 401 on /auth/token after sign out everywhere or an account delete, the 403 reverification_required, and requests aborted by navigation. As built (merged as bdfb253, described from the source; records pass 9): one stack per browser worker. tests/acceptance/app/stack.setup.ts, the acceptance-setup project, only checks what every browser project needs (nothing listening on port 3000, the pinned backend present as the pinned bytes) and builds the packages; each browser project's worker then starts its own stack through a worker fixture in tests/acceptance/app/fixtures.ts (tests/acceptance/app/stack.ts: the fake GitHub, the local backend through the local-backend suite's helpers, a scratch copy of the example whose Convex functions are deployed as a self-hosted deployment, and the copy's dev server on port 3000), loads each page twice so Vite settles, and stops the stack after the project's last test, so with one worker the three stacks run one after another and the run confirms every process it started is gone. The scratch copy is made under the example's own dist/ folder, which git ignores, so it finds the workspace packages; it copies package.json, vite.config.ts, src, shared and convex, replaces shared/providers.ts with githubForTesting pointed at the fake, and fails unless that is the only file that differs over those entries. Time passes through Playwright's clock: the refresh spec advances the page's clock past three 300 s lifetimes in 10 s steps, sends the page a Ping on its Convex socket after each step (the server's keep-alive, which real time would have delivered), and does not advance the clock while a POST /token is out or before the page has taken the answered token, counted by the provider's \"token\" broadcast. What each spec file covers: signin.spec.ts, TST-0022; reload.spec.ts, TST-0023; refresh.spec.ts, TST-0024, in two cases, the token request answered at once and every answer held for a second of real time; signout.spec.ts, TST-0025 and the cross-tab case of TST-0062; revoke.spec.ts, TST-0026; browser.spec.ts, the rest of TST-0062 (the three server-rendering states, the loop guard, the transient handshake, the CSP nonce, 320 px, and four cases the example's review asked for: the reverification markers removed from the address, the protected page never shown to a signed-out visitor, the profile page after Sign out everywhere, and sign-in with form-action 'self'); setup-cost.spec.ts, the auth-setup cost and the browser versions. pnpm test:browser is 49 tests: the setup and 16 per engine. Where a browser cannot show what a test item names, the developer's choices, which passed review: the provider's start is counted by the BroadcastChannel it opens, because on the development server React starts the provider's effect twice, so the transient handshake is followed by one POST /token per start (two on the development server, one on a built page), never two at once and none after; Playwright's interception cannot answer a WebKit request with a redirect status, so there the forced handshake is a 200 page that moves the browser to the marked address by script; navigations are asserted by path and final status, since interception sees the page's requests and not the hops of a redirect chain. A console line a test causes on purpose is named in that test; the CSP test takes back only the one violation report and the one console line its planted script raises. The dependency audit is scripts/check-dependencies.mjs (pnpm check:deps) with 29 fixtures under scripts/fixtures/dependencies, one passing. The export check is tests/acceptance/exports/check-exports.mjs with its list tests/acceptance/exports/phase-1-exports.json, run by the gate directly (no package script), with 12 fixtures under scripts/fixtures/exports, one passing. The gate, scripts/run-gate.mjs (pnpm check:repo), first proves on its 5 fixtures under scripts/fixtures/gate that it stops at a broken step (--self-test runs only that), then runs nineteen steps in order, each hidden, stopping at the first failure: build, lint, check:lint, check:packed, check:docs, check:deps, check:exports, check:snippets, check:schema, check:versions, test:core, test:convex, test:react, the example's typecheck, the example's test, test:local-backend, test:browser, the example's build (check:public reads its client bundle; it runs after the browser suite, whose scratch copies live under the same dist/), and check:public. After a full pass it appends the commit, the date and the versions of Node, pnpm, convex, react, TanStack Start, Chromium, Firefox and WebKit to docs/tested-versions.json, unless that run is already there. The auth-setup cost, recorded in tests/acceptance/app/recorded-facts.json from 100 samples in Chromium on Windows: a request that does the setup took a median of 5.45 ms against 4.03 ms for one the router answers without an action, 1.42 ms more. The process listing in tests/acceptance/setup/processes.ts now carries each process's name, command line and image path as the Base64 of its UTF-8 bytes, decoded on read, and startServer stops the child it started when the listing fails; tests/acceptance/cookies/process-table.spec.ts holds its three cases, which the cookie-probe projects run in each browser, so the cookie probe of TST-0072 now counts 198 tests, 189 before. Beyond its listed paths the build added the fixtures under scripts/fixtures/dependencies, scripts/fixtures/exports and scripts/fixtures/gate. At the merge the gate had passed all nineteen steps on 5c435db and recorded that run.",
@@ -3991,8 +3991,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; this implemented task built the guard; the fix is test infrastructure merged as 0f3ed4e, and this item keeps its own as-built wording."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0005",
@@ -4079,14 +4079,13 @@
         {
           "revision": 15,
           "summary": "A fault in the hub browser fixtures was fixed and merged as 2f68e8e on 2026-11-14: the fixtures copied the example with a changed publicUrl and left its organisation invitation address on another origin, which the product refuses at deploy, so no hub browser case had started since organisations were added to the example. Each copy's invitation address is now on its own origin, and two cases whose status locator matched the organisation toast region select their notice by its text. Fixtures and specs only. A test delegate ran the eight hub, sign-in and linking files in a VM in three engines with no failure (temp/vm-run-hub)."
+        },
+        {
+          "revision": 16,
+          "summary": "scripts/run-gate.mjs was deleted on 16 November 2026 (decisions.json), so its evidence entry is dropped; the item's other evidence stays."
         }
       ],
       "evidence": [
-        {
-          "path": "scripts/run-gate.mjs",
-          "check": "pnpm check:repo",
-          "result": "pass"
-        },
         {
           "path": "tests/acceptance/app/stack.ts",
           "check": "pnpm test:browser",
@@ -4272,8 +4271,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0038 r10: the public files include the trademark notice (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
+          "reviewed_revision": 11,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0049",
@@ -4704,8 +4703,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0025",
@@ -7087,8 +7086,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; nothing here depends on the guard, so no change here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0016",
@@ -8321,8 +8320,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0038 r10: the public files include the trademark notice (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
+          "reviewed_revision": 11,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0005",
@@ -8333,8 +8332,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0025",
@@ -11249,8 +11248,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -11377,8 +11376,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -11505,8 +11504,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -11637,8 +11636,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -11769,8 +11768,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -11897,8 +11896,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -13447,11 +13446,11 @@
     },
     {
       "id": "TST-0037",
-      "revision": 13,
+      "revision": 15,
       "kind": "automated_test",
       "title": "Phase 1 gate",
       "description": "Layer: repository script. Proves: The full set of phase 1 checks passes on one commit. How: pnpm check:repo (scripts/run-gate.mjs) runs build, lint, check:lint, check:packed, check:docs, check:snippets, check:schema, check:versions, the core, convex and react suites, the example's typecheck and test scripts, test:local-backend, test:browser and, last, check:public, stopping at the first failure; until IMP-0048 builds check:public the gate stops at that last step (lead ruling, records pass 7). Passes when: every step passes and the gate stops at a deliberately broken step in a fixture run. Written by IMP-0024. As built (IMP-0024, merged as bdfb253; records pass 9): the gate's steps are nineteen, in this order: build, lint, check:lint, check:packed, check:docs, check:deps, check:exports (the export check of TST-0063), check:snippets, check:schema, check:versions, test:core, test:convex, test:react, the example's typecheck and test scripts, test:local-backend, test:browser, the example's build, which check:public needs for its bundle scan, and check:public last; check:public is built (IMP-0048), so the gate no longer stops there. Before the real steps it runs its 5 fixtures under scripts/fixtures/gate (every step passing, a broken first step, a broken middle step, a failing last step named check:public, a missing script) and requires each to run exactly the stated steps and stop where stated; node scripts/run-gate.mjs --self-test runs only those. After a full pass it appends the commit, the date and the versions it ran on to docs/tested-versions.json, unless that run is already there; the gate passed all nineteen steps on 5c435db and recorded it.",
-      "status": "implemented",
+      "status": "retired",
       "origin_ids": [
         "BRN-0001",
         "BRN-0002",
@@ -13578,15 +13577,17 @@
         {
           "revision": 13,
           "summary": "Marked implemented: written by IMP-0024; the gate's fixture self-test and all nineteen steps passed on 6ee6a77."
+        },
+        {
+          "revision": 14,
+          "summary": "Its only subject, the phase 1 gate (scripts/run-gate.mjs, pnpm check:repo), was deleted on 16 November 2026 (decisions.json)."
+        },
+        {
+          "revision": 15,
+          "summary": "scripts/run-gate.mjs was deleted on 16 November 2026 (decisions.json), so its evidence entry is dropped; the item's other evidence stays."
         }
       ],
-      "evidence": [
-        {
-          "path": "scripts/run-gate.mjs",
-          "check": "pnpm check:repo",
-          "result": "pass"
-        }
-      ]
+      "evidence": []
     },
     {
       "id": "TST-0038",
@@ -17062,8 +17063,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0090",
@@ -17216,8 +17217,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0013",
@@ -17358,8 +17359,8 @@
         {
           "id": "REQ-0086",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0086 r1 again: new: supported-version matrix from recorded runs. In this item: upgrade policy, supported versions and repository checks."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0084",
@@ -17370,14 +17371,14 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0038 r10: the public files include the trademark notice (records pass 25, review 14). This item was built before the change and its own contract is unchanged; IMP-0093 builds the change."
+          "reviewed_revision": 11,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; nothing here depends on the guard, so no change here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0005",
@@ -18312,10 +18313,10 @@
     },
     {
       "id": "TST-0071",
-      "revision": 9,
+      "revision": 10,
       "kind": "automated_test",
       "title": "Component schema and supported-version checks",
-      "description": "Layer: repository script on fixtures and on the real component. Proves: A component schema change that loses data and a supported-version list that was never tested both fail the repository checks. How: pnpm check:schema compares the component's tables with the previous release's snapshot: run it on fixtures that add an optional field, a table and an index, make a required field optional and widen a literal union (should pass) and that remove a field, retype a field, remove a table, add a required field, make an optional field required and narrow or replace a union member (should fail) (review 10 section 17 ruling 2). pnpm check:versions compares docs/supported-versions.md with the versions recorded by a passing full-suite run: run it on a fixture list with a version the record lacks. Passes when: the five compatible fixtures pass and each destructive one fails naming the table and field; the real component passes against the snapshot; a version missing from the record fails the version check naming it. Written by IMP-0049.",
+      "description": "Layer: repository script on fixtures and on the real component. Proves: A component schema change that loses data and a supported-version list that was never tested both fail the repository checks. How: pnpm check:schema compares the component's tables with the previous release's snapshot: run it on fixtures that add an optional field, a table and an index, make a required field optional and widen a literal union (should pass) and that remove a field, retype a field, remove a table, add a required field, make an optional field required and narrow or replace a union member (should fail) (review 10 section 17 ruling 2). pnpm check:versions compares docs/supported-versions.md with the versions recorded in docs/tested-versions.json: run it on a fixture list with a version the record lacks. Passes when: the five compatible fixtures pass and each destructive one fails naming the table and field; the real component passes against the snapshot; a version missing from the record fails the version check naming it. Written by IMP-0049.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0001",
@@ -18380,8 +18381,8 @@
         {
           "id": "REQ-0086",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0086 r1 again: new: supported-version matrix from recorded runs. In this item: component schema and supported-version checks."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0049",
@@ -18432,6 +18433,10 @@
         {
           "revision": 9,
           "summary": "Marked implemented: written by IMP-0049; conformance check 3 on cdea436 found its cases present and passing."
+        },
+        {
+          "revision": 10,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": [
@@ -18524,8 +18529,8 @@
         {
           "id": "ARC-0025",
           "relation": "implements",
-          "reviewed_revision": 14,
-          "review_note": "Read ARC-0025 r14: the acceptance suite's browser guard as built, its expected lines with the hub authorize route's 400, the three reports a navigation's cut-short load makes now expected on their conditions, and guard.spec.ts's 17 cases in three engines; nothing here depends on the guard, so no change here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0032",
@@ -21006,8 +21011,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -21521,8 +21526,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0064",
@@ -22595,8 +22600,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -23436,8 +23441,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -24715,8 +24720,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0050",
@@ -26759,8 +26764,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -27325,8 +27330,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -27567,7 +27572,7 @@
     },
     {
       "id": "IMP-0079",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Phase 2 T7: the second example, its users page, and the three-browser subset with a hub on the server",
       "description": "Builds: ARC-0068 and ARC-0066 (review 13 sections 9 and 12). examples/tanstack-server with its receiver, table and users page; the server stack beside the hub's; the subset of cases. The users page (the frontend part) waits for the owner's approval of PRD/mockups/REQ-0122.html, which the lead has made and shown first (BRN-0096 ruling 4); it is built to the mockup at desktop width and compared with it by screenshots. Build order (review 13 section 15 and section 17's lead note), after the shared sign-in server (IMP-0066 to IMP-0070, all merged): IMP-0072, then T1 to T8 as IMP-0073 to IMP-0080. Depends on: IMP-0078, IMP-0069, IMP-0050, IMP-0024. Paths it may change: examples/tanstack-server/**, tests/acceptance/app/server-stack.ts, tests/acceptance/app/server-fixtures.ts, tests/acceptance/app/server*.spec.ts, tests/acceptance/setup/** (only to register the stack), playwright.config.ts (only for the stack's worker), scripts/check-dependencies.mjs and its fixtures (an example may depend on @evo-auth/server), pnpm-lock.yaml. Done when: pnpm test:browser --grep \"server\" passes in Chromium, Firefox and WebKit (TST-0119) and leaves no process or port open; pnpm check:deps passes; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes (BRN-0080 ruling 7); pnpm lint and pnpm check:lint pass. Its merge has wide impact (test infrastructure), so the full suite, pnpm check:repo, runs after it (DEC-0011). Role: complex-coding for the example's server side and the stack; frontend for the users page. Review: the standard review, up to 3 rounds, by the review role (Sonnet), covering only what this branch changes. Tests it writes: TST-0119.",
@@ -27703,8 +27708,8 @@
         {
           "id": "IMP-0024",
           "relation": "depends_on",
-          "reviewed_revision": 15,
-          "review_note": "Read IMP-0024 r15: a later fix and its proof recorded, contract unchanged. No change needed here."
+          "reviewed_revision": 16,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -27722,11 +27727,6 @@
           "path": "tests/acceptance/app/server-stack.ts",
           "check": "pnpm test:browser",
           "result": "pass"
-        },
-        {
-          "path": "scripts/run-gate.mjs",
-          "check": "node scripts/run-gate.mjs --self-test",
-          "result": "pass"
         }
       ],
       "history": [
@@ -27737,6 +27737,10 @@
         {
           "revision": 2,
           "summary": "Marked implemented (built in two stages; stage 1, the app, its webhook receiver, its users table and the users page, branch commit 522fcc5, merged as 096cd87; stage 2, the example on evo-auth-server start, its README, the three-browser server stack and cases, branch commit 79148d9, merged as e62709a on 2026-11-13): each review passed in one round with no findings; the lead compared the users page's screenshots with the mockup PRD/mockups/REQ-0122.html. By the developer's account in the git note on 7f6bafe, pnpm check:repo passed on that commit, all 20 steps in 26.2 min, test:browser 220 passed (73 in each of Chromium, Firefox and WebKit and the setup), 108 processes started and confirmed gone. As built: the example's server is started by evo-auth-server start (pnpm run server; pnpm server is pnpm's own command) from evo-auth.server.mjs, which registers server/resolve-ts.mjs, loads server/settings.ts and .env.server.local, and lists the webhook endpoint app at http://localhost:3010/webhooks/evo-auth; the app's dev and start scripts pass .env.local to Node. tests/acceptance/app/server-stack.ts runs one stack for all cases: the example's server on 127.0.0.1:3011, a hub server on 127.0.0.1:3012 and the app on localhost:3010, each registered at spawn and its port confirmed closed after the stop; on Windows the restart behaves like a crash and the new server waits out the old 30 s lease. The README was followed step by step from a clean copy with core's fake GitHub. The gate, scripts/run-gate.mjs, now runs typecheck, test and build for both examples (23 steps, 479fafb); those three steps were each run on their own and the gate script has not been run end to end since. Logged, not fixed: --grep \"server\" also selects eight existing cases per engine; an older user.updated arriving after user.deleted would bring the app's row back; the receiver sets no body size limit; the app's record of webhook ids is never pruned."
+        },
+        {
+          "revision": 3,
+          "summary": "scripts/run-gate.mjs was deleted on 16 November 2026 (decisions.json), so its evidence entry is dropped; the item's other evidence stays."
         }
       ]
     },
@@ -27842,8 +27846,8 @@
         {
           "id": "IMP-0079",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0079 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0025",
@@ -29187,8 +29191,8 @@
         {
           "id": "IMP-0079",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0079 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [
@@ -29314,8 +29318,8 @@
         {
           "id": "IMP-0079",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0079 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0080",
@@ -33601,8 +33605,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0038 r10: the public files, with the notice."
+          "reviewed_revision": 11,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0072",
@@ -34434,8 +34438,8 @@
         {
           "id": "ARC-0038",
           "relation": "implements",
-          "reviewed_revision": 10,
-          "review_note": "Read ARC-0038 r10: ARC-0038 is the public files and docs/security-model.md, where this task writes the one sentence on the passkey challenge's limit."
+          "reviewed_revision": 11,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0066",
@@ -50992,8 +50996,8 @@
         {
           "id": "REQ-0222",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0223",
@@ -51004,8 +51008,8 @@
         {
           "id": "REQ-0224",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0006",
@@ -51172,10 +51176,10 @@
     },
     {
       "id": "IMP-0124",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Review 19 step 2: Next.js with Convex: examples/nextjs-convex, the guide's Convex section and the server actions' first check",
-      "description": "Review 19 section 11 step 2 with section 12 and section 13 (S6 d, S7), for REQ-0222 to REQ-0224 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds the Convex half of ARC-0153 and the Convex and actions parts of ARC-0154. No mockup and no mockup step: the pages are the TanStack Convex example's pages in the approved look, shown to the owner as screenshots (TST-0238). Built so: (1) examples/nextjs-convex: a Next app with the same layout, proxy, route handler, AuthRefresh and pages as examples/nextjs-server (ARC-0153), ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ and the pages of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox), createEvoAuth's target being the deployment's HTTP actions origin, and one Convex query that reads the identity (the viewer's id). It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/nextjs.md. (3) The server actions' first check (section 12; section 13 S6 d), written first: tests/acceptance/app/nextjs-actions.spec.ts, whose first case is a server action called after the token has expired through useFreshSession, against examples/nextjs-server and then against examples/nextjs-convex, and which also shows what Next sends the client when an action returns { ok: false, error: \"unauthenticated\" } in a production build (Next masks a thrown error there, which is why the action returns the failure). If the first check finds that the package's requireAuthForAction or useFreshSession does not hold, the task stops that part and reports it with the evidence and a recommendation before changing the package. (4) a browser stack fixture for this example and its Convex backend beside tests/acceptance/app/nextjs-stack.ts, in its shape (review 19 section 15 A1), refusing with a message naming the port when that port is taken, and nextjs-signin.spec.ts and nextjs-session.spec.ts run against it too. Depends on: IMP-0123, which builds the package, the first example, the guide and the first two spec files. It changes no file that an open task of the username or rotation work changes, apart from tests/acceptance/exports/phase-1-exports.json only if the first check forces a package change, and playwright.config.ts and the Next stack and fixtures files that IMP-0123 adds. Paths it may change: examples/nextjs-convex/**, tests/acceptance/app/nextjs-actions.spec.ts, tests/acceptance/app/nextjs-shots.spec.ts, the Next stack and fixtures files IMP-0123 adds under tests/acceptance/app/, playwright.config.ts, package.json, pnpm-lock.yaml, docs/nextjs.md, scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row, packages/nextjs/src/server/create-evo-auth.ts, packages/nextjs/test/proxy/proxy.test.ts, packages/core/src/server/page-policy.ts, packages/core/test/server/page-policy.test.ts and CHANGELOG.md for review 19 section 18, and, only for a fix the first check finds and reports, packages/nextjs/** and examples/nextjs-server/**. Done when, each with --bail 1: in examples/nextjs-convex, pnpm test (the Convex query's test, TST-0237); pnpm test:nextjs test/server test/client only if the first check changed the package; pnpm test:core test/server/page-policy.test.ts; pnpm test:nextjs test/proxy; in examples/tanstack-convex, test/start/csp-build.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs; pnpm check:deps. The task's browser spec files, tests/acceptance/app/nextjs-actions.spec.ts against both examples and tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts against examples/nextjs-convex, pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those three files, selecting each example's project), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0238, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (the work is well specified: an example repeating the first one and a spec file; a reading of the records, since the review gives the size and not the role). Review: normal, and security for its changes under packages/ (review 19 section 18 V9). Tests it writes: TST-0236, TST-0237 and TST-0238. Review 19 sections 14 and 15, ruled after records pass 41: N1, this task's tests/acceptance/app/nextjs-actions.spec.ts holds the fuller set of server-action cases, while step 1's nextjs-session.spec.ts has the one case of an action pressed signed in and after expiry; N3, the example takes the page list of examples/tanstack-convex; N6, the builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over, and the three-engine run and the screenshots are the VM lane's under review 18 section 13's three conditions; N7, the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; A2, expiry in the browser cases is made by dropping the session cookie. Review 19 section 17 P5 (2026-11-16): the admin page is in scope from the start. examples/nextjs-convex gets app/admin/page.tsx rendering AdminPanel from @evo-auth/nextjs/admin (the entry IMP-0123 adds), with no requireAuth and no header link; admins: { userIds: [] } in its config with the TanStack comment; the README paragraph; the two CSS rules; and a Next-on-Convex browser spec that runs usernameAdminCases with the Convex stack's listAdmins. Review 19 section 18 (2026-11-16): the branch first joins main; the example's header rewrite (allowConvex) is replaced by createEvoAuth's policy.connectSrc, checked in core's pagePolicy; the CHANGELOG.md [Unreleased] line of V7; IMP-0129 merged first, so this task reruns the export check on the joined result; the full suite runs once in a VM before the merge because the lockfile changed (DEC-0011). It writes TST-0257 as well.",
+      "description": "Review 19 section 11 step 2 with section 12 and section 13 (S6 d, S7), for REQ-0222 to REQ-0224 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds the Convex half of ARC-0153 and the Convex and actions parts of ARC-0154. No mockup and no mockup step: the pages are the TanStack Convex example's pages in the approved look, shown to the owner as screenshots (TST-0238). Built so: (1) examples/nextjs-convex: a Next app with the same layout, proxy, route handler, AuthRefresh and pages as examples/nextjs-server (ARC-0153), ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ and the pages of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox), createEvoAuth's target being the deployment's HTTP actions origin, and one Convex query that reads the identity (the viewer's id). It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/nextjs.md. (3) The server actions' first check (section 12; section 13 S6 d), written first: tests/acceptance/app/nextjs-actions.spec.ts, whose first case is a server action called after the token has expired through useFreshSession, against examples/nextjs-server and then against examples/nextjs-convex, and which also shows what Next sends the client when an action returns { ok: false, error: \"unauthenticated\" } in a production build (Next masks a thrown error there, which is why the action returns the failure). If the first check finds that the package's requireAuthForAction or useFreshSession does not hold, the task stops that part and reports it with the evidence and a recommendation before changing the package. (4) a browser stack fixture for this example and its Convex backend beside tests/acceptance/app/nextjs-stack.ts, in its shape (review 19 section 15 A1), refusing with a message naming the port when that port is taken, and nextjs-signin.spec.ts and nextjs-session.spec.ts run against it too. Depends on: IMP-0123, which builds the package, the first example, the guide and the first two spec files. It changes no file that an open task of the username or rotation work changes, apart from tests/acceptance/exports/phase-1-exports.json only if the first check forces a package change, and playwright.config.ts and the Next stack and fixtures files that IMP-0123 adds. Paths it may change: examples/nextjs-convex/**, tests/acceptance/app/nextjs-actions.spec.ts, tests/acceptance/app/nextjs-shots.spec.ts, the Next stack and fixtures files IMP-0123 adds under tests/acceptance/app/, playwright.config.ts, package.json, pnpm-lock.yaml, docs/nextjs.md, scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row, packages/nextjs/src/server/create-evo-auth.ts, packages/nextjs/test/proxy/proxy.test.ts, packages/core/src/server/page-policy.ts, packages/core/test/server/page-policy.test.ts and CHANGELOG.md for review 19 section 18, and, only for a fix the first check finds and reports, packages/nextjs/** and examples/nextjs-server/**. Done when, each with --bail 1: in examples/nextjs-convex, pnpm test (the Convex query's test, TST-0237); pnpm test:nextjs test/server test/client only if the first check changed the package; pnpm test:core test/server/page-policy.test.ts; pnpm test:nextjs test/proxy; in examples/tanstack-convex, test/start/csp-build.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs; pnpm check:deps. The task's browser spec files, tests/acceptance/app/nextjs-actions.spec.ts against both examples and tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts against examples/nextjs-convex, pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those three files, selecting each example's project), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0238, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (the work is well specified: an example repeating the first one and a spec file; a reading of the records, since the review gives the size and not the role). Review: normal, and security for its changes under packages/ (review 19 section 18 V9). Tests it writes: TST-0236, TST-0237 and TST-0238. Review 19 sections 14 and 15, ruled after records pass 41: N1, this task's tests/acceptance/app/nextjs-actions.spec.ts holds the fuller set of server-action cases, while step 1's nextjs-session.spec.ts has the one case of an action pressed signed in and after expiry; N3, the example takes the page list of examples/tanstack-convex; N6, the builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over, and the three-engine run and the screenshots are the VM lane's under review 18 section 13's three conditions; N7, the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; A2, expiry in the browser cases is made by dropping the session cookie. Review 19 section 17 P5 (2026-11-16): the admin page is in scope from the start. examples/nextjs-convex gets app/admin/page.tsx rendering AdminPanel from @evo-auth/nextjs/admin (the entry IMP-0123 adds), with no requireAuth and no header link; admins: { userIds: [] } in its config with the TanStack comment; the README paragraph; the two CSS rules; and a Next-on-Convex browser spec that runs usernameAdminCases with the Convex stack's listAdmins. Review 19 section 18 (2026-11-16): the branch first joins main; the example's header rewrite (allowConvex) is replaced by createEvoAuth's policy.connectSrc, checked in core's pagePolicy; the CHANGELOG.md [Unreleased] line of V7; IMP-0129 merged first, so this task reruns the export check on the joined result. It writes TST-0257 as well.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -51259,8 +51263,8 @@
         {
           "id": "REQ-0222",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0223",
@@ -51271,8 +51275,8 @@
         {
           "id": "REQ-0224",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0153",
@@ -51314,6 +51318,10 @@
         {
           "revision": 5,
           "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
+        },
+        {
+          "revision": 6,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ]
     },
@@ -51956,8 +51964,8 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0218",
@@ -52251,8 +52259,8 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0123",
@@ -52399,8 +52407,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [],
@@ -52504,20 +52512,20 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0224",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [],
@@ -52629,14 +52637,14 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 3,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "evidence": [],
@@ -52756,8 +52764,8 @@
         {
           "id": "REQ-0233",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Slice 1 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0155",
@@ -52812,10 +52820,10 @@
     },
     {
       "id": "IMP-0126",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 22 slice 2: React Router with the standalone server: the package @evo-auth/react-router, examples/react-router-server, docs/react-router.md and the first browser cases",
-      "description": "Review 22 section 5 slice 2 as section 7 and section 8 correct it, for REQ-0225, REQ-0226 and REQ-0228 to REQ-0233 (BRN-0110; the author's confidence 80% after the spike). Builds ARC-0157, ARC-0158, ARC-0159, the server example's half of ARC-0160, and ARC-0161. No mockup and no mockup step: the example's pages are examples/tanstack-server's, built with the existing components in the approved look and shown to the owner as screenshots (TST-0246, AGENTS.md). Built so: (1) the package (ARC-0157) with its two entries, its manifest and tests, wired into tsconfig.json, the root package.json (a test:react-router script, vitest run --project react-router --passWithNoTests) and the repository checks, with the export fixtures. (2) The server entry (ARC-0158): createEvoAuth and its nine members, the middleware's four steps, requireAuth's absolute redirects and redirectDocument, readAuth, requireAuthForAction's 401 response, the relay's absolute Locations, documentSetup. (3) The client entry (ARC-0159): AuthRefresh and useFreshFetcher. (4) examples/react-router-server (ARC-0160): the developer's files of REQ-0231 with the splat 404 route and the root loader's publicConfig, server.ts on Express with clientAddressContext from the socket and trust proxy off, the dev script with --conditions=development, the pages of examples/tanstack-server and a README. (5) docs/react-router.md with the developer's files, the guide rules, the deployment and troubleshooting sections and the development notes (REQ-0231, REQ-0229). (6) A browser stack fixture for the example beside the existing ones, refusing with a message naming the port when its port is taken, and the spec files tests/acceptance/app/react-router-signin.spec.ts, tests/acceptance/app/react-router-session.spec.ts and tests/acceptance/app/react-router-shots.spec.ts. Its first check (section 8): D7's splat route runs the middleware and the root loader on /nope, and the built root chunk holds no core code; if it does not hold, the task stops that part and reports it with the evidence before going on. What holds the author's confidence down, for the builder: D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked; react-router typegen and a type-check of the example are part of this task. The builder has a VM of its own (the fleet-vm skill) for the example's builds and one Chromium run of the two spec files, and closes it at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's after the hand-over, under review 18 section 13's three conditions (review 19 section 14 N6). Depends on: IMP-0125, whose core and React pieces the package imports. Paths it may change: packages/react-router/**, examples/react-router-server/**, docs/react-router.md, tests/acceptance/app/react-router-signin.spec.ts, tests/acceptance/app/react-router-session.spec.ts, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files it adds under tests/acceptance/app/, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, package.json, tsconfig.json, pnpm-lock.yaml, scripts/check-dependencies.mjs, scripts/check-packed-manifest.mjs, scripts/check-snippets.mjs, scripts/fixtures/dependencies/**, scripts/fixtures/packed/**, scripts/fixtures/snippets/**. Done when, each with --bail 1: pnpm test:react-router test/server test/client (TST-0241, TST-0242); in examples/react-router-server, pnpm test (TST-0243); in examples/react-router-server, react-router typegen and a type-check of the example pass. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the package's two entries, and pnpm check:deps and pnpm check:packed pass. The task's spec files tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts, with tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts and tests/acceptance/app/unlink-signs-out.spec.ts rerun once (section 5), pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those five files), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the development-server cases run in Chromium (section 8). The hand-run of TST-0245 is done by hand in the VM's own desktop, and the screenshots of TST-0246 are taken in the VM and shown to the owner (tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. The lockfile and the dependency lists change, which is wide impact under DEC-0011, so the full suite (pnpm check:repo with the three-browser suite) runs once in a VM before the merge, as review 19 section 15 ruled for Next.js step 1. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as the line above says, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it holds the middleware, the handshake path and the client address (section 5). Tests it writes: TST-0241, TST-0242, TST-0243, TST-0244, TST-0245 and TST-0246. Rulings on records pass 42 (review 22 section 9). R7: the HTTPS-proxy case needs nginx, so it is tagged and runs in the VM only. R13: docs/supported-versions.md gains one sentence outside the table naming React Router 8.5 and later in framework mode, as review 19 N4 did for Next.js; that file joins the paths it may change. Order: when both are ready, IMP-0129 (release gates) is built before this task, because it makes the package lists read from the workspace, so the new package then needs no edits to check-packed-manifest.mjs or check-dependencies.mjs; a preference, not a dependency.",
+      "description": "Review 22 section 5 slice 2 as section 7 and section 8 correct it, for REQ-0225, REQ-0226 and REQ-0228 to REQ-0233 (BRN-0110; the author's confidence 80% after the spike). Builds ARC-0157, ARC-0158, ARC-0159, the server example's half of ARC-0160, and ARC-0161. No mockup and no mockup step: the example's pages are examples/tanstack-server's, built with the existing components in the approved look and shown to the owner as screenshots (TST-0246, AGENTS.md). Built so: (1) the package (ARC-0157) with its two entries, its manifest and tests, wired into tsconfig.json, the root package.json (a test:react-router script, vitest run --project react-router --passWithNoTests) and the repository checks, with the export fixtures. (2) The server entry (ARC-0158): createEvoAuth and its nine members, the middleware's four steps, requireAuth's absolute redirects and redirectDocument, readAuth, requireAuthForAction's 401 response, the relay's absolute Locations, documentSetup. (3) The client entry (ARC-0159): AuthRefresh and useFreshFetcher. (4) examples/react-router-server (ARC-0160): the developer's files of REQ-0231 with the splat 404 route and the root loader's publicConfig, server.ts on Express with clientAddressContext from the socket and trust proxy off, the dev script with --conditions=development, the pages of examples/tanstack-server and a README. (5) docs/react-router.md with the developer's files, the guide rules, the deployment and troubleshooting sections and the development notes (REQ-0231, REQ-0229). (6) A browser stack fixture for the example beside the existing ones, refusing with a message naming the port when its port is taken, and the spec files tests/acceptance/app/react-router-signin.spec.ts, tests/acceptance/app/react-router-session.spec.ts and tests/acceptance/app/react-router-shots.spec.ts. Its first check (section 8): D7's splat route runs the middleware and the root loader on /nope, and the built root chunk holds no core code; if it does not hold, the task stops that part and reports it with the evidence before going on. What holds the author's confidence down, for the builder: D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked; react-router typegen and a type-check of the example are part of this task. The builder has a VM of its own (the fleet-vm skill) for the example's builds and one Chromium run of the two spec files, and closes it at hand-over; the three-engine run, the hand-run and the screenshots are the VM lane's after the hand-over, under review 18 section 13's three conditions (review 19 section 14 N6). Depends on: IMP-0125, whose core and React pieces the package imports. Paths it may change: packages/react-router/**, examples/react-router-server/**, docs/react-router.md, tests/acceptance/app/react-router-signin.spec.ts, tests/acceptance/app/react-router-session.spec.ts, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files it adds under tests/acceptance/app/, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, package.json, tsconfig.json, pnpm-lock.yaml, scripts/check-dependencies.mjs, scripts/check-packed-manifest.mjs, scripts/check-snippets.mjs, scripts/fixtures/dependencies/**, scripts/fixtures/packed/**, scripts/fixtures/snippets/**. Done when, each with --bail 1: pnpm test:react-router test/server test/client (TST-0241, TST-0242); in examples/react-router-server, pnpm test (TST-0243); in examples/react-router-server, react-router typegen and a type-check of the example pass. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the package's two entries, and pnpm check:deps and pnpm check:packed pass. The task's spec files tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts, with tests/acceptance/app/signout.spec.ts, tests/acceptance/app/browser.spec.ts and tests/acceptance/app/unlink-signs-out.spec.ts rerun once (section 5), pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those five files), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the development-server cases run in Chromium (section 8). The hand-run of TST-0245 is done by hand in the VM's own desktop, and the screenshots of TST-0246 are taken in the VM and shown to the owner (tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it holds the middleware, the handshake path and the client address (section 5). Tests it writes: TST-0241, TST-0242, TST-0243, TST-0244, TST-0245 and TST-0246. Rulings on records pass 42 (review 22 section 9). R7: the HTTPS-proxy case needs nginx, so it is tagged and runs in the VM only. R13: docs/supported-versions.md gains one sentence outside the table naming React Router 8.5 and later in framework mode, as review 19 N4 did for Next.js; that file joins the paths it may change. Order: when both are ready, IMP-0129 (release gates) is built before this task, because it makes the package lists read from the workspace, so the new package then needs no edits to check-packed-manifest.mjs or check-dependencies.mjs; a preference, not a dependency.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -52942,8 +52950,8 @@
         {
           "id": "REQ-0233",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Slice 2 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0157",
@@ -52994,16 +53002,20 @@
         {
           "revision": 3,
           "summary": "The spec author's rulings on the readings of records pass 42, 16 November 2026."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0127",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 22 slice 3: React Router with Convex: examples/react-router-convex and the guide's Convex section",
-      "description": "Review 22 section 5 slice 3, for REQ-0231 and REQ-0233 (BRN-0110; the author's confidence 80%). Builds the Convex half of ARC-0160. No mockup and no mockup step: the example's pages are built with the existing components in the approved look and shown to the owner as screenshots (TST-0248, AGENTS.md). Built so: (1) examples/react-router-convex: the same developer's files as examples/react-router-server with ConvexProviderWithEvoAuth, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, the pages of examples/tanstack-convex (a reading of the records), and one Convex query reading the identity. It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/react-router.md. (3) The browser stack for this example beside IMP-0126's, and tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts run against it. Depends on: IMP-0126, which builds the package, the server example, the guide and the spec files. Paths it may change: examples/react-router-convex/**, docs/react-router.md, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files IMP-0126 adds under tests/acceptance/app/, package.json, pnpm-lock.yaml, and scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row. Done when, each with --bail 1: in examples/react-router-convex, pnpm test (the Convex query's test, TST-0247); pnpm check:deps. tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts against examples/react-router-convex pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those two files, selecting this example's stack), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0248, tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. The lockfile changes, which is wide impact under DEC-0011, so the full suite runs once in a VM before the merge. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as the line above says, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (an example repeating the first one against a backend the repository already has; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0247 and TST-0248.",
+      "description": "Review 22 section 5 slice 3, for REQ-0231 and REQ-0233 (BRN-0110; the author's confidence 80%). Builds the Convex half of ARC-0160. No mockup and no mockup step: the example's pages are built with the existing components in the approved look and shown to the owner as screenshots (TST-0248, AGENTS.md). Built so: (1) examples/react-router-convex: the same developer's files as examples/react-router-server with ConvexProviderWithEvoAuth, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, the pages of examples/tanstack-convex (a reading of the records), and one Convex query reading the identity. It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/react-router.md. (3) The browser stack for this example beside IMP-0126's, and tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts run against it. Depends on: IMP-0126, which builds the package, the server example, the guide and the spec files. Paths it may change: examples/react-router-convex/**, docs/react-router.md, tests/acceptance/app/react-router-shots.spec.ts, the stack and fixtures files IMP-0126 adds under tests/acceptance/app/, package.json, pnpm-lock.yaml, and scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row. Done when, each with --bail 1: in examples/react-router-convex, pnpm test (the Convex query's test, TST-0247); pnpm check:deps. tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts against examples/react-router-convex pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those two files, selecting this example's stack), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0248, tests/acceptance/app/react-router-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (an example repeating the first one against a backend the repository already has; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0247 and TST-0248.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -53094,8 +53106,8 @@
         {
           "id": "REQ-0233",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Slice 3 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0160",
@@ -53112,8 +53124,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -53124,6 +53136,10 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -53480,8 +53496,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -53592,8 +53608,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -53704,8 +53720,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -53846,8 +53862,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -53958,8 +53974,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -54077,8 +54093,8 @@
         {
           "id": "IMP-0126",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -54194,14 +54210,14 @@
         {
           "id": "REQ-0233",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Slice 3's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0127",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -54312,8 +54328,8 @@
         {
           "id": "IMP-0127",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -54406,20 +54422,20 @@
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 1 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0167",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 1's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0162",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The site package and check:links."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -54446,10 +54462,10 @@
     },
     {
       "id": "IMP-0129",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 21 step 2: release gates: check:api and the wire snapshots, the extended CHANGELOG rule, release.mjs's dry run with the full-suite gate, VM leg and --verify-published, --tag-and-upload retired, and the package list read from the workspace",
-      "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export, a changed cookie or route, or an unrecorded full-suite run must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps 1 to 7 as Q7 replaces 4 and 7, step 4 accepting a recorded full-suite run on a commit whose diff to the release commit touches only the release records and writing the supported-versions rows from it; --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs records a run only from a clean tree. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. scripts/release.mjs also gains --tag-check (ARC-0163), placed here by the tag ruling of 2026-11-16 in review 21, which replaces Q5's workspace_sync.py tag command and R19: it reads only, and nothing in this step makes or pushes a tag. What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/run-gate.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/gate/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, packages/core/src/tokens/** (only for the claims list Q18 names, kept apart from CLAIM_NAMES) and packages/core/test/tokens/** (both added on 16 November 2026: review round 1 found the o claim outside the wire snapshot, and the derived path list had left the list's home out), docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, step 4's acceptance and refusal, step 5, --verify-published against a changed tarball, --tag-and-upload gone, and --tag-check's refusals and printed commands decided by its pure function over the notes' commit, the ancestry result and the existing tags); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies, test/handler or test/tokens); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
+      "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export or a changed cookie or route must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps as Q7 replaces them (step 4, the recorded full-suite run, was deleted on 16 November 2026 and the dry run has six steps); --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs, built here to record a run, was deleted on 16 November 2026. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. scripts/release.mjs also gains --tag-check (ARC-0163), placed here by the tag ruling of 2026-11-16 in review 21, which replaces Q5's workspace_sync.py tag command and R19: it reads only, and nothing in this step makes or pushes a tag. What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, packages/core/src/tokens/** (only for the claims list Q18 names, kept apart from CLAIM_NAMES) and packages/core/test/tokens/** (both added on 16 November 2026: review round 1 found the o claim outside the wire snapshot, and the derived path list had left the list's home out), docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, the packed manifests, --verify-published against a changed tarball, --tag-and-upload gone, and --tag-check's refusals and printed commands decided by its pure function over the notes' commit, the ancestry result and the existing tags); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies, test/handler or test/tokens); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0002",
@@ -54534,26 +54550,26 @@
         {
           "id": "REQ-0235",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Versioned releases."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 2 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0167",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 2's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0163",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the tag ruling of 2026-11-16 as ARC-0163 now carries it; this item's text is changed to match: --tag-check is built here and no sync command is."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0123",
@@ -54578,6 +54594,10 @@
         {
           "revision": 4,
           "summary": "Merged as 200b2b94 on 16 Nov 2026 after three security review rounds. As built: --tag-check reads the notes' line '- Tagged commit: <hash>'; --verify-published takes --registry for the VM leg; step 3 reads the previous release's snapshots at its tag when the clone has it and otherwise at the accepted run's commit (the builder's reading; issue 213 holds the edge case); scripts/check-snippets.mjs still lists the packages by hand, outside this task's paths."
+        },
+        {
+          "revision": 5,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": [
@@ -54590,10 +54610,10 @@
     },
     {
       "id": "IMP-0130",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 21 step 3a: package readiness: each package's README and LICENSE, the manifest fields, check:packed's new rules, and the VM registry harness with no uplink",
-      "description": "Review 21 build step 3a as the rulings split step 3 (Q8), for REQ-0236 and REQ-0240 (BRN-0111; the author's confidence 70%). Builds ARC-0164. Why: a tarball with no README or LICENSE gives a blank npm page and no licence in the package. Built so: (1) README.md in each package folder (core, convex, react, server, nextjs) with what the package is, the install line, one mount snippet checked by check:snippets, and links to the docs site and the changelog page from the docs address the release settings hold, the release refusing to pack a README with a link it cannot resolve. (2) The build copies the root LICENSE into each package folder, the copies git-ignored; check:packed checks core's dist/TRADEMARKS.md. (3) keywords and publishConfig: { access: \"public\" } in each manifest; homepage only from a configured docs address; no repository while the repository is private. (4) check:packed's new rules with fixtures. (5) The VM registry harness's configuration (Verdaccio with '@evo-auth/*' served locally and no proxy, above the default '@*/*' rule), its log kept in the VM record (Q2). Depends on: IMP-0129, since both change scripts/check-packed-manifest.mjs and the release script. Paths it may change: packages/core/README.md, packages/convex/README.md, packages/react/README.md, packages/server/README.md, packages/nextjs/README.md, packages/*/package.json, scripts/copy-assets.mjs, scripts/check-packed-manifest.mjs, scripts/fixtures/packed/**, scripts/check-snippets.mjs, scripts/fixtures/snippets/**, scripts/release.mjs, .gitignore, and the harness's configuration under scripts/ (the builder names it). Done when: pnpm check:packed passes with its new fixtures; pnpm check:snippets passes on the READMEs; the registry install from the VM registry with Verdaccio's log showing no uplink request for @evo-auth/* is recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0253.",
+      "description": "Review 21 build step 3a as the rulings split step 3 (Q8), for REQ-0236 and REQ-0240 (BRN-0111; the author's confidence 70%). Builds ARC-0164. Why: a tarball with no README or LICENSE gives a blank npm page and no licence in the package. Built so: (1) README.md in each package folder (core, convex, react, server, nextjs) with what the package is, the install line, one mount snippet checked by check:snippets, and links to the docs site and the changelog page from the docs address the release settings hold, the release refusing to pack a README with a link it cannot resolve. (2) The build copies the root LICENSE into each package folder, the copies git-ignored; check:packed checks core's dist/TRADEMARKS.md. (3) keywords and publishConfig: { access: \"public\" } in each manifest; homepage only from a configured docs address; no repository while the repository is private. (4) check:packed's new rules with fixtures. (5) The VM registry harness's configuration (Verdaccio with '@evo-auth/*' served locally and no proxy, above the default '@*/*' rule), its log kept in the VM record (Q2). Depends on: IMP-0129, since both change scripts/check-packed-manifest.mjs and the release script. Paths it may change: packages/core/README.md, packages/convex/README.md, packages/react/README.md, packages/server/README.md, packages/nextjs/README.md, packages/*/package.json, scripts/copy-assets.mjs, scripts/check-packed-manifest.mjs, scripts/fixtures/packed/**, scripts/check-snippets.mjs, scripts/fixtures/snippets/**, scripts/release.mjs, .gitignore, and the harness's configuration under scripts/ (the builder names it). Done when: pnpm check:packed passes with its new fixtures; pnpm check:snippets passes on the READMEs; the registry install from the VM registry with Verdaccio's log showing no uplink request for @evo-auth/* is recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0253.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -54684,14 +54704,14 @@
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 3a of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0167",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 3a's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0164",
@@ -54702,24 +54722,28 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the dependency is met; the package list is read from the workspace and --tag-and-upload is retired. Nothing in this item's text changes."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0131",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 21 step 3b: init --stack, devConsoleSender with its local-only rule, the registry install line, and the guides' bare npx lines fixed with check:docs refusing them",
-      "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, packages/core/test/handler/create-auth.test.ts (only its pinned list of the core root's exports, which devConsoleSender joins; added on 16 November 2026 after that pin was found failing on main for exports another task added without it, pitfalls.json), scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, and with review 21 \"devConsoleSender's local rule, by host\" (W1 to W10): packages/core/src/handler/index.ts, packages/server/src/server/create-server.ts, packages/server/test/server/listen.test.ts, packages/convex/src/client/env.ts, packages/convex/src/client/http-actions.ts, packages/convex/test/client/email.test.ts, docs/server.md, docs/troubleshooting.md, README.md, CHANGELOG.md. The local rule by host (that section): core reads no environment variable or global; the host passes the optional localAuthSide member of auth.handler's and auth.sendEmailChallenge's context, evo-auth-server from the loopback address listen() bound, the Convex adapter from CONVEX_CLOUD_URL in packages/convex/src/client/env.ts; the sender prints only when it is true; check:docs also scans README.md, packages/*/README.md and examples/*/README.md; the CHANGELOG bullet is W10's. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts; pnpm test:server test/server/listen.test.ts; pnpm test:convex test/client/email.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
+      "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, packages/core/test/handler/create-auth.test.ts (only its pinned list of the core root's exports, which devConsoleSender joins; added on 16 November 2026 after that pin was found failing on main for exports another task added without it, pitfalls.json), scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, and with review 21 \"devConsoleSender's local rule, by host\" (W1 to W10): packages/core/src/handler/index.ts, packages/server/src/server/create-server.ts, packages/server/test/server/listen.test.ts, packages/convex/src/client/env.ts, packages/convex/src/client/http-actions.ts, packages/convex/test/client/email.test.ts, docs/server.md, docs/troubleshooting.md, README.md, CHANGELOG.md. The local rule by host (that section): core reads no environment variable or global; the host passes the optional localAuthSide member of auth.handler's and auth.sendEmailChallenge's context, evo-auth-server from the loopback address listen() bound, the Convex adapter from CONVEX_CLOUD_URL in packages/convex/src/client/env.ts; the sender prints only when it is true; check:docs also scans README.md, packages/*/README.md and examples/*/README.md; the CHANGELOG bullet is W10's. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts; pnpm test:server test/server/listen.test.ts; pnpm test:convex test/client/email.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -54814,14 +54838,14 @@
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 3b of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0167",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 3b's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0165",
@@ -54848,16 +54872,20 @@
         {
           "revision": 3,
           "summary": "Review 21's ruling 'devConsoleSender's local rule, by host' (W1 to W10, 2026-11-16), after the build found core could not see the server's listen host and could not read CONVEX_CLOUD_URL without a process global: the hosts pass localAuthSide, the paths gain the server, Convex, handler, README, guide and CHANGELOG files, and the test line gains the server and Convex tests."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0132",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 21 step 4: the quickstart pages for the TanStack server and Convex stacks (and Next.js once its step 1 has merged), the VM registry harness, and three timed runs per stack",
-      "description": "Review 21 build step 4 as the rulings give it (Q8, Q16 and A), for REQ-0238 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0166. Built so: (1) docs/quickstart/tanstack-server.md and docs/quickstart/tanstack-convex.md with the prerequisites and the nine and ten steps of REQ-0238, and docs/quickstart/nextjs-server.md once review 19 step 1 has merged; the site's sidebar lists them. (2) The harness in a clean VM: the VM registry of IMP-0130 holding the packed tarballs, a pseudo-terminal per run and a log of every prompt. (3) Three timed runs per stack, each by a sub-agent given only the page's text, recording the commands' wall time to the signed-in page's screenshot, the step count and every guess, against the target of REQ-0238. If a run misses the target, the page or init changes and the runs are repeated; a miss that the page cannot fix is reported with the record. What holds the author's confidence down, for the builder: the frameworks' create commands change their generated files between versions, and the timing threshold is the author's estimate. Depends on: IMP-0128 (the site) and IMP-0131 (init --stack). Paths it may change: docs/quickstart/**, site/.vitepress/config.mts (the sidebar), and the harness's scripts under scripts/ (the builder names them). Done when: pnpm check:snippets, pnpm check:docs and pnpm check:links pass on the pages; the timed runs' records meet the target for each stack built, run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the site builds with the pages. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0255.",
+      "description": "Review 21 build step 4 as the rulings give it (Q8, Q16 and A), for REQ-0238 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0166. Built so: (1) docs/quickstart/tanstack-server.md and docs/quickstart/tanstack-convex.md with the prerequisites and the nine and ten steps of REQ-0238, and docs/quickstart/nextjs-server.md once review 19 step 1 has merged; the site's sidebar lists them. (2) The harness in a clean VM: the VM registry of IMP-0130 holding the packed tarballs, a pseudo-terminal per run and a log of every prompt. (3) Three timed runs per stack, each by a sub-agent given only the page's text, recording the commands' wall time to the signed-in page's screenshot, the step count and every guess, against the target of REQ-0238. If a run misses the target, the page or init changes and the runs are repeated; a miss that the page cannot fix is reported with the record. What holds the author's confidence down, for the builder: the frameworks' create commands change their generated files between versions, and the timing threshold is the author's estimate. Depends on: IMP-0128 (the site) and IMP-0131 (init --stack). Paths it may change: docs/quickstart/**, site/.vitepress/config.mts (the sidebar), and the harness's scripts under scripts/ (the builder names them). Done when: pnpm check:snippets, pnpm check:docs and pnpm check:links pass on the pages; the timed runs' records meet the target for each stack built, run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the site builds with the pages. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0255.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -54952,14 +54980,14 @@
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 4 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0167",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 4's checks."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0166",
@@ -54976,24 +55004,28 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0131 revision 3 (review 21's local rule by host: hosts pass localAuthSide, wider paths and tests); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0133",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 21 step 5: the first release dry run: the CHANGELOG.md cleanup, the first snapshots, the full dry run with its VM leg, and the owner's list handed to him",
-      "description": "Review 21 build step 5 as the rulings give it (A2 \"The first public release\", Q7, the owner's list), for REQ-0235, REQ-0236, REQ-0239 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds the first-release part of ARC-0163 and ARC-0164. Built so: (1) CHANGELOG.md: the [Unreleased] upgrade notes describing states never released are removed, and the first entry is \"Added\" only. (2) The schema and api snapshots taken from the release commit. (3) The full dry run, steps 1 to 7, with a recorded full-suite run accepted by step 4, and its VM leg: the reproduced-build comparison (SHA-256, or unpacked contents, the notes saying which held), the registry install with sign-in, the docs build with no dead links or anchors, and the timed quickstart. (4) temp/release/<v>/ holding the tarballs, release-notes.md and the VM record, and the owner's list of REQ-0239 handed to him, in order, with what each act sends outside. Depends on: IMP-0129, IMP-0130, IMP-0131 and IMP-0132. Paths it may change: CHANGELOG.md, scripts/fixtures/api/**, the schema snapshot's file, docs/tested-versions.json, docs/supported-versions.md. Done when: pnpm run release (the dry run) passes on the release commit, with its VM leg recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the notes name the build commit and the tagged commit; the owner has the list. The full suite runs once in a VM for step 4's record, as the release gate requires (REQ-0235). It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0256.",
+      "description": "Review 21 build step 5 as the rulings give it (A2 \"The first public release\", Q7, the owner's list), for REQ-0235, REQ-0236, REQ-0239 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds the first-release part of ARC-0163 and ARC-0164. Built so: (1) CHANGELOG.md: the [Unreleased] upgrade notes describing states never released are removed, and the first entry is \"Added\" only. (2) The schema and api snapshots taken from the release commit. (3) The full dry run, steps 1 to 6, and its VM leg: the reproduced-build comparison (SHA-256, or unpacked contents, the notes saying which held), the registry install with sign-in, the docs build with no dead links or anchors, and the timed quickstart. (4) temp/release/<v>/ holding the tarballs, release-notes.md and the VM record, and the owner's list of REQ-0239 handed to him, in order, with what each act sends outside. Depends on: IMP-0129, IMP-0130, IMP-0131 and IMP-0132. Paths it may change: CHANGELOG.md, scripts/fixtures/api/**, the schema snapshot's file. Done when: pnpm run release (the dry run) passes on the release commit, with its VM leg recorded in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the notes name the build commit and the tagged commit; the owner has the list. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records). Review: normal. Tests it writes: TST-0256.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -55083,8 +55115,8 @@
         {
           "id": "REQ-0235",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The first release's dry run."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0236",
@@ -55101,20 +55133,20 @@
         {
           "id": "REQ-0240",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 5 of the order."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0167",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Step 5's checks and the owner's list."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0163",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
+          "reviewed_revision": 3,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "ARC-0164",
@@ -55125,42 +55157,46 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the dependency is met; the dry run has its seven steps, the notes name the tagged commit and --tag-check reads it. Nothing in this item's text changes."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0130",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Package readiness."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0131 revision 3 (review 21's local rule by host: hosts pass localAuthSide, wider paths and tests); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0132",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The quickstart and timed runs."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0249",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
-      "title": "The docs site's checks: check:links on the guides and its five fixtures, the gate running it, check:deps knowing site/, and the site building",
-      "description": "Review 21 A3 and Q9, Q15 (REQ-0234, ARC-0162). pnpm check:links checks every guide under docs/ and every #anchor with GitHub's slug rule, then runs every fixture under scripts/fixtures/links: good passes; into-spikes, missing-anchor, missing-file and outside-docs fail with their named text. The gate (scripts/run-gate.mjs) runs check:links beside check:docs, and its self-test fails when a check:* script is left out. pnpm check:deps accepts vitepress as site/'s development dependency and refuses a runtime dependency in site/ (its fixtures). pnpm --filter site build passes, in a VM on the Ubuntu server. Written by IMP-0128 in scripts/check-links.mjs with scripts/fixtures/links, scripts/run-gate.mjs and scripts/fixtures/dependencies, run by pnpm check:links and pnpm check:deps.",
+      "title": "The docs site's checks: check:links on the guides and its five fixtures, check:deps knowing site/, and the site building",
+      "description": "Review 21 A3 and Q9, Q15 (REQ-0234, ARC-0162). pnpm check:links checks every guide under docs/ and every #anchor with GitHub's slug rule, then runs every fixture under scripts/fixtures/links: good passes; into-spikes, missing-anchor, missing-file and outside-docs fail with their named text. pnpm check:deps accepts vitepress as site/'s development dependency and refuses a runtime dependency in site/ (its fixtures). pnpm --filter site build passes, in a VM on the Ubuntu server. Written by IMP-0128 in scripts/check-links.mjs with scripts/fixtures/links and scripts/fixtures/dependencies, run by pnpm check:links and pnpm check:deps.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0002",
@@ -55244,6 +55280,10 @@
         {
           "revision": 3,
           "summary": "The docs site was merged into main as 64a5ce20 on 16 November 2026 after review at normal size in two rounds; marked built now that records pass 42 put the task on file."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": [
@@ -55434,14 +55474,14 @@
         {
           "id": "REQ-0235",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "check:api and the snapshots."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the test is written and passes."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -55464,10 +55504,10 @@
     },
     {
       "id": "TST-0252",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
-      "title": "The release dry run's gates: the extended CHANGELOG rule, step 4's recorded full-suite run, version agreement, the notes, --verify-published, --tag-and-upload gone, and the read-only tag check",
-      "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses with no recorded full-suite run, refuses when a file outside the release records differs between the recorded run's commit and the release commit, and accepts when only tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots differ, writing the supported-versions rows from that run; run-gate.mjs refuses to record from a dirty tree; step 5 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; --tag-check refuses a tagged commit that is not an ancestor of origin's main and a tag evo-auth/v<v> that names any other commit, and otherwise prints the commands still to run or reports that origin's tag names the tagged commit, with nothing tagged or pushed (the tag ruling of 2026-11-16 in review 21; that these cases belong to this test is a reading of the records, since the ruling names the self-test and not the test record); the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
+      "title": "The release dry run's gates: the extended CHANGELOG rule, version agreement, the notes, --verify-published, --tag-and-upload gone, and the read-only tag check",
+      "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; --tag-check refuses a tagged commit that is not an ancestor of origin's main and a tag evo-auth/v<v> that names any other commit, and otherwise prints the commands still to run or reports that origin's tag names the tagged commit, with nothing tagged or pushed (the tag ruling of 2026-11-16 in review 21; that these cases belong to this test is a reading of the records, since the ruling names the self-test and not the test record); the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
       "status": "implemented",
       "origin_ids": [
         "BRN-0002",
@@ -55552,14 +55592,14 @@
         {
           "id": "REQ-0235",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "The dry run's gates."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the test is written and passes."
+          "reviewed_revision": 5,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -55574,6 +55614,10 @@
         {
           "revision": 3,
           "summary": "Written by IMP-0129 and passing on merge 200b2b94; the VM leg as the implementor reported it."
+        },
+        {
+          "revision": 4,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": [
@@ -55680,8 +55724,8 @@
         {
           "id": "IMP-0130",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 3a."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -55792,8 +55836,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0131 revision 3 (review 21's local rule by host: hosts pass localAuthSide, wider paths and tests); the tests follow it."
+          "reviewed_revision": 4,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -55908,8 +55952,8 @@
         {
           "id": "IMP-0132",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 4."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -55922,10 +55966,10 @@
     },
     {
       "id": "TST-0256",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
-      "title": "The first release dry run with its VM leg: steps 1 to 7 on the release commit, the reproduced build, the registry install with sign-in, the docs build and the timed quickstart",
-      "description": "Review 21 A2 \"The first public release\" and the rulings (REQ-0235, REQ-0236, REQ-0239). pnpm run release on the release commit passes steps 1 to 7, with step 4 accepting a recorded full-suite run; the first CHANGELOG.md entry is \"Added\" only, with no upgrade notes for states never released; the snapshots are written. The VM leg, in a VM on the Ubuntu server: the build reproduced from the commit with identical SHA-256 or identical unpacked contents, the notes saying which; the registry install with a sign-in in a browser; the docs build with no dead link or anchor; the timed quickstart. temp/release/<v>/ holds the tarballs, release-notes.md and the VM record, and the owner's list is handed to him. Nothing is published, tagged or uploaded. Written by IMP-0133 as the dry run's record.",
+      "title": "The first release dry run with its VM leg: steps 1 to 6 on the release commit, the reproduced build, the registry install with sign-in, the docs build and the timed quickstart",
+      "description": "Review 21 A2 \"The first public release\" and the rulings (REQ-0235, REQ-0236, REQ-0239). pnpm run release on the release commit passes steps 1 to 6; the first CHANGELOG.md entry is \"Added\" only, with no upgrade notes for states never released; the snapshots are written. The VM leg, in a VM on the Ubuntu server: the build reproduced from the commit with identical SHA-256 or identical unpacked contents, the notes saying which; the registry install with a sign-in in a browser; the docs build with no dead link or anchor; the timed quickstart. temp/release/<v>/ holds the tarballs, release-notes.md and the VM record, and the owner's list is handed to him. Nothing is published, tagged or uploaded. Written by IMP-0133 as the dry run's record.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -56015,8 +56059,8 @@
         {
           "id": "REQ-0235",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "The first release's dry run."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0236",
@@ -56033,14 +56077,14 @@
         {
           "id": "IMP-0133",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 5."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         },
         {
           "id": "REQ-0240",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "The last step's dry run runs every earlier step's gate and VM leg on the release commit, which is the order's done criterion."
+          "reviewed_revision": 2,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
@@ -56051,6 +56095,10 @@
         {
           "revision": 2,
           "summary": "Records pass 42: REQ-0240 gets the check that closes the order, so each review 21 ticket reads back with no untested requirement."
+        },
+        {
+          "revision": 3,
+          "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
         }
       ],
       "evidence": []
@@ -56163,8 +56211,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Written for review 19 section 18 V10."
+          "reviewed_revision": 6,
+          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
         }
       ],
       "history": [
