@@ -339,10 +339,11 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [folders.json](examples/valid/folders.json) | A script that grants a folder to a group capsule, lists it, reads a file in it and saves into it, through the folder effects of core 22 (BRN-0141) |
 | [folders-not-group.json](examples/invalid/folders-not-group.json) | A folder effect's folder names a variable: a granted folder is a group capsule |
 | [folders-save-undeclared.json](examples/invalid/folders-save-undeclared.json) | A script takes save_to_folder without declaring files: ["write"] |
-| [agent-tools.json](examples/valid/agent-tools.json) | The agent's rename, create and tree tools as scripts: in ports for the inputs, a call trigger, one change effect, and for create and tree a wait on the result event wired to the return (core 29, BRN-0152) |
+| [agent-tools.json](examples/valid/agent-tools.json) | The agent's rename, create and tree tools as scripts: in ports for the inputs, a call trigger, one change effect, and for create and tree a wait on the result event wired to the return (core 29, BRN-0152); with core 30, its order tool (IMP-0011) |
 | [agent-tool-input-unwired.json](examples/invalid/agent-tool-input-unwired.json) | A tool script leaves its rename effect's name input unwired |
 | [agent-tool-action-not-effect.json](examples/invalid/agent-tool-action-not-effect.json) | A tool script's effect step names focus, a command order of the person's layer, not an effect |
 | [agent-tool-result-type.json](examples/invalid/agent-tool-result-type.json) | A tool script returns capsule.created's capsule reference into a text output |
+| [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) | An order tool script wires a text input into the order effect's to, a step's capsule reference (core 30) |
 | [effect-handler-unknown.json](examples/invalid/effect-handler-unknown.json) | A package effect names a handler the engine hasn't got |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
@@ -554,7 +555,7 @@ a request.
 - **Write effects**, one per change operation of `scripts/agent-tool`, each one checked change set made by the agent
   (a refused change writes nothing and fails the step): `create`, `rename`, `move`, `delete`, `set_setting`, `undo`,
   `set_text`, `add_theme`, `add_script`, `add_trigger`, `add_step`, `set_value`, `change_logic`, `remove_logic`,
-  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire` and `add_output`. Their inputs are the operation's
+  `add_variable`, `change_variable`, `bind`, `add_rule`, `wire`, `add_output` and, from core 30, `order`. Their inputs are the operation's
   arguments, by the same names: a capsule as a capsule reference, a type or theme as a reference to one, an argument
   the operation may leave out as an `optional`, and a free-shaped one (a setting's value, a step, an op, a value type,
   a theme's tokens) as JSON text, since no value type takes any value. `create` raises `capsule.created` with the new
@@ -567,6 +568,13 @@ a request.
   its return. The events are the engine's (`raised_by: engine`), so no capsule type raises them.
 
 [agent-tools.json](examples/valid/agent-tools.json) holds the rename, create and tree tool scripts.
+
+Core 30 (REQ-0008, IMP-0011) adds `order`, the running-order line the Map page draws thick: its inputs are `script`,
+`from` (an object of `step` and `exit`, the step the line leaves and the exit it leaves by) and `to` (a step of the
+same script), and it joins that exit to that step, replacing the line already leaving the exit, raising the script's
+`max_effects` to what a run may then take (both ways out of a branch count). The compiler judges the
+script's flow as for any change: the step must have the exit, every step must still be reached and the order must not
+loop. [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) is refused for wiring a text into its `to`.
 
 ## Variable lifetime, instance state and timer controls
 

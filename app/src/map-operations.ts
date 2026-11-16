@@ -14,7 +14,7 @@ import type { AppImage } from './image'
 import { word } from './words'
 
 /** The operations a gesture on the canvas runs (ARC-0005 point 3), and the toolbar's Undo of the person's last change. */
-export const CANVAS_OPERATIONS = ['create', 'move', 'set_setting', 'delete', 'wire', 'bind', 'add_script', 'add_variable', 'add_rule',
+export const CANVAS_OPERATIONS = ['create', 'move', 'set_setting', 'delete', 'wire', 'order', 'bind', 'add_script', 'add_variable', 'add_rule',
   'add_step', 'undo'] as const
 export type CanvasOperation = typeof CANVAS_OPERATIONS[number]
 

@@ -865,3 +865,11 @@ failures:
     status: closed
     fix: 'PR 873: the builder skill keeps all its teaching (tightened to 1,900 characters), and a second text capsule in agent.claude.skills, Your skills, says where the agent''s skills are and how to add another (create, set_text, content.props.body_key, placement.order); the tool joins them in placement order'
     test: {file: app/convex/agent-tool.test.ts, name: 'the agent adds a skill, a text capsule in its Skills group, and its words follow the two packaged skills in the instructions'}
+  - id: FAIL-0108
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'REQ-0008''s canvas could not draw a running-order line (a thick line from one step''s exit to another step) as a checked change: the agent tool''s logic rebuilt a script''s flow only as one straight line of next exits (scripts/agent-tool/logic.ts rejoin), the wire effect joins ports, not exits, and core 29 had no effect for it, so neither a person nor the agent could join a branch step''s then or else to a step.'
+    concerns: {code: scripts/agent-tool/logic.ts}
+    status: closed
+    fix: 'PR 887: core 30 adds the order effect on the change handler (script, from {step, exit}, to), logic.ts its operation (one checked change set replacing the line already leaving that exit, with History words and refusals from the text catalogue), packages/agent its order tool script, and scripts/dev_store.py brings each later addition to packages/agent into a store that took the package in before it, once'
+    test: {file: app/convex/agent-logic.test.ts, name: 'an agent joins a branch step''s then exit to another step, replaces that line, and is refused a step outside the script'}

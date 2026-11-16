@@ -1,0 +1,243 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "stray",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "stray.order",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "stray"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "stray"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.stray.order.title",
+    "intent": "The agent's order tool, as a script.",
+    "description": "Takes the change handler's order effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "step": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "exit": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "step",
+       "exit"
+      ]
+     },
+     "required": true
+    },
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "text",
+      "max_bytes": 160,
+      "format": "plain"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "stray.order.start",
+     "exit": "next",
+     "to": "stray.order.do"
+    },
+    {
+     "from": "stray.order.do",
+     "exit": "next",
+     "to": "stray.order.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "stray.order",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "stray.order.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "stray.order",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "stray.order.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "stray.order",
+      "port": "to"
+     },
+     "to": {
+      "capsule": "stray.order.do",
+      "port": "to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "stray.order.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "stray"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "stray"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.stray.order.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "stray.order",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "stray.order.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "stray"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "stray"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.stray.order.do.title",
+    "intent": "Does the order operation through the change handler.",
+    "description": "Takes the order effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "order",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "stray.order",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "stray.order.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "stray"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "stray"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.stray.order.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "stray.order",
+    "host": "steps"
+   }
+  }
+ ],
+ "text": {
+  "capsule.stray.order.title": "order",
+  "capsule.stray.order.start.title": "order start",
+  "capsule.stray.order.do.title": "order do",
+  "capsule.stray.order.end.title": "order end"
+ }
+}

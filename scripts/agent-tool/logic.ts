@@ -517,6 +517,59 @@ async function wire(store: Store, options: Options, a: Json) {
   return { ...done, [isProgram(s) ? 'program' : 'script']: s.id }
 }
 
+// The most effects one run of a script may take, as capsuleer-schemas/README.md (Logic) has the compiler count them:
+// each effect step once for every way a run from one trigger reaches it (both ways out of a branch count) and once per
+// pass of a loop whose body reaches it. Steps no tool makes (calls, compensations) are left to the compiler to judge.
+// A flow that loops gives 0; the compiler refuses it.
+function effectBound(draft: Draft, scriptId: string): number {
+  const steps = draft.homedIn(scriptId).filter(c => c.type?.id === 'step')
+  const ids = new Set(steps.map(c => c.id))
+  const flow = (draft.get(scriptId)!.flow ?? []).filter((f: Json) => ids.has(f.from) && ids.has(f.to))
+  const into = new Map([...ids].map(id => [id, 0]))
+  for (const f of flow) into.set(f.to, into.get(f.to)! + 1)
+  const sorted: string[] = []
+  for (const ready = [...ids].filter(id => !into.get(id)); ready.length;) {
+    const id = ready.shift()!
+    sorted.push(id)
+    for (const f of flow.filter((f: Json) => f.from === id)) if (into.set(f.to, into.get(f.to)! - 1).get(f.to) === 0) ready.push(f.to)
+  }
+  if (sorted.length < ids.size) return 0
+  const most = new Map<string, number>()
+  for (const trigger of steps.filter(c => opOf(c).name === 'trigger')) {
+    const ways = new Map([[trigger.id, 1]])
+    for (const id of sorted) {
+      const k = ways.get(id) ?? 0
+      if (!k) continue
+      most.set(id, Math.max(most.get(id) ?? 0, k))
+      for (const f of flow.filter((f: Json) => f.from === id)) ways.set(f.to, (ways.get(f.to) ?? 0) + (f.exit === 'body' ? k * (opOf(draft.get(id)).max_iterations ?? 1) : k))
+    }
+  }
+  return [...most].filter(([id]) => opOf(draft.get(id)).name === 'effect').reduce((sum, [, k]) => sum + k, 0)
+}
+
+// One line of a script's running order (core 30, REQ-0008: the Map page's thick lines): the exit `exit` of step
+// `from.step` leads to step `to`, both steps of the script, replacing the line already leaving that exit. The compiler
+// judges the rest: that the step has that exit, that every step is still reached and that the order doesn't loop.
+async function order(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const s = script(world, a.script)
+  const from = a.from as Json
+  if (!from || typeof from !== 'object') throw new Refused('from is an object such as {"step": "blank.water.is-dry", "exit": "then"}: the step the line leaves and the exit it leaves by.',
+    'cas.operation.refused.not_an_exit', { field: 'from' })
+  const step = text(from.step, 'from\'s step', 1, 'from.step'), exit = text(from.exit, 'from\'s exit', 1, 'from.exit'), to = text(a.to, 'to')
+  const steps = draft.homedIn(s.id).filter(c => c.type?.id === 'step').map(c => c.id)
+  const named = (id: string) => world.capsules.has(id) ? titleOf(world, world.capsules.get(id)!) : id
+  for (const id of [step, to]) if (!steps.includes(id)) throw new Refused(`${id} isn't one of ${s.id}'s steps, so its running order can't join it; they are ${steps.join(', ') || 'none yet'}.`,
+    'cas.operation.refused.not_a_step_of', { step: named(id), script: titleOf(world, s) })
+  draft.edit(s.id, next => { next.flow = [...(next.flow ?? []).filter((f: Json) => !(f.from === step && f.exit === exit)), { from: step, exit, to }] })
+  const most = effectBound(draft, s.id)
+  if (most > (opOf(draft.get(s.id)).max_effects ?? 0)) draft.edit(s.id, next => { next.logic = { op: { ...opOf(next), max_effects: most } } })
+  const done = await send(store, world, options, 'order', say(options, 'cas.operation.intent.order', { script: titleOf(world, s), from: named(step), exit, to: named(to) },
+    `In ${titleOf(world, s)}, ${named(step)} leads to ${named(to)} by its ${exit} exit`), draft.change())
+  return { ...done, script: s.id }
+}
+
 // An output of a program: a port of the program, of a value type, fed by the port of one of its rules. A drawn capsule
 // binds to it (bind with output), and shows it as the runtime works it out, again whenever what it reads changes.
 async function addOutput(store: Store, options: Options, a: Json) {
@@ -552,5 +605,6 @@ export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, a
   bind,
   add_rule: addRule,
   wire,
+  order,
   add_output: addOutput,
 }

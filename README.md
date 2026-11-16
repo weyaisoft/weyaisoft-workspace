@@ -176,7 +176,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   capsule's port to one (a table's or chart's `rows`, a control's or input's `value`, `shown`, or a rule's input).
   `add_rule` puts a rule in a script, any op of the logic engine (`clock`, `math`, `select`, `not`, `record_make`,
   `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its
-  ports declared when the op takes a type variable; `wire` joins two ports there. A set step takes `from`, the output it
+  ports declared when the op takes a type variable; `wire` joins two ports there. `order` joins one exit of a step
+  (`next`, or a branch's `then` or `else`) to another step of the same script, replacing the line already leaving that
+  exit, and raises the script's `max_effects` when both ways out of a branch now reach an effect; the compiler refuses an
+  exit the step hasn't got, a step left unreached and a loop. A set step takes `from`, the output it
   sets, in place of a fixed value; a script may start with no steps, so its rules come first. Only one script sets a
   variable, so two buttons that change the same values start the same script.
 - Programs (`logic.ts`): words or numbers that follow the state, such as a greeting by the time of day or a count left
@@ -219,7 +222,9 @@ tells the agent where its skills are and how to add one: a text entry holds at m
 stays at 1,900 or under, so edits have room), so more words go in another text capsule in the Skills group, which the
 tool joins into its instructions after these two, in placement order. Every world (CAS's, the blank world
 and the demo) takes it in as a seed set of its own after its other contents, with the Agent in its app root, hidden on
-every page; a store made before it existed takes it in at its next start. It is never refreshed, so what the agent
+every page; a store made before it existed takes it in at its next start, and a store that took it in before a later
+addition to it (a new tool, listed in `scripts/dev_store.py` `AGENT_ADDITIONS`) takes that addition in at its next
+start, once, as a seed set of its own. It is never refreshed, so what the agent
 changes in its own skill and tools is kept and can be undone from History (the Undo on that change's row), and `--export` leaves it out. To see it in
 CAS, open Map, search for Agent: its row is marked Hidden; zoom in for Skills and Tools, or Restore it to draw it in
 place. The agent tool runs these scripts and offers them as its tools (above).
