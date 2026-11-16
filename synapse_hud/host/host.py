@@ -170,7 +170,7 @@ class Window:
         self.scale_seen = None  # The window's scale at the host's last look at the display (Host.watch_display).
         self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
         self.click_through = False
-        self.hover = self.focused = False
+        self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
         self.turns, self.turn = threading.Condition(), 0  # Page messages handled in the page's order (Turn).
         self.press = None  # The real press bound to the page's last mouse-down (bind_press), until a click uses it.
@@ -314,6 +314,7 @@ class Window:
         if self.click_through or not self.hwnd:
             return
         with self.lock:
+            self.over = on  # The pointer is over a field (the page says so as it enters and leaves one).
             if on and not self.hover:
                 self.hover = True
                 front = win32.foreground()
@@ -352,7 +353,12 @@ class Window:
             win32.set_ex(self.hwnd, add=win32.WS_EX_NOACTIVATE)
             prev, self.prev = self.prev, 0
             gave = win32.foreground() == self.hwnd and win32.give_foreground(prev)
-        self.host.log(f"{self.node_id}: field blurred; foreground given back {gave}")
+            if self.over:  # Still under the pointer: the next click may focus it again, as Synapse_Overlay's field
+                self.hover, self.prev = True, prev  # blur says field on again after focus_off. Taken off afresh: left
+                win32.set_ex(self.hwnd, remove=win32.WS_EX_NOACTIVATE)  # off, the next click activated it 1 time in 3
+                # in the VM; put on and off again as here, 4 in 4.
+        self.host.log(f"{self.node_id}: field blurred; foreground given back {gave}"
+                      + ("; the field is still under the pointer" if self.over else ""))
 
 
 class Host:
@@ -378,6 +384,8 @@ class Host:
         self.clicks.on_press = self.outside_press
         self.webview = None
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
+        self.program_states = {}  # button id -> its program's state, open or idle (scan_programs)
+        self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
 
@@ -403,12 +411,15 @@ class Host:
         webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
         self.ask_window = Window(self, ASK_DOCK, ask=True)
         self.ask_window.create(webview)
+        wait = self.scan_programs()  # The program buttons' states before the first draw.
+        threading.Thread(target=self.watch_programs, args=(wait,), name="programs", daemon=True).start()
         for dock_id in self.wanted():
             self._open(dock_id)
         webview.start(self._loop, gui="edgechromium", private_mode=True, debug=False)
 
     def quit(self):
         self.stopping.set()
+        self.programs_now.set()
         self.clicks.stop()
         self.dirty.set()
         for window in [*self.windows.values(), self.ask_window]:
@@ -455,6 +466,40 @@ class Host:
             self.log(f"display changed{' (monitors)' if moved else ''}; drawn again at the window's scale: "
                      + ", ".join(changed))
         return bool(changed)
+
+    def watch_programs(self, wait):
+        """Until quit: each program button's state looked at again every `program.scan_s` (Synapse_Overlay's docks
+        scan, SCAN_S), and at once after the owner's press or menu entry ran something, so a program he starts shows
+        open as it starts (the overlay marks it open on start); on its own thread so reading the processes never holds
+        up drawing."""
+        while not self.stopping.is_set():
+            self.programs_now.wait(wait)
+            self.programs_now.clear()
+            if self.stopping.is_set():
+                return
+            wait = self.scan_programs()
+
+    def scan_programs(self):
+        """Each program button's state now (Behaviours.states: open while its program has a window the owner sees,
+        however it was started, else idle); the docks are drawn again when one changed. Returns how long until the
+        next look: the shortest `program.scan_s` among the buttons, else the behaviour kind's default."""
+        buttons = []
+        for n in self.store.nodes("button"):  # In the owner's docks; a template's are in no dock.
+            top = self.tree.path(n["id"])[0]
+            if top["parent_id"] is None and top["kind"] == "dock":
+                buttons.append(n["id"])
+        try:
+            states = self.behaviours.states(buttons)
+        except Exception:  # noqa: BLE001 - logged; the next look tries again.
+            self.log(f"program states: {traceback.format_exc(limit=4)}")
+            states = self.program_states
+        with self.lock:
+            changed, self.program_states = states != self.program_states, states
+        if changed:
+            self.dirty.set()
+        waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
+        default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
+        return min([w for w in waits if isinstance(w, (int, float))] or [default])
 
     def watch_clicks(self):
         """Raw mouse input is watched while any HUD window shows, and only then."""
@@ -525,11 +570,28 @@ class Host:
     def wanted(self):
         out = []
         for dock in drawing.shown_docks(self.store):
-            show = self.tree.settings(dock["id"])["values"].get("show") or {}
+            values = self.tree.settings(dock["id"])["values"]
+            show = values.get("show") or {}
             if not show.get("held_hidden") and self.view.shown(dock["id"]) \
+                    and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above")), self._ids) \
                     and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    def _ids(self, node_id):
+        try:
+            return [n["id"] for n in self.tree.path(node_id)]
+        except (NotFound, StoreError):
+            return [node_id]
+
+    def hidden_keys(self, dock_id):
+        """What Hide everything hides inside a dock it leaves shown (every key but the one that brings them back, as
+        the hide behaviour's keep says): not drawn, so the dock fits to what is left."""
+        if self.view.everything is None:
+            return []
+        keep_above = bool(self.settings(dock_id).get("keep_above"))
+        return [n["id"] for n in self.tree.subtree(dock_id)[1:]
+                if self.view.hidden_by_everything(n["id"], keep_above, self._ids)]
 
     def _draws_something(self, dock_id):
         """Out of edit mode a dock is its buttons only: one holding nothing drawn shows nothing (not its padding)."""
@@ -561,8 +623,10 @@ class Host:
         if window.ask:
             pending = self.permissions.pending().get(self.ask_shown) if self.ask_shown else None
             return self.ask_model(self.ask_shown, pending, window) if pending else window.model
-        states = {b: ("on" if self.view.edit else "off") for b in self._edit_buttons()}
-        view = {"edit": self.view.edit, "states": states}
+        view = self.current_view()
+        omit = self.hidden_keys(window.node_id)
+        if omit:
+            view["omit"] = omit
         if window.frame:
             view["frame"] = window.frame
         if window.node_id in self.opens:
@@ -570,6 +634,15 @@ class Host:
         if window.node_id in self.closes:
             view["close"] = self.closes[window.node_id]
         return drawing.model(self.store, window.node_id, view)
+
+    def current_view(self):
+        """Edit mode and the buttons' states now: each program button's program open or idle (scan_programs), and
+        the buttons a view flag sets (Edit, Hide everything) on or off."""
+        with self.lock:
+            states = dict(self.program_states)
+        on = {"edit": self.view.edit, "hide_everything": self.view.everything is not None}
+        states.update({b: ("on" if on[cap] else "off") for b, cap in self._state_buttons(on).items()})
+        return {"edit": self.view.edit, "states": states}
 
     def outside_press(self, hit):
         """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
@@ -605,13 +678,16 @@ class Host:
                 if dock in self.windows:
                     self.windows[dock].menu_open = True
 
-    def _edit_buttons(self):
-        out = []
+    def _state_buttons(self, capabilities):
+        """{button id: capability} for each button whose behaviour runs one of capabilities (the view flags that set
+        a button's on or off state: Edit, Hide everything); the state's label, icon and look are the button's own
+        records (fields.states)."""
+        out = {}
         for n in self.store.nodes("button"):
             ref = n["fields"].get("behaviour")
             b = self.store.get(ref) if ref else None
-            if b and b["kind"] == "behaviour" and b["fields"].get("capability") == "edit":
-                out.append(n["id"])
+            if b and b["kind"] == "behaviour" and b["fields"].get("capability") in capabilities:
+                out[n["id"]] = b["fields"]["capability"]
         return out
 
     def sync(self):
@@ -804,6 +880,7 @@ class Host:
                     node = self._own_node(window, message.get("node"))
                     if node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
+                        self.programs_now.set()
                         self.log(f"{window.node_id}: pressed {node['id']}: {run.get('state')} "
                                  f"{run.get('error') or ''}".rstrip())
                 elif kind == "choose":
@@ -837,6 +914,11 @@ class Host:
         if f.get("unlocked_only") and self.tree.locked(node["id"]):
             self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, the dock is locked")
             return  # Drawn before the lock: a locked dock allows only what Synapse_Overlay's lock allows.
+        offered = drawing.menu(self.store, self.tree, node["id"], self.current_view()) or {"sections": []}
+        if not any(e["id"] == entry_id for s in offered["sections"] for e in s["entries"]):
+            self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, not offered now (its program's "
+                     "state or edit mode changed since it was drawn)")
+            return
         if f.get("setting") and f.get("entry_type") == "slider":
             value = on_step(message.get("value"), f)
             if value is None:
@@ -855,6 +937,7 @@ class Host:
         elif f.get("behaviour"):
             choice = option if "options" in drawn else None
             run = self.behaviours.run(OWNER, entry_id, subject=node["id"], choice=choice)
+            self.programs_now.set()
             picked = f" ({choice})" if choice else ""
             self.log(f"{window.node_id}: chose {entry_id}{picked} for {node['id']}: {run.get('state')} "
                      f"{run.get('error') or ''}".rstrip())
@@ -959,13 +1042,17 @@ class Host:
         if window is None:
             return
         pending = self.permissions.pending()
+        hides = self.view.hidden_by_everything(ASK_DOCK, keep_above=True)  # Kept above: only an agent's hide spares it.
         with self.lock:
             shown = self.ask_shown
             if shown not in pending:
                 shown = min(pending, key=lambda k: pending[k]["expires"]) if pending else None
             fresh, self.ask_shown = shown != self.ask_shown, shown
             self.ask_drawn = {k: v for k, v in self.ask_drawn.items() if k == shown}
-        if shown is None:
+            away = shown is not None and hides
+            if away:  # the owner's own Hide everything hides the ask too (the overlay keeps kept-above parts only for an
+                self.ask_drawn = {}  # agent's hide); shown again, the wait before a click answers starts afresh.
+        if shown is None or away:
             if window.visible and window.hwnd:
                 win32.put_away(window.hwnd)
                 window.visible = False

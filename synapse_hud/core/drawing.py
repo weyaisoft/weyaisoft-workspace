@@ -48,7 +48,8 @@ class StyleError(ValueError):
 
 def model(store, root_id, view=None, theme=None):
     """Everything the page needs to draw root_id (a dock) and what it holds, in the view given: states, values and
-    forced looks per node, edit mode, the open menu and tooltip, and still (no animation, for renders). theme: a theme
+    forced looks per node, edit mode, the open menu and tooltip, still (no animation, for renders) and omit (node ids
+    left out with what they hold). theme: a theme
     record's id to draw in instead of the theme in use (the render tool's themes); nothing is written."""
     tree = Tree(store)
     root = store.get(root_id)
@@ -67,11 +68,12 @@ def model(store, root_id, view=None, theme=None):
     skin = next((s for s in store.nodes("skin") if s["fields"].get("theme") == theme["id"]), None)
     problems = []
 
+    omit = set((view or {}).get("omit") or ())  # Not drawn, nor what they hold (keys Hide everything hides).
     drawn, order = {}, [root]
     while order:
         node = order.pop(0)
         kind = kinds.get(node["kind"])
-        if not kind or not kind["fields"].get("render") or node["kind"] == "menu":
+        if not kind or not kind["fields"].get("render") or node["kind"] == "menu" or node["id"] in omit:
             continue
         settings = tree.settings(node["id"])["values"]
         kids = [c for c in store.children(node["id"])]
@@ -82,7 +84,8 @@ def model(store, root_id, view=None, theme=None):
             drawn[node["parent_id"]]["children"].append(node["id"])
         order += kids
 
-    menus = {nid: m for nid, m in ((nid, menu(store, tree, nid)) for nid in drawn) if m}
+    full_view = {**json.loads(json.dumps(VIEW)), **(view or {})}
+    menus = {nid: m for nid, m in ((nid, menu(store, tree, nid, full_view)) for nid in drawn) if m}
     out_styles = {}
     for name in sorted({n["kind"] for n in drawn.values()} | ({"menu"} if menus else set())):
         if name in styles:
@@ -112,7 +115,7 @@ def model(store, root_id, view=None, theme=None):
             "styles": out_styles, "vars": frame, "assets": assets, "menus": menus,
             "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
                       "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
-            "view": {**json.loads(json.dumps(VIEW)), **(view or {})}, "problems": problems}
+            "view": full_view, "problems": problems}
 
 
 def shown_docks(store):
@@ -122,13 +125,18 @@ def shown_docks(store):
 
 # Menus.
 
-def menu(store, tree, node_id):
+def menu(store, tree, node_id, view=None):
     """A node's menu (REQ-0006): its kind's default menu, then the menus held by each ancestor of the same kind (so a
     dock's additions reach the docks inside it), then its own; each layer adds sections and entries and its omit list
     leaves out inherited entries. Entries show the current value of the setting they change; {label} and {dock} in
-    titles and labels are the node's label and its parent's; a picker that picks nodes carries its list as options
-    (picks()); an entry marked unlocked_only is left out while the node is a locked dock or in one. None when the node
-    has no menu."""
+    titles, labels and confirmations are the node's label and its parent's; a picker that picks nodes carries its list
+    as options (picks()). What an entry says of when it is offered is kept, as Synapse_Overlay's slot menu does
+    (docks.py blocks, panel.html offered): unlocked_only leaves it out while the node is a locked dock or in one,
+    edit_only while edit mode is off, states unless the node's state in view (a program button's open or idle) is one
+    of them, and not_at while the node is first or last among its parent's nodes of its kind. None when the node has
+    no menu."""
+    view = view or {}
+    state, edit = (view.get("states") or {}).get(node_id), bool(view.get("edit"))
     node = store.get(node_id)
     kind = store.kinds.by_name.get(node["kind"])
     layers = []
@@ -144,9 +152,20 @@ def menu(store, tree, node_id):
     words = {"{label}": node["label"], "{dock}": parent["label"] if parent else ""}
 
     def fill(text):
+        if isinstance(text, dict):  # A close warning: its title, words and buttons.
+            return {k: fill(v) for k, v in text.items()}
         for k, v in words.items():
             text = text.replace(k, v)
         return text
+
+    same = None  # The node's parent's nodes of its kind, in order, read once if an entry asks (not_at).
+
+    def at_end(end):
+        nonlocal same
+        if same is None:
+            same = [c["id"] for c in store.children(node["parent_id"]) if c["kind"] == node["kind"]] \
+                if node["parent_id"] else [node_id]
+        return same[0 if end == "first" else -1] == node_id
 
     sections, entries = {}, {}
     for layer in layers:
@@ -166,6 +185,9 @@ def menu(store, tree, node_id):
         f = dict(e["fields"])
         if locked and f.get("unlocked_only"):
             continue  # A locked dock offers only what Synapse_Overlay's lock allows.
+        if (f.get("edit_only") and not edit) or ("states" in f and state not in f["states"]) \
+                or (f.get("not_at") and at_end(f["not_at"])):
+            continue
         sid = f.get("section") if f.get("section") in sections else None
         item = {"id": e["id"], **{k: v for k, v in f.items() if k != "section"}, "label": fill(f["label"])}
         if f.get("confirm"):

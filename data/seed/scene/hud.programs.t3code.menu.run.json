@@ -12,7 +12,10 @@
     "entry_type": "action",
     "label": "Start",
     "icon": "icon.chev",
-    "behaviour": "hud.programs.t3code.press"
+    "behaviour": "hud.programs.t3code.press",
+    "states": [
+      "idle"
+    ]
   },
   "settings": {},
   "permissions": []

@@ -4,7 +4,7 @@
   "kind": "menu_entry",
   "label": "Start in the background",
   "description": "The T3 Code menu's Start in the background toggle: on starts it behind other windows, off in front.",
-  "order": 6,
+  "order": 7,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
@@ -17,7 +17,8 @@
       "on": "background",
       "off": "front"
     },
-    "unlocked_only": true
+    "unlocked_only": true,
+    "edit_only": true
   },
   "settings": {},
   "permissions": []

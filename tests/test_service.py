@@ -82,7 +82,8 @@ class ServiceTests(unittest.TestCase):
         records = {r["fields"]["name"]: r for r in self.store.nodes("tool")}
         self.assertEqual({t["name"] for t in manual["tools"]}, set(records))
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
-                                        "render", "render_save", "render_label", "render_comment"})  # render*: IMP-0011.
+                                        "render", "render_save", "render_label", "render_comment",  # IMP-0011.
+                                        "hide"})  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

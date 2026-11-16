@@ -8,7 +8,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | --- | --- | --- | --- | --- | --- |
 | asset | - | - | - | describe, find, act, create, move, delete, render | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
-| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | choice | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | code | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | comment | - | - | - | describe, find, act, create, move, delete | - |
@@ -49,6 +49,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | delete | tool:delete | node.delete | * | Deletes an element and everything under it. |
 | describe | tool:describe | node.describe | * | Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot. |
 | find | tool:find | node.find | * | Finds elements you may see, by kind, by text in the id, label or description, and under a node. |
+| hide | tool:act | view.hide | - | Hides every dock but Notifications, or shows them again, as the owner's Hide everything key does, set to hidden rather than flipped (Synapse_Overlay's overlay_hide). While you have them hidden, docks kept above and the ask surface stay shown. Checked as a press of that key. Nothing is stored: a restart shows everything. |
 | matrix | tool:matrix | matrix.read | - | The element and tool matrix, generated from the kind and tool records: every kind's inputs, outputs, actions, tools and capabilities, every tool's permission, and what each tool answers for you by default. |
 | move | tool:move | node.move | * | Moves an element and everything under it to another parent (null: the top); it keeps what is set on it and takes the rest from its new place. A move that would put it inside itself is refused. |
 | render | tool:render | render.make | dock, button, heading, text, list, code, status, toggle, choice, text_input, number_input, mark_box, mark_arrow, mark_label, mark_spot, store, asset, render | Renders part of the HUD to a PNG off-screen, from its records and the HUD's own drawing code, with nothing shown on the owner's screen: an asset sheet of captioned tiles, one per subject, state and theme, with the layers asked for; or before and after against a saved render; or a saved render with its labels and pinned comments. The image is kept until render_save saves it. |

@@ -13,7 +13,9 @@
     "label": "Move right",
     "icon": "icon.move",
     "behaviour": "template.program_button.right",
-    "unlocked_only": true
+    "unlocked_only": true,
+    "edit_only": true,
+    "not_at": "last"
   },
   "settings": {},
   "permissions": []

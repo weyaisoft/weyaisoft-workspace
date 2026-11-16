@@ -3,18 +3,17 @@
   "parent_id": "hud.notifications.hide",
   "kind": "behaviour",
   "label": "Hide everything",
-  "description": "Hides the other docks, or shows them again.",
+  "description": "Hides every dock and every other key, or shows them again (Synapse_Overlay's Hide everything; here only this key stays).",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "show",
+    "capability": "hide_everything",
     "inputs": {
-      "targets": [
-        "hud.control",
-        "hud.programs"
-      ],
-      "mode": "toggle"
+      "mode": "toggle",
+      "keep": [
+        "hud.notifications.hide"
+      ]
     }
   },
   "settings": {},

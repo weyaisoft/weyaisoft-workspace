@@ -91,6 +91,14 @@
         "fg": {
           "token": "alert_fg"
         }
+      },
+      "primary": {
+        "fill": {
+          "token": "accent"
+        },
+        "fg": {
+          "token": "on_accent"
+        }
       }
     },
     "options": {
@@ -102,7 +110,9 @@
       "open_label": "Open",
       "aria_label": "{title} menu",
       "edge": 4,
-      "gap": 6
+      "gap": 6,
+      "warn_yes_look": "primary",
+      "warn_no_look": "normal"
     }
   },
   "settings": {},

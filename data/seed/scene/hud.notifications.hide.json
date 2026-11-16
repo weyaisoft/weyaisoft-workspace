@@ -3,7 +3,7 @@
   "parent_id": "hud.notifications",
   "kind": "button",
   "label": "Hide everything",
-  "description": "Hides every dock and window until you press it again.",
+  "description": "Hides every dock and every other key, leaving only this one, or shows them again.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,21 @@
     "tooltip": null,
     "hotkey": "Ctrl+Alt+H",
     "behaviour": "hud.notifications.hide.press",
-    "does": "Hides or shows the control and program docks."
+    "does": "Hides every dock and the other keys here, leaving only this key; pressed again, shows everything.",
+    "states": {
+      "off": {
+        "label": "Hide everything",
+        "icon": "icon.hide",
+        "look": "normal",
+        "tooltip": "Hides everything but this key; press again to show it all."
+      },
+      "on": {
+        "label": "Show everything",
+        "icon": "icon.show",
+        "look": "normal",
+        "tooltip": "Shows every dock again."
+      }
+    }
   },
   "settings": {},
   "permissions": []

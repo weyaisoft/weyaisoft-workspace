@@ -278,6 +278,54 @@ class Patch(unittest.TestCase):
             "self.browser.webview.Focus()", "pass")}))
 
 
+class FieldFocus(unittest.TestCase):
+    def test_a_field_still_under_the_pointer_after_tab_or_enter_takes_the_next_click(self):
+        """fix/hide-and-fields item 2 (seen in the VM): after Tab gave focus back, a second click on the field under
+        the still pointer left the window unable to activate, so the typing went to Notepad. As Synapse_Overlay's
+        field blur (panel.html: still hovered, it says field on again), the window stays able to take focus while the
+        pointer is over the field and gives focus back to the same window; once the pointer has left, a blur puts
+        WS_EX_NOACTIVATE back as before."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Window
+        own, notepad, front, calls = 7, 99, [99], []
+        host = SimpleNamespace(hwnds=lambda: {own}, log=lambda line: None)
+        window = Window(host, "hud.test")
+        self.addCleanup(window.jobs.put, None)
+        window.hwnd = own
+        with mock.patch.multiple(win32, foreground=lambda: front[0],
+                                 set_ex=lambda hwnd, add=0, remove=0: calls.append(("add", add) if add else ("remove", remove)),
+                                 give_foreground=lambda prev: calls.append(("give", prev)) or front.__setitem__(0, prev)
+                                 or True):
+            def focus_and_blur():
+                front[0] = own  # the owner's click activated the window.
+                window.page_focus()
+                window.page_blur()
+                window._blur_settled(window.blur_seq)
+
+            window.field(True)
+            focus_and_blur()  # Tab: the pointer is still over the field.
+            off, on = ("remove", win32.WS_EX_NOACTIVATE), ("add", win32.WS_EX_NOACTIVATE)
+            self.assertEqual(calls, [off, on, ("give", notepad), off])  # Given back, then able to take focus afresh.
+            self.assertTrue(window.hover)
+            focus_and_blur()  # The next click focuses it again; Escape gives focus back to Notepad again.
+            self.assertEqual(calls[4:], [on, ("give", notepad), off])
+            window.field(False)  # The pointer leaves: it can no longer take focus.
+            self.assertEqual(calls[7:], [on])
+            del calls[:]
+            window.field(True)
+            front[0] = own
+            window.page_focus()
+            window.field(False)  # Left while focused: it keeps the keyboard until the field blurs.
+            window.page_blur()
+            window._blur_settled(window.blur_seq)
+            self.assertEqual(calls, [("remove", win32.WS_EX_NOACTIVATE), ("add", win32.WS_EX_NOACTIVATE),
+                                     ("give", notepad)])
+            self.assertFalse(window.hover)
+
+
 class PageScale(unittest.TestCase):
     def test_the_page_draws_at_the_windows_own_scale_whatever_the_text_size(self):
         """At 150% with Windows' text size at 110% WebView2 drew the page at 1.65 device px per page px while the host
@@ -928,6 +976,42 @@ console.log(draws);
                                  "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
         self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
 
+    def test_program_buttons_show_open_while_their_program_has_a_window_and_offer_its_lines(self):
+        """the owner: the HUD's program buttons never showed as open. Synapse_Overlay's docks scan (docks.py scan): a
+        slot is open while a process runs its program with a window he sees, however it was started, and idle once it
+        ends. The host looks every program.scan_s; the button is drawn in its open state and its menu offers Bring to
+        front, Close and Restart, not Start. A Close chosen from a menu drawn while open is refused once it is idle."""
+        from unittest import mock
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        t3 = "hud.programs.t3code"
+        exe = self.store.get("hud.programs.t3code.press")["fields"]["inputs"]["program"]
+        system = self.hud.registry.get("program.start").states.__self__.system
+        seen = {"procs": [(41, exe, [])], "windows": [(9, 41)]}
+        with mock.patch.object(system, "processes", lambda: seen["procs"]), \
+                mock.patch.object(system, "windows", lambda: seen["windows"]):
+            self.assertEqual(host.scan_programs(), 2)  # The behaviour kind's program.scan_s.
+            self.assertEqual(host.program_states[t3], "open")
+            self.assertTrue(host.dirty.is_set())
+            window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+            window.model = host.model_for(window)
+            self.assertEqual(window.model["view"]["states"][t3], "open")
+            self.assertEqual([e for e in self._entries(window.model, t3) if e.startswith(t3)],
+                             ["hud.programs.t3code.menu.front", "hud.programs.t3code.menu.close",
+                              "hud.programs.t3code.menu.restart"])
+            seen["windows"] = []  # Still running, its window shut: not open.
+            host.dirty.clear()
+            host.scan_programs()
+            self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("idle", True))
+            closes = []
+            with mock.patch.object(system, "close_windows", lambda pids: closes.append(pids) or 1):
+                self._click(host, now, 105.0, window)
+                host.on_message(window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.close",
+                                         "pointer": True, "x": 100, "y": 50})
+            self.assertEqual(closes, [])
+            self.assertIn("not offered now", logged[-1])
+
     def test_a_toggle_over_a_named_setting_sets_its_on_and_off_values(self):
         """the owner's PC: choosing Start in the background on T3 Code's menu crashed (False is not one of background,
         front). A toggle entry with values sets the setting to its on or off value; the menu shows it on or off."""
@@ -936,6 +1020,7 @@ console.log(draws);
         host.log = logged.append
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
         entry = "hud.programs.t3code.menu.start"
+        self.hud.view.set_edit("on")  # The overlay offers the start setting in edit mode.
 
         def shown():
             window.model = host.model_for(window)
@@ -1166,19 +1251,20 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         host.log = logged.append
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
         t3 = "hud.programs.t3code"
+        self.hud.view.set_edit("on")  # The overlay's slot menu shows its moves, Remove and settings in edit mode.
+        host.program_states = {t3: "idle"}
         before = self._entries(host.model_for(window), t3)
         window.model = host.model_for(window)  # Drawn unlocked.
         host.set_setting("hud.programs", "frame.locked", True)
         model = host.model_for(window)
-        self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),
-                         ["hud.programs.t3code.menu.left", "hud.programs.t3code.menu.right",
-                          "hud.programs.t3code.menu.start", "menu.button.move", "menu.button.remove"])
+        self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),  # Alone on its dock: no moves.
+                         ["hud.programs.t3code.menu.remove", "hud.programs.t3code.menu.start", "menu.button.move"])
         self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
         self.assertEqual(self._entries(model, "hud.programs"),
                          ["menu.dock.show_as", "menu.dock.opacity", "menu.dock.click_through"])  # No Reset.
         self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "choose", "node": t3, "entry": "menu.button.remove", "pointer": True,
-                                 "x": 100, "y": 50})
+        host.on_message(window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.remove",
+                                 "pointer": True, "x": 100, "y": 50})
         self.assertIsNotNone(self.store.get(t3), logged)
         for node, to in ((t3, "hud.control"), ("hud.control.theme", "hud.programs")):  # Emptied, added to.
             run = self.hud.run(OWNER, "menu.button.move", subject=node, choice=to)
@@ -1274,6 +1360,127 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.hud.run("owner", "hud.control.edit")
         self.assertEqual((self.hud.view.edit, heard), (False, [True, False]))
         self.assertEqual(self.hud.run("agent:alpha", "hud.control.edit")["state"], "waiting")  # Agents ask.
+
+    def test_hide_everything_leaves_notifications_reading_show_everything_and_stores_nothing(self):
+        """fix/hide-and-fields item 1: Hide toggled only Control and Programs and its label never changed. As
+        Synapse_Overlay's host._hide (toggle_all with bell_stays, from the bell dock's key): every dock hides but
+        Notifications, a dock the owner adds later too, and the key reads Show everything with the show icon (its own
+        records); pressed again everything shows. Nothing is stored, so a restart shows everything (STATE is live)."""
+        from types import SimpleNamespace
+
+        from synapse_hud.core.behaviours import Behaviours
+        from synapse_hud.core.tree import Tree
+        from synapse_hud.host.host import Host
+        tree = Tree(self.store)
+        tree.create_from_template("template.new_dock", "dock.mine", None, OWNER)
+        tree.create_from_template("template.new_button", "dock.mine.key", "dock.mine", OWNER)
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        everything = ["hud.notifications", "hud.control", "hud.programs", "dock.mine"]
+        self.assertEqual(sorted(host.wanted()), sorted(everything))
+        notifications = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
+        hide = "hud.notifications.hide"
+
+        def press(at):
+            notifications.model = host.model_for(notifications)
+            self._click(host, now, at, notifications)
+            host.on_message(notifications, {"type": "press", "node": hide, "pointer": True, "x": 100, "y": 50})
+            return host.model_for(notifications)
+
+        writes = []
+        self.store.listeners.append(lambda: writes.append(1))
+        model = press(105.0)
+        self.assertEqual(host.wanted(), ["hud.notifications"], logged)
+        state = model["view"]["states"][hide]
+        self.assertEqual((state, model["nodes"][hide]["fields"]["states"][state]),
+                         ("on", {"label": "Show everything", "icon": "icon.show", "look": "normal",
+                                "tooltip": "Shows every dock again."}))
+        self.assertIn("icon.show", model["assets"])  # Drawn, not its first letter.
+        self.assertEqual(model["problems"], [])
+        # the owner's ask (fix/hide-collapse-icons): the voice key and the bell go too; only the Hide key stays, as the
+        # hide behaviour's keep says (data), and the dock is drawn with that one key so it fits to it.
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"], [hide])
+        self.assertEqual(sorted(model["nodes"]), ["hud.notifications", hide])
+        self.assertEqual(sorted(Host(self.store, self.perms, Behaviours(self.store, self.perms, self.hud.registry),
+                                     self.answers).wanted()), sorted(everything))  # A restart shows everything.
+        model = press(110.0)
+        self.assertEqual(sorted(host.wanted()), sorted(everything), logged)
+        self.assertEqual(model["view"]["states"][hide], "off")
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"],
+                         [hide, "hud.notifications.voice", "hud.notifications.bell"])  # Every key back.
+        self.assertNotIn("omit", model["view"])
+        self.assertEqual(writes, [])  # Nothing stored either way.
+
+        # An agent's hide (the overlay's set_hidden): Notifications stays, and so does a dock kept above; the trusted
+        # ask surface is never one of the docks it hides, so the ask stays up.
+        self.store.update("dock.mine", {"settings": {**self.store.get("dock.mine")["settings"], "keep_above": True}},
+                          self.store.get("dock.mine")["revision"])
+        asked = self.tools.call("agent:alpha", "act", {"node": hide, "action": "press"})
+        self.assertEqual(asked["answer"], "ask")
+        host.ask_window = SimpleNamespace(ask=True, want=False, visible=False, hwnd=0, drawn=None, frame=None, seq=0,
+                                          draw=lambda model: True)
+        grant = self.perms.approve(asked["ask_id"], by=OWNER)
+        other = self.tools.call("agent:beta", "act", {"node": "hud.control.edit", "action": "press"})
+        self.assertEqual(other["answer"], "ask")  # An ask up while everything is hidden.
+        done = self.tools.call("agent:alpha", "act", {"node": hide, "action": "press", "grant": grant})
+        self.assertEqual(done["run"]["result"], {"hidden": True})
+        self.assertEqual(sorted(host.wanted()), ["dock.mine", "hud.notifications"])
+        host.sync_ask(True)
+        self.assertTrue(host.ask_window.want)
+        self.assertEqual(host.ask_shown, other["ask_id"])
+        self.hud.view.hide_everything("hide", ["hud.notifications"])  # the owner's own hide: kept above goes too.
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+        self.assertEqual(self.hud.run(OWNER, hide)["result"], {"hidden": False})
+        self.assertEqual(sorted(host.wanted()), sorted(everything))
+
+    def test_owner_hiding_everything_hides_the_ask_too_and_showing_brings_it_back(self):
+        """Review L2: the ask stayed up when the owner hid everything from his own key. In Synapse_Overlay (host.py _hide)
+        only an agent's hide keeps kept-above parts (asks) shown; his own key hides them too."""
+        from types import SimpleNamespace
+        host = self._host([100.0], [500, 300, 386, 120])
+        host.ask_window = SimpleNamespace(ask=True, want=False, visible=False, hwnd=0, drawn=None, frame=None, seq=0,
+                                          draw=lambda model: True)
+        asked = self.tools.call("agent:beta", "act", {"node": "hud.control.edit", "action": "press"})
+        self.assertEqual(asked["answer"], "ask")
+        host.sync_ask(True)
+        self.assertTrue(host.ask_window.want)
+        self.assertEqual(self.hud.run(OWNER, "hud.notifications.hide")["result"], {"hidden": True})
+        host.sync_ask(True)
+        self.assertFalse(host.ask_window.want)
+        self.assertEqual(host.ask_shown, asked["ask_id"])  # Still waiting, only put away.
+        self.assertEqual(self.hud.run(OWNER, "hud.notifications.hide")["result"], {"hidden": False})
+        host.sync_ask(True)
+        self.assertTrue(host.ask_window.want)
+
+    def test_an_agents_hide_sets_hide_everything_to_the_state_asked_rather_than_flipping_it(self):
+        """Review L1: an agent could only press the key, which flips Hide everything, so asking to hide while it was
+        hidden showed everything. As Synapse_Overlay's overlay_hide (set_hidden), the hide tool takes hidden true or
+        false and sets it, checked as a press of the key; a grant for one state does not do the other."""
+        host = self._host([100.0], [500, 300, 386, 120])
+        everything = sorted(host.wanted())
+
+        def hide(hidden):
+            asked = self.tools.call("agent:alpha", "hide", {"hidden": hidden})
+            self.assertEqual(asked["answer"], "ask")
+            grant = self.perms.approve(asked["ask_id"], by=OWNER)
+            if hidden:  # The grant is bound to the state asked for.
+                self.assertEqual(self.tools.call("agent:alpha", "hide", {"hidden": False, "grant": grant})["answer"],
+                                 "ask")
+            return self.tools.call("agent:alpha", "hide", {"hidden": hidden, "grant": grant})["run"]["result"]
+
+        self.assertEqual(hide(True), {"hidden": True})
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+        notifications = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
+        drawn = host.model_for(notifications)["nodes"]["hud.notifications"]["children"]
+        self.assertEqual(drawn, ["hud.notifications.hide"])  # An agent's hide leaves only the Hide key too.
+        self.assertEqual(hide(True), {"hidden": True})  # Asked again: still hidden, not flipped.
+        self.assertEqual(host.wanted(), ["hud.notifications"])
+        self.assertEqual(hide(False), {"hidden": False})
+        self.assertEqual(sorted(host.wanted()), everything)
+        self.assertEqual(len(host.model_for(notifications)["nodes"]["hud.notifications"]["children"]), 3)
+        self.assertEqual(hide(False), {"hidden": False})
+        self.assertEqual(sorted(host.wanted()), everything)
 
     def test_ask_surface_records_are_hidden_from_agents_and_closed_to_them(self):
         changes = []
