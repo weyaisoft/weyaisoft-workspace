@@ -228,7 +228,8 @@ describe("the client entry", () => {
   const source = readFileSync(fileURLToPath(new NodeURL("../../src/client.ts", import.meta.url)), "utf8");
 
   it('starts with the "use client" directive', () => {
-    expect(source.startsWith('"use client";\n')).toBe(true);
+    // Either line ending: a Windows checkout with core.autocrlf writes the file with CRLF.
+    expect(source).toMatch(/^"use client";\r?\n/);
   });
 
   it("re-exports by name only, never with export *, and not React's two values", () => {
