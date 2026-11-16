@@ -1770,6 +1770,9 @@ class Host:
                     round(frame["width"] * scale), round(frame["height"] * scale)]
             rect = place.from_page(drawn, work, scale, dock)
             win32.bring_back(tip.hwnd, rect)
+            if not getattr(tip, "shown_before", False):
+                win32.show(tip.hwnd)  # pywebview never shows a HUD window itself (patch.py): the first show is ours.
+                tip.shown_before = True
             win32.to_front(tip.hwnd)
             tip.visible = True
 

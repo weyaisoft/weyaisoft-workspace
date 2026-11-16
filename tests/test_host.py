@@ -1606,7 +1606,7 @@ console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], shown
                            follow_scale=lambda s: None, draw=draw)
         tip.hwnd, host.tip_window = 9, tip
         calls = []
-        with mock.patch.object(host_module.win32, "scale", return_value=1.5),                 mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: calls.append(("place", h))),                 mock.patch.object(host_module.win32, "bring_back", side_effect=lambda h, r: calls.append(("back", h, r))),                 mock.patch.object(host_module.win32, "to_front", side_effect=lambda h, r=None: calls.append(("front", h))),                 mock.patch.object(host_module.win32, "put_away", side_effect=lambda h: calls.append(("away", h))):
+        with mock.patch.object(host_module.win32, "scale", return_value=1.5),                 mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: calls.append(("place", h))),                 mock.patch.object(host_module.win32, "bring_back", side_effect=lambda h, r: calls.append(("back", h, r))),                 mock.patch.object(host_module.win32, "to_front", side_effect=lambda h, r=None: calls.append(("front", h))),                 mock.patch.object(host_module.win32, "put_away", side_effect=lambda h: calls.append(("away", h))),                 mock.patch.object(host_module.win32, "show", side_effect=lambda h: calls.append(("show", h))):
             host.on_message(dock, {"type": "tip", "node": "hud.control.edit", "key": [440, 4, 36, 36],
                                    "dock": [400, 0, 300, 44], "frame": frame})
             self.assertEqual(handed[-1]["nodes"], {"hud.control.edit": key})
@@ -1614,7 +1614,7 @@ console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], shown
                 "node": "hud.control.edit", "key": [440, 4, 36, 36], "dock": [400, 0, 300, 44]}})
             host.on_message(tip, {"type": "drawn", "node": "hud.control.edit", "x": 350, "y": 50, "width": 200,
                                   "height": 60, "frame": frame, "seq": 1})
-            self.assertEqual(calls, [("back", tip.hwnd, [525, 75, 300, 90]), ("front", tip.hwnd)])
+            self.assertEqual(calls, [("back", tip.hwnd, [525, 75, 300, 90]), ("show", tip.hwnd), ("front", tip.hwnd)])
             host.on_message(other, {"type": "tip", "node": None})  # Another dock's none.
             self.assertTrue(tip.visible)
             host.on_message(dock, {"type": "tip", "node": None})
