@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 443,
+  "revision": 444,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54740,11 +54740,11 @@
     },
     {
       "id": "IMP-0131",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 21 step 3b: init --stack, devConsoleSender with its local-only rule, the registry install line, and the guides' bare npx lines fixed with check:docs refusing them",
       "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, packages/core/test/handler/create-auth.test.ts (only its pinned list of the core root's exports, which devConsoleSender joins; added on 16 November 2026 after that pin was found failing on main for exports another task added without it, pitfalls.json), scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs, and with review 21 \"devConsoleSender's local rule, by host\" (W1 to W10): packages/core/src/handler/index.ts, packages/server/src/server/create-server.ts, packages/server/test/server/listen.test.ts, packages/convex/src/client/env.ts, packages/convex/src/client/http-actions.ts, packages/convex/test/client/email.test.ts, docs/server.md, docs/troubleshooting.md, README.md, CHANGELOG.md. The local rule by host (that section): core reads no environment variable or global; the host passes the optional localAuthSide member of auth.handler's and auth.sendEmailChallenge's context, evo-auth-server from the loopback address listen() bound, the Convex adapter from CONVEX_CLOUD_URL in packages/convex/src/client/env.ts; the sender prints only when it is true; check:docs also scans README.md, packages/*/README.md and examples/*/README.md; the CHANGELOG bullet is W10's. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts; pnpm test:server test/server/listen.test.ts; pnpm test:convex test/client/email.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or any whole-suite run, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54876,9 +54876,19 @@
         {
           "revision": 4,
           "summary": "The owner, 16 November 2026: no full suite; the repo gate, the whole-suite scripts and the release's step 4 are deleted (decisions.json)."
+        },
+        {
+          "revision": 5,
+          "summary": "Marked implemented: merged as e5fa9ee6 (pull request 229) after reviewer A answered Clean on the security review."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/src/email/dev-console.ts",
+          "check": "On a7ad9305 (pull request 229's head with main joined; its tree merged unchanged as e5fa9ee6) the lead ran, after pnpm build: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts --bail 1 (33 files, 885 tests passed), pnpm test:server test/server/listen.test.ts --bail 1 (14 passed), pnpm test:convex test/client/email.test.ts --bail 1 (6 passed), pnpm lint exit 0, pnpm check:docs, pnpm check:snippets and check-exports, each passing. Built in two parts: init --stack, the sender, the install line and the docs check (first build), then review 21's local rule by host, W1 to W10 (second build), with T1 and T3 shown failing at 00561e5c before the fix. The lead added one CHANGELOG line under Changed, not breaking, naming localAuthSide on the four declarations the export check reported (20ced965). Security review: reviewer A, round 1, Clean, with one edge case (a versioned npx run passes check:docs) added to issue 230. Not proven: no run of the three stacks for real after the second build (the first build's VM run reached the sign-up page on tanstack-server and nextjs-server), and no running local Convex backend was checked for a loopback CONVEX_CLOUD_URL.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0132",
@@ -55004,8 +55014,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0131 marked implemented (merged as e5fa9ee6); nothing here changes."
         }
       ],
       "history": [
@@ -55169,8 +55179,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0131 marked implemented (merged as e5fa9ee6); nothing here changes."
         },
         {
           "id": "IMP-0132",
@@ -55738,11 +55748,11 @@
     },
     {
       "id": "TST-0254",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "init --stack and devConsoleSender: each stack's files and refusals, the keys and .env.local, the install line, the sender refused without devMode and outside a local auth side, and check:docs refusing bare npx lines",
       "description": "Review 21 A4 and Q1, Q4, Q8 (REQ-0237, ARC-0165). Unit tests in packages/core/test/cli: init --stack for each of tanstack-server and tanstack-convex writes exactly its listed files in a temporary folder, refuses when any of them exists and writes nothing, refuses without git and when the env file is not git-ignored, makes the keys and writes every secret only to .env.local, never edits package.json or any existing file and prints each edit with its file name, and prints the install line for pnpm, npm and yarn from npm_config_user_agent while --from keeps its forms; the nextjs-server stack once review 19 step 1 has merged. In packages/core/test/config and packages/core/test/email: validateConfig refuses devConsoleSender without cookies.devMode; at send time it writes the code to the log only when the host passes localAuthSide true, and otherwise refuses and logs email.send_failed with no code, with CONVEX_CLOUD_URL on loopback and no localAuthSide refused too (review 21 W1 to W3, T1 and T2); a non-boolean localAuthSide is a TypeError, and a member invitation through auth.handler follows the same rule. In packages/server/test/server/listen.test.ts: a server that listen()s on 127.0.0.1 prints the code, one given only start() with its handler called directly refuses (T3). In packages/convex/test/client/email.test.ts: the email job prints with a loopback CONVEX_CLOUD_URL and refuses with a cloud one (T4). pnpm check:docs refuses npx evo-auth and npx evo-auth-server in a fixture guide and passes on docs/. Written by IMP-0131 in packages/core/test/cli, packages/core/test/email, packages/core/test/config, packages/server/test/server and packages/convex/test/client, run by pnpm test:core test/cli test/email test/config, pnpm test:server test/server/listen.test.ts and pnpm test:convex test/client/email.test.ts, each with --bail 1, and pnpm check:docs.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55836,8 +55846,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Reviewed the upstream change of 16 November 2026 (decisions.json: no full suite; the repo gate, step 4 of the release and the whole-suite scripts deleted, the scoped-check wording kept). This item's own contract is unchanged by it."
+          "reviewed_revision": 5,
+          "review_note": "Read IMP-0131 marked implemented (merged as e5fa9ee6); nothing here changes."
         }
       ],
       "history": [
@@ -55848,9 +55858,19 @@
         {
           "revision": 2,
           "summary": "Review 21's ruling 'devConsoleSender's local rule, by host': the sender's tests follow the host-passed localAuthSide (T1, T2), and the server and Convex tests join (T3, T4)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0131 and passing on the tree merged as e5fa9ee6."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/email/dev-console.test.ts",
+          "check": "On a7ad9305 (pull request 229's head with main joined; its tree merged unchanged as e5fa9ee6) the lead ran, after pnpm build: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts --bail 1 (33 files, 885 tests passed), pnpm test:server test/server/listen.test.ts --bail 1 (14 passed), pnpm test:convex test/client/email.test.ts --bail 1 (6 passed), pnpm lint exit 0, pnpm check:docs, pnpm check:snippets and check-exports, each passing. T1 and T3 failed at 00561e5c before the fix and pass after it.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0255",
