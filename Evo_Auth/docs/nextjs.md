@@ -261,22 +261,56 @@ Node runs the TypeScript itself, but the app's imports have no extension, as Nex
 
 This section is for an app whose auth side is Convex, set up as in the [Convex guide](convex.md), in place of the standalone server. The working reference is `examples/nextjs-convex/`, which runs against the local Convex backend on `127.0.0.1`, with no Convex account. Every file above is the same except the ones named here: there is no Evo Auth server and no `server/settings.ts`, and the example has a `convex/` folder, the app of the Convex guide, whose HTTP actions are the auth endpoints.
 
-**Two addresses, two variables.** A Convex deployment has an API address, which the browser's Convex client uses, and an HTTP actions address, which serves the auth endpoints. The app's `/auth` route relays to the second. `NEXT_PUBLIC_CONVEX_URL` is the first and `CONVEX_SITE_URL` the second; each is an origin, https or http on a loopback host. Never derive the relay target from `publicUrl`. Next.js writes `NEXT_PUBLIC_CONVEX_URL` into the build, so a build needs it. `CONVEX_SITE_URL` is read when `lib/auth.ts` loads, which `next build` does when it collects page data, so a build needs that too; neither is a secret. `EVO_AUTH_PUBLIC_KEYS` and `EVO_AUTH_PROXY_SECRET` are read on first use as before.
+**Two addresses, two variables.** A Convex deployment has an API address, which the browser's Convex client uses, and an HTTP actions address, which serves the auth endpoints. The app's `/auth` route relays to the second. `NEXT_PUBLIC_CONVEX_URL` is the first and `CONVEX_SITE_URL` the second; each is an origin, https or http on a loopback host. Never derive the relay target from `publicUrl`. Next.js writes `NEXT_PUBLIC_CONVEX_URL` into the build, so a build needs it. `CONVEX_SITE_URL` is read when `lib/auth.ts` (under [the Content-Security-Policy](#the-content-security-policy-on-convex) below) loads, which `next build` does when it collects page data, so a build needs that too; neither is a secret. `EVO_AUTH_PUBLIC_KEYS` and `EVO_AUTH_PROXY_SECRET` are read on first use as before.
 
-```ts
-// lib/auth.ts for Convex: the target is the deployment's HTTP actions origin.
-import "server-only";
+`checkedOrigin` (`lib/env.ts` in the example) refuses a value that is not an origin on https or on a loopback host, naming the variable and never its value:
 
-import { createEvoAuth } from "@evo-auth/nextjs";
+```ts mount=next-app file=convex-app/lib/env.ts
+// lib/env.ts
+const LOOPBACK_V4 = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
-import { authConfig } from "../shared/auth-config";
-import { clientAddress } from "./client-address";
-import { checkedOrigin } from "./env";
+function isLoopback(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "[::1]" || LOOPBACK_V4.test(hostname);
+}
 
-export const evo = createEvoAuth(authConfig, { target: checkedOrigin("CONVEX_SITE_URL", process.env.CONVEX_SITE_URL), clientAddress });
+/** value as an origin, or a thrown error naming the variable. */
+export function checkedOrigin(name: string, value: string | undefined): string {
+  if (value === undefined || value === "") throw new Error(`${name} is not set`);
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(`${name} is not a URL`);
+  }
+  const allowed = url.protocol === "https:" || (url.protocol === "http:" && isLoopback(url.hostname));
+  if (!allowed || url.origin !== value) {
+    throw new Error(`${name} must be an origin with nothing after it: https, or http on a loopback host`);
+  }
+  return value;
+}
 ```
 
-`checkedOrigin` (`lib/env.ts` in the example) refuses a value that is not an origin on https or on a loopback host, naming the variable and never its value. The config is one module, imported by the app and by the functions in `convex/`, and it must not read an environment variable: Convex evaluates it when it accepts a push. Both bundlers resolve the modules' relative imports without an extension, which is how the example writes them.
+The config is one module, imported by the app and by the functions in `convex/`, and it must not read an environment variable: Convex evaluates it when it accepts a push. The example's adds email, passwords, passkeys, organisations and the rest to this:
+
+```ts mount=next-app file=convex-app/shared/auth-config.ts
+// shared/auth-config.ts
+import { github, validateConfig } from "@evo-auth/core";
+
+export const authConfig = validateConfig({
+  publicUrl: "http://localhost:3010/auth",
+  cookies: { devMode: true },
+  providers: [github()],
+});
+```
+
+```ts mount=next-app file=convex-app/lib/client-address.ts
+// lib/client-address.ts: the custom-server recipe above, unchanged.
+export function clientAddress(request: Request): string {
+  return request.headers.get("x-forwarded-for") ?? "";
+}
+```
+
+Both bundlers resolve the modules' relative imports without an extension, which is how the example writes them.
 
 **The provider.** `ConvexProviderWithEvoAuth` and the Convex client are browser code, so they live in a client component that the server layout renders inside `AuthProvider`:
 
@@ -310,22 +344,43 @@ export function ConvexClientProvider({ children }: { readonly children: ReactNod
 
 A client component then reads Convex with `useQuery`, skipped until `useConvexAuth()` says Convex has accepted the token. The example's protected page does it with `whoami`, a query that answers `getEvoIdentity(ctx, authConfig)`: the page shows who the app server says you are, from `requireAuth()`, and below it who Convex says you are, from the same token.
 
-**The Content-Security-Policy.** The policy the proxy makes allows `connect-src 'self'` only: the app's own origin, where `/auth` and the server actions are. The Convex client also sends requests and opens a WebSocket to the deployment, which that policy refuses. The example's `proxy.ts` calls `evo.proxy` and adds the deployment's http(s) origin and its ws(s) origin to the `connect-src` of the response's policy, and changes nothing else in it. It changes only the response: Next.js reads the nonce from the policy on the request, which stays as the package made it. `allowConvex` (`lib/csp.ts`) throws when the policy it is given has no `connect-src 'self'` to extend, so a change in the package's wording fails loudly and does not leave the page unable to reach Convex.
+### The Content-Security-Policy on Convex
 
-```ts
-// proxy.ts for Convex: the matcher is the literal above, unchanged.
-import type { NextRequest } from "next/server";
+The policy the proxy makes allows `connect-src 'self'` alone, and the Convex client also sends requests and opens a WebSocket to the deployment. `lib/auth.ts` passes the deployment's two origins to `createEvoAuth` in `policy.connectSrc`, and `proxy.ts` stays `export const proxy = evo.proxy;` with the matcher above:
 
-import { evo } from "./lib/auth";
-import { allowConvex } from "./lib/csp";
+```ts mount=next-app file=convex-app/lib/auth.ts
+// lib/auth.ts for Convex: the target is the deployment's HTTP actions origin, and the page policy names the deployment.
+import "server-only";
 
-export async function proxy(request: NextRequest): Promise<Response> {
-  const response = await evo.proxy(request);
-  const policy = response.headers.get("content-security-policy");
-  if (policy !== null) response.headers.set("content-security-policy", allowConvex(policy, process.env.NEXT_PUBLIC_CONVEX_URL));
-  return response;
+import { createEvoAuth } from "@evo-auth/nextjs";
+
+import { authConfig } from "../shared/auth-config";
+import { clientAddress } from "./client-address";
+import { convexOrigins } from "./csp";
+import { checkedOrigin } from "./env";
+
+export const evo = createEvoAuth(authConfig, {
+  target: checkedOrigin("CONVEX_SITE_URL", process.env.CONVEX_SITE_URL),
+  clientAddress,
+  policy: { connectSrc: convexOrigins(process.env.NEXT_PUBLIC_CONVEX_URL) },
+});
+```
+
+```ts mount=next-app file=convex-app/lib/csp.ts
+// lib/csp.ts
+import { checkedOrigin } from "./env";
+
+/** The deployment's http(s) origin, as the browser's Convex client names it, and its ws(s) origin. */
+export function convexOrigins(convexUrl: string | undefined): readonly [string, string] {
+  const http = checkedOrigin("NEXT_PUBLIC_CONVEX_URL", convexUrl);
+  const url = new URL(http);
+  return [http, `${url.protocol === "https:" ? "wss:" : "ws:"}//${url.host}`];
 }
 ```
+
+Each `connectSrc` entry must be one exact http, https, ws or wss origin as `new URL(...).origin` writes it (lower case, no default port, no path, no user), and `createEvoAuth` throws a `TypeError` naming the entry's position for anything else, wildcards, keywords such as `'self'` and scheme-only sources included, so a bad source fails `next build` and start-up. The package puts the same policy on the request, where Next.js reads the nonce, and on the response, each source after `'self'` and every other directive unchanged.
+
+Don't edit the `Content-Security-Policy` header in `proxy.ts`; pass the origins to `createEvoAuth`.
 
 **Server actions.** A server action is not a Convex function: it reads the session with `requireAuthForAction()` and is called through `useFreshSession`, exactly as [above](#a-server-action-and-its-caller), on Convex too. A Convex query or mutation checks the identity of the token the browser's client sends, with `getEvoIdentity` and `requireMembership`, as the [Convex guide](convex.md) shows; the app's two checks of one token are independent, so a function that needs the person must make its own.
 
@@ -377,7 +432,7 @@ On every request it handles, the proxy overwrites three request headers before y
 
 ## The nonce and static pages
 
-The proxy gives every response a fresh nonce and a Content-Security-Policy that allows scripts carrying it (`evo.nonce()` reads it in a server component). Next.js puts the nonce on the inline scripts it renders, which needs the page rendered per request. The layout above reads the session, so every page is rendered per request. A page you want built once as a static page cannot carry a per-response nonce: leave it out of the matcher, and serve it with a fixed policy of your own from `headers()` in `next.config.js`.
+The proxy gives every response a fresh nonce and a Content-Security-Policy that allows scripts carrying it (`evo.nonce()` reads it in a server component). Next.js puts the nonce on the inline scripts it renders, which needs the page rendered per request. The layout above reads the session, so every page is rendered per request. A page you want built once as a static page cannot carry a per-response nonce: leave it out of the matcher, and serve it with a fixed policy of your own from `headers()` in `next.config.js`. An app that calls another origin from the browser lists it in `policy.connectSrc`, as [the Convex section](#the-content-security-policy-on-convex) does.
 
 ## Development notes
 
