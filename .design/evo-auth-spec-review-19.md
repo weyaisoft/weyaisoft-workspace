@@ -192,7 +192,7 @@ Confidence: 75%.
 - **The Edge runtime:** core's other pieces are tested on Node.
 - **Calling the auth side directly, without `/auth/*`:** cookies would become third-party.
 - **Partial Prerendering with the nonce policy:** the CSP guide calls them incompatible.
-- **React Router:** its own design, review 20. Its framework mode has loaders, actions and middleware with different cookie and redirect rules, so it's a separate piece of work.
+- **React Router:** its own design, review 22. Its framework mode has loaders, actions and middleware with different cookie and redirect rules, so it's a separate piece of work.
 
 ## 11. Build order
 
