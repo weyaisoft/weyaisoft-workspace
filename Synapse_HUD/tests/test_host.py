@@ -2136,21 +2136,26 @@ class DirtyFlag(unittest.TestCase):
         taken.append(dirty.take())
         self.assertIn((True, {"hud.programs"}), taken)
 
-    def test_idle_only_once_the_drawing_asked_for_is_handed_out(self):
+    def test_idle_only_once_the_drawing_asked_for_is_drawn_by_the_pages(self):
         """An Edit press started a look at every process (psutil) as its docks were drawn, on the same interpreter, so
-        it slowed that drawing; the look now waits on idle (watch_programs), which a drawing asked for clears and the
-        loop sets once it has handed it out, unless another was asked for meanwhile."""
+        it slowed that drawing; the look now waits on idle (watch_programs), which a drawing asked for clears and
+        which is set again only once the loop has handed it out and the pages have drawn it, unless another was asked
+        for meanwhile."""
         from synapse_hud.host.host import Dirty
         dirty = Dirty()
         self.assertTrue(dirty.idle.is_set())
         dirty.set()
         self.assertFalse(dirty.idle.is_set())
         dirty.take()
-        dirty.set(["hud.programs"])  # Asked again while the loop draws the first.
-        dirty.drawn()
+        dirty.drawn(True)  # A page drew an older model while the loop makes this one.
+        self.assertFalse(dirty.idle.is_set())
+        dirty.set(["hud.programs"])  # Asked again while the loop makes the first.
+        dirty.handed(True)
         self.assertFalse(dirty.idle.is_set())
         dirty.take()
-        dirty.drawn()
+        dirty.handed(False)  # Handed out; the pages have not drawn it yet.
+        self.assertFalse(dirty.idle.is_set())
+        dirty.drawn(True)
         self.assertTrue(dirty.idle.is_set())
 
 

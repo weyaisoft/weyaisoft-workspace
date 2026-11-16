@@ -141,8 +141,9 @@ class Dirty(threading.Event):
         super().__init__()
         self._guard = threading.Lock()
         self._only = set()  # The docks to draw again; None: every dock.
-        self.idle = threading.Event()  # Set while no drawing is asked for or being made (drawn()).
+        self.idle = threading.Event()  # Set while no drawing is asked for, being made or still to be drawn by a page.
         self.idle.set()
+        self._making = False  # The loop took a drawing and has not handed it out yet.
 
     def set(self, docks=None):
         with self._guard:
@@ -153,10 +154,19 @@ class Dirty(threading.Event):
             super().set()  # Inside the lock: a take() between storing the docks and raising the flag would drop them.
             self.idle.clear()
 
-    def drawn(self):
-        """The loop has handed out the drawing it took: idle, unless another was asked for since."""
+    def handed(self, pages_done):
+        """The loop has handed out the drawing it took: idle, unless another was asked for since or a page has not
+        drawn what it was handed yet (pages_done false: drawn() then says so)."""
         with self._guard:
-            if not super().is_set():
+            self._making = False
+            if pages_done and not super().is_set():
+                self.idle.set()
+
+    def drawn(self, pages_done):
+        """A page drew what it was handed: idle once every page has (pages_done), unless a drawing is asked for or
+        being made."""
+        with self._guard:
+            if pages_done and not self._making and not super().is_set():
                 self.idle.set()
 
     def clear(self):
@@ -168,6 +178,7 @@ class Dirty(threading.Event):
         """(whether it was set, the docks to draw again: None for every dock) since the last take; cleared."""
         with self._guard:
             was, only, self._only = self.is_set(), self._only, set()
+            self._making = was
             super().clear()
         return was, only
 
@@ -689,7 +700,11 @@ class Host:
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
             finally:
-                self.dirty.drawn()
+                self.dirty.handed(self.pages_done())
+
+    def pages_done(self):
+        """Whether every wanted dock's page has drawn the last model handed to it."""
+        return all((w.drawn or {}).get("seq") == w.seq for w in list(self.windows.values()) if w.want and w.seq)
 
     def watch_display(self):
         """The display changed while the HUD runs (a resolution or scaling change, a monitor plugged in or out, or a
@@ -722,8 +737,8 @@ class Host:
         while not self.stopping.is_set():
             self.programs_now.wait(wait)
             self.programs_now.clear()
-            # A drawing asked for (the press's own) is handed out first, so this look never holds it up: at most a
-            # loop tick, so a HUD that keeps drawing still looks.
+            # A drawing asked for (the press's own) is made and drawn by the pages first, so this look never holds it
+            # up: at most a loop tick, so a HUD that keeps drawing still looks.
             self.dirty.idle.wait(TICK_S)
             if self.stopping.is_set():
                 return
@@ -1701,6 +1716,7 @@ class Host:
                     window.note_drawn(message.get("seq"))
                     window.press_drawn(message, self.clock())
                     self.fit(window, message)
+                    self.dirty.drawn(self.pages_done())
                     if window.ask:
                         self.ask_seen(window, message)
                     else:
