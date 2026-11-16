@@ -1,0 +1,12 @@
+#!/bin/sh
+# Monorepo root pre-commit. Each project here keeps its own Fleet kit in its own folder, and Fleet's own pre-commit
+# looks for it at the repository's root. This runs the Fleet pre-commit (its secret scan) of every project folder that
+# has staged changes, from inside that folder. Set once per clone: git config core.hooksPath .githooks
+root=$(git rev-parse --show-toplevel) || exit 1
+for launcher in "$root"/*/scripts/fleet_hook.sh; do
+  [ -f "$launcher" ] || continue
+  project=${launcher%/scripts/fleet_hook.sh}
+  git diff --cached --quiet -- "$project" && continue
+  (cd "$project" && sh scripts/fleet_hook.sh pre-commit) || exit 1
+done
+exit 0

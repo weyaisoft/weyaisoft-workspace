@@ -1,0 +1,22 @@
+{
+  "rules": "Root copy for Fleet's allowed-models rule, which reads agents.json at the repository's root. It lists only the models; each project's own agents.json (Synapse_HUD/, Evo_Auth/) holds its roles and is the one to edit. Keep the models here the same as theirs.",
+  "platforms": {
+    "claude": {
+      "enabled": true,
+      "models": {
+        "opus": {
+          "id": "claude-opus-5-5",
+          "label": "Opus 5.5"
+        },
+        "sonnet": {
+          "id": "claude-sonnet-5-5",
+          "label": "Sonnet 5.5"
+        },
+        "haiku": {
+          "id": "claude-haiku-5-5",
+          "label": "Haiku 5.5"
+        }
+      }
+    }
+  }
+}
