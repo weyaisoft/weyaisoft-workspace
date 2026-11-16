@@ -48,8 +48,10 @@ export default defineConfig({
         setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'],
         hookTimeout: 60000, expect: { poll: { timeout: 60000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
-      // The store module takes about a second a call on the CAS world.
+      // The store module takes about a second a call on the CAS world. This project does not extend the root config,
+      // so it names the shared setup itself (its worker-yield after each test, issue 817).
       { plugins: [wasmModule], test: { name: 'convex', include: convex, environment: 'edge-runtime', testTimeout: 120000,
+        setupFiles: ['./test-setup.mjs'],
         server: { deps: { inline: ['convex-test'] } }, sequence: { groupOrder: 3 } } },
     ],
   },
