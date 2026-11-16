@@ -302,7 +302,7 @@ function UserRow({ user }: { readonly user: ListUser }): ReactNode {
         </div>
       </td>
       {config.usernames ? (
-        <td data-evo-cell={typeof user.username === "string" ? "muted" : undefined} data-evo-truncate="">
+        <td data-evo-cell={typeof user.username === "string" ? "muted" : undefined} data-evo-truncate="" title={typeof user.username === "string" ? user.username : undefined}>
           {typeof user.username === "string" ? (
             <span data-evo-username="">{user.username}</span>
           ) : (

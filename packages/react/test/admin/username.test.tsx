@@ -57,6 +57,8 @@ describe("TST-0222: the user list", () => {
     expect(text(root)).toContain("Find a user by id, login, username or email, end their sessions, or ban or delete them.");
     const [ada, kj] = $$(root, "tr.evo-admin-user-row").map((row) => $$(row, ":scope > td"));
     expect(text(ada?.[1]?.querySelector("[data-evo-username]"))).toBe("ada.l");
+    // The cell is cut with an ellipsis; its title carries the full name for a hover (review 18 section 16, T2).
+    expect([ada?.[1]?.getAttribute("title"), kj?.[1]?.hasAttribute("title")]).toEqual(["ada.l", false]);
     expect(text($(ada?.[0] as HTMLElement, ".evo-admin-person-login"))).toBe("@ada");
     expect([text(kj?.[1]), kj?.[1]?.querySelector("[data-evo-none]")?.getAttribute("aria-label")]).toEqual(["—", "No username"]);
   });
