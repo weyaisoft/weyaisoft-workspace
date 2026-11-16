@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 138,
+  "revision": 139,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -47704,11 +47704,11 @@
     },
     {
       "id": "IMP-0120",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 18 section 11 step 2: sign-up with a username: the optional member, pendingUsername, completion's taken case in both completion routes, state U1, both examples, and the guides",
       "description": "Builds ARC-0137, ARC-0135 (the pendingUsername part) and ARC-0141 (SignUp's field and state U1) for REQ-0202 and REQ-0205 (review 18 sections 5 and 7 and section 12 points 7 and 11). The screens are built straight into the existing components and shown as screenshots of the built screens, with no mockup step (the owner's ruling of 15 November 2026, AGENTS.md). Built so: POST /email/sign-up taking an optional username, refused with 400 invalid_request while usernames are off, with username_invalid and username_reserved answered before any bucket counts (ARC-0137, point 11); pendingUsername on the sign_up challenge in records.ts, the Convex validators and the three adapters; the completion operation setting the name when it is free and answering that it was taken (ARC-0099, ARC-0135); usernameTaken in /email/verify and /email/verify-link, in either answer shape (point 7); SignUp's password-form field \"Username (optional)\" with its hint and refusals, and state U1 built once and shown by SignUp's code step, SignIn's code step and the link landing, after the second step when one comes first, with its Save and Skip (ARC-0141); both examples; the guides (docs/email-password.md says what a taken name does at sign-up and that no answer says whether a name is taken). Build order (review 18 section 11, REQ-0209): the second of three steps, after IMP-0119. Depends on: IMP-0119. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/**, packages/react/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/email-password.md, docs/configuration.md, docs/security-model.md, docs/upgrading.md, docs/convex.md, docs/server.md, docs/react.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/email test/storage test/handler test/config test/selfservice; pnpm test:convex test/component/contract.test.ts test/component/email-job.test.ts test/component/component.test.ts test/client/routes.test.ts test/client/email-codes.test.ts test/client/passwords.test.ts; pnpm test:server test/storage test/server test/jobs; pnpm test:react test/components/emailPassword.test.tsx test/components/emailSignIn.test.tsx test/components/signIn.test.tsx test/hooks. These include runStorageContract once on each of the three adapters, because a storage operation changes. The first test written is the one that a taken name gives the same start answer and the same storage calls as a free one (TST-0216). Its own three-browser spec files (tests/acceptance/app/usernames-sign-up.spec.ts for the Convex stack and tests/acceptance/app/server-usernames-sign-up.spec.ts for the server stack) pass in all three engines, and so do the existing password sign-up spec files (tests/acceptance/app/password.spec.ts and server-password.spec.ts), all run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the screenshots of TST-0219 (tests/acceptance/app/usernames-sign-up-shots.spec.ts) are taken in the three engines, light and dark, and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because sign-up is enumeration-sensitive and the completion writes a unique name beside the account; the author asks the reviewer to press hardest on that no answer before the mailbox is proved says whether a name is taken, and the two completions racing for one name. Tests it writes: TST-0216, TST-0217, TST-0218. Test it feeds: TST-0219.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -47840,11 +47840,36 @@
           "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/username-sign-up.test.ts",
+          "check": "The lead on the merge 4e09ee82: pnpm test:core test/email/username-sign-up.test.ts test/handler/username-sign-up-second-step.test.ts --bail 1, 2 files, 17 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "The builder's once-only run on 970bc728: the six sign-up-with-a-username contract cases on each adapter inside pnpm test:core with the named folders (50 files, 1,319 passed), pnpm test:convex with six named files (259 passed) and pnpm test:server test/storage test/server test/jobs (289 passed, 1 skipped). No later commit changed a storage operation",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/provider/provider.test.ts",
+          "check": "The lead on the merge: pnpm test:react test/provider/provider.test.ts test/components/emailPassword.test.tsx --bail 1, 2 files, 180 tests passed; reviewer B on 3caca418: pnpm test:react test/components test/provider test/hooks --bail 1, 37 files, 2771 passed",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/usernames-sign-up.spec.ts",
+          "check": "Reviewer B on 3caca418 in a VM on the Ubuntu server, Chromium, Firefox and WebKit: usernames-sign-up.spec.ts and server-usernames-sign-up.spec.ts, 6 cases in each engine on each stack, none failed; reviewer A on fe4c52fe: those two, eight existing spec files and the screenshot spec, none failed in any engine",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 11 step 2 and section 12 points 7 and 11 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built on branch t3/username-step-2 (five commits to 970bc728, then the join of main and four test-file fixes by the VM agent to 35654d09, reviewer A's db8e7ed6, bdccfc64, 281213cb, d094c640, fe4c52fe and 88959a9c, a second join of main, and reviewer B's 3caca418) and merged into main on 16 November 2026 (merge commit 4e09ee82), reviewed at security size in two rounds: reviewer A built the changes the spec's author ruled after the build and the browser run (review 18 section 15: A1, A3, P4, P5), read the whole diff and found nothing else; reviewer B reviewed A's six fix commits, found nothing that qualifies, and added the two provider unit cases and the changelog line the author asked for in 'P5 as built'. Built: POST /email/sign-up takes an optional username while usernames are on, refused from the body alone as username_invalid or username_reserved before any bucket counts, and as invalid_request while usernames are off; pendingUsername on the sign-up challenge on the in-memory, Convex and SQLite adapters (SQLite schema version unchanged at 9); completion sets the name in the same storage operation that creates the user, or finishes without it and answers usernameTaken, in /email/verify and /email/verify-link and in either answer shape, including inside secondFactor; a name set at sign-up records username_changed and is in the new user row before onUserCreated runs; in React the sign-up card's field 'Username (optional)' between the address and the password, and state U1 (choose another or skip) built once and shown from the code step, the link page and after a second step, naming the taken name whole on one line, or shown without the name when this browser cannot recall it; the taken name crosses to the sign-in page in the tab's sessionStorage for at most 10 minutes and is cleared by a SignIn mount without the step marker; U1 acts with its own token from POST /token and, when left by an in-app link, asks the provider for a forced refresh. As built against the rulings' first wording: getToken({ force: true }) while signed out now refreshes when uat names a session other than the one it named when the tab became signed out, and never after an identity discard (a public change, in CHANGELOG.md; review 18 section 15, 'P5 as built'); the sign-up card's address field keeps autocomplete username in every case (B7 corrected). No cookie name was added. Triage, not fixed: a name that becomes reserved between the start and the completion is still set at completion (A4); the committed packages/convex/src/component/_generated/component.ts differs from a fresh generation in member order and in the line wrapping of four members this task did not touch; postCode() and postLink() in tests/acceptance/app/email-fixtures.ts leave a response body unread, the pattern that hung Chromium in hasSession(); no browser case covers U1 after a second step or the link opened in another browser (unit cases cover both); while U1 is open the app's header still offers Sign in (ruled as built, P5)."
         }
       ]
     },
@@ -48818,11 +48843,11 @@
     },
     {
       "id": "TST-0216",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Sign-up with a username: a taken name and a free one answer alike, the early refusals, a body with username while usernames are off, completion's taken case in both routes and both answer shapes, and two completions racing for one name",
       "description": "Review 18 section 5, section 11 step 2 and section 12 points 7 and 11 (ARC-0137, ARC-0135, ARC-0143, REQ-0202). The first test written is that a taken name gives the same start answer and the same list of storage calls as a free one, so no answer before the mailbox is proved says whether a name is taken. Then: username_invalid and username_reserved are answered before any bucket counts and nothing is written; a body that carries username while usernames are off gets 400 invalid_request and nothing is written; a sign-up in progress whose pending name is ignored when usernames are turned off before completion; completion through /email/verify and through /email/verify-link sets the name when it is free, and when it is taken creates the account without it and answers usernameTaken: true, in the answer that signs the person in and in the answer that hands over a second step, with the secondFactor answer carrying the flag; two completions racing for one name leave one holder, one usernameTaken and two accounts; a profile change racing a completion leaves one holder and the loser is answered username_taken or usernameTaken; pendingUsername is deleted with the challenge, an expired challenge sets nothing, a challenge for an address that already has an account never sets a name, and a passkey sign-up and a code sign-up carry no pending name; the contract cases for the sign-up completion and pendingUsername run on all three adapters. Written by IMP-0120 as files under packages/core/test/email, packages/core/test/storage and packages/core/test/handler, and packages/convex/test/client/email-codes.test.ts, packages/convex/test/client/passwords.test.ts and packages/convex/test/component/contract.test.ts; run with the folders and files IMP-0120's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48920,25 +48945,50 @@
         {
           "id": "IMP-0120",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0120 r1: the task that writes or feeds this."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0120 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/username-sign-up.test.ts",
+          "check": "The lead on the merge 4e09ee82: pnpm test:core test/email/username-sign-up.test.ts test/handler/username-sign-up-second-step.test.ts --bail 1, 2 files, 17 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/handler/username-sign-up-second-step.test.ts",
+          "check": "The same run",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "The builder's once-only runs on 970bc728: the contract on the in-memory, Convex and SQLite adapters, 6 sign-up-with-a-username cases each",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/passwords.test.ts",
+          "check": "The builder's once-only run on 970bc728: pnpm test:convex with six named files --bail 1, 6 files, 259 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 11 step 2 and section 12 points 7 and 11 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written and passing on the merge 4e09ee82 (16 November 2026): a taken name and a free one give the same start answer and the same storage calls; the early refusals before any bucket counts; a body with username while usernames are off; completion's taken case in both routes and both answer shapes; six contract cases on three adapters, with two completions racing for one name and a profile change racing a completion."
         }
       ]
     },
     {
       "id": "TST-0217",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Usernames in React, step 2: the sign-up card's username field and refusals, and state U1 with its save, its skip and its refusals, after the code, after the link and after a second step",
       "description": "Review 18 section 7 and section 12 point 7 (ARC-0141, REQ-0205). The sign-up card's password form shows \"Username (optional)\" with its hint and the passkey form does not, only while usernames are on; a blank field sends no username member and a filled one sends it; the invalid and reserved refusals are the strings of REQ-0205 and a taken name is never shown at sign-up. State U1: when the completion answer carries usernameTaken, U1 shows once the person is signed in, from SignUp's code step, from SignIn's code step and from the link landing, before the redirect is followed, with the title \"Choose another username\", the body with the chosen name in {username}, the field \"Username\", \"Save\" and \"Skip\"; Save posts POST /account/username with no reverification and then follows the redirect; a refusal shows the profile's strings (taken, invalid, reserved, the existing rate-limited line); Skip follows the redirect; when a second step comes first U1 shows after the step, and a reload during the step loses the flag and shows no U1. Written by IMP-0120 in packages/react/test/components and packages/react/test/hooks; run with the folders and files IMP-0120's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49030,25 +49080,45 @@
         {
           "id": "IMP-0120",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0120 r1: the task that writes or feeds this."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0120 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/components/emailPassword.test.tsx",
+          "check": "The lead on the merge 4e09ee82: pnpm test:react test/provider/provider.test.ts test/components/emailPassword.test.tsx --bail 1, 2 files, 180 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/components/emailSignIn.test.tsx",
+          "check": "Reviewer B on 3caca418: pnpm test:react test/components test/provider test/hooks --bail 1, 37 files, 2771 passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/provider/provider.test.ts",
+          "check": "The lead's run above; it holds the forced getToken cases, with the two the author asked for in 'P5 as built'",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 7 and section 12 point 7 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written and passing on the merge 4e09ee82 (16 November 2026). As built against this item's wording: when the taken name cannot be recalled, U1 shows without naming it and is not skipped (review 18 section 15 A3; the link-page case that expected the redirect now expects U1); the taken name's hop to the sign-in page expires after 10 minutes and is cleared by a mount without the step marker (A1); an unmount of U1 without Save or Skip makes exactly one forced refresh and Save or Skip makes none (P5); the name is wrapped so it never breaks (P4)."
         }
       ]
     },
     {
       "id": "TST-0218",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Sign-up with a username in three browsers: sign up with a free name and sign in with it, and sign up with a taken name and meet U1, in both examples",
       "description": "Review 18 section 11 step 2 (ARC-0143, REQ-0202, REQ-0205). On both example stacks, in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, reading codes from the examples' development mailbox page: a person signs up with an address, a password and a free username, enters the code, is signed in and later signs in with the username; a second person signs up with the same name, enters the code, is signed in and sees U1, saves a different name and signs in with it, and a third meets U1 and skips it and has no username in the profile. Written by IMP-0120 as tests/acceptance/app/usernames-sign-up.spec.ts for the Convex stack and tests/acceptance/app/server-usernames-sign-up.spec.ts for the server stack, run as pnpm exec playwright test with those two files and never the whole browser suite; the existing password spec files (password.spec.ts and server-password.spec.ts) are run too, because the sign-up form changes.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49146,25 +49216,40 @@
         {
           "id": "IMP-0120",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0120 r1: the task that writes or feeds this."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0120 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/usernames-sign-up.spec.ts",
+          "check": "Reviewer B on 3caca418: 6 cases in each of three engines, none failed; reviewer A on fe4c52fe and the VM agent on eba43f20 before it, the same file in three engines, none failed",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-usernames-sign-up.spec.ts",
+          "check": "The same runs, on the standalone-server example",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 11 step 2 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Run in a VM on the Ubuntu server in Chromium, Firefox and WebKit on 16 November 2026, on both examples: sign up with a free name and sign in with it; sign up with a taken name, meet U1, save another and sign in with that, the first holder still signing in; skip at U1; invalid names on the card send no request; and, added in review, leaving U1 by the header's Profile link shows the profile signed in. Not run in a browser: the reserved refusal (it answers 400, and the suite fails a case on any logged 4xx; unit cases cover it), U1 after a second step, and the link opened in another browser."
         }
       ]
     },
     {
       "id": "TST-0219",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Screenshots of the built sign-up username field and state U1, in the approved look, are shown to the owner",
       "description": "Review 18 section 7 and section 11 step 2: the sign-up card's field and state U1 are states in the look the owner has already approved, so they are built straight into the existing components and shown to him as screenshots of the built screens, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md; REQ-0205). The screenshots are taken from the examples in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite. Written by IMP-0120 as tests/acceptance/app/usernames-sign-up-shots.spec.ts.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49256,15 +49341,25 @@
         {
           "id": "IMP-0120",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0120 r1: the task that writes or feeds this."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0120 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/usernames-sign-up-shots.spec.ts",
+          "check": "Run in a VM on the Ubuntu server by the VM agent on 35654d09 and by reviewer A on fe4c52fe in three engines, none failed; the images are in temp/username-step-2/shots and three were shown to the owner in the lead's replies",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 7 and section 11 step 2 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Shown to the owner on 16 November 2026 as screenshots of the built screens: the sign-up card with the field 'Username (optional)', and, after the author's rulings on the screens (review 18 section 15 P4 and A3), state U1 with the taken name whole on one line and state U1 without the name. 36 images were taken in the VM by the VM agent (ten states in Chromium, the four main states in Firefox and WebKit, light and dark) and 26 retaken or added by reviewer A after the rulings; the lead looked at five."
         }
       ],
       "steps": [
