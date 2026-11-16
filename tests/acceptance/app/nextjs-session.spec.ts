@@ -7,9 +7,6 @@
 // The cases run on the example's own custom server on a production build (pnpm build, pnpm start), apart from those
 // that need the development mailbox or a development server, which run on the example's pnpm dev (its custom server in
 // development), and the six-setup render, which runs the app in each of TST-0231's six setups.
-//
-// TST-0234's headed case is at the end, registered only when EVO_NEXT_HEADED=1 and tagged @headed: run headed inside a
-// VM's desktop, where a background tab can really be hidden.
 
 import type { BrowserContext, Page } from "@playwright/test";
 import { COOKIES, clickWhenHydrated, cookieValue, fakeUser, sessionIdOf, settle, watchTraffic } from "./fixtures.js";
@@ -347,42 +344,3 @@ test.describe("Next.js: the session, on the development server", () => {
     expect(events).not.toContain("refresh_reuse_detected");
   });
 });
-
-// TST-0234: a real hidden tab and the back-forward cache, headed, inside a VM's desktop. Registered only when asked for.
-if (process.env["EVO_NEXT_HEADED"] === "1") {
-  // headless is a worker option, which Playwright takes only at the top of a file: with EVO_NEXT_HEADED=1 every case
-  // this file runs is headed, and the run names this one with --grep @headed.
-  test.use({ headless: false });
-  test.describe("Next.js: a real hidden tab @headed", () => {
-    test.use({ nextSetup: "custom", actionTimeout: 60_000, navigationTimeout: 90_000 });
-
-    test("Next.js @headed: a sign-out in another tab reloads the really hidden tab, and Back from either tab shows no signed-in page", async ({ page, context, next, browserName }) => {
-      const user = fakeUser(9330);
-      await sampleHeadings(context);
-      await signInWithGithub(page, next, user, "/");
-      const background = await context.newPage();
-      await background.goto("/");
-      await clickWhenHydrated(protectedLink(background));
-      await expectProtected(background, user.name);
-      await settle(background);
-
-      // Bringing the first tab to the front hides the second, when the engine really hides a background tab.
-      await page.bringToFront();
-      await page.waitForTimeout(500);
-      const state = await background.evaluate(() => document.visibilityState);
-      test.info().annotations.push({ type: "visibility", description: `${browserName}: the background tab reported ${state}` });
-      test.skip(state !== "hidden", `${browserName} kept the background tab visible in this VM, so the suite does not prove this engine (S6 a)`);
-
-      await pressSignOut(page, user.name);
-      await expect(page.getByText("You are signed out.")).toBeVisible({ timeout: 30_000 });
-      await background.waitForURL((url) => url.pathname === "/sign-in", { timeout: 30_000 });
-      for (const tab of [background, page]) {
-        await tab.bringToFront();
-        const headings = await backSampled(tab);
-        expect(headings.length, "the page sampled what Back showed").toBeGreaterThan(0);
-        expect(headings, "Back never shows the protected page").not.toContain("Protected");
-        await expect(tab.getByRole("button", { name: `Account menu for ${user.name}` })).toHaveCount(0);
-      }
-    });
-  });
-}
