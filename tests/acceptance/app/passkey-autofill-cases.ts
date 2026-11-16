@@ -32,16 +32,32 @@ interface Fixtures {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyTest = TestType<any, any>;
 
+interface PasskeyPost {
+  readonly path: "options" | "verify";
+  readonly body: string | null;
+  /** The page that sent it, for the failure message. */
+  readonly from: string;
+}
+
 /** The POSTs to signin/options and signin/verify the context's pages send, each with its body as text. */
-function passkeyPosts(context: BrowserContext): { readonly path: "options" | "verify"; readonly body: string | null }[] {
-  const seen: { path: "options" | "verify"; body: string | null }[] = [];
+function passkeyPosts(context: BrowserContext): PasskeyPost[] {
+  const seen: PasskeyPost[] = [];
   context.on("request", (request: Request) => {
     if (request.method() !== "POST") return;
     const { pathname } = new URL(request.url());
-    if (pathname.endsWith("/passkeys/signin/options")) seen.push({ path: "options", body: request.postData() });
-    else if (pathname.endsWith("/passkeys/signin/verify")) seen.push({ path: "verify", body: null });
+    const from = request.frame().url();
+    if (pathname.endsWith("/passkeys/signin/options")) seen.push({ path: "options", body: request.postData(), from });
+    else if (pathname.endsWith("/passkeys/signin/verify")) seen.push({ path: "verify", body: null, from });
   });
   return seen;
+}
+
+/** The posts as path and body, for comparing; the full list, with each page, is the failure message. */
+function expectPosts(seen: readonly PasskeyPost[], expected: readonly { readonly path: string; readonly body: string | null }[]): void {
+  expect(
+    seen.map(({ path, body }) => ({ path, body })),
+    JSON.stringify(seen),
+  ).toEqual(expected);
 }
 
 /** The one passkey the context's authenticator holds for localhost, its private key included. */
@@ -72,9 +88,8 @@ export function passkeyAutofillCases(test: AnyTest, label: string): void {
       await startPasskeySignUp(page, address);
       await proveWithCode(page, (await readMailbox(context, address)).code as string);
       await createPasskey(page, address);
-      const passkey = await heldPasskey(context);
       // The handle passkey sign-up made: 22 base64url characters, not the user's id.
-      expect(Buffer.from(passkey.userHandle, "base64url").toString("utf8")).toMatch(/^[A-Za-z0-9_-]{22}$/);
+      expect(Buffer.from((await heldPasskey(context)).userHandle, "base64url").toString("utf8")).toMatch(/^[A-Za-z0-9_-]{22}$/);
       await signOut(page, nameOf(address));
       expect(await hasSession(page)).toBe(false);
 
@@ -84,7 +99,7 @@ export function passkeyAutofillCases(test: AnyTest, label: string): void {
       await expect(accountMenuOf(page, address)).toBeVisible({ timeout: 30_000 });
       await settle(page);
       expect(await hasSession(page)).toBe(true);
-      expect(posts).toEqual([
+      expectPosts(posts, [
         { path: "options", body: CONDITIONAL },
         { path: "verify", body: null },
       ]);
@@ -100,13 +115,15 @@ export function passkeyAutofillCases(test: AnyTest, label: string): void {
       await otherPage.goto("/sign-in");
       await expect.poll(() => otherPosts.length, { timeout: 30_000 }).toBe(1);
       await settle(otherPage);
-      expect(otherPosts).toEqual([{ path: "options", body: CONDITIONAL }]);
+      expectPosts(otherPosts, [{ path: "options", body: CONDITIONAL }]);
       await expect(otherPage.locator("[data-evo-refusal]")).toHaveCount(0);
+      // Copied after its last use, so its signature counter is the one the server last saw.
+      const passkey = await heldPasskey(context);
       await other.credentials.create(passkey.rpId, passkey);
       await clickWhenHydrated(otherPage.getByRole("button", { name: "Sign in with a passkey" }));
       await expect(accountMenuOf(otherPage, address)).toBeVisible({ timeout: 30_000 });
       await settle(otherPage);
-      expect(otherPosts).toEqual([
+      expectPosts(otherPosts, [
         { path: "options", body: CONDITIONAL },
         { path: "options", body: null },
         { path: "verify", body: null },
