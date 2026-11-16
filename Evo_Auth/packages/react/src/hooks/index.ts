@@ -7,6 +7,8 @@ export { useUser, type UseUserResult, type UserAccount, type UserResource, type 
 export { RevokeError, useSessions, type SessionEntry, type UseSessionsResult } from "./useSessions.js";
 export { usePasskeys, type PasskeyActionResult, type UsePasskeysResult, type UserPasskey } from "./usePasskeys.js";
 export { useReverification, type UseReverificationOptions } from "./useReverification.js";
+export { useAuthTransitions, type UseAuthTransitionsOptions } from "./useAuthTransitions.js";
+export { isUnauthenticated, useForceRefresh } from "./freshSession.js";
 export {
   useOrganization,
   useOrganizationList,

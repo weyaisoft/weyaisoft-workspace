@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 347,
+  "revision": 354,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -45421,11 +45421,11 @@
     },
     {
       "id": "TST-0197",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Guides: the settings, the key, the limits, recovery, the exclusions and the step-up are written down",
       "description": "Review 16 sections 1, 6, 7, 9 and 11 name what the docs must say. It is read by the lead against the guides, like TST-0177; pnpm check:docs and pnpm check:snippets pass.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45543,11 +45543,26 @@
           "review_note": "Read IMP-0116 r6 (records pass 40): review 20 will rewrite the guides' lines about replacing the key and about backup codes; the built guides stand until IMP-0122. This item's own text is not affected; no change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/second-factor.md",
+          "check": "A read-only agent (Sonnet 5.5) read review 16 sections 1, 6, 7, 9 and 11 against the guides on main 6b238ffa on 16 November 2026 and listed 17 statements the docs must make: 16 met, in docs/second-factor.md, docs/react.md, docs/convex.md, docs/security-model.md, docs/email-password.md and docs/rotating-secrets.md, and one partial. The rows are the agent's reading; the lead checked the partial row and docs/server.md's line on init making the key.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/configuration.md",
+          "check": "The partial row: the secondFactor note still said replacing EVO_AUTH_SECOND_FACTOR_KEY makes every user set up their authenticator again, against REQ-0179 revision 4 and docs/second-factor.md. The lead corrected the sentence in this change and ran, in a fresh worktree after pnpm build: pnpm check:docs, pnpm check:snippets and pnpm check:links, each passing.",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 12 step 8 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Read against review 16 on 16 November 2026 by a read-only agent for the lead: 16 of 17 statements met; the one partial, a stale sentence in docs/configuration.md on replacing the second-factor key, corrected in the same change."
         }
       ],
       "steps": [
@@ -50941,14 +50956,14 @@
         {
           "id": "REQ-0216",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: the package this task builds."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0217",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0217 r1: the proxy."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0218",
@@ -50977,8 +50992,8 @@
         {
           "id": "REQ-0222",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0223",
@@ -50989,8 +51004,8 @@
         {
           "id": "REQ-0224",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0006",
@@ -51037,8 +51052,8 @@
         {
           "id": "ARC-0148",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0148 r1: createEvoAuth, proxy() and the route handlers."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0149",
@@ -51067,14 +51082,14 @@
         {
           "id": "ARC-0153",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0154",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0002",
@@ -51157,10 +51172,10 @@
     },
     {
       "id": "IMP-0124",
-      "revision": 4,
+      "revision": 5,
       "kind": "task",
       "title": "Review 19 step 2: Next.js with Convex: examples/nextjs-convex, the guide's Convex section and the server actions' first check",
-      "description": "Review 19 section 11 step 2 with section 12 and section 13 (S6 d, S7), for REQ-0222 to REQ-0224 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds the Convex half of ARC-0153 and the Convex and actions parts of ARC-0154. No mockup and no mockup step: the pages are the TanStack Convex example's pages in the approved look, shown to the owner as screenshots (TST-0238). Built so: (1) examples/nextjs-convex: a Next app with the same layout, proxy, route handler, AuthRefresh and pages as examples/nextjs-server (ARC-0153), ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ and the pages of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox), createEvoAuth's target being the deployment's HTTP actions origin, and one Convex query that reads the identity (the viewer's id). It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/nextjs.md. (3) The server actions' first check (section 12; section 13 S6 d), written first: tests/acceptance/app/nextjs-actions.spec.ts, whose first case is a server action called after the token has expired through useFreshSession, against examples/nextjs-server and then against examples/nextjs-convex, and which also shows what Next sends the client when an action returns { ok: false, error: \"unauthenticated\" } in a production build (Next masks a thrown error there, which is why the action returns the failure). If the first check finds that the package's requireAuthForAction or useFreshSession does not hold, the task stops that part and reports it with the evidence and a recommendation before changing the package. (4) a browser stack fixture for this example and its Convex backend beside tests/acceptance/app/nextjs-stack.ts, in its shape (review 19 section 15 A1), refusing with a message naming the port when that port is taken, and nextjs-signin.spec.ts and nextjs-session.spec.ts run against it too. Depends on: IMP-0123, which builds the package, the first example, the guide and the first two spec files. It changes no file that an open task of the username or rotation work changes, apart from tests/acceptance/exports/phase-1-exports.json only if the first check forces a package change, and playwright.config.ts and the Next stack and fixtures files that IMP-0123 adds. Paths it may change: examples/nextjs-convex/**, tests/acceptance/app/nextjs-actions.spec.ts, tests/acceptance/app/nextjs-shots.spec.ts, the Next stack and fixtures files IMP-0123 adds under tests/acceptance/app/, playwright.config.ts, package.json, pnpm-lock.yaml, docs/nextjs.md, scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row, and, only for a fix the first check finds and reports, packages/nextjs/** and examples/nextjs-server/**. Done when, each with --bail 1: in examples/nextjs-convex, pnpm test (the Convex query's test, TST-0237); pnpm test:nextjs test/server test/client only if the first check changed the package; pnpm check:deps. The task's browser spec files, tests/acceptance/app/nextjs-actions.spec.ts against both examples and tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts against examples/nextjs-convex, pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those three files, selecting each example's project), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0238, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (the work is well specified: an example repeating the first one and a spec file; a reading of the records, since the review gives the size and not the role). Review: normal. Tests it writes: TST-0236, TST-0237 and TST-0238. Review 19 sections 14 and 15, ruled after records pass 41: N1, this task's tests/acceptance/app/nextjs-actions.spec.ts holds the fuller set of server-action cases, while step 1's nextjs-session.spec.ts has the one case of an action pressed signed in and after expiry; N3, the example takes the page list of examples/tanstack-convex; N6, the builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over, and the three-engine run and the screenshots are the VM lane's under review 18 section 13's three conditions; N7, the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; A2, expiry in the browser cases is made by dropping the session cookie. Review 19 section 17 P5 (2026-11-16): the admin page is in scope from the start. examples/nextjs-convex gets app/admin/page.tsx rendering AdminPanel from @evo-auth/nextjs/admin (the entry IMP-0123 adds), with no requireAuth and no header link; admins: { userIds: [] } in its config with the TanStack comment; the README paragraph; the two CSS rules; and a Next-on-Convex browser spec that runs usernameAdminCases with the Convex stack's listAdmins.",
+      "description": "Review 19 section 11 step 2 with section 12 and section 13 (S6 d, S7), for REQ-0222 to REQ-0224 (BRN-0109; the author's confidence: complexity Medium, 85% after the spike). Builds the Convex half of ARC-0153 and the Convex and actions parts of ARC-0154. No mockup and no mockup step: the pages are the TanStack Convex example's pages in the approved look, shown to the owner as screenshots (TST-0238). Built so: (1) examples/nextjs-convex: a Next app with the same layout, proxy, route handler, AuthRefresh and pages as examples/nextjs-server (ARC-0153), ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ and the pages of examples/tanstack-convex (home, protected, profile, organisation, settings, admin, accept-invitation, sign-in, sign-up, the development mailbox), createEvoAuth's target being the deployment's HTTP actions origin, and one Convex query that reads the identity (the viewer's id). It runs against the local Convex backend on 127.0.0.1; no Convex login, account or cloud deployment (AGENTS.md). (2) The guide's Convex section in docs/nextjs.md. (3) The server actions' first check (section 12; section 13 S6 d), written first: tests/acceptance/app/nextjs-actions.spec.ts, whose first case is a server action called after the token has expired through useFreshSession, against examples/nextjs-server and then against examples/nextjs-convex, and which also shows what Next sends the client when an action returns { ok: false, error: \"unauthenticated\" } in a production build (Next masks a thrown error there, which is why the action returns the failure). If the first check finds that the package's requireAuthForAction or useFreshSession does not hold, the task stops that part and reports it with the evidence and a recommendation before changing the package. (4) a browser stack fixture for this example and its Convex backend beside tests/acceptance/app/nextjs-stack.ts, in its shape (review 19 section 15 A1), refusing with a message naming the port when that port is taken, and nextjs-signin.spec.ts and nextjs-session.spec.ts run against it too. Depends on: IMP-0123, which builds the package, the first example, the guide and the first two spec files. It changes no file that an open task of the username or rotation work changes, apart from tests/acceptance/exports/phase-1-exports.json only if the first check forces a package change, and playwright.config.ts and the Next stack and fixtures files that IMP-0123 adds. Paths it may change: examples/nextjs-convex/**, tests/acceptance/app/nextjs-actions.spec.ts, tests/acceptance/app/nextjs-shots.spec.ts, the Next stack and fixtures files IMP-0123 adds under tests/acceptance/app/, playwright.config.ts, package.json, pnpm-lock.yaml, docs/nextjs.md, scripts/check-dependencies.mjs and scripts/fixtures/dependencies/** only if the new example's dependencies need a row, packages/nextjs/src/server/create-evo-auth.ts, packages/nextjs/test/proxy/proxy.test.ts, packages/core/src/server/page-policy.ts, packages/core/test/server/page-policy.test.ts and CHANGELOG.md for review 19 section 18, and, only for a fix the first check finds and reports, packages/nextjs/** and examples/nextjs-server/**. Done when, each with --bail 1: in examples/nextjs-convex, pnpm test (the Convex query's test, TST-0237); pnpm test:nextjs test/server test/client only if the first check changed the package; pnpm test:core test/server/page-policy.test.ts; pnpm test:nextjs test/proxy; in examples/tanstack-convex, test/start/csp-build.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs; pnpm check:deps. The task's browser spec files, tests/acceptance/app/nextjs-actions.spec.ts against both examples and tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts against examples/nextjs-convex, pass in Chromium, Firefox and WebKit (pnpm exec playwright test with those three files, selecting each example's project), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. Screenshots of the example's pages in light and dark in three engines are taken in the VM and shown to the owner (TST-0238, tests/acceptance/app/nextjs-shots.spec.ts, not part of the automated suite). pnpm lint, pnpm check:docs and pnpm check:snippets pass. Never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (the work is well specified: an example repeating the first one and a spec file; a reading of the records, since the review gives the size and not the role). Review: normal, and security for its changes under packages/ (review 19 section 18 V9). Tests it writes: TST-0236, TST-0237 and TST-0238. Review 19 sections 14 and 15, ruled after records pass 41: N1, this task's tests/acceptance/app/nextjs-actions.spec.ts holds the fuller set of server-action cases, while step 1's nextjs-session.spec.ts has the one case of an action pressed signed in and after expiry; N3, the example takes the page list of examples/tanstack-convex; N6, the builder has a VM of its own for the example's builds and one Chromium run, closed at hand-over, and the three-engine run and the screenshots are the VM lane's under review 18 section 13's three conditions; N7, the example's scripts and every command the builder and the VM agent run set NEXT_TELEMETRY_DISABLED=1; A2, expiry in the browser cases is made by dropping the session cookie. Review 19 section 17 P5 (2026-11-16): the admin page is in scope from the start. examples/nextjs-convex gets app/admin/page.tsx rendering AdminPanel from @evo-auth/nextjs/admin (the entry IMP-0123 adds), with no requireAuth and no header link; admins: { userIds: [] } in its config with the TanStack comment; the README paragraph; the two CSS rules; and a Next-on-Convex browser spec that runs usernameAdminCases with the Convex stack's listAdmins. Review 19 section 18 (2026-11-16): the branch first joins main; the example's header rewrite (allowConvex) is replaced by createEvoAuth's policy.connectSrc, checked in core's pagePolicy; the CHANGELOG.md [Unreleased] line of V7; IMP-0129 merged first, so this task reruns the export check on the joined result; the full suite runs once in a VM before the merge because the lockfile changed (DEC-0011). It writes TST-0257 as well.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -51244,8 +51259,8 @@
         {
           "id": "REQ-0222",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "REQ-0223",
@@ -51256,20 +51271,20 @@
         {
           "id": "REQ-0224",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0153",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "ARC-0154",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "IMP-0123",
@@ -51295,6 +51310,10 @@
         {
           "revision": 4,
           "summary": "Review 19 section 17 P5: the author ruled the Convex Next example carries the admin page from the start"
+        },
+        {
+          "revision": 5,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ]
     },
@@ -51387,14 +51406,14 @@
         {
           "id": "REQ-0216",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0216 r1: the members and entries."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0217",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0217 r1: the proxy."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0223",
@@ -51937,8 +51956,8 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0218",
@@ -52232,8 +52251,8 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "IMP-0123",
@@ -52380,8 +52399,8 @@
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Checked against IMP-0124 revision 4: the admin page added by review 19 section 17 P5 has no server action, so this item's cases are unchanged"
+          "reviewed_revision": 5,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         }
       ],
       "evidence": [],
@@ -52398,10 +52417,10 @@
     },
     {
       "id": "TST-0237",
-      "revision": 3,
+      "revision": 4,
       "kind": "automated_test",
       "title": "Next.js with Convex: the sign-in and session browser cases against examples/nextjs-convex, and the Convex query that reads the identity",
-      "description": "Review 19 section 11 step 2 (REQ-0222, REQ-0224, ARC-0153, ARC-0154). In examples/nextjs-convex, a unit test of the Convex query that reads the identity on the local Convex test harness: signed in, it returns the viewer's id; signed out, it returns nothing. In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against the local Convex backend on 127.0.0.1 (no Convex login or cloud deployment): the cases of tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts that apply to this example, including an expired token on a full load and on a client-side navigation, with the Convex client reading the identity through ConvexProviderWithEvoAuth after each. Written by IMP-0124 in examples/nextjs-convex/test (the query) and by selecting the Convex example's project for the two spec files of IMP-0123, run as pnpm test in the example and pnpm exec playwright test with those two files, never the whole browser suite. Review 19 section 17 P5 (2026-11-16): also a Next-on-Convex spec that runs usernameAdminCases (tests/acceptance/app/usernames-admin-cases.ts) with the Convex stack's listAdmins, in the three engines, and in Chromium on a webpack production build.",
+      "description": "Review 19 section 11 step 2 (REQ-0222, REQ-0224, ARC-0153, ARC-0154). In examples/nextjs-convex, a unit test of the Convex query that reads the identity on the local Convex test harness: signed in, it returns the viewer's id; signed out, it returns nothing. In a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, in Chromium, Firefox and WebKit, against the local Convex backend on 127.0.0.1 (no Convex login or cloud deployment): the cases of tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts that apply to this example, including an expired token on a full load and on a client-side navigation, with the Convex client reading the identity through ConvexProviderWithEvoAuth after each. Written by IMP-0124 in examples/nextjs-convex/test (the query) and by selecting the Convex example's project for the two spec files of IMP-0123, run as pnpm test in the example and pnpm exec playwright test with those two files, never the whole browser suite. Review 19 section 17 P5 (2026-11-16): also a Next-on-Convex spec that runs usernameAdminCases (tests/acceptance/app/usernames-admin-cases.ts) with the Convex stack's listAdmins, in the three engines, and in Chromium on a webpack production build. Review 19 section 18 V10: the whoami browser case runs with the deployment's origins passed through createEvoAuth's policy.connectSrc, not a rewritten header; examples/nextjs-convex/test/csp.test.ts tests convexOrigins.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -52485,20 +52504,20 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "REQ-0224",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         },
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Brought in line with IMP-0124 revision 4: the admin page's browser cases are in this item (review 19 section 17 P5)"
+          "reviewed_revision": 5,
+          "review_note": "Changed in the same records pass, for review 19 section 18 (2026-11-16); read together."
         }
       ],
       "evidence": [],
@@ -52514,6 +52533,10 @@
         {
           "revision": 3,
           "summary": "Review 19 section 17 P5: the Convex Next example's admin page gets its browser cases"
+        },
+        {
+          "revision": 4,
+          "summary": "Review 19 section 18 (2026-11-16): the page policy's other origins come from createEvoAuth's policy.connectSrc, checked in core's pagePolicy."
         }
       ]
     },
@@ -52606,14 +52629,14 @@
         {
           "id": "REQ-0222",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
+          "reviewed_revision": 3,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "IMP-0124",
           "relation": "depends_on",
-          "reviewed_revision": 4,
-          "review_note": "Brought in line with IMP-0124 revision 4: the screenshots include /admin (review 19 section 17 P5)"
+          "reviewed_revision": 5,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         }
       ],
       "evidence": [],
@@ -52639,11 +52662,11 @@
     },
     {
       "id": "IMP-0125",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 22 slice 1: the shared pieces: pagePolicy, createNonce, signInLocation and the unauthenticated value into core, useAuthTransitions, isUnauthenticated and the forced-refresh step into @evo-auth/react, and @evo-auth/nextjs and the TanStack server example moved onto them",
       "description": "Review 22 section 5 slice 1 as section 7 (\"Shared pieces for slice 1\", F2, F4, F9) and section 8 (D5) correct it, for REQ-0227 and REQ-0233 (BRN-0110; the author's confidence 75% for the shared pieces, D5 85%). Builds ARC-0155 and ARC-0156. Why: the React Router package (IMP-0126) wraps these pieces, and without the move the Next.js package and the TanStack example would each keep a copy of them. No screen changes, so there is no mockup and no screenshot check. Built so: (1) core: pagePolicy(nonce, { scriptEval, inlineStyles, connectSrc? }), createNonce(), signInLocation(config, pathAndQuery) and the frozen unauthenticated value with its type, exported from the root beside PAGE_HEADERS, with new unit tests for each pagePolicy shape (ARC-0155). (2) @evo-auth/react: useAuthTransitions({ refresh }), isUnauthenticated(value) and the forced-refresh step, exported from its root (ARC-0156). (3) @evo-auth/nextjs: packages/nextjs/src/server/csp.ts deleted and pagePolicy and createNonce imported from core; packages/nextjs/src/marker.ts keeps only the address-bar strip; requireAuth's sign-in redirect uses signInLocation; AuthRefresh and useFreshSession become wrappers; the package's public names and behaviour do not change; the unit cases of the moved logic move from packages/nextjs/test/client into packages/react/test/hooks, and the wrappers keep their own cases. (4) examples/tanstack-server/src/lib/csp.server.ts calls pagePolicy, passing Vite's HMR socket origin in connectSrc in development (D5); its production policy text stays as it is. What holds the author's confidence down, for the builder: the Next.js package's names and its spec files must come out unchanged while its pieces move under it. Depends on: IMP-0123 (Next.js step 1), which adds packages/nextjs with csp.ts, marker.ts, AuthRefresh, useFreshSession and the provider's signingOut that this task moves; it is built from main once IMP-0123 has merged (review 22 sections 5 and 8). It shares tests/acceptance/exports/phase-1-exports.json and check-exports.mjs with any open task that adds export names; whichever merges second reruns the export check on the merged result. Paths it may change: packages/core/src/server/**, packages/core/src/index.ts, packages/core/test/server/**, packages/react/src/hooks/**, packages/react/src/index.ts, packages/react/test/hooks/**, packages/nextjs/**, examples/tanstack-server/src/lib/csp.server.ts, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/server; pnpm test:react test/hooks; pnpm test:nextjs test/client test/proxy test/server. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the new core and react names and the Next.js package's names unchanged. The Next.js spec files rerun once and pass in Chromium, Firefox and WebKit (pnpm exec playwright test tests/acceptance/app/nextjs-signin.spec.ts tests/acceptance/app/nextjs-session.spec.ts), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. pnpm lint passes. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as the line above says, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (moves of existing, tested logic to named places; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0239 and TST-0240. Rulings on records pass 42 (review 22 section 9). R9: examples/tanstack-convex/src/lib/csp.server.ts moves onto pagePolicy as well, so no third policy stays alive, and examples/tanstack-convex/test/start/csp-build.test.ts is rerun; both files join the paths it may change. R10: the nonce and policy cases of tests/acceptance/app/browser.spec.ts are rerun once on both stacks in a VM in Chromium, Firefox and WebKit, because the policy builder behind them changes.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52727,8 +52750,8 @@
         {
           "id": "REQ-0227",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The shared pieces."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "REQ-0233",
@@ -52739,8 +52762,8 @@
         {
           "id": "ARC-0155",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Core's pieces."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0156",
@@ -52773,9 +52796,19 @@
         {
           "revision": 3,
           "summary": "The spec author's rulings on the readings of records pass 42, 16 November 2026."
+        },
+        {
+          "revision": 4,
+          "summary": "Merged as f35dad2c on 16 Nov 2026 after one normal review round (Clean) and the three-engine VM run. As built: core exports pagePolicy, createNonce, signInLocation, UNAUTHENTICATED and the types Unauthenticated and PagePolicyOptions; @evo-auth/react exports useAuthTransitions, isUnauthenticated and useForceRefresh (the builder's name for the forced-refresh step, which the record does not name). browser.spec.ts runs on the Convex stack only, so R10's second stack was run as server-signin.spec.ts, the lead's reading."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/src/server/page-policy.ts",
+          "check": "On merge f35dad2c (pull request 207) the lead ran, in a fresh worktree of main: pnpm test:core test/server, 5 files 94 tests; pnpm test:react test/hooks, 11 files 266 tests; pnpm test:nextjs test/client test/proxy test/server, 4 files 49 tests; and, after pnpm build, check-exports: all passed. Reviewer A (Opus 5.5, normal size, one round, Clean) rebuilt the old policy text from main's code and found the Next.js production and development policies, the server example's production policy and the Convex example's production and development policies equal to pagePolicy's output, the server example's development policy differing only by ws://localhost:24678 (D5). A VM agent ran, on head f5cbb200 in a VM on the Ubuntu server, in Chromium, Firefox and WebKit: the nonce and policy cases of browser.spec.ts (3 passed in each), nextjs-signin.spec.ts and nextjs-session.spec.ts (17 passed in each) and server-signin.spec.ts (3 passed in each); each count includes the stack's one setup case. The lead did not rerun the reviewer's comparison or the VM runs.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0126",
@@ -52921,8 +52954,8 @@
         {
           "id": "ARC-0158",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The server entry."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "ARC-0159",
@@ -52945,8 +52978,8 @@
         {
           "id": "IMP-0125",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0125 as built (merge f35dad2c): the dependency is met. The package imports pagePolicy, createNonce, signInLocation and UNAUTHENTICATED from core and useAuthTransitions, isUnauthenticated and useForceRefresh from @evo-auth/react; nothing in IMP-0126's text changes."
         }
       ],
       "history": [
@@ -53097,11 +53130,11 @@
     },
     {
       "id": "TST-0239",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Core's shared page pieces: pagePolicy's shapes and switches, createNonce, signInLocation's marker removal and relative-only check, and the frozen unauthenticated value",
       "description": "Review 22 section 7 (F4, F9) and section 8 (D5) (REQ-0227, ARC-0155). Unit tests in packages/core/test/server: pagePolicy's production text equals the policy the TanStack server example and the Next.js package ship today, with no 'unsafe-inline' or 'unsafe-eval'; scriptEval adds 'unsafe-eval' to script-src only; inlineStyles adds 'unsafe-inline' to style-src only; connectSrc absent leaves connect-src 'self' and given adds exactly its sources after 'self'; the nonce appears once, in script-src. createNonce gives a fresh base64 value of 16 random bytes on each call. signInLocation removes the loop-guard marker from the redirect= value and keeps the other parameters and their order, gives no redirect= when validateRedirect with relativeOnly falls back, adds redirect= to a signInUrl that already has a query without letting a fragment take it, and handles an absolute signInUrl. The unauthenticated value is frozen and equals { ok: false, error: \"unauthenticated\" }. The export check lists the new names after pnpm build. Written by IMP-0125 in packages/core/test/server, run by pnpm test:core test/server with --bail 1, then pnpm build and node tests/acceptance/exports/check-exports.mjs.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -53185,14 +53218,14 @@
         {
           "id": "REQ-0227",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Core's half of the shared pieces."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "IMP-0125",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0125 as built (merge f35dad2c): the test is written and passes."
         }
       ],
       "history": [
@@ -53203,17 +53236,27 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0125 and passing on merge f35dad2c."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/server/page-policy.test.ts",
+          "check": "On merge f35dad2c the lead ran pnpm test:core test/server --bail 1 in a fresh worktree of main: 5 files, 94 tests passed (page-policy.test.ts and sign-in-location.test.ts among them).",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0240",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "@evo-auth/react's shared pieces and the Next.js wrappers: useAuthTransitions's decisions, isUnauthenticated, the forced-refresh step, and the Next.js package unchanged in its names and its browser cases",
       "description": "Review 22 sections 1 and 7 (F2, \"Shared pieces for slice 1\") (REQ-0227, REQ-0219, ARC-0156). React unit cases in packages/react/test/hooks, with visibility faked and refresh a spy: an identity change reloads; a move to signed out while hidden reloads and while visible calls refresh; an organisation change calls refresh; nothing happens while signingOut is true; the first render sets nothing off. isUnauthenticated accepts the unauthenticated value and refuses { ok: true } and other values. The forced-refresh step calls getToken({ force: true }) once. Package unit cases in packages/nextjs/test/client: AuthRefresh still calls router.refresh() and reload() as before and still strips the marker once per address; useFreshSession still retries once and returns the second answer; packages/nextjs/test/proxy and test/server pass with pagePolicy and signInLocation from core. The Next.js spec files tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts pass in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill. Written by IMP-0125 in packages/react/test/hooks and packages/nextjs/test/client, run by pnpm test:react test/hooks and pnpm test:nextjs test/client test/proxy test/server with --bail 1, and the two spec files rerun with pnpm exec playwright test.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -53297,14 +53340,14 @@
         {
           "id": "REQ-0227",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "React's half and the Next.js package's move."
+          "reviewed_revision": 2,
+          "review_note": "Read review 19 section 18 (2026-11-16) as the upstream item now carries it: extra origins reach the page policy through createEvoAuth's policy.connectSrc, checked in core. The section's author names the records it changes, and this is not one of them; nothing here changes."
         },
         {
           "id": "IMP-0125",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0125 as built (merge f35dad2c): the test is written and passes."
         }
       ],
       "history": [
@@ -53315,9 +53358,19 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0125 and passing on merge f35dad2c."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/hooks/useAuthTransitions.test.tsx",
+          "check": "On merge f35dad2c the lead ran, in a fresh worktree of main: pnpm test:react test/hooks --bail 1, 11 files 266 tests passed; pnpm test:nextjs test/client test/proxy test/server --bail 1, 4 files 49 tests passed; and check-exports after a build passed, with the Next.js package's names unchanged.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0241",
@@ -54393,11 +54446,11 @@
     },
     {
       "id": "IMP-0129",
-      "revision": 1,
+      "revision": 4,
       "kind": "task",
       "title": "Review 21 step 2: release gates: check:api and the wire snapshots, the extended CHANGELOG rule, release.mjs's dry run with the full-suite gate, VM leg and --verify-published, --tag-and-upload retired, and the package list read from the workspace",
-      "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export, a changed cookie or route, or an unrecorded full-suite run must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps 1 to 7 as Q7 replaces 4 and 7, step 4 accepting a recorded full-suite run on a commit whose diff to the release commit touches only the release records and writing the supported-versions rows from it; --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs records a run only from a clean tree. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. The local tag evo-auth/v<v> and a workspace_sync.py tag command that pushes it only with the owner's yes (Q5) are built here too (a reading of the records: the rulings do not place the tag command in a step, and this step retires --tag-and-upload). What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/run-gate.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/workspace_sync.py, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/gate/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, step 4's acceptance and refusal, step 5, --verify-published against a changed tarball, --tag-and-upload gone); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies or test/handler); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
-      "status": "accepted",
+      "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export, a changed cookie or route, or an unrecorded full-suite run must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps 1 to 7 as Q7 replaces 4 and 7, step 4 accepting a recorded full-suite run on a commit whose diff to the release commit touches only the release records and writing the supported-versions rows from it; --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs records a run only from a clean tree. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. scripts/release.mjs also gains --tag-check (ARC-0163), placed here by the tag ruling of 2026-11-16 in review 21, which replaces Q5's workspace_sync.py tag command and R19: it reads only, and nothing in this step makes or pushes a tag. What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/run-gate.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/gate/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, packages/core/src/tokens/** (only for the claims list Q18 names, kept apart from CLAIM_NAMES) and packages/core/test/tokens/** (both added on 16 November 2026: review round 1 found the o claim outside the wire snapshot, and the derived path list had left the list's home out), docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, step 4's acceptance and refusal, step 5, --verify-published against a changed tarball, --tag-and-upload gone, and --tag-check's refusals and printed commands decided by its pure function over the notes' commit, the ancestry result and the existing tags); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies, test/handler or test/tokens); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54499,8 +54552,8 @@
         {
           "id": "ARC-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The release gates."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 as ARC-0163 now carries it; this item's text is changed to match: --tag-check is built here and no sync command is."
         },
         {
           "id": "IMP-0123",
@@ -54513,9 +54566,27 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
+        },
+        {
+          "revision": 3,
+          "summary": "The paths gain packages/core/src/tokens/** and packages/core/test/tokens/** for Q18's claims list: security review round 1 (L2) found the o claim missing from the wire snapshot, which the list is needed to fix."
+        },
+        {
+          "revision": 4,
+          "summary": "Merged as 200b2b94 on 16 Nov 2026 after three security review rounds. As built: --tag-check reads the notes' line '- Tagged commit: <hash>'; --verify-published takes --registry for the VM leg; step 3 reads the previous release's snapshots at its tag when the clone has it and otherwise at the accepted run's commit (the builder's reading; issue 213 holds the edge case); scripts/check-snippets.mjs still lists the packages by hand, outside this task's paths."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "On merge 200b2b94 the lead ran, in a fresh worktree of main after pnpm build: check-exports, pnpm run release --self-test, pnpm check:schema, pnpm check:packed and pnpm check:docs, each passing, pnpm lint exit 0, and pnpm test:core test/cookies test/handler test/tokens, which failed on one test that pinned the core root's exports without IMP-0125's four names; with that pin and two more stale tests fixed in the same change, pnpm test:core passed (184 files). Three security review rounds on pull request 210: reviewer A fixed L1 (the declaration reader mis-split an interface whose type parameters hold braces, 04244a7d); reviewer B fixed L2 (the o claim was outside the wire snapshot: TOKEN_CLAIMS in packages/core/src/tokens/claims.ts, 3c2e38ab) and L4 (a route moved to another group was not reported, ec285006); reviewer A's third round was Clean. L3, L5, L6 and L7 are triage on issue 213. The implementor reported the VM leg: --verify-published against a local registry in a VM exited 0 on the tarballs as packed and 1 with one byte of the react tarball changed; the lead did not rerun it. The lead read scripts/release.mjs on the merge: it runs no git tag and no git push.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0130",
@@ -54631,8 +54702,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Both change check-packed-manifest.mjs and the release script."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the dependency is met; the package list is read from the workspace and --tag-and-upload is retired. Nothing in this item's text changes."
         }
       ],
       "history": [
@@ -54645,10 +54716,10 @@
     },
     {
       "id": "IMP-0131",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 21 step 3b: init --stack, devConsoleSender with its local-only rule, the registry install line, and the guides' bare npx lines fixed with check:docs refusing them",
-      "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
+      "description": "Review 21 build step 3b as the rulings give it (Q1, Q4, Q8 and A), for REQ-0237 and REQ-0240 (BRN-0111; the author's confidence 65%). Builds ARC-0165. Why: a first sign-in today needs a GitHub OAuth app, and six guide lines tell people to run a bare npx evo-auth that runs whoever owns the unscoped name. Built so: (1) init --stack tanstack-server|tanstack-convex|nextjs-server writing only files that do not exist, making the keys, writing every secret to .env.local, loading it with process.loadEnvFile in the files it generates, never editing an existing file, refusing without git or when the env file is not git-ignored, and for Convex setting the local deployment's variables; the Next.js stack once review 19 step 1 has merged. (2) devConsoleSender() exported from core, refused by validateConfig without cookies.devMode, refusing at send time unless the auth side is local and logging email.send_failed then, and named in the sender contract (Q4). (3) The install line from npm_config_user_agent, --from keeping the tarball and URL forms. (4) Q1: every guide line uses pnpm exec evo-auth or npx @evo-auth/core, and check:docs refuses npx evo-auth and npx evo-auth-server. What holds the author's confidence down, for the builder: whether process.loadEnvFile reaches the TanStack dev server, which decides whether init adds a new script, and whether npm_config_user_agent is set under pnpm exec. Depends on: IMP-0122 (key rotation), which also changes packages/core/src/cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md; built from main once it has merged. Paths it may change: packages/core/src/cli/**, packages/core/src/email/**, packages/core/src/config/definition.ts, packages/core/src/config/validate.ts, packages/core/src/index.ts, packages/core/test/cli/**, packages/core/test/email/**, packages/core/test/config/**, packages/core/test/handler/create-auth.test.ts (only its pinned list of the core root's exports, which devConsoleSender joins; added on 16 November 2026 after that pin was found failing on main for exports another task added without it, pitfalls.json), scripts/check-docs-drift.mjs, docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md, docs/command-line.md, docs/reference/**, docs/email.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/cli test/email test/config test/handler/create-auth.test.ts; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes with devConsoleSender; pnpm check:docs passes and refuses a bare npx line in its fixture; pnpm check:snippets and pnpm lint pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because of the sender's refusal outside a local auth side and the secrets init writes (the rulings' table). Tests it writes: TST-0254.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -54769,6 +54840,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The paths and the test line gain packages/core/test/handler/create-auth.test.ts, which pins the core root's exports: devConsoleSender is a new root export, and the pin sits outside the folders this task's test line named."
         }
       ],
       "evidence": []
@@ -54897,8 +54972,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "init --stack, which the pages run."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0131's change of 16 November 2026 (the pinned export test joins its paths and test line); nothing here changes."
         }
       ],
       "history": [
@@ -55016,8 +55091,8 @@
         {
           "id": "REQ-0239",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The owner's list it hands over."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "REQ-0240",
@@ -55034,8 +55109,8 @@
         {
           "id": "ARC-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The release gates it runs."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "ARC-0164",
@@ -55046,8 +55121,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The release gates."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the dependency is met; the dry run has its seven steps, the notes name the tagged commit and --tag-check reads it. Nothing in this item's text changes."
         },
         {
           "id": "IMP-0130",
@@ -55058,8 +55133,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "init --stack."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0131's change of 16 November 2026 (the pinned export test joins its paths and test line); nothing here changes."
         },
         {
           "id": "IMP-0132",
@@ -55267,11 +55342,11 @@
     },
     {
       "id": "TST-0251",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "check:api and the wire snapshots: a removed or re-kinded export, a changed declaration, each surface of Q18, and the CHANGELOG entry that must name each",
       "description": "Review 21 A1, A2 and Q10, Q18 (REQ-0235, ARC-0163). After pnpm build, node tests/acceptance/exports/check-exports.mjs compares each entry point's exported names, kinds and declaration text against the release snapshot: a removed export, a changed kind and a changed declaration are each found by a fixture; a changed declaration not named in the CHANGELOG.md entry refuses, and one named under ### Breaking changes with Upgrade: steps or under ### Changed as \"not breaking\" passes. The wire and surface snapshots each find a change in a fixture: a cookie's name, prefix, Path or SameSite; a route removed or moved; an error code removed or with a changed status; a setting removed or its default changed; a localization or admin key removed; a CSS custom property or class removed; an email template key, a required variable, a webhook event name and a claim removed. Written by IMP-0129 in tests/acceptance/exports and its fixtures, run by node tests/acceptance/exports/check-exports.mjs and pnpm run release --self-test.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55361,25 +55436,35 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 2."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the test is written and passes."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0129 and passing on merge 200b2b94."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/exports/check-exports.mjs",
+          "check": "On merge 200b2b94 the lead ran node tests/acceptance/exports/check-exports.mjs after pnpm build in a fresh worktree of main: 'the packages and every fixture behaved as required'. Reviewers showed the check failing on a removed o claim, on a route moved to another group with its check switched off, and on the generic-default-member-changed fixture without the L1 fix.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0252",
-      "revision": 1,
+      "revision": 3,
       "kind": "automated_test",
-      "title": "The release dry run's gates: the extended CHANGELOG rule, step 4's recorded full-suite run, version agreement, the notes, --verify-published, and --tag-and-upload gone",
-      "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses with no recorded full-suite run, refuses when a file outside the release records differs between the recorded run's commit and the release commit, and accepts when only tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots differ, writing the supported-versions rows from that run; run-gate.mjs refuses to record from a dirty tree; step 5 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
-      "status": "accepted",
+      "title": "The release dry run's gates: the extended CHANGELOG rule, step 4's recorded full-suite run, version agreement, the notes, --verify-published, --tag-and-upload gone, and the read-only tag check",
+      "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses with no recorded full-suite run, refuses when a file outside the release records differs between the recorded run's commit and the release commit, and accepts when only tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots differ, writing the supported-versions rows from that run; run-gate.mjs refuses to record from a dirty tree; step 5 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; --tag-check refuses a tagged commit that is not an ancestor of origin's main and a tag evo-auth/v<v> that names any other commit, and otherwise prints the commands still to run or reports that origin's tag names the tagged commit, with nothing tagged or pushed (the tag ruling of 2026-11-16 in review 21; that these cases belong to this test is a reading of the records, since the ruling names the self-test and not the test record); the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55469,17 +55554,31 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 2."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the test is written and passes."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0129 and passing on merge 200b2b94; the VM leg as the implementor reported it."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "On merge 200b2b94 the lead ran pnpm run release --self-test in a fresh worktree of main: 'release self-test: every fixture behaved as required'. The VM leg's --verify-published run is the implementor's report (exit 0 untampered, 1 with one byte changed, against a local registry in a VM); the lead did not rerun it.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0253",
@@ -55689,8 +55788,8 @@
         {
           "id": "IMP-0131",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 3b."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0131's change of 16 November 2026 (the pinned export test joins its paths and test line); nothing here changes."
         }
       ],
       "history": [
@@ -55920,8 +56019,8 @@
         {
           "id": "REQ-0239",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "The owner's list, prepared and handed over."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "IMP-0133",
@@ -55944,6 +56043,126 @@
         {
           "revision": 2,
           "summary": "Records pass 42: REQ-0240 gets the check that closes the order, so each review 21 ticket reads back with no untested requirement."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "TST-0257",
+      "revision": 1,
+      "kind": "automated_test",
+      "title": "The page policy's connect sources: core's check and the Next.js option",
+      "description": "Review 19 section 18 V10 (REQ-0216, REQ-0217, REQ-0227; ARC-0148, ARC-0155). Core, packages/core/test/server/page-policy.test.ts: https://a.convex.cloud, wss://a.convex.cloud, http://127.0.0.1:3210, ws://localhost:24678 and http://[::1]:3210 are accepted, in order after 'self', with every other directive equal to the policy made without them; refused, each with a TypeError and no policy: *, https:, data:, https://*.convex.cloud, 'self', 'unsafe-inline', https://a.com/, https://A.com, https://a.com:443, https://user@a.com, a non-string and a non-array; the case that must fail: https://a.com; script-src 'unsafe-inline' is refused. The package, packages/nextjs/test/proxy/proxy.test.ts: with connectSrc, the forwarded request's policy, the response's policy and the handshake 307's policy are the same string; its connect-src is 'self' then the two sources; every other directive equals the policy made without the option; the nonce in script-src equals x-nonce; createEvoAuth throws when called with the injected entry above, with policy: { scriptEval: true } and with policy: null. Written by IMP-0124, run with pnpm test:core test/server/page-policy.test.ts --bail 1 and pnpm test:nextjs test/proxy --bail 1.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0004",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0019",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0023",
+        "BRN-0024",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0027",
+        "BRN-0028",
+        "BRN-0029",
+        "BRN-0031",
+        "BRN-0032",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0037",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0084",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "REQ-0216",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Written for review 19 section 18 V10."
+        },
+        {
+          "id": "REQ-0217",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Written for review 19 section 18 V10."
+        },
+        {
+          "id": "REQ-0227",
+          "relation": "verifies",
+          "reviewed_revision": 2,
+          "review_note": "Written for review 19 section 18 V10."
+        },
+        {
+          "id": "IMP-0124",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "Written for review 19 section 18 V10."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added for review 19 section 18 (2026-11-16): the tests of the page policy's connect sources."
         }
       ],
       "evidence": []

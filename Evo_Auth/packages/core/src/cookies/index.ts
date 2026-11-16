@@ -142,11 +142,47 @@ export function loopGuardMarker(config: Pick<AuthConfig, "cookies">): LoopGuardM
   return Object.freeze({ name: `${config.cookies.prefix}_hs`, value: "1" });
 }
 
-// The attributes one cookie is written with. There is no Domain field, so no cookie can carry Domain.
+/**
+ * One row of the cookie table: a cookie this module writes, with what decides its name and attributes. The name is the
+ * name prefix (__Host- or __Secure-, none in the development cookie mode), then cookies.prefix, then the suffix. Path is
+ * "/" or the config's basePath. The table is the one source of the cookies' names and attributes: the writer below builds
+ * every cookie from it, and the release's wire snapshot reads it (review 21, Q18).
+ */
+export interface CookieRow {
+  /** The cookie's key: a member of CookieNames, or formuser for the form_post cookie. */
+  readonly key: string;
+  /** What follows cookies.prefix in the name. */
+  readonly suffix: string;
+  /** The name prefix outside the development cookie mode: host is __Host-, secure is __Secure-. */
+  readonly namePrefix: "host" | "secure";
+  /** The Path attribute: "/" or the config's basePath. */
+  readonly path: "/" | "basePath";
+  readonly httpOnly: boolean;
+  readonly sameSite: "Lax";
+}
+
+function cookieRow(key: string, suffix: string, namePrefix: CookieRow["namePrefix"], path: CookieRow["path"], httpOnly: boolean): CookieRow {
+  return Object.freeze({ key, suffix, namePrefix, path, httpOnly, sameSite: "Lax" });
+}
+
+/** Every cookie this module writes. No row has a Domain: there is no Domain field, so no cookie can carry Domain. */
+export const COOKIE_TABLE: readonly CookieRow[] = Object.freeze([
+  cookieRow("session", "_session", "host", "/", true),
+  cookieRow("refresh", "_refresh", "secure", "basePath", true),
+  cookieRow("uat", "_uat", "host", "/", false),
+  cookieRow("oauth", "_oauth", "host", "/", true),
+  cookieRow("passkey", "_passkey", "host", "/", true),
+  cookieRow("formuser", "_formuser", "host", "/", true),
+  cookieRow("email", "_email", "host", "/", true),
+  cookieRow("signin", "_signin", "host", "/", true),
+]);
+
+// The attributes one cookie is written with, from its row of COOKIE_TABLE.
 interface CookieSpec {
   readonly name: string;
   readonly path: string;
   readonly httpOnly: boolean;
+  readonly sameSite: CookieRow["sameSite"];
 }
 
 const OAUTH_MAX_AGE = 600;
@@ -220,25 +256,37 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
   // Only the boolean true selects the development cookie mode; any other value gives production names and Secure.
   const devMode = config.cookies.devMode === true;
   const secure = !devMode;
-  const host = devMode ? "" : "__Host-";
-  const securePrefix = devMode ? "" : "__Secure-";
+
+  // A cookie's spec from its row of COOKIE_TABLE.
+  const specOf = (key: string): CookieSpec => {
+    const row = COOKIE_TABLE.find((one) => one.key === key);
+    if (row === undefined) throw new TypeError(`cookies: the cookie table has no row ${key}`);
+    const namePrefix = devMode ? "" : row.namePrefix === "host" ? "__Host-" : "__Secure-";
+    return Object.freeze({
+      name: `${namePrefix}${prefix}${row.suffix}`,
+      path: row.path === "basePath" ? config.basePath : "/",
+      httpOnly: row.httpOnly,
+      sameSite: row.sameSite,
+    });
+  };
+  const session = specOf("session");
+  const refresh = specOf("refresh");
+  const uat = specOf("uat");
+  const oauthSpec = specOf("oauth");
+  const passkeySpec = specOf("passkey");
+  const formUserSpec = specOf("formuser");
+  const emailSpec = specOf("email");
+  const signinSpec = specOf("signin");
 
   const names: CookieNames = Object.freeze({
-    session: `${host}${prefix}_session`,
-    refresh: `${securePrefix}${prefix}_refresh`,
-    uat: `${host}${prefix}_uat`,
-    oauth: `${host}${prefix}_oauth`,
-    passkey: `${host}${prefix}_passkey`,
-    email: `${host}${prefix}_email`,
-    signin: `${host}${prefix}_signin`,
+    session: session.name,
+    refresh: refresh.name,
+    uat: uat.name,
+    oauth: oauthSpec.name,
+    passkey: passkeySpec.name,
+    email: emailSpec.name,
+    signin: signinSpec.name,
   });
-
-  const session: CookieSpec = { name: names.session, path: "/", httpOnly: true };
-  const refresh: CookieSpec = { name: names.refresh, path: config.basePath, httpOnly: true };
-  const uat: CookieSpec = { name: names.uat, path: "/", httpOnly: false };
-  const oauthSpec: CookieSpec = { name: names.oauth, path: "/", httpOnly: true };
-  const passkeySpec: CookieSpec = { name: names.passkey, path: "/", httpOnly: true };
-  const formUserSpec: CookieSpec = { name: `${host}${prefix}_formuser`, path: "/", httpOnly: true };
 
   /** The values a Cookie header gives the form_post cookie, in header order, compared by name as read() compares. */
   function formUserValues(header: string | null | undefined): string[] {
@@ -250,15 +298,13 @@ export function createCookies(config: AuthConfig): AuthCookieJar {
     }
     return found;
   }
-  const emailSpec: CookieSpec = { name: names.email, path: "/", httpOnly: true };
-  const signinSpec: CookieSpec = { name: names.signin, path: "/", httpOnly: true };
 
   // Values reaching here are checked or built by this module; clearing writes an empty value.
   function write(spec: CookieSpec, value: string, maxAge: number): string {
     let header = `${spec.name}=${value}; Max-Age=${maxAge}; Path=${spec.path}`;
     if (secure) header += "; Secure";
     if (spec.httpOnly) header += "; HttpOnly";
-    return `${header}; SameSite=Lax`;
+    return `${header}; SameSite=${spec.sameSite}`;
   }
 
   // Clearing repeats the cookie's name, Path and prefix rules with Max-Age=0.

@@ -9,7 +9,10 @@
 // and test scripts (the Convex example's, the server example's, then the Next.js example's), test:local-backend, test:browser, each example's build
 // (check:public reads every example's client bundle), and check:public last. The gate stops at the first failing step,
 // names it and exits 1; the steps after it do not start. When every step passes it appends the versions it ran on to
-// docs/tested-versions.json, the record docs/supported-versions.md is checked against.
+// docs/tested-versions.json, the record docs/supported-versions.md is checked against and the release's step 4 reads. It
+// records a run only from a clean tree: nothing uncommitted or untracked under this folder at the start or at the end,
+// and the same HEAD at both (review 21 A2, Q7), so the commit it names is what ran. A run on any other tree still runs
+// every step and gives the gate's own result; it is only not recorded, and the gate says why.
 //
 // Each step runs hidden, with this process's output. A step that is a package script runs through pnpm's own script, which
 // pnpm gives its children as npm_execpath, so the gate is run through pnpm (pnpm check:repo).
@@ -40,6 +43,7 @@ const FIXTURES = [
   ["placeholder-last", { ok: false, ran: ["first", "second", "check:public"], stoppedAt: "check:public" }],
   ["missing-script", { ok: false, ran: ["first", "absent"], stoppedAt: "absent" }],
 ];
+const RECORD_CASES = "record-cases.json";
 
 // The command that runs a package script: pnpm's own script under this Node. Null when the gate was not started by pnpm.
 function pnpmScript() {
@@ -101,9 +105,25 @@ function runSteps(steps, { cwd, log, stdio = "inherit" }) {
 
 // ---- the fixtures ----
 
+// The record rule's cases (scripts/fixtures/gate/record-cases.json): each a tree state before and after a passing run, and
+// the text its refusal must hold (null: recorded).
+function checkRecordCases() {
+  const cases = JSON.parse(readFileSync(join(fixtureRoot, RECORD_CASES), "utf8"));
+  for (const { name, before, after, refusal } of cases) {
+    const found = recordRefusal(before, after);
+    const ok = refusal === null ? found === null : found !== null && found.includes(refusal);
+    if (!ok) {
+      console.log(`  FAIL record case ${name}: ${found === null ? "the run is recorded" : `refused: ${found}`}; it must be ${refusal === null ? "recorded" : `refused with "${refusal}"`}`);
+      return false;
+    }
+    console.log(`  ok   record case ${name}: ${found === null ? "recorded" : `not recorded: ${found}`}`);
+  }
+  return true;
+}
+
 function checkFixtures() {
   let ok = true;
-  const known = new Set(FIXTURES.map(([name]) => name));
+  const known = new Set([...FIXTURES.map(([name]) => name), RECORD_CASES]);
   for (const entry of readdirSync(fixtureRoot)) {
     if (!known.has(entry)) {
       console.log(`  FAIL fixture ${entry}: it is not listed in this script`);
@@ -159,10 +179,38 @@ function browserVersion(name) {
   return browsers.find((browser) => browser.name === name)?.browserVersion ?? null;
 }
 
-// Appends this run to docs/tested-versions.json: the commit, the date and the version of each product it ran on.
-function recordRun(pnpm) {
-  const git = spawnSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8", windowsHide: true });
-  const commit = git.stdout.trim();
+// HEAD and whether this folder's tree is clean (nothing uncommitted, nothing untracked that git does not ignore).
+function treeState() {
+  const run = (args) => spawnSync("git", args, { cwd: root, encoding: "utf8", windowsHide: true });
+  const head = run(["rev-parse", "HEAD"]);
+  const status = run(["status", "--porcelain", "--untracked-files=all", "--", "."]);
+  return {
+    head: head.status === 0 ? head.stdout.trim() : null,
+    clean: status.status === 0 && status.stdout.trim() === "",
+  };
+}
+
+/**
+ * Why a passing run is not recorded, or null (review 21 A2, Q7): a run is recorded only from a clean tree, the same at the
+ * start and at the end, so the commit it names is exactly what ran. Pure: the caller reads git before and after.
+ */
+function recordRefusal(before, after) {
+  if (before.head === null || after.head === null) return "git names no commit";
+  if (!before.clean) return "the tree had uncommitted or untracked changes when the run started, so no commit is what ran; commit them and run it again";
+  if (!after.clean) return "the tree changed during the run (uncommitted or untracked changes at its end)";
+  if (before.head !== after.head) return `HEAD moved during the run, from ${before.head.slice(0, 12)} to ${after.head.slice(0, 12)}`;
+  return null;
+}
+
+// Appends this run to docs/tested-versions.json: the commit, the date and the version of each product it ran on. `before`
+// is the tree as the run started; the run is recorded only when recordRefusal finds nothing.
+function recordRun(pnpm, before) {
+  const refusal = recordRefusal(before, treeState());
+  if (refusal !== null) {
+    console.log(`[gate] every step passed, but the run is not recorded: ${refusal}`);
+    return false;
+  }
+  const commit = before.head;
   const now = new Date();
   const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const manifest = JSON.parse(readFileSync(join(dirname(pnpm), "..", "package.json"), "utf8"));
@@ -201,6 +249,8 @@ function main() {
   }
   console.log("[gate] the gate stops at a broken step (fixtures):");
   if (!checkFixtures() || !checkStepList()) return 1;
+  console.log("[gate] a passing run is recorded only from a clean tree (record cases):");
+  if (!checkRecordCases()) return 1;
   if (selfTestOnly) {
     console.log("[gate] the gate behaved as required on every fixture");
     return 0;
@@ -211,6 +261,8 @@ function main() {
     return 1;
   }
   const steps = realSteps(pnpm);
+  const before = treeState();
+  if (!before.clean) console.log("[gate] the tree has uncommitted or untracked changes: the steps run, but a passing run will not be recorded");
   const started = Date.now();
   const result = runSteps(steps, { cwd: root, log: (line) => console.log(line) });
   const minutes = ((Date.now() - started) / 60000).toFixed(1);
@@ -219,7 +271,7 @@ function main() {
     return 1;
   }
   console.log(`\n[gate] all ${steps.length} steps passed (${minutes} min)`);
-  recordRun(pnpm);
+  recordRun(pnpm, before);
   return 0;
 }
 

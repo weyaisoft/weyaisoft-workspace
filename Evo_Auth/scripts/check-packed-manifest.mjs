@@ -5,6 +5,11 @@
 //                                     each and the packed package.json of @evo-auth/convex, report what pnpm pack does to
 //                                     workspace: in peerDependencies (BRN-0044) and prove the check fails on every fixture
 //   pnpm run check:packed <fixture>   the same build, then check only one fixture directory from scripts/fixtures/packed
+//   node scripts/check-packed-manifest.mjs --clean
+//                                     remove each package's dist folder and build record, before check:packed's build
+//
+// The packages are read from the workspace (pnpm-workspace.yaml: every member that is not private), as the release
+// script reads them, so a new package is packed and checked with no list here to change.
 //
 // Run it through pnpm: it finds pnpm from npm_execpath and starts it without a shell, and refuses to run a pack without
 // it. A fixture run packs nothing, so `node scripts/check-packed-manifest.mjs <fixture>` also works.
@@ -16,18 +21,13 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { workspacePackages } from "../tests/acceptance/exports/surface.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "packed");
 const CORE = "@evo-auth/core";
-const PACKAGES = [
-  ["packages/core", CORE],
-  ["packages/convex", "@evo-auth/convex"],
-  ["packages/react", "@evo-auth/react"],
-  ["packages/server", "@evo-auth/server"],
-  ["packages/nextjs", "@evo-auth/nextjs"],
-];
-const NEEDS_CORE_PEER = new Set(["@evo-auth/convex", "@evo-auth/react", "@evo-auth/server", "@evo-auth/nextjs"]);
+// Every package but core peers core.
+const needsCorePeer = (name) => name !== CORE;
 const BANNED_SCRIPTS = ["prepare", "preinstall", "install", "postinstall"];
 const REAL_RANGE = /^[~^]?\d+\.(\d+|x)(\.(\d+|x))?$/;
 
@@ -77,7 +77,7 @@ function paxPath(data) {
   return null;
 }
 
-function readTar(buffer) {
+export function readTar(buffer) {
   const entries = [];
   let offset = 0;
   let longName = null;
@@ -198,7 +198,7 @@ function inspect(directory) {
     if (value.includes("workspace:")) faults.push(`workspace-string: ${path} is "${value}"`);
   });
 
-  if (NEEDS_CORE_PEER.has(name)) {
+  if (needsCorePeer(name)) {
     const peer = manifest.peerDependencies?.[CORE];
     if (peer === undefined) faults.push(`missing-core-peer: peerDependencies has no ${CORE}`);
     else if (typeof peer !== "string" || !REAL_RANGE.test(peer)) faults.push(`missing-core-peer: peerDependencies["${CORE}"] is "${peer}", not a real version range`);
@@ -267,6 +267,12 @@ function probeWorkspaceRewrite(workDir) {
 
 function main() {
   const argument = process.argv.slice(2).find((value) => value !== "--");
+  if (argument === "--clean") {
+    for (const [directory] of workspacePackages(root)) {
+      for (const file of ["dist", "tsconfig.tsbuildinfo"]) rmSync(join(root, directory, file), { recursive: true, force: true });
+    }
+    return;
+  }
   const workDir = mkdtempSync(join(tmpdir(), "evo-packed-"));
   let failed = false;
   try {
@@ -296,7 +302,7 @@ function checkEverything(workDir) {
   {
     pnpmScript();
     console.log("Packed packages:");
-    for (const [directory, expectedName] of PACKAGES) {
+    for (const [directory, expectedName] of workspacePackages(root)) {
       const packageDir = join(root, directory);
       const unpacked = packAndUnpack(packageDir, mkdtempSync(join(workDir, "pack-")));
       const result = inspect(unpacked);
@@ -339,4 +345,5 @@ function checkEverything(workDir) {
   return failed;
 }
 
-main();
+// Run only as a script: the release script imports readTar from here.
+if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

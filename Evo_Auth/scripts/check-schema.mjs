@@ -4,6 +4,9 @@
 //   pnpm check:schema                     compare the built component's tables with the released snapshot, then run every
 //                                         fixture under scripts/fixtures/schema/cases and require its stated outcome
 //   pnpm check:schema --write-snapshot    write scripts/fixtures/schema/released.json from the built component's tables
+//                                         (or, given a file after it, that file: the release's step 7 writes its own copy)
+//   pnpm check:schema --against <file>    compare the built component's tables with that snapshot only, without the
+//                                         fixtures (the release's step 3, against the previous release's snapshot)
 //
 // The tables are read from the built component (packages/convex/dist/component/schema.js), so run `pnpm build` first.
 // A snapshot is JSON: { "format": 1, "tables": { <table>: { "fields": { <field>: { "validator": <text>, "optional":
@@ -267,20 +270,31 @@ function checkFixtures() {
   return true;
 }
 
-async function writeSnapshot() {
+async function writeSnapshot(path = SNAPSHOT) {
   const current = await readBuiltSchema();
-  writeFileSync(SNAPSHOT, `${JSON.stringify(current, null, 2)}\n`);
-  console.log(`check-schema: wrote scripts/fixtures/schema/released.json (${tableCount(current)} tables)`);
+  writeFileSync(path, `${JSON.stringify(current, null, 2)}\n`);
+  console.log(`check-schema: wrote ${path === SNAPSHOT ? "scripts/fixtures/schema/released.json" : path} (${tableCount(current)} tables)`);
+}
+
+// The release's step 3 compares the built component with the snapshot of the previous release, which the release script
+// reads out of git into a file of its own: only that comparison runs, and no fixture.
+async function checkAgainst(path) {
+  const released = readSnapshotFile(path, path);
+  const current = await readBuiltSchema();
+  if (!report("packages/convex component", compare(released, current))) return false;
+  console.log(`  ok   packages/convex component: ${tableCount(current)} tables compatible with ${path} (${tableCount(released)} tables)`);
+  return true;
 }
 
 async function main() {
   const args = process.argv.slice(2).filter((value) => value !== "--");
   try {
-    if (args.length === 1 && args[0] === "--write-snapshot") {
-      await writeSnapshot();
+    if (args[0] === "--write-snapshot" && args.length <= 2) {
+      await writeSnapshot(args[1] === undefined ? SNAPSHOT : resolve(args[1]));
       return 0;
     }
-    if (args.length > 0) fail(`unknown argument ${args.join(" ")}; the only option is --write-snapshot`);
+    if (args[0] === "--against" && args.length === 2) return (await checkAgainst(resolve(args[1]))) ? 0 : 1;
+    if (args.length > 0) fail(`unknown argument ${args.join(" ")}; the options are --write-snapshot [<file>] and --against <snapshot file>`);
     console.log("Component schema against the released snapshot:");
     if (!(await checkRepository())) return 1;
     console.log("Fixtures (each must behave as stated):");
