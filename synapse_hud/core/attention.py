@@ -377,7 +377,7 @@ class Attention:
             f.update(status=status, closed_at=self.clock(), answer=answer)
             line = self._line(node, status, answer)
             if line is not None:
-                f["delivery"] = {"state": "pending"}
+                f["delivery"] = {"state": "pending", "line": line}  # Kept, so a restart still sends it (resend).
             try:
                 done = self.store.update(node["id"], {"fields": f}, node["revision"])
             except StaleRevision:
@@ -387,6 +387,15 @@ class Attention:
                     listener(done, line)
             return True
         return False
+
+    def resend(self):
+        """At start (service build), after the listeners are set: each line still pending is queued again, as the
+        overlay's delivery worker picks up the rows that still hold one; one whose send timed out asks first."""
+        for node in self.items():
+            d = node["fields"].get("delivery") or {}
+            if d.get("state") == "pending" and d.get("line"):
+                for listener in list(self.listeners):
+                    listener(node, d["line"], unsure=bool(d.get("unsure")))
 
     def _line(self, node, status, answer):
         f, words = node["fields"], self.words()
@@ -401,12 +410,19 @@ class Attention:
         return line
 
     def delivered(self, item_id, state, why=None):
-        """The providers' outcome for an item's line: sent, failed or dropped (held and unsure stay pending)."""
+        """The providers' outcome for an item's line: sent, failed or dropped; unsure (a send timed out) stays pending,
+        marked so whether it arrived is asked first, after a restart too (held stays pending as it is)."""
         for _ in range(3):
             node = self.item(item_id)
             if node is None:
                 return
-            d = {"state": state, "at": self.clock(), **({"why": str(why)[:300]} if why else {})}
+            old = node["fields"].get("delivery") or {}
+            if state == "unsure":
+                if old.get("state") != "pending" or old.get("unsure"):
+                    return
+                d = {**old, "unsure": True}
+            else:
+                d = {"state": state, "at": self.clock(), **({"why": str(why)[:300]} if why else {})}
             try:
                 self.store.update(node["id"], {"fields": {**node["fields"], "delivery": d}}, node["revision"])
                 return

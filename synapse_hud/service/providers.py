@@ -298,11 +298,12 @@ class Providers:
                 .replace("{ask_id}", ask_id))
         self._queue(ask_id, caller, asked["token"], record["id"], where[1], text)
 
-    def item_answered(self, item, line):
+    def item_answered(self, item, line, unsure=False):
         """the owner answered (or let expire) an attention item whose poster's identity claimed a thread when it posted
         (core/attention.py's listener): its line goes there once, as an ask's answer does, only while the token it was
         posted with is still the poster's live one (answer_to, when the owner set one, wins). Its outcome comes back to
-        the item through the outcome listeners (key item-<id>)."""
+        the item through the outcome listeners (key item-<id>), unsure included, so a line still pending is queued
+        again at the next start (Attention.resend; unsure: a send timed out, so whether it arrived is asked first)."""
         f = item["fields"]
         reply, key = f.get("reply") or {}, "item-" + item["id"].rpartition(".")[2]
         where = self.destination(item["owner"], reply, f.get("token_sha256"))
@@ -310,14 +311,14 @@ class Providers:
         if record is None or record["fields"]["answer_capability"] not in ANSWER:
             self._told(key, "dropped", "no thread to send it to: read it with attention_get")
             return
-        self._queue(key, item["owner"], f.get("token_sha256"), record["id"], where[1], line)
+        self._queue(key, item["owner"], f.get("token_sha256"), record["id"], where[1], line, unsure)
 
-    def _queue(self, key, caller, token, provider, target, text):
+    def _queue(self, key, caller, token, provider, target, text, unsure=False):
         with self.lock:
             if key in self.queue:
                 return
             self.queue[key] = {"caller": caller, "token": token, "provider": provider, "target": target,
-                               "text": text, "unsure": False, "due": self.clock()}
+                               "text": text, "unsure": unsure, "due": self.clock()}
         self.wake.set()
 
     def _told(self, key, outcome, why=None):
@@ -380,7 +381,7 @@ class Providers:
                     self.queue[ask_id].update(unsure=outcome == "unsure" or d["unsure"], due=self.clock() + recheck)
             self.emit({"ask_id": ask_id, "provider": d["provider"], "outcome": outcome,
                        **({"why": why} if why else {})})
-            if outcome in ("sent", "failed", "dropped"):
+            if outcome in ("sent", "failed", "dropped", "unsure"):
                 self._told(ask_id, outcome, why)
         return outcomes
 

@@ -53,6 +53,7 @@ def build(runtime, port=None, emit=lambda line: None):
         attention.listeners.append(providers.item_answered)  # the owner's answer line, to the poster's thread.
         providers.outcomes.append(lambda key, outcome, why: key.startswith("item-") and attention.delivered(
             key[len("item-"):], outcome, why))
+        attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, attention=attention,
                                          providers=providers), port=port, emit=emit, providers=providers)
         cameras.port = server.port

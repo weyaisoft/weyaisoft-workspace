@@ -314,6 +314,27 @@ class Panel(Base):
         self.press({"act": "answer", "item": note["id"], "n": 0, "label": "Yes"})
         self.assertEqual(self.providers.step(), {})
 
+    def test_a_line_still_pending_is_sent_after_a_restart(self):
+        """Synapse_Overlay keeps an answer line waiting to be sent with its item (attention_items.delivery), so a
+        restart before it went still sends it, once."""
+        tokens.issue(self.store, "in_t3", "agent")
+        ask = self.tools.call("agent:in_t3", "attention_post", {"kind": "ask", "title": "Go?", "choices": ["Yes"]},
+                              identity={"provider": "provider.t3", "target": "thread-1"},
+                              token=tokens.record_for(self.store, "agent:in_t3")["fields"]["token_sha256"])
+        self.press({"act": "show", "item": ask["id"]})
+        self.press({"act": "answer", "item": ask["id"], "n": 0, "label": "Yes"})  # The service stops before a step.
+        attention = Attention(self.store, clock=lambda: self.wall[0])  # The next start, as service.build wires it.
+        providers = Providers(self.store, self.perms, run=self.providers.run, environ={})
+        attention.listeners.append(providers.item_answered)
+        providers.outcomes.append(lambda key, outcome, why: attention.delivered(key[len("item-"):], outcome, why))
+        attention.resend()
+        self.assertEqual(providers.step(), {"item-" + ask["id"]: "sent"})
+        self.assertEqual([s for s in self.sent if s[0][:2] == ["thread", "send"]],
+                         [(["thread", "send", "thread-1", "-"], f"[Synapse] item {ask['id']}: Yes")])
+        self.assertEqual(attention.get("agent:in_t3", ask["id"])["delivery"]["state"], "sent")
+        attention.resend()
+        self.assertEqual(providers.step(), {})  # Sent: never again.
+
 
 class Bell(Base):
     def test_count_ring_quiet_hours_and_reduce_motion(self):

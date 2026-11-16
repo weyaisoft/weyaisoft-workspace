@@ -250,6 +250,15 @@
                 "why": {
                   "type": "string",
                   "maxLength": 300
+                },
+                "line": {
+                  "type": "string",
+                  "maxLength": 3000,
+                  "description": "While pending: the answer line still to be sent, kept so it is sent after a restart (Synapse_Overlay keeps its pending line with the item)."
+                },
+                "unsure": {
+                  "type": "boolean",
+                  "description": "While pending: a send timed out, so whether it arrived is asked before it is sent again."
                 }
               }
             }
