@@ -252,7 +252,7 @@ class WorkerTests(Base):
                          ["Synapse stopped; last colour kept", "Synapse stopped"])
 
     def test_a_layout_without_its_lights_switch_keeps_the_lights_colours(self):
-        """program_layouts._theme and Styles.set_skin(lights=False) / follow_lights (REQ-0054)."""
+        """program_layouts._theme and Styles.set_skin(lights=False) / follow_lights (archive REQ-0054)."""
         mine = layouts.save_new(self.store)
         layouts.set_theme(self.store, mine, "theme.nord")
         before = layouts.theme_in_use_id(self.store)
