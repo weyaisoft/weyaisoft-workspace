@@ -5,9 +5,9 @@
 // each kind it held. The store never sends a change set's text. It reads again whenever the store's world revision
 // moves, so a save shows at the top. Without a store it says the store's reason (cas.setting.no_store), and a failed
 // read says why.
-// Ticket 2782: each of the person's own entries that holds only setting values set and reset has an Undo button. Pressing
-// it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, and a refusal
-// shows its reason on that row. Others' entries, and entries holding anything else, have none. Before asking the store, it
+// Ticket 2782: each entry the store would let the person undo (their own, or an agent's: offersUndo) has an Undo button.
+// Pressing it asks the store to undo that entry (src/store.ts undoChangeSet); the undo is a new entry at the top, made by
+// the person, and a refusal shows its reason on that row. Other people's and the system's entries have none. Before asking the store, it
 // reads the values as of the revision before the entry and as of it, and refuses an undo that would newly hide a capsule
 // Hide can't (protected, or lifecycle.removable resolving false) with Hide's reason (src/rollback.tsx undoHideRefusal); a
 // failed read refuses it with the read's reason, and drawn without an image to check against it offers no Undo, so
@@ -67,13 +67,15 @@ export function historyRows(entries: readonly HistoryEntry[], word: Word): Histo
   })
 }
 
-// Whether an entry offers Undo to the profile: the person's own, holding setting values set or reset and nothing else
-// but person state, which the undo leaves as it is (BRN-0135: a command saves the person's suggestion uses with it).
-// The store's undo_change_set (crates/capsule-store/src/lib.rs) also undoes capsules and text, which the agent tool uses
-// (REQ-0004); History offers it for a person's value saves only. The store checks again when it is pressed.
-export const offersUndo = (entry: HistoryEntry, profile: string) => entry.made_by.kind === 'person' && entry.made_by.id === profile &&
-  entry.counts.set + entry.counts.reset > 0
-  && HISTORY_COUNTS.every(count => count === 'set' || count === 'reset' || count === 'state' || entry.counts[count] === 0)
+// Whether an entry offers Undo to the profile, as the store's undo_change_set (crates/capsule-store/src/lib.rs) lets a
+// person undo one: the person's own or any agent's (BRN-0147), changing capsules, text or setting values, with no themes,
+// setting catalogues or types, which it can't undo yet. Person state saved beside them stays as it is, so it neither
+// offers nor stops an Undo (BRN-0135). The store checks again when it is pressed, and refuses with its reason (a later
+// change to what it changed, say, or a lasting value, which the counts don't tell apart from person state).
+const UNDONE = ['put', 'delete', 'set', 'reset', 'text'] as const, NOT_UNDONE = ['themes', 'catalogues', 'types'] as const
+export const offersUndo = (entry: HistoryEntry, profile: string) =>
+  (entry.made_by.kind === 'person' ? entry.made_by.id === profile : entry.made_by.kind === 'agent')
+  && UNDONE.some(count => entry.counts[count] > 0) && NOT_UNDONE.every(count => entry.counts[count] === 0)
 
 // A History capsule's state that outlives a redraw: its last read, its rollback panel, and the element that had focus (by its
 // data-history-focus key), with whether focus should move there now.

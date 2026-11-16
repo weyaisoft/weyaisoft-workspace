@@ -939,6 +939,11 @@ document order, and `parent`, the drawn capsule it is drawn in or null) with the
 writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names
 must be unique, and so must box map names.
 
+Called from a test, `shots()` (exported) also takes `store: { origin, answer }`: every store call the page makes to
+`origin` goes to `answer(kind, path, args)` instead of a running store, which gives `{ value }` or `{ refused }`. With
+convex-test's store module behind `answer`, a page that reads and writes the store is shot without starting one (the
+page's live updates, a WebSocket, stay disconnected, so its capsules show as stale).
+
 Its build, Vite and Chrome's profile go in a `capsuleer-screenshot-run-<pid>-*` folder in the system temp folder
 (`temp-runs.mjs`), removed when it finishes, fails or is stopped with Ctrl+C. If the process is killed outright, the
 next start of `shots.mjs`, `screen-check.mjs` or an app test run removes the folder.

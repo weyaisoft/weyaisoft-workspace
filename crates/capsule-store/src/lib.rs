@@ -681,8 +681,9 @@ fn capsule_changed_at(log: &[(u64, Value)], id: &str, after: u64) -> Option<u64>
 fn text_written(log: &[(u64, Value)], locale: &str, key: &str, before: u64) -> Option<String> {
     log.iter().rev().filter(|(r, _)| *r < before).find_map(|(_, c)| c["text"][locale][key].as_str().map(String::from))
 }
-/// Undo (REQ-0046, ticket 2782; REQ-0004): the logged change set at `revision`, made by `maker` (a person by their
-/// profile, or an agent by its id), undone as one new change set named undo.<revision>, made by them, that puts back
+/// Undo (REQ-0046, ticket 2782; REQ-0004, BRN-0147): the logged change set at `revision`, undone by `maker` (a person by
+/// their profile, or an agent by its id): their own, or, for a person, any agent's, since each agent change can be undone
+/// from History. It is undone as one new change set named undo.<revision>, made by the one undoing it, that puts back
 /// what it changed. apply_change_set checks and saves it like any other, so it is a new revision in the log, which is
 /// never rewritten. A value set that replaced nothing becomes a reset of the value it wrote; one that replaced a stored
 /// revision, and a reset, become a set back to the value written at that revision, found in the log. A capsule it put
@@ -692,7 +693,7 @@ fn text_written(log: &[(u64, Value)], locale: &str, key: &str, before: u64) -> O
 /// person's folds, or the command bar's suggestion uses saved with each command) stays as it is: it is the person's own
 /// working state, not what the change made, and a count every later command moves would otherwise stop the undo of any
 /// command but the last (BRN-0135). It is refused, as a report like the compiler's and with nothing written, when the set
-/// isn't the maker's own, holds lasting values, themes, catalogues or types, changes only person state or nothing at all,
+/// isn't the maker's own (or, for a person, an agent's), holds lasting values, themes, catalogues or types, changes only person state or nothing at all,
 /// anything it wrote or removed has changed since, or what it replaced was written before the log began.
 pub fn undo_change_set(store: &mut impl Backend, revision: u64, maker: &Maker, meter: &mut impl Meter) -> Result<String,String> {
     let name = format!("undo.{revision}");
@@ -711,8 +712,9 @@ pub fn undo_change_set(store: &mut impl Backend, revision: u64, maker: &Maker, m
     // Text this revision added sits in a text document of its own, named as prepare names it.
     let own_text = |locale: &str| format!("{}@{revision}.text.{locale}", row.name);
     let made: Value = serde_json::from_str(&row.made_by).unwrap_or(Value::Null);
-    if made["kind"] != maker.kind.as_str() || made["id"] != profile {
-        return Err(refuse(format!("Revision {revision} isn't {profile}'s own change; only the one who made a change can undo it")));
+    let own = made["kind"] == maker.kind.as_str() && made["id"] == profile;
+    if !own && !(maker.kind == "person" && made["kind"] == "agent") {
+        return Err(refuse(format!("Revision {revision} isn't {profile}'s own change; only the one who made a change, or a person for an agent's, can undo it")));
     }
     let mut kinds: Vec<&str> = vec![];
     for (field, kind) in UNDO_REFUSES {

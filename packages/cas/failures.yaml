@@ -841,3 +841,11 @@ failures:
     what_failed: 'The agent''s builder skill (packages/agent, REQ-0007) could not say how a text names a placeholder in its own words: a text entry has no way to write a literal brace, so "a text''s {placeholder}" in the skill''s body_key text was refused as a placeholder naming no input port (TXT_PLACEHOLDER_PORT). The skill says it in words instead; the bind tool''s description, which is not text-table text, keeps the braces.'
     concerns: {schema: capsuleer-schemas/schemas/text.schema.json}
     status: open
+  - id: FAIL-0105
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The owner''s check TST-0003 failed at its step 5: the agent changed its own skill with set_text and History listed it as the agent''s, but offered no Undo, though BRN-0147 says each agent change can be undone. The store''s undo_change_set refused anyone but the change set''s own maker, so a person could not undo an agent''s change, and History offered Undo only on the person''s own value saves.'
+    concerns: {code: crates/capsule-store/src/lib.rs}
+    status: closed
+    fix: 'PR 861: undo_change_set lets a person undo any agent''s change set (an agent still only its own), with the same checks, as a change set made by the person; History offers Undo exactly where the store would (the person''s own or an agent''s, changing capsules, text or values and no themes, catalogues or types)'
+    test: {file: crates/capsule-store/tests/undo.rs, name: 'a_person_undoes_an_agents_change_and_it_shows_as_theirs'}

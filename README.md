@@ -146,8 +146,9 @@ the store's report of the change (its revision and intent, and what it made, del
 outputs. Only scripts in the Tools group run, one call at a time. A script with no call trigger, a name that isn't a
 tool name or no operation behind it, and an operation with no script, are left out; the server logs why and a call by
 that name says why. Every few seconds, and after each call, the server checks the world's tools and tells Claude Code
-when they changed (`notifications/tools/list_changed`), so a tool the agent rewrites or renames is listed afresh. The
-instructions are read when Claude Code connects: a changed skill reaches the agent at its next session.
+when they changed (`notifications/tools/list_changed`). Claude Code logs that notice, but the model keeps the tool
+descriptions and instructions it loaded when the session began, so a change to the agent's tools or skill reaches
+Claude Code in its next session, not the running one.
 
 The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 
@@ -192,7 +193,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   and `text.description`.
 - Each change is one change set made by the agent (`made_by` kind `agent`, id `claude`, or `CAS_AGENT_ID`) sent through
   the store's `apply_change_set`, and undo goes through `undo_change_set`; the compiler in the store decides. A refused
-  change comes back as the compiler's reasons and writes nothing. Changes show at once and are listed in History.
+  change comes back as the compiler's reasons and writes nothing. Changes show at once and are listed in History, where
+  the person using CAS can undo any of them: each agent change's row has Undo, which goes through the same
+  `undo_change_set` with the same checks (a later change to what it changed is refused, naming the revision to undo
+  first) and is listed as the person's own change.
 - The tool changes the blank world and nothing else unless told otherwise: `CAS_WORLD` (in `.mcp.json`'s `env`) names
   the world, `blank` by default or `cas` for CAS's own. It finds that world's store, started by `scripts/cas.py` or
   `scripts/dev_store.py` from this checkout, by the world its record says it holds; `CAS_DATA_DIR` names one data folder,
@@ -212,7 +216,7 @@ claude, holding a Skills group with the builder skill (how to build in a world w
 one script per operation above, each saying what it does and what each input means. Every world (CAS's, the blank world
 and the demo) takes it in as a seed set of its own after its other contents, with the Agent in its app root, hidden on
 every page; a store made before it existed takes it in at its next start. It is never refreshed, so what the agent
-changes in its own skill and tools is kept and can be undone from History, and `--export` leaves it out. To see it in
+changes in its own skill and tools is kept and can be undone from History (the Undo on that change's row), and `--export` leaves it out. To see it in
 CAS, open Map, search for Agent: its row is marked Hidden; zoom in for Skills and Tools, or Restore it to draw it in
 place. The agent tool runs these scripts and offers them as its tools (above).
 
