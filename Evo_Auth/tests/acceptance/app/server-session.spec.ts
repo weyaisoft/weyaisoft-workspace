@@ -62,6 +62,21 @@ test.describe("server: the session", () => {
     await expect.poll(() => tokenStatus(page).catch(() => -1)).toBe(401);
   });
 
+  test("server: Sign out on the protected page lands on afterSignOutUrl, not on the sign-in page", async ({ page, server }) => {
+    // The protected page renders RedirectToSignIn. It holds off while this tab's own sign-out navigates (signingOut), so
+    // the provider's navigation to afterSignOutUrl ("/", the default) is the one the tab ends on (review 19 section 15 A5).
+    const user = fakeUser(9205);
+    await signInWith(page, server, user, "GitHub", "/protected");
+    const documents: string[] = [];
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents.push(new URL(request.url()).pathname);
+    });
+    await signOutHere(page, user);
+    expect(new URL(page.url()).pathname).toBe("/");
+    expect(new URL(page.url()).search).toBe("");
+    expect(documents, "no document request went to the sign-in page").not.toContain("/sign-in");
+  });
+
   test("server: replaying a refresh value already used revokes the session", async ({ page, context, server }) => {
     const user = fakeUser(9203);
     await signInWith(page, server, user);

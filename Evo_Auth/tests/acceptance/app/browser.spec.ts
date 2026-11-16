@@ -351,6 +351,8 @@ test("sign-in completes through the fake GitHub with form-action 'self' in the p
   const user = fakeUser(6007);
   const response = await page.goto("/sign-in");
   expect(response?.headers()["content-security-policy"]).toContain("form-action 'self'");
+  // signIn navigates again at once; the first load finishes first, or WebKit reports the module load it cuts short.
+  await settle(page);
   await signIn(page, stack, user);
   expect(stack.fake.authorizeRequests.at(-1)?.redirectUri).toBe(`${stack.origin}/auth/github/callback`);
 });

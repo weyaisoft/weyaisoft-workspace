@@ -72,7 +72,8 @@ export async function refusedWith(page: Page, typed: string, password: string): 
   await toUsernameStep(page, typed);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("alert")).toHaveText(USERNAME_REFUSED, { timeout: 30_000 });
+  // The card's own refusal: a Next.js app has a second role="alert" element, its route announcer.
+  await expect(page.getByRole("alert").and(page.locator("[data-evo-refusal]"))).toHaveText(USERNAME_REFUSED, { timeout: 30_000 });
   expect(await hasSession(page)).toBe(false);
 }
 

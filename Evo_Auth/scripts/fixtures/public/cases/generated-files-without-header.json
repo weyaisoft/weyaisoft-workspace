@@ -2,6 +2,7 @@
   "files": {
     "examples/app/convex/_generated/api.js": "export const api = {};\n",
     "examples/app/src/routeTree.gen.ts": "export const routeTree = {};\n",
-    "packages/convex/src/component/_generated/api.ts": "export const api = {};\n"
+    "packages/convex/src/component/_generated/api.ts": "export const api = {};\n",
+    "examples/app/next-env.d.ts": "/// <reference types=\"next\" />\n"
   }
 }

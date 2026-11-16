@@ -5,8 +5,8 @@
 //                      one after another, and stop at the first one that fails
 //
 // The steps, in order: build, lint, check:lint, check:packed, check:docs, check:links, check:deps, the export surface check,
-// check:snippets, check:schema, check:versions, the core, convex, react and server suites, each example's typecheck and test
-// scripts (the Convex example's, then the server example's), test:local-backend, test:browser, each example's build
+// check:snippets, check:schema, check:versions, the core, convex, react, server and nextjs suites, each example's typecheck
+// and test scripts (the Convex example's, the server example's, then the Next.js example's), test:local-backend, test:browser, each example's build
 // (check:public reads every example's client bundle), and check:public last. The gate stops at the first failing step,
 // names it and exits 1; the steps after it do not start. When every step passes it appends the versions it ran on to
 // docs/tested-versions.json, the record docs/supported-versions.md is checked against.
@@ -29,6 +29,7 @@ const fixtureRoot = join(root, "scripts", "fixtures", "gate");
 const EXAMPLES = [
   { name: "evo-auth-example-tanstack-convex", label: "Convex example" },
   { name: "evo-auth-example-tanstack-server", label: "server example" },
+  { name: "evo-auth-example-nextjs-server", label: "Next.js example" },
 ];
 
 // Each fixture: directory name, whether the gate passes, the steps that run, and where it stops (null when it passes).
@@ -66,6 +67,7 @@ function realSteps(pnpm) {
     script("test:convex"),
     script("test:react"),
     script("test:server"),
+    script("test:nextjs"),
     ...filtered("typecheck"),
     ...filtered("test"),
     script("test:local-backend"),

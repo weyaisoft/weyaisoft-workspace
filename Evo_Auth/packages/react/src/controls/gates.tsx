@@ -34,12 +34,13 @@ export function AuthLoading({ children }: GateProps): ReactNode {
 /**
  * Renders nothing. Once the provider has loaded and nobody is signed in, it sends the browser to signInUrl, once, with
  * redirect set to the current path and query (no fragment) when that is a relative path the redirect rule accepts, and
- * with no redirect parameter when it is not. The address is kept nowhere.
+ * with no redirect parameter when it is not. The address is kept nowhere. While this tab's own signOut() is navigating
+ * to afterSignOutUrl (signingOut), it does nothing, so that navigation is not replaced (ARC-0151).
  */
 export function RedirectToSignIn(): ReactNode {
-  const { isLoaded, isSignedIn, publicConfig } = useAuthContext();
+  const { isLoaded, isSignedIn, signingOut, publicConfig } = useAuthContext();
   const sent = useRef(false);
-  const due = isLoaded && !isSignedIn;
+  const due = isLoaded && !isSignedIn && !signingOut;
   const { signInUrl } = publicConfig;
   useEffect(() => {
     if (!due || sent.current) return;
