@@ -190,6 +190,25 @@ export interface ServerStack {
    */
   removeSecondFactor(userId: string): Promise<string>;
   /**
+   * Starts a rotation of the second-factor key as an operator does (REQ-0210, docs/rotating-secrets.md): the app's
+   * evo-auth-server gets EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS set to the key's value and a new EVO_AUTH_SECOND_FACTOR_KEY,
+   * and is restarted on them.
+   */
+  rotateSecondFactorKey(): Promise<void>;
+  /**
+   * Runs evo-auth-server second-factor reseal in the copy's folder, with the server's environment, as an operator would
+   * (REQ-0212). Resolves with its exit code and its output, scrubbed.
+   */
+  resealSecondFactors(): Promise<{ readonly code: number; readonly output: string }>;
+  /** Ends the rotation: removes EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS and restarts the app's evo-auth-server. */
+  dropPreviousSecondFactorKey(): Promise<void>;
+  /**
+   * Test-only: which key each stored value of the user's second factor opens under, the secret first and then each
+   * backup code: "current", "previous" or "neither". Read from the server's database file and opened here with the keys
+   * the stack made; no value leaves the stack.
+   */
+  secondFactorKeysOf(userId: string): Promise<string[]>;
+  /**
    * Test-only: deletes every row of the app's evo-auth-server rateLimits table, so the next case starts with no request
    * counted against any bucket, as it would alone on a new stack. Every case reaches the app from 127.0.0.1, so without
    * it each bucket counted per client address (email_sign_up allows 10 sign-ups an hour) is shared by all of a worker's
@@ -215,6 +234,29 @@ interface Part {
   server: ManagedServer | undefined;
   /** Whether it reached ready since the last confirmed stop, so its port must close. */
   ready: boolean;
+}
+
+/**
+ * The AES key core derives from a second-factor key: HKDF-SHA-256 with the salt evo-auth and the label
+ * evo-auth/v1/second-factor-secret. Written here with WebCrypto, so the stack reads which key a value is under without
+ * reaching into core's internals.
+ */
+async function secondFactorAesKey(key: string): Promise<CryptoKey> {
+  const text = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", Buffer.from(key, "base64url"), "HKDF", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: text.encode("evo-auth"), info: text.encode("evo-auth/v1/second-factor-secret") }, base, 256);
+  return crypto.subtle.importKey("raw", bits, "AES-GCM", false, ["decrypt"]);
+}
+
+/** Whether a sealed value (12-byte IV, then ciphertext and tag, base64url) opens under `key` with this seal name. */
+async function opensUnder(key: CryptoKey, sealName: string, sealed: string): Promise<boolean> {
+  const bytes = Buffer.from(sealed, "base64url");
+  try {
+    await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12), additionalData: new TextEncoder().encode(sealName) }, key, bytes.subarray(12));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** How long a restarted server keeps trying while the stopped one's runner lease (30 s) has not expired. */
@@ -331,7 +373,7 @@ export async function startServerStack(): Promise<ServerStack> {
         copy: copy.path,
         hubFolder: hubFolder.path,
         app: shared,
-        auth: {
+        auth: <Record<string, string>>{
           ...shared,
           EVO_AUTH_SECRET: appEnvironment.variables["EVO_AUTH_SECRET"] ?? "",
           EVO_AUTH_SIGNING_KEY: appEnvironment.variables["EVO_AUTH_SIGNING_KEY"] ?? "",
@@ -406,6 +448,23 @@ export async function startServerStack(): Promise<ServerStack> {
       return Math.round((Date.now() - began) / 100) / 10;
     }
 
+    /** Sets or removes one of the app's evo-auth-server variables, for its next start. */
+    function setAuthVariable(name: string, value: string | undefined): void {
+      if (value === undefined) delete variables.auth[name];
+      else variables.auth[name] = keep(value);
+      auth.options = { ...(auth.options as StartOptions), env: serverEnvironment(variables.auth) };
+    }
+
+    /** Runs evo-auth-server with these arguments in the copy's folder and the server's environment. */
+    function runServerCommand(args: readonly string[]): Promise<{ code: number; output: string }> {
+      return new Promise((resolve) => {
+        execFile(process.execPath, [SERVER_BIN, ...args], { cwd: variables.copy, env: serverEnvironment(variables.auth), windowsHide: true, timeout: 120_000 }, (error, stdout, stderr) => {
+          const code = error === null ? 0 : typeof error.code === "number" ? error.code : -1;
+          resolve({ code, output: scrub(`${stdout}${stderr}`) });
+        });
+      });
+    }
+
     return {
       origin: SERVER_APP_ORIGIN,
       github,
@@ -431,6 +490,39 @@ export async function startServerStack(): Promise<ServerStack> {
             },
           );
         });
+      },
+      async rotateSecondFactorKey() {
+        setAuthVariable("EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS", variables.auth["EVO_AUTH_SECOND_FACTOR_KEY"]);
+        setAuthVariable("EVO_AUTH_SECOND_FACTOR_KEY", newSecondFactorKey());
+        await restart();
+      },
+      resealSecondFactors: () => runServerCommand(["second-factor", "reseal"]),
+      async dropPreviousSecondFactorKey() {
+        setAuthVariable("EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS", undefined);
+        await restart();
+      },
+      async secondFactorKeysOf(userId) {
+        const database = new DatabaseSync(join(variables.copy, "data", "evo-auth.sqlite"), { timeout: 10_000, readOnly: true });
+        let doc: { secretSealed: string; backupCodeHashes: string[] };
+        try {
+          const row = database.prepare('SELECT "doc" FROM "secondFactors" WHERE "userId" = ?').get(userId) as { doc: string } | undefined;
+          if (row === undefined) throw new Error("the user has no second factor");
+          doc = JSON.parse(row.doc) as typeof doc;
+        } finally {
+          database.close();
+        }
+        const keys: [string, CryptoKey][] = [];
+        for (const [label, name] of [["current", "EVO_AUTH_SECOND_FACTOR_KEY"], ["previous", "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS"]] as const) {
+          const value = variables.auth[name];
+          if (value !== undefined) keys.push([label, await secondFactorAesKey(value)]);
+        }
+        const under = async (sealName: string, sealed: string): Promise<string> => {
+          for (const [label, key] of keys) if (await opensUnder(key, sealName, sealed)) return label;
+          return "neither";
+        };
+        const found = [await under("second-factor-secret", doc.secretSealed)];
+        for (const code of doc.backupCodeHashes) found.push(await under("evo-auth backup code", code));
+        return found;
       },
       restartAuthServer: () => restart(),
       clearRateLimits() {
