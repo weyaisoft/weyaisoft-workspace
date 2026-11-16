@@ -49,6 +49,8 @@ const APPROVED_DEV = new Set([
   "@playwright/test",
   "oxlint",
   "@types/node",
+  // The QR decoder core's second-factor tests read their own codes back with (ARC-0113, the spike IMP-0109).
+  "jsqr",
 ]);
 // REQ-0048: "example app only".
 const FRAMEWORK = ["@tanstack/react-start", "@tanstack/react-router", "vite", "@vitejs/plugin-react"];

@@ -347,3 +347,21 @@ Side notes, as measured: the proxy sees `rsc`, `next-router-prefetch`, `next-rou
 **S7. No change to the two steps, their order or their review sizes.** Step 1 (still at security review) gains: S1's `signingOut` member in `@evo-auth/react` with its unit cases; S2's strip, with the marker removed from `redirect=`; S3's guide note; and the browser cases from S1, S6(b) and S6(c). 90%.
 
 Complexity: Medium · Confidence: 85%. Every behaviour step 1 rests on is now measured on 16.4.6, and the rest are cases inside step 1's own tests.
+
+## 14. The readings of records pass 41, ruled (2026-11-16)
+
+Records pass 41 wrote review 19 into the planning records (BRN-0109, REQ-0216 to REQ-0224, ARC-0147 to ARC-0154, IMP-0123 and IMP-0124, TST-0229 to TST-0238). The lead put seven of its readings and two questions of the lead's own to the author, who checked N2 and N5 against main `a614feb0`. Where this section and the records' text disagree, this section wins until the records are brought in line.
+
+- **N1. Step 1 gets one browser case for the server action.** Step 1 builds `requireAuthForAction()`, `useFreshSession` and the example's protected action, with their unit tests. `nextjs-session.spec.ts` gets one browser case that presses that action twice: once while signed in, and once after the token has expired (the hook refreshes once and the action then succeeds). Step 2's `nextjs-actions.spec.ts` holds the fuller set and its first check, on the server example and then on Convex.
+- **N2. IMP-0123 is built beside IMP-0119, from main.** It needs nothing of IMP-0119's code: `signingOut` lives in `manager.ts`, `types.ts` and `useAuth.ts`, and reads no username field. The Next example's pages render the same components as main. Whichever merges second reruns `pnpm test:react test/provider test/hooks` and the export check on the joined result. The `depends_on` link becomes that sentence.
+- **N3.** Each Next example takes the page list of its own TanStack counterpart.
+- **N4.** `docs/supported-versions.md` gets no Next.js row in step 1; the page gets a sentence outside the table naming Next.js 16.4 and later with the App Router. The row comes from review 21's release gates.
+- **N5. `signingOut` is set in exactly one place, and three spec files are rerun, not one.**
+  - It's set only in the provider's `signOut()`, the one call that navigates to `afterSignOutUrl`.
+  - It stays false on every other path into a signed-out state, and in particular for "Sign out everywhere": `browser.spec.ts:334` shows that path settles in place with no navigation. If the flag were set there, `AuthRefresh` would skip its refresh, and a Next page would keep showing server-rendered data.
+  - A unit case covers this: "Sign out everywhere" leaves `signingOut` false.
+  - The files rerun once with step 1's own specs: `signout.spec.ts`; `browser.spec.ts`, for the "Sign out everywhere" case; `unlink-signs-out.spec.ts`. `passkeys.spec.ts` and `second-provider.spec.ts` click Sign out only as a step on the path `signout.spec.ts` covers, so they aren't rerun. No hub spec clicks sign-out.
+- **N6. The builder has a VM of its own** (the fleet-vm skill) for `next build`, `next start` and one Chromium run of its two spec files, so the hand-over isn't blind, and closes it at hand-over. The three-engine run, the headed run for a real hidden tab (section 13 S6 a) and the screenshots stay with the VM agent after the hand-over, under review 18 section 13's three conditions: in particular, the VM agent may fix a spec's selectors or set-up but never weakens an assertion.
+- **N7. Next's telemetry.** The example's scripts and every command the builder and the VM agent run set `NEXT_TELEMETRY_DISABLED=1`. The guide names both ways a developer turns it off: `NEXT_TELEMETRY_DISABLED=1`, and `next telemetry disable`. The package itself never sets it for a developer's app.
+
+Confidence: 88%.
