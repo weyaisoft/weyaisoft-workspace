@@ -4,7 +4,8 @@
 // - screenshot: the running world at a given size, through app/shots.mjs, the repo's screenshot tool.
 // - positions: CAS's own box map (window.capsuleBoxes, app/src/App.tsx), saved by shots.mjs's boxes step beside the
 //   shot: each drawn capsule's box, centre and corners, the capsule it sits inside, and which of the capsules beside
-//   it (inside the same capsule) it is left of, above and overlapping, by app/src/relation.ts's measure.
+//   it (inside the same capsule) it is left of, above and overlapping, and how far it is from each, by
+//   app/src/relation.ts's measure.
 // - tree: what is inside what, from the store's image (app_image), with each capsule's id, type, name and own settings.
 //
 // Load it through tools.ts (which imports it for TOOLS) before importing it directly, as the two import each other.
@@ -54,7 +55,8 @@ const roundPoint = (p: { x: number; y: number }) => ({ x: round(p.x), y: round(p
  * Each capsule's place in the box map: its box, centre and corners in px from the page's top left, the capsule it is
  * inside (the drawn capsule CAS draws it in, as the box map says: where its placement put it, and still there when it
  * is scrolled or spills out of that capsule's box), and which capsules inside the same one it is left of, above and
- * overlapping. `only` keeps the entries for those capsules; the relations still count every capsule beside them.
+ * overlapping, and how far it is from each of them (px between their nearest points, 0 when they touch or overlap).
+ * `only` keeps the entries for those capsules; the relations still count every capsule beside them.
  */
 export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }, only?: string[]) {
   const boxes = map.boxes, titles = titlesOf(image), inside = boxes.map(entry => entry.parent ?? null)
@@ -75,6 +77,7 @@ export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }
       left_of: against.filter(a => a.r.left_of).map(a => a.id),
       above: against.filter(a => a.r.above).map(a => a.id),
       overlapping: against.filter(a => a.r.overlapping).map(a => a.id),
+      distance: Object.fromEntries(against.map(a => [a.id, round(Number(a.r.distance))])),
     }]
   })
   return { screen: map.screen, capsules: entries, ...(missing.length ? { not_drawn: missing } : {}) }
@@ -158,7 +161,7 @@ export const SIGHT_TOOLS: { name: string; description: string; inputSchema: Json
     description: 'A screenshot of the running world at a given window size, as CAS draws it now. Returns the PNG\'s path; read it to see it.',
     inputSchema: { type: 'object', properties: { size: sizeArg, name: nameArg } } },
   { name: 'positions', run: positionsTool,
-    description: 'Where each drawn capsule is, from CAS\'s own box map at a given window size: its box, centre and corners in px from the page\'s top left, the capsule it is inside, and which capsules inside the same one it is left of, above and overlapping. Also takes a screenshot of the same moment.',
+    description: 'Where each drawn capsule is, from CAS\'s own box map at a given window size: its box, centre and corners in px from the page\'s top left, the capsule it is inside, and which capsules inside the same one it is left of, above and overlapping, with its distance in px from each (0 when they touch or overlap). Also takes a screenshot of the same moment.',
     inputSchema: { type: 'object', properties: { size: sizeArg, name: nameArg,
       capsules: { type: 'array', items: { type: 'string' }, description: 'Only these capsules\' entries (default: every drawn capsule).' } } } },
   { name: 'tree', run: treeTool,

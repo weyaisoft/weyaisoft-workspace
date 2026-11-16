@@ -37,6 +37,11 @@ test('positions gives each capsule its box, the capsule it is inside and how it 
   expect(at['blank.app-1']).toMatchObject({ box: { x: 517.81, y: 446.25, width: 300, height: 200 }, centre: { x: 667.81, y: 546.25 },
     corners: { bottomRight: { x: 817.81, y: 646.25 } }, inside: 'blank.main', left_of: ['blank.app-2'], above: [], overlapping: [] })
   expect(at['blank.app-2']).toMatchObject({ inside: 'blank.main', left_of: [], above: [], overlapping: [] })
+  // How far apart: the gap between the two apps' nearest edges, the same both ways.
+  const gap = at['blank.app-2'].box.x - (at['blank.app-1'].box.x + at['blank.app-1'].box.width)
+  expect(gap).toBeGreaterThan(0)
+  expect(at['blank.app-1'].distance['blank.app-2']).toBeCloseTo(gap, 2)
+  expect(at['blank.app-2'].distance['blank.app-1']).toBeCloseTo(gap, 2)
   expect(at['blank.main']).toMatchObject({ inside: 'blank.first', left_of: [], above: [] })
   // The two apps, side by side, are centred across main.
   const across = (at['blank.app-1'].box.x + at['blank.app-2'].box.x + at['blank.app-2'].box.width) / 2

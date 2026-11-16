@@ -184,8 +184,8 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   returned, and is cut out of any reason the store gives. Every reply names the world it changed.
 - The agent sees what it built: `screenshot` takes the running world at a window size (`1440x900` by default) and
   returns the PNG's path; `positions` reads CAS's own box map at that size: each drawn capsule's box, centre and
-  corners in px, the capsule it is drawn inside, and which capsules inside the same one it is left of, above and
-  overlapping; `tree` lists what is inside what from the store's image, with each capsule's id, type, name, host and
+  corners in px, the capsule it is drawn inside, which capsules inside the same one it is left of, above and
+  overlapping, and its distance in px from each of them (0 when they touch or overlap); `tree` lists what is inside what from the store's image, with each capsule's id, type, name, host and
   own settings. Screenshots and positions open the app `scripts/cas.py` started beside that store, through
   `app/shots.mjs`, and keep their PNGs and box maps in `temp/agent-shots/`.
 
