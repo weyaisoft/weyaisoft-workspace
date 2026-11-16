@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -68,6 +68,8 @@ export async function options(argv, cwd = process.cwd()) {
         throw Error(`${visit.name}: button goes on a click step and is left, right or middle: ${JSON.stringify(step)}`)
       if (kind[0] === 'boxes' && !NAME.test(step.boxes)) throw Error(`${visit.name}: box map names are letters, digits, - _ or .`)
       if (kind[0] === 'resize') step.resize = size(step.resize)
+      if (kind[0] === 'drag' && !(Array.isArray(step.by) && step.by.length === 2 && step.by.every(Number.isFinite)))
+        throw Error(`${visit.name}: a drag step needs by, the pixels to move across and down: [0, 40]`)
     }
     const shots = visit.steps.filter(step => 'shot' in step).map(step => step.shot)
     if (!('shot' in (visit.steps.at(-1) ?? {}))) shots.push(visit.name)
@@ -93,6 +95,13 @@ async function step(page, entry, out, timeout) {
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
   else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
   else if ('resize' in entry) await page.setViewportSize(entry.resize)
+  else if ('drag' in entry) {
+    const box = await page.locator(entry.drag).first().boundingBox()
+    if (!box) throw Error(`drag: ${entry.drag} is not drawn`)
+    const x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y); await page.mouse.down()
+    await page.mouse.move(x + entry.by[0], y + entry.by[1], { steps: 6 }); await page.mouse.up()
+  }
   else return shoot(page, entry.shot, out, entry.fullPage)
 }
 

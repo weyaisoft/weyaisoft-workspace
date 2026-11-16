@@ -450,9 +450,9 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     event.preventDefault()
     dragged.current = false
     const across = bar.edge === 'left' || bar.edge === 'right', from = across ? event.clientX : event.clientY
-    // Ticket 2707: on a phone a top or bottom bar whose tabs wrap is drawn taller than its thickness (its least
-    // height), so a drag starts from the height drawn.
-    const drawn = frame.phone && !across ? (event.currentTarget as HTMLElement).closest('[data-capsule-id]')?.getBoundingClientRect().height : undefined
+    // Ticket 2707, issue 811: a top or bottom bar whose tabs wrap is drawn taller than its thickness (its least
+    // height), at any width, so a drag starts from the height drawn.
+    const drawn = !across ? (event.currentTarget as HTMLElement).closest('[data-capsule-id]')?.getBoundingClientRect().height : undefined
     const prior = frame.thickness[id] ?? bar.thickness, base = Math.max(prior, Math.round(drawn ?? 0))
     const sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
     let last = base
