@@ -410,6 +410,23 @@ console.log(JSON.stringify(drags));
 """)
         self.assertEqual(out, [["move"], []])
 
+    def test_a_scrolled_panel_keeps_its_scroll_when_the_page_draws_again(self):
+        """VM final/screens: a switch saved low down the scrolled Screens panel drew the page again and the panel went
+        back to its top, so a second click at the same spot hit another switch. Every panel drew that way."""
+        out = self._page("""
+const panel = {dataset: {node: "hud.screens.list"}};
+const list = (top) => ({className: "row", scrollTop: top, scrollLeft: 0, closest: () => panel});
+let shown = [list(0)];
+hud.querySelectorAll = () => shown;
+SynapseDraw.draw = (c, m) => { shown = [list(0)]; return {root: el()}; };  // Drawing makes new elements, unscrolled.
+const model = {view: {}, styles: {}, menus: {}};
+window.synapseHud.draw(model, 1);
+shown[0].scrollTop = 180;  // the owner scrolls the panel down.
+window.synapseHud.draw(Object.assign({}, model, {view: {edit: false}}), 2);  // A saved switch draws again.
+console.log(JSON.stringify(shown[0].scrollTop));
+""")
+        self.assertEqual(out, 180)
+
     def test_a_tooltip_goes_when_the_pointer_leaves_its_key_for_the_tooltip(self):
         """VM run 1: the Settings key's tooltip lay over the settings window's x and stayed while the pointer was on
         it (it went only when the pointer left the whole dock), so a click there missed the x."""
@@ -423,6 +440,7 @@ const handlers = {}, timers = new Map(), tips = []; let ids = 0;
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}};
 globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };

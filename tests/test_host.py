@@ -80,7 +80,7 @@ const sent = [], props = {};
 const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const f = JSON.parse(process.argv[2]);
 const hud = {style: {setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; }},
-  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493), querySelectorAll: () => []};
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 const dock = {style: {setProperty() {}}, getBoundingClientRect: box(f.x, f.y, 196, 44)};
@@ -124,6 +124,7 @@ const sent = [], props = {};
 const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const f = JSON.parse(process.argv[2]);
 const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 const dock = {style: {setProperty: (k, v) => { props[k] = v; }}, dataset: {}, getBoundingClientRect: box(f.x, f.y, 430, 300)};
@@ -263,6 +264,7 @@ class OverlayPlacement(unittest.TestCase):
 const sent = [], added = [];
 const box = (l, t, w, h) => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: () => box(0, 0, 853, 493)};
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 globalThis.getComputedStyle = () => ({borderLeftWidth: "1px", borderRightWidth: "1px"});
@@ -449,6 +451,7 @@ const sent = [], queries = [];
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener() {}});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}},
   matchMedia: (q) => { const m = {q, on: [], addEventListener: (t, f) => m.on.push(f),
@@ -613,6 +616,7 @@ const handlers = {}, timers = new Map(); let ids = 0, draws = 0;
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}};
 globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
@@ -1235,6 +1239,7 @@ const handlers = {}, docHandlers = {}, posts = [], draws = [];
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { docHandlers[t] = f; }};
 globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => posts.push(m)}}};
 globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};

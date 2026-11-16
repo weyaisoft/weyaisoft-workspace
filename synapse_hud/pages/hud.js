@@ -56,6 +56,24 @@
     ratio = {dpr: dpr, query: window.matchMedia("(resolution: " + dpr + "dppx)")};
     ratio.query.addEventListener("change", redraw);
   }
+  // Drawing replaces the page's elements, so a panel scrolled down (Settings, Services, Cameras, Screens, Layout, a long
+  // menu) went back to its top at every redraw, and a second click at the same spot hit another row. Each scrolled
+  // element is found again by the node it belongs to and its class, and keeps its scroll.
+  function scrollKey(el) { var n = el.closest("[data-node]"); return (n ? n.dataset.node : "") + "|" + el.className; }
+  function scrolls() {
+    var out = {};
+    hud.querySelectorAll("*").forEach(function (el) {
+      if (el.scrollTop || el.scrollLeft) out[scrollKey(el)] = [el.scrollTop, el.scrollLeft];
+    });
+    return out;
+  }
+  function rescroll(kept) {
+    if (!Object.keys(kept).length) return;
+    hud.querySelectorAll("*").forEach(function (el) {
+      var at = kept[scrollKey(el)];
+      if (at) { el.scrollTop = at[0]; el.scrollLeft = at[1]; delete kept[scrollKey(el)]; }
+    });
+  }
   function redraw() {
     if (!model) return;
     watchRatio();
@@ -70,6 +88,7 @@
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
     var keep = typing && typing.isConnected && typing.dataset.fid
       ? {fid: typing.dataset.fid, a: typing.selectionStart, b: typing.selectionEnd} : null;
+    var scrolled = scrolls();
     redrawing = true;
     var out;
     try { out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})); } finally { redrawing = false; }
@@ -92,6 +111,7 @@
       dock.style.setProperty("max-height", (f.room ? Math.min(f.max.height, f.room) : f.max.height) + "px");
     }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
+    rescroll(scrolled);
     var dpr = window.devicePixelRatio || 1;
     // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
     // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
