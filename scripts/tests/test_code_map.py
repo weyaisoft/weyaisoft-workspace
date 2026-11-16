@@ -5,12 +5,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # git_test_support, beside this file.
 import code_map
-from git_test_support import isolate_git_environment
+from git_test_support import isolate_git_environment, wait_until_settled
 
 
 class CodeMapTests(unittest.TestCase):
@@ -69,6 +72,63 @@ class CodeMapTests(unittest.TestCase):
         self.assertTrue(code_map.write(self.root)[2])
         self.assertIn('Sum ledger rows by month.', path.read_text(encoding='utf-8'))
 
+    def test_an_unchanged_project_reuses_the_saved_map_without_reading_a_file(self):
+        self.enterContext(patch.object(code_map, 'SETTLE_NS', 0))  # The fixture files were only just written.
+        path, count, rebuilt = code_map.refresh(self.root)
+        self.assertEqual((count, rebuilt), (9, True))
+        built = path.read_bytes()
+        real = code_map.describe
+        code_map.describe = lambda *args: self.fail('rebuilt an unchanged project')
+        try:
+            self.assertEqual(code_map.refresh(self.root), (path, 9, False))
+        finally:
+            code_map.describe = real
+        self.assertEqual(path.read_bytes(), built)
+        status = subprocess.run(['git', '-C', str(self.root), 'status', '--porcelain', '--untracked-files=all'],
+                                capture_output=True, text=True, check=True, creationflags=code_map.HIDDEN).stdout
+        self.assertNotIn(code_map.KEY_NAME, status)  # The saved key lives in Git's own folder, never in the project.
+
+    def test_a_changed_new_or_deleted_file_a_new_commit_or_an_edited_map_rebuilds_it(self):
+        def commit():
+            subprocess.run(['git', '-C', str(self.root), '-c', 'user.name=T', '-c', 'user.email=t@example.com',
+                            'commit', '-q', '--allow-empty', '-m', 'Next'], check=True, creationflags=code_map.HIDDEN)
+
+        ledger = self.root / 'tools/ledger.py'
+        changes = {
+            'changed, same size': lambda: ledger.write_text(ledger.read_text(encoding='utf-8').replace('Sum', 'Add'),
+                                                            encoding='utf-8', newline='\n'),
+            'new': lambda: (self.root / 'tools/extra.py').write_text('"""Extra rows."""\n', encoding='utf-8'),
+            'deleted': lambda: (self.root / 'tools/broken.py').unlink(),
+            'new commit': commit,
+            'map edited': lambda: (self.root / code_map.MAP_NAME).write_bytes(b'stale\n'),
+        }
+        self.enterContext(patch.object(code_map, 'SETTLE_NS', 0))  # Each change here is only just written.
+        code_map.refresh(self.root)
+        for name, change in changes.items():
+            with self.subTest(name):
+                change()
+                self.assertTrue(code_map.refresh(self.root)[2])
+                self.assertFalse(code_map.refresh(self.root)[2])
+        text = (self.root / code_map.MAP_NAME).read_text(encoding='utf-8')
+        self.assertIn('- tools/ledger.py: Add ledger rows.', text)
+        self.assertIn('- tools/extra.py: Extra rows.', text)
+        self.assertNotIn('tools/broken.py', text)
+        self.assertEqual(text, code_map.render(self.root)[0])  # The same map a full rebuild gives.
+
+    def test_a_file_modified_too_recently_to_tell_apart_is_checked_again(self):
+        ledger = self.root / 'tools/ledger.py'
+        later = time.time() + 3600  # Never settled while this test runs, however slowly.
+        os.utime(ledger, (later, later))
+        self.assertTrue(code_map.refresh(self.root)[2])
+        self.assertTrue(code_map.refresh(self.root)[2])  # A same-size write in the same clock tick could hide.
+        earlier = time.time() - 3600
+        for path in self.root.rglob('*'):
+            if '.git' not in path.parts and path.is_file():
+                os.utime(path, (earlier, earlier))
+        wait_until_settled(self.root)  # Outside Windows the change times are only now settling.
+        self.assertTrue(code_map.refresh(self.root)[2])
+        self.assertFalse(code_map.refresh(self.root)[2])
+
     def test_the_map_never_lists_itself(self):
         (self.root / '.gitignore').write_text('scratch/\n', encoding='utf-8')
         code_map.write(self.root)
@@ -121,10 +181,12 @@ class CodeMapTests(unittest.TestCase):
 
         code_map.subprocess.run = spy
         try:
-            code_map.git_files(self.root)
+            code_map.refresh(self.root)
         finally:
             code_map.subprocess.run = real
-        self.assertEqual(calls[0].get('creationflags'), getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        for call in calls:  # Hidden, and with no console input for anything to wait on.
+            self.assertEqual(call.get('creationflags'), getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+            self.assertEqual(call.get('stdin'), subprocess.DEVNULL)
 
 
 if __name__ == '__main__':

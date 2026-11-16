@@ -16,15 +16,25 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import session_brief
 import session_note
-from git_test_support import isolate_git_environment
+from git_test_support import isolate_git_environment, wait_until_settled
 
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+# Stands in for the PC's Fleet event log writer, which Fleet's PC setup installs: it keeps each call in a scratch file.
+FAKE_WRITER = '''import json, os
+def record(hook, event, decision, reason_code=None, reason=None, **options):
+    with open(os.environ['FAKE_FLEET_EVENTS'], 'a', encoding='utf-8') as stream:
+        stream.write(json.dumps([hook, event, decision, reason_code, options.get('detail')]) + '\\n')
+'''
 
 
 class GitCase(unittest.TestCase):
     def setUp(self):
         isolate_git_environment(self)
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        writer = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        (writer / 'fleet_events.py').write_text(FAKE_WRITER, encoding='utf-8')
+        self.events = writer / 'events.jsonl'
+        self.enterContext(patch.dict(os.environ, {'FLEET_MEMORY_HOME': str(writer), 'FAKE_FLEET_EVENTS': str(self.events)}))
         self.git('init', '-q', '-b', 'main')
         self.git('config', 'user.name', 'Test')
         self.git('config', 'user.email', 'test@example.com')
@@ -33,6 +43,11 @@ class GitCase(unittest.TestCase):
     def git(self, *args):
         return subprocess.run(['git', *args], cwd=self.root, check=True, capture_output=True, text=True,
                               creationflags=HIDDEN).stdout
+
+    def logged(self):
+        """[hook, event, decision, reason code, detail] for each event-log call a script made in a child process."""
+        return [json.loads(line) for line in self.events.read_text(encoding='utf-8').splitlines()] \
+            if self.events.is_file() else []
 
     def commit(self, name, message):
         (self.root / name).write_text(message + '\n', encoding='utf-8')
@@ -105,6 +120,8 @@ class SessionNoteTests(GitCase):
                                 text=True, creationflags=HIDDEN)
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
         self.assertTrue((self.root / '.fleet/last-session.md').is_file())
+        self.assertEqual(self.logged(), [['session-note', 'SessionEnd', 'recorded', 'note',
+                                          {'commits': None, 'uncommitted': 1}]])  # The untracked .gitignore.
 
     def test_a_byte_order_mark_from_a_powershell_pipe_is_accepted(self):
         self.commit('a.txt', 'Start')
@@ -154,14 +171,37 @@ class BriefTests(GitCase):
             def __init__(self, root, command, environment):
                 pass
 
-            def communicate(self, timeout=None):
-                waits.append(timeout)
+            def communicate(self):
                 return b'[]', b''
 
-        clock = iter([0.0, 0.0, 6.0])
-        with patch.object(session_brief, 'gh_process', Slow),                 patch.object(session_brief.time, 'monotonic', lambda: next(clock)):
+        def wait(call, timeout):
+            waits.append(timeout)
+            return 0, '[]', ''
+
+        clock = iter([0.0, 0.0, 2.0])
+        with patch.object(session_brief, 'gh_process', Slow), patch.object(session_brief.GhCall, 'wait', wait), \
+                patch.object(session_brief.time, 'monotonic', lambda: next(clock)):
             session_brief.github(self.root)
-        self.assertEqual(waits, [session_brief.GH_TIMEOUT, session_brief.GH_TIMEOUT - 6.0])
+        self.assertEqual(waits, [session_brief.GH_TIMEOUT, session_brief.GH_TIMEOUT - 2.0])
+
+    def test_a_long_gh_answer_is_read_while_the_local_steps_run(self):
+        # A pipe holds 4 KB on Windows: an answer longer than that, unread until the local steps end, kept gh
+        # waiting on its write past the deadline, and a gh that had answered in time was reported as no answer.
+        self.git('remote', 'add', 'origin', 'https://example.invalid/repo.git')
+        answer = json.dumps([{'number': n, 'title': 'x' * 200, 'headRefName': 'b'} for n in range(30)])
+        script = f'import sys, time\nsys.stdout.write({answer!r})\nsys.stdout.flush()\ntime.sleep(0.5)\n'
+
+        def long_gh(root, command, environment):
+            return subprocess.Popen([sys.executable, '-c', script], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                    stderr=subprocess.PIPE, creationflags=HIDDEN)
+
+        stats = {}
+        with patch.object(session_brief, 'gh_process', long_gh), patch.object(session_brief, 'GH_TIMEOUT', 2):
+            started = session_brief.github_start(self.root, stats)
+            time.sleep(2.5)  # The local steps, ending after the deadline.
+            lines = session_brief.github(self.root, started, stats)
+        self.assertEqual(stats['github'], 'listed', lines)
+        self.assertEqual(lines[0], 'Open pull requests (30):')
 
     def test_github_lists_open_pull_requests_and_issues(self):
         self.git('remote', 'add', 'origin', 'https://example.invalid/repo.git')
@@ -193,17 +233,16 @@ class BriefTests(GitCase):
             returncode = None
 
             def __init__(self, root, command, environment):
-                pass
+                self.killed = threading.Event()
 
-            def communicate(self, timeout=None):
-                if timeout is not None:
-                    raise subprocess.TimeoutExpired('gh', timeout)
+            def communicate(self):
+                self.killed.wait(30)
                 return b'', b''
 
             def kill(self):
-                pass
+                self.killed.set()
 
-        with patch.object(session_brief, 'gh_process', Offline):
+        with patch.object(session_brief, 'gh_process', Offline), patch.object(session_brief, 'GH_TIMEOUT', 0.2):
             lines = session_brief.github(self.root)
         self.assertEqual(len(lines), 1)
         self.assertIn('no answer', lines[0])
@@ -242,6 +281,172 @@ class BriefTests(GitCase):
         context = json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
         self.assertIn('Last session: no note yet.', context)
         self.assertIn('Code map not rebuilt (SyntaxError)', context)
+
+    def test_the_brief_runs_beside_older_edited_helpers_an_upgrade_kept(self):
+        # Adoption keeps a project's own edited session_note.py and code_map.py and still installs the new brief.
+        self.commit('a.txt', 'Start')
+        scripts = self.root / 'scripts'
+        shutil.copytree(ROOT / 'scripts', scripts, ignore=shutil.ignore_patterns('tests', '__pycache__'))
+        for name, old in (('session_note.py', 'def read_event(stats=None):'), ('code_map.py', 'def refresh(root):')):
+            text = (scripts / name).read_text(encoding='utf-8')
+            self.assertIn(old, text)
+            if name == 'session_note.py':  # The earlier read_event took no argument.
+                text = text.replace(old, 'def read_event():\n    stats = None')
+            else:  # The earlier code map had no refresh().
+                text = text.replace(old, 'def _retired_refresh(root):')
+            (scripts / name).write_text(text, encoding='utf-8')
+        environment = {k: v for k, v in os.environ.items() if k != 'FLEET_READ_ONLY'}
+        result = subprocess.run([sys.executable, '-B', str(scripts / 'session_brief.py'), '--root', str(self.root)],
+                                input='{"session_id": "kept"}', capture_output=True, text=True, env=environment,
+                                creationflags=HIDDEN)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        context = json.loads(result.stdout)['hookSpecificOutput']['additionalContext']
+        self.assertIn('it is rebuilt at each session start, never edited by hand.', context)
+        self.assertTrue((self.root / '.fleet/sessions/kept.json').is_file())
+        self.assertTrue((self.root / '.fleet/codemap.md').is_file())
+
+
+class BriefSpeedTests(GitCase):
+    """The brief does only the work a change calls for, and nothing outside the project can hold it."""
+
+    def setUp(self):
+        super().setUp()
+        home = Path(self.enterContext(tempfile.TemporaryDirectory()))  # The brief runs as a child: a scratch home.
+        (home / 'gitconfig').write_text('', encoding='utf-8')
+        self.enterContext(patch.dict(os.environ, {
+            'HOME': str(home), 'USERPROFILE': str(home), 'LOCALAPPDATA': str(home), 'APPDATA': str(home),
+            'GIT_CONFIG_GLOBAL': str(home / 'gitconfig'), 'GIT_CONFIG_NOSYSTEM': '1', 'GH_CONFIG_DIR': str(home)}))
+        self.scripts = self.root / 'scripts'
+        shutil.copytree(ROOT / 'scripts', self.scripts, ignore=shutil.ignore_patterns('tests', '__pycache__'))
+        with (self.root / '.gitignore').open('a', encoding='utf-8') as ignore:
+            ignore.write('/.fleet/codemap.md\n')
+        for number in range(300):
+            path = self.root / 'src' / f'part{number % 10}' / f'module{number}.py'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f'"""Module {number}."""\nfrom . import module{(number + 1) % 300}\n', encoding='utf-8')
+        earlier = time.time() - 3600  # Settled: written well before the brief looks at them.
+        for path in self.root.rglob('*'):
+            if '.git' not in path.parts:
+                os.utime(path, (earlier, earlier))
+        self.git('add', '-A')
+        self.git('commit', '-q', '-m', 'Start')
+        wait_until_settled(self.root)  # Outside Windows the change times are only now settling.
+
+    def brief_process(self, **options):
+        environment = {k: v for k, v in os.environ.items() if k != 'FLEET_READ_ONLY'}
+        return subprocess.Popen([sys.executable, '-B', str(self.scripts / 'session_brief.py'), '--root', str(self.root)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, creationflags=HIDDEN,
+                                **options)
+
+    def run_brief(self):
+        clock = time.perf_counter()
+        process = self.brief_process(stdin=subprocess.PIPE)
+        output, errors = process.communicate(b'{"session_id": "s"}', timeout=60)
+        self.assertEqual(process.returncode, 0, errors)
+        context = json.loads(output)['hookSpecificOutput']['additionalContext']
+        return context, self.logged()[-1][4], time.perf_counter() - clock
+
+    def test_an_unchanged_project_reuses_the_map_and_the_brief_is_fast(self):
+        first, built, _ = self.run_brief()
+        self.assertEqual(built['code_map'], 'rebuilt')
+        self.assertIn('it is rebuilt at each session start, never edited by hand.', first)
+        saved = (self.root / '.fleet/codemap.md').read_bytes()
+        context, detail, elapsed = self.run_brief()
+        self.assertEqual((detail['code_map'], detail['code_map_files']), ('reused', built['code_map_files']))
+        self.assertIn('it is checked at each session start and rebuilt when a file changes', context)
+        self.assertEqual((self.root / '.fleet/codemap.md').read_bytes(), saved)
+        self.assertLess(elapsed, 5, 'the brief took too long on an unchanged project')
+        import code_map
+        with patch.object(code_map, 'describe', side_effect=AssertionError('rebuilt an unchanged project')):
+            self.assertIn('checked at each session start', session_brief.code_map_line(self.root))
+        self.assertEqual(self.git('status', '--porcelain'), '')  # Nothing the brief keeps shows as a change.
+
+    def test_a_changed_new_or_deleted_file_or_a_new_commit_rebuilds_the_map(self):
+        self.run_brief()
+        module, added = self.root / 'src/part0/module0.py', self.root / 'src/added.py'
+        changes = [  # (name, the change, the file it writes)
+            ('changed, same size', lambda: module.write_text('"""Change 0."""\nfrom . import module1\n',
+                                                             encoding='utf-8'), module),
+            ('new', lambda: added.write_text('"""Added module."""\n', encoding='utf-8'), added),
+            ('deleted', lambda: (self.root / 'src/part1/module1.py').unlink(), None),
+            ('new commit', lambda: self.git('commit', '-q', '--allow-empty', '-m', 'Next'), None),
+        ]
+        for index, (name, change, written) in enumerate(changes):
+            with self.subTest(name):
+                self.assertEqual(self.run_brief()[1]['code_map'], 'reused')  # Settled before the change.
+                change()
+                if written:  # Settled at once, so only the change itself can tell this run to rebuild.
+                    when = time.time() - 7200 - 60 * index
+                    os.utime(written, (when, when))
+                    wait_until_settled(self.root)
+                context, detail, _ = self.run_brief()
+                self.assertEqual(detail['code_map'], 'rebuilt')
+                self.assertIn('it is rebuilt at each session start, never edited by hand.', context)
+        text = (self.root / '.fleet/codemap.md').read_text(encoding='utf-8')
+        self.assertIn('- src/part0/module0.py: Change 0.', text)
+        self.assertIn('- src/added.py: Added module.', text)
+        self.assertNotIn('src/part1/module1.py', text)
+
+    def test_a_remote_that_never_answers_does_not_hold_the_brief(self):
+        self.git('remote', 'add', 'origin', 'https://example.invalid/repo.git')
+        pids = Path(self.enterContext(tempfile.TemporaryDirectory())) / 'pids'
+        # A gh that never answers, and a process it started that keeps gh's output open after gh itself is stopped.
+        never = ('import subprocess, sys, time\n'
+                 'held = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], stdout=sys.stdout,'
+                 ' stderr=sys.stderr, stdin=subprocess.DEVNULL, creationflags=%d)\n'
+                 'open(sys.argv[1], "a").write(str(held.pid) + "\\n")\n'
+                 'time.sleep(60)\n' % HIDDEN)
+        started = []
+
+        def silent_gh(root, command, environment):
+            started.append(subprocess.Popen([sys.executable, '-c', never, str(pids)], stdin=subprocess.DEVNULL,
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, creationflags=HIDDEN))
+            return started[-1]
+
+        def stop_all():  # The holders first: closing a pipe a read is still waiting on would wait with it.
+            for process in started:
+                process.kill()
+            for pid in (pids.read_text().split() if pids.is_file() else []):
+                subprocess.run(['taskkill', '/F', '/PID', pid] if os.name == 'nt' else ['kill', '-9', pid],
+                               capture_output=True, stdin=subprocess.DEVNULL, creationflags=HIDDEN)
+            for process in started:
+                process.wait()
+                process.stdout.close()
+                process.stderr.close()
+
+        self.addCleanup(stop_all)
+        stats = {}
+        with patch.object(session_brief, 'gh_process', silent_gh), patch.object(session_brief, 'GH_TIMEOUT', 1):
+            clock = time.monotonic()
+            result = session_brief.brief(self.root, stats=stats)
+            elapsed = time.monotonic() - clock
+        self.assertIn('GitHub: gh gave no answer in 1 seconds (offline?); pull requests and issues not shown.', result)
+        self.assertEqual(stats['github'], 'timeout')
+        self.assertLess(elapsed, 10)  # Not the 60 seconds the held output would take.
+        self.assertTrue(all(process.poll() is not None for process in started))
+
+    def test_a_stdin_nobody_closes_does_not_hold_the_brief(self):
+        for written in (b'', b'{"session_id": "open"}'):
+            with self.subTest(written=written):
+                process = self.brief_process(stdin=subprocess.PIPE)
+                watchdog = threading.Timer(60, process.kill)
+                watchdog.start()
+                self.addCleanup(watchdog.cancel)
+                if written:
+                    process.stdin.write(written)
+                    process.stdin.flush()
+                output = process.stdout.read()  # Returns once the brief exits, its stdin still open.
+                process.wait()
+                process.stdin.close()
+                process.stderr.close()
+                self.assertEqual(process.returncode, 0)
+                self.assertEqual(json.loads(output)['hookSpecificOutput']['hookEventName'], 'SessionStart')
+                detail = self.logged()[-1][4]
+                if written:  # A whole event is taken at once, without waiting for the end of input.
+                    self.assertNotIn('stdin', detail)
+                    self.assertTrue((self.root / '.fleet/sessions/open.json').is_file())
+                else:
+                    self.assertEqual(detail['stdin'], 'timeout')
 
 
 class CleanupTests(GitCase):
@@ -301,6 +506,11 @@ class CleanupTests(GitCase):
         context = self.run_brief(self.scripts_copy())
         self.assertIn('Cleanup at session start removed 1 merged branch (merged-already).', context)
         self.assertEqual(self.branches(), {'main', 'feat/open'})
+        hook, event, decision, code, detail = self.logged()[-1]
+        self.assertEqual((hook, event, decision, code), ('session-brief', 'SessionStart', 'injected', 'brief'))
+        self.assertEqual((detail['cleanup'], detail['removed_branches'], detail['removed_worktrees'], detail['code_map']),
+                         ('done', 1, 0, 'rebuilt'))
+        self.assertNotIn('merged-already', json.dumps(self.logged()))  # Counts, not branch names.
 
     def test_nothing_that_housekeeping_would_keep_is_removed_and_the_brief_stays_silent(self):
         self.git('branch', 'eval/fixture')  # Merged, but a skill test fixture.
@@ -345,6 +555,7 @@ class CleanupTests(GitCase):
         context = self.run_brief(self.scripts_copy(), read_only=True)
         self.assertNotIn('Cleanup', context)
         self.assertEqual(self.branches(), before)
+        self.assertEqual(self.logged(), [])  # Read-only writes nothing, the event log included.
 
     def test_a_broken_or_missing_housekeeping_module_does_not_stop_the_brief(self):
         self.git('branch', 'merged-already')

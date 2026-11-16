@@ -1,6 +1,7 @@
 {
   "v": 1,
   "work": "running work as the lead: sub-agents, briefs, merges",
+  "for": "lead",
   "files": [],
   "commands": [],
   "tools": [],
