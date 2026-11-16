@@ -24,6 +24,8 @@ from synapse_hud.core.themes import use_theme
 from synapse_hud.service.tools import Refused, Tools
 
 LIST = "hud.lights.list"
+# The light list kind's shipped defaults: the routes' zone map, OpenRGB's port and LED count, the lights' timing.
+SHIPPED = json.loads((SEED / "kinds" / "light_list.json").read_text(encoding="utf-8"))["fields"]["default_settings"]
 AGENT = "agent:test"
 KEY = "icue-000000000001"
 GPU = "openrgb-000000000002"
@@ -222,6 +224,25 @@ class WorkerTests(Base):
         self.step()
         self.assertEqual(self.lights.status[GPU], ("failed", "Refused: iCUE would not hand it over (5)"))
 
+    def test_a_changed_lighting_breathe_applies_at_the_next_frame_and_one_out_of_range_is_refused(self):
+        """The theme's breathe comes from the light list's lighting_breathe (the overlay's THEME_BREATHE_S 6 s and
+        THEME_LOW 0.35 as shipped); a change in data is painted at the next frame; low above 1 is refused."""
+        from synapse_hud.core.store import RecordInvalid
+        from synapse_hud.core.themes import theme_in_use
+        theme = theme_in_use(self.store)
+        self.store.update(theme["id"], {"fields": {**theme["fields"], "lighting": {"effect": "breathe"}}},
+                          theme["revision"])
+        self.assertEqual(self.values()["lighting_breathe"], {"period_s": 6, "low": 0.35})
+        L.set_values(self.store, {"lighting_follow": True})
+        self.step(3)  # now 1000: 1000 / 6 breaths in, 0.35 + 0.65 * 0.75 of full.
+        self.assertEqual(self.icue.paints()[-1][2]["keyboard"], self.accent(0.35 + 0.65 * 0.75))
+        L._set_settings(self.store, LIST, {"lighting_breathe": {"period_s": 4, "low": 0.5}})
+        self.step()  # 1000 / 4 is a whole number of breaths: the dimmest point, low.
+        self.assertEqual(self.icue.paints()[-1][2]["keyboard"], self.accent(0.5))
+        with self.assertRaises(RecordInvalid) as e:
+            L._set_settings(self.store, LIST, {"lighting_breathe": {"period_s": 4, "low": 1.5}})
+        self.assertIn("settings/lighting_breathe/low", "; ".join(e.exception.errors))
+
     def test_follow_off_closes_both_routes_so_icue_takes_its_devices_back(self):
         L.set_values(self.store, {"lighting_follow": True})
         self.step(3)
@@ -236,7 +257,7 @@ class WorkerTests(Base):
         L.set_values(self.store, {"lighting_follow": True})
         self.step(3)
         self.rgb.devices = []
-        self.now[0] += L.FIND_S
+        self.now[0] += self.values()["lighting_timing"]["find_s"]
         self.step()
         self.assertEqual([r["available"] for r in self.values()["lighting_devices"]], [True, False])
         self.assertEqual(self.lights.status[GPU], ("stopped", "Disconnected"))
@@ -360,7 +381,9 @@ class RouteTests(unittest.TestCase):
         exe = tmp / "OpenRGB.exe"
         exe.write_bytes(b"not openrgb")
         with self.assertRaises(drivers.DriverError) as e:
-            drivers.OpenRgb(str(exe), ["Debug Controllers"], tmp / "cfg").open()
+            drivers.OpenRgb(str(exe), ["Debug Controllers"], tmp / "cfg", SHIPPED["lighting_openrgb_port"],
+                            SHIPPED["lighting_argb_leds"], SHIPPED["lighting_zones"]["openrgb"],
+                            SHIPPED["lighting_zones"]["other"], {}).open()
         self.assertIn("not OpenRGB 1.1", str(e.exception))
         path = drivers.write_config(tmp / "cfg", ["Debug Controllers"], known)
         on = [k for k, v in json.loads(path.read_text())["Detectors"]["detectors"].items() if v]
@@ -401,7 +424,7 @@ class RouteTests(unittest.TestCase):
         sdk = Sdk()
         icue = drivers.Icue(make_sdk=lambda: sdk)
         icue.open()
-        found = icue.find()
+        found = icue.find(SHIPPED["lighting_zones"]["icue"], SHIPPED["lighting_zones"]["other"])
         self.assertEqual([(d["name"], d["zone"]) for d in found], [("K95 RGB PLATINUM", "keyboard")])
         zones = dict.fromkeys(plan.ZONES, (9, 9, 9))
         zones["keyboard_accent"] = (7, 7, 7)
@@ -430,7 +453,29 @@ class RouteTests(unittest.TestCase):
         k = keeper.Keeper(driver=SimpleNamespace(open=lambda: None))
         self.assertEqual(k.reply(b'{"op": "paint", "key": "x"}'),
                          {"ok": False, "error": "refused: paint takes ['key', 'zones']"})
-        self.assertEqual(k.reply(b'{"op": "find"}'), {"ok": False, "error": "iCUE is not open in the lighting keeper"})
+        self.assertEqual(k.reply(b'{"op": "find", "types": {"CDT_Mouse": "mouse"}, "other": "case"}'),
+                         {"ok": False, "error": "iCUE is not open in the lighting keeper"})
+        self.assertEqual(k.reply(b'{"op": "find", "types": {"CDT_Mouse": "lamp"}, "other": "case"}'),
+                         {"ok": False, "error": "refused: types are not {iCUE type: zone}"})
+
+    def test_the_routes_take_their_zone_map_port_leds_and_fixed_colours_from_the_light_list(self):
+        """lights.py _routes: the shipped values (the overlay's ICUE_ZONES, OPENRGB_ZONES, PORT 6744, ARGB_LEDS 120 and
+        FIXED_COLOUR) reach the routes, and a value changed in data reaches them instead."""
+        tmp = Path(tempfile.mkdtemp(prefix="hud-orgb-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        lights = L.Lights.__new__(L.Lights)
+        lights.folder, lights.bundled_openrgb = tmp, None
+        v = {**SHIPPED, "lighting_openrgb": "C:\\Tools\\OpenRGB.exe"}
+        routes = lights._routes(v, lambda: False)
+        rgb, icue = routes["openrgb"], routes["icue"]
+        self.assertEqual((rgb.port, rgb.argb_leds, rgb.fixed), (6744, 120, {"Razer Deathadder Essential V2": "green"}))
+        self.assertEqual((rgb.types["GPU"], rgb.other), ("gpu", "case"))
+        self.assertEqual((icue.types, icue.other), ({"CDT_Keyboard": "keyboard", "CDT_Headset": "headset",
+                                                     "CDT_Mouse": "mouse"}, "case"))
+        v["lighting_openrgb_port"], v["lighting_argb_leds"] = 6750, 60
+        v["lighting_fixed_colours"] = [{"name": "Desk strip", "colour": "white"}]
+        rgb = lights._routes(v, lambda: False)["openrgb"]
+        self.assertEqual((rgb.port, rgb.argb_leds, rgb.fixed), (6750, 60, {"Desk strip": "white"}))
 
     def test_the_keeper_starts_hidden(self):
         seen = {}

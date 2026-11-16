@@ -70,7 +70,12 @@
         "icon": "icon.close",
         "behaviour": "hud.cameras.list.close"
       }
-    ]
+    ],
+    "names": {
+      "back": "{device} back",
+      "front": "{device} front",
+      "usb": "{device}"
+    }
   },
   "settings": {},
   "permissions": []

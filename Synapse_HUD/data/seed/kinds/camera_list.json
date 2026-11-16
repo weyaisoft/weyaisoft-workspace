@@ -17,7 +17,8 @@
         "empty",
         "kinds",
         "words",
-        "acts"
+        "acts",
+        "names"
       ],
       "properties": {
         "heading": {
@@ -251,6 +252,36 @@
             }
           },
           "description": "Each control a line may offer: its label, its tooltip ({name}: the line's camera), icon and the behaviour it runs, with the camera picked as {\"$choice\": \"id\"}."
+        },
+        "names": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "back",
+            "front",
+            "usb"
+          ],
+          "properties": {
+            "back": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 24,
+              "pattern": "\\{device\\}"
+            },
+            "front": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 24,
+              "pattern": "\\{device\\}"
+            },
+            "usb": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 24,
+              "pattern": "\\{device\\}"
+            }
+          },
+          "description": "A new camera's name by its position, {device} filled with its device's name (the overlay's cameras.py LABELS). At most 24, so a device's name (40), these words and a number told apart (' 10') fit the name's 60 whole."
         }
       }
     },
@@ -315,11 +346,41 @@
         "maxLength": 72,
         "pattern": "^(auto|[A-Za-z0-9._-]+)$",
         "description": "The camera screens show: auto, or a camera's id. Set only by the Cameras panel's Automatic and Show on your screens (Synapse_Overlay's camera-pick, readOnly in Settings)."
+      },
+      "camera_timing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "find_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Between two findings of the cameras (the overlay's cameras.py FIND_S)."
+          },
+          "retry_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "A camera whose reader failed is started again no sooner while it has viewers (feeds.py RETRY_S)."
+          },
+          "linger_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600,
+            "description": "A camera no one views has its reader stopped after this long, so a window drawn again keeps its picture (LINGER_S). 0: at the next tick."
+          }
+        },
+        "description": "How often the cameras are found and their readers started and stopped (Synapse_Overlay camera/cameras.py, feeds.py). Seconds run from the cameras' own tick (1 s) to an hour, the longest wait any HUD record allows (config.linked_hosts retry_s)."
       }
     },
     "default_settings": {
       "cameras": [],
-      "camera_pick": "auto"
+      "camera_pick": "auto",
+      "camera_timing": {
+        "find_s": 5,
+        "retry_s": 5,
+        "linger_s": 2
+      }
     },
     "sits_under": [
       "dock"
