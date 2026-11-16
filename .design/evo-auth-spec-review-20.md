@@ -131,3 +131,157 @@ Confidence: 80%.
 One task, after username step 1, at security review. Done criterion: the browser spec in section 7 is run in the VM in three engines and must pass, and the reseal command must report 0 and 0 in the example.
 
 Overall confidence: 75%. What holds it down: the compare-and-set operation on Convex, and the wiring of the Convex reseal function.
+
+## 10. The author's rulings on the design attack (2026-11-16)
+
+A reviewer attacked sections 1 to 9 on paper against main `d64b85c4`, as an attacker, as an operator running the rotation and as the builder, and raised 11 findings (Q1 to Q11). The lead checked Q2, Q4, Q5 and Q10 against the code and added two questions (A and B). The author checked Q2, Q3 and B against main `d64b85c4` before ruling. Where this section and sections 1 to 9 disagree, this section wins: it is what the builder builds.
+
+### The rulings
+
+**Q1. Hole: the leak advice kept the old backup codes.** Replacing an authenticator keeps the backup codes (review 16 section 15 point 1; `storage/flows/second-factor.ts:331-332`), so someone with an old database copy and the old key could search them offline. Ruled as proposed: after a leak, step 3 is followed by asking each two-step user to replace their authenticator and make new backup codes. The guide says both, and why. 95%.
+
+**Q2. Break: a reseal between a route's read and its write refused a correct code.** Storage identifies a value by its exact sealed text (`acceptTotpStep` at `flows/second-factor.ts:351`, `confirmSecondFactor` at `:325` and `:331`, `consumeBackupCode`), so a reseal landing in between made a correct code count as wrong. Built differently from the proposal: storage doesn't need to know a reseal happened.
+
+- The route only sends storage a stored value it has just read and matched the code against. So if that exact text is no longer stored, another write changed the row in between. Storage doesn't need to know which write it was.
+- `acceptTotpStep`, `consumeBackupCode` and `confirmSecondFactor` answer a new outcome, `changed`, in that case, with nothing written.
+- `completeSignInChallenge` and `reverifyWithSecondFactor` pass `changed` back without counting an attempt or hitting a bucket.
+- The route reads the row again, opens the values again, matches the code again and retries once. A second `changed` answers 503 `unavailable` and counts nothing.
+- The retry is also correct when the other write wasn't a reseal:
+  - A replacement confirmed in between: the old authenticator's code fails the new match and counts as a wrong attempt.
+  - A backup code used in another tab: it isn't in the new list, so it's wrong and counted.
+- There's one contract case per operation.
+
+85%.
+
+**Q3. Break: the Convex function could not be built as written.** `createAuth` keeps its derived keys private (`create-auth.ts:191`), `createAuthApi` has no keys and no sealed reads, the guide promises no component or scheduled function sees a secret (`docs/security-model.md:130`), and a mutation is the wrong place to seal. Ruled as proposed:
+
+- Core exports `resealSecondFactors(config, secrets, io, { after })`. `io` is `{ readPage(after), reseal(userId, kind, expected, next) }`. It returns that run's counts and the next cursor.
+- The server command passes its storage operations.
+- `@evo-auth/convex` provides `createSecondFactorReseal(component, options)`. It's an internal action the app exports, as `createEmailJob` is. It calls a new component query for each page and the reseal mutation.
+- Sealing only ever happens in the action, never in a mutation.
+
+80%.
+
+**Q4. Wrong fact: "one new storage operation".** As proposed, with one correction: two new operations, not one. The replaced section 2 below lists every change. The compare-and-set is written once in core's flow functions, which all three adapters run. 80%.
+
+**Q5. Wrong fact: the event could not carry a user id.** The logger takes only an event name and a reason code (`log/index.ts`). Ruled as proposed: the cause goes to the log as `second_factor.key_unusable` with reason `unavailable`, and no user id. The reseal command's K line names the user ids. There's no audit event. This replaces the event in ruling 3. 90%.
+
+**Q6. Wrong fact: `evo-auth check` proves nothing about a Convex deployment.** As proposed; see the replaced step 4 below. 90%.
+
+**Q7. Gap: which values decide a 503.** As proposed: each route answers 503 only for the value it checks against, and opens every value before any comparison or storage call. 85%.
+
+**Q8. Gap: acceptance and the reseal need separate conditions.** As proposed: accept the step on today's condition; write the reseal only if all three fields still equal `expected`, otherwise drop it silently. 85%.
+
+**Q9. Gap: a first set-up begun before the key change.** The first option: both branches of `confirmSecondFactor` open the value with either key and write `secretSealed` under the current key. 85%.
+
+**Q10. Gap: rules for the previous key.** As proposed; see the replaced section 1 below. 90%.
+
+**Q11. Gap: guides and records that become untrue.** As proposed; see section 7's additions below. The `docs/security-model.md:130` line also gains: "the app-exported reseal action holds the key, as the HTTP actions do." 90%.
+
+**A. One task, at security review.** Built in halves, the halves would leave stored values in a form the second half then has to migrate, and nothing has been released yet. 80%.
+
+**B. Built beside username steps 2 and 3, once step 1 has merged.** It changes no table. Point 7 of username step 2 sends the username flag through the second-step handoff, which this task also changes. That's a file overlap, not a dependency: whichever merges second reruns the second-step tests on the merged result. 85%.
+
+### The corrected text
+
+**Ruling 3 (replaces its event sentence).** When the value a route checks against opens under neither key, the route answers 503 `unavailable` and logs `second_factor.key_unusable` with reason `unavailable`. It writes no audit event and counts no attempt.
+
+**Section 1. Settings (replaces it).**
+
+- `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` is optional and has its own `ENV_VARIABLES` entry, which is commented out in the template.
+  - Same format rule as the key.
+  - `fromEnv` refuses it when it equals `EVO_AUTH_SECRET` or `EVO_AUTH_PASSWORD_PEPPER`, as it refuses the key.
+  - When it equals the current key, it's accepted and warned about.
+- `createAuth` reads it only while `secondFactor.enabled` is on. `resealSecondFactors` reads both keys whatever the setting.
+- Both `evo-auth check` (the local env file) and `evo-auth-server check` (the process environment and the database) warn while it is set. They name the variable, never a value.
+
+**Section 2. Storage (replaces it).**
+
+- **No table and no field type changes.**
+  - `backupCodeHashes` stays an array of strings. Each entry is `seal(key, "evo-auth backup code", base64url(SHA-256(normalised code)))`: exactly 95 base64url characters, checked by one shared pattern.
+  - That pattern replaces `requireHash` and `requireHashes` for backup codes in `flows/second-factor.ts:91-114`, and `HASH_43` for them in `flows/signin-challenge.ts:58`.
+  - `deriveBackupCodeKey` and its label are retired.
+- **Changed operations:**
+  - `readSecondFactor`: the read the routes use also returns the sealed codes. Views and events still carry only `backupCodesRemaining`.
+  - `acceptTotpStep(tx, userId, matchedSealed, step, reseal)`:
+    - accepts on today's condition;
+    - writes `reseal.next` only if `secretSealed`, `pendingSecretSealed` and `backupCodeHashes` all still equal `reseal.expected`, and otherwise drops it silently;
+    - answers `accepted`, `changed` or `refused`.
+  - `consumeBackupCode(tx, userId, matchedSealedCode, notify, reseal)`:
+    - removes the matched entry as today;
+    - writes the resealed list (without that entry) only under the same three-field condition;
+    - answers `used`, `changed` or `refused`.
+  - `confirmSecondFactor(tx, userId, matchedSealed, currentSealed, step, backupCodes, notify)`:
+    - both branches check `matchedSealed` against the stored text and write `currentSealed` (the matched secret sealed under the current key) as `secretSealed`;
+    - answers `enabled`, `replaced`, `changed` or `refused`.
+  - `SecondStepProof` and `SecondFactorProof` carry the matched value and the reseal. `completeSignInChallenge` and `reverifyWithSecondFactor` pass `changed` on with nothing counted.
+  - The Convex validators follow: `component/validators.ts:330-331` and `398-401`, and `mutations.ts:513-560`.
+- **New operations:**
+  - `resealSecondFactor(userId, kind, expected, next)`: a compare-and-set on all three fields, answering `resealed` or `changed`.
+  - A page read over `secondFactors` rows, which is a component query on Convex.
+- All of this is written once in core's flow functions, and contract tests run it on memory, Convex and SQLite.
+
+**Section 3. Routes (replaces it).**
+
+- **Open everything first.** Every second-step and reverification route opens all of the row's values (secret, pending secret, each backup code) with the current key, then the previous one, before any comparison or storage call. So whether it answers 503 never depends on the code given.
+- **When it answers 503:** only when the value it checks against opens under neither key. That's the working secret for an authenticator code, or any backup code for a backup code. Another value that won't open doesn't affect the answer: it only stops the reseal, and the command counts that row in K.
+- **Reseal:** when everything opens and some values are under the previous key, the route builds a reseal (`expected` is the stored texts it read; `next` is every value sealed under the current key) and passes it with the operation.
+- **`changed`:** the route re-reads and retries once, then answers 503 (Q2).
+- **Set-up and replacement:** confirming either a first set-up or a replacement that was started under the previous key writes the secret under the current key (Q9).
+- **Passkey second step, remove and admin remove:** unchanged.
+
+**Section 4. The reseal (replaces it).**
+
+- Core's `resealSecondFactors(config, secrets, io, { after })` works through pages from `after`. For each row it opens every value; when all of them open and some are under the previous key, it calls `io.reseal` and retries once on `changed`. It returns `{ resealed, stillPrevious, neither: userIds, next }`.
+- **Standalone server:** `evo-auth-server second-factor reseal` loops until `next` is null. It prints:
+  ```
+  Resealed: N
+  Still under the previous key: M
+  Open under neither key: K
+  ```
+  plus the user ids counted in K. It exits non-zero while M or K is above 0, and refuses to run without the previous key, naming the variable.
+- **Convex:** the app exports `createSecondFactorReseal(component, options)` as an internal action and runs it with `npx convex run`. It works through pages until it finishes or nears its time budget, and returns the same counts with `next`; the operator reruns it with `next` until that is null.
+- Sealing happens only in the action.
+
+**Section 5. The operator's steps (replaces step 4 and the closing paragraph).**
+
+4. Remove `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS`:
+   - on Convex, from the deployment (`npx convex env remove EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS`) and from `.env.local`;
+   - on the standalone server, from its environment, then restart it.
+
+   Then run `evo-auth check`, or `evo-auth-server check`. The proof is the reseal command reporting 0 and 0 before the removal; the checks only confirm the variable is gone from what they read.
+
+After a suspected leak, if the database may also have been copied, step 3 is followed by asking each two-step user to replace their authenticator and to make new backup codes. Whoever holds an old copy and the old key can open the secrets and search the backup codes offline. A replacement alone keeps the old backup codes.
+
+**Section 6. State-change walk (adds three states).**
+
+- A reseal lands between a route's read and its write: the operation answers `changed`, nothing is counted, and the route retries once against the new text. A second `changed` answers 503.
+- A first set-up started before the key change is confirmed under the current key.
+- One of a row's values opens under neither key while the value being checked does open: the step passes, the reseal is skipped, and the row shows in K.
+
+**Section 7. Tests and docs (adds).**
+
+- **Contract tests:** `changed` for each of the three operations; a reseal that is dropped without blocking the step; sealed codes of the wrong length refused.
+- **Unit tests:**
+  - a 503 depends only on the value checked against;
+  - the retry happens once, then 503;
+  - a replacement confirmed in between still refuses the old code on the retry;
+  - the previous key's refusals and its warning.
+- **Command and action tests:** the counts, `next` paging, and K listing user ids.
+- **Docs and records revised in the same task:**
+  - `docs/rotating-secrets.md`;
+  - `docs/security-model.md:130` and `:247`;
+  - `docs/second-factor.md:37`, `:41`, `:101` and `:194`;
+  - `docs/command-line.md:59`, plus a new row for the reseal command and the `:208` check warning;
+  - ARC-0111, ARC-0114 and ARC-0115.
+
+  Review 20 replaces review 16 section 13 point 9.
+
+**Section 9. Build (replaces it).** One task at security review, built beside username steps 2 and 3 after step 1 merges. Its scope is sections 1 to 7 above. Done criterion, to check when built: run the section 7 browser spec in the VM in three engines with no failures, and run the reseal in the example until it reports 0 and 0.
+
+Overall confidence: 78%. What holds it down: the signature changes run through every second-step proof and the Convex validators, and the Convex reseal action's time budget hasn't been measured.
+
+### Not checked by the reviewer
+
+- Whether `crypto.getRandomValues` is seeded in a Convex mutation. Q3's ruling avoids the question: sealing happens only in the action.
+- Whether a Convex deployment applies the two `env set` calls cleanly per request.
