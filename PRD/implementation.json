@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 132,
+  "revision": 133,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -44838,11 +44838,11 @@
     },
     {
       "id": "TST-0194",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Screenshots of the second factor's built screens, in the approved look, are shown to the owner",
       "description": "Review 16 section 10, React: the new screens are in the look the owner has already approved, so they are built straight into the existing components and shown to him as screenshots of the built screen, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md); the drawn mockups REQ-0189 and REQ-0190 are reference only. The screenshots are taken from the example in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -44948,7 +44948,18 @@
           "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/second-factor-shots.spec.ts",
+          "check": "110 screenshots of 47 states, looked at by reviewer A (all) and the lead (eight), as IMP-0115 records",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/passkey-sign-up-shots.spec.ts",
+          "check": "REQ-0190-B7 and B7b in Chromium light and dark and in Firefox and WebKit light (the builder's hand-over); the lead looked at B7b light and at B7 in Chromium light and dark, Firefox light and WebKit light: the dark and WebKit images show the dialog with its list, the Chromium light and Firefox light images caught it loading and are retaken with IMP-0118's browser run",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -44957,6 +44968,10 @@
         {
           "revision": 2,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001, and the owner's no-mockup rule of 15 November 2026): no mockup to compare with: screenshots of the built screens, in the approved look, are shown to the owner (the owner's ruling of 15 November 2026)."
+        },
+        {
+          "revision": 3,
+          "summary": "The lead showed the owner screenshots of the two-step sign-in screens in the chat on 15 and 16 November 2026, and on 16 November the two states that could not be taken before an example had an app action asking for a recent confirmation: REQ-0190's B7 (the default text) and B7b (the app's own title and description), shot by IMP-0117 from the examples' Export my data action. The second factor's set is in temp/second-factor-react/shots (110 files) and B7 and B7b in temp/passkey-sign-up/shots, not committed. The owner has not commented on them."
         }
       ],
       "steps": [
@@ -45533,11 +45548,11 @@
     },
     {
       "id": "IMP-0117",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 17 section 11 step 1: passkey sign-up end to end: the setting, storage on three adapters, the handle, the three routes and the job's message, the sign-up card and link landing, both examples, and the guides",
       "description": "Builds ARC-0125 to ARC-0130 and ARC-0132 for REQ-0193, REQ-0194, REQ-0196 and REQ-0197 (review 17 sections 2 to 6 and 9, and section 12). The screens are built straight into the existing components and shown as screenshots of the built screens, with no mockup step (the owner's ruling of 15 November 2026, AGENTS.md). Built so: passkeys.signUp and validateConfig's four conditions, the generated reference, publicConfig's passkeySignUp and React's reading of it, and the Convex registerRoutes refusal without emailJob (ARC-0125); the purpose sign_up_passkey, verifiedAt, userHandle and noticedAt on emailChallenges and passkeyUserHandle on users in records.ts, the Convex validators and the SQLite adapter, SQLite schema version 8 with a version 7 fixture beside the earlier ones, the operations verifyPasskeySignUp, readPasskeySignUp and completePasskeySignUp, and the contract cases (ARC-0126); the handle as user.id in add-passkey options and the expected handle passkeyUserHandle ?? _id at sign-in, confirming identity and the second step (ARC-0127); the three routes, the passkey cookie purpose sign_up, every answer and refusal, the ruled order of checks, and verify's direct session through the pipeline kind passkey_sign_up (ARC-0128); the job's claim for sign_up_passkey with noticedAt, the sign_up message with the evo_passkey_sign_up link, email_sign_up counted first with its description updated, and the events (ARC-0129); deletion's clearing of passkeyUserHandle and the checks of the anonymised row (ARC-0132); the sign-up card S1 to S4, the link landing in SignIn, the card's presence condition (password || passkeySignUp) && signUp, and every string of REQ-0194 word for word (ARC-0130); and both examples with passkeys: { enabled: true, signUp: true } in their shared/auth-config.ts, with tests/acceptance/app/hub-stack.ts, whose EXAMPLE_PASSKEYS constant rewrites that line, following it. The guides say: passkeys.signUp, its four conditions and what each protects; the three routes; SQLite schema version 8; publicConfig's passkeySignUp; that a person made by passkey sign-up has no password and signs in by passkey, with the email way back the config rule guarantees; that if the operator later turns every email method off those people are locked out, as any passkey-only person is today; the handle and that deleting a user clears it; and the accepted and excluded cases of REQ-0198 (docs/passkeys.md, docs/configuration.md, docs/email-password.md, docs/security-model.md, docs/upgrading.md, and the Convex and server guides for emailJob and the version). Build order (review 17 section 11, REQ-0199): the first of two steps, started after the two-step sign-in screens merge (IMP-0115, section 12 point 17), then IMP-0118. Depends on: IMP-0115. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/**, packages/react/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/passkeys.md, docs/configuration.md, docs/email-password.md, docs/security-model.md, docs/upgrading.md, docs/convex.md, docs/server.md, docs/react.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/passkeys test/email test/storage test/config test/public-config test/handler test/selfservice test/second-factor test/reverify test/revoke test/ratelimit test/cookies; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/component/email-job.test.ts test/component/component.test.ts test/client/routes.test.ts test/client/email-codes.test.ts test/client/config.test.ts; pnpm test:server test/storage test/server test/jobs; pnpm test:react test/components/signIn.test.tsx test/components/emailSignIn.test.tsx test/components/emailPassword.test.tsx test/components/passkeys.test.tsx test/hooks. These include runStorageContract once on each of the three adapters and a version 7 file migrated to 8, which run because this is a storage-contract and schema change. The first test written is point 1's: a known and an unknown address at start, five wrong codes each, with identical answers and identical storage calls (TST-0199). Its own three-browser spec files (tests/acceptance/app/passkey-sign-up.spec.ts for the Convex stack and tests/acceptance/app/server-passkey-sign-up.spec.ts for the server stack) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the screenshots of TST-0204 are taken in the three engines, light and dark, and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it changes sign-in, accounts created at verify, sessions, cookies and the passkey's user handle on paths already built; the author asks the reviewer to press hardest on the user handle and on the account created only at verify. Tests it writes: TST-0199, TST-0200, TST-0201, TST-0202, TST-0203. Test it feeds: TST-0204.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45704,11 +45719,41 @@
           "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/passkey-sign-up.ts",
+          "check": "the builder's done-when list, once on 4c27e0fa after install and build: core 67 files and 1791 tests passed; convex 7 files and 252 passed; server 10 files, 275 passed and 1 skipped; react 12 files and 341 passed; check-exports, check:docs and check:snippets passed (the builder's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/passkey-sign-up.spec.ts",
+          "check": "the two spec files in a VM on the Ubuntu server on 4c27e0fa: 25 passed, the setup plus 4 cases each in Chromium, Firefox and WebKit on the Convex and the server stack (the builder's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/passkeys/sign-up.test.ts",
+          "check": "pnpm test:core test/passkeys/sign-up.test.ts --bail 1 on the merged tree, 16 November 2026, run by the lead: 1 file, 13 tests passed; reviewer A's new test failed with a temporary change that counted a malformed body and passed without it (reviewer A's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/passkeySignUp.tsx",
+          "check": "pnpm test:react test/components/passkeys.test.tsx test/hooks/localization.test.tsx --bail 1 on the merged tree, 16 November 2026, run by the lead: 2 files, 75 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/passkey-sign-up-shots.spec.ts",
+          "check": "62 screenshots at 1440 by 900 in temp/passkey-sign-up/shots (not committed): every REQ-0194 state in Chromium light and dark, the main states in Firefox and WebKit, B7 and B7b; the builder looked at all, the lead at eleven; the other-browser landing retaken on fc5ba99d in a VM after its wording changed (the spec passed in Chromium, a test agent's hand-over) and looked at by the lead",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 11 step 1 and section 12 point 17 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Built on branch t3/passkey-sign-up (15 commits to 4c27e0fa, then the reviewer's 40b01026 and fc5ba99d) and merged into main on 16 November 2026 (merge commit d03d851d), reviewed at security size: reviewer A read the whole diff from 6a7342f4, pressed hardest on the user handle and on the account made only at verify, found no bug and no security finding, and built the two ruled changes of review 17 section 14; because those are a test and one line of copy, with no change of behaviour, no reviewer B ran. Built as one usable slice: passkeys.signUp with validateConfig's four conditions, publicConfig's passkeySignUp and React's reading of it; the purpose sign_up_passkey with verifiedAt, userHandle and noticedAt on emailChallenges, passkeyUserHandle on users, the operations verifyPasskeySignUp, readPasskeySignUp and completePasskeySignUp on the memory adapter, the Convex component and SQLite at schema version 8 with a version 7 fixture migrated; the handle as user.id in add-passkey options and the expected handle passkeyUserHandle ?? _id at sign-in, confirming identity and the second step; the routes /passkeys/sign-up/start, options and verify and the link, the passkey cookie's purpose sign_up, and verify's session through the pipeline kind passkey_sign_up; the job's sign_up message and the notice to an address that already has an account; deletion clearing the handle; the sign-up card S1 to S4 and SignIn's landing for the link, every string of REQ-0194; both examples with passkeys: { enabled: true, signUp: true } and tests/acceptance/app/hub-stack.ts following; the guides. No cookie name was added, so the proxy's list is unchanged. Also on the branch: on Convex a confirmation of identity never reached the Convex client, a fault in the React provider older than this branch, found by the B7 screenshot and fixed in 1ea9903b (the token's vat is read as verifiedAt, the bridge's fetchAccessToken depends on it, and the dialog host answers after the commit that closes it); both examples' protected pages gained Export my data, an action that asks for a recent confirmation with the app's own title and description (review 16 section 18 point 6), from which REQ-0190's states B7 and B7b were shot; the examples' sign-up card now opens on the passkey form, so the existing password and second-factor browser cases click Use a password instead first; regenerating the Convex component file brought in reverifyWithSecondFactor, which main's generated file lacked. Choices and differences, ruled as built in review 17 section 14: SQLite keeps the new fields in each row's JSON and changes no table at version 8 (ARC-0126 said columns); completePasskeySignUp checks the account before the row; a link opened twice with the proved row's email cookie counts as {}; the options route seals the email cookie again to the proved row's expiry; an expired link answers the generic 400; the card retries once after any passkey_failed; a failed registration is counted with the proof kind ceremony_failed; getSelf carries passkeyUserHandle and no answer shows it. Ruled changes built in review: a malformed verify body is never counted (40b01026, a test; the route already returned before any storage call), and the other-browser message ends 'on the page where you entered it' (fc5ba99d). Review triage: L1, PRD/mockups/REQ-0163.html line 1108 still quotes the old other-browser wording. Found by the lead's look at the screenshots: B7's Chromium light and Firefox light images were taken while the dialog still showed Loading, before its list of ways to confirm (the dark and WebKit images show the list); a fault of the screenshot spec, which waited for the title only, not of the product; the spec now waits for the list (the commit after the merge), and the two images are retaken with IMP-0118's browser run, which also proves that wait. Open: the dialog host's after-commit timing on Convex has no unit test and is proved only end to end by the B7, B7b and protected-exported shots; S2 shows the earlier wrong-code line together with the rate-limit box when a resend is refused after a wrong code, as the sign-in code step already does; the design detector's one finding, a side stripe on the server example's users table (examples/tanstack-server/src/styles/app.css line 665), is older than this branch. Not checked: a real authenticator, a phone or Windows Hello (TST-0209, with IMP-0118); real email delivery; widths other than 1440."
         }
       ]
     },
@@ -45833,8 +45878,8 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: passkey sign-up, which this step follows (review 17 section 11)."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -45847,11 +45892,11 @@
     },
     {
       "id": "TST-0199",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkey sign-up's routes and job: a known and an unknown address answer alike, two starts, two verifies, another browser, the verified-row rules, duplicates, limits and events",
       "description": "Review 17 sections 4, 5, 8 and 11 and section 12 points 1, 8, 10, 11, 12, 13 and 14 (ARC-0128, ARC-0129, ARC-0133). The first test written is point 1's: start for an address that has an email account and for one that has none, then five wrong codes at options for each, with identical answers (wrong_code, then too_many_attempts on the fifth) and identical storage calls, the known address's row kept without hashes with noticedAt until the fifth wrong code deletes it, and the notice sent once. Then: two starts for one address, only the second works; two verifies at once, one user and one answered address_taken; a wrong code from a browser without the email cookie leaves attempts unchanged and answers 404; the link path answers 400 email_other_browser and counts nothing; {} on an unverified row answers wrong_code without counting; a code or a link on a verified row is treated as {} and gives fresh options; a verified row lives 5 minutes; verify refuses a passkey cookie of another row, a missing or an expired one without counting, counts a failed ceremony toward the 5, and answers address_taken and passkey_exists without counting; a banned or deleted owner gets nothing sent and the row stays; the claim answers none for a verified row and for a row with noticedAt; start counts email_sign_up, email_send and email_recipient in that order and refuses at a full email_sign_up before the other two count, with 429 rate_limited and Retry-After; verify records sign_up, passkey_added and sign_in, fires user.created, counts no sign_in_account and starts the session directly with secondFactor.required on; start and options record nothing. Written by IMP-0117 as the files under packages/core/test/passkeys, packages/core/test/email and packages/core/test/handler, and packages/convex/test/client/routes.test.ts and email-codes.test.ts; run with the folders and files IMP-0117's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45948,25 +45993,35 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: the task whose routes and job it tests."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/passkeys/sign-up.test.ts",
+          "check": "pnpm test:core test/passkeys/sign-up.test.ts --bail 1 on the merged tree, 16 November 2026, run by the lead: 13 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 11 step 1 and section 12 points 1, 8, 10 to 14 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0117 as packages/core/test/passkeys/sign-up.test.ts, 12 cases, the first of them a known and an unknown address at start with five wrong codes each, identical answers and identical storage calls; reviewer A added a thirteenth, that a malformed verify body counts nothing (review 17 section 14 point 7). Passed in the builder's done-when run on 4c27e0fa and in the lead's run on the merged tree."
         }
       ]
     },
     {
       "id": "TST-0200",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkey sign-up's setting and storage: validateConfig's four conditions, publicConfig's member, the Convex refusal, and the storage contract on three adapters with SQLite 7 to 8",
       "description": "Review 17 sections 2 and 3 and section 12 points 3, 11, 13 and 18 (ARC-0125, ARC-0126). validateConfig refuses passkeys.signUp, naming it, with each of passkeys.enabled, emailAuth.signUp and email.sender missing in turn and with all three of emailAuth.code, emailAuth.link and emailAuth.password off, and accepts it with each of those three alone; turning every email method off while passkeys.signUp is on is refused; the generated reference lists passkeys.signUp; publicConfig carries passkeySignUp true when set and false otherwise, and React's reader takes a config without it as false; on Convex, registerRoutes without emailJob throws naming emailJob and every flag that is on, passkeys.signUp among them, and with passkeys.signUp off the three paths answer 404. The storage contract (runStorageContract), once on each of the three adapters (the memory adapter, the Convex component and SQLite), because storage operations change: the purpose and the fields verifiedAt, userHandle, noticedAt and passkeyUserHandle round-trip; verifyPasskeySignUp's order of checks, its counting and its first-proof write (verifiedAt, a 22-character base64url handle, both hashes removed, attempts 0, expiresAt 5 minutes on); readPasskeySignUp's answers; completePasskeySignUp's creation of the user, the verified email account, the passkey and the session and the deletion of the row, its address_taken and passkey_exists answers with nothing written, and two completions leaving one user; a binding mismatch changing nothing. A SQLite file at schema version 7 is migrated to 8 with its rows kept and the new columns empty, and a new file is created at 8 (a version 7 fixture beside the earlier ones in packages/server/test/storage). Written by IMP-0117 in packages/core/test/config, packages/core/test/public-config, packages/core/test/storage, packages/convex/test/component, packages/convex/test/client and packages/server/test/storage; run with the folders and files IMP-0117's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46057,25 +46112,40 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: the task whose setting and storage it tests."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "the builder's done-when run on 4c27e0fa: core 67 files and 1791 tests, convex 7 files and 252 tests, server 10 files with 275 passed and 1 skipped (the builder's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/storage/migration.test.ts",
+          "check": "a version 7 fixture migrated to 8 with its rows kept, in the server done-when run on 4c27e0fa (the builder's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md sections 2 and 3 and section 12 points 3, 11, 13 and 18 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0117: validateConfig's four conditions and publicConfig's passkeySignUp in the core config and public-config tests, the Convex client and component tests, and the storage contract's passkey sign-up cases, run on the memory adapter, the Convex component and SQLite, with a version 7 file migrated to 8 and its rows kept. SQLite changes no table at version 8 (review 17 section 14 point 1). Passed in the builder's done-when run on 4c27e0fa; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0201",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The user handle: its text encoding, its use in later registrations, the expected handle at sign-in, confirming identity and the second step, an existing user's _id, and deletion",
       "description": "Review 17 section 3 and section 12 points 3, 4 and 15 (ARC-0127, ARC-0132, REQ-0196). Sign-up options carry the row's handle as the UTF-8 bytes of its 22-character base64url text, and a passkey added later from the profile carries the same handle as user.id; the response's userHandle is decoded as strict UTF-8 text and compared as text, so a passkey made by sign-up signs in, confirms identity and passes the second step; an existing user's passkey made with _id still signs in, confirms identity and passes the second step, and an existing user's add-passkey options still carry the _id; a response whose handle is neither the owner's passkeyUserHandle nor, for an owner without one, the _id, including the _id for an owner who has a handle and a malformed handle, is refused with the generic refusal; a null handle is refused at sign-in and accepted at confirming identity and the second step; no flow other than completePasskeySignUp sets or changes passkeyUserHandle. After deleteUser's cleanup the users row has no passkeyUserHandle and keeps its id, createdAt and deletedAt, and a later sign-up for the same address makes a new handle. Written by IMP-0117 in packages/core/test/passkeys, packages/core/test/selfservice, packages/core/test/second-factor, packages/core/test/reverify and packages/core/test/revoke (delete.test.ts), and in the Convex component test for the anonymised row; run with the folders IMP-0117's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46172,25 +46242,35 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: the task whose handle change it tests."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/passkeys/ceremony.ts",
+          "check": "the builder's core done-when run on 4c27e0fa: 67 files, 1791 tests passed (the builder's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 3 and section 12 points 3, 4 and 15 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0117 in the core passkey and storage tests: the handle's 22-character text, its use as user.id in later registrations, the expected handle passkeyUserHandle ?? _id at sign-in, confirming identity and the second step, an existing user's _id, and deletion clearing it. Reviewer A read every path that returns a user and found the handle in no answer. Passed in the builder's done-when run on 4c27e0fa; not rerun by the lead."
         }
       ]
     },
     {
       "id": "TST-0202",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkey sign-up in React: S1 to S4, every string and refusal, the cancelled prompt, the name check, the link landing, and when the card shows",
       "description": "Review 17 section 6 and section 12 points 7, 8, 9 and 19 (ARC-0130, REQ-0194). With publicConfig's passkeySignUp true the sign-up card starts at S1 with the passkey-only and the with-password ledes, with and without an app name; S1's button posts start; S2 shows the sent line with the address, the link line only while emailAuth.link is on, and each refusal (wrong code, expired, too many attempts, rate-limited with the wait in whole minutes); S3 shows its title, body, field with the default name \"Passkey on {system}\" or \"Passkey\", hint and button; \"Create passkey\" checks the name before asking for options and shows passkeyNameRefused for a refused name without calling the server, then always fetches fresh options with {} before create(); S4 shows its two lines; a NotAllowedError returns quietly to S3 and the next press fetches fresh options; S3's generic refusal, its address_taken line with \"Sign in instead\" and its expired line with \"Start again\" going back to S1; a success goes to the redirect with no extra screen. The link landing: SignIn reads evo_passkey_sign_up, removes it from the address bar, shows its title and body with the address from localStorage and without it, posts { token } on Continue and opens S3; 400 email_other_browser shows the existing other-browser message; a dead, used or expired link shows the existing dead-link wording. The card shows while (password || passkeySignUp) && signUp, and SignIn's \"Create an account\" with it, with passkeySignUp true, false and absent; the password state offers \"Use a passkey instead\" and S1 \"Use a password instead\" with the address kept. Written by IMP-0117 in packages/react/test/components (signIn.test.tsx, emailSignIn.test.tsx, emailPassword.test.tsx, passkeys.test.tsx) and packages/react/test/hooks; run with the files IMP-0117's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46281,25 +46361,35 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: the task whose screens it tests."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/components/passkeys.test.tsx",
+          "check": "pnpm test:react test/components/passkeys.test.tsx test/hooks/localization.test.tsx --bail 1 on the merged tree, 16 November 2026, run by the lead: 2 files, 75 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 6 and section 12 points 7, 8, 9 and 19 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0117 as packages/react/test/components/passkeys.test.tsx with the states in passkeySignUpStates.tsx, and the new strings in the localization test: S1 to S4, each refusal, the cancelled prompt, the name check, the one retry after passkey_failed, the link landing and when the card shows. Passed in the builder's done-when run on 4c27e0fa and, for two of the files, in the lead's run on the merged tree."
         }
       ]
     },
     {
       "id": "TST-0203",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Passkey sign-up in three browsers: sign up with an address and a passkey in both examples, then sign in with it, and the races and the link in a second browser",
       "description": "Review 17 section 11 step 1 (ARC-0133, REQ-0193, REQ-0194, REQ-0197). On both example stacks, in Chromium, Firefox and WebKit, run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, using the browsers' virtual authenticator through Playwright's credentials API as the passkey cases do and reading the code from the examples' development mailbox page as the email cases do: a person signs up with an address and a passkey and is signed in; signs out and signs in with that passkey; adds a second passkey from the profile, which shows in the passkey list as one account; an address that already has an email account is sent the notice and the sign-up card answers as for a new address; a cancelled prompt returns to S3 and a second press succeeds; the link from the mailbox page, opened in the same browser, opens S3 and completes the sign-up, and opened in a second browser context shows the other-browser message. Written by IMP-0117 as tests/acceptance/app/passkey-sign-up.spec.ts (the Convex stack) and tests/acceptance/app/server-passkey-sign-up.spec.ts (the server stack), run as pnpm exec playwright test with those two files and never the whole browser suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46402,25 +46492,40 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: the task whose end-to-end result it tests."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/passkey-sign-up.spec.ts",
+          "check": "Convex stack: Chromium, Firefox and WebKit, 4 passed each, on 4c27e0fa (the builder's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-passkey-sign-up.spec.ts",
+          "check": "server stack: Chromium, Firefox and WebKit, 4 passed each, on 4c27e0fa (the builder's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 11 step 1 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0117: four cases per engine and stack. Sign up with an address and a passkey, sign back in with it, and a passkey from another browser joins the same account; an address that already has an account gets the notice and the card answers as for a new address; a cancelled prompt returns to S3 and a second press creates the passkey; the emailed link shows the other-browser message in another browser and completes in the browser that asked. Passed in the builder's VM run on 4c27e0fa with the browsers' virtual authenticator; not rerun by the lead, and not rerun after the reviewer's two commits, which change a test and one string no case matches."
         }
       ]
     },
     {
       "id": "TST-0204",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Screenshots of passkey sign-up's built screens, in the approved look, are shown to the owner",
       "description": "Review 17 section 6 and section 11 step 1: the sign-up card's four states and the link landing are in the look the owner has already approved, so they are built straight into the existing components and shown to him as screenshots of the built screens, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md; REQ-0194). The screenshots are taken from the examples in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46511,15 +46616,25 @@
         {
           "id": "IMP-0117",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0117 r1: the task that builds the screens."
+          "reviewed_revision": 2,
+          "review_note": "Read IMP-0117 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/passkey-sign-up-shots.spec.ts",
+          "check": "the spec passed in three engines on 2a21b9a4 (the builder's hand-over) and in Chromium on fc5ba99d (a test agent's hand-over); the lead looked at eleven of the images",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 38 from .design/evo-auth-spec-review-17.md section 6 and section 11 step 1 (main 03c89c5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 17 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "The lead showed the owner screenshots of the built screens in the chat on 16 November 2026: the sign-up card on the passkey form (S1), the code step (S2), Create your passkey (S3, dark), the link landing (dark), and the other-browser landing with its new wording. The full set, every REQ-0194 state in Chromium light and dark and the main states in Firefox and WebKit, is in temp/passkey-sign-up/shots (62 files, not committed). The owner has not commented on them."
         }
       ],
       "steps": [
