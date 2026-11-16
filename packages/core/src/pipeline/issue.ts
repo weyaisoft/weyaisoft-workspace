@@ -238,12 +238,13 @@ export interface PendingResult {
 
 /**
  * A second step storage did not pass (ARC-0117): a wrong proof (counted), the fifth wrong one (the challenge voided),
- * an expired challenge, another browser's binding, a proof for the other kind of step, or a set-up whose secret was
- * replaced or is too old. No cookie is set or cleared by the pipeline.
+ * an expired challenge, another browser's binding, a proof for the other kind of step, a set-up whose secret was
+ * replaced or is too old, or `changed`: the stored text the route matched was replaced in between, nothing counted.
+ * No cookie is set or cleared by the pipeline.
  */
 export interface StepRefusedResult {
   readonly kind: "step_refused";
-  readonly reason: "wrong_code" | "too_many_attempts" | "challenge_expired" | "other_browser" | "wrong_step" | "setup_refused";
+  readonly reason: "wrong_code" | "too_many_attempts" | "challenge_expired" | "other_browser" | "wrong_step" | "setup_refused" | "changed";
   readonly setCookie: readonly [];
 }
 
@@ -879,6 +880,10 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     case "setup_refused":
       logger(`pipeline.${committed.outcome}`, "invalid_request");
       return Object.freeze({ kind: "step_refused", reason: committed.outcome, setCookie: NO_COOKIES });
+    case "changed":
+      // The text the route matched was replaced in between (review 20 Q2): nothing was counted, and the route retries once.
+      logger("pipeline.changed", "unavailable");
+      return Object.freeze({ kind: "step_refused", reason: "changed", setCookie: NO_COOKIES });
     case "expired":
       logger("pipeline.challenge_expired", "invalid_request");
       return Object.freeze({ kind: "step_refused", reason: "challenge_expired", setCookie: NO_COOKIES });

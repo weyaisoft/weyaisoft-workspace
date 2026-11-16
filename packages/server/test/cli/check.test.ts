@@ -122,6 +122,30 @@ describe("evo-auth-server check", () => {
     expect(unused.out.split("\n")).toContain("  EVO_AUTH_SECOND_FACTOR_KEY: present; unused while secondFactor.enabled is off");
   });
 
+  it("TST-0226: warns while EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set, naming it and never a value, and keeps the exit code", async () => {
+    const live = await liveProject({ config: { secondFactor: { enabled: true } } });
+    // Obviously fake fixed bytes.
+    const key = Buffer.alloc(32, 0x5f).toString("base64url");
+    const previous = Buffer.alloc(32, 0x61).toString("base64url");
+    const rotating = await runWith(live.dir, { env: { ...live.env, EVO_AUTH_SECOND_FACTOR_KEY: key, EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: previous } }, "check");
+    expect(rotating.code).toBe(0);
+    expect(rotating.out).toContain("  WARNING: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set: the second-factor key is being replaced.");
+    expect(rotating.out).not.toContain(previous);
+    expect(rotating.out).not.toContain(key);
+    const starting = await runWith(live.dir, { env: { ...live.env, EVO_AUTH_SECOND_FACTOR_KEY: key, EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: key } }, "check");
+    expect(starting.code).toBe(0);
+    expect(starting.out).toContain("  WARNING: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set to the same value as EVO_AUTH_SECOND_FACTOR_KEY");
+    expect(starting.out).not.toContain(key);
+    const done = await runWith(live.dir, { env: { ...live.env, EVO_AUTH_SECOND_FACTOR_KEY: key } }, "check");
+    expect(done.code).toBe(0);
+    expect(done.out).not.toContain("EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS");
+    // A malformed previous key is a problem by name, never by value, and gets no warning.
+    const bad = await runWith(live.dir, { env: { ...live.env, EVO_AUTH_SECOND_FACTOR_KEY: key, EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: "short" } }, "check");
+    expect(bad.code).toBe(1);
+    expect(bad.out.match(/PROBLEM: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS /g)).toHaveLength(1);
+    expect(bad.out).not.toContain("WARNING: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS");
+  });
+
   it("TST-0221: warns, and still exits 0, while usernames.enabled is off and users hold a name, and lists held names the reserved list would now refuse; says nothing when there is nothing to say", async () => {
     const live = await liveProject();
     const quiet = await runWith(live.dir, { env: live.env }, "check");

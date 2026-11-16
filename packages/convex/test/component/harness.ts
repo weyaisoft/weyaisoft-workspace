@@ -482,19 +482,27 @@ class Harness {
       changeUsername: (changer, username) => m("mutations.changeUsername")({ changer: { ...changer }, username }),
       readSecondFactor: (userId) => q("readSecondFactor")({ userId }),
       startSecondFactor: (starter, secretSealed) => m("mutations.startSecondFactor")({ starter: plain(starter), secretSealed }),
-      confirmSecondFactor: async (userId, secretSealed, step, backupCodeHashes, notify) =>
+      confirmSecondFactor: async (userId, matchedSealed, currentSealed, step, backupCodes, notify) =>
         m("mutations.confirmSecondFactor")({
           userId,
-          secretSealed,
+          matchedSealed,
+          currentSealed,
           step,
-          backupCodeHashes: backupCodeHashes === null ? null : [...backupCodeHashes],
+          backupCodes: backupCodes === null ? null : [...backupCodes],
           emailJob: notify ? await this.emailJobHandle() : null,
         }),
-      acceptTotpStep: (userId, secretSealed, step) => m("mutations.acceptTotpStep")({ userId, secretSealed, step }),
-      consumeBackupCode: async (userId, hash, notify) =>
-        m("mutations.consumeBackupCode")({ userId, hash, emailJob: notify ? await this.emailJobHandle() : null }),
+      acceptTotpStep: (userId, matchedSealed, step, reseal) => m("mutations.acceptTotpStep")({ userId, matchedSealed, step, reseal: reseal === null ? null : plain(reseal) }),
+      consumeBackupCode: async (userId, matchedSealedCode, notify, reseal) =>
+        m("mutations.consumeBackupCode")({
+          userId,
+          matchedSealedCode,
+          emailJob: notify ? await this.emailJobHandle() : null,
+          reseal: reseal === null ? null : plain(reseal),
+        }),
+      resealSecondFactor: (userId, kind, expected, next) => m("mutations.resealSecondFactor")({ userId, kind, expected: plain(expected), next: plain(next) }),
+      readSecondFactorPage: (after, limit) => q("readSecondFactorPage")({ after, limit }),
       reverifyWithSecondFactor: async (sessionId, proof, notify) =>
-        m("mutations.reverifyWithSecondFactor")({ sessionId, proof: { ...proof }, emailJob: notify ? await this.emailJobHandle() : null }),
+        m("mutations.reverifyWithSecondFactor")({ sessionId, proof: plain(proof), emailJob: notify ? await this.emailJobHandle() : null }),
       regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>
         m("mutations.regenerateBackupCodes")({ sessionId, hashes: [...hashes], maxAgeSeconds, emailJob: notify ? await this.emailJobHandle() : null }),
       removeSecondFactor: async (remover, notify) =>

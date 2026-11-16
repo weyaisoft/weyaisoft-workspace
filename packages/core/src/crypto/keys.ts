@@ -125,12 +125,12 @@ export async function deriveEmailChallengeKey(masterSecretBytes: Uint8Array): Pr
 }
 
 /**
- * The labels of the second factor's two keys (review 16 sections 3, 4 and 13 point 10; ARC-0112, ARC-0114). Their input
- * key material is the decoded EVO_AUTH_SECOND_FACTOR_KEY, not EVO_AUTH_SECRET, so they are kept beside HKDF_LABELS
- * rather than in it, and hkdf's own label check and callers are unchanged.
+ * The label of the second factor's key (review 16 sections 3 and 13 point 10; ARC-0112). Its input key material is the
+ * decoded EVO_AUTH_SECOND_FACTOR_KEY, or EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS while it is rotated, not EVO_AUTH_SECRET, so
+ * it is kept beside HKDF_LABELS rather than in it, and hkdf's own label check and callers are unchanged. Backup codes are
+ * sealed under the same key, kept apart by their seal name; review 20 retires the backup-code label and its key (ARC-0114).
  */
 export const SECOND_FACTOR_SECRET_LABEL = "evo-auth/v1/second-factor-secret";
-export const BACKUP_CODE_LABEL = "evo-auth/v1/backup-code";
 
 /**
  * A non-extractable key for one label from the given input key material: HKDF-SHA-256 with the salt evo-auth and the
@@ -156,22 +156,15 @@ async function importLabelledKey(
 }
 
 /**
- * The key an authenticator secret is sealed under: a non-extractable AES-256-GCM key from evo-auth/v1/second-factor-secret,
- * derived from the decoded bytes of EVO_AUTH_SECOND_FACTOR_KEY (ARC-0112).
+ * The key an authenticator secret and a backup code are sealed under: a non-extractable AES-256-GCM key from
+ * evo-auth/v1/second-factor-secret, derived from the decoded bytes of EVO_AUTH_SECOND_FACTOR_KEY, or of
+ * EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS for the previous key (ARC-0112, ARC-0144).
  */
 export function deriveSecondFactorSecretKey(secondFactorKeyBytes: Uint8Array): Promise<CryptoKey> {
   return importLabelledKey(secondFactorKeyBytes, SECOND_FACTOR_SECRET_LABEL, "deriveSecondFactorSecretKey", { name: "AES-GCM" }, [
     "encrypt",
     "decrypt",
   ]);
-}
-
-/**
- * The key backup codes are hashed with: a non-extractable HMAC-SHA-256 key from evo-auth/v1/backup-code, derived from the
- * decoded bytes of EVO_AUTH_SECOND_FACTOR_KEY (ARC-0114, review 16 section 13 point 9).
- */
-export function deriveBackupCodeKey(secondFactorKeyBytes: Uint8Array): Promise<CryptoKey> {
-  return importLabelledKey(secondFactorKeyBytes, BACKUP_CODE_LABEL, "deriveBackupCodeKey", { name: "HMAC", hash: "SHA-256" }, ["sign"]);
 }
 
 /** The refresh MAC key: a non-extractable HMAC-SHA-256 key from evo-auth/v1/refresh-mac (REQ-0008). */
