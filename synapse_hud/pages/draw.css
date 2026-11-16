@@ -195,7 +195,7 @@
   border-left: var(--b-ring) solid var(--k-chip); overflow-wrap: anywhere; }
 .a-body { padding: 0 var(--a-gap); color: var(--t-ink); font-size: var(--a-body-text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .a-hint { padding: 0 var(--a-gap); color: var(--t-muted); font-size: var(--a-meta-text); overflow-wrap: anywhere; }
-.a-shot { max-width: 100%; border: var(--d-hair) solid var(--t-line); border-radius: calc(var(--t-radius) * var(--a-radius)); }
+.a-shot { align-self: flex-start; max-width: 100%; height: auto; border: var(--d-hair) solid var(--t-line); border-radius: calc(var(--t-radius) * var(--a-radius)); }
 .a-mock { width: 100%; height: var(--a-mock-height); border: var(--d-hair) solid var(--t-line);
   border-radius: calc(var(--t-radius) * var(--a-radius)); background: var(--t-paper); }
 .a-comment { display: flex; flex-direction: column; gap: var(--a-gap); }

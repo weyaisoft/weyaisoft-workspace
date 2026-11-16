@@ -122,6 +122,9 @@
   // The entry of a node's menu whose confirmation is a warning (Close's), or null.
   function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
 
+  // An image in the drawing (the attention panel's media) has loaded: draw again so the window fits it.
+  window.addEventListener("synapse-relayout", function () { if (model) redraw(); });
+
   hud.addEventListener("pointerover", function (e) {
     var k = e.target.closest(".key");
     // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop

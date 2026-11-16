@@ -274,6 +274,9 @@
   var MOCK_CSP = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; " +
                  "img-src data:; form-action 'none'; base-uri 'none'\">";
   var MEDIA_IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+  // An image's size once it has loaded (item id:index), so the panel is laid out, and measured for its window, with
+  // it; the first load of each asks the page to draw again (event synapse-relayout on window).
+  var SHOT_SIZES = {};
   function aButton(ctx, iconId, name, data, word) {
     var b = el("button", "ib a-ib"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name);
     Object.keys(data).forEach(function (k) { b.dataset[k] = String(data[k]); });
@@ -299,9 +302,16 @@
       if (it.body) c.appendChild(el("p", "a-body", it.body));
       if (it.where) c.appendChild(el("p", "a-hint", it.where));
       if (it.media_gone) c.appendChild(el("p", "a-hint", it.media_gone));
-      (it.media || []).forEach(function (m) {
+      (it.media || []).forEach(function (m, i) {
         if (m.type === "image" && MEDIA_IMAGE.test(m.src)) {
-          var img = el("img", "a-shot"); img.alt = ""; img.src = m.src; c.appendChild(img);
+          var img = el("img", "a-shot"), key = it.id + ":" + i, known = SHOT_SIZES[key];
+          img.alt = "";
+          if (known) { img.width = known[0]; img.height = known[1]; }
+          else img.addEventListener("load", function () {
+            SHOT_SIZES[key] = [img.naturalWidth, img.naturalHeight];
+            window.dispatchEvent(new CustomEvent("synapse-relayout"));
+          }, {once: true});
+          img.src = m.src; c.appendChild(img);
         } else if (m.type === "mock" && typeof m.html === "string") {
           var f = el("iframe", "a-mock"); f.setAttribute("sandbox", ""); f.setAttribute("referrerpolicy", "no-referrer");
           f.title = m.label; f.srcdoc = MOCK_CSP + m.html; c.appendChild(f);
