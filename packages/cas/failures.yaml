@@ -790,6 +790,22 @@ failures:
   - id: FAIL-0098
     date: '2026-11-16'
     kind: platform_code
+    what_failed: 'Dragging a top or bottom bar''s resize grip at desktop width did nothing visible when the bar was drawn taller than its stored thickness (cas.header''s 10 tabs wrap to two rows: drawn 113 px, stored 72), because the drag started from the stored thickness and a 40 px drag set 112, below the drawn height (issue 811).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 823: the grip''s drag starts from the bar''s drawn height at every width, not only on a phone, so the bar follows the pointer and saves drawn plus drag'
+    test: {file: app/bar-size-browser.test.mjs, name: 'dragging a CAS bar''s grip saves its thickness for the person and a reload keeps it'}
+  - id: FAIL-0099
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'A row of capsules sharing free space by layout.weight took each child''s width from the first layout, before the web font (Inter) had loaded, then fixed the children at those shares; when the font arrived no box resized, so the allocation was never redone and the shares stayed based on the fallback font''s text widths, off by up to about 1 px (issue 812).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 824: the spacing host allocates again when the document''s fonts finish loading (the fonts loadingdone event), so a font that arrives after the first layout, including a theme''s other face the first time it draws, gives shares from the drawn text'
+    test: {file: app/layout-weight-browser.test.mjs, name: 'D2 default equal weights and all-zero weights in a row at ${width}px'}
+  - id: FAIL-0100
+    date: '2026-11-16'
+    kind: platform_code
     what_failed: 'A page opened from the address (?page=) that a live update removed came back when a later update restored it: the app resolved the address against the current pages before the frame state saw it, so the page that was shown was never seen as removed and was never dropped (issue 728; since 775b0ae2).'
     concerns: {code: app/src/frame.tsx}
     status: closed
