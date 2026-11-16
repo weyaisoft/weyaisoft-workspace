@@ -5,11 +5,12 @@
 //
 // Two things happen before the settings are imported, so that every command run in this folder works the same way:
 // - .env.server.local, when it exists, is loaded into this process's environment (process.loadEnvFile). A variable
-//   already set in the environment is kept. The server reads its secrets from the environment (see .env.example);
+//   already set in the environment is kept. The server reads its secrets from the environment (README.md names them);
 //   none is ever in this file.
 // - server/resolve-ts.mjs registers the resolve hook that lets Node load the app's TypeScript, which it runs with its
-//   own type stripping: the example writes relative imports with .js extensions, and the hook retries them as .ts. A
-//   module's static imports are resolved before its code runs, so the settings are imported dynamically, after it.
+//   own type stripping: the example writes relative imports without an extension, as Next.js does, and the hook retries
+//   them as .ts. A module's static imports are resolved before its code runs, so the settings are imported dynamically,
+//   after it.
 //
 // The database is data/evo-auth.sqlite, relative to this file, in the example's git-ignored data folder.
 
