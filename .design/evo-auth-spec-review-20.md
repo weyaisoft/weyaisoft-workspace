@@ -1,6 +1,6 @@
 # Evo Auth spec: review 20 (2026-11-16)
 
-The spec author's rulings and design for rotating `EVO_AUTH_SECOND_FACTOR_KEY`, asked for by the lead after the agent that made `docs/rotating-secrets.md` true of the code found that the key cannot be rotated (branch `t3/loose-ends-1`). The author checked it against that branch at `a53c4bb1`: `create-auth.ts:124-144`, `crypto/keys.ts`, `crypto/seal.ts`, `second-factor/totp.ts`, the `SecondFactorFields` record and `docs/rotating-secrets.md`. Core is at 0.1.0 with no tags, so nothing has been released and no stored rows need a migration. Nothing is built yet; it is put to a design attack before any build. React Router's design becomes review 21.
+The spec author's rulings and design for rotating `EVO_AUTH_SECOND_FACTOR_KEY`, asked for by the lead after the agent that made `docs/rotating-secrets.md` true of the code found that the key cannot be rotated (branch `t3/loose-ends-1`). The author checked it against that branch at `a53c4bb1`: `create-auth.ts:124-144`, `crypto/keys.ts`, `crypto/seal.ts`, `second-factor/totp.ts`, the `SecondFactorFields` record and `docs/rotating-secrets.md`. Core is at 0.1.0 with no tags, so nothing has been released and no stored rows need a migration. Nothing is built yet; it is put to a design attack before any build. React Router's design becomes review 22 (review 21 is gap 7).
 
 ## Rulings
 
