@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/weyaisoft/fleet/bootstrap/worktree_setup.schema.json",
+  "title": "Fleet worktree setup",
+  "description": "The worktree_setup field of .fleet/project.json: the commands that install a project's dependencies in each new Git worktree. fleet --new and --adopt fill it from the lockfiles present; the owner may edit it. Each step runs with sh -c in its folder, in order, and the first failing step stops the rest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps"],
+  "properties": {
+    "steps": {
+      "type": "array",
+      "description": "Commands in the order they run. An empty list means no setup; the next fleet --adopt fills it again from the lockfiles present.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run"],
+        "properties": {
+          "run": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A command line for sh -c (Git Bash's sh on Windows). The folder's .venv/bin and .venv/Scripts lead PATH, so python and pip name the folder's virtual environment once it exists."
+          },
+          "dir": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$",
+            "description": "Folder to run in, relative to the worktree root, with / separators. Default: the root."
+          },
+          "from": {
+            "type": "string",
+            "description": "The lockfile or requirements file this step was filled from; informational only."
+          }
+        }
+      }
+    }
+  }
+}
