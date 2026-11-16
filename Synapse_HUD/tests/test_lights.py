@@ -367,9 +367,20 @@ class PanelClickTests(Base):
 
 class RouteTests(unittest.TestCase):
     def test_merge_keeps_names_marks_gone_and_numbers_a_twin(self):
-        rows = L.merge([], [{"id": KEY, "name": "K95", "route": "icue", "zone": "keyboard"}])
-        rows = L.merge(rows, [{"id": GPU, "name": "K95", "route": "openrgb", "zone": "gpu"}])
+        rows = L.merge([], [{"id": KEY, "name": "K95", "route": "icue", "zone": "keyboard"}], 12)
+        rows = L.merge(rows, [{"id": GPU, "name": "K95", "route": "openrgb", "zone": "gpu"}], 12)
         self.assertEqual([(r["name"], r["available"]) for r in rows], [("K95", False), ("K95 2", True)])
+
+    def test_the_most_devices_listed_follows_the_lighting_devices_setting_maxitems(self):
+        store = Store(Path(tempfile.mkdtemp(prefix="hud-lights-")) / "hud.db")
+        self.addCleanup(store.close)
+        store.load_seed(SEED)
+        self.assertEqual(L.devices_most(store), 12)
+        store.kinds.by_name[L.KIND]["fields"]["declares_settings"]["lighting_devices"]["maxItems"] = 2
+        most = L.devices_most(store)
+        self.assertEqual(most, 2)
+        found = [{"id": f"d{n}", "name": f"D{n}", "route": "icue", "zone": "keyboard"} for n in range(4)]
+        self.assertEqual(len(L.merge([], found, most)), 2)
 
     def test_openrgb_detectors_never_name_corsair_and_its_exe_must_be_openrgb_1_1(self):
         digest, known = drivers.known_detectors()

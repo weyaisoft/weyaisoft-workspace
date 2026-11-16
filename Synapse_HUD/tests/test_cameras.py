@@ -13,7 +13,7 @@ from pathlib import Path
 
 from synapse_hud.core.behaviours import Behaviours, View
 from synapse_hud.core.cameras import finders
-from synapse_hud.core.cameras.cameras import AUTO, CameraError, Cameras, merge, pick, window_key
+from synapse_hud.core.cameras.cameras import AUTO, CameraError, Cameras, cameras_most, merge, pick, window_key
 from synapse_hud.core.cameras.readers import Reader
 from synapse_hud.core.cameras.stream import CameraPages
 from synapse_hud.core.capabilities import framework_registry
@@ -48,11 +48,11 @@ class FakeReader(Reader):
 
 class ListTests(unittest.TestCase):
     def test_merge_keeps_names_marks_gone_and_numbers_a_new_twin(self):
-        rows = merge([], [{"id": "a", "device": "Cam", "position": "usb", "kind": "webcam", "available": True}], NAMES)
+        rows = merge([], [{"id": "a", "device": "Cam", "position": "usb", "kind": "webcam", "available": True}], NAMES, 8)
         self.assertEqual(rows[0]["name"], "Cam")
         rows[0]["name"] = "Desk"
         rows = merge(rows, [{"id": "b", "device": "Desk", "position": "usb", "kind": "webcam", "available": True}],
-                     NAMES)
+                     NAMES, 8)
         self.assertEqual([(r["id"], r["name"], r["available"]) for r in rows],
                          [("a", "Desk", False), ("b", "Desk 2", True)])
 
@@ -60,10 +60,22 @@ class ListTests(unittest.TestCase):
         rows = [{"name": f"C{n}", "id": f"c{n}", "device": f"C{n}", "position": "usb", "kind": "webcam",
                  "available": False} for n in range(8)]
         rows = merge(rows, [{"id": "new", "device": "New", "position": "usb", "kind": "webcam", "available": True}],
-                     NAMES)
+                     NAMES, 8)
         self.assertEqual(len(rows), 8)
         self.assertNotIn("c0", [r["id"] for r in rows])
         self.assertEqual(rows[-1]["id"], "new")
+
+    def test_the_most_cameras_listed_follows_the_cameras_setting_maxitems(self):
+        store = Store(Path(tempfile.mkdtemp(prefix="hud-cams-")) / "hud.db")
+        self.addCleanup(store.close)
+        store.load_seed()
+        self.assertEqual(cameras_most(store), 8)
+        store.kinds.by_name["camera_list"]["fields"]["declares_settings"]["cameras"]["maxItems"] = 3
+        most = cameras_most(store)
+        self.assertEqual(most, 3)
+        rows = [{"name": f"C{n}", "id": f"c{n}", "device": f"C{n}", "position": "usb", "kind": "webcam",
+                 "available": True} for n in range(5)]
+        self.assertEqual(len(merge(rows, [], NAMES, most)), 3)
 
     def test_pick_prefers_owner_then_a_phone_back_camera(self):
         rows = [{"id": "w", "kind": "webcam", "position": "usb", "available": True},

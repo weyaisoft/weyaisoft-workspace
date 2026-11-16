@@ -58,7 +58,6 @@ from .drivers import OpenRgb
 from .keeper import KeptIcue
 
 KIND = "light_list"
-DEVICES_MAX = 12  # The lighting_devices setting's maxItems.
 NAME_MOST = 24
 FIELDS = ("name", "id", "route", "zone", "on", "available")
 SPI_GETCLIENTAREAANIMATION = 0x1042
@@ -119,8 +118,14 @@ def _name(text, taken):
     return name
 
 
-def merge(rows, found):
-    """lighting_devices after a finding. found: [{id, name, route, zone}] from every route that is open."""
+def devices_most(store):
+    """The lighting_devices setting's maxItems, as the light_list kind declares it."""
+    return store.kinds.by_name[KIND]["fields"]["declares_settings"]["lighting_devices"]["maxItems"]
+
+
+def merge(rows, found, most):
+    """lighting_devices after a finding, at most `most` rows (devices_most). found: [{id, name, route, zone}] from every
+    route that is open."""
     by_id = {f["id"]: f for f in found}
     out = [{**r, "route": by_id[r["id"]]["route"], "zone": by_id[r["id"]]["zone"], "available": True}
            if r["id"] in by_id else {**r, "available": False} for r in rows]
@@ -132,12 +137,12 @@ def merge(rows, found):
             known.add(f["id"])
             out.append({"name": name, "id": f["id"], "route": f["route"], "zone": f["zone"], "on": True,
                         "available": True})
-    while len(out) > DEVICES_MAX:
+    while len(out) > most:
         gone = next((i for i, r in enumerate(out) if not r["available"]), None)
         if gone is None:
             break
         del out[gone]
-    return [{k: r[k] for k in FIELDS} for r in out[:DEVICES_MAX]]
+    return [{k: r[k] for k in FIELDS} for r in out[:most]]
 
 
 # The store: the light list, its values, the theme the lights show --------------------------------------------------
@@ -456,7 +461,7 @@ class Lights:
                     self._close_route(route)
                     route.state, route.why = "failed", f"{words['routes'][route.driver.route]}: {e}"[:200]
         rows = v["lighting_devices"]
-        new = merge(rows, found)
+        new = merge(rows, found, devices_most(self.store))
         if new != rows:
             try:
                 _set_settings(self.store, node["id"], {"lighting_devices": new})
