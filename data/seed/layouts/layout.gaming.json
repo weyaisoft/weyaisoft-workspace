@@ -76,6 +76,40 @@
         "frame": {
           "auto_hide_s": 10
         }
+      },
+      "hud.services": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8,
+            "direction": "column"
+          },
+          "offset_x": -128,
+          "offset_y": 128
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        },
+        "frame": {
+          "auto_hide_s": 10
+        }
+      },
+      "hud.monitor": {
+        "placement": {
+          "grid": {
+            "at": 12,
+            "row": 1
+          }
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        },
+        "frame": {
+          "auto_hide_s": 10
+        }
       }
     }
   },

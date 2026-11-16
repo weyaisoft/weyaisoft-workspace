@@ -58,7 +58,7 @@ Steps from `docs/reference/overlay-buttons/layout.md`.
 | Saved layouts: shipped then his own; the one in use "In use", others Use | `layouts.page`, `records()` | Built (rows 5-7, 9) |
 | Save as new layout, one line, no sentence under it | `layouts.page` | Built (row 7) |
 | Auto-switch layouts switch, no help line | `layouts.page` | Built (row 14) |
-| Layout themes box: only with his own layouts; "Theme: X" / "Keeps the current theme" + " · lights follow it"; "Use <skin>" / "Keep current theme"; a lights switch per own layout | `layouts.page`; theme from a picker of the loaded themes | Built (rows 10-13). The HUD's "Use <theme>" names the theme chosen in the line's picker, since the HUD's own theme is changed elsewhere; see D2 |
+| Layout themes box: only with his own layouts; "Theme: X" / "Keeps the current theme" + " · lights follow it"; "Use <skin>" / "Keep current theme"; a lights switch per own layout | `layouts.page`: "Use <the theme in use>" when it differs, "Keep current theme" when it names one | Built (rows 10-13); see D2 |
 | Use: sets the layout setting through the settings checks | `layouts.use` writes `layout` on `store.layouts`, checked by `kind.layout`'s declared schema | Built |
 | Use: an unusable layout leaves Desk and says why | `layouts.in_use`: a layout that is gone leaves Desk and the panel says "no layout <id>; Desk in use"; Use of an id that is not an option is refused "Layout: <id> is not one of its options now" | Built (unit tested). There is no layout file to be broken: layouts are records checked when written |
 | Use: the frames switch to that layout's own moves, sizes, opacity, lock, click-through | Leaving a layout keeps each dock's place that differs from its plan in that layout's `frames`; the new layout's `frames`, else its plan, is written to each dock | Built (rows 5, 9) |
@@ -80,15 +80,19 @@ Steps from `docs/reference/overlay-buttons/layout.md`.
 
 ### Differences from the overlay (each is the owner's to confirm)
 
-- D1: The four shipped layouts place the HUD's docks the same way, as the overlay's do for the docks the HUD has.
-  Between shipped layouts a dock moves only where the owner has moved it in one of them. Gaming and Quiet differ only in
-  a 10 s auto-hide on the Settings and Layout panels, which the HUD does not act on yet (Not built).
-- D2: The overlay's "Use <skin>" takes the skin in use. The HUD's theme line has a picker of the loaded themes and
-  "Use <that theme>", because a layout's theme is chosen there rather than by first changing the HUD's theme.
+- D1 (ruled: match the overlay, review A): each shipped layout places every dock the HUD has as the overlay's
+  layouts/*.json place the matching part: Control (settings-cog), Notifications (attention-bell), Programs (the program
+  docks, alike in all four), Settings (settings-window), the Stack monitor (monitor-panel) and the Layout and Services
+  menu panels (settings-panel, stepped). Gaming and Quiet add a 10 s auto-hide on Settings, the Stack monitor and the
+  two menu panels, which the HUD does not act on yet (Not built); Wide differs from Desk only in parts the HUD lacks.
+- D2 (ruled: match the overlay, review A): as the overlay, a saved layout's Theme line offers "Use <the theme in
+  use>" and "Keep current theme"; the theme is chosen first with the Control dock's Theme key (row 10's picker is that
+  key's), as the overlay's skin is.
 - D3: A layout keeps a dock's place only where it differs from what the layout plans; a dock the layout does not plan
   is left where it is unless the layout has a place kept for it.
-- D4: Places are kept per dock, not per monitor: the overlay's frames are keyed by screen and part; the HUD's docks
-  have one place each.
+- D4 (ruled: match the overlay, review A): a moved dock's place is kept per layout and per screen (frames keyed by
+  the monitor its placement names, else primary, then dock), as the overlay's frames by screen and part. A dock's
+  monitor is its own: a layout never moves it to another screen.
 - D5: The HUD's program-button menu shows the Layout line only in edit mode on an unlocked dock, with the start
   setting.
 

@@ -37,18 +37,21 @@ class Layouts(unittest.TestCase):
         return layouts.in_use(self.store)[0]["id"]
 
     def test_shipped_layouts_place_every_shipped_dock_as_it_ships(self):
-        """layouts/desk.json, gaming.json, quiet.json, wide.json: Desk in use; each gives Control, Notifications,
-        Programs, Settings and the Layout panel a usable place; Gaming and Quiet hide the panels after 10 s."""
+        """layouts/desk.json, gaming.json, quiet.json, wide.json: Desk in use; each gives every dock the HUD ships
+        (Control, Notifications, Programs, Settings and the Layout, Services and Stack monitor panels) a usable place; Gaming and Quiet
+        hide the panels after 10 s (the overlay's settings-window and the menu panels' settings-panel region)."""
         self.assertEqual([n["id"] for n in layouts.records(self.store)],
                          ["layout.desk", "layout.gaming", "layout.quiet", "layout.wide"])
         self.assertEqual(self.in_use(), "layout.desk")
+        shipped = sorted(d["id"] for d in layouts.docks(self.store))
+        self.assertIn("hud.services", shipped)
         for lay in layouts.records(self.store):
-            self.assertEqual(sorted(lay["fields"]["docks"]), ["hud.control", "hud.layout", "hud.notifications",
-                                                             "hud.programs", "hud.settings"])
+            self.assertEqual(sorted(lay["fields"]["docks"]), shipped)
             for place in lay["fields"]["docks"].values():
                 self.assertEqual(layouts.place_problems(self.store, place), [])
             hides = {d for d, p in lay["fields"]["docks"].items() if (p.get("frame") or {}).get("auto_hide_s") == 10}
-            self.assertEqual(hides, {"hud.settings", "hud.layout"} if lay["label"] in ("Gaming", "Quiet") else set())
+            self.assertEqual(hides, {"hud.settings", "hud.layout", "hud.services", "hud.monitor"}
+                             if lay["label"] in ("Gaming", "Quiet") else set())
         desk = self.store.get("layout.desk")["fields"]["docks"]
         for dock_id, place in desk.items():  # Desk is each dock as shipped: using it first moves nothing.
             self.assertEqual(layouts.place_of(self.store.get(dock_id)["settings"]), place)
