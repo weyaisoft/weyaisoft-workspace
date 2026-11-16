@@ -1,0 +1,65 @@
+[init] session d472128e-89cd-4e04-bcc0-ec25c7f7196b, cas tools 24, servers [{'name': 'cas', 'status': 'connected', 'source': 'dynamic'}, {'name': 'phone-display', 'status': 'connected', 'source': 'plugin'}]
+
+I'll add that one line to the end of the builder skill's text, keep everything already in it, and make it as a single change.
+
+[tool_use] ToolSearch {"query": "select:mcp__cas__tree,mcp__cas__set_text,mcp__cas__set_setting,mcp__cas__list_types", "max_results": 4}
+
+[tool_result] [{"type": "tool_reference", "tool_name": "mcp__cas__tree"}, {"type": "tool_reference", "tool_name": "mcp__cas__set_text"}, {"type": "tool_reference", "tool_name": "mcp__cas__set_setting"}, {"type": "tool_reference", "tool_name": "mcp__cas__list_types"}]
+
+[tool_use] mcp__cas__tree {"root": "agent.claude.skills.build"}
+
+[tool_result] [{"type": "text", "text": "{\n \"id\": \"agent.claude.skills.build\",\n \"type\": \"text\",\n \"renderer\": \"text\",\n \"name\": \"Building in a world\",\n \"host\": \"members\",\n \"props\": {\n  \"body_key\": \"agent.claude.skills.build.body\"\n }\n}"}, {"type": "text", "text": "World: cas (capsuleer-dev at http://127.0.0.1:3299)"}]
+
+The tree doesn't show the text itself, so I need the current body before appending. Let me find it.
+
+[tool_use] Bash {"command": "grep -rl \"agent.claude.skills.build\" --include=* . 2>/dev/null | grep -v node_modules | head -20", "description": "Find where the skill text is stored"}
+
+[tool_result] app/convex/agent-tool.test.ts
+app/convex/agent-package.test.ts
+packages/agent/text.en-GB.json
+packages/agent/agent.claude.skills.build.json
+scripts/tests/test_dev_store_refresh.py
+scripts/tests/test_dev_store.py
+
+[tool_use] Bash {"command": "python3 -c \"\nimport json;d=json.load(open('packages/agent/text.en-GB.json'))\ndef f(o):\n  if isinstance(o,dict):\n    for k,v in o.items():\n      if k=='agent.claude.skills.build.body': print(repr(v))\n      else: f(v)\n  elif isinstance(o,list):\n    [f(x) for x in o]\nf(d)\"; grep -n \"skills.build.body\" -r app/convex/*.ts scripts | head", "description": "Read the stored skill body text"}
+
+[tool_result] This Bash command contains multiple operations. The following part requires approval: python3 -c "
+import json;d=json.load(open('packages/agent/text.en-GB.json'))
+def f(o):
+  if isinstance(o,dict):
+    for k,v in o.items():
+      if k=='agent.claude.skills.build.body': print(repr(v))
+      else: f(v)
+  elif isinstance(o,list):
+    [f(x) for x in o]
+f(d)"; grep -n "skills.build.body" -r app/convex/*.ts scripts
+
+[tool_use] Bash {"command": "grep -n \"skills.build.body\" packages/agent/text.en-GB.json", "description": "Find the skill body entry in the text file"}
+
+[tool_result] 5:    "agent.claude.skills.build.body": "You build in a world through the agent tool. Each operation is one of the scripts in Tools, and each change is one checked change set made by you: the store's compiler checks it, a refused change writes nothing and comes back with the compiler's reasons, an accepted one shows at once and is listed in History, and undo takes back your last one.\n\nLook before you build and after: tree shows what is inside what, list_types names the drawable types and, for one type, the settings it takes with their help. After a change, take a screenshot and read it, and use positions to check sizes, gaps and overlaps.\n\nEverything is a capsule. create makes one inside a parent with a name, an intent (one line: why it exists) and a description (what it does); rename, move, delete and set_setting change it. A panel holds other capsules, a text shows words, a group only organises. Capsules beside each other are drawn in placement.order, lowest first. An app shows one page at a time, the first in that order until a script opens another; a tab made with create and stands_for shows its page. set_text adds words a capsule's content names by key, such as a text's body_key.\n\nBehaviour comes from scripts: add_script with when (a press on a capsule, or another event it raises) and steps that open a page, set a value, or show or hide a capsule. Data lives in variables (add_variable, change_variable); bind reads one into a capsule's port, such as a table's rows. 
+
+The packaged text matches the builder skill the cas server gave me this session word for word, so I'll use it as the current body and add the new line as its own paragraph at the end.
+
+[tool_use] mcp__cas__set_text {"capsule": "agent.claude.skills.build", "name": "body", "value": "You build in a world through the agent tool. Each operation is one of the scripts in Tools, and each change is one checked change set made by you: the store's compiler checks it, a refused change writes nothing and comes back with the compiler's reasons, an accepted one shows at once and is listed in History, and undo takes back your last one.\n\nLook before you build and after: tree shows what is inside what, list_types names the drawable types and, for one type, the settings it takes with their help. After a change, take a screenshot and read it, and use positions to check sizes, gaps and overlaps.\n\nEverything is a capsule. create makes one inside a parent with a name, an intent (one line: why it exists) and a description (what it does); rename, move, delete and set_setting change it. A panel holds other capsules, a text shows words, a group only organises. Capsules beside each other are drawn in placement.order, lowest first. An app shows one page at a time, the first in that order until a script opens another; a tab made with create and stands_for shows its page. set_text adds words a capsule's content names by key, such as a text's body_key.\n\nBehaviour comes from scripts: add_script with when (a press on a capsule, or another event it raises) and steps that open a page, set a value, or show or hide a capsule. Data lives in variables (add_variable, change_variable); bind reads one into a capsule's port, such as a table's rows. Words or numbers that follow the state come from a program: create one of type program in the app's logic, add_rule and wire its rules, add_output, then bind the placeholder in a text's words to it. The look comes from a theme: add_theme, then set_setting appearance.theme on the app.\n\nBuild what was asked, from the types and settings the world has. When they can't express what is needed, say so plainly rather than working round it.\n\nRerun check line: TST-0003 asks the agent to add this line."}
+
+[tool_result] [{"type": "text", "text": "{\n \"revision\": 3,\n \"intent\": \"Change text agent.claude.skills.build.body of Building in a world\",\n \"key\": \"agent.claude.skills.build.body\"\n}"}, {"type": "text", "text": "World: cas (capsuleer-dev at http://127.0.0.1:3299)"}]
+
+The store accepted the change. I made one `set_text` call on `agent.claude.skills.build`, and nothing else was touched.
+
+The store replied:
+```
+{
+ "revision": 3,
+ "intent": "Change text agent.claude.skills.build.body of Building in a world",
+ "key": "agent.claude.skills.build.body"
+}
+World: cas (capsuleer-dev at http://127.0.0.1:3299)
+```
+
+The new line "Rerun check line: TST-0003 asks the agent to add this line." is now its own paragraph at the end of the skill text.
+
+None of the cas tools can read a text entry back, so I couldn't look at the live text before or after the change. The cas `set_text` tool also only replaces a whole entry; it can't add to the end of one. So I sent the full text with the new line added, starting from the copy in `packages/agent/text.en-GB.json`. That copy matched the builder skill the cas server gave me this session word for word, so I expect nothing else changed. But if someone had edited the live text after this session started, `set_text` would have overwritten that edit.
+
+Complexity: Trivial · Confidence: 95%
+
+[result] success turns=7 error=False
