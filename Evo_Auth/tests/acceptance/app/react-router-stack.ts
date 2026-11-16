@@ -16,8 +16,9 @@
 //                            value (check 6), and a requireAuth page holding UserProfile (check 12's deletion).
 //   app/routes/probe-*.ts(x) the three probe routes.
 // and, in the setups that need their own build of the example (review 22 section 8: checks 5 and 9 each need one):
-//   basename                 react-router.config.ts gets basename "/app"; shared/auth-config.ts gets publicUrl under
-//                            /app/auth with signInUrl /app/sign-in and afterSignOutUrl /app, and the mailbox under /app;
+//   basename                 react-router.config.ts gets basename "/app"; shared/auth-config.ts gets publicUrl and
+//                            basePath under /app/auth with signInUrl /app/sign-in and afterSignOutUrl /app, and the
+//                            mailbox under /app;
 //                            server/settings.ts gets the webhook under /app.
 //   nginx, nginx-off         shared/auth-config.ts gets publicUrl https://localhost:8443/auth and loses the development
 //                            cookie mode, which refuses an https publicUrl. In "nginx", server/app.ts sets trust proxy to
@@ -170,7 +171,7 @@ const BASENAME_REWRITES: readonly Rewrite[] = [
   {
     file: "shared/auth-config.ts",
     from: '  publicUrl: "http://localhost:3010/auth",\n',
-    to: `  publicUrl: "http://localhost:3010${RR_BASENAME}/auth",\n  signInUrl: "${RR_BASENAME}/sign-in",\n  afterSignOutUrl: "${RR_BASENAME}",\n`,
+    to: `  publicUrl: "http://localhost:3010${RR_BASENAME}/auth",\n  basePath: "${RR_BASENAME}/auth",\n  signInUrl: "${RR_BASENAME}/sign-in",\n  afterSignOutUrl: "${RR_BASENAME}",\n`,
   },
   { file: "shared/auth-config.ts", from: 'devMailboxSender("http://localhost:3010")', to: `devMailboxSender("http://localhost:3010${RR_BASENAME}")` },
   { file: "server/settings.ts", from: 'url: "http://localhost:3010/webhooks/evo-auth"', to: `url: "http://localhost:3010${RR_BASENAME}/webhooks/evo-auth"` },
