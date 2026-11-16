@@ -31,7 +31,7 @@ test.describe("webpack", () => {
   test.describe("next-dev-webpack", () => {
     test.use({ nextSetup: "next-dev-webpack" });
 
-    usernameAdminCases(test, "nextjs (next-dev-webpack)");
+    usernameAdminCases(test, "nextjs (next-dev-webpack)", "-webpack");
   });
 
   test.describe("next-start-webpack", () => {

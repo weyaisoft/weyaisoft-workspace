@@ -62,13 +62,17 @@ export async function searchByUsername(page: Page, typed: string): Promise<void>
   await box.press("Enter");
 }
 
-export function usernameAdminCases(test: AnyTest, label: string): void {
+/**
+ * `tag` sets this run's person apart when one spec file runs the case twice on one server database (the Next.js spec's
+ * development and webpack runs): a second sign-up to the first run's address gets the already-registered note, no code.
+ */
+export function usernameAdminCases(test: AnyTest, label: string, tag = ""): void {
   test.describe(`${label}: usernames on the admin page`, () => {
     test(`${label}: an administrator finds a person by username, clears the name, and the person signs in only with the address`, async ({ page, context, newContext, browserName, guards, admins }: Fixtures) => {
       test.setTimeout(420_000);
-      const address = emailOf("admin-clear", browserName);
-      const password = passwordOf("admin-clear", browserName);
-      const name = usernameOf("cleared", browserName);
+      const address = emailOf(`admin-clear${tag}`, browserName);
+      const password = passwordOf(`admin-clear${tag}`, browserName);
+      const name = usernameOf(`cleared${tag}`, browserName);
       const person = nameOf(address);
 
       // The person signs up holding the name, and signs out.
