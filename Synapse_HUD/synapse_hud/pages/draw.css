@@ -104,6 +104,13 @@
 .mi .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mi .val { display: inline-flex; align-items: center; gap: var(--m-val-gap); color: var(--t-muted); font-size: var(--m-val-text); white-space: nowrap; }
 .mi .val .ic { font-size: var(--m-val-icon); }
+.menu .warn .wt { margin: 0; padding: var(--m-entry-pad); color: var(--t-muted); }
+.menu .warn .acts { display: flex; justify-content: flex-end; gap: var(--m-gap); padding: var(--m-entry-pad); }
+.mb { min-height: var(--m-entry-height); padding: var(--m-entry-pad); border: var(--d-hair) solid var(--k-fill, var(--t-line));
+  border-radius: calc(var(--t-radius) * var(--m-entry-radius)); background: var(--k-fill, none); color: var(--k-fg, var(--t-ink));
+  font: inherit; cursor: pointer; }
+.mb:hover, .mb:focus-visible { filter: brightness(1.08); outline: none; }
+.mb[data-look=normal]:hover, .mb[data-look=normal]:focus-visible { background: var(--t-soft); filter: none; }
 
 /* Shared control parts: toggle, options, slider, field */
 .tg { position: relative; display: inline-block; flex: none; width: var(--c-toggle-w); height: var(--c-toggle-h); border-radius: calc(var(--c-toggle-h) / 2);

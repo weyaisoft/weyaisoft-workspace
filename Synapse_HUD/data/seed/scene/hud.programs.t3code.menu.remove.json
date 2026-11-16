@@ -1,0 +1,21 @@
+{
+  "id": "hud.programs.t3code.menu.remove",
+  "parent_id": "hud.programs.t3code.menu",
+  "kind": "menu_entry",
+  "label": "Remove from the dock",
+  "description": "The T3 Code menu's Remove from the dock entry.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Remove from the dock",
+    "icon": "icon.trash",
+    "behaviour": "behaviour.remove_node",
+    "unlocked_only": true,
+    "edit_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

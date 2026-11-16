@@ -278,11 +278,26 @@
     box.setAttribute("aria-label", String(o.aria_label || "{title}").split("{title}").join(m.title));
     box.dataset.menuFor = id;
     var face = n.kind === "button" ? faceOf(ctx, n) : {icon: n.fields.icon, state: null};
+    var warn = warningOf(m, ctx.view.confirm);
     var mt = el("div", "mt"), ti = icon(ctx, face.icon);
     if (ti) { var tsp = el("span", "ic"); tsp.appendChild(ti); mt.appendChild(tsp); }
-    mt.appendChild(el("span", null, m.title));
-    if (face.state && (o.open_states || []).indexOf(face.state) >= 0) mt.appendChild(el("small", null, o.open_label));
+    mt.appendChild(el("span", null, warn ? warn.confirm.title : m.title));
+    if (!warn && face.state && (o.open_states || []).indexOf(face.state) >= 0) mt.appendChild(el("small", null, o.open_label));
     box.appendChild(mt);
+    if (warn) {
+      // An entry's warning (Synapse_Overlay's close warning) in place of the sections: its words, then its two
+      // buttons. The first runs the entry; the second shuts the menu and runs nothing.
+      var ws = el("div", "sec warn"), acts = el("div", "acts");
+      ws.appendChild(el("p", "wt", warn.confirm.text));
+      [["yes", o.warn_yes_look], ["no", o.warn_no_look]].forEach(function (b) {
+        var x = el("button", "mb", warn.confirm[b[0]]); x.type = "button";
+        if (b[0] === "yes") { x.dataset.entry = warn.id; x.dataset.confirmed = "yes"; } else x.dataset.cancel = "yes";
+        look(ctx, x, "menu", b[1]);
+        acts.appendChild(x);
+      });
+      ws.appendChild(acts); box.appendChild(ws);
+      return box;
+    }
     var picked = pickerOf(m, ctx.view.pick);
     if (picked) {
       // An open picker (Move to dock): its list in place of the sections, one row per node it offers.
@@ -314,6 +329,15 @@
     mi.appendChild(trail);
     return mi;
   }
+  // The entry of menu m named id whose confirmation is a warning (title, words, buttons), or null.
+  function warningOf(m, id) {
+    var found = null;
+    if (!m || !id) return null;
+    m.sections.forEach(function (s) {
+      s.entries.forEach(function (e) { if (e.id === id && e.confirm && typeof e.confirm === "object") found = e; });
+    });
+    return found;
+  }
   // The picker entry of menu m named id that carries a list (options), or null.
   function pickerOf(m, id) {
     var found = null;
@@ -326,9 +350,10 @@
     var holds = e.entry_type === "slider" || e.entry_type === "field";
     var mi = el(holds ? "div" : "button", "mi"); if (!holds) mi.type = "button";
     mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = e.entry_type;
-    look(ctx, mi, "menu", e.confirm ? o.confirm_look : "normal");
+    var line = typeof e.confirm === "string";  // A confirmation line; a warning (an object) shows when chosen.
+    look(ctx, mi, "menu", line ? o.confirm_look : "normal");
     if (e.tip) mi.title = e.tip;
-    if (e.confirm) mi.title = e.confirm;
+    if (line) mi.title = e.confirm;
     mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", e.label));
     var trail = el("span"), t = e.entry_type;
     if (t === "toggle") {
@@ -461,5 +486,5 @@
     return {root: root, overlay: overlay};
   }
 
-  window.SynapseDraw = {draw: draw, render: RENDER};
+  window.SynapseDraw = {draw: draw, render: RENDER, warningOf: warningOf};
 })();

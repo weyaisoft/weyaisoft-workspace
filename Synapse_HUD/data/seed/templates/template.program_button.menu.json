@@ -15,7 +15,9 @@
         "label": "Program"
       }
     ],
-    "omit": []
+    "omit": [
+      "menu.button.remove"
+    ]
   },
   "settings": {},
   "permissions": []

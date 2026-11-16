@@ -13,7 +13,8 @@ tools, providers, principals, renders and comments are nodes too, so adding to t
 - load_seed() loads data/seed (one record per file) on first start and whenever the shipped set changes. A shipped
   record is added when new, updated when it changed and the owner has not changed it since, and otherwise left alone;
   one he deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing.
-  Each row keeps the hash of the shipped record it was last loaded from.
+  Each row keeps the hash of the shipped record it was last loaded from. Copies of a shipped template (a dock fill's
+  program buttons) follow a change to it the same way, key by key (_upgrade_copies).
 - Asset files sit in the assets folder named by the SHA-256 of their content (add_file()).
 """
 from __future__ import annotations
@@ -108,6 +109,100 @@ def _row_record(row):
 def _columns(rec):
     return (rec["parent_id"], rec["kind"], rec["label"], rec["description"], rec["order"], rec["owner"],
             None if rec["lifetime"] is None else dumps(rec["lifetime"]), dumps({k: rec[k] for k in BODY}))
+
+
+MISSING = object()
+
+
+def _upgrade_copies(db, records, was, added, now):
+    """Copies of a shipped template (tree.create_from_template, then "{name}" filled with the copy's label: a dock
+    fill's program buttons) follow a change to the template as a shipped record does. In each copied node, each key of
+    its fields and settings, and its label, description, order and permissions, that the copy still has as the
+    template made it takes the template's new value; one the owner changed keeps his. A node added to the template is
+    added to each copy. A copy is a node no seed loaded whose subtree has, at the same places and of the same kinds,
+    every node the template had before this load. Returns the copied nodes changed or added."""
+    from .tree import _repoint  # As create_from_template points a copy's references at the copy's own nodes.
+
+    def root_of(node_id):
+        seen, up = set(), node_id
+        while up in records and up not in seen:
+            seen.add(up)
+            if records[up]["parent_id"] == "store.templates":
+                return up
+            up = records[up]["parent_id"]
+        return None
+
+    roots = {}
+    for node_id in [*was, *added]:
+        root = root_of(node_id)
+        if root is not None and root not in added:  # A template that is new has no copies yet.
+            roots.setdefault(root, [n for n in records if root_of(n) == root])
+    out = []
+    for root, nodes in roots.items():
+        before = [n for n in nodes if n != root and n not in added]
+        if not before:
+            continue
+        kind_was = {n: (was.get(n) or records[n])["kind"] for n in before}
+        for cand in db.execute("SELECT * FROM nodes WHERE seed_hash IS NULL AND kind = ?",
+                               (records[root]["kind"],)).fetchall():
+            copy_id = cand["id"]
+            ids = {n: copy_id + n[len(root):] if n == root or n[len(root):].startswith(".") else f"{copy_id}.{n}"
+                   for n in nodes}
+            rows = {n: db.execute("SELECT * FROM nodes WHERE id = ?", (ids[n],)).fetchone() for n in before}
+            if any(r is None or r["kind"] != kind_was[n] for n, r in rows.items()):
+                continue
+            name = cand["label"]
+
+            def filled(rec):
+                return _fill_name(_repoint(normalise(rec), ids), name)
+
+            for n in nodes:
+                if n in was:
+                    row = db.execute("SELECT * FROM nodes WHERE id = ?", (ids[n],)).fetchone()
+                    if row is None:
+                        continue  # the owner removed it from his copy.
+                    mine, old, new = _row_record(row), filled(was[n]), filled(records[n])
+                    rec = dict(mine)
+                    for key in ("label", "description", "order", "permissions"):
+                        if mine[key] == old[key]:
+                            rec[key] = new[key]
+                    for key in ("fields", "settings"):
+                        rec[key] = dict(mine[key])
+                        for k in set(old[key]) | set(new[key]):
+                            if mine[key].get(k, MISSING) == old[key].get(k, MISSING):
+                                if k in new[key]:
+                                    rec[key][k] = new[key][k]
+                                else:
+                                    rec[key].pop(k, None)
+                    if content_hash(rec) != content_hash(mine):
+                        db.execute('UPDATE nodes SET label = ?, description = ?, "order" = ?, body = ?, '
+                                   'revision = revision + 1, updated = ? WHERE id = ?',
+                                   (rec["label"], rec["description"], rec["order"],
+                                    dumps({k: rec[k] for k in BODY}), now, ids[n]))
+                        out.append(ids[n])
+            for n in sorted((n for n in nodes if n in added), key=lambda n: n.count(".")):  # Parents first.
+                parent = ids.get(records[n]["parent_id"])
+                if db.execute("SELECT 1 FROM nodes WHERE id = ?", (ids[n],)).fetchone() or \
+                        not db.execute("SELECT 1 FROM nodes WHERE id = ?", (parent,)).fetchone():
+                    continue
+                rec = {**filled(records[n]), "id": ids[n], "parent_id": parent,
+                       "owner": cand["owner"] if records[n]["owner"] in ("synapse", "owner") else records[n]["owner"]}
+                db.execute('INSERT INTO nodes (id, parent_id, kind, label, description, "order", owner, lifetime, '
+                           'body, revision, seed_hash, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NULL, '
+                           '?, ?)', (rec["id"], *_columns(rec), now, now))
+                out.append(ids[n])
+    return sorted(out)
+
+
+def _fill_name(value, name):
+    """As the dock fill fills "{name}" in a copy's text (apps._fill_text)."""
+    if isinstance(value, str):
+        return value.replace("{name}", name)
+    if isinstance(value, dict):
+        return {k: _fill_name(v, name) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_fill_name(v, name) for v in value]
+    return value
 
 
 def seed_errors(records):
@@ -359,14 +454,14 @@ class Store:
         errors = seed_errors(records.values())
         if errors:
             raise RecordInvalid(errors)
-        report = {"added": [], "updated": [], "kept": [], "unchanged": [], "removed": []}
+        report = {"added": [], "updated": [], "kept": [], "unchanged": [], "removed": [], "copies": []}
         with self.lock:
             with self.tx() as db:
                 known = db.execute("SELECT value FROM meta WHERE key = 'seed_digest'").fetchone()
                 if known and known["value"] == digest.hexdigest():
                     return report
                 removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
-                now = time.time()
+                now, was = time.time(), {}  # was: each updated record as it stood before (copies follow it).
                 for node_id, rec in records.items():
                     shipped = content_hash(rec)
                     row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
@@ -381,6 +476,7 @@ class Store:
                     elif row["seed_hash"] == shipped:
                         report["unchanged"].append(node_id)
                     elif row["seed_hash"] is not None and content_hash(_row_record(row)) == row["seed_hash"]:
+                        was[node_id] = _row_record(row)
                         db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, '
                                    '"order" = ?, owner = ?, lifetime = ?, body = ?, revision = revision + 1, '
                                    'seed_hash = ?, updated = ? WHERE id = ?', (*_columns(rec), shipped, now, node_id))
@@ -388,6 +484,7 @@ class Store:
                     else:
                         report["kept"].append(node_id)  # the owner changed it (or made his own with this id): his wins.
                 report["removed"] = self._drop_unshipped(db, records)
+                report["copies"] = _upgrade_copies(db, records, was, set(report["added"]), now)
                 kinds = self._load_kinds(db)
                 errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
                 if errors:

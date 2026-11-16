@@ -139,6 +139,50 @@ class StoreAndKinds(unittest.TestCase):
         self.assertIsNotNone(self.store.get("hud.control.docks.menu"))  # Holds his entry: kept.
         self.assertEqual(self.store.check(), [])
 
+    def test_buttons_a_fill_made_follow_their_templates_change_and_keep_owner_changes(self):
+        """fix/program-buttons review: the program buttons the owner's Most used fill had made kept their old menus, so
+        his live HUD showed every entry whatever the program's state. A copy of a template takes the template's
+        change, key by key, where he has not changed it, and gains an entry the template gained."""
+        from types import SimpleNamespace
+
+        from synapse_hud.core import drawing
+        from synapse_hud.core.apps import Fill
+        old = self.tmp / "old"  # The seed before fix/program-buttons: no states, edit_only, not_at or Remove.
+        shutil.copytree(SEED, old)
+        (old / "templates" / "template.program_button.menu.remove.json").unlink()
+        for path in (old / "templates").glob("template.program_button.menu*.json"):
+            rec = json.loads(path.read_text(encoding="utf-8"))
+            for key in ("states", "edit_only", "not_at"):
+                rec["fields"].pop(key, None)
+            if rec["id"].endswith(".close"):
+                rec["label"] = rec["fields"]["label"] = "Close {label}"
+                rec["fields"]["confirm"] = "Close {label}? Unsaved work still asks first."
+            if rec["id"] == "template.program_button.menu":
+                rec["fields"]["omit"] = []
+            path.write_text(json.dumps(rec), encoding="utf-8")
+        store = Store(self.tmp / "live.db", assets=self.tmp / "live-assets")
+        self.addCleanup(store.close)
+        store.load_seed(old)
+        app = {"id": "notepad", "name": "Notepad", "program": r"C:\Windows\System32\notepad.exe"}
+        Fill(windows=object())._add(SimpleNamespace(store=store, inputs={"template": "template.program_button"}),
+                                    store.get("hud.programs"), [app], {})
+        b = "hud.programs.notepad"
+        mine = store.get(b + ".menu.restart")
+        store.update(mine["id"], {"fields": {**mine["fields"], "label": "Restart it"}}, mine["revision"])
+
+        report = store.load_seed(SEED)
+        self.assertIn(b + ".menu.remove", report["copies"])
+        close = store.get(b + ".menu.close")["fields"]
+        self.assertEqual((close["label"], close["states"], close["confirm"]["title"], close["behaviour"]),
+                         ("Close", ["open"], "Close {label}?", b + ".close"))
+        restart = store.get(b + ".menu.restart")["fields"]
+        self.assertEqual((restart["label"], restart["states"]), ("Restart it", ["open"]))  # His label stays.
+        self.assertEqual(store.get(b + ".menu.remove")["owner"], store.get(b)["owner"])
+        self.assertEqual(store.check(), [])
+        menu = drawing.menu(store, Tree(store), b, {"states": {b: "idle"}})
+        self.assertEqual([e["id"] for s in menu["sections"] if s["id"] == "program" for e in s["entries"]],
+                         [b + ".menu.run"])
+
     def test_new_kind_is_only_a_new_record(self):
         gauge = json.loads(json.dumps(self.store.kind("status")))
         gauge.update(id="kind.gauge", label="gauge", description="A dial showing a value between limits.")
