@@ -34,12 +34,21 @@
 // takes evo_email_link out of the address bar; with emailAuth.link on it shows the link's page, whose button is the
 // only thing that sends the token.
 //
-// Passkey autofill (ARC-0131, REQ-0195): the address field's autocomplete is "email webauthn", and while the card shows
-// that field with passkeys on, nothing else under way and a browser that can, usePasskeyAutofill keeps a conditional
-// passkey request open on it, so the browser offers the person's saved passkeys in the field's own list. Picking one
+// Passkey autofill (ARC-0131, REQ-0195): the field's autocomplete is "email webauthn" ("username webauthn" while
+// usernames are on), and while the card shows that field with passkeys on, nothing else under way and a browser that
+// can, usePasskeyAutofill keeps a conditional passkey request open on it, so the browser offers the person's saved
+// passkeys in the field's own list. Picking one
 // lands where the passkey button does; a refusal shows the passkey button's refusal line. The button, a provider, the
 // address's Continue and "Create an account" each stop the request before they do anything, and a step that replaces
 // the field (the second step among them) unmounts it. Autofill adds nothing visible: the browser draws the list.
+//
+// Usernames (review 18 section 7 and section 12 point 8): while publicConfig.usernames is true (with passwords on), the
+// field is "Email or username", type="text", autocomplete="username webauthn", with no placeholder (section 14 point
+// C8; the mail icon stays). Continue trims what was typed; a value
+// with "@" gets the address check, and one without has its ASCII capitals lower-cased and gets the username rule. A name
+// that fails the rule is refused under the field with the sign-in refusal string and nothing is sent; one that passes
+// goes to the password step, which signs in by name. While usernames are off the field is "Email address",
+// type="email", autocomplete="email webauthn". Autofill stays on the field either way.
 
 import { type FormEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -50,6 +59,7 @@ import { currentRedirect, isRelativeRedirect } from "../controls/redirect.js";
 import { formatMessage, signInWithText, useLocalization } from "../localization/index.js";
 import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
 import { requestEmailSignIn } from "../email/api.js";
+import { isUsername, normalizeUsername } from "../email/username.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
 import { usePasskeyAutofill } from "../passkeys/autofill.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
@@ -82,9 +92,12 @@ type PasskeyState = "idle" | "waiting" | "refused";
 
 /**
  * The step after the address: the code to type, the link-only message or the password; the reset, which starts from
- * the password step; or the sign-up form shown in the card's place.
+ * the password step; or the sign-up form shown in the card's place. `username` marks a password step reached with a
+ * username, whose `address` is then the name, and the reset started from it.
  */
-type EmailStep = { readonly kind: "code" | "link" | "password" | "reset"; readonly address: string } | { readonly kind: "signup" };
+type EmailStep =
+  | { readonly kind: "code" | "link" | "password" | "reset"; readonly address: string; readonly username?: boolean }
+  | { readonly kind: "signup" };
 
 /** What the page's own address asks of the card: a way back, whether it is a re-confirmation, and whether a sign-in failed. */
 interface PageLink {
@@ -270,6 +283,8 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   const [cameBack, setCameBack] = useState(false);
   const { code: codeOn, link: linkOn, password: passwordOn } = publicConfig.emailAuth;
   const emailOn = codeOn || linkOn || passwordOn;
+  // A username signs in with its password, so the field takes one only while passwords are on as well.
+  const usernamesOn = publicConfig.usernames && passwordOn;
   const waiting = state === "waiting";
   const held = waiting || sending;
   const refusal =
@@ -328,6 +343,22 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
     event.preventDefault();
     if (held) return;
     const typed = address.trim();
+    // A value without "@" is a username while usernames are on: checked here, and nothing is sent until the password.
+    // A name the rule refuses starts no sign-in, so autofill keeps running, as for a malformed address below.
+    if (usernamesOn && !typed.includes("@")) {
+      const name = normalizeUsername(typed);
+      if (!isUsername(name)) {
+        setAddressError(true);
+        emailInputRef.current?.focus();
+        return;
+      }
+      autofill.stop();
+      setAddressError(false);
+      setEmailRefusal(null);
+      setState("idle");
+      setStep({ kind: "password", address: name, username: true });
+      return;
+    }
     // A malformed address starts no sign-in, so autofill keeps running: the field usually has the focus already, and no
     // focus event would start it again.
     if (!looksLikeAddress(typed)) {
@@ -395,16 +426,28 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
           <PasswordStep
             basePath={publicConfig.basePath}
             address={step.address}
+            username={step.username === true}
+            usernames={usernamesOn}
             back={back}
-            other={codeOn ? "code" : linkOn ? "link" : null}
+            other={step.username === true ? null : codeOn ? "code" : linkOn ? "link" : null}
             mounted={mounted}
             onBack={leaveStep}
-            onForgot={() => setStep({ kind: "reset", address: step.address })}
+            onForgot={() => setStep(step.username === true ? { kind: "reset", address: "", username: true } : { kind: "reset", address: step.address })}
             onEmailMe={() => emailMe(step.address)}
           />
         );
       case "reset":
-        return <PasswordReset basePath={publicConfig.basePath} address={step.address} back={back} appName={publicConfig.appName} mounted={mounted} onLeave={leaveStep} />;
+        return (
+          <PasswordReset
+            basePath={publicConfig.basePath}
+            address={step.address}
+            fromUsername={step.username === true}
+            back={back}
+            appName={publicConfig.appName}
+            mounted={mounted}
+            onLeave={leaveStep}
+          />
+        );
       case "signup":
         return <SignUpCard back={back} mounted={mounted} onSignIn={leaveStep} />;
     }
@@ -459,7 +502,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
           <form data-evo-email-form="" noValidate onSubmit={(event) => void sendEmail(event)}>
             <div className={part("field")}>
               <label className={part("fieldLabel")} htmlFor={emailId}>
-                {text.emailLabel}
+                {usernamesOn ? text.emailOrUsernameLabel : text.emailLabel}
               </label>
               <span data-evo-input-icon="">
                 <EmailIcon name="mail" />
@@ -467,12 +510,13 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
                   ref={emailInputRef}
                   id={emailId}
                   className={part("input")}
-                  type="email"
-                  name="email"
-                  autoComplete="email webauthn"
-                  inputMode="email"
+                  type={usernamesOn ? "text" : "email"}
+                  name={usernamesOn ? "username" : "email"}
+                  autoComplete={usernamesOn ? "username webauthn" : "email webauthn"}
+                  inputMode={usernamesOn ? undefined : "email"}
+                  autoCapitalize={usernamesOn ? "none" : undefined}
                   spellCheck={false}
-                  placeholder={text.emailPlaceholder}
+                  placeholder={usernamesOn ? undefined : text.emailPlaceholder}
                   value={address}
                   readOnly={sending}
                   aria-invalid={addressError ? true : undefined}
@@ -486,7 +530,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
               {addressError ? (
                 <p className={part("fieldHelp")} id={`${emailId}-help`} data-evo-error="">
                   <Icon name="alertCircle" size={13} />
-                  <span>{text.emailInvalid}</span>
+                  <span>{usernamesOn && !address.includes("@") ? text.usernameSignInRefused : text.emailInvalid}</span>
                 </p>
               ) : null}
             </div>

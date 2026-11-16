@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 137,
+  "revision": 138,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -47482,11 +47482,11 @@
     },
     {
       "id": "IMP-0119",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 18 section 11 step 1: profile and sign-in: the setting, storage on three adapters with SQLite version 9, POST /account/username and POST /username/sign-in, the sign-in card's field and the profile's Username section, both examples, and the guides",
       "description": "Builds ARC-0134, ARC-0135 (the users.username part), ARC-0136, ARC-0138, ARC-0141 (SignIn, the password step and the profile), ARC-0142 and ARC-0143 for REQ-0200, REQ-0201, REQ-0203, REQ-0205, REQ-0206 (the profile), REQ-0207 and REQ-0209 (review 18 sections 2 to 5, 7 to 9 and 11, and section 12 points 1, 2, 3, 5, 8 and 10). The screens are built straight into the existing components and shown as screenshots of the built screens, with no mockup step (the owner's ruling of 15 November 2026, AGENTS.md). Built so: usernames.enabled, usernames.reserved and the username_change bucket in the definition table, validateConfig's refusals, the username rule and the reserved check, the generated reference, publicConfig's usernames and React's reading of it (ARC-0134); users.username with the unique index by_username in records.ts, the Convex validators and the in-memory, Convex and SQLite adapters, SQLite schema version 9 with a version 8 fixture beside the earlier ones, readUsernameSignIn and the one operation that sets, changes and removes a name, and deleteUserStart, isAnonymised and the anonymising patch clearing the name (ARC-0135, point 10); POST /username/sign-in with its order of checks (point 2's quick answer, both peeks before the read), password_sign_in_account keyed by the identifier typed, recordPasswordFailure serving it, the success bucket not doubled, the second step (ARC-0136, point 1); POST /account/username with the username_change bucket, the recent reverification a change or a removal needs and uses up (review 18 section 14 C3: the same operation clears lastVerifiedAt on a replace or a removal that passed the check, with a contract case showing a second change straight after asks again; a first name and an unchanged answer leave it), the removal of a held name without an email account, and username_changed (ARC-0138, points 3 and 5); GET /me's username; SignIn's field \"Email or username\" of type text with the autocomplete \"username webauthn\" while usernames are on, the trimmed value, the rule on a value without @, the password step's posting, its refusal and its reset line, and the profile's Username section with Change and Remove sending first and opening the confirm-identity dialog only on a 403 (ARC-0141, points 3 and 8); both examples with usernames: { enabled: true }; the guides (docs/email-password.md and docs/configuration.md say what usernames are, the settings, the rule, the reserved list, the known limits of REQ-0208 beside the setting and that names stay stored while the setting is off; docs/security-model.md says how the sign-in buckets are keyed; docs/upgrading.md says the version 9 schema step). Build order (review 18 section 11, REQ-0209): the first of three steps. Depends on: IMP-0118, because both change the sign-in card's email field: autofill's \"email webauthn\" stays while usernames are off and becomes \"username webauthn\" while they are on (point 8). Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/**, packages/react/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/email-password.md, docs/configuration.md, docs/security-model.md, docs/upgrading.md, docs/convex.md, docs/server.md, docs/react.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/config test/public-config test/email test/passwords test/selfservice test/handler test/storage test/revoke test/ratelimit test/second-factor test/reverify test/audit; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/component/component.test.ts test/client/routes.test.ts test/client/passwords.test.ts test/client/config.test.ts; pnpm test:server test/storage test/server; pnpm test:react test/components/signIn.test.tsx test/components/emailSignIn.test.tsx test/components/emailPassword.test.tsx test/components/userProfile.test.tsx test/components/passkeys.test.tsx test/provider test/hooks. These include runStorageContract once on each of the three adapters and a version 8 file migrated to 9, which run because this is a storage-contract and schema change. The first test written is point 1's: a full username bucket does not change the address route's answer (TST-0210). Its own three-browser spec files (tests/acceptance/app/usernames.spec.ts for the Convex stack and tests/acceptance/app/server-usernames.spec.ts for the server stack) pass in all three engines (pnpm exec playwright test <its spec files>), and so do the existing spec files that sign in through the card's field, which now has a new label (tests/acceptance/app/password.spec.ts, server-password.spec.ts, email-signin.spec.ts and server-email-signin.spec.ts), all run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the screenshots of TST-0215 (tests/acceptance/app/usernames-shots.spec.ts) are taken in the three engines, light and dark, and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it changes password sign-in's buckets, adds a sign-in route and a self-service route, and makes names unique across users; the author asks the reviewer to press hardest on section 12 point 1's bucket keying, point 2's quick answer and section 5's known limit. Tests it writes: TST-0210, TST-0211, TST-0212, TST-0213, TST-0214. Test it feeds: TST-0215. Review 18 section 14 (records pass 41), what the built branch changes: C3 as above (ARC-0138, ARC-0135); D6, the shared PASSWORD_REFUSED matcher in tests/acceptance/app/email-fixtures.ts is removed and the existing password and email browser cases assert the new refusal wording exactly (TST-0214); C8, the sign-in card's placeholder is empty while usernames are on and \"name@example.com\" otherwise, with the mail icon kept (REQ-0205); M1, how autofill and usernames meet on the field (REQ-0205). The other seventeen points stand as built and are stated in the items that own them.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -47660,7 +47660,33 @@
           "review_note": "Read IMP-0118 r4 (records pass 40): the cancel route and the options route are recorded as built, and the pick-and-button point is confirmed as triage with no revoke added. This item's own text is not affected; no change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/src/selfservice/username.ts",
+          "check": "The lead on the merge a9d9659f, whose tree equals the reviewed branch head 19b57090: pnpm test:core test/selfservice/username.test.ts test/email/usernames.test.ts test/handler/username-second-step.test.ts --bail 1, 3 files, 16 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/storage/flows/username.ts",
+          "check": "Reviewer A on 19b57090: pnpm test:core test/storage test/selfservice test/reverify --bail 1 (20 files, 427 passed), pnpm test:convex test/component/contract.test.ts --bail 1 (203 passed), pnpm test:server test/storage --bail 1 (251 passed, 1 skipped): the storage contract once on each of the three adapters",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/accountSections.tsx",
+          "check": "The lead on the merge: pnpm test:react test/components/usernames.test.tsx --bail 1, 29 tests passed; reviewer A on 19b57090: pnpm test:react test/components test/hooks --bail 1, 30 files, 2469 passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/src/storage/migrations.ts",
+          "check": "The lead on the merge: pnpm test:server test/storage/migration.test.ts --bail 1, 24 tests passed (a version 8 file migrated to 9)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/usernames.spec.ts",
+          "check": "The VM agent on a1637b55 in a VM on the Ubuntu server, Chromium, Firefox and WebKit: the two username spec files and the twelve existing spec files that press the sign-in card or use the changed helpers, 42 spec-file runs, none failed; reviewer A on 19b57090 after C3: usernames.spec.ts and server-usernames.spec.ts, 3 cases in each engine, none failed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -47669,6 +47695,10 @@
         {
           "revision": 2,
           "summary": "Records pass 41 (review 18 section 14, the spec author's rulings of 16 November 2026 on the build of username step 1, DEC-0001; IMP-0119 is built on a branch and not merged, so no status changes): C3, D6, C8 and M1 added to what the task builds; the task's status and its tests stay as they are."
+        },
+        {
+          "revision": 3,
+          "summary": "Built on branch t3/username-step-1 (nine commits to 17bd4f86, then the join of main, the two rulings C8 and D6 and two set-up fixes to the screenshot spec to a1637b55, then reviewer A's c9a460aa, c253bdae, d7e2fb33 and 19b57090) and merged into main on 16 November 2026 (merge commit a9d9659f), reviewed at security size in two rounds: reviewer A built the four changes the spec's author ruled after the build and the browser run (review 18 section 14: C3, P1, P2, P3), read the whole diff and found nothing else; reviewer B read the whole diff with A's commits and came back clean. Built: the settings usernames.enabled and usernames.reserved with validateConfig's refusals, the rule and the reserved list, the bucket username_change, publicConfig's usernames; users.username with the unique index by_username on the in-memory, Convex and SQLite adapters, SQLite schema version 9, the operations readUsernameSignIn and changeUsername, the event username_changed, and deleteUserStart freeing the name; POST /username/sign-in sharing one function with the address route, password_sign_in_account keyed by the identifier typed, a name that fails the rule answered at once with invalid_credentials and no hash, one refusal for every other failure; POST /account/username (a first name needs no reverification; a change or a removal needs a recent one and uses it up, review 18 section 14 C3); GET /me always carrying username; in React the sign-in card's field (Email or username, type text, autocomplete username webauthn, no placeholder, passkey autofill kept), the password step with its back link 'Use a different email or username', and the profile's Username section; both examples with usernames on; the guides. No cookie name was added. As built against the records' wording: TST-0212's title still says a change does not use the reverification up; C3 rules that it does, and the code and the test assert C3. Triage, not fixed: the autofill screenshot case was not rerun with the field labelled Email or username, and no browser case picks a passkey from the autofill list on that field (the virtual authenticator shows no list; the owner's check TST-0209 covers the browser's own list); the cost of the dummy hash on Convex and on Node was not measured on a running deployment; the account bucket's split and the shared 100-failure count are proven in unit tests only; in the confirm dialog for a change the body nearly repeats the title (review 18 section 14 C7, as ruled); the hub's sign-in page inherits the field and no hub spec file types into it by its label."
         }
       ]
     },
@@ -47806,8 +47836,8 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -47952,8 +47982,8 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -47966,11 +47996,11 @@
     },
     {
       "id": "TST-0210",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Sign-in by username: a full username bucket leaves the address route alone, one answer and the same storage calls for every refusal, the quick answer for a name that fails the rule, the second step, and a banned user",
       "description": "Review 18 sections 5, 8 and 11 and section 12 points 1, 2 and 4 (ARC-0136, ARC-0143, REQ-0201). The first test written is point 1's: ten wrong passwords at POST /username/sign-in for a found name fill the username's bucket, and the address route for that account's own address then answers as it did before, signing in with the right password and counting its own bucket from zero; the reverse holds too, ten wrong passwords at the address route leave /username/sign-in for the name signing in. Then: an unknown name, a wrong password, a name whose password is turned off and a name with no password row give the same 400 invalid_request, reason invalid_credentials, and the same list of storage calls (the two peeks, one read, one failure operation), asserted as calls and never as a clock; a name that fails the rule (too short, \"@\", all digits, a space, a non-ASCII letter) gets the same answer with no storage call and no hash; both peeks run before the read; a full password_sign_in_account for the username's hash and a full password_sign_in_address each answer 429 with Retry-After before the read; a failure adds one to the password's failedCount, the address route and the username route share that count, and the 100th failure in a row across both ways turns the password off; a correct password sets the count back to 0 and a success counts sign_in_account once, not twice; with a second factor or under secondFactor.required, a username sign-in leads to the second step exactly as address plus password does and signs in after it; a banned user is refused; a body that is not { username, password } is 400 invalid_request; with usernames off the route answers the generic 404. Written by IMP-0119 as files under packages/core/test/email and packages/core/test/handler, and packages/convex/test/client/passwords.test.ts; run with the folders and files IMP-0119's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48068,25 +48098,45 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/email/usernames.test.ts",
+          "check": "The lead on the merge a9d9659f: pnpm test:core test/selfservice/username.test.ts test/email/usernames.test.ts test/handler/username-second-step.test.ts --bail 1, 3 files, 16 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/handler/username-second-step.test.ts",
+          "check": "The same run",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/passwords.test.ts",
+          "check": "The builder's once-only run on 17bd4f86: pnpm test:convex with six named files --bail 1, 6 files, 253 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 11 step 1 and section 12 points 1, 2 and 4 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written and passing on the merge a9d9659f (16 November 2026). As built: the username route keys password_sign_in_account by accountSubject of the username, apart from the address's, and the session subject is worked out only on success (review 18 section 14 C1, C13)."
         }
       ]
     },
     {
       "id": "TST-0211",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Usernames' setting, rule and storage: validateConfig's refusals, the rule's cases, the reserved list, publicConfig's member and the mixed-versions reader, the contract on three adapters, SQLite version 8 to 9, and a deleted user's name freed",
       "description": "Review 18 sections 2 to 4 and 11 and section 12 points 10 and 13 and the mixed-versions paragraph (ARC-0134, ARC-0135, ARC-0143, REQ-0200, REQ-0207). validateConfig refuses usernames.enabled without emailAuth.password and names both settings, accepts it with it, refuses a reserved list of 201 names and an entry that fails the rule, naming usernames.reserved, and refuses any other member of usernames; the generated reference lists both rows and the username_change bucket. The rule: \"ada\", \"a.b-c_d9\" and a 30-character name are accepted; \"Ada\" is read as \"ada\"; 2 and 31 characters, \"ada.\", \".ada\", \"a..b\", \"a._b\", \"12345\", \"ada@x\", a name with a space and a non-ASCII letter are refused. The reserved check: \"ad.min\", \"ad-min\", \"ad_min\", \"Admin\" and \"a.d.m.i.n\" are reserved, a name added to usernames.reserved is reserved in the same comparison form, and \"me\" is not on the built-in list; a name already held that becomes reserved is kept. React's copy of the rule and core's give the same answer on every one of these cases. publicConfig carries usernames true and false; React reads a config without the member as false and refuses a non-boolean naming the field; an older reader given the member accepts the config, which TST-0121 (written by IMP-0081) already covers by giving checkPublicConfig an extra top-level member, so this test adds only the new reader's cases (the mixed-versions paragraph of section 12). runStorageContract on the memory adapter, the Convex component and SQLite: the field and the index round-trip; a second user cannot take a held name and nothing is written or counted; a change frees the old name at once; a removal frees it; a removal for a user who holds none and a set to the held name change nothing; deleteUserStart frees the name in the same write as deletedAt, the anonymised row has no username, and a second user can take the name at once; ban keeps it; readUsernameSignIn for a found name, an unknown name and a user with no email account; a SQLite file at schema version 8 is migrated to 9 with its rows kept and the index filled from the JSON, a new file is created at 9, and an older release refuses a version 9 file (a version 8 fixture beside the earlier ones in packages/server/test/storage). Written by IMP-0119 in packages/core/test/config, packages/core/test/public-config, packages/core/test/storage, packages/core/test/revoke, packages/convex/test/component, packages/server/test/storage and packages/react/test/provider; run with the folders and files IMP-0119's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48184,25 +48234,45 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/config/usernames.test.ts",
+          "check": "The builder's once-only run on 17bd4f86: pnpm test:core with the named folders --bail 1, 69 files, 1755 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/src/testing/contract.ts",
+          "check": "Reviewer A on 19b57090: the storage contract once on each adapter (core test/storage in a run of 20 files, 427 passed; Convex contract 203 passed; server test/storage 251 passed, 1 skipped)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/server/test/storage/migration.test.ts",
+          "check": "The lead on the merge a9d9659f: pnpm test:server test/storage/migration.test.ts --bail 1, 24 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md sections 2 to 4 and 11 and section 12 points 10 and 13 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Written and passing on the merge a9d9659f (16 November 2026): validateConfig's refusals, the rule and the reserved list, publicConfig's member, the contract on three adapters, SQLite version 8 to 9 and a release that reads 8 refusing a version 9 file, and deleteUserStart freeing the name."
         }
       ]
     },
     {
       "id": "TST-0212",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "POST /account/username: the first name needs no reverification, a change and a removal need a recent one without using it up, a held name without an email account is released, the bucket counts every attempt, and username_changed",
       "description": "Review 18 sections 5, 6 and 8 and section 12 points 3, 5 and 6 (ARC-0138, ARC-0022, REQ-0203). A signed-in user with an email account sets a first name with no recent reverification and gets 200 { username }; a change and a removal without a recent reverification answer 403 reverification_required and write nothing, and with one they succeed and use it up (review 18 section 14 C3), so a second change straight after answers 403 reverification_required again, while setting the first name and a set to the name already held leave the confirmation as it is; a user with no email account gets 400 no_email_account for a set and can remove a name they hold with { username: null } (after a recent reverification); each refusal reason is answered (username_invalid, username_reserved, username_taken); the old name is free at once and another user can take it; the username_change bucket counts every attempt with a well-formed body, refused ones included, and the 11th in a day answers 429 with Retry-After, while a malformed body is not counted (C2); the checks run in the order bearer and caller, body, bucket, rule and reserved list, storage; a change to the name already held and a removal with none held are counted and record no event; a body with a member other than username, or a username that is neither a string nor null, is 400 invalid_request; with usernames off the route answers the generic 404; GET /me carries username and null when there is none; username_changed is recorded once for a set, a change and a removal, holds no name, and a no-op records nothing; a user.updated is queued for the webhook slot on the server. Written by IMP-0119 in packages/core/test/selfservice and packages/core/test/audit, and packages/convex/test/client/routes.test.ts; run with the folders and files IMP-0119's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48300,11 +48370,22 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/selfservice/username.test.ts",
+          "check": "The lead on the merge a9d9659f: pnpm test:core test/selfservice/username.test.ts test/email/usernames.test.ts test/handler/username-second-step.test.ts --bail 1, 3 files, 16 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/convex/test/client/routes.test.ts",
+          "check": "The builder's once-only run on 17bd4f86: pnpm test:convex with six named files --bail 1, 6 files, 253 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -48313,16 +48394,20 @@
         {
           "revision": 2,
           "summary": "Records pass 41 (review 18 section 14, the spec author's rulings of 16 November 2026 on the build of username step 1, DEC-0001; IMP-0119 is built on a branch and not merged, so no status changes): C3: a change or a removal that needed the confirmation uses it up, with its contract case; C2: a malformed body is not counted."
+        },
+        {
+          "revision": 3,
+          "summary": "Written and passing on the merge a9d9659f (16 November 2026). As built, against this item's title: a change and a removal each use the recent reverification up (review 18 section 14 C3); the route case and the contract case assert that a second change or a removal straight after a change asks again, and that a first name and a set to the name already held leave it. Reviewer B checked that the rewritten cases assert the ruled behaviour and nothing weaker."
         }
       ]
     },
     {
       "id": "TST-0213",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Usernames in React, step 1: the sign-in card's field and password step, the refusals, and the profile's Username section with Change and Remove trying the server first",
       "description": "Review 18 section 7 and section 12 points 3 and 8 (ARC-0141, REQ-0205, REQ-0206). With publicConfig's usernames true: the field's label is \"Email or username\", its type is text and its autocomplete is \"username webauthn\", and with it false the label is \"Email address\" and the autocomplete \"email webauthn\"; the placeholder is empty with usernames on (the mail icon stays) and the existing \"name@example.com\" with them off (C8); the autofill hook starts in both cases, a passkey picked from the autofill list signs in its own account whatever was typed, and Continue with a name ends the pending autofill request as Continue with an address does (M1); the old refusal wording \"That email address and password didn't work. Try again, or reset your password.\" is asserted with usernames off, which is where it is proved now (D6); the card trims the typed value; a value with @ takes the email path and one without goes to the password step; a value without @ that fails the rule shows the refusal and sends no request; the password step names what was typed, posts { username, password } to /username/sign-in, hides \"Email me a code\", shows \"That username, email address or password isn't right.\" for a refusal and a 429 shows the existing rate-limited line; \"Forgot password?\" opens the reset with the field empty under \"Enter the email address for your account.\" when the step was reached with a username, and keeps the address and the existing line when reached with an address; a second step follows. The profile's section with every string of REQ-0206: no email account (with and without a held name, where Remove is offered), empty, set with and without a password, the edit form, each refusal, and the remove dialog; Change and Remove post first and the confirm-identity dialog opens only on a 403 reverification_required and the request is retried once, while \"Add a username\" asks for nothing, and a person who confirmed a moment ago is not asked again; focus returns to the control that opened the dialog, and after Save or Remove goes to the row's own control once GET /me shows the new state, and after Cancel at once (C11); a name the rule refuses is refused under the field with aria-invalid and the one refusal string (D2); coming back from a provider to remove a name shows \"You confirmed with {provider}. Confirm once more to remove this username.\" (D3); the rate-limited line is the Name section's (D4); the remove dialog's button is \"Remove\" (D5); a failed save shows \"Couldn't save the username. Try again.\" (C6). No string is hard-coded and every one is in the localization object. Written by IMP-0119 in packages/react/test/components, packages/react/test/provider and packages/react/test/hooks; run with the folders and files IMP-0119's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48420,11 +48505,17 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/components/usernames.test.tsx",
+          "check": "The lead on the merge a9d9659f: pnpm test:react test/components/usernames.test.tsx --bail 1, 29 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -48433,16 +48524,20 @@
         {
           "revision": 2,
           "summary": "Records pass 41 (review 18 section 14, the spec author's rulings of 16 November 2026 on the build of username step 1, DEC-0001; IMP-0119 is built on a branch and not merged, so no status changes): C8 and M1 on the card's field; D2, D3, D4, D5, C6 and C11 on the profile; D6 on the old wording with usernames off."
+        },
+        {
+          "revision": 3,
+          "summary": "Written and passing on the merge a9d9659f (16 November 2026). As built: with usernames off the field's autocomplete is exactly email webauthn and its placeholder name@example.com; with them on, username webauthn and no placeholder (review 18 section 14 C8, M1); the password step's back link is usernameDifferentEntry while usernames are on (P1); the Username row with no email account and no name is a plain line (P2)."
         }
       ]
     },
     {
       "id": "TST-0214",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Usernames in three browsers: add a username in the profile, sign out, sign in with it and a wrong password, in both examples",
       "description": "Review 18 section 11 step 1 (ARC-0143, REQ-0201, REQ-0203, REQ-0205, REQ-0206). On both example stacks, in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, reading codes from the examples' development mailbox page as the email cases do: a person signs up with an address and a password, opens the profile and adds a username; signs out; signs in with the username and the password and is on the protected page; signs out and tries a wrong password and then an unknown name and sees the same refusal, \"That username, email address or password isn't right.\"; signs in with the address and password still; changes the name, where the confirm-identity dialog opens only if the recent window has passed, and removes it, after which the old name no longer signs in. Written by IMP-0119 as tests/acceptance/app/usernames.spec.ts for the Convex stack and tests/acceptance/app/server-usernames.spec.ts for the server stack, run as pnpm exec playwright test with those two files and never the whole browser suite. Because the card's field has a new label while usernames are on, the existing password and email sign-in spec files are run too (password.spec.ts, server-password.spec.ts, email-signin.spec.ts and server-email-signin.spec.ts). Review 18 section 14 D6 (95%): with usernames on in both examples the address route's refusal reads \"That username, email address or password isn't right.\" too, so the existing spec files that are run beside this one (password.spec.ts, server-password.spec.ts, email-signin.spec.ts and server-email-signin.spec.ts) assert that wording exactly. The shared PASSWORD_REFUSED matcher in tests/acceptance/app/email-fixtures.ts, which accepted either wording, is removed; the old wording is proved by the React unit tests with usernames off (TST-0213).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48552,11 +48647,27 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/usernames.spec.ts",
+          "check": "The VM agent on a1637b55: usernames.spec.ts and server-usernames.spec.ts, 3 cases in each of three engines, none failed; reviewer A on 19b57090 after C3, the same two files in three engines, none failed, with the server asking for a confirmation before the removal on both stacks",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-usernames.spec.ts",
+          "check": "The same runs",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/password.spec.ts",
+          "check": "The VM agent on a1637b55, three engines: password, server-password, email-signin, server-email-signin, passkey-sign-up, server-passkey-sign-up, second-factor, server-second-factor, passkey-autofill, server-passkey-autofill, passkeys and hub-passkeys spec files, none failed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -48565,16 +48676,20 @@
         {
           "revision": 2,
           "summary": "Records pass 41 (review 18 section 14, the spec author's rulings of 16 November 2026 on the build of username step 1, DEC-0001; IMP-0119 is built on a branch and not merged, so no status changes): D6: the existing password and email browser cases assert the new refusal wording exactly."
+        },
+        {
+          "revision": 3,
+          "summary": "Run in a VM on the Ubuntu server in Chromium, Firefox and WebKit on 16 November 2026, on both examples. The existing browser cases assert the new refusal wording exactly (review 18 section 14 D6). Not run in a browser: a passkey picked from the autofill list while the field is labelled Email or username."
         }
       ]
     },
     {
       "id": "TST-0215",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Screenshots of the built sign-in card and profile with usernames, in the approved look, are shown to the owner",
       "description": "Review 18 section 7 and section 11 step 1: the sign-in card's field and the profile's Username section are states in the look the owner has already approved, so they are built straight into the existing components and shown to him as screenshots of the built screens, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md; REQ-0205, REQ-0206). The screenshots are taken from the examples in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite. Written by IMP-0119 as tests/acceptance/app/usernames-shots.spec.ts.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48672,15 +48787,25 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/usernames-shots.spec.ts",
+          "check": "Run in a VM on the Ubuntu server by the VM agent on a1637b55 and by reviewer A on 19b57090 in three engines, none failed; the images are in temp/username-step-1/shots and five were shown to the owner in the lead's replies",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 7 and section 11 step 1 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Shown to the owner on 16 November 2026 as screenshots of the built screens: the sign-in card with the field Email or username, the profile with a username set, and, after the author's rulings on the screens (review 18 section 14 P1 to P3), the password step, the card's refusal and the profile of a person with no email address. 72 images were taken in the VM (18 states in Chromium, the 9 main states in Firefox and WebKit, light and dark), and 22 retaken after the rulings; the lead looked at ten."
         }
       ],
       "steps": [
@@ -49833,8 +49958,8 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: the task now builds C3 and the other rulings of review 18 section 14, with its status unchanged; nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -50699,8 +50824,8 @@
         {
           "id": "IMP-0119",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0119 r2: username step 1, which changes the same React provider files and export lists before this task."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],

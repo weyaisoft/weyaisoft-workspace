@@ -125,3 +125,48 @@ describe("TST-0162 and TST-0164: email and password on the Convex component", ()
     expect(later.cookie("uat")).toBeDefined();
   });
 });
+
+describe("TST-0210: sign-in by username on the Convex component", () => {
+  async function usernameWorld(): Promise<{ world: World; mail: MemorySender }> {
+    const mail = memorySender();
+    const config: Partial<AuthConfigInput> = {
+      email: { sender: mail },
+      emailAuth: { password: true, signUp: true },
+      password: { breachCheck: false },
+      usernames: { enabled: true },
+    };
+    return { world: await createWorld({ config }), mail };
+  }
+
+  it("sets a name through /account/username, signs in with it, and answers an unknown name and a wrong password alike with the same component calls", async () => {
+    const { world, mail } = await usernameWorld();
+    const ada = new Browser(world);
+    expect((await postAndSend(ada, "/email/sign-up", { email: ADA, password: PASSWORD })).status).toBe(200);
+    expect((await post(ada, "/email/verify", { code: mail.lastTo(ADA)?.code })).status).toBe(200);
+    const set = await ada.send(`${world.config.basePath}/account/username`, { method: "POST", body: JSON.stringify({ username: "Ada" }), bearer: ada.cookie("session") as string });
+    expect([set.status, await set.json()]).toEqual([200, { username: "ada" }]);
+    expect((await componentRows(world, "users"))[0]?.username).toBe("ada");
+
+    const callsOf = async (username: string, password: string) => {
+      const before = world.sent.length;
+      const answer = await post(new Browser(world), "/username/sign-in", { username, password });
+      return { kinds: world.sent.slice(before).map((call) => call.kind), status: answer.status, text: await answer.text() };
+    };
+    const unknown = await callsOf("nobody", PASSWORD);
+    const wrong = await callsOf("ada", `${PASSWORD}!`);
+    expect(unknown.status).toBe(400);
+    expect(JSON.parse(unknown.text)).toEqual({ error: "invalid_request", reason: "invalid_credentials" });
+    expect(wrong.text).toBe(unknown.text);
+    expect(wrong.kinds).toEqual(unknown.kinds);
+    // A name that fails the rule reaches no component function.
+    expect((await callsOf("ad", PASSWORD)).kinds).toEqual([]);
+
+    const byName = new Browser(world);
+    const signedIn = await post(byName, "/username/sign-in", { username: "ada", password: PASSWORD });
+    expect(signedIn.status).toBe(200);
+    expect(byName.cookie("uat")).toBeDefined();
+    const me = await byName.send(`${world.config.basePath}/me`, { bearer: byName.cookie("session") as string });
+    expect(((await me.json()) as { user: { username: unknown } }).user.username).toBe("ada");
+    expectNothingSecretSent(world, [PASSWORD]);
+  });
+});

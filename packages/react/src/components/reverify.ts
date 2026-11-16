@@ -222,7 +222,8 @@ const PROFILE_ENTRY_KEYS = ["action", "expiresAt", "me", "nonce"];
 
 /**
  * A pending action of the profile: deleting the account, connecting or disconnecting the account at a provider, adding
- * a passkey, removing one by its id, or changing or removing the email address or setting or changing the password.
+ * a passkey, removing one by its id, changing or removing the email address, setting or changing the password, or
+ * changing or removing the username.
  */
 export type ProfileAction =
   | { readonly kind: "delete" }
@@ -232,7 +233,9 @@ export type ProfileAction =
   | { readonly kind: "email-change" }
   | { readonly kind: "email-remove" }
   | { readonly kind: "password-change" }
-  | { readonly kind: "two-step-setup" };
+  | { readonly kind: "two-step-setup" }
+  | { readonly kind: "username-change" }
+  | { readonly kind: "username-remove" };
 
 /** The action as stored: delete, link.{provider}, unlink.{provider}, passkey-add or passkey-remove.{id}. */
 function actionName(action: ProfileAction): string {
@@ -243,6 +246,8 @@ function actionName(action: ProfileAction): string {
     case "email-remove":
     case "password-change":
     case "two-step-setup":
+    case "username-change":
+    case "username-remove":
       return action.kind;
     case "passkey-remove":
       return `passkey-remove.${action.id}`;
@@ -261,7 +266,16 @@ const PASSKEY_ID = /^[\x21-\x7e]{1,64}$/;
 function actionOf(name: unknown): ProfileAction | null {
   if (name === "delete") return { kind: "delete" };
   if (name === "passkey-add") return { kind: "passkey-add" };
-  if (name === "email-change" || name === "email-remove" || name === "password-change" || name === "two-step-setup") return { kind: name };
+  if (
+    name === "email-change" ||
+    name === "email-remove" ||
+    name === "password-change" ||
+    name === "two-step-setup" ||
+    name === "username-change" ||
+    name === "username-remove"
+  ) {
+    return { kind: name };
+  }
   if (typeof name === "string" && name.startsWith("passkey-remove.")) {
     const id = name.slice("passkey-remove.".length);
     return PASSKEY_ID.test(id) ? { kind: "passkey-remove", id } : null;

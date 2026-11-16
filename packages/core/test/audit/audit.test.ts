@@ -116,7 +116,7 @@ afterEach(() => {
 });
 
 describe("every event type is written once with only the allowed fields", () => {
-  it("has the thirty-two event types and the eleven revoke reasons the records name, the five of the second factor among them", () => {
+  it("has the thirty-three event types and the eleven revoke reasons the records name, the five of the second factor and username_changed among them", () => {
     expect([...AUTH_EVENT_TYPES].sort()).toEqual(
       [
         "account_linked",
@@ -151,6 +151,7 @@ describe("every event type is written once with only the allowed fields", () => 
         "second_factor_removed",
         "backup_codes_regenerated",
         "backup_code_used",
+        "username_changed",
       ].sort(),
     );
     expect([...REVOKE_REASONS].sort()).toEqual(["admin", "ban", "credential_changed", "credential_removed", "delete", "refresh_reuse", "replaced", "revoke_all", "self", "sign_failed", "sign_out"].sort());

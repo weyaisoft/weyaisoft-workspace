@@ -21,7 +21,7 @@ The last line must print `v26.3.0` or later, and nothing from `v27`. A machine's
 
 Signing in by an emailed code or link, and by a password, is core's too and works here as it does on Convex: `email.sender` is a function in the config, and the server's job runner sends the messages after the request has been answered (see [Email](email.md) and [Email and password](email-password.md)).
 
-What this version does not have: MFA, a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
+What this version does not have: a dashboard, other databases, more than one process, high availability, a container image, TLS of its own, session webhooks, a webhook page in the admin panel, and running as a Windows service.
 
 ## 2. Install and set up
 
@@ -262,7 +262,7 @@ To rotate a secret:
 | Event | When | `data` |
 | --- | --- | --- |
 | `user.created` | a user is created | `{ "user": <user> }` |
-| `user.updated` | any change to a user's row or accounts except creation and deletion: name and metadata changes, ban, unban, revoke-all, link and unlink | `{ "user": <user> }` |
+| `user.updated` | any change to a user's row or accounts except creation and deletion: name and metadata changes, a username chosen, changed or removed, ban, unban, revoke-all, link and unlink | `{ "user": <user> }` |
 | `user.deleted` | a user is deleted | `{ "id": "<user id>" }` |
 | `organization.created` | an organisation is created | `{ "organization": <organization> }` |
 | `organization.updated` | an organisation's name, slug, image or public metadata changes | `{ "organization": <organization> }` |
@@ -381,7 +381,7 @@ evo-auth-server migrate
 
 Before it changes anything it copies the file beside itself, named `<file>.pre-v<N>-<timestamp>.bak`, where `N` is the version the file had and the timestamp is UTC to the second, for example `auth.db.pre-v1-20261113T104512Z.bak`. A name already taken gets `-2`, `-3` and so on, and no existing file is replaced. All the steps then run in one transaction, so a step that fails leaves the file at its old version and the copy in place. It prints one line, either that the file is already current or the version it moved from and to and the copy's name. A file already at the current version is left alone.
 
-This release reads schema version 8. Version 4 adds the table of email challenges (the codes and links being waited for), version 5 the table of passwords, version 6 the table of second factors (authenticator secrets, sealed, and backup code hashes), version 7 the table of pending sign-ins (the step between a first factor and a second step) and version 8 marks the rows passkey sign-up writes, with no table change, so a file from before them is migrated by the first start or `evo-auth-server migrate` of a release with them. The steps are on [Upgrading](upgrading.md#the-standalone-servers-sqlite-file).
+This release reads schema version 9. Version 4 adds the table of email challenges (the codes and links being waited for), version 5 the table of passwords, version 6 the table of second factors (authenticator secrets, sealed, and backup code hashes), version 7 the table of pending sign-ins (the step between a first factor and a second step) version 8 marks the rows passkey sign-up writes, with no table change, and version 9 adds the column and unique index of usernames, so a file from before them is migrated by the first start or `evo-auth-server migrate` of a release with them. The steps are on [Upgrading](upgrading.md#the-standalone-servers-sqlite-file).
 
 A file a **newer** release wrote is refused, naming both versions, and nothing is changed: install the release that wrote it, or restore a backup. Run `migrate` with the server stopped: a migration that cannot get the file because another connection holds it is refused, with the file unchanged.
 

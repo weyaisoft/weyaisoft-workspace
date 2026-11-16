@@ -78,6 +78,11 @@ export interface PublicConfig {
    */
   readonly passkeySignUp: boolean;
   /**
+   * True when the server lets a person sign in with a username and choose one in the profile (usernames.enabled,
+   * ARC-0134); false when it says otherwise or, being older, says nothing.
+   */
+  readonly usernames: boolean;
+  /**
    * Whether the server has organisations switched on, and each role's key and label in the config's order (ARC-0090).
    * Off, with no roles, when the server says so or, being older, says nothing. No permission list: the routes decide.
    */

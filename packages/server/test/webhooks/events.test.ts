@@ -149,6 +149,12 @@ describe("the outbox", () => {
     expect(rows.map((row) => [row.endpointId, row.type])).toEqual([["app", "user.updated"]]);
     expect((JSON.parse(rows[0]?.body as string) as { data: { user: Record<string, unknown> } }).data.user["displayName"]).toBe("Ada Lovelace");
     expect(appCalls).toEqual(["updated"]);
+
+    // A username set queues user.updated too (review 18 section 6, TST-0212).
+    const named = deliveryRows(path).length;
+    expect(await storage.changeUsername(sessionId, "ada", 600)).toEqual({ outcome: "set", username: "ada" });
+    expect(deliveryRows(path).slice(named).map((row) => [row.endpointId, row.type])).toEqual([["app", "user.updated"]]);
+    expect(appCalls).toEqual(["updated", "updated"]);
   });
 });
 

@@ -13,6 +13,7 @@
 //   POST /email/reverify/password   { password }         signed in; confirms identity by the user's own password
 //   POST /email/reverify/code       {}                   signed in; sends a code to the user's own address
 //   POST /email/reverify/verify     { code }             signed in, in the browser that asked; completes that code
+//   POST /username/sign-in          { username, password }  only while usernames.enabled is true (review 18 section 5)
 //
 // /email/reverify/code and /email/reverify/verify are listed with the two address routes, while any email sign-in setting
 // is on, and hash nothing; /email/reverify/password with the other password routes (review 15 section 5, the five points
@@ -42,7 +43,14 @@
 // runs here, never in storage, and only the finished hash crosses into storage. A reset checks its code first, and runs
 // the rules and the hash only for a right one (point 2 of that review).
 //
-// Nothing here logs, stores or returns a password, a hash, a code, a token or an address: log lines name a cause by code.
+// Sign-in by username (review 18 section 5, section 12 points 1 and 2; ARC-0136) is a password sign-in: the same code
+// below runs it, with the account bucket keyed by the username's hash in place of the address's, found or not, so a full
+// bucket on one way in never changes the other's answers, while the per-password count of 100 failures stays shared. A
+// name that fails the rule is answered at once with the same refusal, with no hash and no storage call; the rule is
+// public, so the quick answer tells nothing.
+//
+// Nothing here logs, stores or returns a password, a hash, a code, a token, an address or a username: log lines name a
+// cause by code.
 
 import { answerReverified, callerRefresh } from "../selfservice/reverified.js";
 import { boundUserAgent } from "../oauth/callback.js";
@@ -50,6 +58,7 @@ import { issueSession } from "../pipeline/index.js";
 import { pendingAnswer } from "../second-factor/pending.js";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../passwords/hash.js";
 import { checkPassword } from "../passwords/rules.js";
+import { isUsername, normalizeUsername } from "../usernames/rule.js";
 import { accountSubject, bucketKey } from "../ratelimit/index.js";
 import {
   type Caller,
@@ -81,6 +90,12 @@ import {
 /** The storage operations the two address routes call besides the ones every email route has. */
 export const ADD_EMAIL_STORAGE_OPERATIONS = Object.freeze(["startAddEmail", "completeAddEmail", "startReverifyCode", "reverifyWithCode"] as const satisfies readonly (keyof Storage)[]);
 
+/** The storage operation /username/sign-in calls besides the password routes' (ARC-0136). */
+export const USERNAME_SIGN_IN_STORAGE_OPERATIONS = Object.freeze(["readUsernameSignIn"] as const satisfies readonly (keyof Storage)[]);
+
+/** The subject prefix of a username's password_sign_in_account key, beside the email provider's for an address. */
+const USERNAME_SUBJECT = "username";
+
 /** The storage operations the password routes call besides the ones every email route and the address routes have. */
 export const PASSWORD_STORAGE_OPERATIONS = Object.freeze([
   "readPassword",
@@ -111,6 +126,7 @@ export const PASSWORD_ROUTES = Object.freeze([
   "emailReverifyPassword",
   "emailReverifyCode",
   "emailReverifyVerify",
+  "usernameSignIn",
 ] as const);
 export type PasswordRouteName = (typeof PASSWORD_ROUTES)[number];
 
@@ -124,13 +140,19 @@ export interface PasswordRouteContext extends EmailRouteContext {
 }
 
 interface PasswordRun extends Omit<EmailRun, "storage"> {
-  readonly storage: EmailRun["storage"] & Pick<Storage, (typeof PASSWORD_STORAGE_OPERATIONS)[number] | (typeof ADD_EMAIL_STORAGE_OPERATIONS)[number]>;
+  readonly storage: EmailRun["storage"] &
+    Pick<Storage, (typeof PASSWORD_STORAGE_OPERATIONS)[number] | (typeof ADD_EMAIL_STORAGE_OPERATIONS)[number] | (typeof USERNAME_SIGN_IN_STORAGE_OPERATIONS)[number]>;
   readonly pepper: Uint8Array | null;
 }
 
 function readPasswordContext(request: unknown, ctx: PasswordRouteContext, route: PasswordRouteName): PasswordRun {
   const addOnly = (ADD_EMAIL_ROUTES as readonly string[]).includes(route);
-  const operations = [...EMAIL_STORAGE_OPERATIONS, ...ADD_EMAIL_STORAGE_OPERATIONS, ...(addOnly ? [] : PASSWORD_STORAGE_OPERATIONS)];
+  const operations = [
+    ...EMAIL_STORAGE_OPERATIONS,
+    ...ADD_EMAIL_STORAGE_OPERATIONS,
+    ...(addOnly ? [] : PASSWORD_STORAGE_OPERATIONS),
+    ...(route === "usernameSignIn" ? USERNAME_SIGN_IN_STORAGE_OPERATIONS : []),
+  ];
   const run = readEmailContext(request, ctx, route, operations);
   const pepper: unknown = ctx.pepper;
   const valid = pepper instanceof Uint8Array && pepper.length > 0;
@@ -221,15 +243,61 @@ async function signInPassword(run: PasswordRun, request: Request): Promise<Respo
   const address = addressOf(run, body.email as string);
   if (address instanceof Response) return address;
   const subject = await accountSubject(EMAIL_PROVIDER, address);
-  const peeked = (await hit(run, "password_sign_in_address", run.c.addressHash, true)) ?? (await hit(run, "password_sign_in_account", subject, true));
+  return passwordSignIn(run, request, body.password as string, subject, async () => {
+    const stored = await run.storage.readPassword(address);
+    if (stored?.outcome !== "found" && stored?.outcome !== "none") throw new Error("readPassword gave an outcome the storage interface does not name");
+    return stored.outcome === "found" ? { ...stored, sessionSubject: async () => subject } : stored;
+  });
+}
+
+/**
+ * POST {basePath}/username/sign-in with { username, password } (review 18 section 5, section 12 points 1 and 2;
+ * ARC-0136), listed only while usernames.enabled is true. The body (400 invalid_request); the name lower-cased, and a name
+ * that fails the username rule answered at once with the refusal every failure gets, 400 invalid_request with reason
+ * invalid_credentials, before any bucket, storage call or hash (point 2). Then the address route's own sign-in
+ * (passwordSignIn) with password_sign_in_account keyed by the username's hash, found or not (point 1), and the read
+ * readUsernameSignIn, which happens for every name: an unknown name, a wrong password and a turned-off password make the
+ * same storage calls, the same derivation and the same answer, and a failure counts toward the shared 100. On success the
+ * session is issued for the email account's subject, so sign_in_account counts the account once whichever way in.
+ */
+async function usernameSignIn(run: PasswordRun, request: Request): Promise<Response> {
+  const body = await readStrings(request, ["username", "password"]);
+  if (body === null) return refuse(run.c, "invalid_request");
+  const username = normalizeUsername(body.username as string);
+  if (!isUsername(username)) return refuseFor(run, "invalid_credentials");
+  const subject = await accountSubject(USERNAME_SUBJECT, username);
+  return passwordSignIn(run, request, body.password as string, subject, async () => {
+    const stored = await run.storage.readUsernameSignIn(username);
+    if (stored?.outcome === "none") return stored;
+    if (stored?.outcome !== "found") throw new Error("readUsernameSignIn gave an outcome the storage interface does not name");
+    const { accountId, hash, disabled, emailLower } = stored;
+    // The email account's subject is made only once the password is right, so a found name does no extra work first.
+    return { outcome: "found", accountId, hash, disabled, sessionSubject: () => accountSubject(EMAIL_PROVIDER, emailLower) };
+  });
+}
+
+/** What a password sign-in read: the password to verify and how to name its account for the session, or none. */
+type SignInRead =
+  | { readonly outcome: "found"; readonly accountId: string; readonly hash: string; readonly disabled: boolean; readonly sessionSubject: () => Promise<string> }
+  | { readonly outcome: "none" };
+
+/**
+ * The password sign-in both ways in share (ARC-0101, ARC-0136): the two failure buckets peeked, password_sign_in_account
+ * by `bucketSubject` (the hash of the identifier typed), the read, and the password verified against the stored value
+ * or, with none, against the dummy hash, so the same derivation runs either way. A match signs in through the pipeline
+ * and answers as POST {basePath}/token does, or with the second step. Anything else makes the one storage operation
+ * recordPasswordFailure, which counts the failure in both buckets and, for a wrong password, on the password itself.
+ */
+async function passwordSignIn(run: PasswordRun, request: Request, password: string, bucketSubject: string, read: () => Promise<SignInRead>): Promise<Response> {
+  const peeked = (await hit(run, "password_sign_in_address", run.c.addressHash, true)) ?? (await hit(run, "password_sign_in_account", bucketSubject, true));
   if (peeked !== null) return peeked;
 
-  const stored = await run.storage.readPassword(address);
-  if (stored?.outcome !== "found" && stored?.outcome !== "none") throw new Error("readPassword gave an outcome the storage interface does not name");
-  // The same derivation for every address: against the stored value, or against the dummy hash for an address with none.
-  const verified = await verifyPassword(body.password as string, stored.outcome === "found" ? stored.hash : DUMMY_PASSWORD_HASH, pepperOf(run));
+  const stored = await read();
+  // The same derivation for every identifier: against the stored value, or against the dummy hash for one with none.
+  const verified = await verifyPassword(password, stored.outcome === "found" ? stored.hash : DUMMY_PASSWORD_HASH, pepperOf(run));
   if (stored.outcome === "found" && verified.ok && !stored.disabled) {
-    const rehash = verified.rehash ? await hashPassword(body.password as string, pepperOf(run)) : null;
+    const subject = await stored.sessionSubject();
+    const rehash = verified.rehash ? await hashPassword(password, pepperOf(run)) : null;
     const cookieHeader = request.headers.get("cookie");
     const candidates = await run.cookies.verifiedCandidates(cookieHeader, run.pipeline.macKey);
     const result = await issueSession(run.pipeline, {
@@ -258,9 +326,9 @@ async function signInPassword(run: PasswordRun, request: Request): Promise<Respo
         return refuse(run.c, "unavailable");
     }
   }
-  // One storage operation for every refused sign-in, whatever the address: the same call, the same work.
+  // One storage operation for every refused sign-in, whatever the identifier: the same call, the same work.
   const failed = await run.storage.recordPasswordFailure(
-    [failureBucket(run, "password_sign_in_address", run.c.addressHash), failureBucket(run, "password_sign_in_account", subject)],
+    [failureBucket(run, "password_sign_in_address", run.c.addressHash), failureBucket(run, "password_sign_in_account", bucketSubject)],
     stored.outcome === "found" && !verified.ok ? { accountId: stored.accountId, verifiedHash: stored.hash } : null,
   );
   if (failed?.outcome !== "recorded") throw new Error("recordPasswordFailure gave an outcome the storage interface does not name");
@@ -585,6 +653,8 @@ export async function handlePassword(route: PasswordRouteName, request: Request,
         return reverifyCode(run, request);
       case "emailReverifyVerify":
         return reverifyVerify(run, request);
+      case "usernameSignIn":
+        return usernameSignIn(run, request);
     }
   });
 }

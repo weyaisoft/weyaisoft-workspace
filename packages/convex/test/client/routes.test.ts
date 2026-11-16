@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import { createAuth, fromEnv } from "@evo-auth/core";
+import { memorySender } from "@evo-auth/core/testing";
 import { OPERATION_NAMES, type Storage } from "@evo-auth/core/storage";
 import { control } from "./control.js";
 import {
@@ -322,5 +323,25 @@ describe("the setup on a request", () => {
     // Removed after requests were served: the next request refuses, so no earlier setup outlives its environment.
     useEnv({});
     await expectUnavailable(await send(world, "/auth/.well-known/jwks.json"));
+  });
+});
+
+describe("TST-0212: POST /account/username through the routes registerRoutes mounts", () => {
+  it("refuses a user with no email account, mounts nothing while usernames are off, and carries username in /me", async () => {
+    const sender = memorySender();
+    const on = await createWorld({ config: { email: { sender }, emailAuth: { password: true }, password: { breachCheck: false }, usernames: { enabled: true } } });
+    const { browser } = await signIn(on);
+    const bearer = browser.cookie("session") as string;
+    const refused = await browser.send("/auth/account/username", { method: "POST", body: JSON.stringify({ username: "octo" }), bearer });
+    expect([refused.status, await refused.json()]).toEqual([400, { error: "invalid_request", reason: "no_email_account" }]);
+    const me = await browser.send("/auth/me", { bearer });
+    expect(((await me.json()) as { user: { username: unknown } }).user.username).toBeNull();
+    const [user] = await componentRows(on, "users");
+    expect(user?.username).toBeUndefined();
+
+    const off = await createWorld();
+    const { browser: other } = await signIn(off);
+    const missing = await other.send("/auth/account/username", { method: "POST", body: JSON.stringify({ username: "octo" }), bearer: other.cookie("session") as string });
+    expect(missing.status).toBe(404);
   });
 });

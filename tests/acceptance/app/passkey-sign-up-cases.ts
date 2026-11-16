@@ -10,7 +10,7 @@
 import type { BrowserContext, BrowserContextOptions, Page, TestType } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { clickWhenHydrated, settle } from "./fixtures.js";
-import { accountMenuOf, emailOf, hasSession, nameOf, readMailbox } from "./email-fixtures.js";
+import { accountMenuOf, emailOf, hasSession, nameOf, readMailbox, signInField } from "./email-fixtures.js";
 import { passwordOf, signOut, signUp } from "./password-cases.js";
 
 interface Fixtures {
@@ -82,7 +82,7 @@ async function signInWithPasskey(page: Page, address: string): Promise<void> {
 /** Signs in with an emailed code: the address, Continue, "Email me a code", the code read from the mailbox. */
 async function signInWithEmailCode(page: Page, context: BrowserContext, address: string, messages: number): Promise<void> {
   await page.goto("/sign-in");
-  const field = page.getByLabel("Email address");
+  const field = signInField(page);
   await clickWhenHydrated(field);
   await field.fill(address);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
