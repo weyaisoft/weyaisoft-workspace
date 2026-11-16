@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 345,
+  "revision": 347,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -52003,11 +52003,11 @@
     },
     {
       "id": "TST-0234",
-      "revision": 3,
+      "revision": 5,
       "kind": "user_check",
       "title": "A really hidden tab, by hand in the VM: a sign-out in another tab reloads the hidden tab and Back shows no signed-in page, once per browser the VM has",
-      "description": "Review 19 section 13 S6 (a) and measurement 4 as section 16 R2 rules (REQ-0221, REQ-0223, ARC-0154). A hand-run check, not an automated case: headed in the VM's desktop, Playwright left visibilityState at \"visible\" in all three engines under every method tried (a window behind another, focus emulation off, a CDP minimise, Chromium without Playwright's backgrounding flags, a real target=_blank tab, an xdotool minimise), so the automated headed case skipped itself, proved nothing and is removed; the headless case with visibilityState overridden stays in tests/acceptance/app/nextjs-session.spec.ts (TST-0233). Through the fleet-vm skill, in the VM's own desktop and never on the Windows PC, a browser launched by hand, not by Playwright, with mouse and keyboard on its own tab bar making a real second tab and sending the first to the background while the other tab signs out, on examples/nextjs-server. Recorded: a small on-page log of visibilitychange events and document.visibilityState; AuthRefresh's console line; a screenshot of the hidden tab after it is brought back. Once per browser the VM has; an engine the VM cannot run by hand is named as not proven, and docs/nextjs.md says the suite does not prove it. Done by the VM lane after IMP-0123's hand-over, and recorded with its evidence.",
-      "status": "accepted",
+      "description": "Review 19 section 13 S6 (a) and measurement 4 as section 16 R2 rules (REQ-0221, REQ-0223, ARC-0154). A hand-run check, not an automated case: headed in the VM's desktop, Playwright left visibilityState at \"visible\" in all three engines under every method tried (a window behind another, focus emulation off, a CDP minimise, Chromium without Playwright's backgrounding flags, a real target=_blank tab, an xdotool minimise), so the automated headed case skipped itself, proved nothing and is removed; the headless case with visibilityState overridden stays in tests/acceptance/app/nextjs-session.spec.ts (TST-0233). Through the fleet-vm skill, in the VM's own desktop and never on the Windows PC, a browser launched by hand, not by Playwright, with mouse and keyboard on its own tab bar making a real second tab and sending the first to the background while the other tab signs out, on examples/nextjs-server. Recorded: a small on-page log of visibilitychange events and document.visibilityState; AuthRefresh's console line; a screenshot of the hidden tab after it is brought back. Once per browser the VM has; an engine the VM cannot run by hand is named as not proven, and docs/nextjs.md says the suite does not prove it. Done by the VM lane after IMP-0123's hand-over, and recorded with its evidence. As run (16 Nov 2026, report docs/spikes/nextjs-hidden-tab.md): no engine went unproven. AuthRefresh prints no console line; its hidden-tab reload shows as the on-page log's reload line with visibilityState hidden. Triage, not fixed, and for the spec's author: GNOME Web keeps no-store pages in its back-forward cache, which review 19 section 13 S6 (a) did not expect of WebKit; Back in the tab that signed out restored /protected from that cache as the header with Sign in and an empty body, with no signed-in content, and the page stays blank there, not sent to sign-in, because the provider's state does not change on restore.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52106,7 +52106,13 @@
           "review_note": "Checked against IMP-0123 as built (merge 484b6c36): the hand check is unchanged and is being run in a VM on that commit"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/spikes/nextjs-hidden-tab.md",
+          "check": "A VM test agent ran the check by hand on main 484b6c36 in a VM on the Ubuntu server, in Firefox 160, Chromium 156 and GNOME Web 46.5 (WebKitGTK 2.52.6), each launched by hand and driven by mouse and keyboard: in all three, tab 1 was reported hidden while tab 2 was in front, reloaded while hidden 60 to 75 ms after tab 2's sign-out to /sign-in?redirect=/protected, showed the sign-in page on return, and showed a signed-out page after Back. The lead looked at the on-return captures of each browser",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -52119,6 +52125,14 @@
         {
           "revision": 3,
           "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
+        },
+        {
+          "revision": 4,
+          "summary": "The hand check review 19 section 16 R2 rules, run after IMP-0123 merged"
+        },
+        {
+          "revision": 5,
+          "summary": "Run by hand in a VM on 484b6c36 in three browsers; no signed-in page was shown after the sign-out in any of them"
         }
       ],
       "steps": [
