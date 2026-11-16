@@ -36,6 +36,17 @@
         "packages/core/src/cookies/index.ts",
         "packages/core/test/proxy/forwarding.test.ts"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "The browser suite fails a case when the page logs any failed request in the console, and Chromium and WebKit log every 4xx answer. A change that makes a shared screen send a request that can answer 4xx in normal use breaks every existing browser case that uses that screen, though the change's own cases pass: the two-step screens made the sign-in card call the cancel route before each passkey sign-in, the route answered 404 with no pending step, and the existing passkey cases failed on main until a later branch's review ran them.",
+      "fix": "A change to what a shared screen sends (the sign-in card, the sign-up card, the profile, the confirm dialog) runs, once in a VM in three engines, the existing browser spec files whose cases press the changed control, not only its own spec files. A route a screen calls blind answers 2xx when there is nothing to do.",
+      "files": [
+        "packages/react/src/components/signIn.tsx",
+        "packages/core/src/selfservice/second-step.ts",
+        "tests/acceptance/app/fixtures.ts",
+        "tests/acceptance/app/passkeys.spec.ts"
+      ]
     }
   ]
 }
