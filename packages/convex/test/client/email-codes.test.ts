@@ -4,13 +4,19 @@
 // The challenge rows hold no code or token. The code route only schedules the app's email job (review 15 section 5, the
 // code route's timing): each case runs the due scheduled functions after the answer, and the last shows the answer
 // arriving before the sender is called for a known, a banned and an unknown address, and the job's one argument.
+// Passkey sign-up (TST-0199, TST-0200) runs through the same routes: registerRoutes refuses it without the email job,
+// its paths are not found while it is off, and a person signs up by code with a software authenticator.
 
+import { httpRouter } from "convex/server";
 import { describe, expect, it } from "vitest";
 import type { EmailMessage } from "@evo-auth/core";
-import { memorySender } from "@evo-auth/core/testing";
-import { internal } from "./app/_generated/api.js";
+import { type MemorySender, memorySender } from "@evo-auth/core/testing";
+import { AT, type Authenticator, UP, UV, attestationObject, authData, clientData, newEs256Authenticator } from "../../../core/test/passkeys/authenticator.js";
+import { registerRoutes } from "../../src/client/index.js";
+import { components, internal } from "./app/_generated/api.js";
 import { control } from "./control.js";
-import { Browser, componentRows, createWorld, pendingJobs, runDueJobs, type World } from "./support.js";
+import { createFakeGithub } from "./fake-github.js";
+import { Browser, appRows, componentRows, createWorld, makeConfig, pendingJobs, runDueJobs, type World } from "./support.js";
 
 const ADA = "ada@example.com";
 
@@ -23,6 +29,12 @@ async function askForCode(browser: Browser, address = ADA): Promise<Response> {
   const response = await post(browser, "/email/sign-in/code", { email: address });
   await runDueJobs(browser.world);
   return response;
+}
+
+/** Nothing secret in any argument the app sent to a component function: not a key, the pepper or a code. */
+function expectNothingSecretSent(world: World, extra: readonly string[]): void {
+  const sent = JSON.stringify(world.sent.map((call) => call.args));
+  for (const value of [...world.env.secrets, ...extra]) expect(sent.includes(value)).toBe(false);
 }
 
 /** The token a link carries; the app's sign-in page posts it to /email/verify-link. */
@@ -166,5 +178,97 @@ describe("TST-0158: email codes and links on the Convex component", () => {
     expect([row?.codeHash, typeof row?.linkHash]).toEqual([undefined, "string"]);
     expect(mail.lastTo(ADA)?.code).toBeUndefined();
     expect((await post(browser, "/email/verify", { code: "123456" })).status).toBe(404);
+  });
+});
+
+/** The creation response a software authenticator makes for these sign-up options, on the test world's origin. */
+async function registrationCredential(world: World, auth: Authenticator, options: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const challenge = Uint8Array.from(Buffer.from(options.challenge as string, "base64url"));
+  const data = clientData({ type: "webauthn.create", challenge, origin: world.origin });
+  const rpId = new URL(world.origin).hostname;
+  const authenticatorData = await authData({ rpId, flags: UP | UV | AT, attested: { credentialId: auth.credentialId, cose: auth.cose } });
+  const id = Buffer.from(auth.credentialId).toString("base64url");
+  return {
+    id,
+    rawId: id,
+    type: "public-key",
+    response: { clientDataJSON: Buffer.from(data).toString("base64url"), attestationObject: Buffer.from(attestationObject(authenticatorData)).toString("base64url"), transports: ["internal"] },
+    clientExtensionResults: {},
+    authenticatorAttachment: "platform",
+  };
+}
+
+describe("TST-0199 and TST-0200: passkey sign-up on the Convex component", () => {
+  const signUpConfig = (mail: MemorySender, passkeys: Record<string, boolean> = { enabled: true, signUp: true }) => ({
+    config: { email: { sender: mail }, emailAuth: { code: true, link: true, signUp: true }, passkeys },
+  });
+
+  it("refuses registerRoutes without emailJob while passkeys.signUp is on, naming it", () => {
+    const fake = createFakeGithub();
+    const sender = memorySender();
+    const attempt = () =>
+      registerRoutes(httpRouter(), components.evoauth, {
+        config: makeConfig(fake, "proxy", { email: { sender }, emailAuth: { signUp: true, link: true }, passkeys: { enabled: true, signUp: true } }),
+      });
+    expect(attempt).toThrow("registerRoutes: options.emailJob must be given because emailAuth.link and passkeys.signUp are true:");
+  });
+
+  it("answers the three paths with 404 while passkeys.signUp is off", async () => {
+    const world = await createWorld(signUpConfig(memorySender(), { enabled: true }));
+    for (const path of ["/passkeys/sign-up/start", "/passkeys/sign-up/options", "/passkeys/sign-up/verify"]) {
+      expect((await post(new Browser(world), path, { email: ADA })).status).toBe(404);
+    }
+  });
+
+  it("signs a new person up with the code and a passkey, writing the user, account, passkey and handle in the component and firing onUserCreated", async () => {
+    const mail = memorySender();
+    const world = await createWorld(signUpConfig(mail));
+    const browser = new Browser(world);
+    expect((await post(browser, "/passkeys/sign-up/start", { email: ADA })).status).toBe(200);
+    await runDueJobs(world);
+    const message = mail.lastTo(ADA);
+    expect(message?.type).toBe("sign_up");
+    expect(new URL(message?.url as string).searchParams.has("evo_passkey_sign_up")).toBe(true);
+    const stored = JSON.stringify(await componentRows(world, "emailChallenges"));
+    expect(stored).not.toContain(message?.code as string);
+
+    const options = await post(browser, "/passkeys/sign-up/options", { code: message?.code });
+    expect(options.status).toBe(200);
+    const json = (await options.json()) as Record<string, unknown>;
+    const handle = Buffer.from((json.user as { id: string }).id, "base64url").toString("utf8");
+    expect(handle).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    const auth = await newEs256Authenticator();
+    const verified = await post(browser, "/passkeys/sign-up/verify", { name: "Laptop", credential: await registrationCredential(world, auth, json) });
+    expect(verified.status).toBe(200);
+    expect(browser.cookie("uat")).toBeDefined();
+
+    const [user] = await componentRows(world, "users");
+    expect(user?.passkeyUserHandle).toBe(handle);
+    expect((await componentRows(world, "accounts")).map((account) => [account.provider, account.login, account.emailVerified])).toEqual([["email", ADA, true]]);
+    expect(await componentRows(world, "passkeys")).toHaveLength(1);
+    expect(await componentRows(world, "emailChallenges")).toEqual([]);
+    expect((await appRows(world, "hookLog")).map((row) => [row.hook, row.userId])).toEqual([
+      ["onUserCreated", user?._id],
+      ["onSignIn", user?._id],
+    ]);
+    expectNothingSecretSent(world, [message?.code as string]);
+  });
+
+  it("sends a known address the notice and answers the sign-up card exactly as for a new one", async () => {
+    const mail = memorySender();
+    const world = await createWorld(signUpConfig(mail));
+    // Ada signs up first, so her address has an email account.
+    const first = new Browser(world);
+    await post(first, "/passkeys/sign-up/start", { email: ADA });
+    await runDueJobs(world);
+    const json = (await (await post(first, "/passkeys/sign-up/options", { code: mail.lastTo(ADA)?.code })).json()) as Record<string, unknown>;
+    expect((await post(first, "/passkeys/sign-up/verify", { name: "Laptop", credential: await registrationCredential(world, await newEs256Authenticator(), json) })).status).toBe(200);
+
+    const again = new Browser(world);
+    const answer = await post(again, "/passkeys/sign-up/start", { email: ADA });
+    expect([answer.status, await answer.json()]).toEqual([200, { sent: true }]);
+    await runDueJobs(world);
+    expect(mail.lastTo(ADA)?.type).toBe("existing_account_notice");
+    expect(await (await post(again, "/passkeys/sign-up/options", { code: "000000" })).json()).toEqual({ error: "invalid_request", reason: "wrong_code" });
   });
 });

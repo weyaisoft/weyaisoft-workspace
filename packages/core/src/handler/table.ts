@@ -18,6 +18,7 @@ import type { PasswordRouteName } from "../email/password-routes.js";
 import type { EmailRouteName } from "../email/routes.js";
 import type { OrganizationRouteName } from "../selfservice/organizations.js";
 import type { PasskeyRouteName } from "../selfservice/passkeys.js";
+import type { PasskeySignUpRouteName } from "../selfservice/passkey-sign-up.js";
 import type { SecondFactorRouteName } from "../selfservice/second-factor.js";
 import type { SecondStepRouteName } from "../selfservice/second-step.js";
 
@@ -44,6 +45,7 @@ export type RouteName =
   | "secondFactorReverify"
   | AdminRouteName
   | PasskeyRouteName
+  | PasskeySignUpRouteName
   | OrganizationRouteName
   | EmailRouteName
   | PasswordRouteName
@@ -136,6 +138,16 @@ const PASSKEYS: ReadonlyMap<string, RouteEntry> = new Map([
   ["/passkeys", entry("passkeyList", GET, false)],
   ["/passkeys/rename", entry("passkeyRename", POST, false)],
   ["/passkeys/remove", entry("passkeyRemove", POST, false)],
+]);
+
+/**
+ * Passkey sign-up's paths (ARC-0128), relative to basePath: listed only while passkeys.signUp is on, otherwise the
+ * generic 404 of a feature that is off. All POST, with a JSON body and no query.
+ */
+const PASSKEY_SIGN_UP: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/passkeys/sign-up/start", entry("passkeySignUpStart", POST, false)],
+  ["/passkeys/sign-up/options", entry("passkeySignUpOptions", POST, false)],
+  ["/passkeys/sign-up/verify", entry("passkeySignUpVerify", POST, false)],
 ]);
 
 /**
@@ -258,7 +270,8 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
  * hub.enabled is true, the passkey paths only when `passkeyRoutes` is true, which it passes when passkeys.enabled
  * is true, and the organisation paths only when `organizationRoutes` is true, which it passes when
  * organizations.enabled is true, and the second factor's paths only when `secondFactorRoutes` is true, which it passes
- * when secondFactor.enabled is true.
+ * when secondFactor.enabled is true, and passkey sign-up's paths only when `passkeySignUpRoutes` is true, which it
+ * passes when passkeys.signUp is true.
  */
 export function matchPath(
   url: URL,
@@ -270,6 +283,7 @@ export function matchPath(
   organizationRoutes = false,
   emailRoutes: EmailRoutes = NO_EMAIL_ROUTES,
   secondFactorRoutes = false,
+  passkeySignUpRoutes = false,
 ): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
@@ -291,7 +305,8 @@ export function matchPath(
     (emailRoutes.password === true && emailRoutes.signUp === true ? EMAIL_SIGN_UP.get(rest) : undefined) ??
     (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined) ??
     (secondFactorRoutes ? SECOND_STEP.get(rest) : undefined) ??
-    (adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR.get(rest) : undefined);
+    (adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR.get(rest) : undefined) ??
+    (passkeySignUpRoutes ? PASSKEY_SIGN_UP.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

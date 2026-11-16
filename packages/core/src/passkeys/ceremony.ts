@@ -27,9 +27,10 @@ export const PASSKEY_CHALLENGE_BYTES = 32;
 /**
  * The ceremonies a challenge is bound to. second_factor is a passkey as the second step at sign-in (ARC-0117): its
  * challenge is bound to the pending challenge's id where register and reverify bind the session's, so a response made
- * for any other ceremony or another person's pending sign-in never opens as it.
+ * for any other ceremony or another person's pending sign-in never opens as it. sign_up is passkey sign-up's ceremony
+ * (ARC-0128): its challenge is bound to the sign_up_passkey row's id, the row the email cookie names too.
  */
-export const PASSKEY_PURPOSES = Object.freeze(["register", "signin", "reverify", "second_factor"] as const);
+export const PASSKEY_PURPOSES = Object.freeze(["register", "signin", "reverify", "second_factor", "sign_up"] as const);
 
 export type PasskeyPurpose = (typeof PASSKEY_PURPOSES)[number];
 
@@ -57,7 +58,10 @@ function isPurpose(value: unknown): value is PasskeyPurpose {
   return (PASSKEY_PURPOSES as readonly unknown[]).includes(value);
 }
 
-/** True for the purposes that bind an id: the signed-in session's, or for second_factor the pending challenge's. */
+/**
+ * True for the purposes that bind an id: the signed-in session's, for second_factor the pending challenge's, and for
+ * sign_up the sign-up row's.
+ */
 function bindsSession(purpose: PasskeyPurpose): boolean {
   return purpose !== "signin";
 }

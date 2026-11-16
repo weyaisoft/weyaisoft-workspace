@@ -36,7 +36,7 @@ import type {
 import type { FirstFactor, SignInChallengeDoc, UserDoc } from "../records.js";
 import type { SecondFactorPolicy, Transaction } from "../transaction.js";
 import { EMAIL_PROVIDER } from "./email.js";
-import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
+import { counterRegressed, expectedHandle, passkeyUse, readAssertion } from "./passkey.js";
 import { hitRateLimit } from "./ratelimit.js";
 import { SECOND_FACTOR_KIND, acceptTotpStep, confirmSecondFactor, consumeBackupCode, policyOf } from "./second-factor.js";
 import { readReplaced, startSignedInSession } from "./signin.js";
@@ -263,14 +263,15 @@ function readBuckets(buckets: unknown, caller: string): readonly PasswordFailure
 }
 
 /**
- * A verified passkey assertion as the second step for `userId` (ARC-0117, REQ-0183): the passkey must be that user's,
- * found by its credential hash; a user handle, when the browser sent one, must be theirs; and the counter must move
+ * A verified passkey assertion as the second step for `user` (ARC-0117, REQ-0183): the passkey must be that user's,
+ * found by its credential hash; a user handle, when the browser sent one, must be their expected handle (ARC-0127); and the counter must move
  * forward. Then its counter, backup flags and lastUsedAt are written and true is returned; otherwise nothing is written.
  */
-async function passkeyPasses(tx: Transaction, userId: string, assertion: PasskeyAssertion): Promise<boolean> {
+async function passkeyPasses(tx: Transaction, user: UserDoc, assertion: PasskeyAssertion): Promise<boolean> {
   const [passkey] = await tx.query("passkeys", "by_credentialIdHash", { eq: [assertion.credentialIdHash], limit: 1 });
-  if (passkey === undefined || passkey.userId !== userId) return false;
-  if (assertion.userHandle !== null && assertion.userHandle !== passkey.userId) return false;
+  if (passkey === undefined || passkey.userId !== user._id) return false;
+  // A handle, when the authenticator sent one, is the user's expected handle (ARC-0127); none is still accepted.
+  if (assertion.userHandle !== null && assertion.userHandle !== expectedHandle(user)) return false;
   if (counterRegressed(passkey.signCount, assertion.signCount)) return false;
   await tx.patch("passkeys", passkey._id, passkeyUse(passkey, assertion, tx.now()));
   return true;
@@ -331,7 +332,7 @@ export async function completeSignInChallenge(
       passed = given.hash !== null && (await consumeBackupCode(tx, user._id, given.hash, given.notify)).outcome === "used";
       break;
     case "passkey":
-      passed = given.assertion !== null && (await passkeyPasses(tx, user._id, given.assertion));
+      passed = given.assertion !== null && (await passkeyPasses(tx, user, given.assertion));
       break;
     case "set_up": {
       const confirmed = await confirmSecondFactor(tx, user._id, given.secretSealed, given.step, given.backupCodeHashes, given.notify);

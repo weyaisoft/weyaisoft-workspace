@@ -31,6 +31,7 @@ import { accountSubject } from "../ratelimit/index.js";
 import { type AuthSecrets, SecretsError, type SigningKeyEntry, isAuthSecrets } from "../secrets/index.js";
 import type {
   CompleteEmailSignInOutcome,
+  CompletePasskeySignUpOutcome,
   CompletePasswordResetOutcome,
   CompleteSignInChallengeOutcome,
   CompleteSignInOutcome,
@@ -39,6 +40,7 @@ import type {
   ExchangeRefreshOutcome,
   IssuedSession,
   PasskeyAssertion,
+  PasskeyRegistration,
   PasskeySignInOutcome,
   PasswordFailureBucket,
   PasswordSignInOutcome,
@@ -129,6 +131,22 @@ export interface PasskeySignInOperation {
 }
 
 /**
+ * A passkey sign-up (ARC-0128): the sign_up_passkey row the email cookie named and its binding, the address readPasskeySignUp
+ * gave, the registration the route verified, the request's user agent and the session named in uat to replace, or null.
+ * Its commit, completePasskeySignUp, creates the user and starts the session directly: no second-step decision (review 17
+ * section 12 point 10), so no pending slot is ever made for it.
+ */
+export interface PasskeySignUpOperation {
+  readonly kind: "passkey_sign_up";
+  readonly challengeId: string;
+  readonly binding: string;
+  readonly emailLower: string;
+  readonly registration: PasskeyRegistration;
+  readonly userAgent: string;
+  readonly replaced: ReplacedSession | null;
+}
+
+/**
  * An email sign-in (ARC-0095): the proof the route read (the email cookie's challenge and the code's keyed hash, or the
  * link's keyed hash and the cookie's binding), emailAuth.signUp, the sign_in_account subject the cookie carried (null
  * when the browser had no email cookie), the request's user agent and the session named in uat to replace, or null.
@@ -174,6 +192,7 @@ export type IssueOperation =
   | RotationOperation
   | SignInOperation
   | PasskeySignInOperation
+  | PasskeySignUpOperation
   | EmailSignInOperation
   | PasswordSignInOperation
   | PasswordResetOperation
@@ -244,8 +263,12 @@ export type TransientResult =
 export interface RefusedResult {
   readonly kind: "refused";
   readonly code: "oauth_failed";
-  /** other_browser: an email link opened in a browser that holds no email cookie of its challenge (ARC-0095). */
-  readonly reason: "user_refused" | "session_exists" | "counter_regressed" | "other_browser";
+  /**
+   * other_browser: an email link opened in a browser that holds no email cookie of its challenge (ARC-0095).
+   * address_taken and passkey_exists: a passkey sign-up whose address has an email account by now, or whose credential is
+   * stored already (ARC-0128).
+   */
+  readonly reason: "user_refused" | "session_exists" | "counter_regressed" | "other_browser" | "address_taken" | "passkey_exists";
   readonly setCookie: readonly [];
 }
 
@@ -330,6 +353,8 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
       ? (["exchangeRefresh"] as const)
       : kind === "passkey_sign_in"
         ? (["passkeySignIn", "revokeSession"] as const)
+        : kind === "passkey_sign_up"
+          ? (["completePasskeySignUp", "revokeSession"] as const)
         : kind === "email_sign_in"
           ? (["completeEmailSignIn", "revokeSession"] as const)
           : kind === "password_sign_in"
@@ -356,7 +381,7 @@ function readContext(ctx: PipelineContext, kind: IssueOperation["kind"]): Contex
   if (signInKey !== undefined && !(signInKey instanceof CryptoKey && signInKey.algorithm.name === "AES-GCM")) {
     throw fault("ctx.signInKey", "the AES-GCM key from deriveSignInChallengeKey");
   }
-  if (kind !== "rotation" && kind !== "passkey_sign_in" && kind !== "second_step" && config.secondFactor.enabled && signInKey === undefined) {
+  if (kind !== "rotation" && kind !== "passkey_sign_in" && kind !== "passkey_sign_up" && kind !== "second_step" && config.secondFactor.enabled && signInKey === undefined) {
     throw fault("ctx.signInKey", "given while secondFactor.enabled is on");
   }
   return {
@@ -392,6 +417,15 @@ type Operation =
       readonly replaced: ReplacedSession | null;
     }
   | { readonly kind: "passkey_sign_in"; readonly assertion: PasskeyAssertion; readonly userAgent: string; readonly replaced: ReplacedSession | null }
+  | {
+      readonly kind: "passkey_sign_up";
+      readonly challengeId: string;
+      readonly binding: string;
+      readonly emailLower: string;
+      readonly registration: PasskeyRegistration;
+      readonly userAgent: string;
+      readonly replaced: ReplacedSession | null;
+    }
   | {
       readonly kind: "email_sign_in";
       readonly proof: EmailProof;
@@ -445,6 +479,33 @@ function readPasskeyAssertion(given: unknown): PasskeyAssertion {
   return Object.freeze({ credentialIdHash, signCount, backupEligible, backedUp, userHandle });
 }
 
+/** A passkey sign-up's registration, each member read once into a copy; storage checks each value's form again. */
+function readRegistration(given: unknown): PasskeyRegistration {
+  if (given === null || typeof given !== "object") throw fault("op.registration", "the verified registration");
+  const source = given as Record<string, unknown>;
+  const transports: unknown = source.transports;
+  const algorithm: unknown = source.algorithm;
+  const signCount: unknown = source.signCount;
+  const backupEligible: unknown = source.backupEligible;
+  const backedUp: unknown = source.backedUp;
+  if (!Array.isArray(transports) || !transports.every((item) => typeof item === "string")) throw fault("op.registration.transports", "a list of strings");
+  if (typeof algorithm !== "number") throw fault("op.registration.algorithm", "a number");
+  if (typeof signCount !== "number") throw fault("op.registration.signCount", "a number");
+  if (typeof backupEligible !== "boolean") throw fault("op.registration.backupEligible", "true or false");
+  if (typeof backedUp !== "boolean") throw fault("op.registration.backedUp", "true or false");
+  return Object.freeze({
+    credentialId: requireString(source.credentialId, "op.registration.credentialId"),
+    credentialIdHash: requireString(source.credentialIdHash, "op.registration.credentialIdHash"),
+    publicKey: requireString(source.publicKey, "op.registration.publicKey"),
+    algorithm,
+    signCount,
+    transports: Object.freeze([...(transports as string[])]),
+    backupEligible,
+    backedUp,
+    name: requireString(source.name, "op.registration.name"),
+  });
+}
+
 /** An email sign-in's proof, each member read once into a copy; storage checks each value's form again. */
 function readEmailProof(given: unknown): EmailProof {
   if (given === null || typeof given !== "object") throw fault("op.proof", "the email proof");
@@ -485,6 +546,15 @@ function readOperation(op: IssueOperation): Operation {
     const assertion = readPasskeyAssertion(passkey.assertion);
     const userAgent = requireString(passkey.userAgent, "op.userAgent");
     return { kind, assertion, userAgent, replaced: readReplaced(passkey.replaced) };
+  }
+  if (kind === "passkey_sign_up") {
+    const signUp = op as PasskeySignUpOperation;
+    const challengeId = requireString(signUp.challengeId, "op.challengeId");
+    const binding = requireString(signUp.binding, "op.binding");
+    const emailLower = requireString(signUp.emailLower, "op.emailLower");
+    const registration = readRegistration(signUp.registration);
+    const userAgent = requireString(signUp.userAgent, "op.userAgent");
+    return { kind, challengeId, binding, emailLower, registration, userAgent, replaced: readReplaced(signUp.replaced) };
   }
   if (kind === "email_sign_in") {
     const email = op as EmailSignInOperation;
@@ -539,7 +609,7 @@ function readOperation(op: IssueOperation): Operation {
       replaced: readReplaced(step.replaced),
     };
   }
-  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in, email_sign_in, password_sign_in, password_reset or second_step");
+  if (kind !== "sign_in") throw fault("op.kind", "rotation, sign_in, passkey_sign_in, passkey_sign_up, email_sign_in, password_sign_in, password_reset or second_step");
   const signIn = op as SignInOperation;
   const given: unknown = signIn.profile;
   if (given === null || typeof given !== "object") throw fault("op.profile", "the provider's profile");
@@ -656,7 +726,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
   // random values made here, as the session id is; storage receives the binding's SHA-256 only.
   let binding: string | null = null;
   let slot: PendingSlot | null = null;
-  if (signInKey !== null && operation.kind !== "rotation" && operation.kind !== "passkey_sign_in" && operation.kind !== "second_step") {
+  if (signInKey !== null && operation.kind !== "rotation" && operation.kind !== "passkey_sign_in" && operation.kind !== "passkey_sign_up" && operation.kind !== "second_step") {
     binding = newSignInBinding();
     slot = Object.freeze({
       challengeId: newSessionId(),
@@ -671,6 +741,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     | ExchangeRefreshOutcome
     | CompleteSignInOutcome
     | PasskeySignInOutcome
+    | CompletePasskeySignUpOutcome
     | CompleteEmailSignInOutcome
     | PasswordSignInOutcome
     | CompletePasswordResetOutcome
@@ -681,6 +752,17 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
         ? await storage.exchangeRefresh(operation.sessionId, operation.candidates, newNonceHash)
         : operation.kind === "passkey_sign_in"
           ? await storage.passkeySignIn(operation.assertion, operation.userAgent, operation.replaced, newSessionId(), newNonceHash)
+          : operation.kind === "passkey_sign_up"
+            ? await storage.completePasskeySignUp(
+                operation.challengeId,
+                operation.binding,
+                operation.emailLower,
+                operation.registration,
+                operation.userAgent,
+                operation.replaced,
+                newSessionId(),
+                newNonceHash,
+              )
           : operation.kind === "email_sign_in"
             ? await storage.completeEmailSignIn(
                 operation.proof,
@@ -766,6 +848,11 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
     case "other_browser":
       logger("pipeline.refused", "oauth_failed");
       return Object.freeze({ kind: "refused", code: "oauth_failed", reason: "other_browser", setCookie: NO_COOKIES });
+    case "address_taken":
+    case "passkey_exists":
+      // A passkey sign-up's duplicate (ARC-0128): an answer the route turns into its plain refusal.
+      logger(`pipeline.${committed.outcome}`, "invalid_request");
+      return Object.freeze({ kind: "refused", code: "oauth_failed", reason: committed.outcome, setCookie: NO_COOKIES });
     case "second_factor":
       return pendingResult(committed.pending, slot, binding, signInKey, cookies, clock, logger);
     case "wrong_code":

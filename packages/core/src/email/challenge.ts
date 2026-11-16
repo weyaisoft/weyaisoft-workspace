@@ -24,6 +24,11 @@ import { open, seal } from "../crypto/seal.js";
 
 /** The query parameter an email link carries its token in. */
 export const EMAIL_LINK_PARAMETER = "evo_email_link";
+/**
+ * The query parameter a passkey sign-up's link carries its token in (review 17 section 12 point 8), so the sign-in page
+ * can tell it from a sign-in link and open the sign-up's landing.
+ */
+export const PASSKEY_SIGN_UP_LINK_PARAMETER = "evo_passkey_sign_up";
 /** How long a challenge and its cookie live, in seconds: the flows' EMAIL_CHALLENGE_LIFETIME_MS. */
 export const EMAIL_COOKIE_LIFETIME_SECONDS = 600;
 

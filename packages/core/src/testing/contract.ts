@@ -4640,6 +4640,70 @@ export function runStorageContract(
       sameKeys((await rows(adapter, "users")).length, 1, "one user");
       sameKeys((await rows(adapter, "accounts")).length, 1, "one account");
     });
+
+    contractCase(
+      "TST-0201: the expected handle is passkeyUserHandle ?? _id at sign-in, confirming identity and the second step",
+      [...SIGN_UP_PASSKEY_FLOWS, ...CHALLENGE_FLOWS, "passkeySignIn", "reverifyWithPasskey"],
+      async () => {
+        const adapter = createAdapter(twoStep());
+        const proved = await provedSignUp(adapter, "ada@example.com");
+        const registration = await registrationFor();
+        const done = await complete(adapter, proved.challengeId, proved.binding, "ada@example.com", registration);
+        check(done.outcome === "signed_in", `the sign-up completes, not ${done.outcome}`);
+        const signInWith = async (handle: string | null) =>
+          (await adapter.passkeySignIn(assertionOf(registration, handle, 0), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+        sameKeys(await signInWith(proved.handle), "signed_in", "sign-in with the sign-up's handle");
+        sameKeys(await signInWith(done.userId), "refused", "sign-in with the _id of a user who has a handle");
+        sameKeys(await signInWith(newHandle()), "refused", "sign-in with another handle");
+        sameKeys(await signInWith(null), "refused", "sign-in with no handle");
+        const reverifyWith = async (handle: string | null) => (await adapter.reverifyWithPasskey(done.sessionId, assertionOf(registration, handle, 0))).outcome;
+        sameKeys(await reverifyWith(proved.handle), "reverified", "confirming identity with the handle");
+        sameKeys(await reverifyWith(done.userId), "refused", "confirming identity with the _id of a user who has a handle");
+        sameKeys(await reverifyWith(null), "reverified", "confirming identity with no handle");
+
+        // The second step: a user with a handle and an authenticator, whose passkey is offered at the step.
+        const bob = await passwordUser(adapter, "bob@example.com");
+        await enrolled(adapter, bob);
+        const handle = newHandle();
+        const own = randomHash();
+        await adapter.transact(async (tx) => {
+          await tx.patch("users", bob.userId, { passkeyUserHandle: handle });
+          await tx.insert("passkeys", passkeyRow(bob.userId, own, tx.now()));
+        });
+        const stepWith = async (userHandle: string | null, signCount: number) => {
+          const slot = slotOf();
+          await firstFactor(adapter, bob.accountId, slot, "bob@example.com");
+          return (await secondStep(adapter, slot, { method: "passkey", assertion: { credentialIdHash: own, signCount, backupEligible: true, backedUp: false, userHandle } }, bob.userId)).outcome;
+        };
+        sameKeys(await stepWith(bob.userId, 10), "wrong_code", "the second step with the _id of a user who has a handle");
+        sameKeys(await stepWith(handle, 11), "signed_in", "the second step with the handle");
+        sameKeys(await stepWith(null, 12), "signed_in", "the second step with no handle");
+      },
+    );
+
+    contractCase(
+      "TST-0201: deleting a user clears the handle and keeps the row's id, createdAt and deletedAt; a later sign-up of the address gets a new handle",
+      [...SIGN_UP_PASSKEY_FLOWS, "deleteUserStart", "cleanupBatch"],
+      async () => {
+        const adapter = createAdapter({});
+        const proved = await provedSignUp(adapter, "ada@example.com");
+        const done = await complete(adapter, proved.challengeId, proved.binding, "ada@example.com");
+        check(done.outcome === "signed_in", `the sign-up completes, not ${done.outcome}`);
+        await adapter.deleteUserStart(done.userId);
+        for (let run = 0; run < 10 && (await adapter.cleanupBatch(done.userId)).outcome !== "done"; run += 1);
+        const user = await adapter.transact((tx) => tx.get("users", done.userId));
+        sameKeys(
+          [user?._id, typeof user?.createdAt, typeof user?.deletedAt, user?.passkeyUserHandle, user?.displayName],
+          [done.userId, "number", "number", undefined, ""],
+          "the anonymised row",
+        );
+        const again = await provedSignUp(adapter, "ada@example.com");
+        const later = await complete(adapter, again.challengeId, again.binding, "ada@example.com");
+        check(later.outcome === "signed_in", `the later sign-up completes, not ${later.outcome}`);
+        const laterUser = await adapter.transact((tx) => tx.get("users", later.userId));
+        sameKeys([laterUser?.passkeyUserHandle === again.handle, again.handle === proved.handle], [true, false], "a new handle");
+      },
+    );
   });
 
   return { cases, pending };
