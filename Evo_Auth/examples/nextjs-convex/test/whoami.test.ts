@@ -1,5 +1,5 @@
-// @vitest-environment edge-runtime
 // SPDX-License-Identifier: MIT
+// @vitest-environment edge-runtime
 // TST-0237: the Convex query the protected page runs, whoami, which reads the identity of the access token the browser's
 // client sends. It runs under convex-test with the example's own schema, functions and shared config: signed out it
 // answers null; the identity of a token this deployment issued (its issuer is the config's publicUrl, with the sid and
