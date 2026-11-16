@@ -28,6 +28,9 @@ export const authConfig = validateConfig({
   // Password section. The hashes are keyed by EVO_AUTH_PASSWORD_PEPPER, which `evo-auth init` writes beside
   // EVO_AUTH_SECRET; the auth side refuses to start without it.
   emailAuth: { password: true, code: true, link: true, signUp: true },
+  // Usernames: a signed-in user chooses one in Profile and then signs in with it and the password instead of the address,
+  // so the sign-in card's field reads "Email or username". It needs the password above.
+  usernames: { enabled: true },
   password: { breachCheck: passwordBreachCheck },
   // Two-step sign-in: a signed-in user turns it on from Profile with an authenticator app, and signing in then asks for
   // a code from it, a backup code or a passkey after the password, the emailed code or the provider. Not required, so
