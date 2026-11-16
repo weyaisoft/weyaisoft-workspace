@@ -3,7 +3,7 @@
 // out, and the other moves to signed out through the broadcast without a reload. The cookies are cleared (session and
 // matching refresh, uat 0), and a refresh with the old cookies is refused.
 
-import { COOKIES, clickWhenHydrated, cookieValue, expect, fakeUser, sessionIdOf, signIn, test } from "./fixtures.js";
+import { COOKIES, clickWhenHydrated, cookieValue, expect, fakeUser, sessionIdOf, settle, signIn, test } from "./fixtures.js";
 
 test("signing out in one tab signs the other tab out without a reload", async ({ page, context, stack }) => {
   const user = fakeUser(3001);
@@ -11,7 +11,13 @@ test("signing out in one tab signs the other tab out without a reload", async ({
 
   const other = await context.newPage();
   await other.goto("/");
-  await expect(other.getByRole("button", { name: `Account menu for ${user.name}` })).toBeVisible();
+  const otherMenu = other.getByRole("button", { name: `Account menu for ${user.name}` });
+  await expect(otherMenu).toBeVisible();
+  // The other tab is hydrated and done loading before the first tab signs out, so its provider has started and hears
+  // the broadcast this case tests. A tab still loading when the broadcast goes out is signed out by its own 401 instead
+  // (review 19 section 16 R1).
+  await expect.poll(() => otherMenu.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps$")))).toBe(true);
+  await settle(other);
   // A marker only this document holds: it survives a broadcast and is gone after a reload.
   await other.evaluate(() => ((window as unknown as { __sameDocument: number }).__sameDocument = 1));
 

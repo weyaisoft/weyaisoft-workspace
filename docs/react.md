@@ -128,7 +128,7 @@ export function DeleteWorkspaceButton({ deleteWorkspace }: { deleteWorkspace: ()
 | --- | --- |
 | `SignedIn`, `SignedOut` | Show their children once the provider has loaded and the user is signed in, or signed out. |
 | `AuthLoading` | Shows its children while the provider is still loading. |
-| `RedirectToSignIn` | Once loaded and signed out, sends the browser to `signInUrl` once, with `redirect` set to the current path and query when that is a safe relative path. |
+| `RedirectToSignIn` | Once loaded and signed out, sends the browser to `signInUrl` once, with `redirect` set to the current path and query when that is a safe relative path. While this tab's own sign-out is navigating to `afterSignOutUrl` it does nothing, so that navigation stands. |
 | `SignInButton` | A plain `<button>` that navigates to `{basePath}/{provider}/start?redirect=…`. `provider` may be left out only when exactly one provider is listed. `redirect` defaults to the page the user is on. |
 | `SignOutButton` | A plain `<button>` that calls `signOut()`. It is disabled while the call runs. `onError` receives a failure. |
 

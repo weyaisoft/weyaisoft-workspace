@@ -105,6 +105,25 @@ describe("TST-0078: useSessions().revokeAll()", () => {
     expectNoTokenStored();
   });
 
+  it("with the real provider: Sign out everywhere settles this tab signed out in place with signingOut false (TST-0231)", async () => {
+    // "Sign out everywhere" never navigates, so the provider must not say this tab is leaving: a framework's refresh
+    // component would then skip the refresh and leave server-rendered data on the page.
+    const token = makeToken({ ttl: 300 });
+    let shown: ReturnType<typeof useSessions> | undefined;
+    const seen: ReturnType<typeof useAuth>[] = [];
+    function Probe(): null {
+      shown = useSessions();
+      seen.push(useAuth());
+      return null;
+    }
+    server.current.reply(ok(sessionsBody([SID_A, SID_2], SID_A)), ok({ revoked: true }), refusal(401, "session_ended"));
+    await mountProvided(Probe, { initialState: signedIn(token) });
+    await inAct(async () => shown?.revokeAll());
+    await settle();
+    expect(seen.at(-1)).toMatchObject({ isLoaded: true, isSignedIn: false, signingOut: false });
+    expect(seen.every((auth) => !auth.signingOut)).toBe(true);
+  });
+
   it("with the real provider: revokeAll() does not resolve until the forced refresh has settled, and then the tab is signed out", async () => {
     const token = makeToken({ ttl: 300 });
     let shown: ReturnType<typeof useSessions> | undefined;

@@ -124,6 +124,24 @@ describe("the first confirm", () => {
     expect(assign.mock.calls).toEqual([["/goodbye"]]);
   });
 
+  it("200 sets signingOut through the provider before the forced refresh signs the tab out; a refusal never sets it (review 19 section 16 R3)", async () => {
+    loadedProfile();
+    const context = makeContext();
+    const tab = await mount(UserProfile, context.value);
+    api.current.on("POST", "/account/delete", refused(500, "internal"), { status: 200, body: { deleted: true } });
+    await openConfirmByKeys(tab.container);
+    await confirmByKeys(tab.container);
+    expect(byText(tab.container, '[role="alert"]', "Could not delete the account. Try again.")).toBeDefined();
+    expect(context.markSigningOut).not.toHaveBeenCalled();
+    await confirmByKeys(tab.container);
+    expect(deletes()).toBe(2);
+    expect(context.markSigningOut).toHaveBeenCalledTimes(1);
+    const forced = context.getToken.mock.calls.findIndex(([options]) => options?.force === true);
+    expect(forced).toBeGreaterThanOrEqual(0);
+    expect(context.markSigningOut.mock.invocationCallOrder[0]).toBeLessThan(context.getToken.mock.invocationCallOrder[forced] as number);
+    expect(assign.mock.calls).toEqual([["/goodbye"]]);
+  });
+
   it("answered 403 reverification_required, navigates to the reverify start with this page and the marker, no fragment", async () => {
     locate("/account?tab=security#danger");
     loadedProfile();

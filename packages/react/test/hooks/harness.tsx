@@ -81,6 +81,7 @@ export interface FakeContext {
   readonly tokenCalls: (Parameters<AuthContextValue["getToken"]>[0] | undefined)[];
   readonly getToken: ReturnType<typeof vi.fn<AuthContextValue["getToken"]>>;
   readonly signOut: ReturnType<typeof vi.fn<AuthContextValue["signOut"]>>;
+  readonly markSigningOut: ReturnType<typeof vi.fn<AuthContextValue["markSigningOut"]>>;
 }
 
 /** A signed-in context for user_a and session SID_1 unless told otherwise. Each getToken call returns a new token text. */
@@ -92,6 +93,7 @@ export function makeContext(over: Partial<AuthContextValue> = {}): FakeContext {
     return `token-${++issued}`;
   });
   const signOut = vi.fn<AuthContextValue["signOut"]>(async () => undefined);
+  const markSigningOut = vi.fn<AuthContextValue["markSigningOut"]>();
   const signedOutState = over.isSignedIn === false;
   const userId = signedOutState ? null : "user_a";
   const sessionId = signedOutState ? null : SID_1;
@@ -102,16 +104,18 @@ export function makeContext(over: Partial<AuthContextValue> = {}): FakeContext {
     sessionId,
     user: signedOutState ? null : { id: "user_a", name: "Ada Lovelace", picture: null },
     identityChanged: false,
+    signingOut: false,
     organization: null,
     setActiveOrganization: async () => ({ ok: true }),
     getToken,
     signOut,
+    markSigningOut,
     publicConfig: CONFIG,
     appearance: undefined,
     localization: undefined,
     ...over,
   };
-  return { value, tokenCalls, getToken, signOut };
+  return { value, tokenCalls, getToken, signOut, markSigningOut };
 }
 
 /** The same user as another session or another person: a context for the identity a test switches to. */
