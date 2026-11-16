@@ -86,11 +86,14 @@ Steps from `docs/reference/overlay-buttons/settings.md`.
   that cannot be drawn is listed instead.
 - D3: No hotkey, item or widget rows (keycaps, cards, tables...): no HUD setting needs them yet.
 - D4: The window moves and resizes only in edit mode (the HUD's rule for every dock); the overlay's moves any time.
+  Changed in review (L1): it now moves by its title bar and resizes by its corner any time, as the overlay's does
+  (`frame.moves_any_time` on `hud.settings`); rows 13 and 19 above show the build before that.
 - D5: A text value is saved by its check icon, not on blur, Enter or Tab: keys act as nobody on the HUD, so only a
   click can save it.
 - D6: No dry-run draw of every dock before a value is stored (`cog.py:138-159`): values are bounded by their schema.
 - D7: Reset is a "Back to the defaults" foot on each look group (Look, Motion, Spacing, Sizes); the overlay has a
-  reset foot only on Hotkeys.
+  reset foot only on Hotkeys. Changed in review (L2): the shipped groups have no Reset foot; the foot stays as data a
+  group record may carry (the VM's Test group), for Hotkeys when the HUD has it.
 - D8: A list row's own secret fields are not supported (no such list in the HUD).
 - D9: Settings sits at a fixed place under the control dock (top right, 16 in, 68 down) and does not follow the
   control dock if it is moved; the grid placement on fix/dock-placement would place it as the overlay's layout does.

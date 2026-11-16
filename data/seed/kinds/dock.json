@@ -229,6 +229,10 @@
             "minimum": 1,
             "maximum": 20000
           },
+          "moves_any_time": {
+            "type": "boolean",
+            "description": "Whether the owner may move the dock by its title bar and resize it by its corner out of edit mode too, as Synapse_Overlay's windows (the settings window) move and resize any time."
+          },
           "bar_min_width": {
             "type": "integer",
             "minimum": 1,

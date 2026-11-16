@@ -77,7 +77,9 @@ class SettingsWindow(unittest.TestCase):
         self.assertTrue(motion["summary"] and motion["status"], motion)
         test = self.group(page, "settings.vmtest")
         self.assertEqual([r["kind"] for r in test["rows"]], ["value", "list", "secret"])
-        self.assertIn("settings.spacing", page["settings"])  # A group with a reset: its foot's button is drawn.
+        # Review L2: no shipped group has a Reset foot (the overlay's is on Hotkeys only); the VM's Test group has one.
+        self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.vmtest"])
+        self.assertIn("settings.vmtest", page["settings"])  # A group with a reset: its foot's button is drawn.
 
     def test_a_change_is_checked_and_stored_and_a_refusal_says_why(self):
         """cog.py:553-566, settings.py:2445-2504: a toggle, a choice, a number, an object's field and a text each
@@ -114,9 +116,14 @@ class SettingsWindow(unittest.TestCase):
         self.reg.apply("setting.menu_padding", {"op": "set", "value": 12})
         self.reg.apply("setting.menu_gap", {"op": "reset"})
         self.assertEqual((self.look()["menu_gap"], self.look()["menu_padding"]), (10, 12))
-        self.reg.apply("settings.spacing", {"op": "reset"})
+        self.reg.apply("setting.menu_padding", {"op": "reset"})
         self.assertEqual((self.look()["menu_gap"], self.look()["menu_padding"]), (10, 6))
         self.assertNotIn("menu_padding", self.store.get("store.settings")["settings"])  # Cleared: the default applies.
+        with self.assertRaises(SettingsError):  # Review L2: a shipped group has no Reset.
+            self.reg.apply("settings.spacing", {"op": "reset"})
+        self.reg.apply("setting.vm_name", {"op": "set", "value": "Study"})
+        self.reg.apply("settings.vmtest", {"op": "reset"})  # A group whose record has a reset foot (the VM's Test).
+        self.assertNotIn("vm_name", self.store.get("store.settings")["settings"])
 
     def test_list_rows_are_added_edited_and_removed_by_position_and_label(self):
         """settings.py:2581-2680, panel.html:2066-2155: edit and remove name the row by its place and the label it
@@ -240,6 +247,44 @@ class SettingsHost(unittest.TestCase):
         self._press(host, now, window, {**change, "op": "reset"})
         self.assertEqual((gap(), host.model_for(window)["settings"]["warnings"]), (10, []))
 
+    def test_the_settings_window_moves_out_of_edit_mode_and_other_docks_do_not(self):
+        """Review L1: Synapse_Overlay's settings window moves by its title bar any time; the HUD's moved only in edit
+        mode. Now its record's frame.moves_any_time says so; a dock without it still moves only in edit mode."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        from tests.test_host import MONITORS
+        now = [100.0]
+        host = self._host(now)
+        self.assertFalse(self.hud.view.edit)
+        moved = {}
+        for dock_id in ("hud.settings", "hud.programs"):
+            host.clicks = win32.Clicks(clock=lambda: now[0])
+            cursor = [600]
+            host.clicks.record(False, cursor[0], 320, ["down"])  # His press on the title bar.
+            steps = [20, 10]
+
+            def button_down():
+                if not steps:
+                    host.clicks.record(False, cursor[0], 320, ["up"])
+                    return False
+                host.clicks.record(False, cursor[0], 320)
+                cursor[0] += steps.pop(0)
+                return True
+
+            window = SimpleNamespace(ask=False, node_id=dock_id, hwnd=1, dock=[500, 300, 300, 120], closed=False,
+                                     dragging=False, drawn=None)
+            written = []
+            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=button_down), \
+                    mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                    mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+                host.drag(window, "move")
+            moved[dock_id] = [w[:2] for w in written]
+        self.assertEqual(moved, {"hud.settings": [("hud.settings", "placement")], "hud.programs": []})
+
     def test_overlay_off_keeps_only_the_control_dock_and_settings(self):
         """layout.py:29 KEEP_ON: with Overlay on off, every part but the control dock and Settings is held hidden."""
         host = self._host([100.0])
@@ -291,6 +336,24 @@ console.log(JSON.stringify(posts.filter((p) => p.type === "setting")));
 """)
         self.assertEqual(out, [{"type": "setting", "node": "hud.settings.view", "setting": "setting.dock_opacity",
                                 "op": "set", "value": 25, "pointer": True, "x": 40, "y": 60}])
+
+    def test_the_title_bar_drags_out_of_edit_mode_only_where_the_dock_moves_any_time(self):
+        """Review L1: out of edit mode a press on the settings window's title bar starts a move (its record's
+        frame.moves_any_time), not one on its Find field; another dock's title bar starts nothing."""
+        out = self._page("""
+const bar = (input) => ({closest: (s) => s === ".tbar" ? {} : (input && s.indexOf("input") >= 0) ? {} : null});
+const down = (input) => docHandlers.pointerdown({button: 0, isTrusted: true, pointerType: "mouse", clientX: 5, clientY: 5,
+  target: bar(input)});
+const drags = [];
+for (const any of [true, false]) {
+  window.synapseHud.draw({root: "d", nodes: {d: {settings: {frame: {moves_any_time: any}}}}, view: {edit: false},
+                          styles: {}, menus: {}}, 1);
+  posts.length = 0; down(false); down(true);
+  drags.push(posts.filter((p) => p.type === "drag").map((p) => p.what));
+}
+console.log(JSON.stringify(drags));
+""")
+        self.assertEqual(out, [["move"], []])
 
     def test_a_tooltip_goes_when_the_pointer_leaves_its_key_for_the_tooltip(self):
         """VM run 1: the Settings key's tooltip lay over the settings window's x and stayed while the pointer was on

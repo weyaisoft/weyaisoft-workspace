@@ -1047,11 +1047,13 @@ class Host:
                 continue
         raise StoreError(f"{node_id} kept changing; {dotted} not set")
 
-    # Edit mode: move and resize, written back to the dock's record.
+    # Edit mode (or any time for a dock whose frame.moves_any_time says so, the settings window as Synapse_Overlay's):
+    # move and resize, written back to the dock's record.
 
     def drag(self, window, what):
         settings = self.settings(window.node_id)
-        if window.ask or not self.view.edit or (settings.get("frame") or {}).get("locked") or not window.dock:
+        frame = settings.get("frame") or {}
+        if window.ask or not (self.view.edit or frame.get("moves_any_time")) or frame.get("locked") or not window.dock:
             return
         if what == "resize" and not place.resizable(settings):
             return  # A dock of buttons is as big as its buttons, as in Synapse_Overlay.

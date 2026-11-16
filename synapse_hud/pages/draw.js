@@ -73,7 +73,8 @@
     var frame = s.frame || {}, edit = !!ctx.view.edit;
     d.dataset.orientation = s.orientation || "row";
     if (frame.locked) d.classList.add("locked");
-    if (!edit) d.classList.add("fixed");  // Out of edit mode a title bar shown always (Settings) does not move the dock.
+    var moves = edit || !!frame.moves_any_time;  // The settings window moves and resizes any time (Synapse_Overlay).
+    if (!moves) d.classList.add("fixed");  // Out of edit mode a title bar shown always does not move the dock.
     d.setAttribute("aria-label", String(o.aria_label || "{label}").split("{label}").join(n.fields.title || n.label));
     if (typeof frame.opacity === "number") d.style.setProperty("--d-frame", String(frame.opacity));
     look(ctx, d, "dock", edit ? "edit" : "normal");
@@ -105,7 +106,7 @@
       row.style.width = size.width + "px"; row.style.height = size.height + "px";
     }
     d.appendChild(row);
-    if (edit && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
+    if (moves && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
     return d;
   }
   function at(obj, dotted) {
@@ -637,6 +638,7 @@
     var w = win.width || 1100, h = win.height || 800, inset = win.inset || 0;
     if (fr && fr.width) w = Math.min(w, Math.max(320, fr.width - 2 * inset));
     if (fr && fr.height) h = Math.min(h, Math.max(240, fr.height - (fr.y || 0) - inset));
+    if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }  // The size the owner gave it by its corner, kept.
     if (ctx.dock) { ctx.dock.classList.add("swin-dock"); ctx.dock.style.setProperty("width", w + "px"); ctx.dock.style.setProperty("height", h + "px"); }
     var groups = page.groups, q = String(ui.q || "").trim().toLowerCase();
     var wide = w >= (win.wide_min || 720) && groups.length > 1;

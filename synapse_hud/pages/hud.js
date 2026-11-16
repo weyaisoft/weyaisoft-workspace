@@ -3,7 +3,7 @@
    reports what the user does as messages: press, menu, choose (a slider's with its value), change, control (the
    title bar's ⋯ is the page's own: it opens the dock's menu), and drawn with the box it needs
    (the dock's size, and the box of the dock with its open menu or tooltip). For the window host: down (a mouse-down anywhere, which brings
-   the window to the front), drag (the title bar or the corner grip in edit mode), and field, focus and blur for text
+   the window to the front), drag (the title bar or the corner grip in edit mode, or any time where frame.moves_any_time), and field, focus and blur for text
    fields. Hover tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to
    decide (IMP-0003): the page says what happened and never reads document.activeElement. */
 (function () {
@@ -288,13 +288,15 @@
     if (e.key === "Escape" && local.menu) { if (local.pick) { local.pick = null; redraw(); } else closeMenu(); }
   });
 
-  // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode.
+  // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode, or
+  // any time for a dock whose frame.moves_any_time says so (the settings window, as Synapse_Overlay's).
   document.addEventListener("pointerdown", function (e) {
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
-    if (e.button !== 0 || !model || !model.view.edit) return;
+    var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
+    if (e.button !== 0 || !model || !(model.view.edit || any)) return;
     if (e.target.closest(".grip")) { post(Object.assign({type: "drag", what: "resize"}, by)); return; }
-    if (e.target.closest(".tbar") && !e.target.closest("[data-control]")) post(Object.assign({type: "drag", what: "move"}, by));
+    if (e.target.closest(".tbar") && !e.target.closest("[data-control], input")) post(Object.assign({type: "drag", what: "move"}, by));
   }, true);
   // Text fields: the host makes the window able to take focus only while the pointer is over one, and decides
   // whether a page focus is real (its window must be the foreground).

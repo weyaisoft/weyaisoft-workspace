@@ -21,6 +21,13 @@
     "show": {
       "when": "opened",
       "closable": false
+    },
+    "frame": {
+      "moves_any_time": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
     }
   },
   "permissions": []
