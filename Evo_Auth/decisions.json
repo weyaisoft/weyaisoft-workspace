@@ -228,6 +228,16 @@
         ".claude/settings.json",
         "scripts/validate_planning.py"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "The shared folder D:/Projects/weyaisoft-workspace stays on main. The only git commands that change it are git fetch and git pull --ff-only: no branch is created or switched there and no commit is made there. All branch work, the lead's own small changes included, happens in its own worktree, made with git worktree add under C:/Users/owner/.t3/worktrees/Evo_Auth/ from origin/main, and removed after the merge. The Synapse_HUD lead builds a root pre-commit that refuses a commit made in the shared folder. This replaces 'cut from an up-to-date main' in the entry above: the lead had switched the shared folder to auth/plain-git and auth/tag-ruling earlier the same day.",
+      "why": "The owner, 16 November 2026, in the Synapse_HUD thread (read there by this lead): 'ok communicate with the Auth thread and switch to the propper way of running a monorepo', after asking how a proper monorepo such as T3 Code's does it. The steps are the Synapse_HUD lead's reading of that, passed to this lead: the live Synapse HUD runs from the shared folder's working tree, and a branch switch there swaps files under it and puts one lead's commits where the other is working.",
+      "files": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md"
+      ]
     }
   ]
 }
