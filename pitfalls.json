@@ -47,6 +47,14 @@
         "tests/acceptance/app/fixtures.ts",
         "tests/acceptance/app/passkeys.spec.ts"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "scripts/workspace_sync.py merge merges the pull request and deletes sync/BRANCH before land checks that the checkout is on main and clean. Run from another branch or with uncommitted changes, it merges, deletes, then refuses; a second merge then fails on the sync branch that is already gone, so land never runs.",
+      "fix": "Run merge only from a clean main. After a refused land, run scripts/workspace_sync.py land by hand from main. The proper fix is to make merge check the branch and the working tree before it merges (reported by the Synapse_HUD lead on 16 November 2026, whose copy has the same fault; confirmed in this copy at merge() and land()).",
+      "files": [
+        "scripts/workspace_sync.py"
+      ]
     }
   ]
 }
