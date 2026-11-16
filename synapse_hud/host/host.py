@@ -125,6 +125,37 @@ CHIME_FRESH_S = 5  # The bell's chime is handed to its page this long after it c
 # plays an old one.
 
 
+class Dirty(threading.Event):
+    """The host's redraw flag. set() (every listener's) draws every dock again; set(docks) only those docks, for a
+    change nothing else reads (a program button's state, which only its own dock draws). One plain set() before the
+    loop takes it makes the next drawing whole again."""
+
+    def __init__(self):
+        super().__init__()
+        self._guard = threading.Lock()
+        self._only = set()  # The docks to draw again; None: every dock.
+
+    def set(self, docks=None):
+        with self._guard:
+            if docks is None:
+                self._only = None
+            elif self._only is not None:
+                self._only |= set(docks)
+        super().set()
+
+    def clear(self):
+        with self._guard:
+            self._only = set()
+            super().clear()
+
+    def take(self):
+        """(whether it was set, the docks to draw again: None for every dock) since the last take; cleared."""
+        with self._guard:
+            was, only, self._only = self.is_set(), self._only, set()
+            super().clear()
+        return was, only
+
+
 def _real(event, rect, now, at, scale):
     """A real press or release inside rect (the window, device px), where the page says it was (at: clientX, clientY
     in page px, so a click elsewhere is not passed off as this one), seen at most CLICK_FRESH_S before now."""
@@ -471,7 +502,7 @@ class Host:
         self.ask_shown = None  # The ask id on the surface.
         self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
         self.lock = threading.RLock()
-        self.dirty = threading.Event()
+        self.dirty = Dirty()
         self.stopping = threading.Event()
         self.raises = []
         self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
@@ -561,15 +592,14 @@ class Host:
         self.dirty.set()
         while not self.stopping.is_set():
             self.dirty.wait(TICK_S)
-            changed = self.dirty.is_set()
-            self.dirty.clear()
+            changed, only = self.dirty.take()
             if self.stopping.is_set():
                 return
             try:
                 if self.watch_display() or self.watch_attention():
-                    changed = True
+                    changed, only = True, None
                 if changed:
-                    self.sync()
+                    self.sync(only)
                 self.sync_ask(changed)
                 self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
@@ -646,7 +676,17 @@ class Host:
                 states = {**before, **change}
             changed, self.program_states = states != before, states
         if changed:
-            self.dirty.set()
+            # Only the docks holding a button whose state changed are drawn again (a dock draws only its own buttons'
+            # states), as Synapse_Overlay changes only that key (docks.py:932): the others are not rebuilt first.
+            docks = set()
+            for button in {*states, *before}:
+                if states.get(button) != before.get(button):
+                    try:
+                        docks.add(self.tree.path(button)[0]["id"])
+                    except (NotFound, StoreError):
+                        docks = None  # Gone meanwhile: everything is drawn again.
+                        break
+            self.dirty.set(docks)
             for button, state in states.items():  # A program started or ended: its layout, as layout_for says.
                 was = before.get(button)
                 if was is not None and (was == "open") != (state == "open"):
@@ -1195,8 +1235,9 @@ class Host:
     def displays():
         return [{"name": m["name"], "primary": m["primary"]} for m in win32.monitors()]
 
-    def sync(self):
-        """Windows for the docks wanted now; each drawn from its records and the view."""
+    def sync(self, only=None):
+        """Windows for the docks wanted now; each drawn from its records and the view (only: just these docks drawn
+        again, the rest as they are: Dirty.set(docks))."""
         self.sync_opened()
         self.update_bell()
         wanted = self.wanted()
@@ -1228,7 +1269,8 @@ class Host:
                     for n in self.store.nodes("attention_list"):  # And the attention panel opens on its list
                         if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared).
                             self.attn_ui[n["id"]] = {"selected": None, "notice": None}
-                self.present(window, self.model_for(window))
+                if only is None or not was or dock_id in only:
+                    self.present(window, self.model_for(window))
             elif window.visible and window.hwnd:
                 if self._opened_dock(dock_id) and window.leaving is None:
                     ms = self.leave_ms()

@@ -1146,7 +1146,8 @@ console.log(draws);
         """Audit item 5 (docs/evidence/overlay-better): a program's key stayed open up to program.scan_s (2 s) after
         the program closed, where Synapse_Overlay marks it the moment the process it started ends (proc.wait(),
         docs/reference/overlay-buttons/program-slot.md). The press shows it open at once and its end shows it idle at
-        once, with no look at the processes in between."""
+        once, with no look at the processes in between, and only its own dock is drawn again (the overlay changes
+        only that key): rebuilding every dock first held the key's look back by about 0.4 to 1 s in the VM."""
         import threading
         from types import SimpleNamespace
         from unittest import mock
@@ -1167,14 +1168,15 @@ console.log(draws);
                 host.dirty.clear()
                 self._click(host, now, 105.0, window)
                 host.on_message(window, {"type": "press", "node": t3, "pointer": True, "x": 100, "y": 50})
-                self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("open", True))
-                host.dirty.clear()
+                self.assertEqual((host.program_states[t3], host.dirty.take()), ("open", (True, {"hud.programs"})))
                 ended.set()  # Its own close box: the process it started ends.
                 for _ in range(100):
                     if host.program_states[t3] == "idle":
                         break
                     threading.Event().wait(0.01)
-                self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("idle", True))
+                self.assertEqual((host.program_states[t3], host.dirty.take()), ("idle", (True, {"hud.programs"})))
+                host.store.listeners[-1]()  # Any other change still draws every dock again.
+                self.assertEqual(host.dirty.take(), (True, None))
 
     def test_a_running_scripts_key_opens_its_close_warning_as_the_overlays(self):
         """Comparison report: a left click on a script the HUD started and still runs failed ('already starting or
