@@ -174,6 +174,12 @@ def model(store, root_id, view=None, theme=None):
     monitors = [n for n in drawn.values() if n["kind"] == "monitor_view"]
     if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
         out["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
+        row_icons = {a.get("icon") for t in out["monitor"]["tabs"] for c in t["cards"] for b in c["blocks"]
+                     for r in b.get("rows", []) for a in r.get("acts", [])}  # Its rows' controls (Restart, Unload).
+        for icon_id in sorted(i for i in row_icons if isinstance(i, str) and i not in out["assets"]):
+            drawable = asset(store, icon_id)
+            if drawable is not None:
+                out["assets"][icon_id] = drawable
     return out
 
 

@@ -12,7 +12,7 @@ import time
 import unittest
 from pathlib import Path
 
-from synapse_hud.core import monitor, readers
+from synapse_hud.core import drawing, monitor, readers
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
@@ -165,6 +165,9 @@ class StatusAndMonitor(Base):
         card = next(c for t in page["tabs"] for c in t["cards"] if c["id"] == "monitor.card.services")
         row = next(r for b in card["blocks"] for r in b.get("rows", []) if r["label"] == "svc")
         self.assertEqual(([a["id"] for a in row["acts"]], row["key"]), (["restart", "unload"], rec["id"]))
+        # Regression (seen in the VM): the controls' icons go to the page with the panel, else they draw as words.
+        assets = drawing.model(self.store, "hud.monitor", {"monitor": snapshot})["assets"]
+        self.assertTrue({"icon.restart", "icon.unload"} <= set(assets))
 
         run = hud.run(OWNER, "hud.monitor.view.unload", choice=rec["id"])
         self.assertEqual(run["state"], "waiting")  # The monitor's rule asks the owner first.
