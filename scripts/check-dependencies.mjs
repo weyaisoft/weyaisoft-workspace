@@ -4,7 +4,8 @@
 //   pnpm check:deps    audit this repository, then run every fixture under scripts/fixtures/dependencies and require its
 //                      stated outcome
 //
-// The audit reads the root package.json, every packages/*/package.json, every examples/*/package.json and pnpm-lock.yaml.
+// The audit reads the root package.json, every packages/*/package.json, every examples/*/package.json, site/package.json
+// (the docs site) and pnpm-lock.yaml.
 // It fails, naming the package and the dependency, when:
 //   - a library package (@evo-auth/core, @evo-auth/convex, @evo-auth/react, @evo-auth/server) lists a runtime dependency;
 //     core lists no peer
@@ -15,6 +16,8 @@
 //   - any development dependency of any package is outside the approved list of REQ-0048, or an example lists a runtime
 //     dependency outside its approved ones (Vite and the React plugin are approved for the examples only; an example may
 //     depend on @evo-auth/server, as the second example runs its sign-in on it, ARC-0068);
+//   - the docs site (site/) lists a runtime dependency, or a development dependency outside the approved list and vitepress,
+//     which is approved for the docs site only (review 21, ruling Q15);
 //   - the example does not pin TanStack Start, TanStack Router, Vite and the React plugin of Vite to an exact version
 //     (a range, a tag or a wildcard fails), or the lockfile resolves one of them to another version;
 //   - Nitro is installed: any package.json or the lockfile names a package with nitro in its name;
@@ -50,6 +53,8 @@ const APPROVED_DEV = new Set([
 // REQ-0048: "example app only".
 const FRAMEWORK = ["@tanstack/react-start", "@tanstack/react-router", "vite", "@vitejs/plugin-react"];
 const APPROVED_EXAMPLE_DEV = new Set([...APPROVED_DEV, "vite", "@vitejs/plugin-react"]);
+// Review 21, ruling Q15: the docs site's generator, for site/ only.
+const APPROVED_SITE_DEV = new Set([...APPROVED_DEV, "vitepress"]);
 const APPROVED_EXAMPLE_RUNTIME = new Set([CORE, "@evo-auth/convex", "@evo-auth/react", "@evo-auth/server", "@tanstack/react-start", "@tanstack/react-router", "convex", "react", "react-dom"]);
 const APPROVED_PEERS = new Map([
   [CORE, new Set()],
@@ -70,6 +75,9 @@ const RUNTIME_SECTIONS = ["dependencies", "optionalDependencies", "bundledDepend
 const FIXTURES = [
   ["compliant", null],
   ["example-depends-on-server", null],
+  ["site-vitepress", null],
+  ["site-runtime-dependency", "site lists the runtime dependency vitepress: the docs site has none"],
+  ["library-vitepress", "packages/core lists the development dependency vitepress, which is not on the approved list"],
   ["core-runtime-dependency", "packages/core lists the runtime dependency left-pad"],
   ["core-peer-dependency", "packages/core lists the peer dependency react"],
   ["convex-core-as-dependency", "packages/convex lists the runtime dependency @evo-auth/core"],
@@ -202,7 +210,7 @@ function readLockfile(text) {
 
 // ---- the audit ----
 
-// The package.json files of a tree: the root, packages/*, examples/*. Each is { path, label, kind, manifest }.
+// The package.json files of a tree: the root, packages/*, examples/*, site. Each is { path, label, kind, manifest }.
 function readTree(treeRoot) {
   const found = [{ path: ".", label: "package.json", kind: "root", manifest: readPackage(join(treeRoot, "package.json"), "package.json") }];
   for (const [folder, kind] of [["packages", "library"], ["examples", "example"]]) {
@@ -214,6 +222,9 @@ function readTree(treeRoot) {
       const path = `${folder}/${name}`;
       found.push({ path, label: `${path}/package.json`, kind, manifest: readPackage(file, `${path}/package.json`) });
     }
+  }
+  if (existsSync(join(treeRoot, "site", "package.json"))) {
+    found.push({ path: "site", label: "site/package.json", kind: "site", manifest: readPackage(join(treeRoot, "site", "package.json"), "site/package.json") });
   }
   return found;
 }
@@ -271,6 +282,10 @@ function auditPackages(packages) {
       for (const name of runtime) problems.push(`${where} lists the runtime dependency ${name}`);
     }
 
+    if (kind === "site") {
+      for (const name of runtime) problems.push(`${where} lists the runtime dependency ${name}: the docs site has none`);
+    }
+
     // Nitro gets its own message below, not also the general one.
     if (kind === "example") {
       for (const name of runtime) {
@@ -278,7 +293,7 @@ function auditPackages(packages) {
       }
     }
 
-    const approvedDev = kind === "example" ? APPROVED_EXAMPLE_DEV : APPROVED_DEV;
+    const approvedDev = kind === "example" ? APPROVED_EXAMPLE_DEV : kind === "site" ? APPROVED_SITE_DEV : APPROVED_DEV;
     for (const name of dev) {
       if (/nitro/i.test(name)) continue;
       if (!approvedDev.has(name) && !(LIBRARIES.has(name) && String(manifest.devDependencies[name]).startsWith("workspace:"))) {
