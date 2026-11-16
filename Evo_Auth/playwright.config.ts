@@ -14,8 +14,17 @@ const BROWSERS = [
   { name: "webkit", device: devices["Desktop Safari"] },
 ] as const;
 
-/** The Next.js spec files the Convex example's projects run: the server actions, sign-in, session and admin cases. */
-const NEXT_CONVEX_SPECS = ["**/nextjs-actions.spec.ts", "**/nextjs-signin.spec.ts", "**/nextjs-session.spec.ts", "**/nextjs-usernames-admin.spec.ts"];
+/**
+ * The Next.js spec files the Convex example's projects run: the server actions, sign-in, session and admin cases, and
+ * the screenshots (which skip themselves unless EVO_NEXT_SHOTS names a folder).
+ */
+const NEXT_CONVEX_SPECS = [
+  "**/nextjs-actions.spec.ts",
+  "**/nextjs-signin.spec.ts",
+  "**/nextjs-session.spec.ts",
+  "**/nextjs-usernames-admin.spec.ts",
+  "**/nextjs-shots.spec.ts",
+];
 
 export default defineConfig<object, { nextExample: NextExample }>({
   testDir: "tests/acceptance",
