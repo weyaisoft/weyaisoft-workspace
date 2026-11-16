@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 54,
+  "revision": 56,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -6050,6 +6050,135 @@
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md sections 1 to 13 and docs/spikes/nextjs.md (main 5e37bb6a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
         }
       ]
+    },
+    {
+      "id": "BRN-0110",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 22: the author's design of React Router support (gap 8's second half), the author's rulings on the design attack, and the spike that measured the thirteen behaviours it rests on (records pass 42)",
+      "description": "Source: .design/evo-auth-spec-review-22.md (main 5e3d3849) and docs/spikes/react-router.md, the spec author's design of 16 November 2026 for the second half of gap 8 of .design/competitor-gap-list.md: React Router support in framework mode, as a new package, @evo-auth/react-router. Why: the owner's direction of 14 November 2026 (BRN-0103) is that Evo Auth competes with the established sign-in products; Next.js support (review 19, BRN-0109) is the first half of gap 8, and the lead asked for React Router once Next.js step 1 was built. The design came from the author, who read React Router 8.5.1's documentation, two maintainer threads and the Next.js package on t3/nextjs-step-1; the lead accepted it (DEC-0001). Three layers, and the later wins: sections 1 to 6 are the design; section 7 is the author's rulings on the design attack (F1 to F15, all accepted); section 8 is the rulings after the spike (D1 to D10). The records state the corrected fact only, naming the later section's point. Why it is simpler than Next.js (section 1): a loader receives the real request, so nothing is rebuilt from headers; and redirectDocument forces a full document load, so an expired token on a client-side navigation goes through the same document handshake as a first page load. The design attack (section 7): an agent read React Router 8.5.1's shipped source and raised fifteen findings; the author accepted all fifteen, because the shipped source is better evidence than the docs. They changed the middleware's request (F1, built on url), the action's failure answer and the client hook (F2: a 401 response and useFreshFetcher), the pieces that move to core (F4: createNonce, signInLocation and the unauthenticated value), absolute redirects (F5), Express in place of the plain listener (F6), error-page headers (F7) and the developer's files (F8), and dropped the prefetch check (F12). The spike (section 8, docs/spikes/react-router.md): run on React Router 8.5.1, Vite 8.3.8, Express 5.3.0 and React 19.3.1 in Chromium, Firefox and WebKit in a container on the Ubuntu server; all thirteen checks of section 7 hold, two with a difference the design did not expect: a fetcher.load to a requireAuth loader reloads the fetcher's own URL (check 4, ruled D2), and under a basename the auth relay's relative Location gets the basename added twice (check 5, ruled D1). It also found that the destructured export of authRoute fails 8.5.1's build (D3), that the development server needs node --conditions=development (D4), that the development policy blocks Vite's HMR socket (D5), that a 405 runs the middleware (D6), and two gaps the spike filled (D7). Rulings, each in the items that own it: the package, its peers and members (REQ-0225, ARC-0157, ARC-0158); reading the session, the middleware, the relay and the error pages (REQ-0226, ARC-0158); the shared pieces that move into core and @evo-auth/react, and @evo-auth/nextjs as their wrapper (REQ-0227, ARC-0155, ARC-0156); the client (REQ-0228, ARC-0159); the client address and the Express server (REQ-0229, ARC-0160); the state-change walk (REQ-0230); examples, guide and browser cases (REQ-0231, ARC-0160); what stays out and what stays unproven (REQ-0232, ARC-0161); the build order, three slices (REQ-0233, IMP-0125 to IMP-0127). Confidence: section 1 75%, section 2 70%, section 4 70%, section 6 68%; section 7 72%; section 8 80% overall (D1 90%, D2 85%, D3 95%, D4 85%, D5 85%, D6 95%, D7 80%, D8 85%, D9 90%, D10 90%); what holds it down is that D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked. Where review 22 meets an accepted sentence: REQ-0223 says React Router is its own design and not in these records, which this pass closes; REQ-0006 lists the packages without @evo-auth/react-router; ARC-0151's AuthRefresh and useFreshSession are written in the Next.js package, and slice 1 moves their logic into @evo-auth/react.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0109",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 19 (Next.js) is the first half of gap 8; review 22 builds on its package, its rulings and its core changes."
+        },
+        {
+          "id": "BRN-0103",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The owner's direction that Evo Auth competes with the established sign-in products."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0111",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 21: the author's design of published packages, versioned releases, a public docs site and a quickstart (gap 7), with the rulings on its design attack (records pass 42)",
+      "description": "Source: .design/evo-auth-spec-review-21.md (main 5e3d3849), the spec author's design of 16 November 2026 for gap 7 of stage 2 of .design/competitor-gap-list.md: published packages on npm, versioned releases, a public docs site and a five-minute quickstart. Why: all 23 competitors have them, while Evo Auth ships tarballs only (DEC-0007) and keeps its guides in the repository (the owner's direction of 14 November 2026, BRN-0103). The lead asked for it in two parts, because publishing is the owner's decision each time: Part A is everything an agent can build and prove without publishing anything or creating an account, with a local registry in a VM standing in for npm and the docs site built and viewed only in a VM; Part B is the owner's acts. Two layers, and the later wins: Parts A and B and the build steps are the design; the rulings on the design attack (Q1 to Q19, and the lead's questions A to C) replace the build steps, the owner's list, A1's fields, A2's steps 4 and 7, A3's changelog page and A4's path and measure. The design attack: a reviewer read the design on paper against main 39c9484e and the tools' own pages, as an attacker through a release, as the owner doing Part B once, as a developer following the quickstart cold, and as the builder, and raised 19 findings: three that can hurt users or cannot be undone (Q1 the guides' bare npx evo-auth lines run whoever owns the unscoped name; Q2 the VM registry's default uplink would send the project's names to npm; Q3 five publishes in a row with no way back), six that break a step a person follows, five wrong facts and five gaps; the author ruled every one as proposed, some with additions. Gaps the author found on main: no package README or LICENSE in the tarballs; no check on exported names or the wire surface; the install proof inside the repository can hide a missing peer; init's skeleton needs a GitHub OAuth app; the supported-versions table has no rows; CHANGELOG.md's [Unreleased] holds upgrade notes for states nobody outside has run. What is built: step 1, the docs site, merged into main at 64a5ce20 (VitePress 1.6.4 in site/, check:links in the gate, the dependency check knowing the site; nothing published or hosted). Rulings, each in the items that own it: the docs site (REQ-0234, ARC-0162); release gates, versioning and the state-change walk (REQ-0235, ARC-0163); package readiness (REQ-0236, ARC-0164); init --stack, devConsoleSender and the guides' npx lines (REQ-0237, ARC-0165); the quickstart pages and their timed runs (REQ-0238, ARC-0166); the owner's acts (REQ-0239); the build order and what stays out (REQ-0240, IMP-0128 to IMP-0133). Confidence: overall 70% after the rulings; what holds it down: process.loadEnvFile in TanStack's dev server, npm stage publish with a tarball path, VitePress 1.6.4 with a srcDir outside its own package (built since, in step 1), Verdaccio and pnpm pack's reproducibility on Node 26, and the create commands' no-questions flags. Not checked by the reviewer, and left for the builds: whether the scope or the unscoped names are taken (the owner's act), VitePress on Node 26, Verdaccio on Node 26, pnpm pack's byte-reproducibility, whether TanStack Start loads .env.local in development, whether npm_config_user_agent is set under pnpm exec, and whether the TanStack CLI's .gitignore covers .env.local.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0103",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The owner's direction that Evo Auth competes with the established products, which gap 7 serves."
+        },
+        {
+          "id": "BRN-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "The dependency and distribution decision (tarballs only) this replaces with publishing on the owner's go-ahead."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
