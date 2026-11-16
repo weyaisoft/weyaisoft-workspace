@@ -37,6 +37,7 @@ import re
 import subprocess
 import threading
 import time
+from pathlib import Path
 
 from ..core.programs import end_tree
 from . import tokens
@@ -69,15 +70,15 @@ def agent_name(caller):
 
 # Running host commands.
 
-def run_hidden(argv, stdin, timeout):
+def run_hidden(argv, stdin, timeout, env=None):
     """(exit code, stdout, stderr) of one hidden command; (TIMED_OUT, "", "") when it gave no answer in time, after its
     whole process tree is ended; (None, "", reason) when it could not be started. A batch file (.cmd, .bat) runs
     through cmd.exe, which reads its own syntax in the arguments however they are quoted, so it is not started with an
-    argument holding any of cmd's special characters."""
+    argument holding any of cmd's special characters. env: variables set for this command on top of the HUD's own."""
     if str(argv[0]).rstrip(" .").lower().endswith(BATCH) and any(CMD_SPECIAL.search(str(a)) for a in argv[1:]):
         return None, "", "not started: an argument holds characters cmd.exe would read as its own"
     try:
-        env = {k: v for k, v in os.environ.items() if not k.upper().startswith(WITHHELD)}
+        env = {**{k: v for k, v in os.environ.items() if not k.upper().startswith(WITHHELD)}, **(env or {})}
         proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env,
                                 shell=False, creationflags=HIDDEN | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     except OSError as e:
@@ -92,6 +93,86 @@ def run_hidden(argv, stdin, timeout):
             proc.kill()
         return TIMED_OUT, "", ""
     return proc.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+
+
+# Starting a host's own program directly, from the launcher the host maintains (a record's command.direct).
+
+LAUNCHER_MAX = 16384
+_CMD_PATH = r'"([^"%]*(?:%%[^"%]*)*)"'  # A quoted path as T3 writes it: a % is doubled, a " cannot occur.
+_SET = re.compile(r'set "([A-Za-z_][A-Za-z0-9_]*)=([^"%]*(?:%%[^"%]*)*)"')
+_LAUNCHER_LINES = tuple(re.compile(p) for p in (
+    r"", r"@echo off", r"setlocal EnableExtensions DisableDelayedExpansion", r":run", r"exit /b 127",
+    r'set "t3_exit=%ERRORLEVEL%"', r"exit /b %t3_exit%", r"echo [^%&|<>^\"]* 1>&2",
+    r"chcp 65001 >nul", r"chcp %t3_codepage% >nul",
+)) + (re.compile(re.escape('for /f "tokens=2 delims=:." %%c in (\'chcp\') do set "t3_codepage=%%c"')),)
+
+
+class LauncherError(Exception):
+    pass
+
+
+def _unescape(text):
+    return text.replace("%%", "%")
+
+
+def _present(path):
+    """A file, or a path inside an .asar archive (T3's script is server.asar\\apps\\server\\dist\\bin.mjs, which
+    Electron reads from the archive) whose archive file is there."""
+    if os.path.isfile(path):
+        return True
+    parts = Path(path).parts
+    for i, part in enumerate(parts):
+        if part.lower().endswith(".asar") and os.path.isfile(os.path.join(*parts[:i + 1])):
+            return i < len(parts) - 1
+    return False
+
+
+def read_launcher(path, direct, environ):
+    """(argv, env) that start the host's own program as its launcher does: the program and script from the launcher's
+    run line, the variables it sets (direct["env"]; one it sets only when not defined is left to the HUD's own).
+    Read strictly: a launcher that is not the one the host writes (direct["marker"]), holds a line or a variable not
+    known, or names a program that is missing raises LauncherError, in plain words, and nothing is started."""
+    path = str(path)
+    fix = ("open the T3 Code app once so it writes its launcher again, or correct the provider record's command "
+           "(Settings, T3 Code)")
+    try:
+        with open(path, "rb") as f:
+            raw = f.read(LAUNCHER_MAX + 1)
+        text = raw.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        raise LauncherError(f"T3 Code's launcher {path} cannot be read: {fix}") from None
+    if len(raw) > LAUNCHER_MAX:
+        raise LauncherError(f"T3 Code's launcher {path} is not the file T3 Code writes: {fix}")
+    marker, names = direct["marker"], set(direct["env"])
+    seen, run_lines, exists, env, defined = False, [], [], {}, set()
+    for line in text.splitlines():
+        if line == "rem " + marker:
+            seen = True
+        elif any(p.fullmatch(line) for p in _LAUNCHER_LINES):
+            pass
+        elif (m := re.fullmatch(_CMD_PATH + " " + _CMD_PATH + r" %\*", line)):
+            run_lines.append((_unescape(m[1]), _unescape(m[2])))
+        elif (m := re.fullmatch(r"if exist " + _CMD_PATH + " goto run", line)):
+            exists.append(_unescape(m[1]))
+        elif (m := re.fullmatch(r"(if not defined ([A-Za-z_][A-Za-z0-9_]*) )?" + _SET.pattern, line)) \
+                and (not m[1] or m[2] == m[3]):
+            if m[3] not in names:
+                raise LauncherError(f"T3 Code's launcher {path} sets {m[3]}, which the provider record does not list: "
+                                    f"{fix}")
+            env[m[3]] = _unescape(m[4])
+            if m[1]:
+                defined.add(m[3])
+        else:
+            raise LauncherError(f"T3 Code's launcher {path} has a line this HUD does not know: {fix}")
+    if not seen or len(run_lines) != 1 or exists != [run_lines[0][0]] or names - set(env):
+        raise LauncherError(f"T3 Code's launcher {path} is not the file T3 Code writes: {fix}")
+    exe, entry = run_lines[0]
+    if not (os.path.isabs(exe) and os.path.isabs(entry)) or exe.rstrip(" .").lower().endswith(BATCH):
+        raise LauncherError(f"T3 Code's launcher {path} does not start a program directly: {fix}")
+    if not (os.path.isfile(exe) and _present(entry)):
+        raise LauncherError(f"T3 Code has moved or been removed (its launcher {path} names a program that is not "
+                            f"there): {fix}")
+    return [exe, entry], {k: v for k, v in env.items() if k not in defined or k not in environ}
 
 
 def _clip(text):
@@ -214,6 +295,23 @@ class Providers:
         named = self.environ.get(cmd["env"]) if cmd["env"] else None
         return [named] if named else [os.path.expandvars(part) for part in cmd["argv"]]
 
+    def launch(self, record):
+        """(command, run, why): what runs a record's host command, and how. A record whose command has `direct` starts
+        the host's own program from the launcher command names (read_launcher), so an argument reaches it without a
+        batch file; without it, command is the program itself. command is None, with why in plain words, when there
+        is nothing to run."""
+        cmd = self.command(record)
+        if cmd is None:
+            return None, self.run, "the provider record names no command"
+        direct = record["fields"]["command"].get("direct")
+        if not direct:
+            return cmd, self.run, None
+        try:
+            argv, env = read_launcher(cmd[0], direct, self.environ)
+        except LauncherError as e:
+            return None, self.run, str(e)
+        return argv, (lambda a, stdin, timeout: self.run(a, stdin, timeout, env=env)) if env else self.run, None
+
     # Identity.
 
     def identify(self, header):
@@ -334,10 +432,10 @@ class Providers:
         record = self.record(provider_id)
         if record is None or not target:
             return None
-        adapter, cmd = STATUS.get(record["fields"]["status_capability"]), self.command(record)
+        adapter, (cmd, run, _) = STATUS.get(record["fields"]["status_capability"]), self.launch(record)
         if adapter is not T3 or cmd is None:
             return None
-        shown = T3(self.run)._show(cmd, target, 1, record["fields"]["timeout_s"])
+        shown = T3(run)._show(cmd, target, 1, record["fields"]["timeout_s"])
         title = (shown or {}).get("thread", {}).get("title")
         return " ".join(title.split())[:200] or None if isinstance(title, str) else None
 
@@ -357,10 +455,10 @@ class Providers:
 
     def _host_status(self, record, target):
         f = record["fields"]
-        adapter, cmd = STATUS.get(f["status_capability"]), self.command(record)
+        adapter, (cmd, run, _) = STATUS.get(f["status_capability"]), self.launch(record)
         if adapter is None or cmd is None or not target:
             return "unknown"
-        word = adapter(self.run).status(cmd, target, f["timeout_s"])
+        word = adapter(run).status(cmd, target, f["timeout_s"])
         return f["status_map"].get(word, "unknown") if word else "unknown"
 
     def step(self):
@@ -391,10 +489,11 @@ class Providers:
             return "dropped", "the provider record is gone or sends nothing"
         if self.live(d["caller"], d["token"]) is None:
             return "dropped", "the caller's token was revoked or issued again since the ask"
-        f, cmd = record["fields"], self.command(record)
+        f = record["fields"]
+        cmd, run, why = self.launch(record)
         if cmd is None:
-            return "dropped", "the provider record names no command"
-        adapter = ANSWER[f["answer_capability"]](self.run)
+            return "dropped", why
+        adapter = ANSWER[f["answer_capability"]](run)
         if f["ready_statuses"] and self._host_status(record, d["target"]) not in f["ready_statuses"]:
             return "held", None
         if d["unsure"]:

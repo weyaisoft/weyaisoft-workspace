@@ -42,6 +42,9 @@ class Base(unittest.TestCase):
         self.store = Store(tmp / "hud.db", assets=tmp / "assets")
         self.addCleanup(self.store.close)
         self.store.load_seed()
+        t3 = self.store.get("provider.t3")  # The fake host command below stands in for T3's own program.
+        self.store.update(t3["id"], {"fields": {**t3["fields"], "command": {"env": None, "argv": ["t3"]}}},
+                          t3["revision"])
         self.wall = [NOON]
         self.now = [100.0]
         self.perms = Permissions(self.store)
