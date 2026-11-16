@@ -1,6 +1,6 @@
 # Evo Auth spec: review 20 (2026-11-16)
 
-The spec author's rulings and design for rotating `EVO_AUTH_SECOND_FACTOR_KEY`, asked for by the lead after the agent that made `docs/rotating-secrets.md` true of the code found that the key cannot be rotated (branch `t3/loose-ends-1`). The author checked it against that branch at `a53c4bb1`: `create-auth.ts:124-144`, `crypto/keys.ts`, `crypto/seal.ts`, `second-factor/totp.ts`, the `SecondFactorFields` record and `docs/rotating-secrets.md`. Core is at 0.1.0 with no tags, so nothing has been released and no stored rows need a migration. Nothing is built yet; it is put to a design attack before any build. React Router's design becomes review 21.
+The spec author's rulings and design for rotating `EVO_AUTH_SECOND_FACTOR_KEY`, asked for by the lead after the agent that made `docs/rotating-secrets.md` true of the code found that the key cannot be rotated (branch `t3/loose-ends-1`). The author checked it against that branch at `a53c4bb1`: `create-auth.ts:124-144`, `crypto/keys.ts`, `crypto/seal.ts`, `second-factor/totp.ts`, the `SecondFactorFields` record and `docs/rotating-secrets.md`. Core is at 0.1.0 with no tags, so nothing has been released and no stored rows need a migration. Nothing is built yet; it is put to a design attack before any build. React Router's design becomes review 22 (review 21 is gap 7).
 
 ## Rulings
 
@@ -285,3 +285,24 @@ Overall confidence: 78%. What holds it down: the signature changes run through e
 
 - Whether `crypto.getRandomValues` is seeded in a Convex mutation. Q3's ruling avoids the question: sealing happens only in the action.
 - Whether a Convex deployment applies the two `env set` calls cleanly per request.
+
+## 11. The readings of records pass 40, confirmed (2026-11-16)
+
+Records pass 40 wrote review 20 into the planning records (BRN-0108, REQ-0210 to REQ-0215, ARC-0144 to ARC-0146, IMP-0122, TST-0224 to TST-0228) and took nine readings where an implementor would otherwise have to guess. The author checked them against main `08db926b`. R1, R3, R4, R6 and R7 stand as read; R2 and R8 take the lead's default; R5 is corrected on one point; R9 is confirmed with its measurement.
+
+- **R1. `changed` replaces `refused` only where the exact text a route sends is no longer stored.** `refused` stays for a replayed step, a missing or unconfirmed factor, a banned or deleted user and a pending secret over an hour old (`SECOND_FACTOR_PENDING_MS`, `flows/second-factor.ts:55`). The order inside each operation follows from the rule: if the text sent is no longer stored, the answer is `changed`; if it is still stored but the pending secret is past the hour, `refused`. So a second confirm of one secret answers `changed` first, then `refused` on the retry, because the re-read finds no pending secret: the same end result as today. The existing contract cases that expect `refused` for a replaced secret now expect `changed`.
+- **R2. A backup code that matches none of the opened codes.** The proof carries `matchedSealedCode: null`; the flow doesn't call `consumeBackupCode`; the step counts as a wrong attempt through the same path as a wrong authenticator code, with the same attempt and the same two buckets as today. The route still opens every code first, so the work done doesn't depend on whether a code matched (Q7).
+- **R3.** The `set_up` proof carries the matched stored text and the secret sealed under the current key, because Q9 has both branches of `confirmSecondFactor` write `currentSealed`.
+- **R4.** Both checks' warning for the previous key is a `WARNING:` line that leaves the exit code unchanged; a previous key equal to the current key is covered by the same line, worded to say so.
+- **R5. Corrected on one point.** In `resealSecondFactors`, `io` has only `readPage` and `reseal`. A retry on `changed` re-reads the page from the same cursor only to get the changed row's fresh texts: the other rows on that page aren't opened, resealed or counted a second time. One retry; a second `changed` leaves the row counted in `stillPrevious`.
+- **R6.** `createSecondFactorReseal` takes the same options as `createEmailJob`; its argument is `{ after }`, taking the previous run's `next`. The refusal without the previous key lives in core, so the Convex action refuses the same way as the server's command.
+- **R7.** Names the review leaves open are the builder's (the previous-key field on the route contexts, the page read, the component query and mutation, the page size). The names the review gives (`matchedSealed`, `matchedSealedCode`, `currentSealed`, `reseal.expected`, `reseal.next`) are used as written.
+- **R8. The existing second-factor browser cases are rerun.** `second-factor.spec.ts` and `server-second-factor.spec.ts` are rerun once in the VM in three engines, beside the new `server-second-factor-rotation.spec.ts`, because this task changes how every authenticator and backup code is checked on both stacks. `second-factor-shots.spec.ts` isn't rerun, because no screen changes. TST-0228's "the only browser spec file of the task" becomes "the only new browser spec file", and the rerun is part of IMP-0122's checks. `examples/tanstack-convex` exports the reseal action beside its email job so the guide's snippet is checked.
+- **R9. The Convex action's page size and time budget are measured, not guessed.**
+  - **Setup:** 10,000 rows seeded on the local Convex backend, each with a confirmed secret and ten backup codes, all under the previous key.
+  - **Measured:** the time for one row (open, seal and the mutation) and the bytes one page read returns.
+  - **Page size:** the largest size whose read stays under a tenth of Convex's documented limits for a single function's reads.
+  - **Time budget:** the action's documented limit less a margin of at least one page's measured time. The figures go into ARC-0145 with the measurement.
+  - The local backend's timings aren't the cloud's, so the margin is stated as being from the local backend. The guide tells the operator to rerun with `next` whatever the timings turn out to be.
+
+Confidence: 88%.
