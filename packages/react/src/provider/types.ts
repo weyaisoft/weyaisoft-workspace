@@ -73,6 +73,11 @@ export interface PublicConfig {
   /** True when the server has passkeys switched on (ARC-0073); false when it says otherwise or, being older, says nothing. */
   readonly passkeys: boolean;
   /**
+   * True when the server lets a new person sign up with an email address and a passkey (passkeys.signUp, ARC-0125); false
+   * when it says otherwise or, being older, says nothing.
+   */
+  readonly passkeySignUp: boolean;
+  /**
    * Whether the server has organisations switched on, and each role's key and label in the config's order (ARC-0090).
    * Off, with no roles, when the server says so or, being older, says nothing. No permission list: the routes decide.
    */

@@ -1,5 +1,5 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0027 REQ-0043 REQ-0047 REQ-0090 ARC-0018 IMP-0018 TST-0017
-// TST-0017, the builder's half: publicConfig(config) gives the browser exactly eleven fields from a validated config,
+// TST-0017, the builder's half: publicConfig(config) gives the browser exactly twelve fields from a validated config,
 // frozen at every level, derived through the cookie module's own name rules, and refuses anything validateConfig did
 // not return. The React package's half (core's type and output against React's own check) is in its test folder.
 
@@ -16,14 +16,14 @@ function make(extra: Record<string, unknown> = {}): AuthConfig {
   return validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()], ...extra });
 }
 
-const TEN = ["afterSignOutUrl", "appName", "basePath", "emailAuth", "emailDelivery", "loopGuardParam", "organizations", "passkeys", "providers", "signInUrl", "uatCookieName"];
+const TEN = ["afterSignOutUrl", "appName", "basePath", "emailAuth", "emailDelivery", "loopGuardParam", "organizations", "passkeySignUp", "passkeys", "providers", "signInUrl", "uatCookieName"];
 
 describe("publicConfig", () => {
   it("is a root export of the package", () => {
     expect(root.publicConfig).toBe(publicConfig);
   });
 
-  it("gives the eleven fields for a default config", () => {
+  it("gives the twelve fields for a default config", () => {
     expect(publicConfig(make())).toEqual({
       basePath: "/auth",
       signInUrl: "/sign-in",
@@ -32,6 +32,7 @@ describe("publicConfig", () => {
       loopGuardParam: "evo_hs",
       providers: [{ id: "github", label: "GitHub" }],
       passkeys: false,
+      passkeySignUp: false,
       organizations: { enabled: false, roles: [] },
       emailAuth: { password: false, code: false, link: false, signUp: false },
       emailDelivery: false,
@@ -93,6 +94,13 @@ describe("publicConfig", () => {
     const result = publicConfig(make({ passkeys: { enabled: true, rpId: "example.com" } }));
     expect(result.passkeys).toBe(true);
     expect(JSON.stringify(result)).not.toContain("example.com");
+  });
+
+  it("carries passkeySignUp, true while passkeys.signUp is on and false otherwise (ARC-0125)", () => {
+    const sender = (): Promise<void> => Promise.resolve();
+    const on = make({ passkeys: { enabled: true, signUp: true }, email: { sender }, emailAuth: { signUp: true, code: true } });
+    expect(publicConfig(on).passkeySignUp).toBe(true);
+    expect(publicConfig(make({ passkeys: { enabled: true } })).passkeySignUp).toBe(false);
   });
 
   it("follows a custom cookie prefix in both derived names", () => {
