@@ -137,7 +137,7 @@
   "worktree_setup": {
     "steps": [
       {
-        "run": "(python3 -m venv .venv || python -m venv .venv) && python -m pip install -r requirements.txt",
+        "run": "(py -3.12 -m venv .venv || python3.12 -m venv .venv) && python -m pip install -r requirements.txt",
         "from": "requirements.txt"
       },
       {

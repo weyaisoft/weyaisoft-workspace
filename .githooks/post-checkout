@@ -36,6 +36,10 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 parent=${root%/*}
 project=${parent##*/}
 case $project in ''|.*|*[!A-Za-z0-9_-]*) exit 0 ;; esac
+# The project's declared worktree_setup steps (dependency install) start in the background; the launcher returns at
+# once, and fails open, so a project whose copies are not fixed yet neither fails nor holds git.
+[ -f "$root/$project/scripts/fleet_hook.sh" ] &&
+  sh "$root/$project/scripts/fleet_hook.sh" worktree-setup start "$@" </dev/null >/dev/null 2>&1 || :
 [ -f "$root/$project/.claude/settings.json" ] || exit 0
 if [ -e "$root/.claude" ] || [ -e "$root/CLAUDE.md" ]; then exit 0; fi  # Never over something already there.
 mkdir -p "$root/.claude" || exit 0
