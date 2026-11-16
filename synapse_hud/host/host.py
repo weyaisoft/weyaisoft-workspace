@@ -141,7 +141,7 @@ class Dirty(threading.Event):
                 self._only = None
             elif self._only is not None:
                 self._only |= set(docks)
-        super().set()
+            super().set()  # Inside the lock: a take() between storing the docks and raising the flag would drop them.
 
     def clear(self):
         with self._guard:

@@ -1753,5 +1753,30 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertEqual(changes, [1])  # A committed write tells the store's listeners (the host redraws).
 
 
+class DirtyFlag(unittest.TestCase):
+    def test_a_take_between_set_storing_its_docks_and_raising_the_flag_loses_no_dock(self):
+        """set(docks) stores the docks and raises the flag as one step: the loop's take() on another thread, landing
+        just as the flag is raised, gets those docks, now or at its next take, never 'not set' with them thrown away."""
+        import threading
+        from synapse_hud.host.host import Dirty
+        taken, loops = [], []
+
+        class Raising(threading.Event):  # Sits between Dirty and Event: Dirty's flag being raised.
+            def set(self):
+                loop = threading.Thread(target=lambda: taken.append(self.take()))  # The loop's take(), right then.
+                loops.append(loop)
+                loop.start()
+                loop.join(0.2)
+                threading.Event.set(self)
+
+        class Probe(Dirty, Raising):
+            pass
+        dirty = Probe()
+        dirty.set(["hud.programs"])
+        loops[0].join(5)
+        taken.append(dirty.take())
+        self.assertIn((True, {"hud.programs"}), taken)
+
+
 if __name__ == "__main__":
     unittest.main()
