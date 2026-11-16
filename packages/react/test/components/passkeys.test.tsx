@@ -274,6 +274,23 @@ describe("SignIn's passkey autofill on the email field", () => {
     expect(optionBodies()).toEqual([AUTOFILL_BODY]);
   });
 
+  it("Continue with a malformed address, pressed from the focused field, leaves autofill running", async () => {
+    supportPasskeys(true);
+    autofillRequest();
+    const root = await signIn(AUTOFILL);
+    const field = emailField(root);
+    await act(async () => field.focus());
+    await typeAddress(field, "ada@");
+    await act(async () => {
+      root.querySelector("[data-evo-email-form]")?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    await settle();
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(fake.getRequests.length).toBe(1);
+    expect(fake.getRequests[0]?.signal?.aborted).toBe(false);
+    expect(posts().map((call) => call.path)).toEqual(["/passkeys/signin/options"]);
+  });
+
   it("a provider's button aborts autofill before it leaves", async () => {
     supportPasskeys(true);
     autofillRequest();

@@ -327,13 +327,15 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   const sendEmail = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     if (held) return;
-    autofill.stop();
     const typed = address.trim();
+    // A malformed address starts no sign-in, so autofill keeps running: the field usually has the focus already, and no
+    // focus event would start it again.
     if (!looksLikeAddress(typed)) {
       setAddressError(true);
       emailInputRef.current?.focus();
       return;
     }
+    autofill.stop();
     setAddressError(false);
     setEmailRefusal(null);
     setState("idle");
