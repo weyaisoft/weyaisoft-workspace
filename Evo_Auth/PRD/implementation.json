@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 348,
+  "revision": 349,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -52639,11 +52639,11 @@
     },
     {
       "id": "IMP-0125",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 22 slice 1: the shared pieces: pagePolicy, createNonce, signInLocation and the unauthenticated value into core, useAuthTransitions, isUnauthenticated and the forced-refresh step into @evo-auth/react, and @evo-auth/nextjs and the TanStack server example moved onto them",
       "description": "Review 22 section 5 slice 1 as section 7 (\"Shared pieces for slice 1\", F2, F4, F9) and section 8 (D5) correct it, for REQ-0227 and REQ-0233 (BRN-0110; the author's confidence 75% for the shared pieces, D5 85%). Builds ARC-0155 and ARC-0156. Why: the React Router package (IMP-0126) wraps these pieces, and without the move the Next.js package and the TanStack example would each keep a copy of them. No screen changes, so there is no mockup and no screenshot check. Built so: (1) core: pagePolicy(nonce, { scriptEval, inlineStyles, connectSrc? }), createNonce(), signInLocation(config, pathAndQuery) and the frozen unauthenticated value with its type, exported from the root beside PAGE_HEADERS, with new unit tests for each pagePolicy shape (ARC-0155). (2) @evo-auth/react: useAuthTransitions({ refresh }), isUnauthenticated(value) and the forced-refresh step, exported from its root (ARC-0156). (3) @evo-auth/nextjs: packages/nextjs/src/server/csp.ts deleted and pagePolicy and createNonce imported from core; packages/nextjs/src/marker.ts keeps only the address-bar strip; requireAuth's sign-in redirect uses signInLocation; AuthRefresh and useFreshSession become wrappers; the package's public names and behaviour do not change; the unit cases of the moved logic move from packages/nextjs/test/client into packages/react/test/hooks, and the wrappers keep their own cases. (4) examples/tanstack-server/src/lib/csp.server.ts calls pagePolicy, passing Vite's HMR socket origin in connectSrc in development (D5); its production policy text stays as it is. What holds the author's confidence down, for the builder: the Next.js package's names and its spec files must come out unchanged while its pieces move under it. Depends on: IMP-0123 (Next.js step 1), which adds packages/nextjs with csp.ts, marker.ts, AuthRefresh, useFreshSession and the provider's signingOut that this task moves; it is built from main once IMP-0123 has merged (review 22 sections 5 and 8). It shares tests/acceptance/exports/phase-1-exports.json and check-exports.mjs with any open task that adds export names; whichever merges second reruns the export check on the merged result. Paths it may change: packages/core/src/server/**, packages/core/src/index.ts, packages/core/test/server/**, packages/react/src/hooks/**, packages/react/src/index.ts, packages/react/test/hooks/**, packages/nextjs/**, examples/tanstack-server/src/lib/csp.server.ts, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/server; pnpm test:react test/hooks; pnpm test:nextjs test/client test/proxy test/server. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes with the new core and react names and the Next.js package's names unchanged. The Next.js spec files rerun once and pass in Chromium, Firefox and WebKit (pnpm exec playwright test tests/acceptance/app/nextjs-signin.spec.ts tests/acceptance/app/nextjs-session.spec.ts), in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC. pnpm lint passes. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as the line above says, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (moves of existing, tested logic to named places; a reading of the records, since the review gives the review size and not the role). Review: normal (section 5). Tests it writes: TST-0239 and TST-0240. Rulings on records pass 42 (review 22 section 9). R9: examples/tanstack-convex/src/lib/csp.server.ts moves onto pagePolicy as well, so no third policy stays alive, and examples/tanstack-convex/test/start/csp-build.test.ts is rerun; both files join the paths it may change. R10: the nonce and policy cases of tests/acceptance/app/browser.spec.ts are rerun once on both stacks in a VM in Chromium, Firefox and WebKit, because the policy builder behind them changes.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -52773,9 +52773,19 @@
         {
           "revision": 3,
           "summary": "The spec author's rulings on the readings of records pass 42, 16 November 2026."
+        },
+        {
+          "revision": 4,
+          "summary": "Merged as f35dad2c on 16 Nov 2026 after one normal review round (Clean) and the three-engine VM run. As built: core exports pagePolicy, createNonce, signInLocation, UNAUTHENTICATED and the types Unauthenticated and PagePolicyOptions; @evo-auth/react exports useAuthTransitions, isUnauthenticated and useForceRefresh (the builder's name for the forced-refresh step, which the record does not name). browser.spec.ts runs on the Convex stack only, so R10's second stack was run as server-signin.spec.ts, the lead's reading."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/src/server/page-policy.ts",
+          "check": "On merge f35dad2c (pull request 207) the lead ran, in a fresh worktree of main: pnpm test:core test/server, 5 files 94 tests; pnpm test:react test/hooks, 11 files 266 tests; pnpm test:nextjs test/client test/proxy test/server, 4 files 49 tests; and, after pnpm build, check-exports: all passed. Reviewer A (Opus 5.5, normal size, one round, Clean) rebuilt the old policy text from main's code and found the Next.js production and development policies, the server example's production policy and the Convex example's production and development policies equal to pagePolicy's output, the server example's development policy differing only by ws://localhost:24678 (D5). A VM agent ran, on head f5cbb200 in a VM on the Ubuntu server, in Chromium, Firefox and WebKit: the nonce and policy cases of browser.spec.ts (3 passed in each), nextjs-signin.spec.ts and nextjs-session.spec.ts (17 passed in each) and server-signin.spec.ts (3 passed in each); each count includes the stack's one setup case. The lead did not rerun the reviewer's comparison or the VM runs.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0126",
@@ -52945,8 +52955,8 @@
         {
           "id": "IMP-0125",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0125 as built (merge f35dad2c): the dependency is met. The package imports pagePolicy, createNonce, signInLocation and UNAUTHENTICATED from core and useAuthTransitions, isUnauthenticated and useForceRefresh from @evo-auth/react; nothing in IMP-0126's text changes."
         }
       ],
       "history": [
@@ -53097,11 +53107,11 @@
     },
     {
       "id": "TST-0239",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Core's shared page pieces: pagePolicy's shapes and switches, createNonce, signInLocation's marker removal and relative-only check, and the frozen unauthenticated value",
       "description": "Review 22 section 7 (F4, F9) and section 8 (D5) (REQ-0227, ARC-0155). Unit tests in packages/core/test/server: pagePolicy's production text equals the policy the TanStack server example and the Next.js package ship today, with no 'unsafe-inline' or 'unsafe-eval'; scriptEval adds 'unsafe-eval' to script-src only; inlineStyles adds 'unsafe-inline' to style-src only; connectSrc absent leaves connect-src 'self' and given adds exactly its sources after 'self'; the nonce appears once, in script-src. createNonce gives a fresh base64 value of 16 random bytes on each call. signInLocation removes the loop-guard marker from the redirect= value and keeps the other parameters and their order, gives no redirect= when validateRedirect with relativeOnly falls back, adds redirect= to a signInUrl that already has a query without letting a fragment take it, and handles an absolute signInUrl. The unauthenticated value is frozen and equals { ok: false, error: \"unauthenticated\" }. The export check lists the new names after pnpm build. Written by IMP-0125 in packages/core/test/server, run by pnpm test:core test/server with --bail 1, then pnpm build and node tests/acceptance/exports/check-exports.mjs.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -53191,8 +53201,8 @@
         {
           "id": "IMP-0125",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0125 as built (merge f35dad2c): the test is written and passes."
         }
       ],
       "history": [
@@ -53203,17 +53213,27 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0125 and passing on merge f35dad2c."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/core/test/server/page-policy.test.ts",
+          "check": "On merge f35dad2c the lead ran pnpm test:core test/server --bail 1 in a fresh worktree of main: 5 files, 94 tests passed (page-policy.test.ts and sign-in-location.test.ts among them).",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0240",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "@evo-auth/react's shared pieces and the Next.js wrappers: useAuthTransitions's decisions, isUnauthenticated, the forced-refresh step, and the Next.js package unchanged in its names and its browser cases",
       "description": "Review 22 sections 1 and 7 (F2, \"Shared pieces for slice 1\") (REQ-0227, REQ-0219, ARC-0156). React unit cases in packages/react/test/hooks, with visibility faked and refresh a spy: an identity change reloads; a move to signed out while hidden reloads and while visible calls refresh; an organisation change calls refresh; nothing happens while signingOut is true; the first render sets nothing off. isUnauthenticated accepts the unauthenticated value and refuses { ok: true } and other values. The forced-refresh step calls getToken({ force: true }) once. Package unit cases in packages/nextjs/test/client: AuthRefresh still calls router.refresh() and reload() as before and still strips the marker once per address; useFreshSession still retries once and returns the second answer; packages/nextjs/test/proxy and test/server pass with pagePolicy and signInLocation from core. The Next.js spec files tests/acceptance/app/nextjs-signin.spec.ts and tests/acceptance/app/nextjs-session.spec.ts pass in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill. Written by IMP-0125 in packages/react/test/hooks and packages/nextjs/test/client, run by pnpm test:react test/hooks and pnpm test:nextjs test/client test/proxy test/server with --bail 1, and the two spec files rerun with pnpm exec playwright test.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -53303,8 +53323,8 @@
         {
           "id": "IMP-0125",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "The upstream item gained the author's rulings on records pass 42 (16 November 2026); this item needs no change for them."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0125 as built (merge f35dad2c): the test is written and passes."
         }
       ],
       "history": [
@@ -53315,9 +53335,19 @@
         {
           "revision": 2,
           "summary": "Origins follow the links: Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123). N2: IMP-0123 is built beside IMP-0119 from main; the depends_on link becomes the sentence in the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0125 and passing on merge f35dad2c."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "packages/react/test/hooks/useAuthTransitions.test.tsx",
+          "check": "On merge f35dad2c the lead ran, in a fresh worktree of main: pnpm test:react test/hooks --bail 1, 11 files 266 tests passed; pnpm test:nextjs test/client test/proxy test/server --bail 1, 4 files 49 tests passed; and check-exports after a build passed, with the Next.js package's names unchanged.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0241",
