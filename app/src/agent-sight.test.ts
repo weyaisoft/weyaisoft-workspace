@@ -8,11 +8,12 @@
 import { expect, test } from 'vitest'
 // tools.ts first: it imports sight.ts for OPERATIONS, and the two import each other.
 import { callOperation as callTool, type Store } from '../../scripts/agent-tool/tools.ts'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { positions, tree, type BoxMap, type Camera, type Image } from '../../scripts/agent-tool/sight.ts'
 import walkthrough from './fixtures/walkthrough-boxes.json'
 import cas from '../cas-image.json'
+import skillsGroup from '../../packages/agent/agent.claude.skills.json'
+import buildSkill from '../../packages/agent/agent.claude.skills.build.json'
+import agentText from '../../packages/agent/text.en-GB.json'
 
 const storeOf = (image: unknown): Store => ({
   query: async name => { if (name !== 'app_image') throw Error(`unexpected query ${name}`); return { revision: 1, image: JSON.stringify(image) } },
@@ -104,10 +105,8 @@ test('tree gives each capsule its own text, none of a child capsule\'s, and read
   expect(tree({ ...image, text: {} }, 'a')).not.toHaveProperty('text')
 
   // The agent package's own skill: its body reads back, whole, from the skill capsule and not from the Skills group above it.
-  const dir = resolve(process.cwd(), '..', 'packages', 'agent')
-  const skills = Object.fromEntries(['agent.claude.skills', 'agent.claude.skills.build'].map(id =>
-    [id, JSON.parse(readFileSync(resolve(dir, `${id}.json`), 'utf8'))]))
-  const words = JSON.parse(readFileSync(resolve(dir, 'text.en-GB.json'), 'utf8')).entries as Record<string, string>
+  const skills: Record<string, unknown> = { 'agent.claude.skills': skillsGroup, 'agent.claude.skills.build': buildSkill }
+  const words = agentText.entries as Record<string, string>
   const pack: Image = { capsules: { 'agent.claude.skills': { declaration: skills['agent.claude.skills'] },
     'agent.claude.skills.build': { declaration: skills['agent.claude.skills.build'], home: { capsule: 'agent.claude.skills', host: 'members' } } },
   text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([k, v]) => [k, entry(v)])) } }
