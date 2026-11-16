@@ -39,6 +39,12 @@ the owner's own docks (parts keyed `programs-dock-<id>`):
 | A program slot | [program-slot.md](program-slot.md) | Click starts or fronts the program; right-click run menu; open state; close warning; restart |
 | A dock's ⋯ menu | [dock-menu.md](dock-menu.md) | Add an app, Rename, Fill with most used, Remove this dock, Close this dock, Opacity, Clicks pass through, Reset |
 
+Features behind more than one button:
+
+| Feature | File | What it does |
+|---|---|---|
+| Linked hosts | [linked-hosts.md](linked-hosts.md) | Settings rows with Set up, the SSH tunnel and agent, the monitor's Linked hosts card, a host's cameras |
+
 ## How a click travels in the overlay (shared by every file)
 
 1. The part's page (`synapse_overlay/host/panel.html`) posts `{ta: "click", control_id, values}` to the host process.
