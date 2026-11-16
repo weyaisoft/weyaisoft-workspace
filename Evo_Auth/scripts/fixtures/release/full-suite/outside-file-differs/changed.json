@@ -1,0 +1,11 @@
+{
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": [
+    "CHANGELOG.md",
+    "packages/core/src/index.ts",
+    "packages/core/src/cookies/index.ts"
+  ],
+  "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": [
+    "CHANGELOG.md",
+    "packages/core/src/index.ts"
+  ]
+}

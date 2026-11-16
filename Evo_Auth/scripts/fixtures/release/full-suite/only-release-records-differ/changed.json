@@ -1,0 +1,9 @@
+{
+  "dddddddddddddddddddddddddddddddddddddddd": [
+    "CHANGELOG.md",
+    "docs/tested-versions.json",
+    "docs/supported-versions.md",
+    "scripts/fixtures/api/released.json",
+    "scripts/fixtures/schema/released.json"
+  ]
+}

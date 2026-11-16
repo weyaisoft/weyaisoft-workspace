@@ -1,0 +1,7 @@
+[
+  {
+    "kind": "export-removed",
+    "subject": "createGetAuth",
+    "line": "export-removed: @evo-auth/core entry . no longer exports createGetAuth"
+  }
+]

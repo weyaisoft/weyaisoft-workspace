@@ -34,6 +34,64 @@ export const SNAPSHOT_FORMAT = 1;
 
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 
+// ---- the packages a release ships ----
+
+/**
+ * The packages a release ships, read from the workspace: every member that pnpm-workspace.yaml's packages list names and
+ * whose package.json is not private, as [folder relative to treeRoot, package name], @evo-auth/core first and the rest by
+ * name. A pattern is a folder or a folder followed by /*; any other form is refused rather than guessed at.
+ */
+export function workspacePackages(treeRoot) {
+  const file = join(treeRoot, "pnpm-workspace.yaml");
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch {
+    throw new Error("pnpm-workspace.yaml could not be read");
+  }
+  const patterns = [];
+  let inList = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^packages:\s*$/.test(line)) {
+      inList = true;
+      continue;
+    }
+    if (!inList || /^\s*(#.*)?$/.test(line)) continue;
+    const item = /^\s+-\s+(.+?)\s*$/.exec(line);
+    if (item === null) {
+      if (!/^\s/.test(line)) inList = false;
+      continue;
+    }
+    patterns.push(item[1].replace(/^(["'])(.*)\1$/, "$2"));
+  }
+  if (patterns.length === 0) throw new Error("pnpm-workspace.yaml lists no packages");
+  const folders = [];
+  for (const pattern of patterns) {
+    if (/^[\w.-]+(\/[\w.-]+)*\/\*$/.test(pattern)) {
+      const parent = pattern.slice(0, -2);
+      if (!existsSync(join(treeRoot, parent))) continue;
+      for (const entry of readdirSync(join(treeRoot, parent), { withFileTypes: true })) if (entry.isDirectory()) folders.push(`${parent}/${entry.name}`);
+    } else if (/^[\w.-]+(\/[\w.-]+)*$/.test(pattern)) folders.push(pattern);
+    else throw new Error(`pnpm-workspace.yaml lists "${pattern}", a pattern this script does not read (a folder, or a folder followed by /*)`);
+  }
+  const packages = [];
+  for (const folder of folders) {
+    const manifestPath = join(treeRoot, folder, "package.json");
+    if (!existsSync(manifestPath)) continue;
+    let manifest;
+    try {
+      manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    } catch {
+      throw new Error(`${folder}/package.json is not valid JSON`);
+    }
+    if (manifest.private === true) continue;
+    if (typeof manifest.name !== "string" || manifest.name === "") throw new Error(`${folder}/package.json has no name`);
+    packages.push([folder, manifest.name]);
+  }
+  const CORE = "@evo-auth/core";
+  return packages.sort(([, a], [, b]) => (a === CORE ? -1 : b === CORE ? 1 : a < b ? -1 : a > b ? 1 : 0));
+}
+
 // ---- declaration files: comments out, statements split ----
 
 // The index just past the string or template literal that starts at i. A template literal's ${ } may hold braces.
