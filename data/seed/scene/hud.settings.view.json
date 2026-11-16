@@ -28,7 +28,8 @@
       "clear": "Clear {label}",
       "find_trail": "Find: {q}",
       "settings": "Settings",
-      "nothing": "Nothing matches"
+      "nothing": "Nothing matches",
+      "secret_kept": "Set: leave empty to keep it"
     }
   },
   "settings": {},

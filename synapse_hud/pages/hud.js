@@ -284,6 +284,13 @@
     }
     var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
     if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
+    // A stack monitor row's control (a service's Restart or Unload): its card, the row by place and name, and which.
+    var ma = e.target.closest("[data-mact]");
+    if (ma) {
+      post(how(e, {type: "press", node: nodeOf(e), card: ma.dataset.mcard, row: Number(ma.dataset.mrow),
+                   label: ma.dataset.mlabel, act: ma.dataset.mact}));
+      return;
+    }
     // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which. A
     // screen's switch on the Screens panel says the same of its card, and the value it turns to.
     var act = e.target.closest("[data-act]");
@@ -345,6 +352,7 @@
     if (d.value !== undefined) msg.value = JSON.parse(d.value);
     if (d.srow !== undefined && d.srow !== "") msg.row = Number(d.srow);
     if (d.slabel !== undefined) msg.label = d.slabel;
+    if (d.sact !== undefined) msg.act = d.sact;
     if (d.sread !== undefined) {  // A text or secret row: what its field holds now.
       var f = hud.querySelector('[data-fid="' + CSS.escape(d.sread) + '"]');
       msg.value = f ? f.value : "";

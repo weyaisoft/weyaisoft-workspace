@@ -16,9 +16,10 @@ def build(runtime, port=None, emit=lambda line: None):
     renders live only in the service's memory, so theirs end with it). parts also holds the cameras
     (core/cameras/cameras.py), whose finder the caller starts and closes before the server, and whose window pictures
     the tool server serves (core/cameras/stream.py), the screens (core/screens/screens.py), whose loop the caller
-    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), and the
-    lights (core/lighting/lights.py), whose worker the caller starts and closes before the store. The tool
-    server also serves each open attention item's HTML mock as its own page (core/attention_pages.py)."""
+    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), the
+    lights (core/lighting/lights.py), whose worker the caller starts and closes before the store, and the linked
+    hosts (core/linked.py), whose worker the caller starts and closes after the cameras. The tool server also serves
+    each open attention item's HTML mock as its own page (core/attention_pages.py)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.attention import Attention
     from synapse_hud.core.attention_pages import AttentionPages
@@ -29,6 +30,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.screens.screens import Screens
     from synapse_hud.core.settings import Secrets
     from synapse_hud.core.capabilities import framework_registry
+    from synapse_hud.core.linked import LinkedHosts
     from synapse_hud.core.lighting.lights import Lights
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
@@ -46,11 +48,12 @@ def build(runtime, port=None, emit=lambda line: None):
         seed = store.load_seed()
         store.drop_unused_files()
         permissions = Permissions(store)
-        services = Services(store)
+        services = Services(store, secret=Secrets(runtime / "secrets").get)  # Tokens sealed in Settings (DPAPI).
         runner = Runner(store, services)  # Started by the caller (start_enabled), closed before the store.
         view = View()
         screens = Screens(store, permissions, runtime / "tools", Secrets(runtime / "secrets"), emit=emit)
-        cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens)
+        linked = LinkedHosts(store, emit=emit)  # Each linked host's tunnel, status and cameras (synapse-host there).
+        cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens, linked=linked)
         lights = Lights(store, runtime / "lighting", emit=lambda line: emit({"lights": line}),
                         state_path=runtime / "lighting" / "state.json",
                         bundled_openrgb=runtime / "tools" / "OpenRGB_1.1" / "OpenRGB.exe")
@@ -66,7 +69,8 @@ def build(runtime, port=None, emit=lambda line: None):
             key[len("item-"):], outcome, why))
         attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
-                                         lights=lights, attention=attention, providers=providers),
+                                         lights=lights, attention=attention, providers=providers,
+                                         linked=linked, runner=runner),
                             port=port, emit=emit, providers=providers)
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
@@ -77,4 +81,5 @@ def build(runtime, port=None, emit=lambda line: None):
         raise
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
-                                    "screens": screens, "lights": lights, "attention": attention}
+                                    "screens": screens, "lights": lights, "attention": attention,
+                                    "linked": linked}

@@ -46,6 +46,28 @@ derived behaviours without depending on them; adding reverse links would create
 cycles. Add dependencies where a change requires downstream review, rather than
 connecting every mention of a related topic.
 
+## Change records with the records command
+
+Change every record (planning items, `decisions`, `pitfalls`, `PRD/adoption`) with `scripts/records.py`, never
+by editing the file. It allocates IDs, bumps revisions with a history entry, keeps `origin_ids` and document
+revisions in step, and runs the same checks as `validate_records.py` before it writes. A change that would fail is
+refused with the reason and nothing is written, so no validator run is needed after it. In a Fleet project the
+hook hands back a hand edit of a record (Edit, Write, inline Python, `sed -i`, a redirect) and names the command
+for it. Which files are records comes from the schemas' `x-fleet-records` lists.
+
+```bash
+python scripts/records.py add REQ --kind requirement --title "Export CSV" --description "..." \
+  --link BRN-0002 derives_from "Follows the idea." --why "Owner asked for exports."
+python scripts/records.py set REQ-0002 --status accepted --why "Owner accepted the read-back."
+python scripts/records.py link IMP-0003 ARC-0002 implements --note "..." --why "..."
+python scripts/records.py review IMP-0003 --note "Upstream rename; no change needed."
+python scripts/records.py evidence TST-0004 --path evidence/run.txt --check "unit tests passed" --why "..."
+python scripts/records.py decision --text "..." --why "..." --file src/export.py
+python scripts/records.py put adoption status verified
+```
+
+`python scripts/records.py --help` lists every command; each takes `--help`.
+
 ## Create and link items
 
 Allocate the next unused number for the relevant prefix, with at least four

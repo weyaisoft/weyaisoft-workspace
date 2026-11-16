@@ -1,0 +1,120 @@
+{
+  "id": "tool.services_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "services_list",
+  "description": "The services the owner has set up (Synapse_Overlay's services_list): each one's name, whether Synapse runs it (runs), enabled, its state (stopped, starting, running, failed, elsewhere; null when Synapse does not run it) and reason, what is under way (doing), offers (what service_request may ask for it now) and last_request (how an approved restart or unload tool call went). Never a token, path or command line. Checked as describe on the Services panel's list.",
+  "order": 18,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "services_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "runs",
+              "enabled",
+              "state",
+              "reason",
+              "doing",
+              "offers",
+              "last_request"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "runs": {
+                "type": "boolean"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "doing": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "enable",
+                    "disable",
+                    "restart",
+                    "unload"
+                  ]
+                }
+              },
+              "last_request": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "services.list"
+  },
+  "settings": {},
+  "permissions": []
+}

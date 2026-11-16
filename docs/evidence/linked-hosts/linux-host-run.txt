@@ -1,0 +1,30 @@
+STEP row before Set up: PASS {"label": "linux-vm", "text": "SSH target: cua@localhost, Agent port: 8851, Token: not set", "status": {"state": "stopped", "text": "Not connected"}, "acts": [{"icon": "icon.setup", "id": "setup", "label": "Set up"}]}
+setting up
+LOG {'linked_hosts': 'setup', 'host': 'linux-vm', 'result': 'Set up; synapse-host is running'}
+STEP Set up installs and starts the unit: PASS said='Set up; synapse-host is running' unit=active token file mode=0o600 same as sealed=True
+-rw-rw-r-- 1 vm vm  634 Nov 16 11:20 /home/vm/.config/systemd/user/synapse-host.service
+
+/home/vm/.config/synapse-host:
+total 16
+drwx------ 2 vm vm 4096 Nov 16 11:20 .
+drwxr-xr-x 9 vm vm 4096 Nov 16 11:20 ..
+-rw------- 1 vm vm   23 Nov 16 11:20 env
+-rw------- 1 vm vm   44 Nov 16 11:20 token
+
+/home/vm/.local/share/synapse-host:
+total 40
+drwxrwxr-x 2 vm vm  4096 Nov 16 11:20 .
+drwx------ 3 vm vm  4096 Nov 16 11:20 ..
+-rw-rw-r-- 1 vm vm 31031 Nov 16 11:20 agent.py
+SYNAPSE_HOST_PORT=8851
+STEP status read through the tunnel and checked: PASS {"state": "ok", "version": "1.1.0", "uptime_s": 3, "detail": "synapse-host on t3-533dc6bf-2", "resources": {"cpu_pct": 8.0, "ram": {"used_mb": 594, "total_mb": 3915}, "disks": [{"mount": "/", "free_gb": 14.4, "total_gb": 19.5}], "gpus": [], "why": {"t3": "T3 is not set up here"}}}
+STEP cameras listed, none opened: PASS [{"row": {"id": "linux-vm.v4l-ab7aa16c", "device": "Test Camera on linux-vm", "position": "usb", "kind": "webcam", "available": true}, "open": {"linked": "linux-vm", "camera": "v4l-ab7aa16c"}}]
+STEP row after Set up: PASS {"state": "running", "text": "Connected (ok)"} SSH target: cua@localhost, Agent port: 8851, Token: set
+STEP monitor card line: PASS [{"name": "linux-vm", "state": "ok", "sub": "CPU 8% \u00b7 RAM 0.6 of 3.8 GB \u00b7 / 14.4 of 19.5 GB free \u00b7 t3 unknown (T3 is not set up here)"}]
+STEP camera in the cameras list: PASS [{"available": true, "device": "Test Camera on linux-vm", "id": "linux-vm.v4l-ab7aa16c", "kind": "webcam", "name": "Test Camera on linux-vm", "position": "usb"}]
+STEP stream through the tunnel while viewed: PASS 119 JPEG frames in 4 s; ffmpeg on the host while viewed: '6180 /usr/bin/ffmpeg -hide_banner -loglevel error -nostdin -f v4l2 -i /dev/video0 -an -r 30 -f mpjpeg -q:v 5 pipe:1'
+STEP viewer gone: reader and ffmpeg there end: PASS running=[] ffmpeg=''
+STEP agent refuses a wrong token: PASS HTTP 401
+STEP a tunnel that ends is said: PASS the SSH tunnel ended: it said nothing
+STEP started again after retry_s: PASS None
+STEP row removed: its tunnel ends and its token goes: PASS hosts=[] ssh left='' secrets=[]

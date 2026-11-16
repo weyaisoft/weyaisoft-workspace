@@ -105,7 +105,8 @@ the agent tools `cameras_list` and `camera_window`. Still missing, because what 
 
 - Phones' and tablets' cameras and screens showing the pick: built with the Screens key on feat/screens
   (`docs/evidence/screens/README.md`); a screen's picture waits on the modes' gate below.
-- A linked host's cameras (`host_agent/link.py`): the HUD has no linked hosts yet.
+- A linked host's cameras (`host_agent/link.py`): built with linked hosts on feat/linked-hosts
+  ([linked-hosts.md](linked-hosts.md), `docs/evidence/linked-hosts/README.md`).
 - The modes' camera gate (`captures_on`): the HUD has no modes; only windows view cameras, and they run whatever the
   mode, as the overlay's do.
 - The Settings window's Cameras group rows (each camera's name and Connected/Disconnected words, `row_view`) and the

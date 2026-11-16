@@ -854,11 +854,20 @@
       var line = el("div", "lr"), tx = el("span", "tx", row.label);
       line.appendChild(tx);
       if (row.text) line.appendChild(el("span", "val", row.text));
+      (row.acts || []).forEach(function (a) {  // The row's own controls (a linked host's Set up, panel.html:2132).
+        var b = ib(ctx, a.icon, a.label + " " + row.label, {sact: a.id, srow: String(i), slabel: row.label});
+        op(b, r, "run"); line.appendChild(b);
+      });
       line.appendChild(ib(ctx, ic.edit, words(n, "edit", {row: row.label}), {sform: r.setting, srow: String(i)}));
       var rm = ib(ctx, ic.remove, words(n, "remove", {row: row.label}), {sure: "remove:" + r.setting + ":" + i});
       op(rm, r, "remove"); rm.dataset.srow = String(i); rm.dataset.slabel = row.label;
       line.appendChild(rm);
       box.appendChild(line);
+      if (row.status) {  // Its status under it (panel.html:2142-2147), looked as the state says.
+        var st = el("div", "rs", row.status.text); st.dataset.state = row.status.state; st.setAttribute("role", "status");
+        look(ctx, st, "settings_view", row.status.state);
+        box.appendChild(st);
+      }
       if (ui.form && ui.form.setting === r.setting && ui.form.row === i) box.appendChild(listForm(ctx, n, r, i));
     });
     if (!r.rows.length) box.appendChild(el("div", "help", words(n, "none")));
@@ -879,6 +888,15 @@
         line.appendChild(segEl(f.label, f.options, v, function (b, oid) { b.dataset.sdraft = id; b.dataset.value = JSON.stringify(oid); }));
       } else if (f.kind === "slider") {
         var rg = rangeEl(ctx, f, f.label, v === null || v === undefined ? f.min : v); rg.range.dataset.fid = id; line.appendChild(rg.line);
+      } else if (f.kind === "secret") {  // panel.html:2085-2097: typed to set, empty keeps it; cleared on its own.
+        var sx = el("input", "fld s-fld"); sx.type = "password"; sx.autocomplete = "off"; sx.dataset.fid = id;
+        sx.value = draft(ctx, id, ""); sx.placeholder = words(n, f.set ? "secret_kept" : "not_set");
+        sx.setAttribute("aria-label", f.label); line.appendChild(sx);
+        if (row && f.set) {
+          var cl = ib(ctx, ic.clear, words(n, "clear", {label: f.label}), {sure: "clear:" + r.setting + ":" + i + "." + f.name});
+          op(cl, r, "clear"); cl.dataset.field = f.name; cl.dataset.srow = String(i); cl.dataset.slabel = row.label;
+          line.appendChild(cl);
+        }
       } else {
         var x = el("input", "fld s-fld"); x.type = "text"; x.dataset.fid = id; x.value = v === null || v === undefined ? "" : v;
         x.setAttribute("aria-label", f.label); line.appendChild(x);
@@ -1114,14 +1132,22 @@
     });
     return g;
   }
-  function monitorRows(rows) {
+  function monitorRows(ctx, card, rows) {
     var box = el("div", "mo-rows");
-    rows.forEach(function (r) {
+    rows.forEach(function (r, i) {
       var row = el("div", "mo-rw" + (r.tone ? " t-" + r.tone : "")), tx = el("div", "tx");
       tx.appendChild(el("div", "nm", r.label));
       if (r.sub) tx.appendChild(el("div", "sb", r.sub));
       row.appendChild(tx);
       if (r.state) row.appendChild(el("span", "chip" + (r.tone ? " t-" + r.tone : ""), r.state));
+      (r.acts || []).forEach(function (a) {  // Its own controls (a service's Restart, Unload), compact icons.
+        var tip = a.label + " " + r.label;
+        var b = el("button", "ib"); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
+        b.dataset.mact = a.id; b.dataset.mcard = card; b.dataset.mrow = i; b.dataset.mlabel = r.label;
+        var ic = icon(ctx, a.icon);
+        if (ic) b.appendChild(ic); else b.appendChild(el("span", "sl-word", a.label));
+        row.appendChild(b);
+      });
       box.appendChild(row);
     });
     return box;
@@ -1136,8 +1162,9 @@
     if (fr && fr.height) h = Math.min(h, Math.max(200, fr.height - (fr.y || 0) - inset));
     if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }
     if (ctx.dock) { ctx.dock.classList.add("mo-dock"); ctx.dock.style.setProperty("width", w + "px"); ctx.dock.style.setProperty("height", h + "px"); }
-    var root = el("div", "mo");
+    var root = el("div", "mo"), said = (ctx.view.values[n.id] || {}).notice;
     root.appendChild(el("div", "mo-sub", page.updated || ""));
+    if (said) { var nt = el("p", "mo-note t-hint", said); nt.setAttribute("role", "status"); root.appendChild(nt); }
     if (!page.tabs.length) { root.appendChild(el("div", "mo-note t-hint", page.all_off || "")); return root; }
     var chosen = page.tabs.filter(function (t) { return t.id === ui.tab; })[0] || page.tabs[0];
     var bar = el("div", "mo-tabs");
@@ -1157,7 +1184,7 @@
       head.appendChild(el("span", "t", c.title)); card.appendChild(head); card.dataset.card = c.id;
       c.blocks.forEach(function (b) {
         if (b.tiles) card.appendChild(monitorTiles(ctx, b.tiles));
-        else if (b.rows) card.appendChild(monitorRows(b.rows));
+        else if (b.rows) card.appendChild(monitorRows(ctx, c.id, b.rows));
         else card.appendChild(el("div", "mo-note" + (b.tone ? " t-" + b.tone : ""), b.text));
       });
       body.appendChild(card);

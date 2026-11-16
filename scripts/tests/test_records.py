@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import session_brief
 import session_note
-from git_test_support import isolate_git_environment
+from git_test_support import isolate_git_environment, wait_until_settled
 
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 # Stands in for the PC's Fleet event log writer, which Fleet's PC setup installs: it keeps each call in a scratch file.
@@ -330,6 +330,7 @@ class BriefSpeedTests(GitCase):
                 os.utime(path, (earlier, earlier))
         self.git('add', '-A')
         self.git('commit', '-q', '-m', 'Start')
+        wait_until_settled(self.root)  # Outside Windows the change times are only now settling.
 
     def brief_process(self, **options):
         environment = {k: v for k, v in os.environ.items() if k != 'FLEET_READ_ONLY'}
@@ -377,6 +378,7 @@ class BriefSpeedTests(GitCase):
                 if written:  # Settled at once, so only the change itself can tell this run to rebuild.
                     when = time.time() - 7200 - 60 * index
                     os.utime(written, (when, when))
+                    wait_until_settled(self.root)
                 context, detail, _ = self.run_brief()
                 self.assertEqual(detail['code_map'], 'rebuilt')
                 self.assertIn('it is rebuilt at each session start, never edited by hand.', context)

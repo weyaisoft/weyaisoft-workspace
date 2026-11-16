@@ -11,8 +11,9 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # git_test_support, beside this file.
 import code_map
-from git_test_support import isolate_git_environment
+from git_test_support import isolate_git_environment, wait_until_settled
 
 
 class CodeMapTests(unittest.TestCase):
@@ -124,6 +125,7 @@ class CodeMapTests(unittest.TestCase):
         for path in self.root.rglob('*'):
             if '.git' not in path.parts and path.is_file():
                 os.utime(path, (earlier, earlier))
+        wait_until_settled(self.root)  # Outside Windows the change times are only now settling.
         self.assertTrue(code_map.refresh(self.root)[2])
         self.assertFalse(code_map.refresh(self.root)[2])
 

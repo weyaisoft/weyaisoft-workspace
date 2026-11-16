@@ -1,0 +1,11 @@
+#!/bin/sh
+# Fleet worktree setup: a new worktree (git worktree add) starts the dependency install the project
+# declares in .fleet/project.json, hidden and in the background, and git returns at once.
+# Every other checkout is left alone. No checkout paths are stored.
+[ -n "${1:-}" ] || exit 0
+case $1 in *[!0]*) exit 0 ;; esac
+[ "${3:-}" = 1 ] || exit 0
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+[ -f "$root/scripts/fleet_hook.sh" ] || exit 0
+sh "$root/scripts/fleet_hook.sh" worktree-setup start "$@" >/dev/null 2>&1 </dev/null
+exit 0

@@ -1,0 +1,39 @@
+{
+  "id": "setting.linked_hosts",
+  "parent_id": "settings.linked_hosts",
+  "kind": "setting",
+  "label": "Linked hosts",
+  "description": "Settings, Linked hosts: each machine, its Set up and its status.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "linked_hosts",
+    "title": "Linked hosts",
+    "row_label": "name",
+    "fields": {
+      "name": {
+        "title": "Name",
+        "order": 1
+      },
+      "ssh_target": {
+        "title": "SSH target",
+        "help": "user@host, or a host name from your SSH config.",
+        "order": 2
+      },
+      "agent_port": {
+        "title": "Agent port",
+        "help": "synapse-host's port on that machine's loopback.",
+        "order": 3
+      },
+      "token": {
+        "title": "Token",
+        "secret": true,
+        "order": 4
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

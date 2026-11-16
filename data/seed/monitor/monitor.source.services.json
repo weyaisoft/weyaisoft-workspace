@@ -3,7 +3,7 @@
   "parent_id": "store.monitor",
   "kind": "monitor_source",
   "label": "Services",
-  "description": "Synapse itself, then each service record, answering on its own port or not.",
+  "description": "Synapse itself, then each service record: its own status (status tool or path), else the runner's state, else answering on its own port or not.",
   "order": 16,
   "owner": "synapse",
   "lifetime": null,

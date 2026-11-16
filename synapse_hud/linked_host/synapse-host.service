@@ -1,0 +1,15 @@
+# synapse-host as a systemd user unit (docs/reference/overlay-buttons/linked-hosts.md). Synapse's Set up copies this file
+# to ~/.config/systemd/user/, agent.py to ~/.local/share/synapse-host/ and the token and port to
+# ~/.config/synapse-host/, then enables and starts it.
+[Unit]
+Description=synapse-host, Synapse's agent on a linked host (loopback only)
+
+[Service]
+EnvironmentFile=%h/.config/synapse-host/env
+ExecStart=/usr/bin/python3 %h/.local/share/synapse-host/agent.py --port ${SYNAPSE_HOST_PORT} --token-file %h/.config/synapse-host/token
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

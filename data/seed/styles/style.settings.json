@@ -116,7 +116,28 @@
         "px": 6
       }
     },
-    "looks": {},
+    "looks": {
+      "stopped": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "starting": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "running": {
+        "fg": {
+          "token": "ok_fg"
+        }
+      },
+      "failed": {
+        "fg": {
+          "token": "alert_fg"
+        }
+      }
+    },
     "options": {
       "window": {
         "width": 1100,
@@ -135,7 +156,8 @@
         "clear": "icon.clear",
         "reset": "icon.restart",
         "fallback": "icon.cog"
-      }
+      },
+      "fallback_look": "stopped"
     }
   },
   "settings": {},
