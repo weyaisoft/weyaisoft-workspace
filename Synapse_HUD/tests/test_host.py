@@ -1181,6 +1181,11 @@ console.log(draws);
         self.assertEqual(run["state"], "waiting")  # An agent asks the owner first.
         self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
 
+        host.set_setting("hud.notifications", "frame.locked", True)  # A locked dock takes nothing, so is not offered.
+        entry = pick(programs, "hud.notifications")
+        self.assertEqual([o["id"] for o in entry["options"]], ["hud.control"])
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+
     def _choose(self, host, now, window, node, entry, real=True, **extra):
         """the owner's real click (or, real False, a page message with no real click) on a menu entry of node."""
         window.model = host.model_for(window)
