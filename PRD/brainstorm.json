@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 53,
+  "revision": 54,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -5995,6 +5995,59 @@
         {
           "revision": 1,
           "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md the whole review, sections 1 to 10 (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0109",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 19: the author's design of Next.js support (gap 8), the order it is built in, the author's rulings on the design attack, and the spike that measured the five behaviours it rests on (records pass 41)",
+      "description": "Source: .design/evo-auth-spec-review-19.md (main 5e37bb6a) and docs/spikes/nextjs.md, the spec author's design of 16 November 2026 for gap 8 of .design/competitor-gap-list.md, Next.js support, with the author's rulings on the design attack (section 12) and on the spike (section 13). Why: the owner's direction of 14 November 2026 (BRN-0103) is that Evo Auth competes with the established sign-in products and earns money; Evo Auth supported TanStack Start only, and Next.js is the first framework nearly every competitor lists, so a developer on Next.js could not use it. The design came from the author, who checked it against the code, npm and the Next.js documentation; the lead accepted it (DEC-0001). It is a new package, @evo-auth/nextjs, for the App Router on Next.js 16.4 and later, built in two steps, each a usable slice: first with the standalone server, then with Convex. React Router, the gap's second half, is review 22 and is not in these records. Three layers, and the later wins: sections 1 to 11 are the design; section 12 is the author's rulings on the fourteen points a reviewer found before anything was built; section 13 is the result of a spike and seven rulings on it. The records state the corrected fact only, naming the later section's point. The design attack (16 November 2026): a reviewer read the design as an attacker, as a developer installing the package and as its builder, against core, the TanStack example and the Next.js documentation and source (the canary branch, not the v16.4.6 tag), and raised fourteen points, two of them security holes: (1) a client-address recipe that took the leftmost X-Forwarded-For entry, which a client can set, so a forged value per request put every request to the sign-in, email-code and reset routes in a fresh rate-limit bucket; (2) getAuth built every read as a GET, which the origin rule passes, so a page on a sibling subdomain could post a form to an app's route handler and be read as the signed-in victim. The rest were breaks and losses (a client-side navigation never got the handshake; server actions could not throw; AuthRefresh as designed refreshed nothing on a sign-out in another tab; the matcher excluded /authors; proxyConfig made the proxy run on every path) and wrong facts (initialState is not a member of any state; export * fails in a client module; EvoAuthError does not exist; secrets read at the top level would fail a build run without the keys). The author checked each against main 1359bf02, found the reviewer right on all fourteen, ruled twelve as proposed or with a mechanism added, and changed two (points 5 and 14). The spike (section 13): the five framework behaviours the design rests on were measured before any records or build, on a scratch Next.js 16.4.6 App Router app in a VM on the Ubuntu server with Playwright in Chromium, Firefox and WebKit, and all five hold: the handshake during a client-side navigation (it travels in the RSC payload and costs one rotation in production), the client address (bare next start accepts a forged X-Forwarded-For, the custom server does not), the client entry (builds and renders under Turbopack and webpack), Back after a sign-out in another tab (no signed-in page shown) and server-only in the proxy's import chain. What the measurement changed: the React provider gains a signingOut member (S1: in WebKit, AuthRefresh's router.refresh() raced the provider's own location.assign in the tab that clicked Sign out and took it to the sign-in page instead of afterSignOutUrl); AuthRefresh strips the loop-guard marker the client-side handshake leaves in the address (S2); and the doubled handshake under next dev is accepted, with a note in the guide and no deduplication (S3). Rulings, each in the items that own it. Section 1 to 3, 12 and 13 on the package, its members and core's two additive changes (REQ-0216, ARC-0147, ARC-0148, ARC-0150). The proxy: the matcher literal, what it overwrites, proxyConfig dropped, the nonce (REQ-0217, ARC-0148). Reading the session: getAuth and requireAuth with the origin rule, the handshake for a client-side navigation, requireAuthForAction, the redirect and the marker's removal, secrets on first use (REQ-0218, ARC-0149, ARC-0150). The client: the named re-exports, AuthRefresh, useFreshSession, signingOut, initialState (REQ-0219, ARC-0151, REQ-0027, ARC-0017, ARC-0018). The client address (REQ-0220, ARC-0152, REQ-0045, ARC-0012). The state-change walk, with the doubled development handshake (REQ-0221). Examples, pages, the guide, supported versions and the browser suite (REQ-0222, ARC-0153). What stays out and where each unproven thing goes (REQ-0223, ARC-0154). The build order, two tasks (REQ-0224, IMP-0123, IMP-0124). Confidence: section 1 85%, section 2 80%, section 3 75%, section 4 75%, section 5 75%, section 7 70%, section 9 75%; section 12 74% overall (point 1 85%, 75% for the example and the order of its recipes; point 2 80%; point 3 70%; point 4 80%; point 5 70%; point 6 90%; point 7 90%; point 8 95%; point 9 80%; point 10 85%; point 11 95%; point 12 85%; point 13 85%; point 14 75%); section 13 85% overall (S1 85%, S2 80%, S3 85%, S4 90%, S5 95%, S6 85%, S7 90%). Complexity: Medium after the spike, confidence 85%; what holds it down is the cases step 1's own tests settle. Where review 19 meets an accepted sentence: REQ-0043 and ARC-0021 say a non-document request renders signed out with no handshake, which stands and which the new handshakeLocation member works with; ARC-0017 and ARC-0018 state the provider's snapshot and useAuth() without signingOut; ARC-0012 and REQ-0045 do not say what a Next app must do for a trustworthy address, and docs/proxy-and-client-address.md says Next has no recipe; REQ-0006 lists four packages.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109"
+      ],
+      "links": [
+        {
+          "id": "BRN-0103",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0103 r2: the owner's direction that Evo Auth competes with the established sign-in products; Next.js is the first framework they list (gap 8)."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md sections 1 to 13 and docs/spikes/nextjs.md (main 5e37bb6a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
         }
       ]
     }
