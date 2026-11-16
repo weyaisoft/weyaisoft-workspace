@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: MIT
 // The flow family 'secondFactor' (ARC-0115; review 16 sections 3, 4, 7 and 13 to 15): a user's authenticator and backup
 // codes, one row per (userId, kind) in secondFactors. A flow never seals, opens, matches or hashes: the route handler,
-// which alone holds the keys derived from EVO_AUTH_SECOND_FACTOR_KEY, gives storage the sealed secret, the step a code
-// matched and the keyed hashes of backup codes, and nothing else. Replay and single use are decided here, each in one
-// operation: acceptTotpStep refuses a step at or before the last one accepted and writes the new one, and
-// consumeBackupCode removes the hash it accepts, so two requests carrying one code cannot both pass.
+// which alone holds the keys derived from EVO_AUTH_SECOND_FACTOR_KEY (and its previous value while it is rotated), gives
+// storage sealed texts, the step a code matched and the stored text it matched, and nothing else. Replay and single use
+// are decided here, each in one operation: acceptTotpStep refuses a step at or before the last one accepted and writes
+// the new one, and consumeBackupCode removes the sealed code it accepts, so two requests carrying one code cannot both
+// pass. The text a route sends is one it has just read and matched a code against, so when it is no longer stored
+// another write changed the row in between, and the operation answers `changed` with nothing written (review 20 Q2);
+// `refused` stays for a replayed step, a missing or unconfirmed factor, a banned or deleted user and a pending secret over
+// an hour old. A reseal passed beside a step or a code is written only while the three sealed fields still equal what the
+// route read, and is dropped otherwise (Q8).
 //
-// - readSecondFactor gives the route handler the row, sealed secrets included, to open and match.
+// - readSecondFactor gives the route handler the row, sealed secrets and sealed codes included, to open and match.
+// - resealSecondFactor and readSecondFactorPage are the reseal's compare-and-set and page read (ARC-0145).
 // - startSecondFactor stores a new sealed secret: unconfirmed when the user has no confirmed authenticator (replacing an
 //   earlier unconfirmed one), or as the pending replacement of a confirmed one, which keeps working until the new one is
 //   confirmed (section 15 point 1). A session's start needs a recent verification and uses it up.
@@ -34,8 +40,12 @@ import type {
   ConsumeBackupCodeOutcome,
   RegenerateBackupCodesOutcome,
   RemoveSecondFactorOutcome,
+  ResealSecondFactorOutcome,
+  SecondFactorPage,
   SecondFactorRemover,
+  SecondFactorReseal,
   SecondFactorRow,
+  SecondFactorSealedTexts,
   SecondFactorStarter,
   SecondFactorView,
   StartSecondFactorOutcome,
@@ -64,10 +74,20 @@ const USER_ACCOUNTS_LIMIT = 100;
 
 /** A sealed secret: base64url text, as sealSecret writes it (74 characters for a 20-byte secret). */
 const SEALED = /^[A-Za-z0-9_-]{16,512}$/;
-/** A keyed hash: 32 bytes as 43 base64url characters. */
-const HASH = /^[A-Za-z0-9_-]{43}$/;
+/**
+ * A sealed backup code (ARC-0114, review 20 section 2): seal(key, "evo-auth backup code", base64url(SHA-256(code))), 12
+ * bytes of IV, 43 characters and 16 bytes of tag, exactly 95 base64url characters. The one pattern every list of codes
+ * taken is checked by (confirm, regenerate, a reseal's next and the set-up proof).
+ */
+export const SEALED_BACKUP_CODE = /^[A-Za-z0-9_-]{95}$/;
+/**
+ * The most rows one page read of secondFactors returns (ARC-0145; review 20 section 14 M3): under the 8,192 entries a
+ * Convex function may return in one array, so every adapter can give what the shared contract promises.
+ */
+export const SECOND_FACTOR_PAGE_LIMIT = 8_000;
 
 const REFUSED = Object.freeze({ outcome: "refused" } as const);
+const CHANGED = Object.freeze({ outcome: "changed" } as const);
 const NOT_LIVE = Object.freeze({ outcome: "not_live" } as const);
 const NOT_FOUND = Object.freeze({ outcome: "not_found" } as const);
 const REVERIFICATION_REQUIRED = Object.freeze({ outcome: "reverification_required" } as const);
@@ -88,8 +108,9 @@ function requireSealed(value: unknown, caller: string, name: string): string {
   return value;
 }
 
-function requireHash(value: unknown, caller: string, name: string): string {
-  if (typeof value !== "string" || !HASH.test(value)) throw fault(caller, name, "a keyed hash in base64url (43 characters)");
+/** A sealed backup code of exactly 95 base64url characters (SEALED_BACKUP_CODE). */
+export function requireSealedCode(value: unknown, caller: string, name: string): string {
+  if (typeof value !== "string" || !SEALED_BACKUP_CODE.test(value)) throw fault(caller, name, "a sealed backup code in base64url (95 characters)");
   return value;
 }
 
@@ -103,14 +124,79 @@ function requireBoolean(value: unknown, caller: string, name: string): boolean {
   return value;
 }
 
-/** Exactly BACKUP_CODE_HASH_COUNT distinct keyed hashes, copied by index so the list checked is the list stored. */
-function requireHashes(value: unknown, caller: string, name: string): string[] {
-  const rule = `a list of ${BACKUP_CODE_HASH_COUNT} distinct keyed hashes`;
+/** Exactly BACKUP_CODE_HASH_COUNT distinct sealed codes, copied by index so the list checked is the list stored. */
+export function requireSealedCodes(value: unknown, caller: string, name: string): string[] {
+  const rule = `a list of ${BACKUP_CODE_HASH_COUNT} distinct sealed backup codes`;
   if (!Array.isArray(value) || value.length !== BACKUP_CODE_HASH_COUNT) throw fault(caller, name, rule);
   const copy: string[] = [];
-  for (let i = 0; i < BACKUP_CODE_HASH_COUNT; i += 1) copy.push(requireHash(value[i], caller, name));
+  for (let i = 0; i < BACKUP_CODE_HASH_COUNT; i += 1) copy.push(requireSealedCode(value[i], caller, name));
   if (new Set(copy).size !== copy.length) throw fault(caller, name, rule);
   return copy;
+}
+
+/**
+ * A row's three sealed fields, each member read once and the list copied by index. `next` texts are written, so each of
+ * their codes must be a sealed code of 95 characters; `expected` texts are only compared, so any sealed text is taken.
+ */
+function readTexts(value: unknown, caller: string, name: string, written: boolean): SecondFactorSealedTexts {
+  if (value === null || typeof value !== "object") throw fault(caller, name, "{ secretSealed, pendingSecretSealed, backupCodeHashes }");
+  const source = value as Record<string, unknown>;
+  const secretSealed = requireSealed(source.secretSealed, caller, `${name}.secretSealed`);
+  const pending = source.pendingSecretSealed;
+  const pendingSecretSealed = pending === null ? null : requireSealed(pending, caller, `${name}.pendingSecretSealed`);
+  const codes = source.backupCodeHashes;
+  if (!Array.isArray(codes) || codes.length > BACKUP_CODE_HASH_COUNT) throw fault(caller, `${name}.backupCodeHashes`, `a list of at most ${BACKUP_CODE_HASH_COUNT} sealed codes`);
+  const copy: string[] = [];
+  for (let i = 0; i < codes.length; i += 1) {
+    copy.push(written ? requireSealedCode(codes[i], caller, `${name}.backupCodeHashes`) : requireSealed(codes[i], caller, `${name}.backupCodeHashes`));
+  }
+  return { secretSealed, pendingSecretSealed, backupCodeHashes: copy };
+}
+
+/**
+ * A reseal (review 20 Q8), or null: `expected` and `next` read, with as many codes in `next` as in `expected` and a
+ * pending secret in both or in neither, so `next` is `expected` value for value.
+ */
+function readReseal(value: unknown, caller: string): SecondFactorReseal | null {
+  if (value === null) return null;
+  if (typeof value !== "object") throw fault(caller, "reseal", "null or { expected, next }");
+  const source = value as Record<string, unknown>;
+  const expected = readTexts(source.expected, caller, "reseal.expected", false);
+  const next = readTexts(source.next, caller, "reseal.next", true);
+  if (expected.backupCodeHashes.length !== next.backupCodeHashes.length || (expected.pendingSecretSealed === null) !== (next.pendingSecretSealed === null)) {
+    throw fault(caller, "reseal.next", "the expected values, each sealed again");
+  }
+  return { expected, next };
+}
+
+/** The row's three sealed fields as stored. */
+function textsOf(row: SecondFactorDoc): SecondFactorSealedTexts {
+  return { secretSealed: row.secretSealed, pendingSecretSealed: row.pendingSecretSealed ?? null, backupCodeHashes: row.backupCodeHashes };
+}
+
+/** True while the row's three sealed fields still equal `expected`, exactly and in order (the reseal's condition). */
+function stillAsRead(row: SecondFactorDoc, expected: SecondFactorSealedTexts): boolean {
+  const stored = textsOf(row);
+  return (
+    stored.secretSealed === expected.secretSealed &&
+    stored.pendingSecretSealed === expected.pendingSecretSealed &&
+    stored.backupCodeHashes.length === expected.backupCodeHashes.length &&
+    stored.backupCodeHashes.every((code, index) => code === expected.backupCodeHashes[index])
+  );
+}
+
+/** The patch that writes `next` over the three sealed fields. */
+function resealPatch(next: SecondFactorSealedTexts): { secretSealed: string; pendingSecretSealed: string | undefined; backupCodeHashes: string[] } {
+  return { secretSealed: next.secretSealed, pendingSecretSealed: next.pendingSecretSealed ?? undefined, backupCodeHashes: [...next.backupCodeHashes] };
+}
+
+/** The index of the stored entry whose text is `sealedCode`, every entry compared whichever matches; -1 for none. */
+function indexOfCode(stored: readonly string[], sealedCode: string): number {
+  let found = -1;
+  stored.forEach((each, index) => {
+    if (sameHash(each, sealedCode) && found < 0) found = index;
+  });
+  return found;
 }
 
 /** True for a user who may sign in: the row exists and is neither banned nor deleted. */
@@ -227,6 +313,7 @@ export async function readSecondFactor(tx: Transaction, userId: string): Promise
     confirmed: row.confirmedAt !== undefined,
     lastUsedStep: row.lastUsedStep,
     backupCodesRemaining: row.backupCodeHashes.length,
+    backupCodeHashes: [...row.backupCodeHashes],
     createdAt: row.createdAt,
     ...(row.confirmedAt === undefined ? {} : { confirmedAt: row.confirmedAt }),
     ...(row.pendingSecretSealed === undefined ? {} : { pendingSecretSealed: row.pendingSecretSealed }),
@@ -289,32 +376,38 @@ export async function startSecondFactor(tx: Transaction, starter: SecondFactorSt
 }
 
 /**
- * Confirms the waiting secret (ARC-0115; review 16 section 14 point 17, section 15 point 1), as one operation:
- * 1. Argument checks; a fault is a TypeError naming the argument. `backupCodeHashes` is the ten hashes for a first
+ * Confirms the waiting secret (ARC-0115; review 16 section 14 point 17, section 15 point 1; review 20 Q2, Q9 and section
+ * 11 R1), as one operation. `matchedSealed` is the stored text the route matched the code against; `currentSealed` is
+ * that secret sealed under the current key (the same text when it was already under it), which is what is stored.
+ * 1. Argument checks; a fault is a TypeError naming the argument. `backupCodes` is the ten sealed codes for a first
  *    confirmation and null for a replacement.
  * 2. A missing, banned or deleted user, or no row: `refused`.
- * 3. An unconfirmed row: `secretSealed` must be its secret (a later start replaced it otherwise), made no more than an
- *    hour ago, and the hashes given. Then confirmedAt is now, lastUsedStep the step the code matched and the hashes
- *    stored; second_factor_enabled is recorded and, with `notify`, its notice started: `enabled`.
- * 4. A confirmed row: `secretSealed` must be its pending replacement, started no more than an hour ago, and no hashes
- *    given. Then it becomes the working secret, the pending pair is cleared and lastUsedStep is the step the code
+ * 3. An unconfirmed row: backup codes must be given (`refused`); its secret must still be `matchedSealed` (`changed`
+ *    otherwise: a later start or a reseal replaced it), made no more than an hour ago (`refused`). Then secretSealed is
+ *    `currentSealed`, confirmedAt is now, lastUsedStep the step the code matched and the codes stored;
+ *    second_factor_enabled is recorded and, with `notify`, its notice started: `enabled`.
+ * 4. A confirmed row: no backup codes may be given (`refused`); its pending replacement must still be `matchedSealed`
+ *    (`changed` otherwise, a second confirm of one secret included), started no more than an hour ago (`refused`). Then
+ *    `currentSealed` becomes the working secret, the pending pair is cleared and lastUsedStep is the step the code
  *    matched; confirmedAt (enabledAt) and the backup codes stay; second_factor_replaced is recorded and, with `notify`,
  *    second_factor_changed's notice for a replaced authenticator started: `replaced`.
- * 5. Anything else is `refused`, with nothing written; so a second confirm of one secret is refused.
+ * Nothing is written on `changed` or `refused`.
  */
 export async function confirmSecondFactor(
   tx: Transaction,
   userId: string,
-  secretSealed: string,
+  matchedSealed: string,
+  currentSealed: string,
   step: number,
-  backupCodeHashes: readonly string[] | null,
+  backupCodes: readonly string[] | null,
   notify: boolean,
 ): Promise<ConfirmSecondFactorOutcome> {
   const caller = "confirmSecondFactor";
   const id = requireString(userId, caller, "userId");
-  const sealed = requireSealed(secretSealed, caller, "secretSealed");
+  const matchedText = requireSealed(matchedSealed, caller, "matchedSealed");
+  const stored = requireSealed(currentSealed, caller, "currentSealed");
   const matched = requireStep(step, caller);
-  const hashes = backupCodeHashes === null ? null : requireHashes(backupCodeHashes, caller, "backupCodeHashes");
+  const codes = backupCodes === null ? null : requireSealedCodes(backupCodes, caller, "backupCodes");
   const sends = requireBoolean(notify, caller, "notify");
   const user = await tx.get("users", id);
   if (!usable(user)) return REFUSED;
@@ -322,14 +415,18 @@ export async function confirmSecondFactor(
   if (row === undefined) return REFUSED;
   const now = tx.now();
   if (row.confirmedAt === undefined) {
-    if (hashes === null || row.secretSealed !== sealed || !stillPending(row.createdAt, now)) return REFUSED;
-    await tx.patch("secondFactors", row._id, { confirmedAt: now, lastUsedStep: matched, backupCodeHashes: hashes });
+    if (codes === null) return REFUSED;
+    if (row.secretSealed !== matchedText) return CHANGED;
+    if (!stillPending(row.createdAt, now)) return REFUSED;
+    await tx.patch("secondFactors", row._id, { secretSealed: stored, confirmedAt: now, lastUsedStep: matched, backupCodeHashes: codes });
     await recordEvent(tx, { type: "second_factor_enabled", userId: user._id });
     if (sends) await startNotice(tx, user._id, "second_factor_enabled");
     return { outcome: "enabled" };
   }
-  if (hashes !== null || row.pendingSecretSealed !== sealed || !stillPending(row.pendingCreatedAt, now)) return REFUSED;
-  await tx.patch("secondFactors", row._id, { secretSealed: sealed, lastUsedStep: matched, pendingSecretSealed: undefined, pendingCreatedAt: undefined });
+  if (codes !== null) return REFUSED;
+  if (row.pendingSecretSealed !== matchedText) return CHANGED;
+  if (!stillPending(row.pendingCreatedAt, now)) return REFUSED;
+  await tx.patch("secondFactors", row._id, { secretSealed: stored, lastUsedStep: matched, pendingSecretSealed: undefined, pendingCreatedAt: undefined });
   await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "second_factor_replaced", userId: user._id });
   if (sends) await startNotice(tx, user._id, "authenticator_replaced");
@@ -337,47 +434,59 @@ export async function confirmSecondFactor(
 }
 
 /**
- * Accepts the step an authenticator code matched (ARC-0112, ARC-0115), as one operation, so a replayed code and two
- * requests carrying one code are refused: the row must be confirmed and still hold `secretSealed` (the secret the code was
- * matched against, so a replacement confirmed in between refuses it), and `step` must be later than lastUsedStep, which
- * becomes `step`. Anything else is `refused`, with nothing written.
+ * Accepts the step an authenticator code matched (ARC-0112, ARC-0115; review 20 Q2, Q8 and section 11 R1), as one
+ * operation, so a replayed code and two requests carrying one code are refused:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. No row, or an unconfirmed one: `refused`.
+ * 3. The working secret is no longer `matchedSealed`, the text the route matched the code against (a replacement or a
+ *    reseal in between): `changed`.
+ * 4. `step` at or before lastUsedStep: `refused`.
+ * 5. lastUsedStep becomes `step`; in the same write the reseal's `next` replaces the three sealed fields while they all
+ *    still equal its `expected`, and is dropped otherwise, the step passing either way: `accepted`.
+ * Nothing is written on `changed` or `refused`.
  */
-export async function acceptTotpStep(tx: Transaction, userId: string, secretSealed: string, step: number): Promise<AcceptTotpStepOutcome> {
+export async function acceptTotpStep(tx: Transaction, userId: string, matchedSealed: string, step: number, reseal: SecondFactorReseal | null): Promise<AcceptTotpStepOutcome> {
   const caller = "acceptTotpStep";
   const id = requireString(userId, caller, "userId");
-  const sealed = requireSealed(secretSealed, caller, "secretSealed");
+  const sealed = requireSealed(matchedSealed, caller, "matchedSealed");
   const matched = requireStep(step, caller);
+  const again = readReseal(reseal, caller);
   const row = await factorOf(tx, id);
-  if (row === undefined || row.confirmedAt === undefined || row.secretSealed !== sealed) return REFUSED;
+  if (row === undefined || row.confirmedAt === undefined) return REFUSED;
+  if (row.secretSealed !== sealed) return CHANGED;
   if (row.lastUsedStep !== null && matched <= row.lastUsedStep) return REFUSED;
-  await tx.patch("secondFactors", row._id, { lastUsedStep: matched });
+  const resealed = again !== null && stillAsRead(row, again.expected) ? resealPatch(again.next) : {};
+  await tx.patch("secondFactors", row._id, { ...resealed, lastUsedStep: matched });
   return { outcome: "accepted" };
 }
 
 /**
- * Uses up one backup code (ARC-0114, ARC-0115; review 16 section 13 point 21, section 15 point 5), as one operation, so
- * of two requests with one code exactly one passes: for a usable user with a confirmed authenticator whose list holds
- * `hash`, the hash is removed, backup_code_used is recorded and, with `notify`, its notice is started carrying the number
- * of codes left now: `used`. Anything else is `refused`, with nothing written. The same at the second step and when
- * confirming identity.
+ * Uses up one backup code (ARC-0114, ARC-0115; review 16 section 13 point 21, section 15 point 5; review 20 Q2 and Q8), as
+ * one operation, so of two requests with one code exactly one passes:
+ * 1. Argument checks; a fault is a TypeError naming the argument.
+ * 2. A missing, banned or deleted user, or no confirmed authenticator: `refused`.
+ * 3. `matchedSealedCode`, the stored sealed code the route matched, is no longer in the list (used in another tab, or
+ *    resealed): `changed`. Every stored entry is compared, whichever matches.
+ * 4. The entry is removed; while the three sealed fields all still equal the reseal's `expected`, its `next` is written
+ *    instead, less the same entry, and the reseal is dropped otherwise. backup_code_used is recorded and, with `notify`,
+ *    its notice is started carrying the number of codes left now: `used`.
+ * Nothing is written on `changed` or `refused`. The same at the second step and when confirming identity.
  */
-export async function consumeBackupCode(tx: Transaction, userId: string, hash: string, notify: boolean): Promise<ConsumeBackupCodeOutcome> {
+export async function consumeBackupCode(tx: Transaction, userId: string, matchedSealedCode: string, notify: boolean, reseal: SecondFactorReseal | null): Promise<ConsumeBackupCodeOutcome> {
   const caller = "consumeBackupCode";
   const id = requireString(userId, caller, "userId");
-  const given = requireHash(hash, caller, "hash");
+  const given = requireSealed(matchedSealedCode, caller, "matchedSealedCode");
   const sends = requireBoolean(notify, caller, "notify");
+  const again = readReseal(reseal, caller);
   const user = await tx.get("users", id);
   if (!usable(user)) return REFUSED;
   const row = await factorOf(tx, user._id);
   if (row === undefined || row.confirmedAt === undefined) return REFUSED;
-  // Every stored hash is compared, whichever matches.
-  let found = -1;
-  row.backupCodeHashes.forEach((stored, index) => {
-    if (sameHash(stored, given)) found = index;
-  });
-  if (found < 0) return REFUSED;
-  const left = row.backupCodeHashes.filter((_, index) => index !== found);
-  await tx.patch("secondFactors", row._id, { backupCodeHashes: left });
+  const found = indexOfCode(row.backupCodeHashes, given);
+  if (found < 0) return CHANGED;
+  const resealed = again !== null && stillAsRead(row, again.expected) ? resealPatch(again.next) : null;
+  const left = (resealed?.backupCodeHashes ?? row.backupCodeHashes).filter((_, index) => index !== found);
+  await tx.patch("secondFactors", row._id, { ...resealed, backupCodeHashes: left });
   await recordEvent(tx, { type: "backup_code_used", userId: user._id });
   if (sends) await startNotice(tx, user._id, "backup_code_used", left.length);
   return { outcome: "used", remaining: left.length };
@@ -401,7 +510,7 @@ export async function regenerateBackupCodes(
 ): Promise<RegenerateBackupCodesOutcome> {
   const caller = "regenerateBackupCodes";
   const id = requireString(sessionId, caller, "sessionId");
-  const fresh = requireHashes(hashes, caller, "hashes");
+  const fresh = requireSealedCodes(hashes, caller, "hashes");
   const maxAge = requireMaxAge(maxAgeSeconds, caller);
   const sends = requireBoolean(notify, caller, "notify");
   const live = await liveSession(tx, id);
@@ -467,6 +576,60 @@ export async function removeSecondFactor(tx: Transaction, remover: SecondFactorR
   await revokeForRemovedCredential(tx, userId, spared, actorUserId);
   await recordEvent(tx, { type: "second_factor_removed", userId }, actorUserId);
   return { outcome: "removed" };
+}
+
+/**
+ * The reseal's compare-and-set (ARC-0115, ARC-0145; review 20 section 2 as section 10 replaces it), as one operation: the
+ * user's row of `kind` is read, and while its secretSealed, pendingSecretSealed and backupCodeHashes all still equal
+ * `expected`, exactly and in order, `next` is written over them: `resealed`. Otherwise, a missing row included, nothing is
+ * written: `changed`, so a reseal never brings back a backup code used in between nor undoes a replacement. Nothing is
+ * opened or sealed here, and nothing else on the row changes.
+ */
+export async function resealSecondFactor(
+  tx: Transaction,
+  userId: string,
+  kind: string,
+  expected: SecondFactorSealedTexts,
+  next: SecondFactorSealedTexts,
+): Promise<ResealSecondFactorOutcome> {
+  const caller = "resealSecondFactor";
+  const id = requireString(userId, caller, "userId");
+  if (kind !== SECOND_FACTOR_KIND) throw fault(caller, "kind", SECOND_FACTOR_KIND);
+  const reseal = readReseal({ expected, next }, caller) as SecondFactorReseal;
+  const row = await factorOf(tx, id);
+  if (row === undefined || !stillAsRead(row, reseal.expected)) return CHANGED;
+  await tx.patch("secondFactors", row._id, resealPatch(reseal.next));
+  return { outcome: "resealed" };
+}
+
+/** The cursor of a page read: the last row's creation time and id, so a cursor row deleted in between costs nothing. */
+function pageCursor(row: SecondFactorDoc): string {
+  return `${row._creationTime}|${row._id}`;
+}
+
+/**
+ * The reseal's page read (ARC-0145): at most `limit` secondFactors rows in creation order after the cursor `after` (null
+ * for the first page), each with its user, its kind and its three sealed fields, and the cursor of the next page or null
+ * after the last. When the cursor's row was deleted in between, the page starts at its creation time, so a row is
+ * never skipped (one created at the same moment may be read twice, which a reseal makes no change for). Read only.
+ */
+export async function readSecondFactorPage(tx: Transaction, after: string | null, limit: number): Promise<SecondFactorPage> {
+  const caller = "readSecondFactorPage";
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > SECOND_FACTOR_PAGE_LIMIT) throw fault(caller, "limit", `a whole number from 1 to ${SECOND_FACTOR_PAGE_LIMIT}`);
+  let range: { limit: number; after?: string; gte?: number } = { limit: limit + 1 };
+  if (after !== null) {
+    const parts = typeof after === "string" ? /^(\d+(?:\.\d+)?)\|(.+)$/.exec(after) : null;
+    if (parts === null) throw fault(caller, "after", "null or the next cursor of an earlier page");
+    const cursorRow = await tx.get("secondFactors", parts[2] as string);
+    range = cursorRow === null ? { gte: Number(parts[1]), limit: limit + 1 } : { after: cursorRow._id, limit: limit + 1 };
+  }
+  const found = await tx.query("secondFactors", "by_creationTime", range);
+  const rows = found.slice(0, limit);
+  const last = rows[rows.length - 1];
+  return {
+    rows: rows.map((row) => ({ userId: row.userId, kind: row.kind, ...textsOf(row), backupCodeHashes: [...row.backupCodeHashes] })),
+    next: found.length > limit && last !== undefined ? pageCursor(last) : null,
+  };
 }
 
 /**

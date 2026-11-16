@@ -60,6 +60,7 @@ import { type AuthSecrets, SecretsError, fromEnv, providerCredentialIssues, prov
 const PROXY_SECRET_VARIABLE = "EVO_AUTH_PROXY_SECRET";
 const PASSWORD_PEPPER_VARIABLE = "EVO_AUTH_PASSWORD_PEPPER";
 const SECOND_FACTOR_KEY_VARIABLE = "EVO_AUTH_SECOND_FACTOR_KEY";
+const SECOND_FACTOR_PREVIOUS_KEY_VARIABLE = "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS";
 const [PROXY_MODE, CONNECTION_MODE, CONVEX_DEV_MODE] = CLIENT_ADDRESS_MODES;
 
 /** How long check waits for the published JWKS before reporting it unreachable. */
@@ -612,6 +613,11 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   if (config?.secondFactor.enabled === true && !values.has(SECOND_FACTOR_KEY_VARIABLE)) {
     report.problem({ subject: SECOND_FACTOR_KEY_VARIABLE, problem: "is not set, and the config turns on secondFactor.enabled; evo-auth init generates it" });
   }
+  // While the second-factor key is being replaced (REQ-0210, ARC-0111): a warning naming the variable and never a value,
+  // which leaves the exit code as it was. The env file cannot say how many rows are still under the old key; the reseal does.
+  if (values.has(SECOND_FACTOR_PREVIOUS_KEY_VARIABLE)) {
+    report.note(previousKeyWarning(values.get(SECOND_FACTOR_PREVIOUS_KEY_VARIABLE) === values.get(SECOND_FACTOR_KEY_VARIABLE)));
+  }
   if (secrets !== null) report.note("Every variable the auth deployment reads is set and well formed.");
 
   report.heading("Keys");
@@ -734,4 +740,14 @@ export async function check(io: CliIo, args: readonly string[]): Promise<number>
   }
   io.out(`check found ${report.problems} problem${report.problems === 1 ? "" : "s"}.`);
   return 1;
+}
+
+/**
+ * The warning both checks print while EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is set (REQ-0210; review 20 section 11 R4): the
+ * variable named and never a value. Equal to the key is the first step of a rotation, worded so.
+ */
+export function previousKeyWarning(equalToKey: boolean): string {
+  return equalToKey
+    ? `WARNING: ${SECOND_FACTOR_PREVIOUS_KEY_VARIABLE} is set to the same value as ${SECOND_FACTOR_KEY_VARIABLE}: a rotation has started. Set ${SECOND_FACTOR_KEY_VARIABLE} to a new value, run the reseal until it reports 0 and 0, then remove ${SECOND_FACTOR_PREVIOUS_KEY_VARIABLE}.`
+    : `WARNING: ${SECOND_FACTOR_PREVIOUS_KEY_VARIABLE} is set: the second-factor key is being replaced. Run the reseal until it reports 0 and 0, then remove ${SECOND_FACTOR_PREVIOUS_KEY_VARIABLE}.`;
 }

@@ -209,6 +209,33 @@ describe("fromEnv with a complete environment", () => {
     expectRefused(() => fromEnv(sameAsPepper, "auth"), [KEY], sameAsPepper);
   });
 
+  it("reads the previous second-factor key with the key's rules, accepts it equal to the key, and refuses it equal to the master secret or the pepper by name (TST-0226)", () => {
+    const KEY = "EVO_AUTH_SECOND_FACTOR_KEY";
+    const PREVIOUS = "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS";
+    expect(fromEnv(complete, "auth").secondFactorPreviousKey()).toBeNull();
+    const key = base64urlEncode(new Uint8Array(32).fill(0x5f));
+    const previous = base64urlEncode(new Uint8Array(32).fill(0x61));
+    const secrets = fromEnv(envWith({ [KEY]: key, [PREVIOUS]: previous }), "auth");
+    const first = secrets.secondFactorPreviousKey();
+    expect(first).toEqual(new Uint8Array(32).fill(0x61));
+    first?.fill(0);
+    expect(secrets.secondFactorPreviousKey()).toEqual(new Uint8Array(32).fill(0x61));
+    expect(secrets.secondFactorPreviousKey()).not.toBe(secrets.secondFactorPreviousKey());
+    // Equal to the current key: accepted, the first step of a rotation.
+    expect(fromEnv(envWith({ [KEY]: key, [PREVIOUS]: key }), "auth").secondFactorPreviousKey()).toEqual(new Uint8Array(32).fill(0x5f));
+    // Without the key: the previous key is still read; createAuth asks for neither while the setting is off.
+    expect(fromEnv(envWith({ [PREVIOUS]: previous }), "auth").secondFactorPreviousKey()).toEqual(new Uint8Array(32).fill(0x61));
+    for (const bad of ["not base64url!", base64urlEncode(new Uint8Array(31).fill(0x61)), `${previous}=`, ""]) {
+      const env = envWith({ [KEY]: key, [PREVIOUS]: bad });
+      expectRefused(() => fromEnv(env, "auth"), [PREVIOUS], env);
+    }
+    const sameAsMaster = envWith({ [KEY]: key, [PREVIOUS]: complete[MASTER] as string });
+    expectRefused(() => fromEnv(sameAsMaster, "auth"), [PREVIOUS], sameAsMaster);
+    const pepper = base64urlEncode(new Uint8Array(32).fill(0x2a));
+    const sameAsPepper = envWith({ EVO_AUTH_PASSWORD_PEPPER: pepper, [KEY]: key, [PREVIOUS]: pepper });
+    expectRefused(() => fromEnv(sameAsPepper, "auth"), [PREVIOUS], sameAsPepper);
+  });
+
   it("roles render and proxy require only their own variable", () => {
     expect(isRenderSecrets(fromEnv({ [PUBLIC]: complete[PUBLIC] }, "render"))).toBe(true);
     expect(isProxySecrets(fromEnv({ [PROXY]: complete[PROXY] }, "proxy"))).toBe(true);

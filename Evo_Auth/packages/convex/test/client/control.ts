@@ -17,7 +17,9 @@ export const control: {
   mail: EmailMessage[];
   /** The config the app's email job action runs with: the case's, set by createWorld. */
   emailConfig: AuthConfig | null;
-} = { throwIn: null, api: null, config: null, mail: [], emailConfig: null };
+  /** Every component call the app's reseal action made, with its argument object and its answer, oldest first. */
+  resealCalls: { kind: "query" | "mutation"; args: Record<string, unknown>; answer: unknown }[];
+} = { throwIn: null, api: null, config: null, mail: [], emailConfig: null, resealCalls: [] };
 
 export function resetControl(): void {
   control.throwIn = null;
@@ -25,4 +27,5 @@ export function resetControl(): void {
   control.config = null;
   control.mail = [];
   control.emailConfig = null;
+  control.resealCalls = [];
 }

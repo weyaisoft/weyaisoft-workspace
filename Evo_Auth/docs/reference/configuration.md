@@ -648,8 +648,15 @@ Every variable appears once, in the order the definition lists it.
 
 - Read by: `auth` (not required)
 - Holds a secret: yes
-- Purpose: The key every authenticator secret is sealed under and every backup code is hashed with, through HKDF labels of its own. Required while `secondFactor.enabled` is true; createAuth refuses to start without it, and with the setting off nothing reads it. It is its own variable, not derived from EVO_AUTH_SECRET, so replacing the master secret does not lock anyone out. Replacing this key makes every stored authenticator secret unreadable: every user then sets up their authenticator again.
+- Purpose: The key every authenticator secret and every backup code is sealed under, through an HKDF label of its own. Required while `secondFactor.enabled` is true; createAuth refuses to start without it, and with the setting off nothing reads it. It is its own variable, not derived from EVO_AUTH_SECRET, so replacing the master secret does not lock anyone out. To replace this key without locking anyone out, set EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS to its old value first and run the reseal (docs/rotating-secrets.md).
 - Strength rule: base64url text without padding that decodes to at least 32 bytes, the rule of EVO_AUTH_SECRET, and it must differ from EVO_AUTH_SECRET and from EVO_AUTH_PASSWORD_PEPPER; generate 32 random bytes
+
+### `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS`
+
+- Read by: `auth` (not required)
+- Holds a secret: yes
+- Purpose: The second-factor key being replaced, set only while the key is rotated: authenticator secrets and backup codes sealed under it still open, each successful use moves that user's values to EVO_AUTH_SECOND_FACTOR_KEY, and the reseal moves the rest. Read only while `secondFactor.enabled` is true, and by the reseal whatever the setting. Remove it once the reseal reports 0 and 0; `evo-auth check` and `evo-auth-server check` warn while it is set.
+- Strength rule: the rule of EVO_AUTH_SECOND_FACTOR_KEY: base64url text without padding that decodes to at least 32 bytes, different from EVO_AUTH_SECRET and from EVO_AUTH_PASSWORD_PEPPER; it may equal EVO_AUTH_SECOND_FACTOR_KEY while the rotation starts
 
 ### `EVO_AUTH_SIGNING_KEY`
 

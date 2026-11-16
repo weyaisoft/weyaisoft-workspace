@@ -100,6 +100,7 @@ Every name and rule is on the [generated reference](reference/configuration.md#e
 | `EVO_AUTH_PROXY_SECRET` | yes, unless `cookies.devMode` is on | yes |
 | `EVO_AUTH_PASSWORD_PEPPER` | yes, while `emailAuth.password` is on (the example has it on) | no |
 | `EVO_AUTH_SECOND_FACTOR_KEY` | yes, while `secondFactor.enabled` is on | no |
+| `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` | optional: only during a rotation; see [Rotating secrets](rotating-secrets.md#replacing-evo_auth_second_factor_key) | no |
 
 Values come from `evo-auth init` (the master secret, the password pepper and the second-factor key) and `evo-auth keys generate` (the two key variables), both into `.env.local`. The proxy secret is not made by a command; see [Rotating secrets](rotating-secrets.md#making-a-secret).
 
@@ -287,6 +288,19 @@ registerRoutes(http, components.evoauth, { config: authConfig, emailJob: interna
 `registerRoutes` refuses to run without `emailJob` while any of `emailAuth.code`, `emailAuth.link`, `emailAuth.password` or `passkeys.signUp` is on, even when only `emailAuth.password` is on. The error names `emailJob` and every one of those settings that is on. It is needed while `secondFactor.enabled` is on and `email.sender` is set too, because the second-factor notices are sent by it (see [Two-step sign-in](second-factor.md#the-notices)).
 
 A scheduled action on Convex runs at most once, so a storage failure inside the email job loses that one message and the person presses "Send a new code". That is an accepted limit of this adapter. Your sender action cannot be cancelled: it is passed `deadline`, the time in milliseconds since the epoch at which Evo Auth stops waiting, to set its own request timeout. The sender, the messages and the rest of the limits are on [Email](email.md#on-convex).
+
+The second-factor reseal is an action of yours too, exported beside the email job. It is run with `npx convex run auth:secondFactorReseal` only while `EVO_AUTH_SECOND_FACTOR_KEY` is being replaced; see [Rotating secrets](rotating-secrets.md#the-reseal).
+
+```ts mount=convex
+import { createEmailJob, createSecondFactorReseal } from "@evo-auth/convex";
+import { validateConfig } from "@evo-auth/core";
+import { components } from "./_generated/api.js";
+
+const config = validateConfig({ publicUrl: "https://app.example.com/auth" });
+
+export const emailJob = createEmailJob(components.evoauth, { config });
+export const secondFactorReseal = createSecondFactorReseal(components.evoauth, { config });
+```
 
 ## Signing in by email in the example
 

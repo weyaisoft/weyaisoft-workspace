@@ -414,7 +414,7 @@ describe(".env.example", () => {
     // The skeleton configures GitHub, so both of its credentials are required.
     expect(active).toEqual([`${MASTER}=`, `${SIGNING}=`, `${PUBLIC}=`, `${GITHUB.clientId}=`, `${GITHUB.clientSecret}=`]);
     const commentedNames = commented.map((l) => l.slice(2, -1));
-    expect(commentedNames).toEqual([PROXY, "EVO_AUTH_PASSWORD_PEPPER", "EVO_AUTH_SECOND_FACTOR_KEY"]);
+    expect(commentedNames).toEqual([PROXY, "EVO_AUTH_PASSWORD_PEPPER", "EVO_AUTH_SECOND_FACTOR_KEY", "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS"]);
     expect(new Set([...active.map((l) => l.slice(0, -1)), ...commentedNames])).toEqual(definedNames);
   });
 

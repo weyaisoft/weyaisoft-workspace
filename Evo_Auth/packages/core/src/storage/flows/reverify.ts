@@ -27,6 +27,7 @@ import type {
   ReverifyWithPasskeyOutcome,
   ReverifyWithSecondFactorOutcome,
   SecondFactorProof,
+  SecondFactorReseal,
 } from "../operations.js";
 import type { SessionDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
@@ -251,17 +252,20 @@ function readSecondFactorProof(proof: unknown, caller: string): SecondFactorProo
   if (proof === null || typeof proof !== "object") throw new TypeError(`${caller}: proof must be an object`);
   const source = proof as Record<string, unknown>;
   const method: unknown = source.method;
+  // The reseal is checked by acceptTotpStep or consumeBackupCode; here it is only taken as null or an object.
+  const reseal: unknown = source.reseal ?? null;
+  if (reseal !== null && typeof reseal !== "object") throw new TypeError(`${caller}: proof.reseal must be null or { expected, next }`);
   if (method === "authenticator") {
-    const secretSealed: unknown = source.secretSealed;
+    const matchedSealed: unknown = source.matchedSealed;
     const step: unknown = source.step;
-    requireNonEmptyString(secretSealed, caller, "proof.secretSealed");
+    requireNonEmptyString(matchedSealed, caller, "proof.matchedSealed");
     if (typeof step !== "number" || !Number.isSafeInteger(step) || step < 0) throw new TypeError(`${caller}: proof.step must be a whole number of 0 or more`);
-    return { method, secretSealed, step };
+    return { method, matchedSealed, step, reseal: reseal as SecondFactorReseal | null };
   }
   if (method === "backup_code") {
-    const hash: unknown = source.hash;
-    requireNonEmptyString(hash, caller, "proof.hash");
-    return { method, hash };
+    const matchedSealedCode: unknown = source.matchedSealedCode;
+    requireNonEmptyString(matchedSealedCode, caller, "proof.matchedSealedCode");
+    return { method, matchedSealedCode, reseal: reseal as SecondFactorReseal | null };
   }
   throw new TypeError(`${caller}: proof.method must be authenticator or backup_code`);
 }
@@ -273,7 +277,9 @@ function readSecondFactorProof(proof: unknown, caller: string): SecondFactorProo
  * 2. The session by its id and its user; a missing session, or one sessionIsLive refuses, is `refused`.
  * 3. The proof for the session's user: the authenticator's step through acceptTotpStep, which takes a step of the
  *    confirmed secret once and never an earlier one, or the backup code through consumeBackupCode, which uses it up,
- *    records backup_code_used and, when `notify` is true, starts its notice. A refusal of either is `refused`.
+ *    records backup_code_used and, when `notify` is true, starts its notice; either writes the proof's reseal while the
+ *    row is as the route read it (review 20 Q8). `changed` from either (the matched text is no longer stored, review 20
+ *    Q2) is `changed`, nothing written, and the route reads again and retries once; a refusal of either is `refused`.
  * 4. The session is stamped through the same write reverify makes.
  * Every answer but `reverified` writes nothing, so a code that confirms identity is single use exactly as at sign-in.
  */
@@ -287,9 +293,10 @@ export async function reverifyWithSecondFactor(tx: Transaction, sessionId: strin
   if (session === null) return REFUSED;
   const used =
     given.method === "authenticator"
-      ? (await acceptTotpStep(tx, session.userId, given.secretSealed, given.step)).outcome === "accepted"
-      : (await consumeBackupCode(tx, session.userId, given.hash, notify)).outcome === "used";
-  if (!used) return REFUSED;
+      ? (await acceptTotpStep(tx, session.userId, given.matchedSealed, given.step, given.reseal)).outcome
+      : (await consumeBackupCode(tx, session.userId, given.matchedSealedCode, notify, given.reseal)).outcome;
+  if (used === "changed") return { outcome: "changed" };
+  if (used !== "accepted" && used !== "used") return REFUSED;
   await stampReverified(tx, session, now);
   return { outcome: "reverified" };
 }
