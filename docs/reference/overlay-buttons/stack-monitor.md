@@ -84,6 +84,7 @@ Still not built:
 - Service Restart and Unload (both asked first) and per-service status (status tool or path): HUD service records have
   no restart, unload or status fields yet; the Services panel work (feat/services) owns them.
 - Stray processes card and its Check action.
-- Linked hosts card, the status strip and host bars (REQ-0033), and `monitor-strip`.
+- The status strip and host bars (REQ-0033), and `monitor-strip`. (The Linked hosts card is built with linked hosts,
+  [linked-hosts.md](linked-hosts.md).)
 - The `monitor-cards` setting rows (shown, tab, order per card): cards are records under their tab, each with its own
   `card_shown` setting, but no Settings row edits them yet.
