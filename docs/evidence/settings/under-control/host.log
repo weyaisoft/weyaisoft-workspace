@@ -1,0 +1,31 @@
+19:31:07 at start: hud.programs.icons: done {'icons': 0}
+19:31:07 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+19:31:07 hud.ask: window 0x10292 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:31:07 hud.notifications: window 0x102a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:31:07 hud.control: window 0x102aa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:31:07 hud.programs: window 0x102b2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:31:07 hud.test: window 0x102ba blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:31:07 hud.test.ct: window 0x102c2 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+19:31:10 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x10236
+19:31:10 hud.test: shown at [90, 270, 447, 72]; foreground 0x10236
+19:31:10 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x10236
+19:31:10 hud.programs: shown at [490, 638, 300, 66]; foreground 0x10236
+19:31:10 hud.control: shown at [494, 18, 768, 66]; foreground 0x10236
+19:31:10 raw mouse input on
+19:31:41 hud.control: pressed hud.control.settings: done
+19:31:41 hud.settings: window 0x10330 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:31:42 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x10236
+19:31:56 hud.settings: page focus without the foreground (0x10236); blurred
+19:31:57 hud.settings: resized to {'width': 536, 'height': 271}
+19:32:10 hud.control: pressed hud.control.settings: done
+19:32:13 hud.control: pressed hud.control.edit: done
+19:32:27 hud.control: moved by -420,0; anchor top, offsets now -121,44
+19:32:47 hud.control: pressed hud.control.edit: done
+19:33:00 hud.control: pressed hud.control.settings: done
+19:33:00 hud.settings: shown again at [56, 144, 804, 406]
+19:33:17 hud.control: pressed hud.control.settings: done
+19:33:21 hud.control: pressed hud.control.edit: done
+19:33:35 hud.control: moved by 438,608; anchor bottom_right, offsets now 0,0
+19:33:47 hud.control: pressed hud.control.edit: done
+19:34:00 hud.control: pressed hud.control.settings: done
+19:34:00 hud.settings: shown again at [476, 256, 804, 406]

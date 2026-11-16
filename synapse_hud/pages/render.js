@@ -375,7 +375,10 @@
     order.forEach(function (i) {
       var c = frames[i], p = tile.frames[i].place || {}, dock = c.querySelector(":scope > .dock") || c, w = dock.offsetWidth, h = dock.offsetHeight;
       var a = p.anchor || "top_left", x = 0, y = 0, b = p.beside && at[p.beside.dock];
-      if (b) {
+      if (b && p.beside.direction === "column") {  // Below that dock, above it when it is anchored at the bottom.
+        x = /right/.test(b.a) ? b.x + b.w - w : /left/.test(b.a) ? b.x : b.x + (b.w - w) / 2;
+        y = /^bottom/.test(b.a) ? b.y - (p.beside.gap || 0) - h : b.y + b.h + (p.beside.gap || 0);
+      } else if (b) {
         x = /left/.test(a) ? b.x + b.w + (p.beside.gap || 0) : b.x - (p.beside.gap || 0) - w;
         y = /top/.test(a) ? b.y : /bottom/.test(a) ? b.y + b.h - h : b.y + (b.h - h) / 2;
       } else if (p.region) { x = p.region.x * W; y = p.region.y * H; }
@@ -386,7 +389,7 @@
         if (a === "top" || a === "bottom") x = (W - w) / 2;
       }
       x += p.offset_x || 0; y += p.offset_y || 0;
-      at[tile.frames[i].model.root] = {x: x, y: y, w: w, h: h};
+      at[tile.frames[i].model.root] = {x: x, y: y, w: w, h: h, a: p.anchor || "top_right"};
       place(c, x, y);
     });
   }

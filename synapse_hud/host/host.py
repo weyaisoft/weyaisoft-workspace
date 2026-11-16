@@ -844,19 +844,20 @@ class Host:
         work = place.work(placement, monitors)
         bar = place.bar_shows(settings, self.view.edit)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
-        where, beside, grid = place.area(placement, monitors), self._beside(placement), settings.get("grid")
+        where, grid = place.area(placement, monitors), settings.get("grid")
+        beside, beside_anchor = self._beside(placement)
         tall = drawn.get("bar")
         if bar and not place.resizable(settings) and isinstance(tall, (int, float)) and 0 < tall < drawn["dock_height"]:
             # A dock of buttons in edit mode: its row is placed as without the bar, and the bar goes above it.
             high = min(size[1] - 1, round(tall * scale))
             row = [min(size[0], max(1, round(drawn.get("row_width", drawn["dock_width"]) * scale))), size[1] - high]
-            own = place.inside(place.dock_rect(placement, where, row, scale, beside, grid), work)
+            own = place.inside(place.dock_rect(placement, where, row, scale, beside, grid, beside_anchor), work)
             anchor = (placement if placement.get("beside") and beside else place.on_grid(placement, grid)).get(
                 "anchor", "top_right")
             dock = place.with_bar(own, size, high, work, anchor)
             side = "right" if anchor in ("top_right", "right", "bottom_right") else "left"
         else:
-            own = dock = place.inside(place.dock_rect(placement, where, size, scale, beside, grid), work)
+            own = dock = place.inside(place.dock_rect(placement, where, size, scale, beside, grid, beside_anchor), work)
             side = None
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, place.limits(settings, bar)[:2],
                             side)
@@ -888,10 +889,18 @@ class Host:
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
 
     def _beside(self, placement):
-        """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing); None
-        until it has been placed (its own anchor applies)."""
-        other = self.windows.get((placement.get("beside") or {}).get("dock"))
-        return other.seen if other is not None and other.seen else None
+        """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing), and the
+        anchor it is placed from (place.anchor_of: the side a dock in a column goes and the edge it lines up with);
+        None, None until it has been placed (its own anchor applies)."""
+        dock_id = (placement.get("beside") or {}).get("dock")
+        other = self.windows.get(dock_id)
+        if other is None or not other.seen:
+            return None, None
+        try:
+            values = self.settings(dock_id)
+        except (NotFound, StoreError):
+            return other.seen, None
+        return other.seen, place.anchor_of(values.get("placement"), values.get("grid"))
 
     def fit_beside(self, dock_id, seen=()):
         """Place again every shown dock that sits beside dock_id (it moved, grew, shrank or was shown)."""
@@ -1135,9 +1144,10 @@ class Host:
             moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
                                   settings["keep"]["edge_parts"])
             mine = node["settings"].get("placement") or {}
-            self.set_setting(window.node_id, "placement", {**mine, **{k: moved[k] for k in ("anchor", "offset_x",
-                                                                                          "offset_y", "grid", "region")
-                                                                     if k in moved}})
+            # A dock in a column beside another (Settings under Control) leaves it: its place is now its own.
+            keys = ("anchor", "offset_x", "offset_y", "grid", "region") + \
+                (("beside",) if moved.get("beside") != placement.get("beside") else ())
+            self.set_setting(window.node_id, "placement", {**mine, **{k: moved[k] for k in keys if k in moved}})
             self.log(f"{window.node_id}: moved by {dx},{dy}; anchor {moved.get('anchor')}, "
                      f"offsets now {moved['offset_x']},{moved['offset_y']}")
         elif what == "resize" and (nw, nh) != (d0[2], d0[3]):

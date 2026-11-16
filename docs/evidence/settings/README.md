@@ -97,6 +97,8 @@ Steps from `docs/reference/overlay-buttons/settings.md`.
 - D8: A list row's own secret fields are not supported (no such list in the HUD).
 - D9: Settings sits at a fixed place under the control dock (top right, 16 in, 68 down) and does not follow the
   control dock if it is moved; the grid placement on fix/dock-placement would place it as the overlay's layout does.
+  Closed on fix/settings-under-control: it now opens under the control dock wherever it is, above it in a bottom
+  corner (`under-control/README.md`).
 - The look settings' defaults are REQ-0031's (menu gap 10, menu padding 6), which changes the HUD's look from
   before this branch (it had gap 6 and padding 4).
 
