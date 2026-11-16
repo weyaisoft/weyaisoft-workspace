@@ -878,4 +878,6 @@ failures:
     kind: schema_gap
     what_failed: 'REQ-0008''s canvas could not keep the position of an app or a page: core.json''s app and page policies lock the whole placement group (group:placement locked; a page turns only placement.order back on), so the store refused placement.map_position on either with A_SETTING_POLICY ("setting placement.map_position is locked for type page"), from the canvas and the agent''s set_setting alike. ARC-0005 point 1 had read the policies as leaving the placement group on for every type but layout. Found in IMP-0012''s live check: dragging Tea''s Guide page was refused, its reason shown and the box put back; a group, script or program moves and keeps its place.'
     concerns: {schema: capsuleer-schemas/catalogue/core.json}
-    status: open
+    status: closed
+    fix: '12dd4a7f338c6f2da1f3d9f920c2706c2a550bc2: core 31 turns placement.map_position on in the app and page type policies, every other placement setting staying locked for both, with Jot and its home page holding a position in examples/valid/several-apps.json'
+    test: {file: crates/capsule-compiler/tests/map_settings.rs, name: an_app_and_a_page_keep_a_map_position_and_the_rest_of_their_placement_stays_locked}
