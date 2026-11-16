@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The development mailbox (ARC-0094, REQ-0158): the example's email.sender, which sends nothing and keeps each message
-// in the devMailbox table instead, and the query the mailbox page (src/routes/mailbox.tsx) reads them with. Evo Auth runs
+// in the devMailbox table instead, and the query the mailbox page (app/mailbox/page.tsx) reads them with. Evo Auth runs
 // `send` with ctx.runAction after the operation that asked for a message has committed, passing the message's members
 // and `deadline` as its arguments.
 //

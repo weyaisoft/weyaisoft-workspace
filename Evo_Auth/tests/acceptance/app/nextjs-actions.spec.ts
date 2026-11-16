@@ -134,6 +134,20 @@ test.describe("Next.js: server actions, on the development server", () => {
 test.describe("Next.js: server actions, on the production build", () => {
   test.use({ nextSetup: "custom", actionTimeout: 60_000, navigationTimeout: 90_000 });
 
+  test("Next.js on Convex: the protected page's Convex query answers the same viewer the server rendered", async ({ page, next, nextExample }) => {
+    test.skip(nextExample !== "convex", "only the Convex example's protected page runs the whoami query");
+    const user = fakeUser(9502);
+    await signInWithGithub(page, next, user, "/protected");
+    await expectProtected(page, user.name);
+    // The first list of facts is the server's (requireAuth); the second is Convex's, which the browser's client asked the
+    // deployment for with the access token. Reaching it takes the policy's connect-src, the WebSocket and the token.
+    const facts = page.locator("main dl.facts");
+    const serverId = ((await facts.first().locator("dd").nth(1).textContent()) ?? "").trim();
+    expect(serverId).not.toBe("");
+    await expect(facts.nth(1)).toContainText(user.name, { timeout: 30_000 });
+    await expect(facts.nth(1).locator("dd").nth(1)).toHaveText(serverId);
+  });
+
   test("Next.js: with the session gone for good, the action's failure reaches the client as data, the hook refreshes once and calls once more, and stops", async ({
     page,
     context,
