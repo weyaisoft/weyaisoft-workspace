@@ -63,7 +63,8 @@ class Layouts(unittest.TestCase):
         self.assertTrue(layouts.use(self.store, "layout.gaming"))
         self.assertEqual(self.in_use(), "layout.gaming")
         self.assertEqual(self.placement("hud.control"), {"grid": {"at": 0, "row": 0}})
-        self.assertEqual(self.store.get("layout.desk")["fields"]["frames"]["hud.control"]["placement"], MOVED)
+        self.assertEqual(self.store.get("layout.desk")["fields"]["frames"]["primary"]["hud.control"]["placement"],
+                         MOVED)
         self.assertEqual(self.store.get("hud.settings")["settings"]["frame"]["auto_hide_s"], 10)
         self.assertTrue(layouts.use(self.store, "layout.desk"))
         self.assertEqual(self.placement("hud.control"), MOVED)
@@ -100,7 +101,7 @@ class Layouts(unittest.TestCase):
                          ("layout.layout-1", "Layout 1", OWNER))
         self.assertEqual(self.in_use(), first)
         saved = self.store.get(first)["fields"]
-        self.assertEqual(saved["frames"]["hud.programs"]["placement"], MOVED)
+        self.assertEqual(saved["frames"]["primary"]["hud.programs"]["placement"], MOVED)
         self.assertEqual(saved["docks_open"], {"hud.notifications": False, "hud.programs": True})
         self.assertEqual(layouts.save_new(self.store), "layout.layout-2")
         layouts.use(self.store, "layout.wide")
