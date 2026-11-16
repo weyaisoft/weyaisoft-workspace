@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: MIT
+// A page only signed-in users see. requireAuth reads the session on the server: signed in, the page shows who the app
+// server says you are; with an expired token it sends the browser through the handshake once, also during a client-side
+// navigation; signed out, to the sign-in page with redirect set to this page. A sign-out that settles in place shows
+// RedirectToSignIn at once, before AuthRefresh's refresh renders the page again on the server.
+
+import { RedirectToSignIn, SignedIn, SignedOut } from "@evo-auth/nextjs/client";
+import type { ReactNode } from "react";
+
+import { ExportData } from "../../components/export-data";
+import { evo } from "../../lib/auth";
+
+export default async function ProtectedPage(): Promise<ReactNode> {
+  const auth = await evo.requireAuth();
+  return (
+    <>
+      <SignedOut>
+        <RedirectToSignIn />
+      </SignedOut>
+      <SignedIn>
+        <h1>Protected</h1>
+        <p>Only signed-in users see this page. This is who the app server says you are:</p>
+        <dl className="facts">
+          <dt>Name</dt>
+          <dd>{auth.user.name}</dd>
+          <dt>User id</dt>
+          <dd>{auth.user.id}</dd>
+        </dl>
+        <ExportData />
+      </SignedIn>
+    </>
+  );
+}

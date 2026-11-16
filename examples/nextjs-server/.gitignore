@@ -1,0 +1,9 @@
+# The example's own data folder: the Evo Auth server's SQLite file and the app's users table, made on first run.
+/data/
+# Next.js's build output and the type file it writes.
+/.next/
+/next-env.d.ts
+# The browser suite's scratch copies of the example.
+/.evo-test/
+# Impeccable's per-session hook cache; its config.json beside it is kept.
+/.impeccable/hook.cache.json
