@@ -11,6 +11,7 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useState
 
 import { checkInitialState, checkPublicConfig } from "./config.js";
 import { ReverificationDialogHost } from "../components/reverificationHost.js";
+import { ConfirmationTimeContext } from "./confirmation.js";
 import { TokenManager } from "./manager.js";
 import { OrganizationChangesContext, createOrganizationChanges } from "./organizationChanges.js";
 import { TokenAnswerContext } from "./tokenAnswer.js";
@@ -62,9 +63,11 @@ export function AuthProvider({ initialState, publicConfig, appearance, localizat
   return (
     <AuthContext.Provider value={value}>
       <TokenAnswerContext.Provider value={manager.acceptAnswered}>
-        <OrganizationChangesContext.Provider value={organizationChanges}>
-          <ReverificationDialogHost>{children}</ReverificationDialogHost>
-        </OrganizationChangesContext.Provider>
+        <ConfirmationTimeContext.Provider value={snapshot.verifiedAt}>
+          <OrganizationChangesContext.Provider value={organizationChanges}>
+            <ReverificationDialogHost>{children}</ReverificationDialogHost>
+          </OrganizationChangesContext.Provider>
+        </ConfirmationTimeContext.Provider>
       </TokenAnswerContext.Provider>
     </AuthContext.Provider>
   );

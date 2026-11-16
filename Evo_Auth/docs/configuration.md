@@ -60,6 +60,7 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 | `POST {basePath}/account/delete` | Deletes the account after a recent confirmation with the provider. |
 | `GET {basePath}/.well-known/jwks.json` | The public keys. |
 | `POST {basePath}/email/...` | Sign-in by an emailed code or link, sign-up, password sign-in, reset, and changing a password or address. Each route exists only while the setting that adds it is on: see [Email](email.md#signing-in-by-code-or-link) and [Email and password](email-password.md#the-routes). |
+| `POST {basePath}/passkeys/sign-up/start`, `/options`, `/verify` | Signing up with an address and a passkey. They exist only while `passkeys.signUp` is on: see [Passkeys](passkeys.md#signing-up-with-a-passkey). |
 | `{basePath}/second-factor/...`, `{basePath}/signin/second-factor/...` | Two-step sign-in: set-up, backup codes, turning it off, confirming identity with a code, and the second step at sign-in. They exist only while `secondFactor.enabled` is on: see [Two-step sign-in](second-factor.md#the-routes). |
 
 `HEAD` and `OPTIONS` are not in any entry: there is no CORS, so they answer 405 with an `Allow` header. The JWKS body is fixed when `createAuth` runs, so a key past its `removeAfter` stays published until a host that builds `createAuth` once restarts.
@@ -87,11 +88,15 @@ Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or
 
 ## `publicConfig`
 
-`publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset), and two more that appear only while their setting is on. While `emailAuth.password` is true, `password`: `{ minLength, breachCheck }` as configured, so the password field can say how long a password must be and whether it is checked for data breaches; without it the screens use 15 and show no breach line. While `secondFactor.enabled` is true, `secondFactor`: `{ enabled, required }`; an absent member means two-step sign-in is off. Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
+`publicConfig(config)` gives the browser exactly twelve fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `passkeySignUp`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset), and two more that appear only while their setting is on. While `emailAuth.password` is true, `password`: `{ minLength, breachCheck }` as configured, so the password field can say how long a password must be and whether it is checked for data breaches; without it the screens use 15 and show no breach line. While `secondFactor.enabled` is true, `secondFactor`: `{ enabled, required }`; an absent member means two-step sign-in is off. Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
 
 ## Email and passwords
 
 Signing in by an emailed code or link, and by a password, is off until you turn it on. `email.sender` is the function that delivers every email Evo Auth writes, and the four `emailAuth` booleans (`code`, `link`, `signUp` and `password`) all default to `false`. Any that is on needs `email.sender`, and `password` also needs the `EVO_AUTH_PASSWORD_PEPPER` variable. `password.minLength` and `password.breachCheck` set the password rules. The guides are [Email](email.md) and [Email and password](email-password.md); every setting's type and limits are on the [reference](reference/configuration.md#email).
+
+## Passkeys
+
+[`passkeys.enabled`](reference/configuration.md#passkeysenabled) lets a signed-in user add passkeys, and [`passkeys.signUp`](reference/configuration.md#passkeyssignup) lets a new person sign up with an address and a passkey. `validateConfig` refuses `passkeys.signUp` without `passkeys.enabled`, `emailAuth.signUp` and `email.sender`, and without at least one of `emailAuth.code`, `emailAuth.link` and `emailAuth.password`, naming the setting and what it needs. See [Passkeys](passkeys.md).
 
 ## Two-step sign-in
 

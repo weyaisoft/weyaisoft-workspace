@@ -279,3 +279,22 @@ Records pass 38 wrote this review into the planning records (BRN-0106, REQ-0193 
 10. A name the card's check refuses shows the profile's existing `passkeyNameRefused` line.
 11. `passkey_exists` at verify shows S3's generic refusal.
 12. One owner's check (TST-0209, a real browser with Windows Hello) covers both section 11's fallback and section 12 point 6's assumption that an abort closes an open prompt, and is run in either case.
+
+## 14. Rulings on the build of step 1
+
+Step 1 (IMP-0117, passkey sign-up end to end) was handed over on 16 November 2026 on branch `t3/passkey-sign-up` with ten places where the build differs from this review or the records and ten choices of its builder's. The lead put twelve points to the author the same day, each with a default; the author kept every default, added one rule to point 7 and changed one string in point 12. Where a ruling here differs from sections 1 to 13 or from the records, this section wins. Points 7 and 12 are built on the branch during its security review.
+
+1. **SQLite changes no table at version 8.** The adapter keeps unindexed fields in each row's JSON, so the new fields are not columns (ARC-0126 said columns). The version still moves to 8, so an older release refuses a file that holds the new rows; a version 7 fixture is migrated in a test with its rows kept.
+2. **`completePasskeySignUp` checks the account before the row.** The route's verify checks the body, the name, the email cookie, the passkey cookie, the row, the ceremony, then the account; inside the operation the email account (`address_taken`) and the credential (`passkey_exists`) are checked first, then the row. Two verifies of one row give one user and one `address_taken`.
+3. **A sign-up link opened twice:** with the email cookie of an already proved row, the link counts as a request with `{}` and gives fresh options (section 12 point 12); without that cookie it is a dead link.
+4. **The two lifetimes:** the options route seals the email cookie again to the proved row's expiry, so after the row's 5 minutes the cookie has lapsed too and the answer is the generic 404, not `challenge_expired`. The card shows its expired line for both.
+5. **An expired link** answers with the dead-link wording (the generic 400); an expired code answers `challenge_expired`.
+6. **Section 13 point 2's retry runs after any `passkey_failed`,** counted or not, because the card cannot tell them apart; no new reason is added. A counted failure then costs one more prompt and one more of the row's 5 tries, which is accepted because a real ceremony failure is rare.
+7. **Malformed requests:** a malformed code, token or options body gets the generic 400; a malformed verify body gets `passkey_failed`; a row the pipeline refuses for a binding or address mismatch gets the generic 404. **Added rule:** the `passkey_failed` for a malformed verify body is never counted toward the row's 5, because no ceremony was checked; a test proves it. Confidence: 85%.
+8. **A registration that fails verification** is counted through `verifyPasskeySignUp` with a fourth proof kind, `ceremony_failed`, the same write a wrong code makes.
+9. **`getSelf` carries `passkeyUserHandle`,** so a passkey added later uses the same handle. It stays out of GET /me and every other answer.
+10. **Lines REQ-0194 does not name:** a network failure on S2 shows the existing "Sign-in did not finish. Try again." line; on the link landing a rate-limited Continue shows the existing rate-limited line and any other failure shows S3's generic refusal.
+11. **With password and passkey sign-up both on, the sign-up card opens on the passkey form,** with "Use a password instead" as a compact text button above "Already have an account? Sign in", and "Use a passkey instead" in the same place on the password form. Both examples ship with both on.
+12. **The other-browser message is one string for sign-in and sign-up,** and its end changes: "This link only works in the browser where the email address was entered. Open the email there, or type the code from the email on the page where you entered it." Confidence: 85%.
+
+**Step 2 (IMP-0118, autofill)** gains one test: sign in by autofill with a passkey made at sign-up, whose handle is not the user's `_id`. Autofill's verify relies on the handle comparison step 1 built, and only a passkey made at sign-up exercises it. Nothing else changes what step 2 builds.

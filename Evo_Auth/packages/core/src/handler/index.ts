@@ -64,6 +64,7 @@ import {
 import { ACTIVE_ORGANIZATION_STORAGE_OPERATIONS, handleSetActiveOrganization } from "../selfservice/active-organization.js";
 import { ORGANIZATION_STORAGE_OPERATIONS, type OrganizationRouteName, handleOrganizations } from "../selfservice/organizations.js";
 import { PASSKEY_STORAGE_OPERATIONS, type PasskeyRouteName, handlePasskeys } from "../selfservice/passkeys.js";
+import { PASSKEY_SIGN_UP_STORAGE_OPERATIONS, type PasskeySignUpRouteName, handlePasskeySignUp } from "../selfservice/passkey-sign-up.js";
 import { SECOND_FACTOR_STORAGE_OPERATIONS, type SecondFactorRouteName, handleSecondFactor } from "../selfservice/second-factor.js";
 import { SECOND_FACTOR_REVERIFY_STORAGE_OPERATIONS, handleSecondFactorReverify } from "../selfservice/second-factor-reverify.js";
 import { SECOND_STEP_STORAGE_OPERATIONS, type SecondStepRouteName, handleSecondStep } from "../selfservice/second-step.js";
@@ -215,6 +216,8 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
   const hubRoutes = config.hub.enabled;
   // With passkeys off the passkey paths are not in the table: every method on them is not found.
   const passkeyRoutes = config.passkeys.enabled;
+  // With passkeys.signUp off, passkey sign-up's paths are not in the table either (ARC-0125).
+  const passkeySignUpRoutes = config.passkeys.signUp;
   // With organisations off the organisation paths are not in the table: every method on them is not found.
   const organizationRoutes = config.organizations.enabled;
   // With every email setting off the email paths are not in the table: every method on them is not found.
@@ -237,6 +240,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       ...(hubRoutes ? HUB_STORAGE_OPERATIONS : []),
       ...(passkeyRoutes ? PASSKEY_STORAGE_OPERATIONS : []),
       ...(adminRoutes && passkeyRoutes ? ADMIN_PASSKEY_STORAGE_OPERATIONS : []),
+      ...(passkeySignUpRoutes ? PASSKEY_SIGN_UP_STORAGE_OPERATIONS : []),
       ...(organizationRoutes ? ACTIVE_ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(organizationRoutes ? ORGANIZATION_STORAGE_OPERATIONS : []),
       ...(adminRoutes && organizationRoutes ? ADMIN_ORGANIZATION_STORAGE_OPERATIONS : []),
@@ -287,6 +291,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
       organizationRoutes,
       emailRoutes,
       secondFactorRoutes,
+      passkeySignUpRoutes,
     );
     if (!match.found) return json(new AuthError("not_found"));
     const { route } = match;
@@ -395,6 +400,12 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
         return handleOrganizations(route.name satisfies OrganizationRouteName, request, selfService());
       case "organizationActive":
         return handleSetActiveOrganization(request, { ...selfService(), storage, cookies, pipeline });
+      case "passkeySignUpStart":
+      case "passkeySignUpOptions":
+      case "passkeySignUpVerify": {
+        if (keys.emailKey === undefined) throw new Error("auth.handler: the email-challenge key was not derived");
+        return handlePasskeySignUp(route.name satisfies PasskeySignUpRouteName, request, { ...selfService(), storage, cookies, flowKey, emailKey: keys.emailKey, pipeline });
+      }
       case "emailSignInCode":
       case "emailVerify":
       case "emailVerifyLink": {

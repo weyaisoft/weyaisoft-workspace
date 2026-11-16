@@ -3,13 +3,20 @@
 // A page only signed-in users see. Signed out, RedirectToSignIn sends the browser to the sign-in page, with redirect
 // set to this page, and nothing of the page renders first. Signed in, it runs the whoami Convex query through the
 // client the root route set up, which sends the evo-auth access token with it.
+//
+// "Export my data" is an action of the app's own that needs a recent confirmation of identity: the Convex query
+// account.exportData refuses with reverification_required when the last one is older than 5 minutes, and
+// useReverification then opens the confirm-identity dialog with the app's own title and description, and runs the
+// query once more after the person has confirmed.
 
-import { RedirectToSignIn, SignedIn, SignedOut } from "@evo-auth/react";
+import { RedirectToSignIn, SignedIn, SignedOut, useReverification } from "@evo-auth/react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useConvexAuth, useQuery } from "convex/react";
-import type { ReactNode } from "react";
+import { ConvexError } from "convex/values";
+import { useConvex, useConvexAuth, useQuery } from "convex/react";
+import { type ReactNode, useState } from "react";
 
 import { api } from "../../convex/_generated/api.js";
+import { EXPORT_CONFIRM } from "../../shared/export.js";
 
 export const Route = createFileRoute("/protected")({
   component: ProtectedPage,
@@ -25,8 +32,55 @@ function ProtectedPage(): ReactNode {
         <h1>Protected</h1>
         <p>Only signed-in users see this page. This is who Convex says you are:</p>
         <Whoami />
+        <ExportData />
       </SignedIn>
     </>
+  );
+}
+
+type ExportState =
+  | { readonly kind: "idle" | "busy" | "unconfirmed" | "failed" }
+  | { readonly kind: "done"; readonly data: { readonly name: string; readonly userId: string } };
+
+function ExportData(): ReactNode {
+  const convex = useConvex();
+  const [state, setState] = useState<ExportState>({ kind: "idle" });
+  const exportData = useReverification(() => convex.query(api.account.exportData, {}), EXPORT_CONFIRM);
+  const run = async (): Promise<void> => {
+    if (state.kind === "busy") return;
+    setState({ kind: "busy" });
+    try {
+      setState({ kind: "done", data: await exportData() });
+    } catch (error) {
+      // The dialog closed without a confirmation: the first refusal comes back as it was thrown.
+      const code = error instanceof ConvexError ? (error.data as { code?: unknown }).code : undefined;
+      setState({ kind: code === "reverification_required" ? "unconfirmed" : "failed" });
+    }
+  };
+  return (
+    <div className="evo-root export">
+      <h2>Your data</h2>
+      <p className="muted">The export asks you to confirm it's you when you last did so more than 5 minutes ago.</p>
+      <button type="button" className="evo-button" data-evo-kind="secondary" aria-busy={state.kind === "busy" ? true : undefined} onClick={() => void run()}>
+        {state.kind === "busy" ? "Exporting…" : "Export my data"}
+      </button>
+      {state.kind === "done" ? (
+        <dl className="facts">
+          <dt>Name</dt>
+          <dd>{state.data.name}</dd>
+          <dt>User id</dt>
+          <dd>{state.data.userId}</dd>
+        </dl>
+      ) : state.kind === "unconfirmed" ? (
+        <p role="status" className="muted">
+          Not exported: it needs a recent confirmation that it's you.
+        </p>
+      ) : state.kind === "failed" ? (
+        <p role="alert" className="notice">
+          Couldn't export your data. Try again.
+        </p>
+      ) : null}
+    </div>
   );
 }
 

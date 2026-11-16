@@ -74,6 +74,8 @@ With `emailAuth.password` and `emailAuth.signUp` on, `POST {basePath}/email/sign
 
 The route is mounted only while both settings are on. It hashes the password for every address before it inserts anything, so an address with an account takes as long as one without. For an address that already has an account the code is not sent: the person gets the `existing_account_notice` message instead, and the answer is the same. The `sign_up` message always carries a code, and a link only while `emailAuth.link` is on.
 
+With [`passkeys.signUp`](passkeys.md#signing-up-with-a-passkey) on as well, `SignUp` opens on signing up with a passkey and no password, with "Use a password instead" for this form, which then offers "Use a passkey instead". Both kinds of sign-up count in the same `email_sign_up` bucket. With `emailAuth.password` off and `passkeys.signUp` on, the card offers only the passkey.
+
 ## Signing in
 
 `POST {basePath}/email/sign-in/password` takes `{ "email", "password" }`. A right password signs in, and the answer is the one `POST {basePath}/token` gives. For a user who has a second factor, or under `secondFactor.required`, a right password signs nobody in yet: the answer is `200 { "secondFactor": { … } }` and a pending sign-in cookie, and the session comes after the second step (see [Two-step sign-in](second-factor.md#the-step-in-between)). Everything else is the same `400 invalid_request` with the reason `invalid_credentials`: an unknown address, a wrong password, an address with no password and a password that has been turned off. Every refused sign-in does the same work for every address: the password is checked against a dummy hash when there is none to check, and one storage operation records the failure.

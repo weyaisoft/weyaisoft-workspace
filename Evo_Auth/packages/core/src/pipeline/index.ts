@@ -12,6 +12,7 @@ export {
   type RefusedResult,
   type RotationOperation,
   type PasskeySignInOperation,
+  type PasskeySignUpOperation,
   type PendingResult,
   type SecondStepOperation,
   type StepRefusedResult,

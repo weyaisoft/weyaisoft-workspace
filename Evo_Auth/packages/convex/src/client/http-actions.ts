@@ -34,7 +34,7 @@
 // The email job (review 15 section 5, the code route's timing): createEmailJob makes the app's action that sends a
 // sign-in code and link after POST /email/sign-in/code has answered. The app exports it once, `export const emailJob =
 // createEmailJob(components.evoauth, { config })` in a file such as convex/auth.ts, and passes its reference to
-// registerRoutes as `emailJob`, which is needed while emailAuth.code, emailAuth.link or emailAuth.password is on. Each request makes the
+// registerRoutes as `emailJob`, which is needed while emailAuth.code, emailAuth.link, emailAuth.password or passkeys.signUp is on. Each request makes the
 // action's function handle when the route starts a challenge, and the component's startEmailChallenge mutation
 // schedules the action with the challenge's id as its only argument, so the scheduler's table never holds a code, a
 // token, a link, a setting or a secret. The two invitation routes keep sending in the request, through sendEmail below.
@@ -81,7 +81,7 @@ import { createStorageAdapter } from "./storage-adapter.js";
 export interface RegisterRoutesOptions extends EvoAuthOptions {
   /**
    * A reference to the app's action that createEmailJob(components.evoauth, { config }) made, such as
-   * internal.auth.emailJob. Needed while emailAuth.code, emailAuth.link or emailAuth.password is true: the routes that send
+   * internal.auth.emailJob. Needed while emailAuth.code, emailAuth.link, emailAuth.password or passkeys.signUp is true: the routes that send
    * a code or a link (sign-in, sign-up, password reset and adding an address) schedule it with the challenge's id. Needed
    * too while secondFactor.enabled is true and email.sender is set: the second factor's notices are sent by it.
    */
@@ -199,6 +199,8 @@ function readEmailJob(emailJob: unknown, config: AuthConfig): FunctionReference<
     config.emailAuth.code ? "emailAuth.code" : null,
     config.emailAuth.link ? "emailAuth.link" : null,
     config.emailAuth.password ? "emailAuth.password" : null,
+    // Passkey sign-up's start schedules the same job for its code (ARC-0125).
+    config.passkeys.signUp ? "passkeys.signUp" : null,
     // The second factor's notices are sent by the same job, while there is a sender to send them (ARC-0119).
     config.secondFactor.enabled && config.email.sender !== null ? "secondFactor.enabled" : null,
   ].filter((flag) => flag !== null);

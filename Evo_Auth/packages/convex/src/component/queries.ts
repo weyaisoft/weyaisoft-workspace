@@ -134,6 +134,12 @@ export const readSecondFactor = query({
 
 // The pending sign-in challenge a cookie names (ARC-0116), read only. It needs the storage settings: the methods it shows
 // depend on passkeys.enabled, and the decision's settings are refused when they are missing.
+// Passkey sign-up's row, read by verify before it checks the registration (ARC-0126).
+export const readPasskeySignUp = query({
+  args: { challengeId: v.string(), binding: v.string() },
+  handler: (ctx, { challengeId, binding }) => flows.readPasskeySignUp(queryTransaction(ctx), challengeId, binding),
+});
+
 export const readSignInChallenge = query({
   args: { settings, challengeId: v.string(), bindingHash: v.string() },
   handler: (ctx, { settings, challengeId, bindingHash }) => flows.readSignInChallenge(queryTransaction(ctx, settings), challengeId, bindingHash),

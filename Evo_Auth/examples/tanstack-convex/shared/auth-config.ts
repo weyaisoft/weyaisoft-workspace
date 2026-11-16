@@ -16,8 +16,10 @@ export const authConfig = validateConfig({
   appName: "Example app",
   providers,
   // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
-  // is publicUrl's host name, localhost, which browsers accept on http.
-  passkeys: { enabled: true },
+  // is publicUrl's host name, localhost, which browsers accept on http. signUp: a new person can also sign up with an
+  // address and a passkey and no password, from the sign-up card's first screen; the address is proved by the emailed
+  // code or link first, so it needs the email sender and an email method below.
+  passkeys: { enabled: true, signUp: true },
   // Organisations: a signed-in user creates one from the switcher in the header, invites people with a link they copy
   // from the organisation page and send themselves, and gives each member a role. The roles are the defaults: admin,
   // who may do everything, and member, who may see the members. A link opens /accept-invitation, the page that renders

@@ -294,7 +294,7 @@ function readTransports(value: unknown): string[] | null {
   return copy;
 }
 
-interface RegistrationBody {
+export interface RegistrationBody {
   /** The name as sent; undefined when the body has none. */
   readonly name: unknown;
   readonly credentialId: { readonly text: string; readonly bytes: Bytes };
@@ -304,7 +304,7 @@ interface RegistrationBody {
 }
 
 /** register/verify's body: { name, credential }, written once; the name is judged by the route. */
-async function readRegistrationBody(request: Request): Promise<RegistrationBody | null> {
+export async function readRegistrationBody(request: Request): Promise<RegistrationBody | null> {
   const body = await readJsonObject(request, MAX_PASSKEY_BODY_BYTES);
   if (body === null || !hasMembers(body.record, new Set(["name", "credential"]), ["credential"]) || !writtenOnce(body)) return null;
   const credential = readCredential(body.record.credential, REGISTRATION_RESPONSE_MEMBERS, ["clientDataJSON", "attestationObject"]);
@@ -405,7 +405,9 @@ async function registerOptions(run: PasskeyRun, request: Request): Promise<Respo
     registrationOptions({
       challenge,
       rpId: run.c.config.passkeys.rpId,
-      userId: caller.userId,
+      // The person's handle (ARC-0127): a passkey sign-up's, so every passkey of theirs is one account in a passkey
+      // manager, or their id.
+      userId: self.user.passkeyUserHandle ?? caller.userId,
       userName,
       displayName: displayName.length > 0 ? displayName : userName,
       exclude: known(passkeys),

@@ -56,6 +56,9 @@ export const tableFields = {
     email: v.optional(v.string()),
     // Where a new session starts its active organisation (ARC-0081). Optional, so rows written before it need no backfill.
     lastActiveOrganizationId: v.optional(v.string()),
+    // A passkey sign-up's user handle (ARC-0126), written only when such a user is created. Optional, so rows written
+    // before it need no backfill.
+    passkeyUserHandle: v.optional(v.string()),
   },
   accounts: {
     userId: v.string(),
@@ -187,6 +190,11 @@ export const tableFields = {
     pendingPasswordHash: v.optional(v.string()),
     expiresAt: v.number(),
     codesLeft: v.optional(v.number()),
+    // Passkey sign-up's row (ARC-0126): when the address was proved, the new person's handle, and when the notice was sent
+    // instead of a code. Optional, so rows written before them need no backfill.
+    verifiedAt: v.optional(v.number()),
+    userHandle: v.optional(v.string()),
+    noticedAt: v.optional(v.number()),
   },
   // Passwords (ARC-0100): a new table, one row per email account, holding the self-describing hash, never the password.
   passwords: {
@@ -405,7 +413,7 @@ export const replacedSession = v.object({ sessionId: v.string(), candidates: v.a
  * token, the link and the password are never arguments of a component function.
  */
 export const emailChallengeInput = v.union(
-  v.object({ purpose: v.union(v.literal("sign_in"), v.literal("reset_password")), emailLower: v.string(), binding: v.string() }),
+  v.object({ purpose: v.union(v.literal("sign_in"), v.literal("reset_password"), v.literal("sign_up_passkey")), emailLower: v.string(), binding: v.string() }),
   v.object({ purpose: v.literal("sign_up"), emailLower: v.string(), binding: v.string(), pendingPasswordHash: v.string() }),
 );
 
@@ -418,6 +426,17 @@ export const emailCodeProof = v.object({ kind: v.literal("code"), challengeId: v
 export const emailProof = v.union(
   emailCodeProof,
   v.object({ kind: v.literal("link"), linkHash: v.string(), binding: v.union(v.string(), v.null()), purposes: emailPurposes }),
+);
+
+/**
+ * What verifyPasskeySignUp checks (ARC-0126): the email cookie's challenge id and binding (null for a link opened without
+ * it) with a code's or a link's keyed hash, or nothing beside them for a retry and for a failed registration.
+ */
+export const passkeySignUpProof = v.union(
+  v.object({ kind: v.literal("code"), challengeId: v.string(), binding: v.string(), codeHash: v.string() }),
+  v.object({ kind: v.literal("link"), linkHash: v.string(), challengeId: v.union(v.string(), v.null()), binding: v.union(v.string(), v.null()) }),
+  v.object({ kind: v.literal("none"), challengeId: v.string(), binding: v.string() }),
+  v.object({ kind: v.literal("ceremony_failed"), challengeId: v.string(), binding: v.string() }),
 );
 
 // ---- compile-time agreement with core ----

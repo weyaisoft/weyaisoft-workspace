@@ -28,7 +28,14 @@ describe("decodeAccessToken", () => {
       name: "Zoë",
       picture: "https://img.example/a.png",
       organization: null,
+      verifiedAt: null,
     });
+  });
+
+  it("reads vat, the last confirmation of identity, in whole seconds, and none from a vat that is not", () => {
+    const base = { sub: "u", sid: SID, iat: 1, exp: 1 };
+    expect(decodeAccessToken(jwt({ ...base, vat: 1_799_999_000 }), 1_000, 0)?.verifiedAt).toBe(1_799_999_000);
+    for (const vat of [undefined, "1799999000", -1, 1.5, null]) expect(decodeAccessToken(jwt({ ...base, vat }), 1_000, 0)?.verifiedAt).toBeNull();
   });
 
   it("falls back to an empty name and a null picture when they are not strings", () => {

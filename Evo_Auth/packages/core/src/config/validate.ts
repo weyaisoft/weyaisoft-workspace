@@ -67,7 +67,7 @@ export interface AuthConfigInput {
   readonly authEvents?: { readonly retentionSeconds?: number };
   readonly admins?: { readonly userIds?: readonly string[] };
   readonly hub?: { readonly enabled?: boolean; readonly allowedClients?: readonly string[] };
-  readonly passkeys?: { readonly enabled?: boolean; readonly rpId?: string };
+  readonly passkeys?: { readonly enabled?: boolean; readonly signUp?: boolean; readonly rpId?: string };
   readonly organizations?: {
     readonly enabled?: boolean;
     readonly roles?: { readonly [role: string]: OrganizationRole };
@@ -104,8 +104,11 @@ export interface AuthConfig {
   readonly authEvents: { readonly retentionSeconds: number };
   readonly admins: { readonly userIds: readonly string[] };
   readonly hub: { readonly enabled: boolean; readonly allowedClients: readonly string[] };
-  /** Passkeys (ARC-0073): off by default; rpId is always set, to publicUrl's host name unless the config gave one. */
-  readonly passkeys: { readonly enabled: boolean; readonly rpId: string };
+  /**
+   * Passkeys (ARC-0073): off by default; rpId is always set, to publicUrl's host name unless the config gave one. signUp
+   * (ARC-0125) lets a new person sign up with an email address and a passkey; off by default.
+   */
+  readonly passkeys: { readonly enabled: boolean; readonly signUp: boolean; readonly rpId: string };
   /**
    * Organisations (ARC-0082): off by default. `roles` holds each role key with its label and permissions;
    * `invitationUrl` is null until it is given, and must be given while organisations are on.
@@ -826,6 +829,20 @@ export function checkConfig(input: unknown): ConfigCheck {
   if (resolved.get("email.sender") === null) {
     for (const name of ["emailAuth.password", "emailAuth.code", "emailAuth.link", "emailAuth.signUp"]) {
       if (resolved.get(name) === true) issues.push({ setting: name, problem: "needs email.sender, the function that sends the email" });
+    }
+  }
+  // Passkey sign-up (ARC-0125): only while passkeys are on, sign-up is on (one switch stops every kind of sign-up), a
+  // sender can prove the address, and at least one email method is on, so a person made this way has a way back by email
+  // if the passkey is lost.
+  if (resolved.get("passkeys.signUp") === true) {
+    if (resolved.get("passkeys.enabled") !== true) issues.push({ setting: "passkeys.signUp", problem: "needs passkeys.enabled set to true" });
+    if (resolved.get("emailAuth.signUp") !== true) issues.push({ setting: "passkeys.signUp", problem: "needs emailAuth.signUp set to true" });
+    if (resolved.get("email.sender") === null) issues.push({ setting: "passkeys.signUp", problem: "needs email.sender, the function that sends the email" });
+    if (!["emailAuth.code", "emailAuth.link", "emailAuth.password"].some((name) => resolved.get(name) === true)) {
+      issues.push({
+        setting: "passkeys.signUp",
+        problem: "needs at least one of emailAuth.code, emailAuth.link and emailAuth.password set to true, so a person who signs up with a passkey has a way back by email",
+      });
     }
   }
   // Two-step sign-in (ARC-0111): requiring a second factor that users may not set up would lock everyone out.
