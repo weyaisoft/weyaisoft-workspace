@@ -224,6 +224,26 @@ test.each([
   expect(box(SCRIPT)).toHaveStyle(after ? { left: `${after.x}px`, top: `${after.y}px` } : start)
 })
 
+// The store's revision moves on at the move's commit, its image (which holds a capsule's own values) only once emitted:
+// a read in between draws the old image at the move's world revision, and the box stays where it was dropped.
+test('a dropped box stays where it was dropped while the store is at its move\'s revision but its image is older', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: JSON.stringify({ revision: 15, intent: 'Set', capsule: SCRIPT }) }] })
+  const view = canvas(image(), true)
+  open(TEA)
+  const start = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 5, 100, 100)
+  await follow('pointermove', 5, 200, 150)
+  await follow('pointerup', 5, 200, 150)
+  const dropped = { left: `${Number.parseInt(start.left) + 100}px`, top: `${Number.parseInt(start.top) + 50}px` }
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 15, image: 14 }} />)
+  expect(box(SCRIPT)).toHaveStyle(dropped)
+  const moved = image()
+  own(moved, SCRIPT, 'placement.map_position', { x: Number.parseInt(dropped.left), y: Number.parseInt(dropped.top) })
+  view.rerender(<ImageView image={moved} pageId={MAP} store={{ ...store, revision: 15, image: 15 }} />)
+  expect(box(SCRIPT)).toHaveStyle(dropped)
+})
+
 test('a box dragged past the canvas top left saves 0, 0, the least placement.map_position takes', async () => {
   run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
   canvas(image(), true)
