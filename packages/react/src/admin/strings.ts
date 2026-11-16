@@ -9,6 +9,7 @@
 export const defaultAdminLocalization = Object.freeze({
   adminTitle: "Admin",
   adminUsersDescription: "Find a user by id, login or email, end their sessions, or ban or delete them.",
+  adminUsersDescriptionWithUsername: "Find a user by id, login, username or email, end their sessions, or ban or delete them.",
   adminEventsDescription: "Sign-ins, sign-outs and admin actions across this app, newest first.",
   adminSectionLabel: "Section",
   adminUsersSection: "Users",
@@ -74,6 +75,7 @@ export const defaultAdminLocalization = Object.freeze({
   searchEmptyBodyEmail: "No email starts with that. Check the spelling, or search by something else.",
   searchEmptyBodyUsername: "No username starts with that. Check the spelling, or search by something else.",
   searchFooter: "Login and email match from the start · a user id matches in full",
+  searchFooterWithUsername: "Login, username and email match from the start · a user id matches in full",
   listEmptyTitle: "No users",
   listEmptyBody: "Nobody has signed in to this app yet.",
   listEmptyBannedTitle: "No banned users",

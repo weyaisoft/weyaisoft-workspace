@@ -1,6 +1,8 @@
-// TST-0222, the React part (review 18 section 7, section 12 point 9; ARC-0141): the admin page's usernames. The list
-// shows a username under the display name; the search offers Username while publicConfig's usernames is on and sends
-// searchBy=username; the user page has a Username row with Clear, whose dialog reads "Clear {name}'s username?" with
+// TST-0222, the React part (review 18 section 7, section 12 point 9, section 16 S1 to S3; ARC-0141): the admin page's
+// usernames. While publicConfig's usernames is on, the subtitle and the search's footer name usernames, the list has a
+// Username column between User and Providers ("—" for none) and the login alone under the display name, and the search
+// offers Username and sends searchBy=username; the user page has a Username row with Clear, whose dialog reads "Clear
+// the username {username}?", the name kept on one line, with
 // "They can choose a new one from their account page.", Clear and Cancel, posts POST /admin/user/username with
 // { userId }, and asks for a recent confirmation as ban does. No Clear for a user with no name, on another admin, or
 // while usernames are off. Every string comes from the admin localization.
@@ -48,13 +50,14 @@ function usernameRow(root: HTMLElement): { readonly label: HTMLElement; readonly
 }
 
 describe("TST-0222: the user list", () => {
-  it("shows the username under the display name, before the login, and nothing for a user with none", async () => {
+  it("has a Username column between User and Providers: the name, or — for a user with none; the login alone under the display name; the subtitle names usernames", async () => {
     const root = await openList();
-    const [ada, kj] = $$(root, "tr.evo-admin-user-row");
-    const adaLine = $(ada as HTMLElement, ".evo-admin-person-login");
-    expect(text(adaLine.querySelector("[data-evo-username]"))).toBe("ada.l");
-    expect(text(adaLine)).toBe("ada.l@ada");
-    expect((kj as HTMLElement).querySelector("[data-evo-username]")).toBeNull();
+    expect($$(root, ".evo-admin-table th").map(text).slice(0, 3)).toEqual(["User", "Username", "Providers"]);
+    expect(text(root)).toContain("Find a user by id, login, username or email, end their sessions, or ban or delete them.");
+    const [ada, kj] = $$(root, "tr.evo-admin-user-row").map((row) => $$(row, ":scope > td"));
+    expect(text(ada?.[1]?.querySelector("[data-evo-username]"))).toBe("ada.l");
+    expect(text($(ada?.[0] as HTMLElement, ".evo-admin-person-login"))).toBe("@ada");
+    expect([text(kj?.[1]), kj?.[1]?.querySelector("[data-evo-none]")?.getAttribute("aria-label")]).toEqual(["—", "No username"]);
   });
 
   it("offers Username in the search while usernames are on, sends searchBy=username and names the field in the result line", async () => {
@@ -74,9 +77,10 @@ describe("TST-0222: the user list", () => {
     const call = routes.current.to("GET", "/admin/users").at(-1);
     expect([call?.query.get("search"), call?.query.get("searchBy")]).toEqual(["Ada.", "username"]);
     expect(text($(root, ".evo-admin-result-bar"))).toBe("1 user whose username starts with Ada.Clear search");
+    expect(text($(root, ".evo-admin-footer"))).toContain("Login, username and email match from the start · a user id matches in full");
   });
 
-  it("offers no Username in the search while usernames are off, and still shows a held name", async () => {
+  it("while usernames are off is the list as before: no Username in the search, no Username column, no held name shown, the subtitle as before", async () => {
     const root = await openList(OFF);
     await click($(root, "button.evo-admin-search-scope"));
     expect($$(root, "[role=menuitemradio]").map(text)).toEqual(["User ID", "Login", "Email"]);

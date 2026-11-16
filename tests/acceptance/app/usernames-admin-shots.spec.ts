@@ -1,5 +1,5 @@
 // TST-0223's screenshots of the built admin page with usernames (review 18 section 7; REQ-0206) on the running Convex
-// example: the user list's line with a username, the search's scope menu with Username, a search by username, the user
+// example: the user list's Username column, the search's scope menu with Username, a search by username, the user
 // page's Username row with Clear, the clear dialog, the dialog again after the provider confirmation, the clear while it
 // is sent, and the row reading "No username" with the toast. It runs only when EVO_AUTH_USERNAMES_ADMIN_SHOTS names a
 // folder, at 1440 by 900: in Chromium every state light and dark; in Firefox and WebKit the main states, light and dark.
@@ -90,7 +90,7 @@ test("the admin page's usernames: the list line, the search, the Username row an
     stack.fake.setProfile({ id: admin.id, login: admin.login, name: admin.name, avatar_url: AVATAR_URL });
     await value.getByRole("button", { name: `Clear ${person}'s username` }).click();
     const dialog = adminPage.getByRole("alertdialog");
-    await expect(dialog.getByRole("heading", { name: `Clear ${person}'s username?` })).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: `Clear the username ${name}?` })).toBeVisible();
     await shot(adminPage, "A-clear", true);
     await dialog.getByRole("button", { name: "Clear", exact: true }).click();
     await adminPage.waitForURL((url) => url.pathname === "/admin" && !url.search.includes("evo_reverified"), { timeout: 60_000 });

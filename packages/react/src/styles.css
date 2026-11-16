@@ -1673,6 +1673,24 @@
   width: 56px;
 }
 
+/* With usernames on, the Username column sits between User and Providers (review 18 section 16, S2); the others give
+   it room, and Created and Status keep their widths. */
+:where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="user"]) {
+  width: 24%;
+}
+
+:where(.evo-admin-table col[data-evo-col="username"]) {
+  width: 14%;
+}
+
+:where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="providers"]) {
+  width: 17%;
+}
+
+:where(.evo-admin-table:has(col[data-evo-col="username"]) col[data-evo-col="email"]) {
+  width: 19%;
+}
+
 :where(.evo-admin-table th) {
   height: 40px;
   padding: 0 var(--evo-space-4);
@@ -1772,13 +1790,6 @@
   font-size: var(--evo-font-size-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* The username under the display name (ARC-0141), before the login and a step stronger than it. */
-:where(.evo-admin-person-login > [data-evo-username]) {
-  margin-inline-end: var(--evo-space-2);
-  color: var(--evo-color-text-muted);
-  font-weight: 500;
 }
 
 :where(.evo-admin-table tr[data-evo-loading] [data-evo-skeleton-lines]) {
