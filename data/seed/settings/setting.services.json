@@ -15,6 +15,7 @@
     "title": "Services",
     "help": "Enable, disable and restart them from the Services menu.",
     "row_label": "name",
+    "text_max": 200,
     "fields": {
       "name": {
         "title": "Name",

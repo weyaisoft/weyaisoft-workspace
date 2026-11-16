@@ -301,8 +301,9 @@ class Registry:
             rows, extra = [], self.extras.get(setting["id"])
             for r in value or []:
                 rf = self._list_fields(setting, shape, r)
+                text = ", ".join(f"{x['label']}: {say(x)}" for x in rf if x["name"] != f["row_label"])
                 rows.append({"label": shown_label(r.get(f["row_label"], "")), "fields": rf,
-                             "text": ", ".join(f"{x['label']}: {say(x)}" for x in rf if x["name"] != f["row_label"])})
+                             "text": _cut(text, f["text_max"]) if f.get("text_max") else text})  # cog.py:53, 275
                 said = extra(r) if extra is not None else None  # cog.py:272-280, _extra
                 if said and said.get("status"):
                     rows[-1]["status"] = {"state": said["status"]["state"], "text": str(said["status"]["text"])}

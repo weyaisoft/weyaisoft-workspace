@@ -283,6 +283,12 @@
             }
           },
           "description": "A records list's refusals and words: {title}, {field}, {name}, {owner} where they apply; added is a new record's description."
+        },
+        "text_max": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 2000,
+          "description": "A list row's line of its values is cut to this many characters (Synapse_Overlay cog.py ROW_TEXT_MAX); its edit form still has them all."
         }
       },
       "oneOf": [
