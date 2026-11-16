@@ -788,8 +788,13 @@ function SpacingHost({ owner, host, gap, structure, image, sequence, framed = fa
     for (const cell of container.children) observer?.observe(cell)
     for (const cell of container.querySelectorAll('[data-capsule-id]')) observer?.observe(cell)
     window.addEventListener('resize', measure)
+    // Issue 812: the children are fixed at their shares, so a web font that arrives after this measurement (Inter, or a
+    // theme's other face the first time it draws) changes their text without resizing any box and no observer fires.
+    // Allocate again whenever the document's fonts finish loading, from the text's natural widths in the drawn font.
+    const fonts = typeof document.fonts?.addEventListener === 'function' ? document.fonts : undefined
+    fonts?.addEventListener('loadingdone', measure)
     return () => {
-      observer?.disconnect(); window.removeEventListener('resize', measure)
+      observer?.disconnect(); window.removeEventListener('resize', measure); fonts?.removeEventListener('loadingdone', measure)
       for (const [element, style] of changed) { element.style.width = style.width; element.style.height = style.height }
     }
   }, [owner, host, gap, structure, image, framed, children, sequence, count])

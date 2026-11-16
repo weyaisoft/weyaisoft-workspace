@@ -787,3 +787,11 @@ failures:
     status: closed
     fix: 'PR 783: core 28 adds is_known, compare ne and math mod, abs and neg; mul and div follow the scale rule (a none or ratio side, out in the other side''s unit) in capc (T_OP_UNIT) and the runtime'
     test: {file: crates/capsule-runtime/tests/evaluate.rs, name: mul_and_div_follow_the_scale_rule}
+  - id: FAIL-0098
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'A row of capsules sharing free space by layout.weight took each child''s width from the first layout, before the web font (Inter) had loaded, then fixed the children at those shares; when the font arrived no box resized, so the allocation was never redone and the shares stayed based on the fallback font''s text widths, off by up to about 1 px (issue 812).'
+    concerns: {code: app/src/App.tsx}
+    status: closed
+    fix: 'PR 823: the spacing host allocates again when the document''s fonts finish loading (the fonts loadingdone event), so a font that arrives after the first layout, including a theme''s other face the first time it draws, gives shares from the drawn text'
+    test: {file: app/layout-weight-browser.test.mjs, name: 'D2 default equal weights and all-zero weights in a row at ${width}px'}
