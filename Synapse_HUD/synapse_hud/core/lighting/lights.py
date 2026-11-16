@@ -326,6 +326,10 @@ class Lights:
         self.timing = self._timing()  # lighting_timing as last read (each step reads it again).
         store.listeners.append(self.wake.set)  # Any write (a setting changed, the theme switched): look again now.
 
+    def _timing_now(self):
+        """lighting_timing as the worker last read it, for the routes to read at each wait."""
+        return self.timing
+
     def _timing(self):
         """lighting_timing as the light list has it, else as its kind ships it (no light list: nothing is driven)."""
         node = holder(self.store)
@@ -343,14 +347,14 @@ class Lights:
 
     def _routes(self, v, stopping):
         zones = v["lighting_zones"]
-        routes = {"icue": KeptIcue(self.folder, zones["icue"], zones["other"])}
+        routes = {"icue": KeptIcue(self.folder, zones["icue"], zones["other"], self._timing_now)}
         exe = self.openrgb_exe(v)
         if exe:
             names = [r["name"] for r in v["lighting_openrgb_detectors"]]
             routes["openrgb"] = OpenRgb(exe, names, self.folder / "openrgb", v["lighting_openrgb_port"],
                                         v["lighting_argb_leds"], zones["openrgb"], zones["other"],
                                         {f["name"]: f["colour"] for f in v["lighting_fixed_colours"]},
-                                        stopping=stopping)
+                                        self._timing_now, stopping=stopping)
         return routes
 
     # Start and stop ---------------------------------------------------------------------------------------------------
