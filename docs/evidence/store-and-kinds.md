@@ -6,11 +6,12 @@ Built and tested on the owner's PC inside the repo only: the repo `.venv`, temp 
 ## What was built
 
 - `synapse_hud/core/store.py`: one SQLite database (WAL), table `nodes` (envelope columns plus a JSON body of fields,
-  settings and permissions, `revision`, `seed_hash`), `seed_removed`, `meta` and `schema_version`. Forward-only
+  settings and permissions, `revision`, `seed_hash`, `seed_body` from migration 2), `seed_removed`, `meta` and `schema_version`. Forward-only
   `MIGRATIONS`; a database at a later version raises `NewerDatabase` and is left as it was. `create`, `update` and
   `delete` check the record in the same transaction; `update` and `delete` take the revision read and raise
   `StaleRevision` with the current record when it moved on. `load_seed` checks the whole shipped set, then adds new
-  records, updates changed ones the owner has not touched, keeps his changes and deletions, and re-checks every node
+  records, updates changed ones the owner has not touched, merges a shipped change into one he changed key by key (his
+  changed keys stay his), keeps his deletions, and re-checks every node
   before committing. `add_file` keeps asset bytes under the SHA-256 of their content.
 - `synapse_hud/core/kinds.py`: each kind's schema registered as `urn:synapse-hud:kind:<name>`, the node envelope
   (`data/schemas/node.v1.schema.json`) as `urn:synapse-hud:node`; a record is checked for envelope, its kind's

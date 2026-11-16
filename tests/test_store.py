@@ -183,6 +183,91 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual([e["id"] for s in menu["sections"] if s["id"] == "program" for e in s["entries"]],
                          [b + ".menu.run"])
 
+    def _seed_copy(self, name, change):
+        """data/seed copied to tmp/name with change(path -> record or None) applied to each file it returns for."""
+        seed = self.tmp / name
+        shutil.copytree(SEED, seed)
+        for path in seed.rglob("*.json"):
+            rec = change(json.loads(path.read_text(encoding="utf-8")))
+            if rec is not None:
+                path.write_text(json.dumps(rec), encoding="utf-8")
+        return seed
+
+    def _moved_control(self, old_show, pre_fix=False):
+        """A store loaded from a seed whose hud.control has show old_show, with Control moved by the owner (his offsets
+        and his held_hidden, as on his PC on 16 November). pre_fix: the row as a store from before seed_body has it."""
+        def old(rec):
+            if rec["id"] == "hud.control":
+                return {**rec, "settings": {**rec["settings"], "show": old_show}}
+        store = Store(self.tmp / "live.db", assets=self.tmp / "live-assets")
+        self.addCleanup(store.close)
+        store.load_seed(self._seed_copy("old", old))
+        mine = store.get("hud.control")
+        settings = {**mine["settings"], "placement": {**mine["settings"]["placement"], "offset_x": -662,
+                                                      "offset_y": 0},
+                    "show": {**mine["settings"]["show"], "held_hidden": False}}
+        store.update("hud.control", {"settings": settings}, mine["revision"])
+        if pre_fix:
+            store.db.execute("UPDATE nodes SET seed_body = NULL WHERE id = 'hud.control'")
+        return store
+
+    def test_moved_control_gets_a_setting_the_seed_adds_and_keeps_his_offsets(self):
+        """fix/seed-upgrade-merge: PR 124 shipped settings.show.closable false on hud.control, but the owner had moved
+        Control, so load_seed kept his whole copy: Control stayed closable, he closed all three docks and had no way
+        back. A shipped change now reaches a record he changed, key by key."""
+        store = self._moved_control({})
+        report = store.load_seed(SEED)
+        self.assertIn("hud.control", report["merged"])
+        settings = store.get("hud.control")["settings"]
+        self.assertEqual(settings["show"], {"closable": False, "held_hidden": False})
+        self.assertEqual(settings["placement"], {"anchor": "top_right", "offset_x": -662, "offset_y": 0})
+        self.assertEqual(store.check(), [])
+        self.assertEqual(store.load_seed(self._seed_copy("same", lambda rec: None))["merged"], [])  # Nothing new.
+
+    def test_a_store_from_before_the_fix_gets_keys_the_seed_adds_and_keeps_his(self):
+        """the owner's store has no seed_body for a record he changed before this fix and the seed changed since, so
+        what shipped before is not known: every key he has stays his and the keys the seed adds arrive."""
+        store = self._moved_control({}, pre_fix=True)
+        self.assertIn("hud.control", store.load_seed(SEED)["merged"])
+        settings = store.get("hud.control")["settings"]
+        self.assertEqual(settings["show"], {"closable": False, "held_hidden": False})
+        self.assertEqual((settings["placement"]["offset_x"], settings["placement"]["offset_y"]), (-662, 0))
+        self.assertEqual(store.check(), [])
+
+    def test_a_key_owner_changed_stays_his_while_keys_he_left_follow_the_seed(self):
+        store = self._moved_control({"closable": False, "when": "always", "hide_under_pointer": False})
+        mine = store.get("hud.control")
+        store.update("hud.control", {"settings": {**mine["settings"], "show": {**mine["settings"]["show"],
+                                                                                "when": "hover"}}},
+                     mine["revision"])
+
+        def new(rec):  # The seed renames the title, changes when (his) and drops hide_under_pointer (not his).
+            if rec["id"] == "hud.control":
+                return {**rec, "fields": {"title": "Controls"},
+                        "settings": {**rec["settings"], "show": {"closable": False, "when": "needs_owner"}}}
+        store.load_seed(self._seed_copy("new", new))
+        rec = store.get("hud.control")
+        self.assertEqual(rec["fields"], {"title": "Controls"})
+        self.assertEqual(rec["settings"]["show"], {"closable": False, "when": "hover", "held_hidden": False})
+        self.assertEqual(rec["settings"]["placement"]["offset_x"], -662)
+        self.assertEqual(store.check(), [])
+
+    def test_a_changed_style_dock_gets_a_var_the_seed_adds(self):
+        """A reviewer found a style.dock the owner had changed would lose a new var (d-icon-scale) and draw icons wrong."""
+        mine = self.store.get("style.dock")
+        fields = json.loads(json.dumps(mine["fields"]))
+        fields["vars"]["d-gap"] = "9px"
+        self.store.update("style.dock", {"fields": fields}, mine["revision"])
+
+        def new(rec):
+            if rec["id"] == "style.dock":
+                rec["fields"]["vars"]["d-icon-scale"] = 0.6
+                return rec
+        self.assertIn("style.dock", self.store.load_seed(self._seed_copy("new", new))["merged"])
+        vars_ = self.store.get("style.dock")["fields"]["vars"]
+        self.assertEqual((vars_["d-icon-scale"], vars_["d-gap"]), (0.6, "9px"))
+        self.assertEqual(self.store.check(), [])
+
     def test_new_kind_is_only_a_new_record(self):
         gauge = json.loads(json.dumps(self.store.kind("status")))
         gauge.update(id="kind.gauge", label="gauge", description="A dial showing a value between limits.")
