@@ -311,3 +311,11 @@ Step 1 (IMP-0119) was built on branch `t3/username-step-1`, head `17bd4f86`. Its
 - When Continue takes a name to the password step, the pending autofill request ends exactly as it does when Continue takes an address.
 
 85%.
+
+### Rulings on the built screens, after the browser run (2026-11-16)
+
+Main was joined into the branch (head `a1637b55`) and a VM agent ran the browser cases in Chromium, Firefox and WebKit and took the 72 screenshots (`temp/username-step-1/vm-run.md`). Three points from the screenshots, ruled by the author after looking at the images:
+
+- **P1. The password step's back link.** A new string, used only on the password step, whenever usernames are on, whatever was typed: key `usernameDifferentEntry`, "Use a different email or username". `emailDifferentAddress` ("Use a different address") is also used by the email-code step and by passkey sign-up, which only ever take an address, so it stays there; with usernames off the password step keeps it. One React unit case for each of the two settings. 90%.
+- **P2. The Username row with no email account** becomes a plain line like Password's: "Add an email address to choose a username.", with no icon and no shaded box. The shaded box with an icon stays for empty states that offer a button. 90%.
+- **P3. The card's refusal under the field keeps its string and its place.** The stylesheet gives the field-error text `text-wrap: balance`, for every field error, so the line breaks into two even lines. `U-card-invalid` is retaken in light and dark to show it. 85%.
