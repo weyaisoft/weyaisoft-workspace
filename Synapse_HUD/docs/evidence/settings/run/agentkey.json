@@ -1,0 +1,2 @@
+{"record": {"id": "agent.alpha.dock.go", "parent_id": "agent.alpha.dock", "kind": "button", "label": "Build", "description": "VM proof only: an agent's key.",
+  "fields": {"label": "Build", "icon": "icon.add"}}}

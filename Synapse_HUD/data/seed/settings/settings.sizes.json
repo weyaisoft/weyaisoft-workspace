@@ -1,0 +1,17 @@
+{
+  "id": "settings.sizes",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Sizes",
+  "description": "The settings window's Sizes group.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Sizes",
+    "icon": "icon.sizes",
+    "description": "Size of the cog, tiles, menus, panels and text."
+  },
+  "settings": {},
+  "permissions": []
+}

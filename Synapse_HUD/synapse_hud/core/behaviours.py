@@ -92,6 +92,8 @@ class View:
         self.lock = threading.Lock()
         self.hidden = set()
         self.opened = {}  # menu or dock id -> the element it opened beside
+        self.focus = {}  # the settings window's id -> {"group", "n"}: the group settings_open asked to show (cog.open_at)
+        self.focus_n = 0
         self.edit = False
         self.everything = None  # Hide everything: None while it is off, else {"keep": node ids, "by_agent": bool}.
         self.listeners = []
@@ -131,10 +133,18 @@ class View:
         self._changed([k for k, shown in out.items() if shown])
         return out
 
-    def open(self, target, beside):
+    def open(self, target, beside, focus=None):
+        """Open target beside an element; focus: the settings group to show in it, once (Synapse_Overlay cog.open_at)."""
         with self.lock:
             self.opened[target] = beside
+            if focus is not None:
+                self.focus_n += 1
+                self.focus[target] = {"group": focus, "n": self.focus_n}
         self._changed([target])
+
+    def focus_of(self, target):
+        with self.lock:
+            return dict(self.focus[target]) if target in self.focus else None
 
     def set_edit(self, mode):
         """Edit mode on, off or toggled; returns whether it is on."""
@@ -147,7 +157,12 @@ class View:
     def close(self, target):
         with self.lock:
             self.opened.pop(target, None)
+            self.focus.pop(target, None)
         self._changed()
+
+    def is_open(self, target):
+        with self.lock:
+            return target in self.opened
 
     def shown(self, node_id):
         with self.lock:

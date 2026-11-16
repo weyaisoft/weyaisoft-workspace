@@ -1,0 +1,19 @@
+{
+  "id": "setting.menu_min_width",
+  "parent_id": "settings.sizes",
+  "kind": "setting",
+  "label": "Minimum menu width",
+  "description": "The Minimum menu width setting.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "menu_min_width",
+    "title": "Minimum menu width",
+    "help": null,
+    "unit": "px"
+  },
+  "settings": {},
+  "permissions": []
+}

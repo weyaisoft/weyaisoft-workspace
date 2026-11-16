@@ -1,0 +1,23 @@
+{
+  "id": "setting.motion_reduce",
+  "parent_id": "settings.motion",
+  "kind": "setting",
+  "label": "Reduce motion",
+  "description": "The Reduce motion setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "motion_reduce",
+    "title": "Reduce motion",
+    "help": "Uses a quick fade for every transition.",
+    "labels": {
+      "follow_windows": "Follow Windows",
+      "always": "Always",
+      "never": "Never"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "settings.services",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Services",
+  "description": "The settings window's Services group.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Services",
+    "icon": "icon.service",
+    "description": "Services the buttons can call, and which ones Synapse runs."
+  },
+  "settings": {},
+  "permissions": []
+}

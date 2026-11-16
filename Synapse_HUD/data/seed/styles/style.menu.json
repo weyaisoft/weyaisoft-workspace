@@ -16,7 +16,9 @@
         "px": 268
       },
       "m-pad": {
-        "px": 4
+        "px": {
+          "look": "menu_padding"
+        }
       },
       "m-fill": {
         "mix": [
@@ -25,7 +27,7 @@
         ]
       },
       "m-text": {
-        "px": 12.5
+        "text": 12.5
       },
       "m-gap": {
         "px": 8
@@ -45,7 +47,7 @@
         ]
       },
       "m-chip-text": {
-        "px": 11
+        "text": 11
       },
       "m-rule": {
         "mix": [
@@ -58,7 +60,7 @@
       },
       "m-head-pad": "3px 8px 2px",
       "m-head-text": {
-        "px": 11.5
+        "text": 11.5
       },
       "m-icon-col": {
         "px": 16
@@ -75,10 +77,15 @@
         "px": 2
       },
       "m-val-text": {
-        "px": 12
+        "text": 12
       },
       "m-val-icon": {
         "px": 13
+      },
+      "m-min": {
+        "px": {
+          "look": "menu_min_width"
+        }
       }
     },
     "looks": {
@@ -110,7 +117,9 @@
       "open_label": "Open",
       "aria_label": "{title} menu",
       "edge": 4,
-      "gap": 6,
+      "gap": {
+        "look": "menu_gap"
+      },
       "warn_yes_look": "primary",
       "warn_no_look": "normal"
     }

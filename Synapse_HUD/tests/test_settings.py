@@ -1,0 +1,438 @@
+"""The settings window (REQ-0030, REQ-0031), ported from Synapse_Overlay's cog (docs/reference/overlay-buttons/
+settings.md): the registry's page and the owner's changes, what a change redraws, the window host's checks on his clicks,
+the Settings key opening and closing the window, and settings_open. The VM-only fixtures (tests/vm_host/seed: a text
+value, a list and a secret) are loaded with the shipped seed, as the VM loads them. The window itself is proven in the
+Windows VM (docs/evidence/settings/README.md)."""
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from synapse_hud.core import drawing
+from synapse_hud.core.answers import Answers
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import Permissions
+from synapse_hud.core.programs import System
+from synapse_hud.core.services import Services
+from synapse_hud.core.settings import Registry, SettingsError
+from synapse_hud.core.store import SEED, Store
+from synapse_hud.service.tools import Refused, Tools
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURES = ROOT / "tests" / "vm_host" / "seed"
+SETTINGS_FIXTURES = ("kind.vmtest_settings", "settings.vmtest", "setting.vm_name", "setting.vm_routes",
+                     "setting.vm_token")
+
+
+class FakeSecrets:
+    """DPAPI stands in (a boundary): only whether a secret is set is ever read."""
+
+    def __init__(self):
+        self.held = {}
+
+    def set(self, key, text):
+        self.held[key] = text
+
+    def has(self, key):
+        return key in self.held
+
+    def delete(self, key):
+        self.held.pop(key, None)
+
+
+class SettingsWindow(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-settings-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        seed = tmp / "seed"
+        shutil.copytree(SEED, seed)
+        (seed / "vmtest").mkdir()
+        for name in SETTINGS_FIXTURES:
+            shutil.copy(FIXTURES / f"{name}.json", seed / "vmtest")
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed(seed)
+        self.secrets = FakeSecrets()
+        self.reg = Registry(self.store, self.secrets)
+
+    def look(self):
+        return self.reg.look()
+
+    @staticmethod
+    def group(page, group_id):
+        return next(g for g in page["groups"] if g["id"] == group_id)
+
+    def test_the_page_has_each_group_with_values_in_order_and_leaves_out_the_rest(self):
+        """cog.py:219-239: a group with no rows is left out; rows in order; an object one row per field; a summary
+        and a status chip for each group."""
+        page = self.reg.page()
+        self.assertEqual([g["id"] for g in page["groups"]],
+                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.vmtest"])
+        self.assertEqual(page["warnings"], [])
+        look = self.group(page, "settings.look")
+        self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice"])
+        motion = self.group(page, "settings.motion")
+        self.assertIn("choice", [r["kind"] for r in motion["rows"]])
+        self.assertTrue(motion["summary"] and motion["status"], motion)
+        test = self.group(page, "settings.vmtest")
+        self.assertEqual([r["kind"] for r in test["rows"]], ["value", "list", "secret"])
+        # Review L2: no shipped group has a Reset foot (the overlay's is on Hotkeys only); the VM's Test group has one.
+        self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.vmtest"])
+        self.assertIn("settings.vmtest", page["settings"])  # A group with a reset: its foot's button is drawn.
+
+    def test_a_change_is_checked_and_stored_and_a_refusal_says_why(self):
+        """cog.py:553-566, settings.py:2445-2504: a toggle, a choice, a number, an object's field and a text each
+        stored on store.settings through the store's checks; a value outside its schema refused with its reason and
+        nothing stored."""
+        apply = self.reg.apply
+        apply("setting.overlay_on", {"op": "set", "value": False})
+        apply("setting.dock_shows", {"op": "set", "value": "icons"})
+        apply("setting.menu_gap", {"op": "set", "value": 20})
+        apply("setting.motion_menus", {"op": "set", "field": "duration_ms", "value": 300})
+        apply("setting.vm_name", {"op": "set", "value": "Study"})
+        look = self.look()
+        self.assertEqual((look["overlay_on"], look["dock_shows"], look["menu_gap"], look["vm_name"]),
+                         (False, "icons", 20, "Study"))
+        self.assertEqual(look["motion_menus"], {"type": "glide", "direction": "auto", "duration_ms": 300,
+                                                "easing": "smooth"})  # The other fields kept.
+        with self.assertRaises(SettingsError) as said:
+            apply("setting.menu_gap", {"op": "set", "value": 30})
+        self.assertEqual(str(said.exception), "Menu gap: 30 is greater than the maximum of 24")
+        with self.assertRaises(SettingsError) as said:
+            apply("setting.vm_name", {"op": "set", "value": "Study!"})
+        self.assertTrue(str(said.exception).startswith("Desk name: "), said.exception)
+        with self.assertRaises(SettingsError):
+            apply("setting.dock_shows", {"op": "set", "value": "words"})
+        with self.assertRaises(SettingsError):  # Each op takes only its own keys (cog.py:55-59).
+            apply("setting.menu_gap", {"op": "reset", "value": 4})
+        with self.assertRaises(SettingsError):
+            apply("store.settings", {"op": "set", "value": 1})
+        look = self.look()
+        self.assertEqual((look["menu_gap"], look["vm_name"], look["dock_shows"]), (20, "Study", "icons"))
+
+    def test_reset_puts_a_setting_or_a_whole_group_back_to_its_defaults(self):
+        self.reg.apply("setting.menu_gap", {"op": "set", "value": 20})
+        self.reg.apply("setting.menu_padding", {"op": "set", "value": 12})
+        self.reg.apply("setting.menu_gap", {"op": "reset"})
+        self.assertEqual((self.look()["menu_gap"], self.look()["menu_padding"]), (10, 12))
+        self.reg.apply("setting.menu_padding", {"op": "reset"})
+        self.assertEqual((self.look()["menu_gap"], self.look()["menu_padding"]), (10, 6))
+        self.assertNotIn("menu_padding", self.store.get("store.settings")["settings"])  # Cleared: the default applies.
+        with self.assertRaises(SettingsError):  # Review L2: a shipped group has no Reset.
+            self.reg.apply("settings.spacing", {"op": "reset"})
+        self.reg.apply("setting.vm_name", {"op": "set", "value": "Study"})
+        self.reg.apply("settings.vmtest", {"op": "reset"})  # A group whose record has a reset foot (the VM's Test).
+        self.assertNotIn("vm_name", self.store.get("store.settings")["settings"])
+
+    def test_list_rows_are_added_edited_and_removed_by_position_and_label(self):
+        """settings.py:2581-2680, panel.html:2066-2155: edit and remove name the row by its place and the label it
+        showed, so a window drawn before the list changed cannot change another row; two rows with one name are
+        refused."""
+        apply = self.reg.apply
+        apply("setting.vm_routes", {"op": "add", "fields": {"name": "Home", "path": "C:/home", "on": True}})
+        with self.assertRaises(SettingsError):  # An empty field is not stored, and the row needs its path.
+            apply("setting.vm_routes", {"op": "add", "fields": {"name": "Work", "path": ""}})
+        apply("setting.vm_routes", {"op": "add", "fields": {"name": "Work", "path": "W:/"}})
+        self.assertEqual(self.look()["vm_routes"], [{"name": "Home", "path": "C:/home", "on": True},
+                                                    {"name": "Work", "path": "W:/"}])
+        with self.assertRaises(SettingsError) as said:
+            apply("setting.vm_routes", {"op": "add", "fields": {"name": "Home", "path": "x"}})
+        self.assertEqual(str(said.exception), "Routes: two rows are named Home")
+        with self.assertRaises(SettingsError):
+            apply("setting.vm_routes", {"op": "remove", "row": 0, "label": "Work"})
+        apply("setting.vm_routes", {"op": "edit", "row": 1, "label": "Work", "fields": {"path": "D:/work"}})
+        apply("setting.vm_routes", {"op": "remove", "row": 0, "label": "Home"})
+        self.assertEqual(self.look()["vm_routes"], [{"name": "Work", "path": "D:/work"}])
+        rows = self.group(self.reg.page(), "settings.vmtest")["rows"][1]["rows"]
+        self.assertEqual([r["label"] for r in rows], ["Work"])
+
+    def test_a_secret_is_only_set_or_not_set(self):
+        """settings.py:1306-1359, 2506-2545: sealed, never shown; a multi-line secret is refused."""
+        token = lambda: self.group(self.reg.page(), "settings.vmtest")["rows"][2]  # noqa: E731
+        self.assertEqual(token()["set"], False)
+        with self.assertRaises(SettingsError):
+            self.reg.apply("setting.vm_token", {"op": "secret", "value": "two\nlines"})
+        self.reg.apply("setting.vm_token", {"op": "secret", "value": "s3cret"})
+        self.assertEqual((token()["kind"], token()["set"]), ("secret", True))
+        self.assertNotIn("s3cret", repr(self.reg.page()))
+        self.reg.apply("setting.vm_token", {"op": "clear"})
+        self.assertEqual(token()["set"], False)
+
+    def test_the_look_settings_reach_what_the_docks_draw_with(self):
+        """cog.py:713-719, settings.py:1008-1013: the look settings redraw every dock; the text size and menu padding
+        are drawn from them, and a refusal is said at the window's top."""
+        before = drawing.model(self.store, "hud.control")
+        self.reg.apply("setting.text_size", {"op": "set", "value": 150})
+        self.reg.apply("setting.menu_padding", {"op": "set", "value": 12})
+        after = drawing.model(self.store, "hud.control")
+        size = lambda m: float(m["vars"]["--d-text"].removesuffix("px"))  # noqa: E731
+        self.assertAlmostEqual(size(after), size(before) * 1.5)
+        self.assertEqual(after["vars"]["--m-pad"], "12px")
+        self.assertEqual(after["look"]["motion_menus"]["duration_ms"], 160)
+        settings = drawing.model(self.store, "hud.settings", {"notice": {"text": "Menu gap: no", "n": 1}})
+        self.assertEqual(settings["settings"]["warnings"], [{"kind": "refused", "reason": "Menu gap: no"}])
+        self.assertEqual(settings["problems"], [])
+
+
+class SettingsHost(unittest.TestCase):
+    """The window host: only the owner's real click changes a value, only one the window drew, and the Settings key
+    opens and closes the window (cog.py:528-552)."""
+
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp(prefix="hud-settings-host-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.perms = Permissions(self.store)
+        services = Services(self.store)
+        self.addCleanup(services.close)
+        self.hud = Behaviours(self.store, self.perms, framework_registry(System(), services))
+        self.answers = Answers(self.perms)
+        self.tools = Tools(self.store, self.perms, self.hud, self.answers)
+
+    def _host(self, now):
+        from tests.test_host import AsksAndEdit
+        host = AsksAndEdit._host(self, now, [500, 300, 386, 120])
+        host.registry.secrets = FakeSecrets()
+        return host
+
+    @staticmethod
+    def _window(node_id, **fields):
+        from tests.test_host import AsksAndEdit
+        return AsksAndEdit._window(ask=False, node_id=node_id, frame=None, model=None, shown_n=1, **fields)
+
+    @staticmethod
+    def _press(host, now, window, message, real=True):
+        from tests.test_host import AsksAndEdit
+        window.model = host.model_for(window)
+        if real:
+            AsksAndEdit._click(host, now, now[0] + 5, window)
+        host.on_message(window, {"pointer": True, "x": 100, "y": 50, **message})
+
+    def test_the_settings_key_opens_the_window_and_its_second_click_or_x_closes_it(self):
+        now, logged = [100.0], []
+        host = self._host(now)
+        host.log = logged.append
+        self.assertNotIn("hud.settings", host.wanted())  # Shut at start, as cog.open is after a restart.
+        control = self._window("hud.control")
+        self._press(host, now, control, {"type": "press", "node": "hud.control.settings"})
+        self.assertIn("hud.settings", host.wanted(), logged)
+        self._press(host, now, control, {"type": "press", "node": "hud.control.settings"})
+        self.assertNotIn("hud.settings", host.wanted(), logged)
+        self._press(host, now, control, {"type": "press", "node": "hud.control.settings"})
+        self._press(host, now, self._window("hud.settings"),
+                    {"type": "control", "node": "hud.settings", "control": "close"})
+        self.assertNotIn("hud.settings", host.wanted(), logged)
+
+    def test_only_owner_real_click_on_a_row_the_window_drew_changes_a_value(self):
+        now, logged = [100.0], []
+        host = self._host(now)
+        host.log = logged.append
+        self.hud.view.open("hud.settings", beside="hud.control.settings")
+        window = self._window("hud.settings")
+        gap = lambda: host.registry.look()["menu_gap"]  # noqa: E731
+        change = {"type": "setting", "node": "hud.settings.view", "setting": "setting.menu_gap", "op": "set"}
+        self._press(host, now, window, {**change, "value": 16}, real=False)
+        self.assertEqual(gap(), 10, logged)  # A script's click, or a key: nothing.
+        self._press(host, now, window, {**change, "setting": "setting.nothing", "value": 16})
+        self.assertEqual(gap(), 10)
+        self._press(host, now, window, {**change, "value": 16})
+        self.assertEqual(gap(), 16, logged)
+        self._press(host, now, window, {**change, "value": 40})
+        self.assertEqual(gap(), 16)
+        said = host.model_for(window)["settings"]["warnings"]
+        self.assertEqual(said, [{"kind": "refused", "reason": "Menu gap: 40 is greater than the maximum of 24"}])
+        self._press(host, now, window, {**change, "op": "reset"})
+        self.assertEqual((gap(), host.model_for(window)["settings"]["warnings"]), (10, []))
+
+    def test_the_window_opens_under_the_control_dock_wherever_it_is_and_above_it_in_a_bottom_corner(self):
+        """Synapse_Overlay cog.py:9-14: Settings opens below the control dock, above it in a bottom corner, lined up
+        with its corner's edge. The HUD's sat at a fixed top_right -16,68, under Control only where Control shipped:
+        the owner moved Control to top_right -662,0, so it opened at the screen's right edge. Moved by the owner, it leaves
+        Control and keeps his place."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import place
+        from tests.test_host import MONITORS
+        host = self._host([100.0])
+        work, size = MONITORS[1]["work"], [600, 400]  # 1280 x 760 at 100%.
+        host.windows["hud.control"] = SimpleNamespace(seen=None)
+
+        def opened_with_control_at(placement):
+            if placement is not None:
+                host.set_setting("hud.control", "placement", placement)
+            values = self.hud.tree.settings("hud.control")["values"]
+            control = place.inside(place.dock_rect(values["placement"], work, [386, 44], grid=values["grid"]), work)
+            host.windows["hud.control"].seen = control
+            window = SimpleNamespace(hwnd=1, dragging=False, node_id="hud.settings", ratio_off=None, frame=None,
+                                     dock=None, seen=None, want=True, visible=True, shown_before=True,
+                                     follow_scale=lambda s: None)
+            with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host, "present"), mock.patch.object(host, "model_for"), \
+                    mock.patch.object(host, "fit_beside"):
+                host.fit(window, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, "dock_width": size[0],
+                                  "dock_height": size[1]})
+            return control, window.seen
+
+        control, window = opened_with_control_at(None)  # Where Control ships: the grid's top-right cell.
+        self.assertEqual(control, [882, 12, 386, 44])
+        self.assertEqual(window, [882 + 386 - 600, 12 + 44 + 8, 600, 400])  # Under it, right edges lined up.
+        control, window = opened_with_control_at({"anchor": "top_right", "offset_x": -662, "offset_y": 0})
+        self.assertEqual(control, [232, 0, 386, 44])  # the owner's place for Control.
+        self.assertEqual(window, [232 + 386 - 600, 44 + 8, 600, 400])
+        control, window = opened_with_control_at({"anchor": "bottom_left", "offset_x": 40, "offset_y": -20})
+        self.assertEqual(control, [40, 696, 386, 44])
+        self.assertEqual(window, [40, 696 - 8 - 400, 600, 400])  # Above it, left edges lined up.
+        # the owner moves the window: it leaves Control, kept where he let it go.
+        dropped = place.dropped(self.hud.tree.settings("hud.settings")["values"]["placement"], window, 100, 50, work,
+                                1.0, 3)
+        self.assertIsNone(dropped["beside"])
+        self.assertEqual(place.inside(place.dock_rect(dropped, work, size, beside=control), work),
+                         [140, 338, 600, 400])
+
+    def test_the_settings_window_moves_out_of_edit_mode_and_other_docks_do_not(self):
+        """Review L1: Synapse_Overlay's settings window moves by its title bar any time; the HUD's moved only in edit
+        mode. Now its record's frame.moves_any_time says so; a dock without it still moves only in edit mode."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        from tests.test_host import MONITORS
+        now = [100.0]
+        host = self._host(now)
+        self.assertFalse(self.hud.view.edit)
+        moved = {}
+        for dock_id in ("hud.settings", "hud.programs"):
+            host.clicks = win32.Clicks(clock=lambda: now[0])
+            cursor = [600]
+            host.clicks.record(False, cursor[0], 320, ["down"])  # His press on the title bar.
+            steps = [20, 10]
+
+            def button_down():
+                if not steps:
+                    host.clicks.record(False, cursor[0], 320, ["up"])
+                    return False
+                host.clicks.record(False, cursor[0], 320)
+                cursor[0] += steps.pop(0)
+                return True
+
+            window = SimpleNamespace(ask=False, node_id=dock_id, hwnd=1, dock=[500, 300, 300, 120], closed=False,
+                                     dragging=False, drawn=None)
+            written = []
+            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=button_down), \
+                    mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                    mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+                host.drag(window, "move")
+            moved[dock_id] = [w[:2] for w in written]
+            if written:  # Moved by the owner, Settings leaves Control: its place is now its own.
+                self.assertIsNone(written[0][2]["beside"])
+        self.assertEqual(moved, {"hud.settings": [("hud.settings", "placement")], "hud.programs": []})
+
+    def test_overlay_off_keeps_only_the_control_dock_and_settings(self):
+        """layout.py:29 KEEP_ON: with Overlay on off, every part but the control dock and Settings is held hidden."""
+        host = self._host([100.0])
+        self.hud.view.open("hud.settings", beside="hud.control.settings")
+        host.registry.apply("setting.overlay_on", {"op": "set", "value": False})
+        self.assertEqual(sorted(host.wanted()), ["hud.control", "hud.settings"])
+        host.registry.apply("setting.overlay_on", {"op": "set", "value": True})
+        self.assertIn("hud.notifications", host.wanted())
+
+    def test_settings_open_opens_the_window_at_a_group_and_changes_nothing(self):
+        """REQ-0031, Synapse_Overlay agent_tools.py:182-186 and cog.py:689-698: an agent opens Settings with a group
+        shown; nothing is stored."""
+        before = self.store.get("store.settings")["revision"]
+        with self.assertRaises(Refused):
+            self.tools.call("agent:alpha", "settings_open", {"group": "nothing"})
+        got = self.tools.call("agent:alpha", "settings_open", {"group": "motion"})
+        if got["answer"] == "ask":
+            ask = self.perms.pending()[got["ask_id"]]
+            self.answers.give(ask, got["ask_id"], self.perms.approve(got["ask_id"], by="owner"))
+            grant = self.tools.call("agent:alpha", "answer", {"ask_id": got["ask_id"]})["grant"]
+            got = self.tools.call("agent:alpha", "settings_open", {"group": "motion", "grant": grant})
+        self.assertEqual(got, {"answer": "allow", "node": "hud.settings", "done": "open"})
+        host = self._host([100.0])
+        self.assertIn("hud.settings", host.wanted())
+        self.assertEqual(host.model_for(self._window("hud.settings"))["view"]["focus"]["group"], "settings.motion")
+        self.assertEqual(self.store.get("store.settings")["revision"], before)
+
+
+
+class SettingsPage(unittest.TestCase):
+    """hud.js under Node with a stand-in DOM (tests/test_host.py's harness): what the page says to the host."""
+
+    def _page(self, body):
+        from tests.test_host import AsksAndEdit
+        return AsksAndEdit._page(self, body)
+
+    def test_a_settings_slider_says_its_value_once_on_release_and_its_click_says_nothing(self):
+        """VM run 1: a drag on Dock opacity sent the value on release and then a second setting message, with no
+        value, from the click that follows the release (the range carries data-sop)."""
+        out = self._page("""
+const view = {dataset: {node: "hud.settings.view"}};
+const range = {dataset: {sslider: "1", sop: "set", setting: "setting.dock_opacity"}, value: "25",
+  matches: (s) => s === "input[type=range]", parentNode: {querySelector: () => null},
+  closest: (s) => s === "[data-node]" ? view : s.indexOf("[data-sop]") >= 0 ? range : null};
+docHandlers.pointerup({isTrusted: true, pointerType: "mouse", clientX: 40, clientY: 60, timeStamp: 1000});
+handlers.change({target: range, isTrusted: true, timeStamp: 1010});
+handlers.click({target: range, isTrusted: true, detail: 1, clientX: 40, clientY: 60});
+console.log(JSON.stringify(posts.filter((p) => p.type === "setting")));
+""")
+        self.assertEqual(out, [{"type": "setting", "node": "hud.settings.view", "setting": "setting.dock_opacity",
+                                "op": "set", "value": 25, "pointer": True, "x": 40, "y": 60}])
+
+    def test_the_title_bar_drags_out_of_edit_mode_only_where_the_dock_moves_any_time(self):
+        """Review L1: out of edit mode a press on the settings window's title bar starts a move (its record's
+        frame.moves_any_time), not one on its Find field; another dock's title bar starts nothing."""
+        out = self._page("""
+const bar = (input) => ({closest: (s) => s === ".tbar" ? {} : (input && s.indexOf("input") >= 0) ? {} : null});
+const down = (input) => docHandlers.pointerdown({button: 0, isTrusted: true, pointerType: "mouse", clientX: 5, clientY: 5,
+  target: bar(input)});
+const drags = [];
+for (const any of [true, false]) {
+  window.synapseHud.draw({root: "d", nodes: {d: {settings: {frame: {moves_any_time: any}}}}, view: {edit: false},
+                          styles: {}, menus: {}}, 1);
+  posts.length = 0; down(false); down(true);
+  drags.push(posts.filter((p) => p.type === "drag").map((p) => p.what));
+}
+console.log(JSON.stringify(drags));
+""")
+        self.assertEqual(out, [["move"], []])
+
+    def test_a_tooltip_goes_when_the_pointer_leaves_its_key_for_the_tooltip(self):
+        """VM run 1: the Settings key's tooltip lay over the settings window's x and stayed while the pointer was on
+        it (it went only when the pointer left the whole dock), so a click there missed the x."""
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = ROOT / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const handlers = {}, timers = new Map(), tips = []; let ids = 0;
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}};
+globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
+globalThis.clearTimeout = (id) => timers.delete(id);
+globalThis.SynapseDraw = {draw: (c, m) => { tips.push(m.view.tooltip || null); return {root: el()}; }, motionMs: () => 0};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
+window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
+handlers.pointerover({target: {closest: (s) => s === ".key" ? {dataset: {node: "hud.control.settings"}} : null}}); run();
+handlers.pointerover({target: {closest: () => null}}); run();  // Onto the tooltip itself.
+console.log(JSON.stringify(tips));
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.stdout.strip(), '[null,"hud.control.settings",null]', out.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,23 @@
+{
+  "id": "setting.dock_shows",
+  "parent_id": "settings.look",
+  "kind": "setting",
+  "label": "Dock shows",
+  "description": "The Dock shows setting.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "dock_shows",
+    "title": "Dock shows",
+    "help": "For docks an assistant shows.",
+    "labels": {
+      "both": "Icons and labels",
+      "icons": "Icons only",
+      "labels": "Labels only"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

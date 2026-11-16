@@ -23,13 +23,13 @@
         "px": 4
       },
       "d-title-size": {
-        "px": 12
+        "text": 12
       },
       "d-control": {
         "px": 22
       },
       "d-text": {
-        "px": 13
+        "text": 13
       },
       "d-leading": 1.45,
       "d-selection": {
@@ -119,7 +119,10 @@
           "id": "close",
           "icon": "icon.close",
           "label": "Close {label}",
-          "when": "show.closable"
+          "when": [
+            "show.closable",
+            "show.when=opened"
+          ]
         }
       ],
       "grip_icon": "icon.grip",

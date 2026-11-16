@@ -1,0 +1,18 @@
+{
+  "id": "icon.add",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Add",
+  "description": "Add icon: Synapse_Overlay's add line drawing (panel.html ICONS), 24 units.",
+  "order": 68,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 5v14M5 12h14'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

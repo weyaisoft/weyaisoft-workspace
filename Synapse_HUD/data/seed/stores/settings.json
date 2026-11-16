@@ -1,0 +1,51 @@
+{
+  "id": "store.settings",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Settings",
+  "description": "The settings registry (REQ-0030): one group record per group of the settings window and one setting record per setting. Its own settings are the HUD-wide look values the owner sets there.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "setting_group",
+      "setting"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    }
+  ]
+}

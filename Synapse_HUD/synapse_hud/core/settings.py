@@ -1,0 +1,541 @@
+"""The settings registry (REQ-0030) and what the settings window draws from it (REQ-0031), ported from Synapse_Overlay's
+settings.py Registry and cog.py Drawing (docs/reference/overlay-buttons/settings.md).
+
+The registry is records, never code: store.settings holds one setting_group node per group (title, icon, description,
+in order) and under each one setting node per setting. A setting record names where its value is (target node and
+dotted path) and how it is said (title, help, unit, the words for each choice, an object's or a list's fields). Its
+value is a node setting like any other: checked by the schema of the kind that declares it, cascaded as every setting
+is, and written through Store.update, so the window's change goes through the same checks and store as any other.
+What a value's row is (toggle, slider, choice, value, object, list, secret) is read from that schema, as the
+overlay's kind_of reads its registry (settings.py:1380-1402).
+
+Only the owner's real clicks call apply() (the window host checks them, synapse_hud/host/host.py); no tool does.
+Secrets are sealed with Windows DPAPI for this user (Synapse_Overlay settings.py:1286-1351) and only said to be set or
+not set.
+"""
+from __future__ import annotations
+
+import ctypes
+import json
+import re
+import sys
+from pathlib import Path
+
+from .store import RecordInvalid, StaleRevision
+from .tree import Tree
+
+STORE = "store.settings"
+KINDS = ("setting_group", "setting")
+LABEL_MAX = 80  # A list row's label as the window shows it (Synapse_Overlay protocol.LABEL_MAX).
+SECRET_MAX = 2000  # Synapse_Overlay protocol.VALUE_MAX.
+OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": set(),
+       "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"}}  # cog.py:55-59
+GROUP_STATUS_MAX = 40
+
+
+class SettingsError(ValueError):
+    """A change refused, in words the owner reads at the top of the window."""
+
+
+def shown_label(text):
+    """A list row's label as the window shows it (and as edit and remove send it back): Synapse_Overlay
+    settings.shown_label."""
+    text = str(text)
+    return text if len(text) <= LABEL_MAX else text[:LABEL_MAX - 1] + "…"
+
+
+def _copy(value):
+    return json.loads(json.dumps(value))
+
+
+def _at(values, dotted):
+    here = values
+    for part in dotted.split("."):
+        if not isinstance(here, dict) or part not in here:
+            return None
+        here = here[part]
+    return here
+
+
+def _clear(settings, path):
+    chain, here = [settings], settings
+    for key in path[:-1]:
+        here = here.get(key)
+        if not isinstance(here, dict):
+            return
+        chain.append(here)
+    here.pop(path[-1], None)
+    for parent, key in zip(reversed(chain[:-1]), reversed(path[:-1])):
+        if parent.get(key) == {}:
+            del parent[key]
+
+
+def secret_problem(text):
+    """Why text cannot be a secret, never quoting it (Synapse_Overlay settings.py:1353-1359)."""
+    if not isinstance(text, str) or not 0 < len(text) <= SECRET_MAX:
+        return f"a secret is 1 to {SECRET_MAX} characters"
+    if any(ord(c) < 32 or ord(c) == 127 for c in text):
+        return "a secret has no line breaks or control characters"
+    return None
+
+
+class Secrets:
+    """Secrets sealed for this Windows user with DPAPI, one file each (Synapse_Overlay settings.Secrets)."""
+
+    def __init__(self, folder):
+        self.folder = Path(folder)
+
+    def _file(self, key):
+        return self.folder / (re.sub(r"[^A-Za-z0-9._-]", "_", key) + ".bin")
+
+    def set(self, key, text):
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self._file(key).write_bytes(_dpapi(True, text.encode("utf-8"), key.encode("utf-8")))
+
+    def has(self, key):
+        return self._file(key).exists()
+
+    def delete(self, key):
+        try:
+            self._file(key).unlink()
+        except FileNotFoundError:
+            pass
+
+
+class _Blob(ctypes.Structure):
+    _fields_ = [("cbData", ctypes.c_uint32), ("pbData", ctypes.POINTER(ctypes.c_char))]
+
+
+def _dpapi(protect, data, entropy):
+    if sys.platform != "win32":
+        raise OSError("secrets are sealed with Windows DPAPI")
+    crypt = ctypes.windll.crypt32
+    kernel = ctypes.windll.kernel32
+    src = _Blob(len(data), ctypes.cast(ctypes.create_string_buffer(data, len(data)), ctypes.POINTER(ctypes.c_char)))
+    ent = _Blob(len(entropy), ctypes.cast(ctypes.create_string_buffer(entropy, len(entropy)),
+                                          ctypes.POINTER(ctypes.c_char)))
+    out = _Blob()
+    call = crypt.CryptProtectData if protect else crypt.CryptUnprotectData
+    if not call(ctypes.byref(src), None, ctypes.byref(ent), None, None, 0x1, ctypes.byref(out)):  # UI_FORBIDDEN
+        raise OSError("DPAPI refused")
+    try:
+        return ctypes.string_at(out.pbData, out.cbData)
+    finally:
+        kernel.LocalFree(out.pbData)
+
+
+class Registry:
+    """The registry over the store: its groups and settings as the window draws them, and the owner's changes."""
+
+    def __init__(self, store, secrets=None):
+        self.store = store
+        self.tree = Tree(store)
+        self.secrets = secrets or Secrets(Path(store.path).parent / "secrets")
+
+    # Reading ------------------------------------------------------------------------------------------------------
+
+    def look(self):
+        """The HUD-wide values set on the registry's store (REQ-0031's look settings), as the cascade gives them."""
+        return self.tree.settings(STORE)["values"] if self.store.get(STORE) else {}
+
+    def groups(self):
+        return [g for g in self.store.children(STORE) if g["kind"] == "setting_group"]
+
+    def entries(self, group_id):
+        return [s for s in self.store.children(group_id) if s["kind"] == "setting"]
+
+    def by_path(self, path):
+        """The setting record that shows the HUD-wide setting at path, or None."""
+        for g in self.groups():
+            for s in self.entries(g["id"]):
+                if s["fields"]["target"] == STORE and s["fields"]["path"] == path:
+                    return s
+        return None
+
+    def _schema(self, path):
+        """The declared schema at a dotted setting path (the declaring kind's declares_settings), or None."""
+        top, *rest = path.split(".")
+        kind = self.store.kinds.settings.get(top)
+        if kind is None:
+            return None
+        schema = self.store.kinds.by_name[kind]["fields"]["declares_settings"][top]
+        for part in rest:
+            schema = (schema.get("properties") or {}).get(part)
+            if schema is None:
+                return None
+        return schema
+
+    def _default(self, path):
+        top, *rest = path.split(".")
+        kind = self.store.kinds.settings.get(top)
+        value = (self.store.kinds.by_name[kind]["fields"].get("default_settings") or {}).get(top) if kind else None
+        return _at({top: value}, path) if value is not None else None
+
+    def problem(self, setting):
+        """Why a setting record cannot be drawn or changed (its target or path not there), or None."""
+        f = setting["fields"]
+        if self.store.get(f["target"]) is None:
+            return f"no node {f['target']}"
+        if f.get("secret"):
+            return None
+        schema = self._schema(f["path"])
+        if schema is None:
+            return f"no setting {f['path']}"
+        if kind_of(schema, f) == "list" and not f.get("row_label"):
+            return "a list needs row_label"
+        return None
+
+    def value(self, setting):
+        f = setting["fields"]
+        return _at(self.tree.settings(f["target"])["values"], f["path"])
+
+    def options(self, schema, f):
+        """A choice's options as [{id, label}]: its enum with the record's words, or the nodes options_from names."""
+        if "options_from" in f:
+            src = f["options_from"]
+            return [{"id": n["id"], "label": n["label"] or n["id"]}
+                    for n in self.store.children(src["under"]) if n["kind"] == src["kind"]]
+        words = f.get("labels") or {}
+        return [{"id": v, "label": words.get(str(v), str(v))} for v in schema.get("enum", [])]
+
+    def rows(self, setting):
+        """The setting's rows as the window draws them (cog.py _rows_of): one, an object's one per field, or a list's
+        one block."""
+        f, schema = setting["fields"], self._schema(setting["fields"]["path"])
+        base = {"setting": setting["id"], "label": f["title"]}
+        if f.get("help"):
+            base["help"] = f["help"]
+        if f.get("secret"):
+            return [{**base, "kind": "secret", "set": self.secrets.has(setting["id"])}]
+        value = self.value(setting)
+        kind = kind_of(schema, f)
+        if kind == "object":
+            group = self.store.get(setting["parent_id"])
+            said = group is not None and group["fields"]["title"] == f["title"]
+            out = []
+            for name, sub in _ordered(schema, f):
+                words = (f.get("fields") or {}).get(name) or {}
+                title = words.get("title") or name
+                row = self._field(sub, words, (value or {}).get(name),
+                                  {"setting": setting["id"], "field": name,
+                                   "label": title if said else f"{f['title']}: {title}"})
+                out.append(row)
+            return out
+        if kind == "list":
+            shape = schema.get("items") or {}
+            fields = self._list_fields(shape, f, None)
+            rows = []
+            for r in value or []:
+                rf = self._list_fields(shape, f, r)
+                rows.append({"label": shown_label(r.get(f["row_label"], "")), "fields": rf,
+                             "text": ", ".join(f"{x['label']}: {say(x)}" for x in rf if x["name"] != f["row_label"])})
+            return [{**base, "kind": "list", "rows": rows, "fields": fields}]
+        return [self._field(schema, f, value, base)]
+
+    def _list_fields(self, shape, f, row):
+        out = []
+        for name, sub in _ordered(shape, f):
+            words = (f.get("fields") or {}).get(name) or {}
+            out.append(self._field(sub, words, None if row is None else row.get(name),
+                                   {"name": name, "label": words.get("title") or name}))
+        return out
+
+    def _field(self, schema, words, value, ids):
+        """One row (or list field) of a scalar kind (cog.py _field)."""
+        kind = kind_of(schema, words)
+        row = {**ids, "kind": kind}
+        if words.get("help") and "help" not in row:
+            row["help"] = words["help"]
+        if kind == "toggle":
+            row["value"] = bool(value)
+        elif kind == "slider":
+            row.update(value=value if value is not None else schema.get("minimum", 0),
+                       min=schema.get("minimum", 0), max=schema.get("maximum", 100),
+                       step=schema.get("multipleOf", 1))
+            if words.get("unit"):
+                row["unit"] = words["unit"]
+        elif kind == "choice":
+            options = self.options(schema, words)
+            if value is not None and value not in [o["id"] for o in options]:
+                options.append({"id": value, "label": f"{value} (disconnected)"})  # cog.py:445-448
+            row.update(value=value, options=options or [{"id": "none-yet", "label": "No options"}])
+        else:
+            row["value"] = "" if value is None else str(value)
+            if words.get("placeholder"):
+                row["placeholder"] = words["placeholder"]
+        return row
+
+    def page(self, notice=None):
+        """Everything the window draws: warnings (entries not valid, the last change refused) and each group with its
+        rows, its one-line summary and its status chip; a group with no rows is left out (cog.py:196-243)."""
+        bad, groups = [], []
+        if self.store.get(STORE) is None:
+            return {"groups": [], "warnings": [f"no {STORE}"], "settings": []}
+        drawn = []
+        for g in self.groups():
+            rows = []
+            for s in self.entries(g["id"]):
+                why = self.problem(s)
+                if why:
+                    bad.append(f"{s['fields']['title']} ({why})")
+                    continue
+                rows += self.rows(s)
+                drawn.append(s["id"])
+            if not rows:
+                continue
+            gf = g["fields"]
+            group = {"id": g["id"], "label": gf["title"], "icon": gf["icon"], "description": gf["description"],
+                     "rows": rows, "summary": _cut(" · ".join(f"{r['label']}: {say(r)}" for r in rows), 300),
+                     "status": group_status(rows)}
+            if gf.get("reset"):
+                group["reset"] = {"label": gf["reset"]["label"],
+                                  "tip": gf["reset"]["tip"].replace("{group}", gf["title"])}
+                drawn.append(g["id"])
+            groups.append(group)
+        warnings = []
+        if bad:
+            warnings.append({"kind": "bad", "reasons": "; ".join(bad)})
+        if notice:
+            warnings.append({"kind": "refused", "reason": notice})
+        return {"groups": groups, "warnings": warnings, "settings": drawn}
+
+    # the owner's changes ---------------------------------------------------------------------------------------------
+
+    def apply(self, setting_id, message):
+        """One change from the owner's click in the window (cog.py _apply): op set, reset, secret, clear, add, edit or
+        remove on a setting, or reset on a group (its foot's Back to the defaults). Each op takes only its own keys.
+        Refused with SettingsError (nothing stored); else written through Store.update."""
+        op = message.get("op")
+        allowed = OPS.get(op)
+        if allowed is None:
+            raise SettingsError(f"a change is op {', '.join(OPS)}")
+        extra = sorted(k for k in message if k != "op" and k not in allowed)
+        if extra:
+            raise SettingsError(f"{op} takes {', '.join(sorted(allowed)) or 'nothing'}, not {', '.join(extra)}")
+        node = self.store.get(setting_id) if isinstance(setting_id, str) else None
+        if node is None or node["kind"] not in KINDS or not any(p["id"] == STORE for p in self.tree.path(node["id"])):
+            raise SettingsError("that setting is no longer here")
+        if node["kind"] == "setting_group":
+            if op != "reset" or not node["fields"].get("reset"):
+                raise SettingsError(f"{node['fields']['title']}: only reset applies to a group")
+            for s in self.entries(node["id"]):
+                if not self.problem(s) and not s["fields"].get("secret") and \
+                        kind_of(self._schema(s["fields"]["path"]), s["fields"]) != "list":
+                    self._write(s, None, clear=True)
+            return "saved"
+        why = self.problem(node)
+        title = node["fields"]["title"]
+        if why:
+            raise SettingsError(f"{title}: {why}")
+        f = node["fields"]
+        if f.get("secret"):
+            return self._secret(node, op, message)
+        schema = self._schema(f["path"])
+        kind = kind_of(schema, f)
+        if op == "set":
+            if kind in ("list",):
+                raise SettingsError(f"{title} is changed row by row")
+            field = message.get("field")
+            if (field is not None) != (kind == "object"):
+                raise SettingsError(f"{title}: " + ("name the field to set" if field is None else "has no fields"))
+            sub, words, dotted = schema, f, f["path"]
+            if field is not None:
+                if field not in (schema.get("properties") or {}):
+                    raise SettingsError(f"{title} has no field {str(field)[:48]}")
+                sub, words, dotted = schema["properties"][field], (f.get("fields") or {}).get(field) or {}, \
+                    f"{f['path']}.{field}"
+            value = message.get("value")
+            if "options_from" in words and value not in [o["id"] for o in self.options(sub, words)]:
+                raise SettingsError(f"{words.get('title') or title}: {str(value)[:64]} is not one of its options now")
+            self._write(node, value, path=dotted)
+        elif op == "reset":
+            if kind == "list":
+                raise SettingsError(f"{title} has no default to go back to")
+            self._write(node, None, clear=True)
+        elif op in ("add", "edit", "remove"):
+            if kind != "list":
+                raise SettingsError(f"{title} is not a list")
+            self._row_op(node, schema, op, message)
+        else:
+            raise SettingsError(f"{title} is not a secret")
+        return "saved"
+
+    def _secret(self, node, op, message):
+        title = node["fields"]["title"]
+        if op == "secret":
+            why = secret_problem(message.get("value"))
+            if why:
+                raise SettingsError(f"{title}: {why}")
+            try:
+                self.secrets.set(node["id"], message["value"])
+            except OSError as e:
+                raise SettingsError(f"the secret could not be saved ({type(e).__name__})") from None
+        elif op == "clear":
+            self.secrets.delete(node["id"])
+        else:
+            raise SettingsError(f"{title} is set by replacing it")
+        for listener in list(self.store.listeners):  # Drawn again: the row says set or not set now.
+            listener()
+        return "saved"
+
+    def _row_op(self, node, schema, op, message):
+        f, title = node["fields"], node["fields"]["title"]
+        rows = [dict(r) for r in (self.value(node) or [])]
+        if op in ("edit", "remove"):
+            index, label = message.get("row"), message.get("label")
+            if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(rows):
+                raise SettingsError(f"{title} has no row {str(index)[:12]}")
+            if shown_label(rows[index].get(f["row_label"], "")) != label:
+                raise SettingsError(f"{title}: row {index + 1} is not {str(label)[:60]} now (the list changed since "
+                                    f"the window was drawn); nothing changed")
+        if op == "remove":
+            rows.pop(message["row"])
+        else:
+            fields = message.get("fields")
+            props = (schema.get("items") or {}).get("properties") or {}
+            if not isinstance(fields, dict):
+                raise SettingsError(f"{title}: a row is an object of its fields")
+            unknown = sorted(set(fields) - set(props))
+            if unknown:
+                raise SettingsError(f"{title}: no field {str(unknown[0])[:48]}")
+            row = dict(rows[message["row"]]) if op == "edit" else {}
+            for k, v in fields.items():
+                if v == "" and op == "edit":
+                    row.pop(k, None)  # Emptied on an edit: cleared, not kept (panel.html:2107).
+                elif v not in ("", None):
+                    row[k] = v
+            if op == "edit":
+                rows[message["row"]] = row
+            else:
+                rows.append(row)
+            names = [r.get(f["row_label"]) for r in rows]
+            dup = next((x for x in names if names.count(x) > 1), None)
+            if dup is not None:
+                raise SettingsError(f"{title}: two rows are named {str(dup)[:LABEL_MAX]}")
+        self._write(node, rows)
+
+    def _write(self, node, value, path=None, clear=False):
+        """Write one value (or clear it, so the default applies) on the setting's target node, checked by the store
+        against the declaring kind's schema; a refusal is said as the overlay says it: '<title>: <reason>'."""
+        f, title = node["fields"], node["fields"]["title"]
+        dotted = (path or f["path"]).split(".")
+        for _ in range(3):
+            target = self.store.get(f["target"])
+            settings = _copy(target["settings"])
+            if clear:
+                _clear(settings, dotted)
+            else:
+                here = settings
+                for key in dotted[:-1]:
+                    here = here.setdefault(key, {})
+                    if not isinstance(here, dict):
+                        raise SettingsError(f"{title}: {'.'.join(dotted)} is not inside an object setting")
+                here[dotted[-1]] = value
+                if len(dotted) > 1:  # An object setting set field by field keeps every field (each is required).
+                    top = dotted[0]
+                    whole = self.tree.settings(f["target"])["values"].get(top)
+                    if isinstance(whole, dict):
+                        settings[top] = {**_at({top: whole}, top), **settings[top]}
+            if settings == target["settings"]:
+                return
+            try:
+                self.store.update(f["target"], {"settings": settings}, target["revision"])
+                return
+            except StaleRevision:
+                continue
+            except RecordInvalid as e:
+                raise SettingsError(f"{title}: {_reason(e.errors, dotted)}") from None
+        raise SettingsError(f"{title}: it kept changing; nothing changed")
+
+
+def _ordered(schema, f):
+    """An object's or a list row's fields in the order their words give (the overlay schema's property order)."""
+    words = f.get("fields") or {}
+    props = (schema.get("properties") or {}).items()
+    return sorted(props, key=lambda kv: ((words.get(kv[0]) or {}).get("order", 100), kv[0]))
+
+
+def _reason(errors, dotted):
+    """The store's refusal for this setting, without the record path in front (settings/<path>: ...)."""
+    prefix = "settings/" + "/".join(dotted[:1])
+    for e in errors:
+        if e.startswith(prefix):
+            where, _, why = e.partition(": ")
+            sub = where[len(prefix):].strip("/")
+            return (f"{sub.replace('/', '.')}: " if sub else "") + why[:300]
+    return "; ".join(errors)[:300]
+
+
+def kind_of(schema, words=None):
+    """A value's row kind from its schema (Synapse_Overlay cog._kind and settings.kind_of)."""
+    words = words or {}
+    if words.get("secret"):
+        return "secret"
+    if words.get("options_from"):
+        return "choice"
+    t = schema.get("type")
+    if t == "boolean":
+        return "toggle"
+    if t in ("integer", "number"):
+        return "slider"
+    if "enum" in schema:
+        return "choice"
+    if t == "object" and schema.get("properties"):
+        return "object"
+    if t == "array":
+        return "list"
+    return "value"
+
+
+def say(row):
+    """A row's value in words, for the group's summary and a list row's line (cog.py _say)."""
+    kind = row["kind"]
+    if kind == "toggle":
+        return "on" if row["value"] else "off"
+    if kind == "secret":
+        return "set" if row["set"] else "not set"
+    if kind == "list":
+        n = len(row["rows"])
+        return f"{n} " + ("row" if n == 1 else "rows")
+    if kind == "slider":
+        unit = row.get("unit", "")
+        v = row["value"]
+        num = f"{v:g}" if isinstance(v, (int, float)) else str(v)
+        return num + (unit if unit in ("%", "") else f" {unit}")
+    if kind == "choice":
+        return next((o["label"] for o in row["options"] if o["id"] == row["value"]), "none")
+    return row.get("value") or "none"
+
+
+def group_status(rows):
+    """A group's status chip (cog.py:821-855): how many switches are on (a lone one by its short name), how many
+    lines its lists hold, else a lone choice's value or a tally of choices, else how many settings."""
+    parts, toggles = [], [r for r in rows if r["kind"] == "toggle"]
+    if len(toggles) == 1:
+        name = toggles[0]["label"].split(":")[0].removesuffix(" on")
+        parts.append(f"{name} {'on' if toggles[0]['value'] else 'off'}")
+    elif toggles:
+        parts.append(f"{sum(1 for r in toggles if r['value'])} of {len(toggles)} on")
+    lines = sum(len(r["rows"]) for r in rows if r["kind"] == "list")
+    if lines:
+        parts.append(f"{lines} " + ("line" if lines == 1 else "lines"))
+    choices = [r for r in rows if r["kind"] == "choice"]
+    counts = {}
+    for r in choices:
+        counts[say(r)] = counts.get(say(r), 0) + 1
+    tally = " · ".join(f"{n} {v}" for v, n in counts.items())
+    if parts:
+        pass
+    elif rows[0]["kind"] == "list":
+        parts.append("None")
+    elif len(choices) == 1 and len(f"{choices[0]['label']}: {say(choices[0])}") <= GROUP_STATUS_MAX:
+        parts.append(f"{choices[0]['label']}: {say(choices[0])}")
+    elif len(choices) > 1 and len(tally) <= GROUP_STATUS_MAX:
+        parts.append(tally)
+    else:
+        parts.append(f"{len(rows)} " + ("setting" if len(rows) == 1 else "settings"))
+    return _cut(" · ".join(parts), GROUP_STATUS_MAX)
+
+
+def _cut(text, most):
+    return text if len(text) <= most else text[:most - 1] + "…"

@@ -1,0 +1,18 @@
+{
+  "id": "icon.io",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Input and output",
+  "description": "Input and output icon: Synapse_Overlay's io line drawing (panel.html ICONS), 24 units.",
+  "order": 66,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

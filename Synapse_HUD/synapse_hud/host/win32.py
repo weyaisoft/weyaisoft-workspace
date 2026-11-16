@@ -242,6 +242,14 @@ def primary_button_down():
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
 
 
+def animations_on():
+    """Windows' "Animation effects" (SPI_GETCLIENTAREAANIMATION), which a page sees as prefers-reduced-motion."""
+    on = ctypes.c_int(1)
+    if not user32.SystemParametersInfoW(0x1042, 0, ctypes.byref(on), 0):
+        return True
+    return bool(on.value)
+
+
 def scale(hwnd):
     """Device pixels per page pixel for the window's monitor."""
     dpi = user32.GetDpiForWindow(H(hwnd)) if hwnd else 0
