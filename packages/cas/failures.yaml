@@ -803,3 +803,11 @@ failures:
     status: closed
     fix: 'PR 824: the spacing host allocates again when the document''s fonts finish loading (the fonts loadingdone event), so a font that arrives after the first layout, including a theme''s other face the first time it draws, gives shares from the drawn text'
     test: {file: app/layout-weight-browser.test.mjs, name: 'D2 default equal weights and all-zero weights in a row at ${width}px'}
+  - id: FAIL-0100
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'A page opened from the address (?page=) that a live update removed came back when a later update restored it: the app resolved the address against the current pages before the frame state saw it, so the page that was shown was never seen as removed and was never dropped (issue 728; since 775b0ae2).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 826: useFrameState takes the address as given and resolves it against the old and the new pages itself, so a removed address page is dropped and stays dropped, while an address naming no page still opens on the first page'
+    test: {file: app/src/live-store.test.tsx, name: 'a live refresh drops a removed page selected by %s, even if it later returns'}

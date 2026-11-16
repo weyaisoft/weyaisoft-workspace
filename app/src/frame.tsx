@@ -87,6 +87,8 @@ export function pageNamed(pages: readonly string[], asked: string | null | undef
   return pages.includes(asked) ? asked : pages.find(page => pageName(pages, page) === asked)
 }
 
+// pageId is the address's ?page= value as given. It is resolved against the pages here, not by the caller, so a page the
+// address named that a new image removes is still seen as the shown page, and dropped, rather than showing again if it returns.
 export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime, sizes?: BarSizes): Frame {
   const [phone, setPhone] = useState(() => window.innerWidth < phoneWidth)
   const [chosen, setChosen] = useState<{ from?: string; page?: string }>()
@@ -107,12 +109,15 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
     setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value })
   }, [machines])
   // A new ?page= value replaces a page chosen under the old one.
-  const page = chosen && chosen.from === pageId ? chosen.page ?? pages[0] : pageId ?? pages[0]
+  // An address naming no page of the app shows the first page (App.tsx).
+  const shownIn = (among: readonly string[]) => chosen && chosen.from === pageId ? chosen.page ?? among[0] : pageNamed(among, pageId) ?? among[0]
+  const page = shownIn(pages)
   if (previousPages !== pages) {
     setPreviousPages(pages)
     // Drop a page removed by a new image, including one selected through ?page=; it must not return on its own.
-    if (page && previousPages.includes(page) && !pages.includes(page))
-      setChosen({ from: pageId, page: pageId && pages.includes(pageId) ? pageId : pages[0] })
+    const before = shownIn(previousPages)
+    if (before && !pages.includes(before))
+      setChosen({ from: pageId, page: pageNamed(pages, pageId) ?? pages[0] })
   }
   // Issue 703: the shown page is a page change in the address, as in a web app. Choosing another page records its name
   // (pageName) as ?page= in a new history entry (the parameter the app opens on, so a reload or a shared link shows it), and the
