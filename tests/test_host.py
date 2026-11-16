@@ -911,10 +911,12 @@ console.log(draws);
             self.assertEqual((window.seen, window.dock, window.frame["side"]), (row, box, side), node_id)
             self.assertEqual(rings, [(node_id,)])  # Docks beside it placed again, the ring stopping at this one.
 
-    def test_a_dock_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
+    def test_a_dock_dragged_from_under_its_title_bar_is_kept_by_its_own_place_and_the_drag(self):
         """Control 12 px from the top has no room for its title bar above it, so in edit mode its row is drawn under the
-        bar, 30 px lower than its own place. Dragged 200 px down and let go, its row is kept where it was let go (as
-        Synapse_Overlay's kept() keeps the row as drawn), not 30 px higher, so it does not jump up on let go."""
+        bar, 30 px lower than its own place. Dragged 200 px down and let go, its own place moves by the drag only, as
+        Synapse_Overlay's kept() keeps it (no room above: the window's top, host.py:646-654, 944-955), never the bar's
+        push-down (docs/reference/overlay-buttons/edit.md). Corrected from 5679f24c, which kept the row as drawn and
+        read kept() wrongly: that made a dock creep down on every drag (audit item 9)."""
         from types import SimpleNamespace
         from unittest import mock
 
@@ -939,7 +941,7 @@ console.log(draws);
                 mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
             host.drag(window, "move")
         moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
-        self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, 12 + 30 + 200, 386, 44])
+        self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, 12 + 200, 386, 44])
 
     def test_a_dock_dragged_up_against_the_top_in_edit_mode_sits_at_the_top_once_edit_mode_is_off(self):
         """Control 100 px down shows its 30 px title bar above its row in edit mode. Dragged up past the top of the
@@ -971,9 +973,10 @@ console.log(draws);
         moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
         self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, work[1], 386, 44])
 
-    def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
+    def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_by_its_own_place_and_the_drag(self):
         """Notifications sits beside Control at the top, so in edit mode its row too is drawn under its title bar, 30 px
-        below its own place. Its offsets carry the move from the row as drawn, so let go 200 px lower it stays there."""
+        below its own place. Its offsets carry the drag from its own place, as Synapse_Overlay's kept() does, never the
+        bar's push-down. Corrected from 3010b6a2, which carried the push-down too (audit item 9)."""
         from types import SimpleNamespace
         from unittest import mock
 
@@ -998,7 +1001,38 @@ console.log(draws);
                 mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
             host.drag(window, "move")
         moved = {**self.hud.tree.settings("hud.notifications")["values"]["placement"], **written[0][2]}
-        self.assertEqual(place.dock_rect(moved, work, [120, 44], 1.0, control), [754, 12 + 30 + 200, 120, 44])
+        self.assertEqual(place.dock_rect(moved, work, [120, 44], 1.0, control), [754, 12 + 200, 120, 44])
+
+    def test_a_dock_dragged_sideways_and_back_under_its_title_bar_stays_where_it_was(self):
+        """Audit item 9 (docs/evidence/overlay-better): Notifications, at the top with no room for its title bar above,
+        dragged 300 px sideways and back in edit mode ended 48 px lower (the bar's push-down at 150%), and stayed there
+        after a restart. Synapse_Overlay keeps it where it was (docs/reference/overlay-buttons/edit.md)."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work, control = MONITORS[1]["work"], [882, 12, 386, 44]
+        start = self.hud.tree.settings("hud.notifications")["values"]["placement"]
+        self.hud.view.set_edit("on")
+        at = 754
+        for dx in (300, -300):
+            now = [100.0]
+            host = self._host(now, [at, 12, 120, 74])
+            host.clicks = win32.Clicks(clock=lambda: now[0])
+            window = SimpleNamespace(ask=False, node_id="hud.notifications", hwnd=1, dock=[at, 12, 120, 74],
+                                     seen=[at, 12, 120, 44], frame={"side": "right"}, closed=False, dragging=False,
+                                     drawn=None)
+            host.clicks.record(False, 800, 20, ["down"])
+            steps = [lambda: host.clicks.record(False, 800 + dx, 20),
+                     lambda: host.clicks.record(False, 800 + dx, 20, ["up"])]
+            with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                                   (steps.pop(0)() or len(steps) > 0)),                     mock.patch.object(host_module.win32, "monitors", return_value=MONITORS),                     mock.patch.object(host_module.win32, "cursor", return_value=(800, 20)),                     mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0):
+                host.drag(window, "move")  # Kept in the store, as a restart reads it.
+            placement = self.hud.tree.settings("hud.notifications")["values"]["placement"]
+            at += dx
+            self.assertEqual(place.dock_rect(placement, work, [120, 44], 1.0, control)[1], 12, f"after {dx}")
+        self.assertEqual((placement["offset_x"], placement["offset_y"]), (start["offset_x"], start["offset_y"]))
 
     def test_a_drag_follows_the_cursor_onto_another_screen_and_is_kept_on_its_own(self):
         """Synapse_Overlay host.py drag: the move is bounded by the screen under the cursor, so the dock follows it

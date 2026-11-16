@@ -1787,9 +1787,12 @@ class Host:
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
         own = row = list(getattr(window, "seen", None) or d0)  # Its own place: kept without its edit-mode title bar.
-        if own != d0:  # Its row as drawn (Synapse_Overlay kept()): under the bar, on the side it keeps; with no room for
-            right = (getattr(window, "frame", None) or {}).get("side") == "right"  # the bar above, the row sat lower.
-            row = [d0[0] + d0[2] - own[2] if right else d0[0], d0[1] + d0[3] - own[3], own[2], own[3]]
+        if own != d0:  # Its row as Synapse_Overlay's kept() gives it (host.py:640-654, 944-955): on the side it keeps,
+            right = (getattr(window, "frame", None) or {}).get("side") == "right"  # under the bar above it; with no room
+            # for the bar above (place.with_bar left the window's top at the row's own), at its own place, never the
+            # bar's push-down (audit item 9: a sideways drag and back left the dock 48 px lower).
+            row = [d0[0] + d0[2] - own[2] if right else d0[0], own[1] if d0[1] == own[1] else d0[1] + d0[3] - own[3],
+                   own[2], own[3]]
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
         work = place.work(settings.get("placement") or {}, monitors)
