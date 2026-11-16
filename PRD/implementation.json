@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 39,
+  "revision": 44,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -478,11 +478,11 @@
     },
     {
       "id": "IMP-0009",
-      "revision": 2,
+      "revision": 5,
       "kind": "task",
       "title": "Map canvas settings: a box's position and a link's ends and relation (setting catalogue 14)",
       "description": "Release setting catalogue 14 with placement.map_position, structure.link_from, structure.link_to and structure.link_relation, with the value types, defaults and scope ARC-0005 gives and en-GB labels and help that say what a map position and a link are, following capsuleer-schemas/README.md, Adding a setting catalogue release (releases/settings-13.json, setting-migration-14.json, the ledger). README's Structure group row names the link settings. Compiler tests (crates/capsule-compiler) prove: a text capsule whose structure.link_to names a capsule the world doesn't hold is refused with R_UNKNOWN_NAME; deleting a capsule a link names, without the link, is refused; a position past 10000 is refused; a link with both ends and a box with a position are accepted. A refusal ARC-0005 expects that doesn't happen is fixed in the compiler with a failure log entry. First unit of REQ-0008.\nDone when: cargo test --offline -p capsule-compiler passes with these tests, and the catalogue version test (scripts/tests/test_setting_catalogue_versions.py) passes.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -511,9 +511,32 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0009's compiler tests pass"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0009's catalogue version check passes"
+        },
+        {
+          "revision": 5,
+          "summary": "Setting catalogue 14 released with the map position and link settings; its compiler tests and the catalogue version test pass"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "crates/capsule-compiler/tests/map_settings.rs",
+          "check": "cargo test --offline -p capsule-compiler --test map_settings: 4 passed (on feat/imp-0009-map-settings d7b3fe6d)",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/tests/test_setting_catalogue_versions.py",
+          "check": "python -B -m unittest -f scripts.tests.test_setting_catalogue_versions scripts.tests.test_dev_store_refresh.CatalogueStepTests: 39 tests OK (on feat/imp-0009-map-settings d7b3fe6d)",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0010",
@@ -544,8 +567,8 @@
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0009 only gained evidence and the implemented status; its settings are as planned"
         }
       ],
       "history": [
@@ -634,8 +657,8 @@
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0009 only gained evidence and the implemented status; its settings are as planned"
         },
         {
           "id": "IMP-0010",

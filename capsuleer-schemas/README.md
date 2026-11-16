@@ -123,7 +123,7 @@ Groups marked * live in the capsule record itself; the others are settings in th
 | Identity* | one canonical dotted id for every kind of capsule, type and version, revision, owner, origin | `rooms.main`, revision 4, owner system |
 | Text | title, purpose and help as text-table keys (per locale), a person's own name, keywords | `text.name`, `text.keywords` |
 | Content | which approved renderer draws it, its inputs, renderer settings | `content.table.page_size`, `content.chart.range` |
-| Structure* | hosts it offers, its home, family membership and binding | `header.tabs.lounge` binds record `lounge` |
+| Structure* | hosts it offers, its home, family membership and binding; as settings, a link's two ends and how they relate (a text capsule with both ends set is a link on the Map page's canvas) | `header.tabs.lounge` binds record `lounge`; `structure.link_from`, `structure.link_to`, `structure.link_relation` |
 | Placement | where it sits now (`float` overlays the page at its viewport-clamped floating position), display form, order, where it may move, phone rule | `placement.moves`, `placement.float_x` |
 | Layout | width, height and their limits, resize switches, padding and gaps, free-space weight (whole number 0–100, default 1, shared/personal; zero keeps content size), collapse order (whole number 0–99, default 50, shared/personal; a one-row host that overflows turns children into icons, lowest order first, ties later id first), bar edge, thickness, length, layer; the app's lock hides handles and prevents moves | `layout.weight`, `layout.collapse_order`, `layout.locked`, `layout.resize_x`, `layout.gap_after` |
 | Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
