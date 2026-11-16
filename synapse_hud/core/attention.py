@@ -31,6 +31,8 @@ from __future__ import annotations
 
 import base64
 import binascii
+import hashlib
+import hmac
 import re
 import secrets
 import threading
@@ -118,6 +120,8 @@ class Attention:
     def __init__(self, store, clock=time.time):
         self.store, self.clock = store, clock
         self.tree = Tree(store)
+        self.secret = secrets.token_bytes(32)  # This run's: a mock's address is no good after a restart.
+        self.port = None  # The tool server's, which serves each HTML mock as its own page (attention_pages.py).
         self.registry = Registry(store)
         self.changed = threading.Condition()
         self.listeners = []  # Called with (item record, line) for each answer line to queue (the providers).
@@ -171,6 +175,29 @@ class Attention:
             except OSError:
                 continue
         return out
+
+    # An HTML mock as its own page (core/attention_pages.py, on the tool server).
+
+    def mock_key(self, item_id, index):
+        """This run's key for an item's mock: an HMAC of the item id and the media index under this run's secret."""
+        return hmac.new(self.secret, f"{item_id}:{index}".encode("ascii"), hashlib.sha256).hexdigest()
+
+    def mock_src(self, item_id, index):
+        """Where the dock page frames the item's mock (the tool server's own port), or None before it is up."""
+        if self.port is None:
+            return None
+        return (f"http://127.0.0.1:{self.port}/attention/mock?i={item_id}&m={index}"
+                f"&k={self.mock_key(item_id, index)}")
+
+    def mock_page(self, item_id, index):
+        """The mock's HTML while its item is open, else None: its address dies when the item closes."""
+        node = self.item(item_id)
+        if node is None or node["fields"]["status"] != "open":
+            return None
+        media = self.media(node)
+        if not 0 <= index < len(media) or media[index]["type"] != "text/html":
+            return None
+        return media[index]["data"]
 
     # The tools (the caller's own items only).
 

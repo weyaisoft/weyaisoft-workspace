@@ -4,7 +4,9 @@ panel answering, dismissing and showing; the bell's count, ring and chime; the N
 something needs him and its timers; Mute flipping Speak; an answer line reaching the poster's thread once. The windows
 themselves are proven in the Windows VM (docs/evidence/bell-mute/), never on the owner's PC."""
 import base64
+import http.client
 import json
+import re
 import shutil
 import tempfile
 import threading
@@ -15,6 +17,7 @@ from unittest import mock
 
 from synapse_hud.core.answers import Answers
 from synapse_hud.core.attention import Attention, bell_off, quiet
+from synapse_hud.core.attention_pages import POLICY, AttentionPages
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
@@ -22,6 +25,7 @@ from synapse_hud.core.settings import Registry
 from synapse_hud.core.store import Store
 from synapse_hud.service import tokens
 from synapse_hud.service.providers import Providers
+from synapse_hud.service.server import ToolServer
 from synapse_hud.service.tools import Refused, Tools
 
 LIST, PANEL, BELL, VOICE = "hud.attention.list", "hud.attention", "hud.notifications.bell", "hud.notifications.voice"
@@ -205,6 +209,58 @@ class Panel(Base):
         self.press({"act": "dismiss", "item": note["id"], "n": 0, "label": "Dismiss"})
         self.assertEqual(self.attention.item(note["id"])["fields"]["answer"]["choice"], "dismissed")
         self.assertEqual(self.panel()["empty"], "No open items.")
+
+    def test_a_mock_is_its_own_sandboxed_page_whose_policy_lets_its_style_apply_and_nothing_else(self):
+        """the owner's call (2026-11-16, option 2): an HTML mock is not written into the dock page (whose policy blocks its
+        styles); it is its own page on the tool server, sent with its own policy and framed with an empty sandbox, as
+        Synapse_Overlay's mocks show. A mock with a style, a script and a remote image: the style applies, the script
+        and the image do not. The dock page's own policy gains frame-src for 127.0.0.1 and nothing else. The address
+        dies when the item closes, and a wrong key, host or origin is refused. (The browser itself: the VM proof.)"""
+        server = ToolServer(self.store, self.tools, port=0)
+        server.mocks = AttentionPages(self.attention, server.port)
+        self.attention.port = server.port
+        server.start()
+        self.addCleanup(server.close)
+        html = (b'<style>h1{color:#b3261e}</style><h1 style="margin:4px">Sign in</h1>'
+                b'<script>document.title="ran"</script><img src="https://example.com/x.png">')
+        review = self.post(kind="review", title="Sign-in mock",
+                           media=[{"type": "text/html", "data": base64.b64encode(html).decode("ascii")}])
+        self.press({"act": "show", "item": review["id"]})
+        drawn = self.panel()["item"]["media"]
+        self.assertEqual([m["type"] for m in drawn], ["mock"])
+        self.assertNotIn("html", drawn[0])  # The dock page gets the mock's address, never its markup.
+        src = drawn[0]["src"]
+        self.assertRegex(src, r"^http://127\.0\.0\.1:\d+/attention/mock\?i=[0-9a-f]{16}&m=0&k=[0-9a-f]{64}$")
+        path = src.split(str(server.port), 1)[1]
+
+        def get(p, **headers):
+            conn = http.client.HTTPConnection("127.0.0.1", server.port, timeout=10)
+            self.addCleanup(conn.close)
+            conn.request("GET", p, headers=headers)
+            reply = conn.getresponse()
+            return reply.status, reply.getheader("Content-Security-Policy"), reply.read()
+
+        status, policy, body = get(path)
+        self.assertEqual((status, body), (200, html))  # The mock as the agent sent it.
+        rules = {d.split()[0]: d.split()[1:] for d in (x.strip() for x in policy.split(";")) if d}
+        self.assertEqual(policy, POLICY)
+        self.assertEqual(rules["default-src"], ["'none'"])  # Scripts (no script-src) and every fetch: none.
+        self.assertNotIn("script-src", rules)
+        self.assertEqual(rules["style-src"], ["'unsafe-inline'"])  # Its <style> and style= apply.
+        self.assertEqual(rules["img-src"], ["data:"])  # The remote image does not load.
+        self.assertEqual((rules["base-uri"], rules["form-action"], rules["sandbox"]), (["'none'"], ["'none'"], []))
+        page = Path("synapse_hud/pages/hud.html").read_text(encoding="utf-8")
+        dock = re.search(r'Content-Security-Policy" content="([^"]+)"', page).group(1)
+        self.assertEqual(dock, "default-src 'none'; script-src 'self'; style-src 'self'; img-src data: "
+                               "http://127.0.0.1:*; connect-src 'none'; frame-src http://127.0.0.1:*; base-uri 'none'; "
+                               "form-action 'none'")
+        self.assertIn('f.setAttribute("sandbox", "")', Path("synapse_hud/pages/draw.js").read_text(encoding="utf-8"))
+
+        self.assertEqual(get(path.replace(src[-64:], "0" * 64))[0], 403)  # Not this mock's key.
+        self.assertEqual(get(path, Host="example.com")[0], 403)
+        self.assertEqual(get(path, Origin="http://example.com")[0], 403)
+        self.press({"act": "answer", "item": review["id"], "n": 0, "label": "Approve"})
+        self.assertEqual(get(path)[0], 404)  # The item closed: its address is dead.
 
     def test_an_item_gone_since_it_was_drawn_says_so(self):
         ask = self.post(kind="ask", title="x", choices=["a"])

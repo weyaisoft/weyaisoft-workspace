@@ -270,10 +270,10 @@
 
   // ---- the attention list (the attention panel): the open items as the window host hands them (view values), as a
   // list grouped by thread or sender, or one item in full with its answers (Synapse_Overlay attention._list, _detail).
-  // An HTML mock is shown in a sandboxed frame: no scripts, network, forms or navigation (REQ-0018).
+  // An HTML mock is its own page on the tool server, sent with its own policy (inline styles and data: images only) and
+  // framed with an empty sandbox: no scripts, network, forms, navigation or origin (REQ-0018, attention_pages.py).
 
-  var MOCK_CSP = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; " +
-                 "img-src data:; form-action 'none'; base-uri 'none'\">";
+  var MOCK_SRC = /^http:\/\/127\.0\.0\.1:\d{1,5}\/attention\/mock\?i=[0-9a-f]{16}&m=\d{1,2}&k=[0-9a-f]{64}$/;
   var MEDIA_IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
   // An image's size once it has loaded (item id:index), so the panel is laid out, and measured for its window, with
   // it; the first load of each asks the page to draw again (event synapse-relayout on window).
@@ -313,9 +313,9 @@
             window.dispatchEvent(new CustomEvent("synapse-relayout"));
           }, {once: true});
           img.src = m.src; c.appendChild(img);
-        } else if (m.type === "mock" && typeof m.html === "string") {
+        } else if (m.type === "mock" && typeof m.src === "string" && MOCK_SRC.test(m.src)) {
           var f = el("iframe", "a-mock"); f.setAttribute("sandbox", ""); f.setAttribute("referrerpolicy", "no-referrer");
-          f.title = m.label; f.srcdoc = MOCK_CSP + m.html; c.appendChild(f);
+          f.title = m.label; f.src = m.src; c.appendChild(f);
         }
       });
       if (it.comment) {

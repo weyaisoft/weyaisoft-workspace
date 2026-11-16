@@ -8,6 +8,9 @@
   POST /tools/<name>   one tool (tools.py); the JSON body is its args, the reply JSON.
   GET  /camera/stream  a camera window's picture (synapse_hud/core/cameras/stream.py), named by a key only this run's
                        window host knows, so it needs no token; its own Host and Origin checks.
+  GET  /attention/mock an attention item's HTML mock as its own page (synapse_hud/core/attention_pages.py), named by a
+                       key only this run's window host knows, while the item is open; its own strict policy, sandboxed,
+                       and the cameras' Host and Origin checks.
 
 An agent connected through the bridge (bridge/start.mjs) sends X-Synapse-Identity on GET /utcp (providers.py checks
 it, 400 bad_identity otherwise); the manual then gives every tool's call template that checked identity as a header,
@@ -110,6 +113,7 @@ class ToolServer:
         self.base_url = f"http://{HOST}:{self.port}"
         self.thread = None
         self.pages = None  # GET /camera/...: a camera window's picture (cameras/stream.py CameraPages), set by build().
+        self.mocks = None  # GET /attention/mock: an attention item's HTML mock (core/attention_pages.py), set by build().
 
     def start(self):
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True, name="hud-tool-server")
@@ -224,6 +228,9 @@ class _Handler(BaseHTTPRequestHandler):
         service = self.server.service
         if service.pages is not None and service.pages.owns(self.path):  # A camera window's picture (cameras/stream.py).
             service.pages.serve(self, self.timeout)
+            return
+        if service.mocks is not None and service.mocks.owns(self.path):  # An HTML mock (core/attention_pages.py).
+            service.mocks.serve(self)
             return
         status, reply, caller = service.handle(self.command, self.path, self.headers, self.rfile.read)
         self.connection.settimeout(self.timeout)  # The reply gets the whole timeout, whatever the deadline left.

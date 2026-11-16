@@ -762,9 +762,11 @@ class Host:
             media = []
             if f.get("media_gone"):
                 item["media_gone"] = w["media_gone"]
-            for m in at.media(chosen):
-                if m["type"] == "text/html":
-                    media.append({"type": "mock", "html": m["data"].decode("utf-8", "replace"), "label": w["mock"]})
+            for i, m in enumerate(at.media(chosen)):
+                if m["type"] == "text/html":  # Its own page on the tool server (attention_pages.py), framed sandboxed.
+                    src = at.mock_src(ui["selected"], i)
+                    if src:
+                        media.append({"type": "mock", "src": src, "label": w["mock"]})
                 else:
                     media.append({"type": "image", "src": f"data:{m['type']};base64,"
                                                           + base64.b64encode(m["data"]).decode("ascii")})

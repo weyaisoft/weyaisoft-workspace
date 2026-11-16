@@ -45,6 +45,7 @@ ITEMS = {
                  b"<style>body{margin:0;font:16px sans-serif;background:#f4efe6}"
                  b"h1{color:#b3261e;margin:12px}</style><h1>Sign in</h1>"
                  b"<p style=\"margin:12px;padding:8px;background:#1e5bb3;color:#fff\">Inline style</p>"
+                 b"<img src=\"https://upload.wikimedia.org/wikipedia/commons/7/70/Example.png\" alt=\"remote image\">"
                  b"<script>document.body.append('SCRIPT RAN')</script>").decode()}]},
 }
 

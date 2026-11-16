@@ -15,9 +15,11 @@ def build(runtime, port=None, emit=lambda line: None):
     load's report (seed). The seed is loaded first, then the asset files no record names are deleted (unsaved
     renders live only in the service's memory, so theirs end with it). parts also holds the cameras
     (core/cameras/cameras.py), whose finder the caller starts and closes before the server, and whose window pictures
-    the tool server serves (core/cameras/stream.py)."""
+    the tool server serves (core/cameras/stream.py). The tool server also serves each open attention item's HTML mock as
+    its own page (core/attention_pages.py)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.attention import Attention
+    from synapse_hud.core.attention_pages import AttentionPages
     from synapse_hud.core.behaviours import Behaviours, View
     from synapse_hud.core.cameras.cameras import Cameras
     from synapse_hud.core.cameras.stream import CameraPages
@@ -55,6 +57,8 @@ def build(runtime, port=None, emit=lambda line: None):
                                          providers=providers), port=port, emit=emit, providers=providers)
         cameras.port = server.port
         server.pages = CameraPages(cameras, server.port, emit=emit)
+        attention.port = server.port
+        server.mocks = AttentionPages(attention, server.port, emit=emit)
     except BaseException:
         store.close()
         raise

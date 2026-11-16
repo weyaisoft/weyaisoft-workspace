@@ -137,7 +137,12 @@ the bell's count, tooltip, ring (bell_animation, quiet hours, Windows' reduce mo
 hours); the attention panel (`hud.attention`, opened and shut by the bell or its x) with groups, the 25-item cap, an
 item in full, answers, comments, dismissing FYIs and seen marking; the answer line sent back to the poster's T3
 thread through the provider answer-back queue; expiry, fyi_auto_dismiss and media_kept_days; the bell's dock showing
-while an item needs the owner even when closed, and the bell timers (bell_hide_after, bell_back_every).
+while an item needs the owner even when closed, and the bell timers (bell_hide_after, bell_back_every). An HTML mock is
+its own page on the tool server (`core/attention_pages.py`): sent with its own policy (inline styles and data: images
+only; no script, network, forms, base or navigation; sandboxed) at an address tied to the item that dies when it
+closes, and framed by the dock page with an empty sandbox. The dock page's policy gained only `frame-src
+http://127.0.0.1:*` (the owner's choice, 2026-11-16): the page is a fixed file and learns the tool server's port only
+from the addresses the host hands it, as the cameras' `img-src` does.
 
 Not built:
 
@@ -148,6 +153,3 @@ Not built:
 - The attention-monitor and panel-width settings: the panel sits under the Notifications dock at the width its style
   gives (as the Services panel).
 - grant_for on an item: permission asks go through the HUD's trusted ask surface instead.
-- An HTML mock's own styles: the mock is shown sandboxed with no scripts, but its frame inherits the HUD page's
-  style-src 'self', so its styles are blocked (docs/evidence/bell-mute, shot 46). Showing them needs a change to
-  that policy or to how mocks are shown: the owner's choice.
