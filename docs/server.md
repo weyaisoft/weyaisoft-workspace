@@ -56,6 +56,7 @@ The server reads its secrets from environment variables and never from the optio
 | `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` | for each provider in the config, with its id in upper case. `apple()` reads `EVO_AUTH_APPLE_CLIENT_ID` and `EVO_AUTH_APPLE_PRIVATE_KEY`, and `x()` has the id `twitter` (see [Sign-in providers](providers.md#the-twelve-named-providers)) |
 | `EVO_AUTH_PASSWORD_PEPPER` | while `emailAuth.password` is on; see [Email and password](email-password.md#the-pepper) |
 | `EVO_AUTH_SECOND_FACTOR_KEY` | while `secondFactor.enabled` is on; see [Two-step sign-in](second-factor.md#the-key) |
+| `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` | optional: only during a rotation; see [Rotating secrets](rotating-secrets.md#replacing-evo_auth_second_factor_key) |
 | `EVO_AUTH_PROXY_SECRET` | when an app server in front uses `createAuthProxy`; see section 4 |
 | `EVO_AUTH_WEBHOOK_{ID}_SECRET` | for each webhook endpoint; see section 6 |
 | `EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS` | only while rotating a webhook secret |
