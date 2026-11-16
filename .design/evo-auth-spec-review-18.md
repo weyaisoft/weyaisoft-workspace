@@ -249,3 +249,26 @@ A reviewer read sections 1 to 11 against the code at main `fd0e8ff2` on 16 Novem
 **Mixed versions:** the server and React can be different versions in one deployment, so step 1 shows that a reader accepts a publicConfig carrying `usernames`: it cites IMP-0081's existing test of unknown members if that covers it, and adds one otherwise.
 
 What the reviewer could not check: the Convex component's schema validators for a new event type and the `users` index; React's publicConfig reader; the full construction of the hub's code user in `storage/flows/hub.ts`; the real cost of the password hash on Convex or Node.
+
+## 13. The readings of records pass 39, confirmed
+
+Records pass 39 wrote this review into the planning records (BRN-0107, REQ-0200 to REQ-0209, ARC-0134 to ARC-0143, IMP-0119 to IMP-0121, TST-0210 to TST-0223) and took a reading in sixteen places where an implementor would otherwise have had to guess. The lead put them to the author on 16 November 2026, while step 1 was being built; the author confirmed all sixteen as read. Confidence: 85%.
+
+1. The refusals `username_invalid`, `username_reserved`, `username_taken` and `no_email_account` are reason values on a 400 `invalid_request`, as the other password routes answer. `/username/sign-in`'s refusal is the existing `invalid_credentials` answer the address route gives.
+2. The sign-in card trims what is typed before applying the rule, as it does the address; core's rule trims nothing.
+3. While usernames are on, the password step's refusal reads "That username, email address or password isn't right." in place of the existing `passwordRefused` line, for an address as well as a username: one line for both kinds of input, because one field takes either.
+4. The reset line "Enter the email address for your account." applies only when the password step was reached with a username; reached with an address, "Forgot password?" behaves as before.
+5. The password step's other existing strings, "Use a different address" included, stay.
+6. `/account/username` is mounted only while `usernames.enabled` is on, unlike `/account/name`. A person cannot release a name while the setting is off; nothing uses a name then, and nobody can claim it then either.
+7. The server API's `setUsername` records `username_changed` with no actor.
+8. The warning lines come from `evo-auth-server check` only, since only the server's check can read stored names: one `WARNING:` line with the count of stored names while `usernames.enabled` is off, and one listing the names the reserved list would now refuse.
+9. The admin search by username follows the existing search rules (its bucket, page size and cursor), as a prefix range on `by_username`.
+10. The hub's code user takes the username as its login when one is set, so `preferred_username` follows; the build checks `storage/flows/hub.ts` for how the code user is made.
+11. New browser spec files are named by feature: `usernames.spec.ts`, `server-usernames.spec.ts`, `usernames-shots.spec.ts`. Each step also reruns the existing spec files that sign in through the card's field, because its label changes: `password.spec.ts`, `server-password.spec.ts`, `email-signin.spec.ts` and `server-email-signin.spec.ts`.
+12. TST-0121 already covers an older reader given an extra `publicConfig` member, so step 1 cites it and adds only the new reader's cases (a config without `usernames` reads as false).
+13. The `usernameTaken` flag reaches U1 after a second step through React's step handoff, so a reload during the second step loses it and U1 is not shown; the person adds a name from the profile. Accepted.
+14. A removal for a user with no name, and a set to the name already held, change nothing, answer 200 and record no event; every attempt still counts toward `username_change`.
+15. A change or removal needs a recent reverification when the user already holds a name; the first name needs none; a set to the name already held needs none.
+16. On passkey sign-up's link landing, a rate-limited Continue shows S2's existing "Too many requests. Wait {n} minutes, then try again." line (review 17's, written into the records in the same pass).
+
+**The lanes and the browser run.** The owner set work in three lanes on 16 November 2026, with VM work in its own lane, so a step's builder writes the browser spec files and a separate agent runs them in a VM after the hand-over. Nothing in this design depends on the builder seeing the browser run. Three conditions keep the split sound: the builder's hand-over says what each spec case proves, so a fault in a spec can be told from a fault in the product; the VM agent may fix selectors, waits and set-up in a spec file but never weakens or removes an assertion, which goes to the lane's reviewer as a possible product fault; and the VM agent takes the screenshots the design asks for, since those are the visual proof.
