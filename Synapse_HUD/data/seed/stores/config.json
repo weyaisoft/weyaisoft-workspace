@@ -3,13 +3,14 @@
   "parent_id": null,
   "kind": "store",
   "label": "Config",
-  "description": "The service's config record.",
+  "description": "The service's config record and the linked hosts' record.",
   "order": 8,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "entry_kinds": [
-      "config"
+      "config",
+      "linked_hosts"
     ],
     "fallback": null,
     "sealed": false

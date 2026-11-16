@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:synapse-hud:host-status.v2",
+  "title": "Host status v2",
+  "description": "What synapse-host answers to GET /status on a linked host (docs/reference/overlay-buttons/linked-hosts.md), Synapse_Overlay's overlay-status.v2 unchanged: its state, version, uptime and detail, and resources (CPU, RAM, real filesystems, GPUs, its own T3, and why for each part not read). A reply that fails this schema is refused with the reason: the host shows as unknown, never healthy.",
+  "examples": [
+    {
+      "state": "ok",
+      "version": "1.4.2",
+      "uptime_s": 5400,
+      "loaded": [
+        {
+          "gpu": "AMD Radeon RX 7900 XTX",
+          "model": "qwen3.8-27b-q4",
+          "vram_mb": 19800
+        }
+      ],
+      "detail": "serving"
+    },
+    {
+      "state": "degraded",
+      "version": "0.3.0",
+      "uptime_s": 12,
+      "loaded": [],
+      "detail": "warming up its cache"
+    },
+    {
+      "state": "down",
+      "detail": "its model failed to load"
+    },
+    {
+      "state": "ok"
+    },
+    {
+      "state": "ok",
+      "version": "1.0.0",
+      "uptime_s": 86400,
+      "detail": "synapse-host on linux-host",
+      "resources": {
+        "cpu_pct": 7.5,
+        "ram": {
+          "used_mb": 6144,
+          "total_mb": 31872
+        },
+        "disks": [
+          {
+            "mount": "/",
+            "free_gb": 312.4,
+            "total_gb": 915.8
+          }
+        ],
+        "gpus": [
+          {
+            "name": "AMD 1002:744c",
+            "total_mb": 24560,
+            "used_mb": 512
+          }
+        ]
+      }
+    },
+    {
+      "state": "ok",
+      "version": "1.1.0",
+      "uptime_s": 600,
+      "detail": "synapse-host on linux-host",
+      "resources": {
+        "cpu_pct": 3,
+        "ram": {
+          "used_mb": 6144,
+          "total_mb": 31872
+        },
+        "t3": {
+          "version": "0.1.7",
+          "uptime_s": 86400,
+          "agents": {
+            "running": 2,
+            "queued": 0,
+            "waiting": 1
+          }
+        }
+      }
+    },
+    {
+      "state": "ok",
+      "version": "1.1.0",
+      "detail": "synapse-host on linux-host",
+      "resources": {
+        "cpu_pct": 3,
+        "why": {
+          "t3": "T3 is not running (no server-runtime.json)"
+        }
+      }
+    },
+    {
+      "state": "ok",
+      "version": "1.1.0",
+      "resources": {
+        "t3": {
+          "version": "0.1.7"
+        },
+        "why": {
+          "agents": "could not get a T3 read token: T3's t3 command is not on this host's PATH"
+        }
+      }
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "state"
+  ],
+  "properties": {
+    "state": {
+      "enum": [
+        "ok",
+        "degraded",
+        "down"
+      ],
+      "description": "ok: working; degraded: working, not fully; down: not working."
+    },
+    "version": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[ -~]*$",
+      "description": "Its version, printable ASCII."
+    },
+    "uptime_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3153600000,
+      "description": "Seconds since it started."
+    },
+    "loaded": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gpu",
+          "model"
+        ],
+        "properties": {
+          "gpu": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "vram_mb": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1048576
+          }
+        }
+      },
+      "description": "What it has loaded and on which card."
+    },
+    "detail": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "description": "One short line, plain text."
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "synapse-host's own (ARC-0021): the host's CPU use in %, RAM, its real filesystems, its GPUs and its T3 server; a part it could not read is left out and named in why.",
+      "properties": {
+        "cpu_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ram": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "used_mb",
+            "total_mb"
+          ],
+          "properties": {
+            "used_mb": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1073741824
+            },
+            "total_mb": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1073741824
+            }
+          }
+        },
+        "disks": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mount",
+              "free_gb",
+              "total_gb"
+            ],
+            "properties": {
+              "mount": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+              },
+              "free_gb": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1048576
+              },
+              "total_gb": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1048576
+              }
+            }
+          }
+        },
+        "gpus": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+              },
+              "total_mb": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1048576
+              },
+              "used_mb": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1048576
+              }
+            }
+          }
+        },
+        "t3": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The host's own T3 server, there only while it answers on its port: its version, seconds since it started, and its threads (agents: running and not waiting, queued, waiting on owner's input or approval), each left out when not read (why.agents says why).",
+          "properties": {
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[ -~]*$"
+            },
+            "uptime_s": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3153600000
+            },
+            "agents": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "running",
+                "queued",
+                "waiting"
+              ],
+              "properties": {
+                "running": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "queued": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                },
+                "waiting": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100000
+                }
+              }
+            }
+          }
+        },
+        "why": {
+          "type": "object",
+          "maxProperties": 6,
+          "propertyNames": {
+            "enum": [
+              "cpu_pct",
+              "ram",
+              "disks",
+              "gpus",
+              "t3",
+              "agents"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "monitor.card.linked_hosts",
+  "parent_id": "monitor.tab.resources",
+  "kind": "monitor_card",
+  "label": "Linked hosts",
+  "description": "Each linked host's state and resources, or unknown with the reason (Synapse_Overlay's remote-hosts card).",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Linked hosts",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.linked_hosts",
+      "label": "{name}",
+      "state": "{state}",
+      "sub": "{sub}",
+      "ok": {
+        "field": "state",
+        "in": [
+          "ok"
+        ]
+      }
+    },
+    "empty": "No linked hosts. Add one in Settings, Linked hosts."
+  },
+  "settings": {},
+  "permissions": []
+}

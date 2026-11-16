@@ -4,7 +4,8 @@ the Cameras panel's lines.
 
 The list (the cameras setting on the camera list node, kind camera_list, as the overlay's cameras setting; written only
 by this module): every FIND_S seconds the finders (finders.py) list this PC's USB cameras and each phone's or tablet's
-back and front cameras as the screens' adb discovery read them (core/screens). A camera already listed
+back and front cameras as the screens' adb discovery read them (core/screens), then each linked host's cameras as the
+linked hosts' worker last read them (core/linked.py: "PS3 Eye on linux-host"), read through that host's SSH tunnel. A camera already listed
 keeps its name and its place and is marked here now; one not found is kept, marked gone; a new one is added named
 after its device and position, told apart from a name in use by a number. At CAMERAS_MAX rows gone ones are dropped
 first, oldest first; more cameras than that are not listed. The setting is written only when it changes.
@@ -41,6 +42,7 @@ import secrets
 import threading
 import time
 
+from ..linked import LinkedReader
 from ..store import StaleRevision
 from ..tree import Tree
 from . import finders
@@ -150,14 +152,15 @@ def _cut(value, limit):
 
 class Cameras:
     """store; view (behaviours.View: a camera window is a dock shown while open); emit(line): one log line; screens:
-    the screens service (core/screens: its devices, adb and page tokens), or None. find_usb, make_reader(info, sink),
+    the screens service (core/screens: its devices, adb and page tokens), or None; linked: the linked hosts
+    (core/linked.LinkedHosts), or None. find_usb, make_reader(info, sink),
     clock and allowed(): stand-ins in tests (allowed: whether the active mode allows the camera for a screen; the HUD
     has no modes, so never: the gate fails closed)."""
 
     def __init__(self, store, view, emit=lambda line: None, find_usb=finders.usb_cameras, make_reader=None,
-                 clock=time.monotonic, allowed=lambda: False, screens=None):
+                 clock=time.monotonic, allowed=lambda: False, screens=None, linked=None):
         self.store, self.view, self.emit, self.clock = store, view, emit, clock
-        self.screens, self.allowed = screens, allowed
+        self.screens, self.allowed, self.linked = screens, allowed, linked
         self.usb_found = []  # This PC's USB cameras as last found (one failed listing keeps them).
         self.epoch, self.pick_was, self.allowed_was = 0, None, False  # A screen's stream changes with these.
         self.tree = Tree(store)
@@ -219,6 +222,8 @@ class Cameras:
         found = list(self.usb_found)
         if self.screens is not None:
             found += finders.android_cameras(self.screens.devices())
+        if self.linked is not None:
+            found += self.linked.cameras_found()
         changed, shut = False, []
         with self.lock:
             if found is not None:
@@ -287,6 +292,11 @@ class Cameras:
         return self.make_reader(info, sink)
 
     def _reader(self, info, sink):
+        if "linked" in info:  # A linked host's camera, through its SSH tunnel (Synapse_Overlay cameras.py:253-254).
+            if self.linked is None:
+                raise ReaderError("linked hosts are not run here")
+            linked = self.linked
+            return LinkedReader(sink, lambda: linked.stream(info["linked"], info["camera"]), read_s=linked.read_s())
         if "dshow" in info:
             return WebcamReader(sink, info["dshow"])
         if "usb" in info:

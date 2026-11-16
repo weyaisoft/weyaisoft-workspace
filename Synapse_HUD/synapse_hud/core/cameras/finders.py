@@ -18,7 +18,7 @@ for the same camera: usb-<vid>-<pid>-<8 hex of the device's instance id>.
 
 android_cameras(devices): each phone's or tablet's back and front cameras as the screens' adb discovery read them from
 its features (the overlay's android_cameras), id <serial>-<position>, opened by scrcpy-server (phone.py). A linked
-host's cameras are not found here: the HUD has no linked hosts yet (cameras.md, "What the HUD does not have yet").
+host's cameras are not found here: synapse-host there lists them and core/linked.py keeps them (linked-hosts.md).
 """
 from __future__ import annotations
 

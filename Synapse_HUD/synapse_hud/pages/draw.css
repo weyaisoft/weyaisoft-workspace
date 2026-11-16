@@ -475,6 +475,7 @@
 .sr > .lbl + .lr { border-top: 0; }
 .lr .tx { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .lr .val { flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
+.sr .rs { padding: 0 0 var(--s-row-pad); font-size: var(--s-caption); color: var(--k-fg, var(--t-muted)); overflow-wrap: anywhere; }
 .lf { margin: var(--s-sp1) 0; padding: var(--s-sp2); border: var(--d-hair) solid var(--t-line); border-radius: var(--s-radius); }
 .lf > .srow + .srow { margin-top: var(--s-sp1); }
 .lf .acts { display: flex; gap: var(--s-sp1); margin-top: var(--s-sp2); }

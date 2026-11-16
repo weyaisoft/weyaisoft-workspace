@@ -1,0 +1,26 @@
+{
+  "id": "monitor.source.linked_hosts",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Linked hosts",
+  "description": "Each linked host's state and resources, as its synapse-host last answered the linked hosts' worker.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "linked.hosts",
+    "options": {
+      "words": {
+        "cpu": "CPU {cpu_pct:.0f}%",
+        "ram": "RAM {used_gb:.1f} of {total_gb:.1f} GB",
+        "disk": "{mount} {free_gb:g} of {total_gb:g} GB free",
+        "gpu": "{name}: {used_gb:.1f} of {total_gb:.1f} GB VRAM",
+        "gpu_unknown": "{name}: VRAM unknown",
+        "unknown": "{part} unknown ({why})",
+        "join": " · "
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

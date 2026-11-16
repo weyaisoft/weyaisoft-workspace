@@ -10,8 +10,9 @@ Every enabled service Synapse runs is started at start-up and stopped at a clean
 that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log, and the
 cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, the screens
-(synapse_hud/core/screens) log what they find and open to runtime/screens.log, and the lights (synapse_hud/core/lighting)
-a route, device or state file that failed to runtime/lighting.log. As Synapse_Overlay's logs, each line is
+(synapse_hud/core/screens) log what they find and open to runtime/screens.log, the lights (synapse_hud/core/lighting)
+a route, device or state file that failed to runtime/lighting.log, and the linked hosts (synapse_hud/core/linked.py)
+each Set up and a failed round to runtime/linked.log. As Synapse_Overlay's logs, each line is
 dated and each log rolls over at 1 MB, keeping three old files (host.log.1 to host.log.3); a crash the Python code
 cannot catch (a fault in WebView2 or a driver) writes every thread's stack to runtime/crash.log.
 """
@@ -53,6 +54,8 @@ def main(argv=None):
                      f"kind: {'; '.join(why)[:2000]}")
         providers, runner, cameras = parts["providers"], parts["runner"], parts["cameras"]
         screens, lights = parts["screens"], parts["lights"]
+        linked = parts["linked"]
+        linked.emit = _line_log(Path(args.runtime) / "linked.log")
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
         cameras.emit = cameras.feeds.emit = _line_log(Path(args.runtime) / "cameras.log")
         screens.emit = _line_log(Path(args.runtime) / "screens.log")
@@ -61,6 +64,7 @@ def main(argv=None):
             server.start()
             providers.start()
             screens.start()  # Finds phones, tablets and TVs over adb (once platform-tools is in runtime/tools).
+            linked.start()  # Keeps each linked host's SSH tunnel and reads its status and cameras.
             cameras.start()  # Finds this PC's cameras every few seconds; none is turned on until a window opens.
             lights.start()  # Drives no light until lighting_follow is on (the Lights panel or lights_set).
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
@@ -73,6 +77,7 @@ def main(argv=None):
             runner.close()  # Each service Synapse started is stopped, before the store closes.
             lights.close()  # Synapse's OpenRGB ends; the lighting keeper keeps iCUE's devices lit; before the store.
             cameras.close()  # Every camera stops and every picture's stream ends, before the server closes.
+            linked.close()  # After the cameras stop reading it: every tunnel's ssh ends.
             screens.close()  # The screens' panels and adb reverse tunnels are removed.
             providers.close()
             server.close()
@@ -131,7 +136,8 @@ def run_host(runtime, store, parts, claim, log=None):
     log = log or _log_file(Path(runtime) / "host.log")
 
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
-                attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"])
+                attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"],
+                linked=parts["linked"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

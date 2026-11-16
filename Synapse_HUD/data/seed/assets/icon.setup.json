@@ -1,0 +1,18 @@
+{
+  "id": "icon.setup",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Set up",
+  "description": "Set up icon: Synapse_Overlay's setup line drawing (panel.html ICONS), 24 units.",
+  "order": 65,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 6h9 M17 6h3 M4 12h3 M11 12h9 M4 18h11 M19 18h1 M15 4v4 M9 10v4 M17 16v4'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

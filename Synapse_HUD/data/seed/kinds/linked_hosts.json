@@ -1,0 +1,203 @@
+{
+  "id": "kind.linked_hosts",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "linked hosts",
+  "description": "Linked hosts (docs/reference/overlay-buttons/linked-hosts.md, Synapse_Overlay host_agent/link.py): which setting holds the rows, how often each host is read and how long the tunnel, Set up and a camera's stream may take, the row's status words, its Set up control and the words of linked_host_set's ask.",
+  "order": 60,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setting",
+        "refresh_s",
+        "retry_s",
+        "up_s",
+        "setup_s",
+        "http_s",
+        "read_s",
+        "words",
+        "acts"
+      ],
+      "properties": {
+        "setting": {
+          "$ref": "urn:synapse-hud:node#/$defs/id",
+          "description": "The setting record whose list holds the linked hosts."
+        },
+        "refresh_s": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 600,
+          "description": "Between two reads of every host (link.py REFRESH_S)."
+        },
+        "retry_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3600,
+          "description": "A tunnel that ended is started again no sooner (RETRY_S)."
+        },
+        "up_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120,
+          "description": "How long a new tunnel may take to answer (UP_S)."
+        },
+        "setup_s": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 600,
+          "description": "How long each Set up step over SSH may take (SETUP_S)."
+        },
+        "http_s": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 60,
+          "description": "How long /status and /cameras may take to answer (HTTP_S)."
+        },
+        "read_s": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 120,
+          "description": "How long a camera's stream may send nothing (READ_S)."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not_connected",
+            "setting_up",
+            "connected",
+            "setup_done",
+            "setup_failed",
+            "no_token",
+            "device",
+            "ask_title",
+            "ask_link",
+            "ask_change",
+            "ask_again",
+            "not_offered",
+            "unavailable"
+          ],
+          "properties": {
+            "not_connected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "setting_up": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "connected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "setup_done": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "setup_failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_token": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "device": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_link": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_change": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_again": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_offered": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "unavailable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "acts": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "icon"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "setup"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "icon": {
+                "$ref": "urn:synapse-hud:node#/$defs/id"
+              }
+            }
+          },
+          "description": "A row's own controls (the overlay's one, Set up)."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

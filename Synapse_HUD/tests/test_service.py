@@ -89,7 +89,8 @@ class ServiceTests(unittest.TestCase):
                                         "screens_list", "screen_show_request",  # The Screens key's agent tools.
                                         "lights_get", "lights_set",  # The Lights key's agent tools.
                                         "attention_post", "attention_get", "attention_list",  # REQ-0017.
-                                        "attention_withdraw"})
+                                        "attention_withdraw",
+                                        "linked_host_set"})  # Linked hosts: a row and its Set up, asked first.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])
