@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 281,
+  "revision": 287,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54066,11 +54066,11 @@
     },
     {
       "id": "IMP-0128",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Review 21 step 1: the docs site: site/ with VitePress 1.6.4, check:links in the gate, the dependency check knowing the site, three link fixes in the guides, and the screenshots for the owner (built and merged at 64a5ce20)",
-      "description": "Review 21 build step 1 as the rulings' table gives it, for REQ-0234 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0162. Built and merged into main at 64a5ce20 (\"Merge the docs site: the guides built as a static site with search, a link check in the gate (review 21 step 1)\"), reviewed at normal size in two rounds, with the full suite run once in a VM on the branch and on main side by side because the lockfile changed; the lead marks it built, and this record is written so its scope and checks are on file. Built so: (1) site/, a private workspace package with vitepress 1.6.4 exact, srcDir ../docs, srcExclude for docs/spikes, GitHub's slug rule, the sidebar and the theme on @evo-auth/react's tokens, and a prepare script that writes the generated pages and the changelog copy (ARC-0162). (2) scripts/check-links.mjs (pnpm check:links) with its fixtures under scripts/fixtures/links, run by the gate beside check:docs, the gate's self-test failing when a check:* script is left out. (3) scripts/check-dependencies.mjs knowing site/, with fixtures. (4) Its only edits to docs/: the README links in docs/convex.md and docs/hub.md pointing at the site's own pages, the spike sentence in docs/second-factor.md keeping its words and dropping its link, and one link in docs/email-password.md. (5) The VM build and screenshots, which go to the owner as the mockup for the look (TST-0250). Paths it changed: site/**, scripts/check-links.mjs, scripts/fixtures/links/**, scripts/check-dependencies.mjs, scripts/fixtures/dependencies/**, scripts/run-gate.mjs, package.json, pnpm-workspace.yaml, pnpm-lock.yaml, .gitignore, docs/convex.md, docs/hub.md, docs/second-factor.md, docs/email-password.md. Done when: pnpm check:links and pnpm check:deps pass with their fixtures; pnpm --filter site build passes and vitepress preview is looked at in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, with screenshots in light and dark of a guide page, the search open, a reference table and a code block shown to the owner; the full suite runs once in a VM before the merge (the lockfile changed, the rulings' table). It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records, since the review gives the review size and not the role). Review: normal. Tests it writes: TST-0249 and TST-0250.",
-      "status": "accepted",
+      "description": "Review 21 build step 1 as the rulings' table gives it, for REQ-0234 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0162. Built and merged into main at 64a5ce20 (\"Merge the docs site: the guides built as a static site with search, a link check in the gate (review 21 step 1)\"), reviewed at normal size in two rounds, with the full suite run once in a VM on the branch and on main side by side because the lockfile changed; the lead marks it built, and this record is written so its scope and checks are on file. Built so: (1) site/, a private workspace package with vitepress 1.6.4 exact, srcDir ../docs, srcExclude for docs/spikes, GitHub's slug rule, the sidebar and the theme on @evo-auth/react's tokens, and a prepare script that writes the generated pages and the changelog copy (ARC-0162). (2) scripts/check-links.mjs (pnpm check:links) with its fixtures under scripts/fixtures/links, run by the gate beside check:docs, the gate's self-test failing when a check:* script is left out. (3) scripts/check-dependencies.mjs knowing site/, with fixtures. (4) Its only edits to docs/: the README links in docs/convex.md and docs/hub.md pointing at the site's own pages, the spike sentence in docs/second-factor.md keeping its words and dropping its link, and one link in docs/email-password.md. (5) The VM build and screenshots, which go to the owner as the mockup for the look (TST-0250). Paths it changed: site/**, scripts/check-links.mjs, scripts/fixtures/links/**, scripts/check-dependencies.mjs, scripts/fixtures/dependencies/**, scripts/run-gate.mjs, package.json, pnpm-workspace.yaml, pnpm-lock.yaml, .gitignore, docs/convex.md, docs/hub.md, docs/second-factor.md, docs/email-password.md. Done when: pnpm check:links and pnpm check:deps pass with their fixtures; pnpm --filter site build passes and vitepress preview is looked at in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, with screenshots in light and dark of a guide page, the search open, a reference table and a code block shown to the owner; the full suite runs once in a VM before the merge (the lockfile changed, the rulings' table). It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding (a reading of the records, since the review gives the review size and not the role). Review: normal. Tests it writes: TST-0249 and TST-0250. Marked built on 16 November 2026. Open with the owner: his answer on the site's look (TST-0250); nothing is hosted or published.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54157,9 +54157,23 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The docs site was merged into main as 64a5ce20 on 16 November 2026 after review at normal size in two rounds; marked built now that records pass 42 put the task on file."
+        },
+        {
+          "revision": 3,
+          "summary": "The docs site was merged into main as 64a5ce20 on 16 November 2026 after review at normal size in two rounds; marked built now that records pass 42 put the task on file."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-links.mjs",
+          "check": "The lead on main a52f9c4f: pnpm check:links, the guides and every fixture behaved as required; pnpm check:deps, the repository and every fixture behaved as required. Before the merge 64a5ce20, reviewer B ran the full suite once in a VM on the branch and on main side by side: every failure was the same on both and was main's own",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0129",
@@ -54848,11 +54862,11 @@
     },
     {
       "id": "TST-0249",
-      "revision": 1,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The docs site's checks: check:links on the guides and its five fixtures, the gate running it, check:deps knowing site/, and the site building",
       "description": "Review 21 A3 and Q9, Q15 (REQ-0234, ARC-0162). pnpm check:links checks every guide under docs/ and every #anchor with GitHub's slug rule, then runs every fixture under scripts/fixtures/links: good passes; into-spikes, missing-anchor, missing-file and outside-docs fail with their named text. The gate (scripts/run-gate.mjs) runs check:links beside check:docs, and its self-test fails when a check:* script is left out. pnpm check:deps accepts vitepress as site/'s development dependency and refuses a runtime dependency in site/ (its fixtures). pnpm --filter site build passes, in a VM on the Ubuntu server. Written by IMP-0128 in scripts/check-links.mjs with scripts/fixtures/links, scripts/run-gate.mjs and scripts/fixtures/dependencies, run by pnpm check:links and pnpm check:deps.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54919,17 +54933,31 @@
         {
           "id": "IMP-0128",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 1."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0128 marked built; no change needed."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The docs site was merged into main as 64a5ce20 on 16 November 2026 after review at normal size in two rounds; marked built now that records pass 42 put the task on file."
+        },
+        {
+          "revision": 3,
+          "summary": "The docs site was merged into main as 64a5ce20 on 16 November 2026 after review at normal size in two rounds; marked built now that records pass 42 put the task on file."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/check-links.mjs",
+          "check": "The lead on main a52f9c4f: pnpm check:links and pnpm check:deps, each ending that the repository or guides and every fixture behaved as required. The site's build in a VM was run by the builder and reviewers before the merge 64a5ce20, not by the lead",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0250",
@@ -55004,8 +55032,8 @@
         {
           "id": "IMP-0128",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 1."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0128 marked built; this check stays open until the owner answers on the look."
         }
       ],
       "history": [
