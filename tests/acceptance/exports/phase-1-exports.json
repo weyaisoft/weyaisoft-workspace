@@ -74,6 +74,8 @@
         "RateLimitInput",
         "RecentVerificationOptions",
         "RecentVerificationResult",
+        "RedirectOptions",
+        "RedirectResult",
         "RenderSecrets",
         "SecretsEnv",
         "SecretsError",
@@ -116,6 +118,7 @@
         "spotify",
         "twitch",
         "validateConfig",
+        "validateRedirect",
         "verifyWebhook",
         "x"
       ],

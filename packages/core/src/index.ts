@@ -8,7 +8,8 @@
 // twitch() and linkedin() (ARC-0107), and
 // the public Provider type with the input and result types it names,
 // so an app can write a provider of its own (ARC-0040), and verifyWebhook with WebhookError, which a receiver of
-// signed webhooks checks a delivery with (ARC-0064).
+// signed webhooks checks a delivery with (ARC-0064), and validateRedirect, the redirect rule, which a framework helper
+// checks a way back with before it puts one in a redirect= parameter (ARC-0150).
 // No route function, no secret helper, no client-address recipe, nothing host-specific and nothing from the
 // rate limiter is exported here; route code inside core imports those by path.
 
@@ -78,6 +79,9 @@ export { PAGE_HEADERS, createGetAuth, hasPermission } from "./server/index.js";
 export type { AuthOrganization, AuthState, AuthUser, GetAuth, GetAuthExtras, HandshakeState, PageHeaders, SignedInState, SignedOutState } from "./server/index.js";
 export { requireRecentVerification } from "./server/recent-verification.js";
 export type { RecentVerificationOptions, RecentVerificationResult, VerificationHolder } from "./server/recent-verification.js";
+
+export { validateRedirect } from "./redirect/index.js";
+export type { RedirectOptions, RedirectResult } from "./redirect/index.js";
 
 export { createAuthProxy } from "./proxy/index.js";
 export type { AuthProxy, AuthProxyExtras, AuthProxyOptions, ClientAddress } from "./proxy/index.js";

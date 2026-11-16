@@ -56,13 +56,13 @@ describe("getAuth reads uat through parseUat", () => {
         location: `/auth/handshake?redirect=${encodeURIComponent("/page?tab=1")}`,
       });
     } else {
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 
   it("with a repeated uat name renders signed out", async () => {
     const value = `1790000000.${sid}`;
     const result = await getAuth(page(`${uatName}=${value}; ${uatName}=${value}`));
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 });

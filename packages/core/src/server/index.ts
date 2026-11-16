@@ -94,6 +94,14 @@ export interface SignedOutState {
   readonly state: "signed-out";
   readonly headers: PageHeaders;
   readonly reason: "origin" | null;
+  /**
+   * Where the handshake would send a request that is not a page load: set only for an unmarked GET that is neither a
+   * document request nor a prefetch, whose uat names a session and whose path and query the handshake accepts, such as
+   * a framework's fetch of a page during a client-side navigation. It is the location HandshakeState would carry; a
+   * framework helper may redirect there, since getAuth itself never answers handshake for such a request. Null for
+   * every other signed-out answer.
+   */
+  readonly handshakeLocation: string | null;
 }
 
 /** The app answers with a 307 to location, the handshake on {basePath}, which rotates and comes back once. */
@@ -119,8 +127,8 @@ export interface GetAuthExtras {
 
 const CONFIG_REFUSED = "createGetAuth: config must be the object validateConfig returned";
 
-const SIGNED_OUT: SignedOutState = Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
-const SIGNED_OUT_ORIGIN: SignedOutState = Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+const SIGNED_OUT: SignedOutState = Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
+const SIGNED_OUT_ORIGIN: SignedOutState = Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
 
 /** Checks the optional third argument; the logger is kept for the factory shape and has nothing to log. */
 function checkExtras(extras: unknown): void {
@@ -251,9 +259,13 @@ export function createGetAuth(config: AuthConfig, secrets: RenderSecrets, extras
     // No verified session: the handshake only for an unmarked GET document request, not a prefetch, whose uat the
     // cookie module's one parser accepts (ARC-0032). A HEAD, a prefetch, a non-document request such as a server
     // function call, and a uat that is 0, missing or malformed, 0.{sessionId} included, render signed out (REQ-0043).
-    if (parseUat(cookies.uat) === null || method !== "GET" || !isDocument(headers) || isPrefetch(headers)) return SIGNED_OUT;
+    // An unmarked GET that is not a document request and not a prefetch renders signed out too, carrying the location
+    // the handshake would have had, so a framework that fetches pages during client-side navigation can send the
+    // browser there itself (ARC-0150).
+    if (parseUat(cookies.uat) === null || method !== "GET" || isPrefetch(headers)) return SIGNED_OUT;
     const location = handshakeLocation(request.url);
     if (location === null) return SIGNED_OUT;
+    if (!isDocument(headers)) return Object.freeze({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: location });
     return Object.freeze({ state: "handshake", headers: PAGE_HEADERS, status: 307, location });
   };
 }

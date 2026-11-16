@@ -165,7 +165,7 @@ describe("a verified session cookie", () => {
         cookies: [[names.session, accessToken]],
       }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
   });
 
   it("renders signed out with reason origin on POST with Origin null", async () => {
@@ -173,7 +173,7 @@ describe("a verified session cookie", () => {
     const result = await run(
       request("/_serverFn/save", { method: "POST", headers: { origin: "null" }, cookies: [[names.session, accessToken]] }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
   });
 
   it("renders signed out with reason origin when the Origin differs from a listed one only in case or a trailing /", async () => {
@@ -207,13 +207,13 @@ describe("a verified session cookie", () => {
         cookies: [[names.session, accessToken]],
       }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
   });
 
   it("renders signed out with reason origin on POST with neither Origin nor Sec-Fetch-Site", async () => {
     const { accessToken } = await sign();
     const result = await run(request("/_serverFn/save", { method: "POST", cookies: [[names.session, accessToken]] }));
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
   });
 
   it("does not take Sec-Fetch-Site same-origin when an unlisted Origin is sent", async () => {
@@ -225,7 +225,7 @@ describe("a verified session cookie", () => {
         cookies: [[names.session, accessToken]],
       }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
   });
 
   it("applies the Origin rule to every method other than GET and HEAD", async () => {
@@ -252,7 +252,7 @@ describe("a verified session cookie", () => {
         ],
       }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin" });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
   });
 });
 
@@ -287,7 +287,7 @@ describe("an expired session cookie with uat naming a session", () => {
 
   it("renders a HEAD request signed out", async () => {
     const result = await run(request("/dashboard", { method: "HEAD", headers: NAVIGATION, cookies: await expiredCookies() }));
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 
   it("renders a prefetch marked with Sec-Purpose signed out", async () => {
@@ -295,7 +295,7 @@ describe("an expired session cookie with uat naming a session", () => {
       const result = await run(
         request("/dashboard", { headers: { ...NAVIGATION, "sec-purpose": purpose }, cookies: await expiredCookies() }),
       );
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 
@@ -303,10 +303,10 @@ describe("an expired session cookie with uat naming a session", () => {
     const result = await run(
       request("/dashboard", { headers: { ...NAVIGATION, purpose: "prefetch" }, cookies: await expiredCookies() }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 
-  it("renders a non-document fetch such as a server function call signed out", async () => {
+  it("renders a non-document GET such as a server function call signed out, carrying the handshake location", async () => {
     const cases: Record<string, string>[] = [
       { "sec-fetch-dest": "empty", "sec-fetch-mode": "cors", "sec-fetch-site": "same-origin" },
       // A Sec-Fetch header without Sec-Fetch-Dest is not a document request, whatever Accept says.
@@ -318,7 +318,7 @@ describe("an expired session cookie with uat naming a session", () => {
     ];
     for (const headers of cases) {
       const result = await run(request("/_serverFn/load", { headers, cookies: await expiredCookies() }));
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: handshakeTo("/_serverFn/load") });
     }
   });
 
@@ -326,13 +326,13 @@ describe("an expired session cookie with uat naming a session", () => {
     const result = await run(
       request("/form", { method: "POST", headers: { ...NAVIGATION, origin: APP }, cookies: await expiredCookies() }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 
   it("renders a marked request signed out", async () => {
     for (const path of ["/dashboard?evo_hs=1", "/dashboard?a=1&evo_hs=1&b=2", "/dashboard?evo%5Fhs=1"]) {
       const result = await run(request(path, { headers: NAVIGATION, cookies: await expiredCookies() }));
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 
@@ -378,7 +378,7 @@ describe("an expired session cookie with uat naming a session", () => {
   it("renders signed out, with no handshake, a path the redirect rule refuses", async () => {
     for (const path of ["//evil.example.com/x", "/\\evil.example.com/x", "/p?x=a\\b"]) {
       const result = await run(request(path, { headers: NAVIGATION, cookies: await expiredCookies() }));
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 
@@ -392,8 +392,110 @@ describe("an expired session cookie with uat naming a session", () => {
     const tooLong = targetOf(2_049);
     expect(tooLong).toHaveLength(2_049);
     const refused = await run(request(tooLong, { headers: NAVIGATION, cookies: await expiredCookies() }));
-    expect(refused).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(refused).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     expect(JSON.stringify(refused)).not.toContain("redirect");
+  });
+});
+
+describe("TST-0230: handshakeLocation on a signed-out answer (ARC-0150)", () => {
+  async function expiredCookies(): Promise<[string, string][]> {
+    return [
+      [names.session, await expiredToken()],
+      [names.uat, uatFor()],
+    ];
+  }
+
+  /** A client-side navigation's fetch of a page, as a framework's router sends it: not a document, not a prefetch. */
+  const FETCH = { "sec-fetch-dest": "empty", "sec-fetch-mode": "cors", "sec-fetch-site": "same-origin", rsc: "1" };
+
+  const signedOutWith = (handshakeLocation: string | null): AuthState => ({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation });
+
+  it("is the handshake's location for an unmarked non-document, non-prefetch GET with a live uat", async () => {
+    const result = await run(request("/protected?tab=2", { headers: FETCH, cookies: await expiredCookies() }));
+    expect(result).toEqual(signedOutWith(handshakeTo("/protected?tab=2")));
+  });
+
+  it("removes the marker's other values from the location and keeps the other parameters in order", async () => {
+    const result = await run(request("/p?a=1&evo_hs=0&b=2", { headers: FETCH, cookies: await expiredCookies() }));
+    expect(result).toEqual(signedOutWith(handshakeTo("/p?a=1&b=2")));
+  });
+
+  it("leaves a document request to the handshake state, unchanged", async () => {
+    const result = await run(request("/protected", { headers: NAVIGATION, cookies: await expiredCookies() }));
+    expect(result).toEqual({ state: "handshake", headers: PAGE_HEADERS, status: 307, location: handshakeTo("/protected") });
+  });
+
+  it("is null for a marked request, a prefetch, a HEAD and a POST", async () => {
+    const cases: Request[] = [
+      request("/protected?evo_hs=1", { headers: FETCH, cookies: await expiredCookies() }),
+      request("/protected?a=1&evo_hs=1", { headers: FETCH, cookies: await expiredCookies() }),
+      request("/protected", { headers: { ...FETCH, "sec-purpose": "prefetch" }, cookies: await expiredCookies() }),
+      request("/protected", { headers: { ...FETCH, purpose: "prefetch" }, cookies: await expiredCookies() }),
+      request("/protected", { method: "HEAD", headers: FETCH, cookies: await expiredCookies() }),
+      request("/protected", { method: "POST", headers: { ...FETCH, origin: APP }, cookies: await expiredCookies() }),
+    ];
+    for (const req of cases) expect(await run(req)).toEqual(signedOutWith(null));
+  });
+
+  it("is null for a uat of 0, a missing uat and a malformed uat", async () => {
+    const sid = newSessionId();
+    const sets: [string, string][][] = [
+      [
+        [names.session, await expiredToken()],
+        [names.uat, "0"],
+      ],
+      [[names.session, await expiredToken()]],
+      [
+        [names.session, await expiredToken()],
+        [names.uat, `0.${sid}`],
+      ],
+      [
+        [names.session, await expiredToken()],
+        [names.uat, `1.${sid}x`],
+      ],
+    ];
+    for (const cookies of sets) expect(await run(request("/protected", { headers: FETCH, cookies }))).toEqual(signedOutWith(null));
+  });
+
+  it("is null for a path the redirect rule refuses", async () => {
+    const result = await run(request("//evil.example.com/x", { headers: FETCH, cookies: await expiredCookies() }));
+    expect(result).toEqual(signedOutWith(null));
+  });
+
+  it("is null in the origin refusal", async () => {
+    const token = (await sign()).accessToken;
+    const cookies: [string, string][] = [
+      [names.session, token],
+      [names.uat, uatFor()],
+    ];
+    const result = await run(request("/form", { method: "POST", headers: { origin: "https://evil.example.com" }, cookies }));
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: "origin", handshakeLocation: null });
+  });
+
+  it("is never set beside a verified session: a signed-in GET fetch stays signed in", async () => {
+    const token = (await sign()).accessToken;
+    const cookies: [string, string][] = [
+      [names.session, token],
+      [names.uat, uatFor()],
+    ];
+    const result = await run(request("/protected", { headers: FETCH, cookies }));
+    expect(result.state).toBe("signed-in");
+    expect(result).not.toHaveProperty("handshakeLocation");
+  });
+
+  it("builds the location from the request URL's path and query alone, never Host or a forwarding header", async () => {
+    const result = await run(
+      request("/a?b=1", { headers: { ...FETCH, host: "evil.example.com", "x-forwarded-host": "evil.example.com" }, cookies: await expiredCookies() }),
+    );
+    expect(result).toEqual(signedOutWith(handshakeTo("/a?b=1")));
+  });
+});
+
+describe("validateRedirect from the package root (ARC-0150)", () => {
+  it("is exported from @evo-auth/core: it keeps a relative path and refuses an absolute URL with relativeOnly", async () => {
+    const root = await import("../../src/index.js");
+    expect(root.validateRedirect("/p?q=1", { config, relativeOnly: true })).toEqual({ target: "/p?q=1", fellBack: false });
+    expect(root.validateRedirect("https://app.example.com/p", { config, relativeOnly: true }).fellBack).toBe(true);
   });
 });
 
@@ -401,7 +503,7 @@ describe("uat", () => {
   it("renders signed out when uat is 0 or missing", async () => {
     for (const cookies of [[[names.uat, "0"]], []] as [string, string][][]) {
       const result = await run(request("/", { headers: NAVIGATION, cookies: [[names.session, await expiredToken()], ...cookies] }));
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 
@@ -433,7 +535,7 @@ describe("uat", () => {
           ],
         }),
       );
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 });
@@ -442,7 +544,7 @@ describe("tokens that do not verify", () => {
   it("never signs in with a token signed by a key not in the set, and never throws", async () => {
     const { accessToken } = await sign({}, strangerKey);
     const out = await run(request("/", { headers: NAVIGATION, cookies: [[names.session, accessToken]] }));
-    expect(out).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(out).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     const handshake = await run(
       request("/", {
         headers: NAVIGATION,
@@ -462,7 +564,7 @@ describe("tokens that do not verify", () => {
     const tampered = accessToken.slice(0, at) + flipped + accessToken.slice(at + 1);
     expect(tampered).not.toBe(accessToken);
     const result = await run(request("/", { headers: NAVIGATION, cookies: [[names.session, tampered]] }));
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 
   it("never signs in with a tampered payload", async () => {
@@ -479,7 +581,7 @@ describe("tokens that do not verify", () => {
     const foreign = await createAccessTokenSigner(other).signAccessToken(signingKey, tokenInput());
     for (const token of [await expiredToken(), foreign.accessToken, "junk", "a.b.c", "x".repeat(10_000)]) {
       const result = await run(request("/", { cookies: [[names.session, token]] }));
-      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+      expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
     }
   });
 });
@@ -496,7 +598,7 @@ describe("the cookie reader", () => {
         ],
       }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 
   it("counts duplicate uat cookies as absent: no handshake", async () => {
@@ -511,7 +613,7 @@ describe("the cookie reader", () => {
         ],
       }),
     );
-    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null });
+    expect(result).toEqual({ state: "signed-out", headers: PAGE_HEADERS, reason: null, handshakeLocation: null });
   });
 
   it("is not affected by a duplicated oauth cookie", async () => {
