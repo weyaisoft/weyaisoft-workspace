@@ -13,6 +13,7 @@
 import { act, cleanup, fireEvent, getConfig, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
+import { foldable } from './fold'
 import { type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 import cas from '../cas-image.json'
@@ -69,8 +70,9 @@ test('jsdom storage is available on the global and window', () => {
 test('Done 1: every foldable CAS capsule declares the person-lifetime bool state field folded', () => {
   const foldables = Object.entries((cas as unknown as AppImage).capsules).filter(([id, capsule]) => {
     const entry = capsule.settings['behaviour.foldable']
-    // Machine capsules carry no behaviour.foldable: they are never drawn.
-    return id.startsWith('cas.') && entry !== undefined && entry.policy !== 'off'
+    // Machine capsules carry no behaviour.foldable: they are never drawn. A capsule that carries it is foldable by the
+    // app's own rule, its value resolving to true; a dialog capsule such as cas.about sets it false.
+    return id.startsWith('cas.') && entry !== undefined && entry.policy !== 'off' && foldable(capsule)
   })
   expect(foldables.length).toBeGreaterThan(0)
   for (const [id, capsule] of foldables) {
