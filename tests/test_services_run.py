@@ -133,6 +133,8 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(view.is_open("hud.services"))
         docks = drawing.menu(self.store, Tree(self.store), "hud.control.docks")["sections"][0]["entries"][0]["options"]
         self.assertNotIn("hud.services", [d["id"] for d in docks])
+        assets = drawing.model(self.store, "hud.services")["assets"]  # The controls' icons reach the page.
+        self.assertTrue({"icon.enable", "icon.disable", "icon.restart"} <= set(assets))
 
 
 if __name__ == "__main__":

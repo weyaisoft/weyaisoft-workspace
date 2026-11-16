@@ -136,7 +136,7 @@
    more than its maximum height. */
 .svl { --k-fg: var(--t-muted); display: flex; flex-direction: column; gap: var(--sl-gap); width: var(--sl-width); max-width: 100%; }
 .dock[data-sized] .svl { width: auto; }
-.dock > .row:has(> .svl) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+.dock > .row:has(> .svl) { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
 .svl .sl-head { padding: var(--m-head-pad); color: var(--t-muted); font-size: var(--m-head-text); }
 .svl .sl-notice { margin: 0; padding: var(--sl-notice-pad); border-radius: calc(var(--t-radius) * var(--sl-line-radius));
@@ -150,6 +150,7 @@
   text-overflow: ellipsis; white-space: nowrap; }
 .sl-status { color: var(--k-fg); font-size: var(--sl-status-text); overflow-wrap: anywhere; }
 .sl-acts { display: inline-flex; flex: none; gap: var(--sl-act-gap); }
+.sl-acts .ib:has(.sl-word) { width: auto; }
 .sl-acts .sl-word { font-size: var(--sl-status-text); padding: 0 var(--m-chip-pad); }
 
 /* Content elements: one column inside a dock */
