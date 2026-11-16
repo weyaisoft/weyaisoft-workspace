@@ -2,8 +2,9 @@
 // The agent tool's operations (REQ-0004, ARC-0003): each reads the running world from the store, builds one complete
 // change set made by the caller (the agent, or a person from the app: Options) and sends it through the store's
 // apply_change_set, or undoes the caller's last change through undo_change_set. The compiler, inside the store, is the
-// only judge: a refused change comes back as its reasons in plain words and nothing is written. This module holds no Node code, so the server (server.ts) and its
-// test (app/convex/agent-tool.test.ts) run the same operations against a real store.
+// only judge: a refused change comes back as its reasons in plain words and nothing is written. This module holds no
+// Node code, so the server (server.ts), its test (app/convex/agent-tool.test.ts) and the app (src/map-operations.ts) run
+// the same operations against a real store.
 //
 // Change operations are here. Sight operations (IMP-0004: the tree, positions, screenshots, in sight.ts) and logic
 // operations (IMP-0005: presses, wires, opening pages) join OPERATIONS the same way. Since REQ-0007 the agent doesn't
@@ -281,7 +282,8 @@ async function remove(store: Store, options: Options, a: Json) {
   const gone = walk(c.id, [])
   const inside = gone.length - 1
   // Every link naming a capsule that goes (its structure.link_from or structure.link_to) goes with it, in the same
-  // change, with anything it holds, since a link to nothing is refused (ARC-0005 point 2); so does a link naming such a link.
+  // change, with anything it holds, since a link to nothing is refused (ARC-0005 point 2); so does a link naming such
+  // a link.
   const ids = new Set(gone.map(g => g.id))
   const links: Json[] = []
   for (let more = true; more;) {
