@@ -57,16 +57,19 @@ const field = (root: ParentNode): HTMLInputElement => q(root, "[data-evo-email-f
 const alertText = (root: ParentNode): string => text(root.querySelector("[role=alert]"));
 
 describe("SignIn's field while usernames are on", () => {
-  it("is \"Email or username\", type text, autocomplete \"username webauthn\"; while off it is as before", async () => {
+  it("is \"Email or username\", type text, autocomplete \"username webauthn\", no placeholder; while off it is as before", async () => {
     const on = await usernameCard(DATA);
     expect(text(q(on.container, `label[for="${field(on.container).id}"]`))).toBe(en.emailOrUsernameLabel);
     expect(field(on.container).type).toBe("text");
     expect(field(on.container).getAttribute("autocomplete")).toBe("username webauthn");
+    // Review 18 section 14 point C8: an address-only example under "Email or username" would say a name won't work.
+    expect(field(on.container).placeholder).toBe("");
     await on.unmount();
     const off = await usernameCard(OFF);
     expect(text(q(off.container, `label[for="${field(off.container).id}"]`))).toBe(en.emailLabel);
     expect(field(off.container).type).toBe("email");
     expect(field(off.container).getAttribute("autocomplete")).toBe("email webauthn");
+    expect(field(off.container).placeholder).toBe(en.emailPlaceholder);
   });
 
   it("trims what was typed, lower-cases its capitals and goes to the password step with nothing sent", async () => {

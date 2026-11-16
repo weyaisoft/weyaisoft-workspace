@@ -43,7 +43,8 @@
 // the field (the second step among them) unmounts it. Autofill adds nothing visible: the browser draws the list.
 //
 // Usernames (review 18 section 7 and section 12 point 8): while publicConfig.usernames is true (with passwords on), the
-// field is "Email or username", type="text", autocomplete="username webauthn". Continue trims what was typed; a value
+// field is "Email or username", type="text", autocomplete="username webauthn", with no placeholder (section 14 point
+// C8; the mail icon stays). Continue trims what was typed; a value
 // with "@" gets the address check, and one without has its ASCII capitals lower-cased and gets the username rule. A name
 // that fails the rule is refused under the field with the sign-in refusal string and nothing is sent; one that passes
 // goes to the password step, which signs in by name. While usernames are off the field is "Email address",
@@ -515,7 +516,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
                   inputMode={usernamesOn ? undefined : "email"}
                   autoCapitalize={usernamesOn ? "none" : undefined}
                   spellCheck={false}
-                  placeholder={text.emailPlaceholder}
+                  placeholder={usernamesOn ? undefined : text.emailPlaceholder}
                   value={address}
                   readOnly={sending}
                   aria-invalid={addressError ? true : undefined}
