@@ -40,8 +40,8 @@ async function emailAccountOf(tx: Transaction, userId: string): Promise<AccountD
   return held.find((account) => account.provider === EMAIL_PROVIDER);
 }
 
-/** The user holding a name, or undefined. */
-async function holderOf(tx: Transaction, username: string): Promise<UserDoc | undefined> {
+/** The user holding a name, or undefined. A password sign-up's completion reads it too (email.ts, ARC-0137). */
+export async function holderOf(tx: Transaction, username: string): Promise<UserDoc | undefined> {
   const [holder] = await tx.query("users", "by_username", { eq: [username], limit: 1 });
   return holder;
 }

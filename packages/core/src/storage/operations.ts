@@ -795,13 +795,21 @@ export type AcceptInvitationOutcome =
 /**
  * What a route gives startEmailChallenge (ARC-0095, ARC-0096, ARC-0099): the purpose, the address as normalizeEmail gives
  * it, and the binding, 16 random bytes in base64url, which the sealed email cookie also holds. A sign_up challenge also
- * holds the hash of the chosen password, made before the call (pendingPasswordHash). A verify_address challenge is
+ * holds the hash of the chosen password, made before the call (pendingPasswordHash), and, when the person chose one, the
+ * username in its stored form (pendingUsername), already checked by the route against the rule and the reserved list
+ * and never looked up (review 18 section 5, ARC-0137). A verify_address challenge is
  * started by startAddEmail. No code or link hash: the route makes neither, and the email job sets them later when it
  * sends (review 15 section 5, the code route's timing).
  */
 export type EmailChallengeInput =
   | { readonly purpose: "sign_in" | "reset_password" | "sign_up_passkey"; readonly emailLower: string; readonly binding: string }
-  | { readonly purpose: "sign_up"; readonly emailLower: string; readonly binding: string; readonly pendingPasswordHash: string };
+  | {
+      readonly purpose: "sign_up";
+      readonly emailLower: string;
+      readonly binding: string;
+      readonly pendingPasswordHash: string;
+      readonly pendingUsername?: string | undefined;
+    };
 
 /**
  * startEmailChallenge's answer: the row is written, with its id and expiry, and the email job that decides and sends is
@@ -893,10 +901,13 @@ export type EmailProof =
  * completeEmailSignIn's answer. The sign-in outcomes are completeSignIn's. `refused` is the one answer for an unknown,
  * used, voided or expired challenge, a wrong code, and an address with no account while sign-up is off; a wrong code
  * still counts against the challenge, so that refusal may write. `other_browser`: the link's challenge exists but the
- * browser holds no email cookie of it; nothing is written.
+ * browser holds no email cookie of it; nothing is written. `usernameTaken: true` on `signed_in` or `second_factor`: a
+ * password sign-up whose chosen name another user held at completion, so the account was made without it (review 18
+ * section 5, section 12 point 7; ARC-0137); absent otherwise.
  */
 export type CompleteEmailSignInOutcome =
-  | CompleteSignInOutcome
+  | (Extract<CompleteSignInOutcome, { readonly outcome: "signed_in" | "second_factor" }> & { readonly usernameTaken?: true })
+  | Exclude<CompleteSignInOutcome, { readonly outcome: "signed_in" | "second_factor" }>
   | { readonly outcome: "refused" }
   | { readonly outcome: "other_browser" };
 
@@ -1432,6 +1443,8 @@ export interface Operations {
    * for a sign-in challenge, signs in through completeSignIn with the email account (provider email, the normalised
    * address as subject), which a new address gets when `signUp` is true. `accountSubject` is accountSubject("email",
    * address), made by the caller, or null when the caller has none, which only a link opened without the email cookie has.
+   * `usernames` is usernames.enabled (absent reads as false): only while it is true does a sign-up's pendingUsername
+   * become the new user's name, when free, or answer usernameTaken (review 18 section 12 points 7 and 11, ARC-0137).
    */
   completeEmailSignIn(
     tx: Transaction,
@@ -1443,6 +1456,7 @@ export interface Operations {
     newSessionId: string,
     newNonceHash: string,
     pending?: PendingSlot | null,
+    usernames?: boolean,
   ): Promise<CompleteEmailSignInOutcome>;
   /** One run of the guarded sweep of expired email challenges (ARC-0036, ARC-0096). */
   sweepEmailChallenges(tx: Transaction): Promise<SweepOutcome>;

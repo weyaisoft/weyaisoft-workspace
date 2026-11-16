@@ -58,17 +58,20 @@ import { issueSession } from "../pipeline/index.js";
 import { pendingAnswer } from "../second-factor/pending.js";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../passwords/hash.js";
 import { checkPassword } from "../passwords/rules.js";
-import { isUsername, normalizeUsername } from "../usernames/rule.js";
+import { checkUsername, isUsername, normalizeUsername } from "../usernames/rule.js";
 import { accountSubject, bucketKey } from "../ratelimit/index.js";
 import {
   type Caller,
   checkCaller,
   countSelfService,
   guarded,
+  hasExactly,
+  readJsonObject,
   recentlyVerified,
   refuse,
   success,
   verifyBearer,
+  writtenOnce,
 } from "../selfservice/index.js";
 import type { Storage } from "../storage/index.js";
 import { EMAIL_PROVIDER } from "../storage/flows/email.js";
@@ -208,25 +211,52 @@ function addressOf(run: PasswordRun, given: string): string | Response {
 }
 
 /**
- * POST {basePath}/email/sign-up with { email, password }. The body (400 invalid_request), the address (reason
- * email_address), the email_sign_up bucket per client, then email_send and email_recipient (429), the password rules
- * (400 with the reason), the hash, which every address pays for, and the sign_up challenge holding it. 200 { sent: true }
- * with the email cookie for every address; the job sends the code, or the existing_account_notice to an address that has
- * an account. Nothing exists until the code is verified at /email/verify or /email/verify-link.
+ * The body of POST /email/sign-up: exactly { email, password }, or, while usernames.enabled is on, { email, password,
+ * username }, each a string written once; null for anything else, a username while usernames are off included (review
+ * 18 section 12 point 11).
+ */
+async function readSignUpBody(run: PasswordRun, request: Request): Promise<{ email: string; password: string; username: string | null } | null> {
+  const body = await readJsonObject(request);
+  if (body === null || !writtenOnce(body)) return null;
+  const withName = run.c.config.usernames.enabled && hasExactly(body.record, ["email", "password", "username"]);
+  if (!withName && !hasExactly(body.record, ["email", "password"])) return null;
+  const { email, password, username } = body.record;
+  if (typeof email !== "string" || typeof password !== "string" || (withName && typeof username !== "string")) return null;
+  return { email, password, username: withName ? (username as string) : null };
+}
+
+/**
+ * POST {basePath}/email/sign-up with { email, password } and, while usernames.enabled is on, an optional username
+ * (review 18 section 5, section 12 point 11; ARC-0137). The body (400 invalid_request, a username while usernames are off
+ * included), the address (reason email_address), the username's rule (reason username_invalid) and the reserved list
+ * (reason username_reserved), which are public rules and depend only on what was typed, so they come before any bucket
+ * counts; then the email_sign_up bucket per client, email_send and email_recipient (429), the password rules (400 with
+ * the reason), the hash, which every address pays for, and the sign_up challenge holding it and the lower-cased name.
+ * 200 { sent: true } with the email cookie for every address and every name: nothing here reads by_username, so no answer
+ * before the mailbox is proved says whether a name is taken. The job sends the code, or the existing_account_notice to an
+ * address that has an account. Nothing exists until the code is verified at /email/verify or /email/verify-link, where
+ * the name is set if it is free.
  */
 async function signUp(run: PasswordRun, request: Request): Promise<Response> {
-  const body = await readStrings(request, ["email", "password"]);
+  const body = await readSignUpBody(run, request);
   if (body === null) return refuse(run.c, "invalid_request");
-  const address = addressOf(run, body.email as string);
+  const address = addressOf(run, body.email);
   if (address instanceof Response) return address;
+  let pendingUsername: string | undefined;
+  if (body.username !== null) {
+    const checked = checkUsername(body.username, run.c.config.usernames.reserved);
+    if (!checked.ok) return refuseFor(run, checked.reason);
+    pendingUsername = checked.username;
+  }
   const limited = (await hit(run, "email_sign_up", run.c.addressHash, false)) ?? (await countEmailSend(run.storage, run.c.config, run.c.addressHash, address));
   if (limited instanceof Response) return limited;
   if (limited !== null) return refuse(run.c, "rate_limited", limited.retryAfterSeconds);
-  const refusal = await refusedPassword(run, body.password as string);
+  const refusal = await refusedPassword(run, body.password);
   if (refusal !== null) return refusal;
-  const pendingPasswordHash = await hashPassword(body.password as string, pepperOf(run));
+  const pendingPasswordHash = await hashPassword(body.password, pepperOf(run));
   const binding = newEmailBinding();
-  return started(run, await run.storage.startEmailChallenge({ purpose: "sign_up", emailLower: address, binding, pendingPasswordHash }), binding, address);
+  const input = { purpose: "sign_up", emailLower: address, binding, pendingPasswordHash, ...(pendingUsername === undefined ? {} : { pendingUsername }) } as const;
+  return started(run, await run.storage.startEmailChallenge(input), binding, address);
 }
 
 /**

@@ -459,6 +459,13 @@ export interface EmailChallengeFields {
   binding: string;
   pendingPasswordHash?: string | undefined;
   /**
+   * sign_up only (review 18 sections 4 and 5, ARC-0135, ARC-0137): the username the person chose on the sign-up card, in
+   * its stored form (lower-case, by the username rule), held until the code or link is verified. Not indexed: nothing
+   * reads a challenge by it, and nothing before completion looks the name up, so no answer before the mailbox is proved
+   * says whether it is taken. Completion sets it on the new user while usernames.enabled is on and no other user holds it.
+   */
+  pendingUsername?: string | undefined;
+  /**
    * The backup codes left when a backup code was used, on a backup_code_used notice only: fixed when the code was used,
    * so the notice says it even if the factor has gone by the time the job sends it (review 16 section 15 point 5).
    */

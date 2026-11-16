@@ -48,6 +48,8 @@ import { sessionIsLive } from "./match.js";
 import { recentlyVerified, requireMaxAge } from "./passkey.js";
 import { confirmsOnlyBySecondFactor } from "./second-factor.js";
 import { readReplaced, signInWithProfile } from "./signin.js";
+import { holderOf } from "./username.js";
+import { isUsername } from "../username-rule.js";
 
 /** The provider id of an email account (review 15 section 2): its subject is the normalised address. */
 export const EMAIL_PROVIDER = "email";
@@ -136,13 +138,16 @@ function readInput(input: unknown): EmailChallengeInput {
   const checkedBinding = requireBinding(binding, caller, "input.binding");
   if (purpose === "sign_up") {
     const pendingPasswordHash = requirePasswordHash(source.pendingPasswordHash, caller, "input.pendingPasswordHash");
-    return { purpose, emailLower, binding: checkedBinding, pendingPasswordHash };
+    const pendingUsername = source.pendingUsername;
+    if (pendingUsername === undefined) return { purpose, emailLower, binding: checkedBinding, pendingPasswordHash };
+    if (!isUsername(pendingUsername)) throw fault(caller, "input.pendingUsername", "a username in its stored form, by the username rule, or absent");
+    return { purpose, emailLower, binding: checkedBinding, pendingPasswordHash, pendingUsername };
   }
   return { purpose: purpose as "sign_in" | "reset_password" | "sign_up_passkey", emailLower, binding: checkedBinding };
 }
 
 /** The row a started challenge has beyond its purpose, address and binding. */
-type ChallengeExtras = { readonly pendingPasswordHash?: string; readonly userId?: string; readonly sessionId?: string };
+type ChallengeExtras = { readonly pendingPasswordHash?: string; readonly pendingUsername?: string; readonly userId?: string; readonly sessionId?: string };
 
 /** Steps 2 to 5 of startEmailChallenge, shared with startAddEmail. */
 async function insertChallenge(
@@ -250,7 +255,9 @@ function usable(user: UserDoc | null): user is UserDoc {
  */
 export async function startEmailChallenge(tx: Transaction, input: EmailChallengeInput): Promise<StartEmailChallengeOutcome> {
   const given = readInput(input);
-  return insertChallenge(tx, given.purpose, given.emailLower, given.binding, given.purpose === "sign_up" ? { pendingPasswordHash: given.pendingPasswordHash } : {});
+  if (given.purpose !== "sign_up") return insertChallenge(tx, given.purpose, given.emailLower, given.binding, {});
+  const extras = { pendingPasswordHash: given.pendingPasswordHash, ...(given.pendingUsername === undefined ? {} : { pendingUsername: given.pendingUsername }) };
+  return insertChallenge(tx, given.purpose, given.emailLower, given.binding, extras);
 }
 
 /**
@@ -495,8 +502,15 @@ export async function provenChallenge(
  *    account, ends the session named in uat, creates the session, runs onSignIn and records sign_in, exactly as for a
  *    provider. When it made the user, sign_up is recorded; for a sign_up challenge the password row is inserted with the
  *    hash the challenge held, and password_set is recorded.
+ *    A sign_up challenge holding pendingUsername, while `usernames` (usernames.enabled) is true (review 18 section 5,
+ *    section 12 point 11; ARC-0135, ARC-0137): the name is read by by_username in this operation, before the user is
+ *    made; when no user holds it the new user row is inserted with it and username_changed is recorded with the user
+ *    only, and when one does the user is made without it and the outcome carries usernameTaken: true. The account is
+ *    never refused for a taken name. With `usernames` false the pending name is ignored. Two completions racing for one
+ *    name are serialised by the adapter's transactions (SQLite's unique index is the backstop), so one holds it and the
+ *    other is told.
  * 7. On `signed_in`, or `second_factor` when a second step applies (the address is proven either way), the challenge
- *    is deleted, so it works once; any other answer of completeSignIn leaves it as it was.
+ *    is deleted, pendingUsername with it, so it works once; any other answer of completeSignIn leaves it as it was.
  */
 export async function completeEmailSignIn(
   tx: Transaction,
@@ -508,10 +522,12 @@ export async function completeEmailSignIn(
   newSessionId: string,
   newNonceHash: string,
   pending?: PendingSlot | null,
+  usernames?: boolean,
 ): Promise<CompleteEmailSignInOutcome> {
   const caller = "completeEmailSignIn";
   const given = readProof(proof);
   const allowSignUp = requireBoolean(signUp, caller, "signUp");
+  const usernamesOn = usernames === undefined ? false : requireBoolean(usernames, caller, "usernames");
   const subject = accountSubject === null ? null : requireString(accountSubject, caller, "accountSubject", true);
   const agent = requireString(userAgent, caller, "userAgent", false);
   const toReplace = readReplaced(replaced, caller);
@@ -534,9 +550,15 @@ export async function completeEmailSignIn(
   if (signingUp && (account !== undefined || proven.pendingPasswordHash === undefined)) return REFUSED;
   const user = account === undefined ? null : await tx.get("users", account.userId);
 
+  // A sign-up's chosen name, decided inside this operation: set when free, otherwise the account is made without it.
+  const chosen = signingUp && usernamesOn && isUsername(proven.pendingUsername) ? proven.pendingUsername : undefined;
+  const usernameTaken = chosen !== undefined && (await holderOf(tx, chosen)) !== undefined;
+  const newUser = chosen === undefined || usernameTaken ? {} : { username: chosen };
+
   const firstFactor = given.kind === "code" ? "email_code" : "email_link";
-  const outcome = await signInWithProfile(tx, emailProfile(address, user), subject, agent, toReplace, sessionId, nonceHash, pending, firstFactor);
-  if (outcome.outcome !== "signed_in" && outcome.outcome !== "second_factor") return outcome;
+  const signedIn = await signInWithProfile(tx, emailProfile(address, user), subject, agent, toReplace, sessionId, nonceHash, pending, firstFactor, newUser);
+  if (signedIn.outcome !== "signed_in" && signedIn.outcome !== "second_factor") return signedIn;
+  const outcome = usernameTaken ? { ...signedIn, usernameTaken: true as const } : signedIn;
   // The address is proven whether the session is made now or after the second step, so the challenge is used up either way.
   if (account === undefined) {
     const userId = outcome.outcome === "signed_in" ? outcome.userId : outcome.pending.userId;
@@ -552,6 +574,7 @@ export async function completeEmailSignIn(
         updatedAt: tx.now(),
       });
       await recordEvent(tx, { type: "password_set", userId });
+      if (newUser.username !== undefined) await recordEvent(tx, { type: "username_changed", userId });
     }
   }
   await tx.delete("emailChallenges", proven._id);

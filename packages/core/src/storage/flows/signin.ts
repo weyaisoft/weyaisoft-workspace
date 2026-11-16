@@ -192,7 +192,9 @@ export async function completeSignIn(
 
 /**
  * completeSignIn for a first factor of any kind: the email and password flows sign in through it with their own
- * `firstFactor`, so every first factor meets the one decision of step 6.
+ * `firstFactor`, so every first factor meets the one decision of step 6. `newUser`, used only when this sign-in makes
+ * the user, adds fields to the new user row before onUserCreated runs: a password sign-up's username, which the caller
+ * has found free in this same operation (review 18 section 5, ARC-0137).
  */
 export async function signInWithProfile(
   tx: Transaction,
@@ -204,6 +206,7 @@ export async function signInWithProfile(
   newNonceHash: string,
   pending: PendingSlot | null | undefined,
   firstFactor: FirstFactor,
+  newUser: { readonly username?: string } = {},
 ): Promise<CompleteSignInOutcome> {
   const given = readProfile(profile);
   const subject = requireNonEmptyString(accountSubject, "accountSubject");
@@ -241,6 +244,7 @@ export async function signInWithProfile(
       publicMetadata: {},
       privateMetadata: {},
       ...(display.email === undefined ? {} : { email: display.email }),
+      ...(newUser.username === undefined ? {} : { username: newUser.username }),
     });
     await tx.insert("accounts", {
       userId,

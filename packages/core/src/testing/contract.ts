@@ -4536,6 +4536,111 @@ export function runStorageContract(
       },
     );
 
+    // ---- sign-up with a username (TST-0216, ARC-0135, ARC-0137; review 18 section 5, section 12 points 7 and 11) ----
+
+    const SIGN_UP_USERNAME_FLOWS: readonly OperationName[] = [...EMAIL_FLOWS, "changeUsername"];
+    /** A password sign-up started with a chosen name and claimed by the job: the proof its code gives. */
+    const signUpNamed = async (adapter: StorageContractAdapter, emailLower: string, pendingUsername?: string): Promise<EmailProof> => {
+      const binding = base64urlEncode(randomBytes(16));
+      const input = { purpose: "sign_up", emailLower, binding, pendingPasswordHash: passwordHashOf("S"), ...(pendingUsername === undefined ? {} : { pendingUsername }) } as const;
+      const sent = await sendPasswordChallenge(adapter, await adapter.startEmailChallenge(input), binding);
+      return { kind: "code", ...sent, purposes: ["sign_up"] };
+    };
+    /** The completion as /email/verify runs it, with usernames.enabled as given and an optional second-step slot. */
+    const completeNamed = async (adapter: StorageContractAdapter, proof: EmailProof, usernames: boolean, slot: ReturnType<typeof slotOf> | null = null) =>
+      adapter.completeEmailSignIn(proof, true, randomHash(), "contract-agent", null, newSessionId(), await nonceHash(newNonce()), slot, usernames);
+    const holdersOf = async (adapter: StorageContractAdapter, username: string) => adapter.transact((tx) => tx.query("users", "by_username", { eq: [username] }));
+
+    contractCase("TST-0216: a sign-up holds its chosen name as pendingUsername, refuses one not in its stored form, and keeps none for any other purpose", SIGN_UP_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const binding = base64urlEncode(randomBytes(16));
+      await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "ada@example.com", binding, pendingPasswordHash: passwordHashOf("P"), pendingUsername: "ada.l" });
+      await adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "bob@example.com", binding, pendingPasswordHash: passwordHashOf("Q") });
+      const stored = await rows(adapter, "emailChallenges");
+      sameUsername(stored.find((row) => row.emailLower === "ada@example.com")?.pendingUsername, "ada.l", "the pending name");
+      sameUsername(stored.find((row) => row.emailLower === "bob@example.com")?.pendingUsername, undefined, "no pending name without one");
+      for (const bad of ["Ada", "ab", "ada@x", "12345", ""]) {
+        await refused(
+          adapter.startEmailChallenge({ purpose: "sign_up", emailLower: "cy@example.com", binding, pendingPasswordHash: passwordHashOf("R"), pendingUsername: bad }),
+          "a pending name not in its stored form",
+        );
+      }
+      sameUsername((await rows(adapter, "emailChallenges")).length, 2, "nothing written for the refused names");
+    });
+
+    contractCase("TST-0216: completion sets a free pending name on the new user, records username_changed, and deletes it with the challenge", SIGN_UP_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const signed = await completeNamed(adapter, await signUpNamed(adapter, "ada@example.com", "ada"), true);
+      check(signed.outcome === "signed_in", `the code signs up, not ${signed.outcome}`);
+      sameUsername("usernameTaken" in signed ? signed.usernameTaken : undefined, undefined, "no usernameTaken for a free name");
+      sameUsername(await usernameOf(adapter, signed.userId), "ada", "the new user holds the name");
+      sameUsername((await eventsOf(adapter, signed.userId)).sort(), ["password_set", "sign_in", "sign_up", "username_changed"], "the events");
+      sameUsername((await rows(adapter, "emailChallenges")).length, 0, "the challenge and its pending name are gone");
+      const [password] = await rows(adapter, "passwords");
+      sameUsername(
+        await adapter.readUsernameSignIn("ada"),
+        { outcome: "found", accountId: password?.accountId, emailLower: "ada@example.com", hash: password?.hash, disabled: false },
+        "the name signs in with the sign-up's password",
+      );
+    });
+
+    contractCase("TST-0216: completion with a taken name makes the account without it and answers usernameTaken; with usernames off the name is ignored", SIGN_UP_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const holder = await completeNamed(adapter, await signUpNamed(adapter, "holder@example.com", "taken"), true);
+      check(holder.outcome === "signed_in", "the holder signs up");
+      const taken = await completeNamed(adapter, await signUpNamed(adapter, "ada@example.com", "taken"), true);
+      check(taken.outcome === "signed_in", `a taken name still signs up, not ${taken.outcome}`);
+      sameUsername("usernameTaken" in taken ? taken.usernameTaken : undefined, true, "usernameTaken for a taken name");
+      sameUsername([await usernameOf(adapter, taken.userId), await usernameOf(adapter, holder.userId)], [undefined, "taken"], "the names after the taken one");
+      sameUsername((await eventsOf(adapter, taken.userId)).sort(), ["password_set", "sign_in", "sign_up"], "no username_changed for the taken name");
+      sameUsername([(await rows(adapter, "accounts")).length, (await rows(adapter, "passwords")).length], [2, 2], "both accounts and passwords");
+
+      const off = await completeNamed(adapter, await signUpNamed(adapter, "bob@example.com", "bob"), false);
+      check(off.outcome === "signed_in", "a sign-up while usernames are off");
+      sameUsername(["usernameTaken" in off ? off.usernameTaken : undefined, await usernameOf(adapter, off.userId)], [undefined, undefined], "the pending name ignored while usernames are off");
+      const offTaken = await completeNamed(adapter, await signUpNamed(adapter, "cy@example.com", "taken"), false);
+      sameUsername(offTaken.outcome === "signed_in" && "usernameTaken" in offTaken ? offTaken.usernameTaken : undefined, undefined, "no usernameTaken while usernames are off");
+      sameUsername((await holdersOf(adapter, "bob")).length, 0, "no holder of the ignored name");
+    });
+
+    contractCase("TST-0216: two completions racing for one name leave one holder, one usernameTaken and two accounts", SIGN_UP_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await signUpNamed(adapter, "ada@example.com", "lovelace");
+      const bob = await signUpNamed(adapter, "bob@example.com", "lovelace");
+      const both = await Promise.all([completeNamed(adapter, ada, true), completeNamed(adapter, bob, true)]);
+      sameUsername(both.map((outcome) => outcome.outcome), ["signed_in", "signed_in"], "both sign up");
+      const flags = both.map((outcome) => ("usernameTaken" in outcome ? outcome.usernameTaken : undefined));
+      sameUsername(flags.filter((flag) => flag === true).length, 1, "one usernameTaken");
+      const holders = await holdersOf(adapter, "lovelace");
+      sameUsername(holders.length, 1, "one holder");
+      const winner = both[flags[0] === true ? 1 : 0];
+      sameUsername(holders[0]?._id, winner?.outcome === "signed_in" ? winner.userId : null, "the holder is the one not told");
+      sameUsername((await rows(adapter, "accounts")).length, 2, "two accounts");
+    });
+
+    contractCase("TST-0216: a profile change racing a completion: one holder, and the loser is told taken or usernameTaken", SIGN_UP_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const ada = await passwordUser(adapter, "ada@example.com");
+      const bob = await signUpNamed(adapter, "bob@example.com", "wanted");
+      const [changed, completed] = await Promise.all([adapter.changeUsername(ada.sessionId, "wanted", CHANGE_WINDOW_SECONDS), completeNamed(adapter, bob, true)]);
+      check(completed.outcome === "signed_in", "the completion signs up either way");
+      const told = [changed.outcome === "taken", "usernameTaken" in completed && completed.usernameTaken === true];
+      sameUsername(told.filter(Boolean).length, 1, "exactly one loser");
+      sameUsername(changed.outcome === "taken" ? "usernameTaken" in completed : changed.outcome, changed.outcome === "taken" ? false : "set", "the winner holds it");
+      sameUsername((await holdersOf(adapter, "wanted")).length, 1, "one holder");
+    });
+
+    contractCase("TST-0216: in the answer that hands over a second step, a free name is set and a taken one answers usernameTaken", SIGN_UP_USERNAME_FLOWS, async () => {
+      const adapter = createAdapter(twoStep(true));
+      const free = await completeNamed(adapter, await signUpNamed(adapter, "ada@example.com", "ada"), true, slotOf(null));
+      check(free.outcome === "second_factor", `a new user under required: expected second_factor, got ${free.outcome}`);
+      sameUsername(["usernameTaken" in free ? free.usernameTaken : undefined, await usernameOf(adapter, free.pending.userId)], [undefined, "ada"], "a free name set before the step");
+      const taken = await completeNamed(adapter, await signUpNamed(adapter, "bob@example.com", "ada"), true, slotOf(null));
+      check(taken.outcome === "second_factor", `expected second_factor, got ${taken.outcome}`);
+      sameUsername(["usernameTaken" in taken ? taken.usernameTaken : undefined, await usernameOf(adapter, taken.pending.userId)], [true, undefined], "a taken name told in the step answer");
+      sameUsername((await rows(adapter, "emailChallenges")).length, 0, "both challenges used up");
+    });
+
     // ---- passkey sign-up (TST-0200, ARC-0126; review 17 section 3 and section 12 points 1, 2, 3, 7, 11, 12, 13 and 18) ----
 
     /** same, with every object's keys sorted, since adapters give an answer's members in their own order. */
