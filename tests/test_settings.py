@@ -247,6 +247,53 @@ class SettingsHost(unittest.TestCase):
         self._press(host, now, window, {**change, "op": "reset"})
         self.assertEqual((gap(), host.model_for(window)["settings"]["warnings"]), (10, []))
 
+    def test_the_window_opens_under_the_control_dock_wherever_it_is_and_above_it_in_a_bottom_corner(self):
+        """Synapse_Overlay cog.py:9-14: Settings opens below the control dock, above it in a bottom corner, lined up
+        with its corner's edge. The HUD's sat at a fixed top_right -16,68, under Control only where Control shipped:
+        the owner moved Control to top_right -662,0, so it opened at the screen's right edge. Moved by the owner, it leaves
+        Control and keeps his place."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import place
+        from tests.test_host import MONITORS
+        host = self._host([100.0])
+        work, size = MONITORS[1]["work"], [600, 400]  # 1280 x 760 at 100%.
+        host.windows["hud.control"] = SimpleNamespace(seen=None)
+
+        def opened_with_control_at(placement):
+            if placement is not None:
+                host.set_setting("hud.control", "placement", placement)
+            values = self.hud.tree.settings("hud.control")["values"]
+            control = place.inside(place.dock_rect(values["placement"], work, [386, 44], grid=values["grid"]), work)
+            host.windows["hud.control"].seen = control
+            window = SimpleNamespace(hwnd=1, dragging=False, node_id="hud.settings", ratio_off=None, frame=None,
+                                     dock=None, seen=None, want=True, visible=True, shown_before=True,
+                                     follow_scale=lambda s: None)
+            with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host, "present"), mock.patch.object(host, "model_for"), \
+                    mock.patch.object(host, "fit_beside"):
+                host.fit(window, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, "dock_width": size[0],
+                                  "dock_height": size[1]})
+            return control, window.seen
+
+        control, window = opened_with_control_at(None)  # Where Control ships: the grid's top-right cell.
+        self.assertEqual(control, [882, 12, 386, 44])
+        self.assertEqual(window, [882 + 386 - 600, 12 + 44 + 8, 600, 400])  # Under it, right edges lined up.
+        control, window = opened_with_control_at({"anchor": "top_right", "offset_x": -662, "offset_y": 0})
+        self.assertEqual(control, [232, 0, 386, 44])  # the owner's place for Control.
+        self.assertEqual(window, [232 + 386 - 600, 44 + 8, 600, 400])
+        control, window = opened_with_control_at({"anchor": "bottom_left", "offset_x": 40, "offset_y": -20})
+        self.assertEqual(control, [40, 696, 386, 44])
+        self.assertEqual(window, [40, 696 - 8 - 400, 600, 400])  # Above it, left edges lined up.
+        # the owner moves the window: it leaves Control, kept where he let it go.
+        dropped = place.dropped(self.hud.tree.settings("hud.settings")["values"]["placement"], window, 100, 50, work,
+                                1.0, 3)
+        self.assertIsNone(dropped["beside"])
+        self.assertEqual(place.inside(place.dock_rect(dropped, work, size, beside=control), work),
+                         [140, 338, 600, 400])
+
     def test_the_settings_window_moves_out_of_edit_mode_and_other_docks_do_not(self):
         """Review L1: Synapse_Overlay's settings window moves by its title bar any time; the HUD's moved only in edit
         mode. Now its record's frame.moves_any_time says so; a dock without it still moves only in edit mode."""
@@ -283,6 +330,8 @@ class SettingsHost(unittest.TestCase):
                     mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
                 host.drag(window, "move")
             moved[dock_id] = [w[:2] for w in written]
+            if written:  # Moved by the owner, Settings leaves Control: its place is now its own.
+                self.assertIsNone(written[0][2]["beside"])
         self.assertEqual(moved, {"hud.settings": [("hud.settings", "placement")], "hud.programs": []})
 
     def test_overlay_off_keeps_only_the_control_dock_and_settings(self):

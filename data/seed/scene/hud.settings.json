@@ -13,8 +13,13 @@
   "settings": {
     "placement": {
       "anchor": "top_right",
-      "offset_x": -16,
-      "offset_y": 68
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": 0,
+      "offset_y": 0
     },
     "orientation": "column",
     "title_bar": "always",
