@@ -11,7 +11,7 @@
 //           or (part shown) the variable that says whether a capsule is shown;
 //   show / hide - set with part shown, true or false.
 // A step's fixed input (the capsule to open, the value to set) is a const rule capsule wired into it.
-import { capsule, makerOf, newKey, readWorld, Refused, reput, send, text, titleOf, type Change, type Json, type Options, type Store, type World } from './tools.ts'
+import { capsule, makerOf, newKey, readWorld, Refused, reput, say, send, text, titleOf, type Change, type Json, type Options, type Store, type World } from './tools.ts'
 
 const PRESS = 'gesture.press'
 const opOf = (c: Json | undefined): Json => c?.logic?.op ?? {}
@@ -25,11 +25,11 @@ function appOf(world: World, c: Json): Json {
     seen.add(at.id)
     if (world.types.get(at.type?.id)?.renderer === 'app') return at
   }
-  throw new Refused(`${c.id} isn't inside an app, so no app's logic can hold a script for it.`)
+  throw new Refused(`${c.id} isn't inside an app, so no app's logic can hold a script for it.`, 'cas.operation.refused.not_in_app', { capsule: titleOf(world, c) })
 }
 function script(world: World, id: unknown): Json {
   const found = capsule(world, id)
-  if (opOf(found).name !== 'script') throw new Refused(`${found.id} isn't a script; add_script makes one.`)
+  if (opOf(found).name !== 'script') throw new Refused(`${found.id} isn't a script; add_script makes one.`, 'cas.operation.refused.not_a_script', { capsule: titleOf(world, found) })
   return found
 }
 const isProgram = (c: Json | undefined) => c?.type?.id === 'program'
@@ -38,7 +38,8 @@ const isProgram = (c: Json | undefined) => c?.type?.id === 'program'
 function holder(world: World, id: unknown): { c: Json; host: string } {
   const found = capsule(world, id)
   if (isProgram(found)) return { c: found, host: 'nodes' }
-  if (opOf(found).name !== 'script') throw new Refused(`${found.id} is neither a script nor a program; add_script makes a script, create with type program a program.`)
+  if (opOf(found).name !== 'script') throw new Refused(`${found.id} is neither a script nor a program; add_script makes a script, create with type program a program.`,
+    'cas.operation.refused.not_logic', { capsule: titleOf(world, found) })
   return { c: found, host: 'steps' }
 }
 
@@ -65,7 +66,7 @@ class Draft {
   // A new capsule of a type the world holds, made by the caller (the agent or a person), with its title.
   add(id: string, typeId: string, home: Json, title: string, intent: string, description: string, body: Json = {}) {
     const type = this.world.types.get(typeId)
-    if (!type) throw new Refused(`This world has no ${typeId} type.`)
+    if (!type) throw new Refused(`This world has no ${typeId} type.`, 'cas.operation.refused.no_type', { type: typeId })
     const made = makerOf(this.options)
     const titleKey = newKey(this.world, id, 'title')
     const c: Json = { schema: 'capsuleer/capsule@1', id, type: { id: type.id, version: type.version }, revision: 1, owner: made,
@@ -97,8 +98,8 @@ class Draft {
 interface End { capsule: string; port: string }
 function endOf(a: unknown, what: string): End {
   const e = a as Json
-  if (!e || typeof e !== 'object') throw new Refused(`${what} is an object such as {"capsule": "blank.journal.when", "port": "out"}.`)
-  return { capsule: text(e.capsule, `${what}'s capsule`), port: text(e.port, `${what}'s port`) }
+  if (!e || typeof e !== 'object') throw new Refused(`${what} is an object such as {"capsule": "blank.journal.when", "port": "out"}.`, 'cas.operation.refused.not_an_end', { field: what })
+  return { capsule: text(e.capsule, `${what}'s capsule`, 1, `${what}.capsule`), port: text(e.port, `${what}'s port`, 1, `${what}.port`) }
 }
 
 // What a step does, as the agent gives it: a set step takes a fixed value, or `from`, the port of a rule or trigger in
@@ -106,12 +107,15 @@ function endOf(a: unknown, what: string): End {
 interface Step { do: string; capsule: string; value?: unknown; part?: string; from?: End }
 function stepOf(a: unknown): Step {
   const s = a as Json
-  if (!s || typeof s !== 'object') throw new Refused('A step is an object such as {"do": "open", "capsule": "blank.page-1"}.')
-  if (!['open', 'set', 'show', 'hide'].includes(s.do)) throw new Refused(`A step's do is open, set, show or hide, not ${JSON.stringify(s.do)}.`)
-  if (s.do === 'set' && ('value' in s) === (s.from !== undefined)) throw new Refused('A set step needs either the value to set or from, the port whose output it sets.')
-  if (s.from !== undefined && s.do !== 'set') throw new Refused('Only a set step takes from.')
-  if (s.part !== undefined && !['value', 'shown'].includes(s.part)) throw new Refused(`A set step's part is value or shown, not ${JSON.stringify(s.part)}.`)
-  return { do: s.do, capsule: text(s.capsule, 'A step\'s capsule'), value: s.value, part: s.part,
+  if (!s || typeof s !== 'object') throw new Refused('A step is an object such as {"do": "open", "capsule": "blank.page-1"}.', 'cas.operation.refused.not_a_step')
+  if (!['open', 'set', 'show', 'hide'].includes(s.do)) throw new Refused(`A step's do is open, set, show or hide, not ${JSON.stringify(s.do)}.`,
+    'cas.operation.refused.step_do', { do: JSON.stringify(s.do) ?? 'undefined' })
+  if (s.do === 'set' && ('value' in s) === (s.from !== undefined)) throw new Refused('A set step needs either the value to set or from, the port whose output it sets.',
+    'cas.operation.refused.set_needs_one')
+  if (s.from !== undefined && s.do !== 'set') throw new Refused('Only a set step takes from.', 'cas.operation.refused.from_only_set')
+  if (s.part !== undefined && !['value', 'shown'].includes(s.part)) throw new Refused(`A set step's part is value or shown, not ${JSON.stringify(s.part)}.`,
+    'cas.operation.refused.step_part', { part: JSON.stringify(s.part) })
+  return { do: s.do, capsule: text(s.capsule, 'A step\'s capsule', 1, 'step.capsule'), value: s.value, part: s.part,
     ...(s.from !== undefined ? { from: endOf(s.from, 'from') } : {}) }
 }
 
@@ -124,7 +128,8 @@ function variableFor(draft: Draft, target: Json, part: string | undefined): Json
   const port = part ?? 'value'
   const bound = (target.bindings ?? []).find((b: Json) => b.port === port && b.source?.kind === 'variable')
   if (bound) return draft.get(bound.source.ref) ?? capsule(draft.world, bound.source.ref)
-  if (port !== 'shown') throw new Refused(`${target.id} has no value port bound to a variable, so there is nothing of it to set; set a variable, or use part shown to show or hide it.`)
+  if (port !== 'shown') throw new Refused(`${target.id} has no value port bound to a variable, so there is nothing of it to set; set a variable, or use part shown to show or hide it.`,
+    'cas.operation.refused.no_value_port', { capsule: titleOf(draft.world, target) })
   const app = appOf(draft.world, target)
   const name = titleOf(draft.world, target)
   const variable = draft.add(draft.freeId(`${target.id}.shown`), 'variable', { capsule: app.id, host: 'logic' }, `${name} shown`,
@@ -147,7 +152,7 @@ const ownConsts = (draft: Draft, scriptId: string, step: string): string[] =>
 // An action step in `scriptId` and the const rule wired into it, replacing step `replacing` when given.
 function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
   const target = draft.get(step.capsule)
-  if (!target) throw new Refused(`There is no capsule ${JSON.stringify(step.capsule)} in this world.`)
+  if (!target) throw new Refused(`There is no capsule ${JSON.stringify(step.capsule)} in this world.`, 'cas.operation.refused.no_capsule', { capsule: step.capsule })
   const name = titleOf(draft.world, target)
   const home = { capsule: scriptId, host: 'steps' }
   let op: Json, port: string, valueType: Json, value: unknown, title: string, says: string
@@ -183,7 +188,8 @@ function addStep(draft: Draft, scriptId: string, step: Step, replacing?: Json) {
   // Fed from a port in the script: a wire, and no constant of its own.
   if (step.from) {
     const from = step.from
-    if (draft.get(from.capsule)?.home?.capsule !== scriptId) throw new Refused(`${from.capsule} isn't a rule or trigger of ${scriptId}, so its output can't feed this step.`)
+    if (draft.get(from.capsule)?.home?.capsule !== scriptId) throw new Refused(`${from.capsule} isn't a rule or trigger of ${scriptId}, so its output can't feed this step.`,
+      'cas.operation.refused.outside', { capsule: from.capsule, holder: titleOf(draft.world, draft.get(scriptId)!) })
     draft.edit(scriptId, next => { next.wires = [...(next.wires ?? []), { from, to: { capsule: id, port } }] })
     return id
   }
@@ -250,18 +256,21 @@ async function addScript(store: Store, options: Options, a: Json) {
   const draft = new Draft(world, options)
   const name = text(a.name, 'name')
   // No steps yet is allowed: a script whose steps set what its rules work out gets its rules (add_rule), then its steps.
-  if (!Array.isArray(a.steps)) throw new Refused('steps must list its steps, such as [{"do": "open", "capsule": "blank.page-1"}], or be [] to add them later.')
+  if (!Array.isArray(a.steps)) throw new Refused('steps must list its steps, such as [{"do": "open", "capsule": "blank.page-1"}], or be [] to add them later.',
+    'cas.operation.refused.no_steps')
   const steps = a.steps.map(stepOf)
   const when = a.when as Json | undefined
   const owner = a.attach_to ?? when?.from ?? steps[0]?.capsule
-  if (owner === undefined) throw new Refused('A script with no steps and no when needs attach_to: a capsule in the app whose logic holds it.')
+  if (owner === undefined) throw new Refused('A script with no steps and no when needs attach_to: a capsule in the app whose logic holds it.',
+    'cas.operation.refused.no_attach')
   const app = appOf(world, capsule(world, owner))
   const id = draft.freeId(`${app.id.split('.')[0]}.${slug(name)}`)
   draft.add(id, 'script', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
     { logic: { op: { name: 'script', max_effects: 0 } }, flow: [] })
   const trigger = addTrigger(draft, id, when ? triggerOp(world, when.from, when.event) : { name: 'trigger', on: 'call' })
   const order = rejoin(draft, id, steps.map((step: Step) => addStep(draft, id, step)))
-  const done = await send(store, world, options, 'add_script', `Add script "${name}" to ${titleOf(world, app)}`, draft.change())
+  const done = await send(store, world, options, 'add_script', say(options, 'cas.operation.intent.add_script', { name, app: titleOf(world, app) },
+    `Add script "${name}" to ${titleOf(world, app)}`), draft.change())
   return { ...done, script: id, trigger, steps: order }
 }
 
@@ -282,11 +291,14 @@ async function stepInto(store: Store, options: Options, a: Json, step: Step, op:
   const draft = new Draft(world, options)
   const s = script(world, a.script)
   const order = rejoin(new Draft(world, options), s.id)
-  if (a.before !== undefined && !order.includes(a.before)) throw new Refused(`${JSON.stringify(a.before)} isn't one of ${s.id}'s steps; they are ${order.join(', ') || 'none yet'}.`)
+  if (a.before !== undefined && !order.includes(a.before)) throw new Refused(`${JSON.stringify(a.before)} isn't one of ${s.id}'s steps; they are ${order.join(', ') || 'none yet'}.`,
+    'cas.operation.refused.not_a_step_of', { step: String(a.before), script: titleOf(world, s) })
   const id = addStep(draft, s.id, step)
   const at = a.before === undefined ? order.length : order.indexOf(a.before)
   rejoin(draft, s.id, [...order.slice(0, at), id, ...order.slice(at)])
-  const done = await send(store, world, options, op, `Add a step to ${titleOf(world, s)}: ${step.do} ${titleOf(world, capsule(world, step.capsule))}`, draft.change())
+  const target = titleOf(world, capsule(world, step.capsule))
+  const done = await send(store, world, options, op, say(options, `cas.operation.intent.add_step.${step.do}`, { script: titleOf(world, s), capsule: target },
+    `Add a step to ${titleOf(world, s)}: ${step.do} ${target}`), draft.change())
   return { ...done, script: s.id, step: id }
 }
 
@@ -344,7 +356,8 @@ async function removeLogic(store: Store, options: Options, a: Json) {
 
 // A value type as value-types.schema.json writes one, such as {"kind": "text", "max_bytes": 200, "format": "plain"}.
 const valueType = (v: unknown, what: string) => {
-  if (!v || typeof v !== 'object' || typeof (v as Json).kind !== 'string') throw new Refused(`${what} is a value type such as {"kind": "bool"} or {"kind": "text", "max_bytes": 200, "format": "plain"}.`)
+  if (!v || typeof v !== 'object' || typeof (v as Json).kind !== 'string') throw new Refused(`${what} is a value type such as {"kind": "bool"} or {"kind": "text", "max_bytes": 200, "format": "plain"}.`,
+    'cas.operation.refused.not_a_value_type', { field: what })
   return v as Json
 }
 
@@ -357,13 +370,14 @@ async function addVariable(store: Store, options: Options, a: Json) {
   const name = text(a.name, 'name')
   const app = appOf(world, capsule(world, a.attach_to))
   const type = valueType(a.value_type, 'value_type')
-  if (!('value' in a)) throw new Refused('value is required: the variable\'s starting value, of its value type.')
+  if (!('value' in a)) throw new Refused('value is required: the variable\'s starting value, of its value type.', 'cas.operation.refused.no_start_value')
   const id = draft.freeId(`${app.id.split('.')[0]}.${slug(name)}`)
   draft.add(id, 'variable', { capsule: app.id, host: 'logic' }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20), {
     logic: { op: { name: 'variable', value_type: type, value: a.value, lifetime: a.lifetime ?? 'person', audience: a.audience ?? 'shared',
       ...(a.as_of != null ? { as_of: asOf(a.as_of) } : {}) } },
     ports: [{ name: 'value', direction: 'out', value_type: type }] })
-  const done = await send(store, world, options, 'add_variable', `Add variable "${name}" to ${titleOf(world, app)}`, draft.change())
+  const done = await send(store, world, options, 'add_variable', say(options, 'cas.operation.intent.add_variable', { name, app: titleOf(world, app) },
+    `Add variable "${name}" to ${titleOf(world, app)}`), draft.change())
   return { ...done, variable: id }
 }
 
@@ -372,7 +386,7 @@ async function addVariable(store: Store, options: Options, a: Json) {
 const asOf = (v: unknown) => {
   const o = v as Json
   if (!o || typeof o !== 'object' || typeof o.date !== 'string' || typeof o.zone !== 'string' || Object.keys(o).some(k => k !== 'date' && k !== 'zone'))
-    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}: the day the starting value was written for, in that zone.')
+    throw new Refused('as_of is {"date": "YYYY-MM-DD", "zone": "Europe/London"}: the day the starting value was written for, in that zone.', 'cas.operation.refused.as_of')
   return { date: o.date, zone: o.zone }
 }
 
@@ -403,8 +417,9 @@ async function bind(store: Store, options: Options, a: Json) {
   const draft = new Draft(world, options)
   const c = capsule(world, a.capsule)
   const port = text(a.port, 'port')
-  if (!('variable' in a) && a.output === undefined) throw new Refused('variable or output is required: the variable the port reads (null to unbind it), or a program\'s output as <program>/<port>.')
-  if ('variable' in a && a.output !== undefined) throw new Refused('Give variable or output, not both.')
+  if (!('variable' in a) && a.output === undefined) throw new Refused('variable or output is required: the variable the port reads (null to unbind it), or a program\'s output as <program>/<port>.',
+    'cas.operation.refused.bind_needs_source')
+  if ('variable' in a && a.output !== undefined) throw new Refused('Give variable or output, not both.', 'cas.operation.refused.bind_one_source')
   const logicNode = !!opOf(c).name
   let what: string
   if (a.output !== undefined) {
@@ -412,30 +427,34 @@ async function bind(store: Store, options: Options, a: Json) {
     const ref = text(a.output, 'output'), at = ref.lastIndexOf('/')
     const program = capsule(world, at < 0 ? ref : ref.slice(0, at))
     const out = (program.ports ?? []).find((p: Json) => p.direction === 'out' && p.name === ref.slice(at + 1))
-    if (at < 0 || !isProgram(program)) throw new Refused(`output is a program's output as <program>/<port>, such as blank.words/greeting; ${program.id} isn't a program.`)
-    if (!out) throw new Refused(`${program.id} has no output ${JSON.stringify(ref.slice(at + 1))}; its outputs are ${(program.ports ?? []).filter((p: Json) => p.direction === 'out').map((p: Json) => p.name).join(', ') || 'none yet (add_output)'}.`)
-    if (logicNode) throw new Refused(`${c.id} is a logic capsule: wire the program's output into it instead.`)
+    if (at < 0 || !isProgram(program)) throw new Refused(`output is a program's output as <program>/<port>, such as blank.words/greeting; ${program.id} isn't a program.`,
+      'cas.operation.refused.not_a_program', { capsule: titleOf(world, program) })
+    if (!out) throw new Refused(`${program.id} has no output ${JSON.stringify(ref.slice(at + 1))}; its outputs are ${(program.ports ?? []).filter((p: Json) => p.direction === 'out').map((p: Json) => p.name).join(', ') || 'none yet (add_output)'}.`,
+      'cas.operation.refused.no_output', { program: titleOf(world, program), output: ref.slice(at + 1) })
+    if (logicNode) throw new Refused(`${c.id} is a logic capsule: wire the program's output into it instead.`, 'cas.operation.refused.wire_instead', { capsule: titleOf(world, c) })
     draft.edit(c.id, next => {
       next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== port), { name: port, direction: 'in', value_type: out.value_type }]
       next.bindings = [...(next.bindings ?? []).filter((b: Json) => b.port !== port), { port, source: { kind: 'output', ref } }]
     })
-    what = `Bind ${port} of ${titleOf(world, c)} to ${out.name} of ${titleOf(world, program)}`
+    what = say(options, 'cas.operation.intent.bind_output', { port, capsule: titleOf(world, c), output: out.name, program: titleOf(world, program) },
+      `Bind ${port} of ${titleOf(world, c)} to ${out.name} of ${titleOf(world, program)}`)
   } else if (a.variable === null) {
-    if (!(c.bindings ?? []).some((b: Json) => b.port === port)) throw new Refused(`${c.id}'s port ${port} isn't bound.`)
+    if (!(c.bindings ?? []).some((b: Json) => b.port === port)) throw new Refused(`${c.id}'s port ${port} isn't bound.`, 'cas.operation.refused.not_bound', { capsule: titleOf(world, c), port })
     draft.edit(c.id, next => {
       next.bindings = (next.bindings ?? []).filter((b: Json) => b.port !== port)
       if (!next.bindings.length) delete next.bindings
       if (!logicNode) { next.ports = (next.ports ?? []).filter((p: Json) => p.name !== port); if (!next.ports.length) delete next.ports }
     })
-    what = `Unbind ${port} of ${titleOf(world, c)}`
+    what = say(options, 'cas.operation.intent.unbind', { port, capsule: titleOf(world, c) }, `Unbind ${port} of ${titleOf(world, c)}`)
   } else {
     const variable = capsule(world, a.variable)
-    if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable; add_variable makes one.`)
+    if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable; add_variable makes one.`, 'cas.operation.refused.not_a_variable', { capsule: titleOf(world, variable) })
     draft.edit(c.id, next => {
       if (!logicNode) next.ports = [...(next.ports ?? []).filter((p: Json) => p.name !== port), { name: port, direction: 'in', value_type: opOf(variable).value_type }]
       next.bindings = [...(next.bindings ?? []).filter((b: Json) => b.port !== port), { port, source: { kind: 'variable', ref: variable.id } }]
     })
-    what = `Bind ${port} of ${titleOf(world, c)} to ${titleOf(world, variable)}`
+    what = say(options, 'cas.operation.intent.bind', { port, capsule: titleOf(world, c), variable: titleOf(world, variable) },
+      `Bind ${port} of ${titleOf(world, c)} to ${titleOf(world, variable)}`)
   }
   const done = await send(store, world, options, 'bind', what, draft.change())
   return { ...done, capsule: c.id, port }
@@ -446,7 +465,8 @@ async function bind(store: Store, options: Options, a: Json) {
 function wired(draft: Draft, holderId: string, from: End, to: End) {
   for (const end of [from, to]) {
     if (end === to && end.capsule === holderId && isProgram(draft.get(holderId))) continue
-    if (draft.get(end.capsule)?.home?.capsule !== holderId) throw new Refused(`${end.capsule} isn't in ${holderId}, so a wire there can't reach it.`)
+    if (draft.get(end.capsule)?.home?.capsule !== holderId) throw new Refused(`${end.capsule} isn't in ${holderId}, so a wire there can't reach it.`,
+      'cas.operation.refused.outside', { capsule: end.capsule, holder: titleOf(draft.world, draft.get(holderId)!) })
   }
   return { from, to }
 }
@@ -460,21 +480,22 @@ async function addRule(store: Store, options: Options, a: Json) {
   const { c: s, host } = holder(world, a.program ?? a.script)
   const name = text(a.name, 'name')
   const op = a.op as Json
-  if (!op || typeof op !== 'object' || typeof op.name !== 'string') throw new Refused('op is the rule\'s op, such as {"name": "clock"} or {"name": "math", "fn": "add"}.')
+  if (!op || typeof op !== 'object' || typeof op.name !== 'string') throw new Refused('op is the rule\'s op, such as {"name": "clock"} or {"name": "math", "fn": "add"}.', 'cas.operation.refused.no_op')
   const id = draft.freeId(`${s.id}.${slug(name)}`)
   const bindings = Object.entries((a.bind ?? {}) as Record<string, unknown>).map(([port, ref]) => {
     const variable = capsule(world, ref)
-    if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable, so ${port} can't be bound to it.`)
+    if (opOf(variable).name !== 'variable') throw new Refused(`${variable.id} isn't a variable, so ${port} can't be bound to it.`, 'cas.operation.refused.not_a_variable', { capsule: titleOf(world, variable) })
     return { port, source: { kind: 'variable', ref: variable.id } }
   })
   // An op whose ports take a type variable (select, math, compare...) has them declared on the rule, fixing the type.
   if (a.ports !== undefined && !(Array.isArray(a.ports) && a.ports.every((p: Json) => p && typeof p.name === 'string' && ['in', 'out'].includes(p.direction))))
-    throw new Refused('ports lists each port of the rule with its value type, such as [{"name": "then", "direction": "in", "value_type": {"kind": "int"}}].')
+    throw new Refused('ports lists each port of the rule with its value type, such as [{"name": "then", "direction": "in", "value_type": {"kind": "int"}}].', 'cas.operation.refused.rule_ports')
   draft.add(id, 'rule', { capsule: s.id, host }, name, text(a.intent, 'intent', 10), text(a.description, 'description', 20),
     { logic: { op }, ...(a.ports?.length ? { ports: a.ports } : {}), ...(bindings.length ? { bindings } : {}) })
   const wires = Object.entries((a.inputs ?? {}) as Record<string, unknown>).map(([port, from]) => wired(draft, s.id, endOf(from, `inputs.${port}`), { capsule: id, port }))
   if (wires.length) draft.edit(s.id, next => { next.wires = [...(next.wires ?? []), ...wires] })
-  const done = await send(store, world, options, 'add_rule', `Add rule "${name}" (${op.name}) to ${titleOf(world, s)}`, draft.change())
+  const done = await send(store, world, options, 'add_rule', say(options, 'cas.operation.intent.add_rule', { name, holder: titleOf(world, s) },
+    `Add rule "${name}" (${op.name}) to ${titleOf(world, s)}`), draft.change())
   return { ...done, rule: id }
 }
 
@@ -489,7 +510,10 @@ async function wire(store: Store, options: Options, a: Json) {
   const { c: s } = holder(world, a.program ?? a.script)
   const w = wired(draft, s.id, endOf(a.from, 'from'), endOf(a.to, 'to'))
   rewire(draft, s.id, w)
-  const done = await send(store, world, options, 'wire', `Wire ${w.from.capsule}/${w.from.port} into ${w.to.capsule}/${w.to.port}`, draft.change())
+  const title = (id: string) => titleOf(world, draft.get(id) ?? { id })
+  const done = await send(store, world, options, 'wire', say(options, 'cas.operation.intent.wire',
+    { from: title(w.from.capsule), from_port: w.from.port, to: title(w.to.capsule), to_port: w.to.port },
+    `Wire ${w.from.capsule}/${w.from.port} into ${w.to.capsule}/${w.to.port}`), draft.change())
   return { ...done, [isProgram(s) ? 'program' : 'script']: s.id }
 }
 

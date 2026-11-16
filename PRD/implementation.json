@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 61,
+  "revision": 65,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -692,8 +692,8 @@
         {
           "id": "IMP-0016",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The canvas shows a person catalogue words for what the operations say."
+          "reviewed_revision": 4,
+          "review_note": "IMP-0016 only gained evidence and the implemented status; its words are as planned"
         }
       ],
       "history": [
@@ -913,11 +913,11 @@
     },
     {
       "id": "IMP-0016",
-      "revision": 1,
+      "revision": 4,
       "kind": "task",
       "title": "A person's words from the text catalogue: History lines and refusal reasons of the operations the canvas runs",
       "description": "The operations in scripts/agent-tool that the canvas runs as a person (create, move, delete, set_setting, wire, bind, add_script, add_variable, add_rule, add_step, undo) take the words of a change's History line and of their own refusal reasons from the caller. The app (app/src/map-operations.ts) gives them text-catalogue words in the person's locale, so nothing a person reads is English held in code (BRN-0124); the agent tool keeps giving its own words, and what the agent sees is unchanged. A compiler refusal is shown as the app already shows one. Done when: an agent-tool test against a real store shows a person's create, delete with links and set_setting listed in History with en-GB catalogue words, and an operation's own refusal carrying catalogue words; app/src/no-english.test.ts passes; and the agent tool's existing tests pass unchanged.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -948,9 +948,32 @@
         {
           "revision": 1,
           "summary": "Found by IMP-0010: a person's History messages and refusal reasons would otherwise be the operations' built-in English"
+        },
+        {
+          "revision": 2,
+          "summary": "IMP-0016's done check passes"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0016's done check passes"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0016's done check passes"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "npm test -- --bail 1 src/no-english.test.ts convex/agent-tool.test.ts convex/agent-logic.test.ts src/agent-sight.test.ts: 4 files, 24 tests passed, among them a person's create, set_setting and delete with a link listed in History in the text catalogue's en-GB words (Create Plan (Group) in New world; Set Map position of Plan to {\"x\":300,\"y\":40}; Delete Idea A and the link to it), operations' own refusals in catalogue words, a store refusal passed on in the app's words, and every cas.operation key the operations name in the shipped catalogue; the agent tool's existing tests unchanged (on feat/imp-0016-person-words 5f5a3e26)",
+          "result": "pass"
+        },
+        {
+          "path": "app/src/map-operations.ts",
+          "check": "src/no-id-keys.test.ts: 3 tests passed; npm run build in app/ (tsc -b and vite build): passed (on feat/imp-0016-person-words 5f5a3e26)",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }

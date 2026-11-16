@@ -18,23 +18,38 @@ export interface Store {
   query(name: string, args: Record<string, unknown>): Promise<unknown>
   mutation(name: string, args: Record<string, unknown>): Promise<unknown>
 }
-/** A store function threw: `data` is the store's reason (a compiler report's JSON, or plain words). */
+/** A store function threw: `data` is the store's reason (a compiler report's JSON, or plain words); `shown`, the words the
+ * caller already shows a person for it (the app's, src/store.ts), when it has them. */
 export class StoreError extends Error {
   data: unknown
-  constructor(data: unknown) { super(typeof data === 'string' ? data : JSON.stringify(data)); this.data = data }
+  shown?: string
+  constructor(data: unknown, shown?: string) { super(typeof data === 'string' ? data : JSON.stringify(data)); this.data = data; this.shown = shown }
 }
-/** A request the tool turns down before anything reaches the store, with why in plain words. */
-export class Refused extends Error {}
+/** Values a text catalogue entry's {name}s are filled from. */
+export type Values = Record<string, string | number>
+/** A request the tool turns down, with why in plain words: the agent's own (message), and the text catalogue key and values
+ * a caller with words of its own (Options.words) says it with. */
+export class Refused extends Error {
+  key?: string
+  values: Values
+  constructor(message: string, key?: string, values: Values = {}) { super(message); this.key = key; this.values = values }
+}
 
 // Who a change is made by: the agent tool passes its agent; the app passes the person (its profile, as its own change
 // sets are made, app/src/store.ts), so a person's change is listed in History as theirs and undone by their undo.
 export interface Options {
   agent?: string; person?: string; now?: () => number
+  // The words a person reads (BRN-0124): a text catalogue entry by its key, filled from values. The app passes them
+  // (src/map-operations.ts), so a person's History line and an operation's own refusal come from the text catalogue in
+  // their locale; without them an operation says its own words, as the agent reads them.
+  words?: (key: string, values: Values) => string
   // The world's compiled image (app_image), when the caller has read it already: a tool call reads it once (capsules.ts).
   image?: unknown
 }
 const LOCALE = 'en-GB'
 export interface Maker { kind: 'person' | 'agent'; id: string }
+// What a person reads, from the caller's words for key (cas.operation.*), else the agent's own words.
+export const say = (options: Options, key: string, values: Values, agent: string) => options.words ? options.words(key, values) : agent
 export function makerOf(options: Options): Maker {
   if (options.person !== undefined) return { kind: 'person', id: options.person }
   if (options.agent !== undefined) return { kind: 'agent', id: options.agent }
@@ -86,9 +101,13 @@ export const titleOf = (world: World, c: Json) => {
   const title = world.text.get(c.text?.title_key) ?? c.id
   return title.length > 40 ? `${title.slice(0, 39).trimEnd()}…` : title
 }
+// A type's name as the world's text catalogue gives it (type.group: Group), else its id.
+export const typeName = (world: World, id: string) => world.text.get(world.types.get(id)?.label_key) ?? id
+// A setting's label as the world's text catalogue gives it (Map position), else its id.
+const settingName = (world: World, id: string) => world.text.get(world.settings.get(id)?.label_key) ?? id
 export function capsule(world: World, id: unknown): Json {
   const found = typeof id === 'string' && world.capsules.get(id)
-  if (!found) throw new Refused(`There is no capsule ${JSON.stringify(id)} in this world.`)
+  if (!found) throw new Refused(`There is no capsule ${JSON.stringify(id)} in this world.`, 'cas.operation.refused.no_capsule', { capsule: String(id) })
   return found
 }
 // Whether a type's policy turns a setting on, off or locks it: the setting's own entry, then its group's, then '*'.
@@ -101,13 +120,16 @@ function hostFor(world: World, parent: Json, typeId: string, named?: unknown): s
   const hosts: Json[] = world.types.get(parent.type?.id)?.hosts ?? []
   const takes = (h: Json) => (h.accepts ?? []).includes('*') || (h.accepts ?? []).includes(typeId)
   const host = named === undefined ? hosts.find(takes) : hosts.find(h => h.name === named)
+  const values = { capsule: titleOf(world, parent), type: typeName(world, typeId) }
   if (!host) {
     const names = hosts.map(h => h.name)
-    throw new Refused(named === undefined
-      ? `${parent.id} (a ${parent.type?.id}) has no host that holds a ${typeId}${names.length ? `; its hosts are ${names.join(', ')}` : '; it holds no capsules'}.`
-      : `${parent.id} has no host ${JSON.stringify(named)}${names.length ? `; its hosts are ${names.join(', ')}` : ''}.`)
+    if (named === undefined) throw new Refused(`${parent.id} (a ${parent.type?.id}) has no host that holds a ${typeId}${names.length ? `; its hosts are ${names.join(', ')}` : '; it holds no capsules'}.`,
+      'cas.operation.refused.no_host_for', values)
+    throw new Refused(`${parent.id} has no host ${JSON.stringify(named)}${names.length ? `; its hosts are ${names.join(', ')}` : ''}.`,
+      'cas.operation.refused.no_host', { ...values, host: String(named) })
   }
-  if (!takes(host)) throw new Refused(`${parent.id}'s host ${host.name} doesn't hold a ${typeId}; it takes ${host.accepts.join(', ')}.`)
+  if (!takes(host)) throw new Refused(`${parent.id}'s host ${host.name} doesn't hold a ${typeId}; it takes ${host.accepts.join(', ')}.`,
+    'cas.operation.refused.host_refuses', { ...values, host: host.name })
   return host.name
 }
 // A new capsule id from its name, under the parent's first segment, not yet taken.
@@ -127,8 +149,10 @@ export function newKey(world: World, id: string, part: string): string {
 // Whether any capsule but `id` uses text `key`.
 const shared = (world: World, key: string, id: string) =>
   [...world.capsules.values()].some(c => c.id !== id && Object.values(c.text ?? {}).includes(key))
-export const text = (s: unknown, what: string, min = 1) => {
-  if (typeof s !== 'string' || s.trim().length < min) throw new Refused(`${what} must be text of at least ${min} characters.`)
+// Text of at least min characters; field names the argument for a person when what is a phrase.
+export const text = (s: unknown, what: string, min = 1, field = what) => {
+  if (typeof s !== 'string' || s.trim().length < min) throw new Refused(`${what} must be text of at least ${min} characters.`,
+    min > 1 ? 'cas.operation.refused.too_short' : 'cas.operation.refused.empty', { field, min })
   return s.trim()
 }
 
@@ -146,7 +170,8 @@ export async function send(store: Store, world: World, options: Options, op: str
   try {
     await store.mutation('apply_change_set', { name: set.id, change_set: JSON.stringify(set) })
   } catch (error) {
-    if (error instanceof StoreError) throw new Refused(`The store refused this change; nothing was written.\n${reasonWords(error.data)}`)
+    if (error instanceof StoreError) throw new Refused(`The store refused this change; nothing was written.\n${reasonWords(error.data)}`,
+      'cas.operation.refused.store', { reason: error.shown ?? reasonWords(error.data) })
     throw error
   }
   return { revision: world.revision + 1, intent }
@@ -162,12 +187,13 @@ export const reput = (c: Json, edit: (next: Json) => void) => {
 async function create(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const type = world.types.get(a.type)
-  if (!drawable(type)) throw new Refused(`${JSON.stringify(a.type)} isn't a drawable type in this world; list_types names them.`)
+  if (!drawable(type)) throw new Refused(`${JSON.stringify(a.type)} isn't a drawable type in this world; list_types names them.`,
+    'cas.operation.refused.not_a_type', { type: String(a.type) })
   const parent = capsule(world, a.parent)
   const name = text(a.name, 'name')
   const host = hostFor(world, parent, type!.id, a.host)
   const id = a.id === undefined ? newId(world, parent, name) : text(a.id, 'id')
-  if (world.capsules.has(id)) throw new Refused(`A capsule ${id} already exists.`)
+  if (world.capsules.has(id)) throw new Refused(`A capsule ${id} already exists.`, 'cas.operation.refused.exists', { capsule: id })
   const titleKey = newKey(world, id, 'title')
   const made = makerOf(options)
   const body: Json = {
@@ -181,10 +207,12 @@ async function create(store: Store, options: Options, a: Json) {
   // pressed and drawn as chosen while it shows (src/frame.tsx pageTab), as CAS's own navigation is made.
   if (a.stands_for !== undefined) {
     const page = capsule(world, a.stands_for)
-    if (world.types.get(page.type?.id)?.renderer !== 'page') throw new Refused(`${page.id} isn't a page, so nothing can stand for it as a navigation entry.`)
+    if (world.types.get(page.type?.id)?.renderer !== 'page') throw new Refused(`${page.id} isn't a page, so nothing can stand for it as a navigation entry.`,
+      'cas.operation.refused.not_a_page', { capsule: titleOf(world, page) })
     body.family = { of: parent.id, binding: { kind: 'record', key: page.id } }
   }
-  const done = await send(store, world, options, 'create', `Create ${type!.id} "${name}" in ${titleOf(world, parent)}`,
+  const done = await send(store, world, options, 'create', say(options, 'cas.operation.intent.create',
+    { type: typeName(world, type!.id), name, parent: titleOf(world, parent) }, `Create ${type!.id} "${name}" in ${titleOf(world, parent)}`),
     { put: [{ capsule: body, replaces_revision: null }], text: { [titleKey]: name } })
   return { ...done, capsule: id, host }
 }
@@ -212,7 +240,8 @@ async function move(store: Store, options: Options, a: Json) {
   const c = capsule(world, a.capsule)
   const into = capsule(world, a.into)
   const host = hostFor(world, into, c.type.id, a.host)
-  const done = await send(store, world, options, 'move', `Move ${titleOf(world, c)} into ${titleOf(world, into)}`,
+  const done = await send(store, world, options, 'move', say(options, 'cas.operation.intent.move', { capsule: titleOf(world, c), into: titleOf(world, into) },
+    `Move ${titleOf(world, c)} into ${titleOf(world, into)}`),
     { put: [reput(c, next => { next.home = { capsule: into.id, host } })] })
   return { ...done, capsule: c.id, host }
 }
@@ -235,7 +264,8 @@ async function setSetting(store: Store, options: Options, a: Json) {
     // moves, in the same change, to the new type's first host that takes it (a panel's children to a page's main); the
     // compiler checks they fit.
     const type = world.types.get(a.value)
-    if (!drawable(type)) throw new Refused(`${JSON.stringify(a.value)} isn't a drawable type in this world; list_types names them.`)
+    if (!drawable(type)) throw new Refused(`${JSON.stringify(a.value)} isn't a drawable type in this world; list_types names them.`,
+      'cas.operation.refused.not_a_type', { type: String(a.value) })
     const hosts: Json[] = type!.hosts ?? []
     const moved = [...world.capsules.values()].filter(child => child.home?.capsule === c.id && !hosts.some(h => h.name === child.home.host))
       .map(child => {
@@ -254,16 +284,20 @@ async function setSetting(store: Store, options: Options, a: Json) {
     })] }
   } else {
     if (!world.settings.has(setting)) {
-      throw new Refused(`${setting} isn't a setting in this world's catalogue, nor text.title, text.help, text.purpose, text.intent, text.description or content.props.<name>; list_types with a type names its settings.`)
+      throw new Refused(`${setting} isn't a setting in this world's catalogue, nor text.title, text.help, text.purpose, text.intent, text.description or content.props.<name>; list_types with a type names its settings.`,
+        'cas.operation.refused.no_setting', { setting })
     }
-    if (!('value' in a)) throw new Refused('value is required: the setting\'s new value, or null to go back to its default.')
+    if (!('value' in a)) throw new Refused('value is required: the setting\'s new value, or null to go back to its default.',
+      'cas.operation.refused.no_value', { setting: settingName(world, setting) })
     change = { put: [reput(c, next => {
       const values = { ...(next.values ?? {}) }
       if (a.value === null) delete values[setting]; else values[setting] = a.value
       if (Object.keys(values).length) next.values = values; else delete next.values
     })] }
   }
-  const verb = a.value === null ? `Reset ${what} to its default` : `Set ${what} to ${JSON.stringify(a.value)}`
+  const named = { setting: settingName(world, setting), capsule: titleOf(world, c), value: JSON.stringify(a.value) }
+  const verb = a.value === null ? say(options, 'cas.operation.intent.reset', named, `Reset ${what} to its default`)
+    : say(options, 'cas.operation.intent.set', named, `Set ${what} to ${JSON.stringify(a.value)}`)
   const done = await send(store, world, options, 'set_setting', verb, change)
   return { ...done, capsule: c.id }
 }
@@ -298,7 +332,13 @@ async function remove(store: Store, options: Options, a: Json) {
     }
   }
   const linked = links.length ? `${inside ? ',' : ''} and the ${links.length} link${links.length > 1 ? 's' : ''} to ${inside ? 'them' : 'it'}` : ''
-  const done = await send(store, world, options, 'delete', `Delete ${titleOf(world, c)}${inside ? ` and the ${inside} capsule${inside > 1 ? 's' : ''} inside it` : ''}${linked}`,
+  // A person's words come in parts, each for one or many: what was inside it and the links (cas.operation.intent.delete.*).
+  const part = (what: string, count: number, them = '') =>
+    count && options.words ? options.words(`cas.operation.intent.delete.${what}.${count > 1 ? 'many' : 'one'}${them}`, { count }) : ''
+  const intent = say(options, 'cas.operation.intent.delete', { capsule: titleOf(world, c), inside: part('inside', inside),
+    links: part('links', links.length, inside ? '.them' : '') },
+  `Delete ${titleOf(world, c)}${inside ? ` and the ${inside} capsule${inside > 1 ? 's' : ''} inside it` : ''}${linked}`)
+  const done = await send(store, world, options, 'delete', intent,
     { delete: gone.map(g => ({ id: g.id, revision: g.revision })) })
   return { ...done, deleted: gone.map(g => g.id) }
 }
@@ -339,12 +379,13 @@ async function undo(store: Store, options: Options) {
   // Undone already: each revision one of the maker's undos names. Repeated undos walk back through its changes.
   const undone = new Set(own.map(e => /^undo\.(\d+)$/.exec(e.name)?.[1]).filter(Boolean).map(Number))
   const last = own.find(e => !/^undo\.\d+$/.test(e.name) && !undone.has(e.revision))
-  if (!last) throw new Refused(`${maker.id} has no change of its own left to undo in this world.`)
+  if (!last) throw new Refused(`${maker.id} has no change of its own left to undo in this world.`, 'cas.operation.refused.nothing_to_undo', { maker: maker.id })
   try {
     // A person's undo is the store's own (app/src/store.ts undoChangeSet); an agent's says it is the agent's.
     await store.mutation('undo_change_set', { revision: last.revision, profile: maker.id, ...(maker.kind === 'agent' ? { maker: 'agent' } : {}) })
   } catch (error) {
-    if (error instanceof StoreError) throw new Refused(`The store refused to undo revision ${last.revision} (${last.intent}); nothing was written.\n${reasonWords(error.data)}`)
+    if (error instanceof StoreError) throw new Refused(`The store refused to undo revision ${last.revision} (${last.intent}); nothing was written.\n${reasonWords(error.data)}`,
+      'cas.operation.refused.undo', { revision: last.revision, intent: last.intent, reason: error.shown ?? reasonWords(error.data) })
     throw error
   }
   return { undid: last.revision, intent: last.intent }
@@ -386,10 +427,12 @@ export const OPERATIONS: Record<string, Operation> = {
  * JSON text, or the reason it was refused (isError). */
 export async function callOperation(store: Store, options: Options, action: string, args: Json = {}) {
   try {
-    if (!Object.hasOwn(OPERATIONS, action)) throw new Refused(`There is no operation ${action}; the operations are ${Object.keys(OPERATIONS).join(', ')}.`)
+    if (!Object.hasOwn(OPERATIONS, action)) throw new Refused(`There is no operation ${action}; the operations are ${Object.keys(OPERATIONS).join(', ')}.`,
+      'cas.operation.refused.no_operation', { operation: action })
     return { content: [{ type: 'text', text: JSON.stringify(await OPERATIONS[action](store, options, args ?? {}), null, 1) }] }
   } catch (error) {
-    if (error instanceof Refused) return { content: [{ type: 'text', text: error.message }], isError: true }
+    // A refusal in the caller's words when it has them and the refusal has a key, else the agent's.
+    if (error instanceof Refused) return { content: [{ type: 'text', text: options.words && error.key ? options.words(error.key, error.values) : error.message }], isError: true }
     throw error
   }
 }
