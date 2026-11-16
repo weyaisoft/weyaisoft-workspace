@@ -40,5 +40,5 @@ fresh off-and-on matters to Windows was not established.
   `Ctrl+Alt+H` chip, which does nothing in the HUD.
 - A dock with `keep_above` staying through an agent's hide: no shipped dock sets it; covered by
   `tests/test_host.py` (`test_hide_everything_leaves_notifications_reading_show_everything_and_stores_nothing`).
-- the owner's own database: a shipped record he has changed is kept as his on upgrade (`store.load_seed`), so if he
-  changed the Hide button or its behaviour, the new states or behaviour do not reach it.
+- the owner's own database: a shipped record he has changed takes a shipped change key by key on upgrade
+  (`store.load_seed`, fix/seed-upgrade-merge); keys he changed on the Hide button or its behaviour stay his.
