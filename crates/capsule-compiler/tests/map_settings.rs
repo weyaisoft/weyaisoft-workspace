@@ -1,4 +1,4 @@
-// trace: REQ-0008 ARC-0005 IMP-0009
+// trace: REQ-0008 ARC-0005 IMP-0009 IMP-0017
 //! Setting catalogue 14's map settings (IMP-0009): a box's position on the Map page's canvas (placement.map_position)
 //! and a link, a text capsule naming the two capsules it joins (structure.link_from, structure.link_to) and how they
 //! relate (structure.link_relation). The world is the tx example set: a page holding the text capsule tx.note.
@@ -92,4 +92,34 @@ fn malformed_map_values_are_refused_and_empty_ones_accepted() {
     let empty = json!({"placement.map_position":null,"structure.link_from":null,"structure.link_to":null});
     let report = check(&docs, &[change(vec![text_capsule("tx.idea", empty)], vec![])]);
     assert!(report.accepted(), "{:?}", reasons(&report));
+}
+
+/// The several-apps world's Jot app and its home page, read from the example and given these values, as one change set
+/// putting new revisions of both.
+fn jot_change(app_values: Value, page_values: Value) -> (String, Value) {
+    let example = read("examples/valid/several-apps.json");
+    let capsule = |id: &str, values: Value| {
+        let mut c = example["capsules"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap().clone();
+        c["revision"] = json!(2);
+        c["values"] = values;
+        json!({"capsule":c,"replaces_revision":1})
+    };
+    ("jot-map-change.json".into(), json!({"schema":"capsuleer/change-set@1","id":"pair.map","made_by":{"kind":"package","id":"pair"},
+        "intent":"Lay out Jot and its home page on the Map page's canvas.","base_world_revision":0,"check_only":true,
+        "put":[capsule("pair.jot.app", app_values), capsule("pair.jot.home", page_values)],"delete":[],"text":{}}))
+}
+
+#[test]
+fn an_app_and_a_page_keep_a_map_position_and_the_rest_of_their_placement_stays_locked() {
+    // Core 31 (IMP-0017, FAIL-0109): the app and page types lock the placement group but turn placement.map_position on.
+    let docs = world(&["several-apps"]);
+    let report = check(&docs, &[jot_change(json!({"appearance.icon":"notes","placement.map_position":{"x":680,"y":34}}),
+        json!({"placement.map_position":{"x":320,"y":60}}))]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    let report = check(&docs, &[jot_change(json!({"appearance.icon":"notes","placement.order":1}), json!({}))]);
+    let refusal = refused_at(&report, "A_SETTING_POLICY", "pair.jot.app", ".values.placement.order");
+    assert!(refusal.message.contains("placement.order is locked for type app"), "{}", refusal.message);
+    let report = check(&docs, &[jot_change(json!({"appearance.icon":"notes"}), json!({"placement.shown":false}))]);
+    let refusal = refused_at(&report, "A_SETTING_POLICY", "pair.jot.home", ".values.placement.shown");
+    assert!(refusal.message.contains("placement.shown is locked for type page"), "{}", refusal.message);
 }

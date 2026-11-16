@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 86,
+  "revision": 89,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -790,8 +790,8 @@
         {
           "id": "IMP-0017",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "A page made on the canvas must keep its position."
+          "reviewed_revision": 3,
+          "review_note": "A page made on the canvas must keep its position; IMP-0017 (core 31) lets a page and an app keep one."
         }
       ],
       "history": [
@@ -1028,11 +1028,11 @@
     },
     {
       "id": "IMP-0017",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "Apps and pages keep a map position (core 31)",
       "description": "Core 31 turns placement.map_position on in the app and page type policies (capsuleer-schemas/catalogue/core.json), which lock the whole placement group today (a page turns only placement.order back on), so the store refuses a position on either with A_SETTING_POLICY from the canvas and from the agent's set_setting (FAIL-0109, found by IMP-0012 live). Released the way core 30 was (PR 887), with a valid example of an app and a page holding a position; every other placement setting stays locked for both types. Closes FAIL-0109 in packages/cas/failures.yaml. Done when: a compiler test accepts placement.map_position on an app and on a page and still refuses placement.order on an app; and on a CAS run on the server host a page dragged on an app's canvas stays where it was dropped after a reload, with History listing the move.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -1063,9 +1063,23 @@
         {
           "revision": 1,
           "summary": "IMP-0012's live check found that apps and pages cannot keep a position, which ARC-0005 point 1 had wrong (it named only layout)"
+        },
+        {
+          "revision": 2,
+          "summary": "IMP-0017's done check run (PR 892)"
+        },
+        {
+          "revision": 3,
+          "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0017 (PR 892)"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0017/README.md",
+          "check": "Compiler: map_settings 6 passed, the new test accepts placement.map_position on an app and a page and refuses placement.order on an app (fails on core 30 with FAIL-0109's refusal). Live on the Ubuntu PC (cas.py from a copy of fix/imp-0017-app-page-position, core 31; app/shots.mjs at 1440x900): Tea's Guide page dragged on the canvas, drawn at the dropped place after a fresh load; store history revision 2 person.set_setting by owner, Set Map position of Guide to {x 260, y 414}",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }
