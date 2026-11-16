@@ -911,6 +911,52 @@ console.log(draws);
             self.assertEqual((window.seen, window.dock, window.frame["side"]), (row, box, side), node_id)
             self.assertEqual(rings, [(node_id,)])  # Docks beside it placed again, the ring stopping at this one.
 
+    def test_a_new_frame_is_drawn_once_when_the_page_laid_out_the_same_model_before(self):
+        """Edit trailed Synapse_Overlay (181.5 ms against 76.5): each dock was drawn, then drawn again in the frame
+        its edit-mode title bar needs before its window moved, another round trip through the page (about 40 ms in a
+        VM). A model the page has laid out and the host placed before, at the same place, is handed in the frame
+        that layout gives, so it is drawn once; the first time, or a layout that comes out otherwise, it is drawn
+        again as before."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        window = SimpleNamespace(hwnd=1, dragging=False, node_id="hud.programs", ask=False, ratio_off=None, frame=None,
+                                 dock=None, seen=None, want=True, visible=True, shown_before=True, laid={},
+                                 laid_seq=None, seq=0, model=None, follow_scale=lambda s: None)
+        sizes = {False: {"dock_width": 300, "dock_height": 44},
+                 True: {"dock_width": 300, "dock_height": 74, "bar": 30, "row_width": 200}}
+        sent, placed = [], []
+
+        def draw(model):
+            window.seq, window.model = window.seq + 1, model
+            sent.append(model)
+            return True
+        window.draw = draw
+
+        def press(edit, size=None):  # Edit pressed: the page draws each model it is handed, for the frame it holds.
+            self.hud.view.set_edit("on" if edit else "off")
+            before, was = len(sent), len(placed)
+            host.present(window, host.model_for(window))
+            for _ in range(5):  # Until the window is placed.
+                if len(placed) > was:
+                    break
+                f = sent[-1]["view"].get("frame")
+                host.fit(window, {"x": f["x"] if f else 0, "y": f["y"] if f else 0, "width": 1, "height": 1,
+                                  "frame": f, "seq": window.seq, **(size or sizes[edit])})
+            return len(sent) - before, window.frame
+
+        with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: placed.append(r)), \
+                mock.patch.object(host, "fit_beside"):
+            first_off, first_on = press(False), press(True)
+            again_off, again_on = press(False), press(True)
+            other = press(False, {"dock_width": 340, "dock_height": 44})  # Laid out otherwise: drawn again.
+        self.assertEqual((first_off[0], first_on[0], again_off[0], again_on[0], other[0]), (2, 2, 1, 1, 2))
+        self.assertEqual((again_off[1], again_on[1]), (first_off[1], first_on[1]))
+        self.assertNotEqual(first_on[1], first_off[1])
+
     def test_a_dock_dragged_from_under_its_title_bar_is_kept_by_its_own_place_and_the_drag(self):
         """Control 12 px from the top has no room for its title bar above it, so in edit mode its row is drawn under the
         bar, 30 px lower than its own place. Dragged 200 px down and let go, its own place moves by the drag only, as

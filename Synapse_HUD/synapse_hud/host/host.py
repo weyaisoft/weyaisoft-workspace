@@ -270,6 +270,8 @@ class Window:
         self.paged = None  # What the page holds: (seq, parts()) as last sent; None until it has a model.
         self.cause = None  # (cause, seq): the first model handed after the host's last cause (a press), until drawn.
         self.cause_done = None  # The last cause whose drawing was logged for this dock.
+        self.laid = {}  # Edit mode's bar shown or not -> (mark, layout key, drawn): the last layout placed (Host._lay).
+        self.laid_seq = None  # The seq of the last drawing kept in laid.
         self.model = None  # The model last handed to the page.
         self.changed = None  # What that model changed from the one before (note_drawn).
         self.draws, self.redraw_logged = [], -REDRAW_LOG_S  # The page's recent draws (monotonic s, seq) and last log.
@@ -1451,26 +1453,47 @@ class Host:
 
     # Fitting and showing.
 
-    def present(self, window, model):
+    def present(self, window, model, laid=True):
         """Hand the page its model; a window shown again with nothing new to draw is fitted and shown at once (no
-        drawn message would come)."""
+        drawn message would come). laid: in the frame a kept layout of the same model gives (laid_frame), so a change
+        of frame it brings (edit mode's title bar) is drawn once, not drawn and then drawn again in its frame."""
+        if laid:
+            model = self.laid_frame(window, model)
         if not window.draw(model) and window.want and not window.visible and window.drawn:
             self.fit(window, window.drawn)
 
-    def fit(self, window, drawn, seen=()):
-        """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
-        monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
-        (the dock with its open menu; a tooltip has a window of its own), so the dock stays put whatever opens. Docks placed beside this one
-        are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
-        if not window.hwnd or window.dragging:
-            return
+    @staticmethod
+    def _layout_key(model):
+        """What the page lays a model out from: all of it but where its dock sits (view.frame)."""
+        return json.dumps({**model, "view": {**(model.get("view") or {}), "frame": None}}, ensure_ascii=False,
+                          sort_keys=True, separators=(",", ":"), default=str)
+
+    def laid_frame(self, window, model):
+        """The model in the frame fit will place its dock in, when the page has laid out this same model (all of it
+        but its frame) before with the same placement, work area, scale, edit-mode bar and dock beside it, and that
+        drawing was placed (Window.laid, kept by fit): the frame fit works out from it. Else the model as it is: its
+        drawing tells fit the frame, and a new frame is drawn again (fit). Either way fit places only a drawing made
+        for the frame it works out, so a layout that came out otherwise is drawn again, as before."""
+        if getattr(window, "ask", False) or getattr(window, "tip", False) or not window.hwnd or window.dragging:
+            return model
+        try:
+            got = getattr(window, "laid", {}).get(bool(place.bar_shows(self.settings(window.node_id), self.view.edit)))
+            if got is None:
+                return model
+            lay = self._lay(window, got[2])
+        except (NotFound, StoreError, KeyError, TypeError):
+            return model
+        if lay["mark"] != got[0] or lay["frame"] == window.frame or self._layout_key(model) != got[1]:
+            return model
+        window.frame = lay["frame"]
+        return {**model, "view": {**model["view"], "frame": window.frame}}
+
+    def _lay(self, window, drawn):
+        """Where the dock goes for a drawn message, moving nothing: its frame, its rect with its edit-mode title bar
+        (dock) and without (own), the natural rect, side, work area, scale, mark (what its place is worked out from
+        besides the drawn size), the keys Hide everything left out and the key it keeps in place."""
         settings = self.settings(window.node_id)
         scale = win32.scale(window.hwnd)
-        window.follow_scale(scale)
-        ratio = drawn.get("ratio")
-        if isinstance(ratio, (int, float)) and abs(ratio - scale) > 0.01 and ratio != window.ratio_off:
-            window.ratio_off = ratio  # Said once per wrong ratio: the dock is drawn the wrong size for its window.
-            self.log(f"{window.node_id}: the page draws at {ratio} device px per page px, the window's scale is {scale}")
         monitors = win32.monitors()
         placement = settings.get("placement") or {}
         work = place.work(placement, monitors)
@@ -1505,12 +1528,32 @@ class Host:
         frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], side, lims[2:])
         if side is None:  # The room its placement leaves it before it is kept on screen (a panel scrolls past it).
             frame["room"] = place.room(natural, work, scale, placement, beside_anchor if beside else None)
+        return {"scale": scale, "work": work, "dock": dock, "own": own, "frame": frame, "mark": mark, "omit": omit,
+                "kept": kept}
+
+    def fit(self, window, drawn, seen=()):
+        """The dock's place from its settings and the size the page drew it at. The page is told where that is on the
+        monitor's work area (view.frame) and draws there; once it has, the window is cut to the box the page reports
+        (the dock with its open menu; a tooltip has a window of its own), so the dock stays put whatever opens. Docks placed beside this one
+        are placed again when it moves or grows (seen: the docks this fit came through, so a ring stops)."""
+        if not window.hwnd or window.dragging:
+            return
+        scale = win32.scale(window.hwnd)
+        window.follow_scale(scale)
+        ratio = drawn.get("ratio")
+        if isinstance(ratio, (int, float)) and abs(ratio - scale) > 0.01 and ratio != window.ratio_off:
+            window.ratio_off = ratio  # Said once per wrong ratio: the dock is drawn the wrong size for its window.
+            self.log(f"{window.node_id}: the page draws at {ratio} device px per page px, the window's scale is {scale}")
+        lay = self._lay(window, drawn)
+        work, dock, own, frame, mark, omit, kept = (lay[k] for k in ("work", "dock", "own", "frame", "mark", "omit",
+                                                                      "kept"))
+        scale = lay["scale"]
         moved, window.dock, window.seen = own != window.seen, dock, own
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))
         if frame != window.frame:
             window.frame = frame  # Drawn again where the dock goes; the next drawn message places the window.
-            self.present(window, self.model_for(window))
+            self.present(window, self.model_for(window), laid=False)
             return
         if drawn.get("frame") != frame:
             return  # Drawn for an older frame: the draw for this one is on its way.
@@ -1518,6 +1561,7 @@ class Host:
         if not window.want:
             return
         self._note_keys(window, drawn, dock, scale, mark, omit, kept)
+        self._note_laid(window, drawn, mark)
         if not window.visible and window.shown_before:
             win32.bring_back(window.hwnd, rect)  # Put away, never hidden: see win32.put_away.
             self.log(f"{window.node_id}: shown again at {rect}")
@@ -1559,6 +1603,16 @@ class Host:
             if k not in hidden and k in held[1]:
                 return k, held[1][k][0] - x, held[1][k][1] - y
         return None
+
+    def _note_laid(self, window, drawn, mark):
+        """A drawing placed as it is (made for the frame fit works out) of the model last handed: kept with that model's
+        layout key as the layout of it at this place (laid_frame), one for edit mode's bar shown and one for not."""
+        model, seq = getattr(window, "model", None), drawn.get("seq")
+        if model is None or seq != getattr(window, "seq", None) or seq == getattr(window, "laid_seq", None):
+            return
+        window.laid_seq = seq
+        window.laid[bool(place.bar_shows(self.settings(window.node_id), (model.get("view") or {}).get("edit")))] = \
+            (mark, self._layout_key(model), drawn)
 
     def _note_keys(self, window, drawn, dock, scale, mark, omit, kept):
         """As the dock is placed: drawn whole (nothing left out, and the model last handed is the one drawn), each
