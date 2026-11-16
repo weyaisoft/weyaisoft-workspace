@@ -244,12 +244,15 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   await clickWhenHydrated(here.getByRole("button", { name: "Export my data" }));
   const dialog = here.getByRole("dialog");
   await expect(dialog).toContainText("Confirm it's you to continue", { timeout: 30_000 });
+  // The title shows while the dialog still loads the person's ways to confirm: wait for the list itself.
+  await expect(dialog).toContainText("Confirm with", { timeout: 30_000 });
   await shot(here, "REQ-0190-B7", true);
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await here.unroute(exportModule);
   await here.goto("/protected");
   await clickWhenHydrated(here.getByRole("button", { name: "Export my data" }));
   await expect(dialog).toContainText("Confirm it's you to export your data", { timeout: 30_000 });
+  await expect(dialog).toContainText("Confirm with", { timeout: 30_000 });
   await shot(here, "REQ-0190-B7b", true);
   // Confirmed with the passkey, the export runs once more and shows the data.
   await dialog.getByRole("button", { name: "Use a passkey" }).click();
