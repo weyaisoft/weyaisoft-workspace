@@ -294,7 +294,7 @@ class ProcessTests(unittest.TestCase):
             {"ProcessId": 12, "ParentProcessId": 998, "Name": "python3.exe",
              "CommandLine": r"C:\Users\x\AppData\Local\Microsoft\WindowsApps\python3.exe -"},
             {"ProcessId": 13, "ParentProcessId": 997, "Name": "pythonw.exe",
-             "CommandLine": r"pythonw E:\Projects\InterChat\workers.py --base http://127.0.0.1:3212"},
+             "CommandLine": r"pythonw E:\Projects\Workbench\workers.py --base http://127.0.0.1:3212"},
             {"ProcessId": 14, "ParentProcessId": 1, "Name": "node.exe", "CommandLine": r"node D:\Projects\Other\serve.mjs"},
             {"ProcessId": 15, "ParentProcessId": 996, "Name": "python.exe",
              "CommandLine": r"python D:\Projects\Example\temp\hung.py -"},
@@ -312,7 +312,7 @@ class ProcessTests(unittest.TestCase):
         self.assertNotIn(14, by_pid)
         self.assertNotIn(15, by_pid)
         self.assertNotIn(16, by_pid)  # its parent is alive, so the worker is in use
-        self.assertEqual(detached, {"InterChat": 1})
+        self.assertEqual(detached, {"Workbench": 1})
 
     def ours_abandoned(self):
         return self.procs() + [
@@ -359,7 +359,7 @@ class ProcessTests(unittest.TestCase):
         self.assertIsNone(hk.parse_cim_date(None))
 
     def test_owner_comes_from_the_project_folder_named(self):
-        self.assertEqual(hk.owner_of(r"pythonw E:\Projects\InterChat\workers.py"), "InterChat")
+        self.assertEqual(hk.owner_of(r"pythonw E:\Projects\Workbench\workers.py"), "Workbench")
         self.assertEqual(hk.owner_of("node D:/Projects/weyaisoft-web/server/serve.mjs"), "weyaisoft-web")
         self.assertIsNone(hk.owner_of("python -c pass"))
 
