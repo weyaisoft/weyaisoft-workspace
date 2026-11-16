@@ -280,16 +280,47 @@ describe("TST-0217: state U1 from the link's page", () => {
     expect(assign).toHaveBeenCalledWith("/sign-in");
   });
 
-  it("a link completion with no taken name follows the redirect, and one whose name this browser does not know does too", async () => {
+  it("a link completion with no taken name follows the redirect", async () => {
     remembered(NAME);
     const free = await pressed(SIGNED_IN);
     expect(assign).toHaveBeenCalledTimes(1);
     expect(free.container.textContent).not.toContain(en.usernameTakenTitle);
-    await free.unmount();
+  });
+
+  // Review 18 section 15 A3: a taken name this browser cannot recall still shows U1, without naming it.
+  const TAKEN = ok({ accessToken: "a.b.c", expiresAt: 1, usernameTaken: true });
+  const unnamed = (root: ParentNode) => {
+    expect(assign).not.toHaveBeenCalled();
+    expect(q(root, "h2").textContent).toBe(en.usernameTakenTitle);
+    expect(q(root, "[data-evo-lede]").textContent).toBe(en.usernameTakenBodyUnnamed);
+    expect(root.querySelector("[data-evo-lede] b")).toBeNull();
+    expect(root.querySelector("[data-evo-username-form] input")).not.toBeNull();
+  };
+
+  it("the link opened in another browser, which kept nothing, shows U1 without the name, and Skip follows the redirect", async () => {
+    const tab = await pressed(TAKEN);
+    unnamed(tab.container);
+    await click(buttonByText(tab.container, en.usernameSkip));
+    expect(assign).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("with an address kept and no name beside it, U1 shows without the name", async () => {
     remembered();
-    const unknown = await pressed(ok({ accessToken: "a.b.c", expiresAt: 1, usernameTaken: true }));
-    expect(assign).toHaveBeenCalledTimes(2);
-    expect(unknown.container.textContent).not.toContain(en.usernameTakenTitle);
+    const tab = await pressed(TAKEN);
+    unnamed(tab.container);
+  });
+
+  it("with storage blocked, U1 shows without the name", async () => {
+    remembered(NAME);
+    const blocked = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    });
+    try {
+      const tab = await pressed(TAKEN);
+      unnamed(tab.container);
+    } finally {
+      blocked.mockRestore();
+    }
   });
 
   it("with a second step first, U1 shows once the step is passed", async () => {

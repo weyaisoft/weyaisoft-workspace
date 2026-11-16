@@ -60,9 +60,12 @@ export function takeEmailLinkToken(param: string = EMAIL_LINK_PARAM): string | n
   return TOKEN.test(token) ? token : null;
 }
 
-/** The pending step with the taken username the page carries to state U1 after it, or the step as it is (ARC-0137). */
-function withTakenUsername(pending: PendingStep, takenUsername: string | null): PendingStep {
-  return takenUsername === null ? pending : { ...pending, takenUsername };
+/**
+ * The pending step with the taken username the page carries to state U1 after it, or the step as it is (ARC-0137). A
+ * name taken but not recalled rides as null, so U1 still shows (review 18 section 15 A3).
+ */
+function withTakenUsername(pending: PendingStep, taken: { readonly username: string | null } | null): PendingStep {
+  return taken === null ? pending : { ...pending, takenUsername: taken.username };
 }
 
 /** Where a finished sign-in goes: the card's own target, else the page the user is on. */
@@ -250,8 +253,8 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
   const [refusal, setRefusal] = useState<string | null>(null);
   const tries = useRef(0);
   const handoff = useSecondStepHandoff();
-  // State U1: the name a completed sign-up chose, which was taken.
-  const [taken, setTaken] = useState<string | null>(null);
+  // State U1: a completed sign-up whose chosen name was taken, with the name when this browser recalls it.
+  const [taken, setTaken] = useState<{ readonly username: string | null } | null>(null);
   const dead = phase === "void" || phase === "expired";
   const checking = phase === "checking";
 
@@ -292,7 +295,7 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
     }
     const result = await verifyEmailCode(basePath, digits);
     if (!mounted.current) return;
-    const takenName = result.ok && result.usernameTaken === true ? (chosenUsername ?? recalledUsername()) : null;
+    const takenName = result.ok && result.usernameTaken === true ? { username: chosenUsername ?? recalledUsername() } : null;
     if (result.ok && result.secondFactor !== undefined) {
       setDigits("");
       forgetAddress();
@@ -347,7 +350,7 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
   const busyLabel = passkeySignUp ? text.emailContinue : signUp ? text.creatingAccount : text.emailSigningIn;
   const state = phase === "wrong" ? "wrong" : dead || checking ? "held" : undefined;
 
-  if (taken !== null) return <UsernameTakenStep basePath={basePath} username={taken} mounted={mounted} onDone={() => finish(back)} />;
+  if (taken !== null) return <UsernameTakenStep basePath={basePath} username={taken.username} mounted={mounted} onDone={() => finish(back)} />;
   return (
     <CardFrame titleId={titleId}>
       <div className={part("header")} data-evo-tight="">
@@ -534,8 +537,8 @@ export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted,
   const [address] = useState(recalledAddress);
   const [host] = useState(() => window.location.hostname);
   const handoff = useSecondStepHandoff();
-  // State U1: the name a password sign-up chose, kept beside the address, when the completion says it was taken.
-  const [taken, setTaken] = useState<string | null>(null);
+  // State U1: a password sign-up whose chosen name was taken, with the name when it was kept beside the address.
+  const [taken, setTaken] = useState<{ readonly username: string | null } | null>(null);
   const site = appName ?? host;
 
   const press = async (): Promise<void> => {
@@ -544,7 +547,7 @@ export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted,
     setRefusal(null);
     const result = await verifyEmailLink(basePath, token);
     if (!mounted.current) return;
-    const takenName = result.ok && result.usernameTaken === true ? recalledUsername() : null;
+    const takenName = result.ok && result.usernameTaken === true ? { username: recalledUsername() } : null;
     if (result.ok && result.secondFactor !== undefined) {
       forgetAddress();
       handoff(withTakenUsername(result.secondFactor, takenName));
@@ -572,7 +575,7 @@ export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted,
     }
   };
 
-  if (taken !== null) return <UsernameTakenStep basePath={basePath} username={taken} mounted={mounted} onDone={() => finish(back)} />;
+  if (taken !== null) return <UsernameTakenStep basePath={basePath} username={taken.username} mounted={mounted} onDone={() => finish(back)} />;
   if (phase === "other") return <LinkOtherBrowser codeOn={codeOn} onLeave={onLeave} />;
   if (phase === "dead") return <LinkDead onLeave={onLeave} />;
   const finishing = phase === "finishing";

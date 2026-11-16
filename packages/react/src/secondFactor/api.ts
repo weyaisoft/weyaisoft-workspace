@@ -34,9 +34,10 @@ export interface PendingStep {
   readonly account: string;
   /**
    * Set by the page, never read from the server: a password sign-up's chosen name that was taken at completion, so state
-   * U1 shows once the step is passed (review 18 section 12 point 7). It lives in the page's step handoff only.
+   * U1 shows once the step is passed (review 18 section 12 point 7); null when the name was taken but this browser cannot
+   * recall it, so U1 shows without naming it (section 15 A3). It lives in the page's step handoff only.
    */
-  readonly takenUsername?: string;
+  readonly takenUsername?: string | null;
 }
 
 const METHODS: readonly unknown[] = ["authenticator", "backup_code", "passkey"];

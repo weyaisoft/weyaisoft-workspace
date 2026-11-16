@@ -23,8 +23,8 @@ import { Icon } from "./icons.js";
 
 export interface UsernameTakenProps {
   readonly basePath: string;
-  /** The name chosen at sign-up, which was taken. */
-  readonly username: string;
+  /** The name chosen at sign-up, which was taken; null when this browser cannot recall it (review 18 section 15 A3). */
+  readonly username: string | null;
   readonly mounted: { readonly current: boolean };
   /** Follows the redirect: after Skip, and after a name is saved. */
   readonly onDone: () => void;
@@ -106,7 +106,7 @@ export function UsernameTakenStep({ basePath, username, mounted, onDone }: Usern
           {text.usernameTakenTitle}
         </h2>
       </div>
-      <p data-evo-lede="">{withName(text.usernameTakenBody, username)}</p>
+      <p data-evo-lede="">{username === null ? text.usernameTakenBodyUnnamed : withName(text.usernameTakenBody, username)}</p>
       <form data-evo-username-form="" noValidate onSubmit={(event) => void save(event)}>
         <div className={part("field")}>
           <label className={part("fieldLabel")} htmlFor={fieldId}>

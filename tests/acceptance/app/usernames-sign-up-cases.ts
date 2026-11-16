@@ -35,6 +35,8 @@ export const USERNAME_INVALID = "Use 3 to 30 letters, numbers, dots, dashes or u
 
 /** U1's body for the chosen name. */
 export const u1Body = (username: string): string => `Your account is ready, but ${username} was taken. Choose another, or skip and add one later from your account page.`;
+/** U1's body when this browser cannot recall the chosen name (review 18 section 15 A3). */
+export const U1_BODY_UNNAMED = "The username you chose is already taken. Choose another, or skip. You can add one in your profile.";
 
 /** Opens /sign-up on its password state and fills the address, the username (when given) and the password. */
 export async function fillSignUp(page: Page, address: string, password: string, username: string | null): Promise<void> {

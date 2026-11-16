@@ -49,7 +49,7 @@ const TAKEN_USERNAME_KEY = "evo-auth:username-taken";
 /** The pending sign-in's lifetime, past which a kept name is stale. */
 const TAKEN_USERNAME_LIFETIME_MS = 600_000;
 
-function keepTakenUsername(username: string): void {
+function keepTakenUsername(username: string | null): void {
   try {
     window.sessionStorage.setItem(TAKEN_USERNAME_KEY, JSON.stringify({ username, keptAt: Date.now() }));
   } catch {
@@ -57,8 +57,11 @@ function keepTakenUsername(username: string): void {
   }
 }
 
-/** The taken username the hop to signInUrl carried, removed as it is read; undefined when there is none or it is stale. */
-export function takeTakenUsername(): string | undefined {
+/**
+ * The taken username the hop to signInUrl carried, removed as it is read: null when the name was taken but not recalled,
+ * undefined when there is none or it is stale.
+ */
+export function takeTakenUsername(): string | null | undefined {
   try {
     const raw = window.sessionStorage.getItem(TAKEN_USERNAME_KEY);
     window.sessionStorage.removeItem(TAKEN_USERNAME_KEY);
@@ -66,7 +69,7 @@ export function takeTakenUsername(): string | undefined {
     const entry: unknown = JSON.parse(raw);
     if (typeof entry !== "object" || entry === null) return undefined;
     const { username, keptAt } = entry as { username?: unknown; keptAt?: unknown };
-    if (typeof username !== "string" || typeof keptAt !== "number") return undefined;
+    if ((typeof username !== "string" && username !== null) || typeof keptAt !== "number") return undefined;
     const age = Date.now() - keptAt;
     return age >= 0 && age <= TAKEN_USERNAME_LIFETIME_MS ? username : undefined;
   } catch {

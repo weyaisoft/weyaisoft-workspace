@@ -1,10 +1,11 @@
 // TST-0219's screenshots of the built sign-up username screens (review 18 section 7; REQ-0205) on the running Convex
 // example: the sign-up card's "Username (optional)" field with its hint, its two refusals, and state U1 with its field,
-// its refusals and its saving state. It runs only when EVO_AUTH_USERNAMES_SIGN_UP_SHOTS names a folder, at 1440 by 900:
+// its refusals and its saving state, and U1 without the name when the browser cannot recall it (section 15 A3). It runs only when EVO_AUTH_USERNAMES_SIGN_UP_SHOTS names a folder, at 1440 by 900:
 // in Chromium every state light and dark; in Firefox and WebKit the main states, light and dark.
 //
-// The states are reached as a person reaches them (U1 by signing up with a name another person signed up with first),
-// with these exceptions, which a person cannot reach at will: U1's Save answered as taken and as rate-limited, and held
+// The states are reached as a person reaches them (U1 by signing up with a name another person signed up with first; U1
+// without the name by finishing through the emailed link after the address kept beside the name was cleared, as when
+// storage is blocked), with these exceptions, which a person cannot reach at will: U1's Save answered as taken and as rate-limited, and held
 // while it saves, are answered by the network layer.
 
 import { mkdirSync } from "node:fs";
@@ -12,10 +13,10 @@ import { join } from "node:path";
 import type { Page, Route } from "@playwright/test";
 
 import { clickWhenHydrated, expect, settle, test } from "./fixtures.js";
-import { emailOf, nameOf } from "./email-fixtures.js";
+import { emailOf, nameOf, openLink, readMailbox } from "./email-fixtures.js";
 import { passwordOf, signOut } from "./password-cases.js";
 import { usernameOf } from "./usernames-cases.js";
-import { U1_TITLE, USERNAME_INVALID, fillSignUp, signUpWithUsername } from "./usernames-sign-up-cases.js";
+import { U1_BODY_UNNAMED, U1_TITLE, USERNAME_INVALID, fillSignUp, signUpWithUsername } from "./usernames-sign-up-cases.js";
 
 const FOLDER = process.env["EVO_AUTH_USERNAMES_SIGN_UP_SHOTS"] ?? "";
 
@@ -140,4 +141,24 @@ test("the sign-up username screens: the card's field and state U1", async ({ pag
     await page.unroute(matcher, hold);
   }
   await expect(page.getByRole("heading", { name: U1_TITLE })).toHaveCount(0, { timeout: 30_000 });
+  await settle(page);
+
+  // ---- state U1 without the name: a third person chooses the held name and finishes through the emailed link after
+  // the address and name this browser kept were cleared ----
+  const second = emailOf("shots-signup-second", browserName);
+  await signOut(page, nameOf(second));
+  const third = emailOf("shots-signup-unnamed", browserName);
+  await fillSignUp(page, third, passwordOf("shots-signup-unnamed", browserName), name);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible({ timeout: 30_000 });
+  const message = await readMailbox(context, third);
+  expect(message.url).not.toBeNull();
+  await page.evaluate(() => window.localStorage.removeItem("evo-auth:email-address"));
+  const landing = await openLink(context, message.url as string);
+  await landing.getByRole("button", { name: "Finish signing in" }).click();
+  await expect(landing.getByRole("heading", { name: U1_TITLE })).toBeVisible({ timeout: 30_000 });
+  await expect(landing.locator("[data-evo-lede]")).toHaveText(U1_BODY_UNNAMED);
+  await settle(landing);
+  await shot(landing, "U-taken-unnamed", true);
+  await landing.close();
 });
