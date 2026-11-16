@@ -159,8 +159,15 @@
   // or shutting it never changes the box this dock's window is cut to: when the menu was drawn here, one that opened
   // above the dock (a Programs key's) moved the window's origin, the page shifted the dock at once and the host moved
   // the window only after, so a click pressed in between did nothing (docs/evidence/menu-window). Said only when it
-  // changes: what shows, where, or what it reads (the menu's lines and its element's record and state).
+  // changes: what shows, where, or what it reads (the menu's lines, its element's record and state, and the look it is
+  // drawn in: lookReads).
   var menuSaid = JSON.stringify({type: "menu_view", node: null});
+  // The look the menu and tooltip windows draw in, from this dock's model (host.py tip, menu_view): a theme or look
+  // changed while one shows is said again, so it is drawn again in the new look, not kept in the old one until the
+  // pointer moves to another key.
+  function lookReads(m) {
+    return [m.styles, m.vars, m.theme, m.look, !!(m.view || {}).still];
+  }
   function menuSay() {
     var id = local.menu, f = model && model.view.frame, msg = {type: "menu_view", node: null}, reads = "";
     var el = id && f && hud.querySelector ? hud.querySelector('[data-node="' + CSS.escape(id) + '"]') : null;
@@ -173,7 +180,8 @@
              motion: local.menuMotion, key: box(anchor.getBoundingClientRect()), dock: box(dock.getBoundingClientRect()),
              bar: tb ? tb.getBoundingClientRect().bottom - c.top : null, frame: f};
       var v = model.view || {};
-      reads = JSON.stringify([model.menus[id], (model.nodes || {})[id], (v.states || {})[id], (v.values || {})[id]]);
+      reads = JSON.stringify([model.menus[id], (model.nodes || {})[id], (v.states || {})[id], (v.values || {})[id],
+                              lookReads(model)]);
     }
     var said = JSON.stringify(msg) + reads;
     if (said !== menuSaid) { menuSaid = said; post(msg); }
@@ -196,13 +204,15 @@
   // overhung the dock moved the dock in its window at once and the host moved the window only after, so a click
   // pressed in between landed on the next key and did nothing (docs/evidence/click-under-tooltip). Said only when it
   // changes: where it is, or what it reads (the key's record, state and value: Voice pressed under its tooltip reads
-  // Unmute, as the dock's own drawing of it did), so the host draws it again from the dock's newer model.
+  // Unmute, as the dock's own drawing of it did; and the look it is drawn in: lookReads), so the host draws it again
+  // from the dock's newer model.
   var tipSaid = JSON.stringify({type: "tip", node: null});
   function tipSay() {
     var msg = {type: "tip", node: local.tooltip || null}, f = model && model.view.frame, k = null, reads = "";
     if (msg.node && model) {
       var v = model.view || {};
-      reads = JSON.stringify([(model.nodes || {})[msg.node], (v.states || {})[msg.node], (v.values || {})[msg.node]]);
+      reads = JSON.stringify([(model.nodes || {})[msg.node], (v.states || {})[msg.node], (v.values || {})[msg.node],
+                              lookReads(model)]);
     }
     if (msg.node && f) {
       (hud.querySelectorAll ? hud.querySelectorAll(".key[data-node]") : []).forEach(function (e) {

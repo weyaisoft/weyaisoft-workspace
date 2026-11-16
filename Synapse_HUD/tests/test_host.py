@@ -1659,6 +1659,72 @@ console.log(JSON.stringify([shown, same, tips()]));
             self.assertFalse(tip.visible)
             self.assertNotIn(("place", dock.hwnd), calls)
 
+    def test_a_dock_page_loaded_afresh_takes_away_its_tooltip_and_menu(self):
+        """Issue 192 item 2: a dock's page that reloads (a WebView2 crash) while its tooltip or menu shows holds none,
+        and never says the one shown has gone, so it stayed until a dock was hidden or another was asked for. The
+        page's ready puts away the tooltip and menu windows' drawing for that dock, not another dock's."""
+        import threading
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        frame = {"width": 853, "height": 506, "x": 400, "y": 0}
+        model = {"root": "d", "nodes": {"d": {"kind": "dock"}, "d.k": {"kind": "button", "fields": {}}},
+                 "menus": {"d.k": {"sections": []}}, "styles": {}, "vars": {}, "theme": {}, "look": {},
+                 "view": {"frame": frame}}
+        dock, other = (self._window(ask=False, node_id=n, model=model, frame=frame, dock=[600, 0, 450, 66], visible=True,
+                                    lock=threading.RLock(), ready=threading.Event(), sent=None, paged=None)
+                       for n in ("d", "e"))
+
+        def drawer(**fields):
+            w = self._window(ask=False, seq=0, drawn=None, visible=False, follow_scale=lambda s: None, **fields)
+            w.draw = lambda m: setattr(w, "seq", w.seq + 1) or True
+            w.hwnd = 9
+            return w
+        tip = host.tip_window = drawer(tip=True, node_id=host_module.TIP_DOCK)
+        menu = host.menu_window = drawer(menu=True, node_id=host_module.MENU_DOCK)
+        boxes = {"key": [440, 4, 36, 36], "dock": [400, 0, 300, 44], "frame": frame}
+        drawn = {"type": "drawn", "node": "d.k", "x": 1, "y": 1, "width": 9, "height": 9, "frame": frame, "seq": 1}
+        with mock.patch.multiple(host_module.win32, bring_back=lambda h, r: None, to_front=lambda h, r=None: None,
+                                 put_away=lambda h: None, show=lambda h: None):
+            host.on_message(dock, {"type": "tip", "node": "d.k", **boxes})
+            host.on_message(tip, drawn)
+            host.on_message(dock, {"type": "menu_view", "node": "d.k", "bar": None, **boxes})
+            host.on_message(menu, drawn)
+            self.assertEqual((tip.visible, menu.visible), (True, True))
+            host.on_message(other, {"type": "ready"})  # Another dock's page loaded: this dock's stay.
+            self.assertEqual((tip.visible, menu.visible), (True, True))
+            host.on_message(dock, {"type": "ready"})
+            self.assertEqual((tip.visible, menu.visible, host.tip_on, host.menu_on), (False, False, None, None))
+
+    def test_a_tooltip_or_menu_showing_is_said_again_when_the_theme_changes(self):
+        """Issue 192 item 3: a theme changed while a tooltip showed kept the old look until the pointer moved to another
+        key, since the page said the tooltip again only when the key's record, state or value changed. The tooltip and
+        menu windows draw in the dock's look (styles, vars, theme, look), so a change there is said again; a redraw
+        with the same look is not."""
+        out = self._page("""
+const box = (left, top, width, height) => () => ({left, top, width, height, right: left + width, bottom: top + height});
+const key = {dataset: {node: "n.voice"}, getBoundingClientRect: box(40, 8, 36, 36), closest: () => null};
+hud.querySelectorAll = (s) => s === ".key[data-node]" ? [key] : [];
+hud.querySelector = (s) => s === '[data-node="n.voice"]' ? key : null;
+const frame = {width: 853, height: 506, x: 50, y: 4};
+const model = (ink, seq) => window.synapseHud.draw({view: {frame, states: {"n.voice": "on"}}, root: "n",
+  nodes: {"n.voice": {kind: "button"}}, styles: {}, menus: {"n.voice": {sections: []}}, vars: {"--t-ink": ink},
+  theme: {id: ink}, look: {}}, seq);
+model("light", 2);
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: (s) => s === ".key" ? key : null}, screenX: 5, screenY: 5});
+const tips = () => posts.filter((p) => p.type === "tip" && p.node).length, tip = [tips()];
+model("light", 3); tip.push(tips());
+model("dark", 4); tip.push(tips());
+handlers.contextmenu({preventDefault() {}, target: target({"[data-node]": key})});
+const menus = () => posts.filter((p) => p.type === "menu_view" && p.node).length, menu = [menus()];
+model("dark", 5); menu.push(menus());
+model("light", 6); menu.push(menus());
+console.log(JSON.stringify({tip, menu}));
+""")
+        self.assertEqual(out, {"tip": [1, 1, 2], "menu": [1, 1, 2]})
+
     def test_an_opening_at_a_warning_shows_that_warning(self):
         """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
         Synapse_Overlay's left click on a running script shows the close warning."""
