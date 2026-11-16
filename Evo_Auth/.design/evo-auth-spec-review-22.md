@@ -421,6 +421,24 @@ The spike ran on 16 November 2026 (`docs/spikes/react-router.md`): React Router 
 
 **Confidence: 80%,** up from 72%. All 13 checks held and the two differences have measured fixes. What holds it down: D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked.
 
+## 9. Rulings on the readings of records pass 42
+
+Records pass 42 wrote this review into the planning records on 16 November 2026 (BRN-0110, REQ-0225 to REQ-0233, ARC-0155 to ARC-0161, IMP-0125 to IMP-0127, TST-0239 to TST-0248) and took fourteen readings where the review is silent. The author checked them against the code.
+
+- **R1 to R6. As read.** The package's folder is `packages/react-router` with the script `test:react-router`. The repository wiring follows the Next.js package's, with the example's own dependencies on the approved list, exact-pinned. `secrets?` defaults to reading the environment on first use. The server example takes the TanStack server example's settings, usernames on. The Convex example has the TanStack Convex example's pages. The browser stack is a worker-scoped fixture.
+- **R7. As read, with one addition.** The spec files carry over the spike's checks, and checks 5 (basename) and 9 (HTTPS proxy) each need their own build. The HTTPS-proxy case needs nginx, so it is tagged and runs in the VM only.
+- **R8. As read.** React's shared pieces go in `packages/react/src/hooks`, with their tests in `test/hooks`.
+- **R9. Changed: both policy files move onto `pagePolicy`,** `examples/tanstack-server/src/lib/csp.server.ts` and `examples/tanstack-convex/src/lib/csp.server.ts`. Leaving one behind keeps a third policy alive. `examples/tanstack-convex/test/start/csp-build.test.ts` is rerun.
+- **R10. Changed: slice 1 reruns `browser.spec.ts`'s nonce and policy cases on both stacks,** because the policy builder behind them changes.
+- **R11, R12. As read.** Roles for the three slices: standard, complex, standard. Slices 2 and 3 each run the full suite once before merging, because their lockfile changes.
+- **R13. Changed: `docs/supported-versions.md` gains one sentence** outside the table naming React Router 8.5 and later in framework mode, as review 19 N4 did for Next.js.
+- **R14. As read.** Slice 3's screenshots follow the rule in `AGENTS.md`.
+- **`useFreshRetry`** was dropped in section 7 F2; wherever earlier text names it, in this review or review 18 section 15, that name no longer stands.
+
+IMP-0125 can be briefed as it stands once IMP-0123 merges, with R9 and R10. When both are ready, IMP-0129 (release gates, review 21) is built before slice 2, because it makes the package lists read from the workspace; a preference, not a dependency.
+
+Confidence: 88% (the author's).
+
 ## Sources
 
 - React Router middleware: https://reactrouter.com/how-to/middleware

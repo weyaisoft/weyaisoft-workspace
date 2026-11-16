@@ -338,3 +338,20 @@ IMP-0122 was built on branch `t3/key-rotation` at `07177290`. The builder met si
 **The rest as built, confirmed:** no cookie name changed, SQLite's schema version stays 9, and the component's tables are unchanged.
 
 Confidence: 87% (the author's).
+
+## 13. Rulings on the readings of records pass 42 (2026-11-16)
+
+- **R15. The old-format backup codes are detected in core.** `resealSecondFactors` returns the rows whose backup codes are in the old format in its result, so the server command and the Convex action both report them from one source. This refines section 12 B7, which named the command only.
+- **R16. As read.** `CHANGELOG.md` is among IMP-0122's paths.
+- **C5. As done.** ARC-0145 names `http-actions.ts` for the Convex action, as section 12 A3 rules.
+
+## 14. Rulings after the VM run and the local-backend measurement (2026-11-16)
+
+A VM agent ran the new rotation spec and the two second-factor spec files in Chromium, Firefox and WebKit on `07177290`, and ran R9's measurement on a local Convex backend: 10,000 rows, each with a confirmed secret and ten backup codes under the previous key, resealed by the example's own action (`temp/key-rotation/vm-run.md`).
+
+- **M1. Confirmed.** Page size 1,000 stands. ARC-0145 records the local backend's figures in place of the harness's: about 75 ms a row; about 0.8 ms for a row already under the new key; at most 77 s a page; about 1.26 MB and about 1,004 documents per page read, both under a tenth of Convex's limits. 95%.
+- **M2. The budget drops to 200 s, replacing the 8 minutes.** The operator's `npx convex run` stopped waiting at 300 s (HTTP 408 at 300,001 ms) while the action carried on and returned its `next` to nobody. The action now starts no new page after 200 s; at most one more page (77 s) follows, so a call ends by about 277 s and every call returns its `next`. No Convex document states the 300 s, and cloud is not measured. The guide gains one line: "If `npx convex run` prints 'Failed to run function … Error', run it again with `{}`." Starting from `{}` is sound: rows already under the new key cost about 0.8 ms each, the compare-and-set makes a row resealed twice impossible, and the counts are per call. Tests: a unit case pins the 200 s budget and the no-new-page rule; the VM reruns the 10,000-row run, expecting no 408, every call returning counts and `next`, and a final 0 and 0. A self-scheduling action is more machinery than the job needs. 85%.
+- **M3. The storage page limit's cap drops from 10,000 to 8,000,** under Convex's 8,192-row read: the shared contract should not promise what one adapter cannot return. One constant, one unit case. This replaces the cap in section 12 B1. 85%.
+- **M4. Two reseal actions at once are checked once in the VM before the task is marked built:** two calls started together reach a final 0 and 0, with no row counted twice within one call. It is what an operator does after an error. Convex cloud is recorded as not proven, because no account is created; the guide says the figures are from the local backend and that the budget's margin is set against the command's cutoff. The Node runtime needs no check: the budget answers to the command's 300 s, not to a runtime's action limit. 85%.
+
+Confidence: 85% (the author's).
