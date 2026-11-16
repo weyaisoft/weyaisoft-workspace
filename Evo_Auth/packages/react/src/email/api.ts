@@ -6,6 +6,7 @@
 // only, and nothing here logs, keeps or returns it.
 
 import { isRecord } from "../hooks/request.js";
+import { type PendingStep, pendingOf } from "../secondFactor/api.js";
 
 interface Answer {
   readonly status: number;
@@ -62,11 +63,17 @@ export async function requestEmailSignIn(basePath: string, email: string): Promi
  */
 export type EmailVerifyFailure = "refused" | "other_browser" | "failed";
 
-export type EmailVerifyResult = { readonly ok: true } | { readonly ok: false; readonly error: EmailVerifyFailure };
+/**
+ * ok with secondFactor: the code or link was right and a second step applies (review 16 section 15 point 3); no session
+ * yet, only the pending step this browser now holds.
+ */
+export type EmailVerifyResult = { readonly ok: true; readonly secondFactor?: PendingStep } | { readonly ok: false; readonly error: EmailVerifyFailure };
 
 function verified(answer: Answer | null): EmailVerifyResult {
   if (answer === null) return { ok: false, error: "failed" };
   if (answer.status === 200 && isRecord(answer.body) && typeof answer.body.accessToken === "string") return { ok: true };
+  const pending = answer.status === 200 ? pendingOf(answer.body) : null;
+  if (pending !== null) return { ok: true, secondFactor: pending };
   if (reasonOf(answer) === "email_other_browser") return { ok: false, error: "other_browser" };
   if (answer.status === 400) return { ok: false, error: "refused" };
   return { ok: false, error: "failed" };

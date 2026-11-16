@@ -31,10 +31,10 @@ Nothing is on npm. The tarballs are `evo-auth-core-0.1.0.tgz`, `evo-auth-server-
 npx evo-auth init --server
 ```
 
-It checks everything first and changes nothing if `evo-auth.config.ts`, `.env.example` or `evo-auth.server.mjs` already exists. Otherwise it writes `EVO_AUTH_SECRET` and `EVO_AUTH_PASSWORD_PEPPER` to `.env.local`, the config skeleton, `.env.example` and the server options file, then prints the install command with the server package in the place of the Convex one:
+It checks everything first and changes nothing if `evo-auth.config.ts`, `.env.example` or `evo-auth.server.mjs` already exists. Otherwise it writes `EVO_AUTH_SECRET`, `EVO_AUTH_PASSWORD_PEPPER` and `EVO_AUTH_SECOND_FACTOR_KEY` to `.env.local`, the config skeleton, `.env.example` and the server options file, then prints the install command with the server package in the place of the Convex one:
 
 ```
-Wrote EVO_AUTH_SECRET and EVO_AUTH_PASSWORD_PEPPER to .env.local (mode 0600; on Windows the mode does not restrict access).
+Wrote EVO_AUTH_SECRET, EVO_AUTH_PASSWORD_PEPPER and EVO_AUTH_SECOND_FACTOR_KEY to .env.local (mode 0600; on Windows the mode does not restrict access).
 Wrote evo-auth.config.ts.
 Wrote .env.example.
 Wrote evo-auth.server.mjs.
@@ -55,17 +55,19 @@ The server reads its secrets from environment variables and never from the optio
 | `EVO_AUTH_SIGNING_KEY` and `EVO_AUTH_PUBLIC_KEYS` | always |
 | `EVO_AUTH_{ID}_CLIENT_ID` and `EVO_AUTH_{ID}_CLIENT_SECRET` | for each provider in the config, with its id in upper case. `apple()` reads `EVO_AUTH_APPLE_CLIENT_ID` and `EVO_AUTH_APPLE_PRIVATE_KEY`, and `x()` has the id `twitter` (see [Sign-in providers](providers.md#the-twelve-named-providers)) |
 | `EVO_AUTH_PASSWORD_PEPPER` | while `emailAuth.password` is on; see [Email and password](email-password.md#the-pepper) |
+| `EVO_AUTH_SECOND_FACTOR_KEY` | while `secondFactor.enabled` is on; see [Two-step sign-in](second-factor.md#the-key) |
 | `EVO_AUTH_PROXY_SECRET` | when an app server in front uses `createAuthProxy`; see section 4 |
 | `EVO_AUTH_WEBHOOK_{ID}_SECRET` | for each webhook endpoint; see section 6 |
 | `EVO_AUTH_WEBHOOK_{ID}_SECRET_PREVIOUS` | only while rotating a webhook secret |
 
-`evo-auth init` makes `EVO_AUTH_SECRET` and `EVO_AUTH_PASSWORD_PEPPER` and `evo-auth keys generate` makes the two key variables, both into `.env.local`; a provider's pair comes from the provider. Every name and rule is on the [generated reference](reference/configuration.md#environment-variables). `.env.example` lists the `EVO_AUTH_*` names of the config and not the webhook ones, so add those yourself.
+`evo-auth init` makes `EVO_AUTH_SECRET`, `EVO_AUTH_PASSWORD_PEPPER` and `EVO_AUTH_SECOND_FACTOR_KEY` and `evo-auth keys generate` makes the two key variables, both into `.env.local`; a provider's pair comes from the provider. Every name and rule is on the [generated reference](reference/configuration.md#environment-variables). `.env.example` lists the `EVO_AUTH_*` names of the config and not the webhook ones, so add those yourself.
 
 On a service, put the variables in a file only root can read, `/etc/evo-auth/evo-auth.env`, and let systemd load it (section 10). The signing key and the public key set are JSON, so wrap each of those two values in single quotes there. A systemd environment file strips unquoted double quotes:
 
 ```
 EVO_AUTH_SECRET=<from .env.local>
 EVO_AUTH_PASSWORD_PEPPER=<from .env.local, while passwords are on>
+EVO_AUTH_SECOND_FACTOR_KEY=<from .env.local, while two-step sign-in is on>
 EVO_AUTH_SIGNING_KEY='<from .env.local>'
 EVO_AUTH_PUBLIC_KEYS='<from .env.local>'
 EVO_AUTH_GITHUB_CLIENT_ID=<from the provider>
@@ -379,7 +381,7 @@ evo-auth-server migrate
 
 Before it changes anything it copies the file beside itself, named `<file>.pre-v<N>-<timestamp>.bak`, where `N` is the version the file had and the timestamp is UTC to the second, for example `auth.db.pre-v1-20261113T104512Z.bak`. A name already taken gets `-2`, `-3` and so on, and no existing file is replaced. All the steps then run in one transaction, so a step that fails leaves the file at its old version and the copy in place. It prints one line, either that the file is already current or the version it moved from and to and the copy's name. A file already at the current version is left alone.
 
-This release reads schema version 5. Version 4 adds the table of email challenges (the codes and links being waited for) and version 5 the table of passwords, so a file from before email sign-in is migrated by the first start or `evo-auth-server migrate` of a release with them. The steps are on [Upgrading](upgrading.md#the-standalone-servers-sqlite-file).
+This release reads schema version 7. Version 4 adds the table of email challenges (the codes and links being waited for), version 5 the table of passwords, version 6 the table of second factors (authenticator secrets, sealed, and backup code hashes) and version 7 the table of pending sign-ins (the step between a first factor and a second step), so a file from before them is migrated by the first start or `evo-auth-server migrate` of a release with them. The steps are on [Upgrading](upgrading.md#the-standalone-servers-sqlite-file).
 
 A file a **newer** release wrote is refused, naming both versions, and nothing is changed: install the release that wrote it, or restore a backup. Run `migrate` with the server stopped: a migration that cannot get the file because another connection holds it is refused, with the file unchanged.
 
@@ -525,7 +527,7 @@ sudo systemd-run --quiet --wait --pipe --collect -p User=evo-auth -p WorkingDire
   /opt/node-26/bin/node /opt/evo-auth/node_modules/@evo-auth/server/dist/cli/bin.js check
 ```
 
-Its report lists the options file, the database file with its schema version beside the version this release reads, the runner lease (free, or held until a time), each webhook endpoint's URL and the event types it receives, and each secret by variable name as present, never by value. Each problem is a line starting `PROBLEM:`, and the last line says `Everything the server needs is in place.` or how many problems it found.
+Its report lists the options file, the database file with its schema version beside the version this release reads, the runner lease (free, or held until a time), each webhook endpoint's URL and the event types it receives, and each secret by variable name as present, never by value. Each problem is a line starting `PROBLEM:`, and the last line says `Everything the server needs is in place.` or how many problems it found. A line starting `WARNING:` is not a problem. While `secondFactor.enabled` is off and users still have a confirmed second factor, `check` prints one with their count, saying those factors are not being enforced, and still exits `0` (see [Two-step sign-in](second-factor.md#switch-it-on)).
 
 ## 11. Logs
 
@@ -538,6 +540,8 @@ The server writes core's line format: `[evo-auth] <event>`, or `[evo-auth] <even
 | `job.cleanup_batch.failed` | A batch of the deletion chain failed. |
 | `job.sweep_rate_limits.failed`, `job.sweep_auth_events.failed`, `job.sweep_sessions.failed`, `job.sweep_auth_codes.failed` | An expired-row sweep failed. |
 | `job.sweep_email_challenges.failed` | A sweep of expired email challenges failed. |
+| `job.sweep_second_factors.failed` | A sweep of authenticator secrets that were never confirmed failed. |
+| `job.sweep_signin_challenges.failed` | A sweep of expired pending sign-ins failed. |
 | `job.send_email_challenge.failed` | The email job failed before it saved the hashes of a code or link, so it runs again. A failed send is not this event: it is core's `email.send_failed`, and is not retried. |
 | `job.unknown.failed` | A stored job names an operation the runner does not know. |
 | `webhook.attempt_failed` | One delivery attempt was not answered with a `2xx`; another follows. |
@@ -564,6 +568,7 @@ Every command, its options, a user id that starts with a hyphen and the exit cod
 
 - `start`, `migrate` and `backup <dest>` are sections 4, 8 and 9. `check` is section 10.
 - `users ban|unban|delete <id>` work while the server runs and while it is stopped, and need no secret. A ban writes its `user.updated` delivery rows, and the app's `hooks` run.
+- `users second-factor remove <id>` removes a user's second factor and ends their sessions, for someone locked out; it needs no secret either (see [Two-step sign-in](second-factor.md#recovery)).
 - `webhooks failed` and `webhooks redeliver <id>` are section 6.
 - The commands that write (`users`, `webhooks redeliver`) create their delivery rows and never send them: the running server does. Only `start` takes the lease or runs jobs, so the clean-up of a deleted user waits for a running server.
 

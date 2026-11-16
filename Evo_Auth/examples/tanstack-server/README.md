@@ -39,7 +39,7 @@ You need Node 26.3 or later and pnpm 10.
 
    ```
    pnpm exec evo-auth keys generate --file .env.server.local
-   node -e "const r = (n) => require('node:crypto').randomBytes(n); require('node:fs').appendFileSync('.env.server.local', 'EVO_AUTH_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_PROXY_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_WEBHOOK_APP_SECRET=whsec_' + r(32).toString('base64') + '\nEVO_AUTH_PASSWORD_PEPPER=' + r(32).toString('base64url') + '\n')"
+   node -e "const r = (n) => require('node:crypto').randomBytes(n); require('node:fs').appendFileSync('.env.server.local', 'EVO_AUTH_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_PROXY_SECRET=' + r(32).toString('base64url') + '\nEVO_AUTH_WEBHOOK_APP_SECRET=whsec_' + r(32).toString('base64') + '\nEVO_AUTH_PASSWORD_PEPPER=' + r(32).toString('base64url') + '\nEVO_AUTH_SECOND_FACTOR_KEY=' + r(32).toString('base64url') + '\n')"
    ```
 
    Then open `.env.server.local` and add the GitHub app's two values:

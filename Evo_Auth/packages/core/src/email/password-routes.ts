@@ -462,7 +462,7 @@ async function ownAddress(run: PasswordRun, caller: Caller): Promise<string | nu
  * with none, against the dummy hash. A right password that is not turned off stamps the session through the reverify
  * family (reverifyWithPassword): 200 { done: true, accessToken, expiresAt } with the rotation's cookies, the token
  * carrying the new vat (reverified.ts; a refresh cookie of the caller's own session is checked after the body, 401
- * invalid_refresh without one). A user with a second factor is refused there (ARC-0120). Anything else, a turned-off password included, makes the one
+ * invalid_refresh without one). While secondFactor.enabled is on, a user with a second factor is refused there (ARC-0120). Anything else, a turned-off password included, makes the one
  * storage operation of a refused sign-in, recordPasswordFailure, which counts toward the 100 for a wrong one, and answers
  * the generic 400 invalid_request with reason invalid_credentials.
  */
@@ -537,7 +537,7 @@ async function reverifyCode(run: PasswordRun, request: Request): Promise<Respons
  * generic 400 invalid_request), then reverifyWithCode, which takes only a reverify challenge this very session started
  * and stamps the session through the reverify family: 200 { done: true, accessToken, expiresAt } with the rotation's
  * cookies and the email cookie cleared (reverified.ts; 401 invalid_refresh without a refresh cookie of the caller's own
- * session, checked before the code). A user with a second factor is refused (ARC-0120). Every failure of
+ * session, checked before the code). While secondFactor.enabled is on, a user with a second factor is refused (ARC-0120). Every failure of
  * the code, a sign-in challenge's included, is the generic refusal; nobody is signed in.
  */
 async function reverifyVerify(run: PasswordRun, request: Request): Promise<Response> {

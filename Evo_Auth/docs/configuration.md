@@ -60,6 +60,7 @@ Everything the auth endpoints answer is under `basePath`, matched exactly: no tr
 | `POST {basePath}/account/delete` | Deletes the account after a recent confirmation with the provider. |
 | `GET {basePath}/.well-known/jwks.json` | The public keys. |
 | `POST {basePath}/email/...` | Sign-in by an emailed code or link, sign-up, password sign-in, reset, and changing a password or address. Each route exists only while the setting that adds it is on: see [Email](email.md#signing-in-by-code-or-link) and [Email and password](email-password.md#the-routes). |
+| `{basePath}/second-factor/...`, `{basePath}/signin/second-factor/...` | Two-step sign-in: set-up, backup codes, turning it off, confirming identity with a code, and the second step at sign-in. They exist only while `secondFactor.enabled` is on: see [Two-step sign-in](second-factor.md#the-routes). |
 
 `HEAD` and `OPTIONS` are not in any entry: there is no CORS, so they answer 405 with an `Allow` header. The JWKS body is fixed when `createAuth` runs, so a key past its `removeAfter` stays published until a host that builds `createAuth` once restarts.
 
@@ -82,15 +83,19 @@ To make yourself an admin:
 
 3. Your requests to the admin routes now pass the admin check, and a page that mounts `AdminPanel` shows you the users. Anyone else still gets 404, and the page shows them only "Not available".
 
-Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or revoke the sessions of another listed admin, or their own. The routes are described in [Server API](server-api.md#the-admin-routes) and their protections in the [security model](security-model.md#the-admin-routes).
+Removing an admin also needs a deploy, and an admin cannot ban, unban, delete or revoke the sessions of another listed admin, or their own. With `secondFactor.enabled` on, an admin can also remove a user's second factor, for someone locked out ([Two-step sign-in](second-factor.md#recovery)). The routes are described in [Server API](server-api.md#the-admin-routes) and their protections in the [security model](security-model.md#the-admin-routes).
 
 ## `publicConfig`
 
-`publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset), and, only while `emailAuth.password` is true, a twelfth, `password`: `{ minLength, breachCheck }` as configured, so the password field can say how long a password must be and whether it is checked for data breaches. Without it the screens use 15 and show no breach line. Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
+`publicConfig(config)` gives the browser exactly eleven fields: `basePath`, `signInUrl`, `afterSignOutUrl`, `uatCookieName`, `loopGuardParam`, `providers` (`id`, `label` and the tile picture when there is one), `passkeys`, `organizations`, `emailAuth`, `emailDelivery` and `appName` (`null` while it is unset), and two more that appear only while their setting is on. While `emailAuth.password` is true, `password`: `{ minLength, breachCheck }` as configured, so the password field can say how long a password must be and whether it is checked for data breaches; without it the screens use 15 and show no breach line. While `secondFactor.enabled` is true, `secondFactor`: `{ enabled, required }`; an absent member means two-step sign-in is off. Call it on the server and pass the result to `AuthProvider` as data. It refuses a config `validateConfig` did not return.
 
 ## Email and passwords
 
 Signing in by an emailed code or link, and by a password, is off until you turn it on. `email.sender` is the function that delivers every email Evo Auth writes, and the four `emailAuth` booleans (`code`, `link`, `signUp` and `password`) all default to `false`. Any that is on needs `email.sender`, and `password` also needs the `EVO_AUTH_PASSWORD_PEPPER` variable. `password.minLength` and `password.breachCheck` set the password rules. The guides are [Email](email.md) and [Email and password](email-password.md); every setting's type and limits are on the [reference](reference/configuration.md#email).
+
+## Two-step sign-in
+
+`secondFactor` has two booleans, both `false` by default. `secondFactor.enabled` lets users turn on a second step for themselves: an authenticator app's 6-digit code, with ten backup codes. `secondFactor.required` makes every user have one, and `validateConfig` refuses it without `enabled`. While `enabled` is on, `createAuth` refuses to start without `EVO_AUTH_SECOND_FACTOR_KEY`. That variable is its own, not derived from `EVO_AUTH_SECRET`, and replacing it means every user sets up their authenticator again. `evo-auth init` writes it, and `evo-auth check` and `evo-auth-server check` report it by name (see [The command line](command-line.md)). The second step follows every first factor except a passkey. [Two-step sign-in](second-factor.md) has the rest.
 
 ## Providers
 

@@ -34,6 +34,11 @@ export const authConfig = validateConfig({
   // EVO_AUTH_SECRET; the auth side refuses to start without it.
   emailAuth: { password: true, code: true, link: true, signUp: true },
   password: { breachCheck: passwordBreachCheck },
+  // Two-step sign-in: a signed-in user turns it on from Profile with an authenticator app, and signing in then asks for
+  // a code from it, a backup code or a passkey after the password, the emailed code or the provider. Not required, so
+  // a user who has not turned it on signs in as before. The authenticator secrets are sealed under
+  // EVO_AUTH_SECOND_FACTOR_KEY; the auth side refuses to start without it.
+  secondFactor: { enabled: true },
   // The admins: user ids, one per person who may open the admin page (/admin). Empty, the admin routes do not exist and
   // the page shows "Not available". To add yourself, sign in, open Profile, copy the id under your name, put it in this
   // list as a string, and deploy.

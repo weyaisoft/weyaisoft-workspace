@@ -6,7 +6,7 @@
 // them.
 
 import { type HeldToken, decodeAccessToken } from "./token.js";
-import type { PublicConfig, PublicEmailAuth, PublicOrganizations, PublicPassword, PublicProvider, PublicProviderIcon, PublicRole } from "./types.js";
+import type { PublicConfig, PublicEmailAuth, PublicOrganizations, PublicPassword, PublicProvider, PublicProviderIcon, PublicRole, PublicSecondFactor } from "./types.js";
 
 const BASE_PATH = /^(\/[A-Za-z0-9._~-]+)+$/;
 const ROLE_KEY = /^[a-z][a-z0-9_-]{0,31}$/;
@@ -121,6 +121,8 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   // An older server sends no appName field, and a server without the setting sends null: both read as unset.
   const appName = value.appName;
   if (appName !== undefined && appName !== null && !isAppName(appName)) refuse("appName", "must be null or text of 1 to 64 characters with no control character");
+  // Sent only while two-step sign-in is on; absent reads as off (ARC-0123).
+  const secondFactor = checkSecondFactor(value.secondFactor);
   return Object.freeze({
     basePath,
     signInUrl,
@@ -134,6 +136,7 @@ export function checkPublicConfig(value: unknown): PublicConfig {
     ...(password === undefined ? {} : { password }),
     emailDelivery: emailDelivery === true,
     appName: appName ?? null,
+    ...(secondFactor === undefined ? {} : { secondFactor }),
   });
 }
 
@@ -165,6 +168,21 @@ function checkPassword(value: unknown): PublicPassword | undefined {
   if (typeof minLength !== "number" || !Number.isInteger(minLength) || minLength < 8 || minLength > 128) refuse("password.minLength", "must be a whole number from 8 to 128");
   if (typeof breachCheck !== "boolean") refuse("password.breachCheck", "must be true or false");
   return Object.freeze({ minLength, breachCheck });
+}
+
+/**
+ * publicConfig.secondFactor: { enabled, required }, each true or false. The server sends it only while enabled is true;
+ * absent, or enabled false, reads as off and is left out of the copy. required without enabled is refused, as core's
+ * validator refuses it. Members a newer server adds are ignored, as elsewhere.
+ */
+function checkSecondFactor(value: unknown): PublicSecondFactor | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value)) refuse("secondFactor", "must be an object { enabled, required }");
+  const { enabled, required } = value;
+  if (typeof enabled !== "boolean") refuse("secondFactor.enabled", "must be true or false");
+  if (typeof required !== "boolean") refuse("secondFactor.required", "must be true or false");
+  if (required && !enabled) refuse("secondFactor.required", "must be false while secondFactor.enabled is false");
+  return enabled ? Object.freeze({ enabled: true, required }) : undefined;
 }
 
 const ORGANIZATIONS_OFF: PublicOrganizations = Object.freeze({ enabled: false, roles: Object.freeze([]) });

@@ -29,6 +29,7 @@ import { requestEmailSignIn, verifyEmailCode, verifyEmailLink } from "../email/a
 import { formatMessage, useLocalization } from "../localization/index.js";
 import { searchWithoutMarker } from "../provider/browser.js";
 import { EmailIcon } from "./emailIcons.js";
+import { useSecondStepHandoff } from "./stepHandoff.js";
 import { Icon } from "./icons.js";
 
 /** The query parameter a sign-in link carries its token in. */
@@ -75,14 +76,16 @@ export function withAddress(template: string, address: string): ReactNode {
 interface CardFrameProps {
   readonly titleId: string;
   readonly landing?: boolean;
+  /** The wider card of two-step set-up and the backup codes. */
+  readonly wide?: boolean;
   readonly children: ReactNode;
 }
 
-export function CardFrame({ titleId, landing, children }: CardFrameProps): ReactNode {
+export function CardFrame({ titleId, landing, wide, children }: CardFrameProps): ReactNode {
   const part = usePartClass();
   const rootRef = useVariablesRef();
   return (
-    <div ref={rootRef} className={`${ROOT_CLASS} ${part("card")}`} role="group" aria-labelledby={titleId} data-evo-landing={landing === true ? "" : undefined}>
+    <div ref={rootRef} className={`${ROOT_CLASS} ${part("card")}`} role="group" aria-labelledby={titleId} data-evo-landing={landing === true ? "" : undefined} data-evo-wide={wide === true ? "" : undefined}>
       {children}
     </div>
   );
@@ -218,6 +221,7 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
   const [resending, setResending] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const tries = useRef(0);
+  const handoff = useSecondStepHandoff();
   const dead = phase === "void" || phase === "expired";
   const checking = phase === "checking";
 
@@ -245,6 +249,12 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
     setRefusal(null);
     const result = await verifyEmailCode(basePath, digits);
     if (!mounted.current) return;
+    if (result.ok && result.secondFactor !== undefined) {
+      setDigits("");
+      forgetAddress();
+      handoff(result.secondFactor);
+      return;
+    }
     if (result.ok) {
       // The button keeps waiting until the browser leaves.
       finish(back);
@@ -430,6 +440,7 @@ export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted,
   const [refusal, setRefusal] = useState<string | null>(null);
   const [address] = useState(recalledAddress);
   const [host] = useState(() => window.location.hostname);
+  const handoff = useSecondStepHandoff();
   const site = appName ?? host;
 
   const press = async (): Promise<void> => {
@@ -438,6 +449,11 @@ export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted,
     setRefusal(null);
     const result = await verifyEmailLink(basePath, token);
     if (!mounted.current) return;
+    if (result.ok && result.secondFactor !== undefined) {
+      forgetAddress();
+      handoff(result.secondFactor);
+      return;
+    }
     if (result.ok) {
       // The button keeps waiting until the browser leaves.
       finish(back);

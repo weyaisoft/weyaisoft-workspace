@@ -35,6 +35,11 @@
 // (passkeysSection.tsx). For every confirmed action alike (deleting, connecting, disconnecting, adding or removing a
 // passkey), a reverification_required answer offers "Use a passkey" beside the provider when the user has a passkey
 // this browser can use; the passkey confirms in place and the action is sent again. Without one, nothing changes.
+//
+// Two-step sign-in (ARC-0123, REQ-0190): while publicConfig's secondFactor member says enabled, the profile shows its
+// "Two-step sign-in" section (twoStepSection.tsx) after Passkeys. For a person with an authenticator, every
+// confirmation of identity in the profile offers a passkey, the authenticator code and a backup code, and nothing else
+// (review 16 section 8).
 
 import { type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 
@@ -48,12 +53,13 @@ import { useAuthContext } from "../provider/index.js";
 import { EmailSection, NameSection, PasswordSection, type SectionShared } from "./accountSections.js";
 import { Avatar } from "./avatar.js";
 import { Dialog } from "./dialog.js";
-import { type IdentityMethods, confirmsInPlace, useIdentityConfirm } from "./identityConfirm.js";
+import { confirmsInPlace, identityMethods, useIdentityConfirm } from "./identityConfirm.js";
 import { ProfileHostContext } from "./host.js";
 import { Icon, ProviderTile } from "./icons.js";
 import { useIdentity } from "./identity.js";
 import { EMAIL_PROVIDER } from "../email/address.js";
 import { PasskeysSection, type PasskeysSectionProps } from "./passkeysSection.js";
+import { TwoStepSection } from "./twoStepSection.js";
 import { type ProfileAction, connectPath, forgetPending, isProfileMarker, readMarkers, readProfileReturn, rememberProfileAction } from "./reverify.js";
 import { PROFILE_PENDING_KEY, removeMarkers, returnPathWith, reverifyProvider, reverifyUrl } from "./reverify.js";
 import { Moment } from "./time.js";
@@ -219,6 +225,9 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const [passwordReturn, setPasswordReturn] = useState(false);
   const clearEmailReturn = useCallback(() => setEmailReturn(null), []);
   const clearPasswordReturn = useCallback(() => setPasswordReturn(false), []);
+  // Two-step set-up the profile came back to from the provider: its section opens it.
+  const [twoStepReturn, setTwoStepReturn] = useState(false);
+  const clearTwoStepReturn = useCallback(() => setTwoStepReturn(false), []);
   // A passkey is a way to sign in like an account: an account can be disconnected while another way remains.
   const passkeyCount = publicConfig.passkeys ? passkeys.passkeys.length : 0;
 
@@ -260,6 +269,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
       setEmailReturn(back.kind);
     } else if (back?.kind === "password-change") {
       setPasswordReturn(true);
+    } else if (back?.kind === "two-step-setup") {
+      setTwoStepReturn(true);
     } else if (back !== null) setAwaiting(back);
   }, [mayReturn, inMenu, hostReturned, userId]);
 
@@ -288,15 +299,18 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
 
   // What the person can confirm it is them with (review 15 section 5): a passkey this browser can use, their password
   // unless it is turned off, their provider, a code sent to their address. The address is the email account's login.
+  // With an authenticator: a passkey, the authenticator code and a backup code only (review 16 section 8).
   const emailAccount = accounts?.find((account) => account.provider === EMAIL_PROVIDER);
   const emailRoutes = emailAuth.code || emailAuth.link || emailAuth.password;
   const reverifyIdEarly = reverifyProvider(accounts, publicConfig);
-  const methods: IdentityMethods = {
+  const methods = identityMethods({
+    accounts,
+    // A leftover factor restricts nothing while two-step sign-in is off (review 16 section 17 point 13).
+    authenticator: publicConfig.secondFactor?.enabled === true && userResult.user?.secondFactor?.authenticator === true,
     passkey: passkeyOffered,
-    password: emailAuth.password && emailAccount?.passwordSet === true && emailAccount.passwordDisabled !== true ? emailAccount.login : null,
+    emailAuth,
     provider: reverifyIdEarly === null ? null : { label: labelOf(reverifyIdEarly), index: placeOf(reverifyIdEarly) },
-    code: emailRoutes && emailAccount !== undefined ? emailAccount.login : null,
-  };
+  });
   // The confirmation inside the delete and the account dialogs; each ends by sending its action again.
   const deleteRetry = useRef<() => void>(() => undefined);
   const deleteProvider = useRef<() => void>(() => undefined);
@@ -714,6 +728,33 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
           getToken={getToken}
           basePath={basePath}
           onRemoved={sessions.reload}
+        />
+      ) : null}
+
+      {publicConfig.secondFactor?.enabled === true ? (
+        <TwoStepSection
+          secondFactor={user.secondFactor}
+          required={publicConfig.secondFactor.required}
+          hasPasskey={publicConfig.passkeys && passkeys.passkeys.length > 0}
+          methods={methods}
+          reverifyWithPasskey={passkeys.reverify}
+          provider={methods.provider}
+          getToken={tokenForThisUser}
+          basePath={basePath}
+          appName={publicConfig.appName}
+          account={emailAccount?.login ?? user.name}
+          returned={twoStepReturn}
+          onReturnSeen={clearTwoStepReturn}
+          startProviderReverification={(pending) => {
+            const url = reverifyFor(pending);
+            if (url === null) return false;
+            navigation.assign(url);
+            return true;
+          }}
+          onChanged={() => {
+            userResult.reload();
+            sessions.reload();
+          }}
         />
       ) : null}
 
