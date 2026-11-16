@@ -56,6 +56,24 @@
     ratio = {dpr: dpr, query: window.matchMedia("(resolution: " + dpr + "dppx)")};
     ratio.query.addEventListener("change", redraw);
   }
+  // Drawing replaces the page's elements, so a panel scrolled down (Settings, Services, Cameras, Screens, Layout, a long
+  // menu) went back to its top at every redraw, and a second click at the same spot hit another row. Each scrolled
+  // element is found again by the node it belongs to and its class, and keeps its scroll.
+  function scrollKey(el) { var n = el.closest("[data-node]"); return (n ? n.dataset.node : "") + "|" + el.className; }
+  function scrolls() {
+    var out = {};
+    hud.querySelectorAll("*").forEach(function (el) {
+      if (el.scrollTop || el.scrollLeft) out[scrollKey(el)] = [el.scrollTop, el.scrollLeft];
+    });
+    return out;
+  }
+  function rescroll(kept) {
+    if (!Object.keys(kept).length) return;
+    hud.querySelectorAll("*").forEach(function (el) {
+      var at = kept[scrollKey(el)];
+      if (at) { el.scrollTop = at[0]; el.scrollLeft = at[1]; delete kept[scrollKey(el)]; }
+    });
+  }
   function redraw() {
     if (!model) return;
     watchRatio();
@@ -70,6 +88,7 @@
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
     var keep = typing && typing.isConnected && typing.dataset.fid
       ? {fid: typing.dataset.fid, a: typing.selectionStart, b: typing.selectionEnd} : null;
+    var scrolled = scrolls();
     redrawing = true;
     var out;
     try { out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})); } finally { redrawing = false; }
@@ -85,8 +104,14 @@
     }
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
     if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
-    if (f && f.max) { dock.style.setProperty("max-width", f.max.width + "px"); dock.style.setProperty("max-height", f.max.height + "px"); }
+    // Never taller than the room its placement leaves it (frame.room): a panel holding more scrolls instead of being
+    // pushed up over the dock it sits under (the Screens panel with three screens covered Control's keys).
+    if (f && f.max) {
+      dock.style.setProperty("max-width", f.max.width + "px");
+      dock.style.setProperty("max-height", (f.room ? Math.min(f.max.height, f.room) : f.max.height) + "px");
+    }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
+    rescroll(scrolled);
     var dpr = window.devicePixelRatio || 1;
     // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
     // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
@@ -128,7 +153,19 @@
   // An image in the drawing (the attention panel's media) has loaded: draw again so the window fits it.
   window.addEventListener("synapse-relayout", function () { if (model) redraw(); });
 
+  // Where the pointer last was on the screen. Showing a tooltip grows the window and redraws the dock, so for a moment
+  // the dock sits elsewhere under a pointer that has not moved; the page then gets pointerover and pointerleave events
+  // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
+  // back over and over while the pointer rested on a key (the owner, 16 November 2026).
+  var pointerAt = null;
+  function stillPointer(e) {
+    var same = pointerAt !== null && pointerAt.x === e.screenX && pointerAt.y === e.screenY;
+    pointerAt = {x: e.screenX, y: e.screenY};
+    return same;
+  }
+  hud.addEventListener("pointermove", function (e) { pointerAt = {x: e.screenX, y: e.screenY}; });
   hud.addEventListener("pointerover", function (e) {
+    if (stillPointer(e)) return;
     var k = e.target.closest(".key");
     // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop
     // and replace the key under every click (seen in the VM: real clicks lost while the pointer rested on a button).
@@ -141,7 +178,8 @@
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
     hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
   });
-  hud.addEventListener("pointerleave", function () {
+  hud.addEventListener("pointerleave", function (e) {
+    if (stillPointer(e)) return;
     clearTimeout(hoverTimer);
     if (local.tooltip) { local.tooltip = null; redraw(); }
   });
@@ -204,10 +242,13 @@
     }
     var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
     if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
-    // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which.
+    // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which. A
+    // screen's switch on the Screens panel says the same of its card, and the value it turns to.
     var act = e.target.closest("[data-act]");
     if (act) {
-      post(how(e, {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act}));
+      var pm = {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act};
+      if (act.dataset.value !== undefined) pm.value = JSON.parse(act.dataset.value);
+      post(how(e, pm));
       return;
     }
     // The attention panel: Show an item, Back, one of its answers or Dismiss, naming the item and answer it drew there;

@@ -87,7 +87,7 @@
       "b-tip-fill": {
         "mix": [
           "paper",
-          96
+          100
         ]
       },
       "b-tip-radius": 0.6,

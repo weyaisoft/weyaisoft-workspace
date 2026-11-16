@@ -417,6 +417,40 @@
     return c;
   }
 
+  // ---- the screen list (the Screens panel): Synapse_Overlay's menu panel groups (control.py _screens, cog _field) from
+  // the window host's lines (view values): one card per screen titled with its name, a row per switch it has (its label
+  // and switch, its help under it). A card open or shut is the page's own (view.camera_ui, by list node), never sent;
+  // a switch's click says its card (place and name), its field and the value it turns to.
+
+  function screenList(ctx, n) {
+    var f = n.fields, v = ctx.view.values[n.id] || {}, lines = v.lines || {}, cards = lines.cards || [];
+    var o = style(ctx, "screen_list").options, ui = (ctx.view.camera_ui || {})[n.id] || {};
+    var c = el("div", "scl"); c.setAttribute("role", "group"); c.setAttribute("aria-label", n.label);
+    if (v.notice) { var nt = el("p", "sc-notice", v.notice); nt.setAttribute("role", "alert"); c.appendChild(nt); }
+    if (!cards.length) { c.appendChild(el("p", "sc-empty", lines.empty || f.empty)); return c; }
+    cards.forEach(function (card, i) {
+      var key = "screen-" + i, open = ui[key] !== false, box = el("section", "sc-card"), h = el("button", "sc-head");
+      h.type = "button"; h.dataset.cfold = key; h.setAttribute("aria-expanded", String(open));
+      h.appendChild(el("span", "sc-fold", open ? o.fold_open : o.fold_shut));
+      h.appendChild(el("span", "t", card.name));
+      box.appendChild(h);
+      var body = el("div", "sc-body"); body.hidden = !open;
+      card.switches.forEach(function (s) {
+        var row = el("div", "sc-row"), head = el("div", "sc-line");
+        head.appendChild(el("span", "sc-label", s.label));
+        var t = switchEl(s.label, s.on);
+        t.dataset.act = s.field; t.dataset.row = i; t.dataset.label = card.name; t.dataset.value = JSON.stringify(!s.on);
+        head.appendChild(t);
+        row.appendChild(head);
+        if (s.help) row.appendChild(el("div", "sc-help", s.help));
+        body.appendChild(row);
+      });
+      box.appendChild(body);
+      c.appendChild(box);
+    });
+    return c;
+  }
+
   // ---- a camera window's picture (Synapse_Overlay panel.html cameraBlock, camFit): the stream fills the window edge to
   // edge on black at the stream's shape, as big as its share of the screen allows; without a stream, why not. Its Start
   // or Stop goes in the window's title bar. A picture is kept across draws (by its address), so drawing again never
@@ -1116,7 +1150,7 @@
 
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
-                camera_list: cameraList, camera_view: cameraView, attention: attention,
+                camera_list: cameraList, camera_view: cameraView, screen_list: screenList, attention: attention,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
                 settings: settings, layouts: layoutList, monitor: monitor};
 

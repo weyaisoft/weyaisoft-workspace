@@ -50,6 +50,12 @@ and a refusal shows at the top of the panel ("Not done: ..."). A camera window (
 per camera) shows its camera's picture from the tool server's port and its Start or Stop in its title bar; its x ends
 it, as Close does.
 
+The Screens panel (a screen list) is drawn from the screens' lines (core/screens/screens.py, as Synapse_Overlay's
+control.py _screens): one card per screen with its switches. A click on a switch names the card it was drawn on (its
+place and the screen's name) and the switch; it runs only if that card is still there with that name (else "the list
+changed; try again") and drew that switch (else "<field> is not set here"), with the value the switch showed turned
+over; a refusal shows at the top of the panel ("Not done: ...").
+
 A run of the owner's own that a rule asks him about first (Disable and Restart on the Services panel) waits on the ask;
 his Approve makes it go on with the grant (Behaviours.resume) and his Refuse cancels it. An ask that carries its own
 words (the capability's: what Synapse will do) shows them in place of the surface's own lines.
@@ -99,6 +105,7 @@ ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
 APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
 DRAG_STEP_S = 0.015
+REDRAW_S, REDRAW_MANY, REDRAW_LOG_S = 2.0, 5, 10.0  # A dock drawn more than 5 times in 2 s is logged, once per 10 s.
 DRAG_LIMIT_S = 120
 FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
@@ -203,6 +210,8 @@ class Window:
         self.sent = None  # The model JSON last handed to the page.
         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
         self.model = None  # The model last handed to the page.
+        self.changed = None  # What that model changed from the one before (note_drawn).
+        self.draws, self.redraw_logged = [], -REDRAW_LOG_S  # The page's recent draws (monotonic s, seq) and last log.
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px), with its edit-mode title bar if it shows.
         self.seen = None  # The dock's own place at the last fit: its rect without that title bar (place.with_bar).
@@ -253,11 +262,30 @@ class Window:
             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
 
+    def note_drawn(self, seq, now=time.monotonic):
+        """The page drew. A dock drawn more than REDRAW_MANY times in REDRAW_S is logged (at most once per REDRAW_LOG_S):
+        how many draws were new models from the host and how many the page made itself, and what changed in the
+        model, so a dock that keeps redrawing on the owner's PC says why (16 November 2026: tooltips came and went while
+        the pointer rested on a key, which a VM did not show)."""
+        t = now()
+        self.draws = [d for d in self.draws if t - d[0] <= REDRAW_S] + [(t, seq)]
+        if len(self.draws) <= REDRAW_MANY or t - self.redraw_logged < REDRAW_LOG_S:
+            return
+        self.redraw_logged = t
+        models = len({s for _, s in self.draws})
+        self.host.log(f"{self.node_id}: drawn {len(self.draws)} times in {REDRAW_S:g} s ({models} models from the host, "
+                      f"{len(self.draws) - models} redraws of its own); last change: {self.changed or 'none'}")
+
     def draw(self, model):
         text = json.dumps(model, ensure_ascii=False, separators=(",", ":"))
         with self.lock:
             if text == self.sent:
                 return False
+            before = self.model or {}
+            self.changed = ", ".join(sorted(  # What this model changes, for note_drawn: its top keys and view keys.
+                [k for k in set(model) | set(before) if k != "view" and model.get(k) != before.get(k)] +
+                ["view." + k for k in set(model.get("view") or {}) | set(before.get("view") or {})
+                 if (model.get("view") or {}).get(k) != (before.get("view") or {}).get(k)]))
             self.sent, self.model = text, model
             self.seq += 1
             seq = self.seq
@@ -408,10 +436,11 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None, attention=None, wall=time.time):
+                 runner=None, cameras=None, screens=None, attention=None, wall=time.time):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
+        self.screens = screens  # the owner's screens (screens.Screens): the screen lists' cards.
         self.attention = attention  # The attention items (core/attention.py): the bell and the attention panel.
         self.wall = wall  # The PC's clock, for quiet hours, item times and the bell's timers.
         self.attn_ui = {}  # attention list id -> {"selected": item id or None, "notice": text or None}
@@ -453,6 +482,8 @@ class Host:
         self.view.listeners.append(self._view_changed)
         if cameras is not None:
             cameras.listeners.append(self.dirty.set)  # The list, the pick, a window or a running camera changed.
+        if screens is not None:
+            screens.listeners.append(self.dirty.set)  # A screen came or went, or the screens list changed.
         if runner is not None:
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
@@ -993,6 +1024,9 @@ class Host:
             for n in self.store.nodes("camera_view"):
                 if n["parent_id"] == window_key(n["fields"]["camera"]):  # A camera's window (not the template's).
                     values[n["id"]] = self.cameras.window_view(n)
+        if self.screens is not None:
+            for n in self.store.nodes("screen_list"):
+                values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
         out = {"edit": self.view.edit, "states": states, "values": values}
         if self.attention is not None:
             bell = self.bell or self.update_bell()
@@ -1285,6 +1319,7 @@ class Host:
                 if all(isinstance(message.get(k), (int, float)) for k in ("x", "y", "width", "height",
                                                                         "dock_width", "dock_height")):
                     window.drawn = message
+                    window.note_drawn(message.get("seq"))
                     self.fit(window, message)
                     if window.ask:
                         self.ask_seen(window, message)
@@ -1322,6 +1357,8 @@ class Host:
                         self.camera_act(window, node, message)
                     elif node and node["kind"] == "camera_view":
                         self.camera_window_act(window, node, message)
+                    elif node and node["kind"] == "screen_list" and self.screens is not None:
+                        self.screen_act(window, node, message)
                     elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
@@ -1462,6 +1499,35 @@ class Host:
         self.log(f"{window.node_id}: {act}: {run.get('state')} {run.get('error') or ''}".rstrip())
         self.dirty.set()
 
+    def screen_act(self, window, node, message):
+        """the owner's click on a switch of a Screens panel card (Synapse_Overlay control.py click, op set on screen.<n>):
+        the card must still be the one drawn at that place with that screen's name, and must have drawn that switch;
+        then the list's behaviour sets it for that screen. A refusal, now or from the run, is the panel's notice."""
+        words = node["fields"]["words"]
+        self.notices.pop(node["id"], None)  # Each click in the panel clears its last refusal.
+        drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"]) or {}
+        cards = (drawn.get("lines") or {}).get("cards") or []
+        row, label, field, value = message.get("row"), message.get("label"), message.get("act"), message.get("value")
+        reason, run = None, None
+        if not (isinstance(row, int) and not isinstance(row, bool) and 0 <= row < len(cards)) \
+                or cards[row]["name"] != label:
+            reason = words["changed"]
+        elif field not in [s["field"] for s in cards[row]["switches"]]:
+            reason = fill(words["not_here"], field=str(field)[:48])
+        elif type(value) is not bool:
+            reason = words["not_bool"]
+        else:
+            run = self.behaviours.run(OWNER, node["fields"]["behaviour"],
+                                      given={"screen": label, "field": field, "on": value})
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+        if reason is not None:
+            self.notices[node["id"]] = fill(words["refused"], reason=reason)
+        done = (run or {}).get("result") or {}
+        self.log(f"{window.node_id}: {field} {label}: " + (f"refused: {reason}" if reason is not None else
+                                                            str(done.get("status") or run.get("state"))))
+        self.dirty.set()
+
     def notice_run(self, run):
         """A resumed run that failed (checked again on the owner's Approve): said on its service list."""
         node = self.store.get(run.get("element") or "") if run else None
@@ -1593,17 +1659,19 @@ class Host:
         work = place.work(settings.get("placement") or {}, monitors)
         px, py = win32.cursor()  # Moved on by his own movement only; the screen under it bounds the move.
         dx = dy = 0
+        top = work[1]  # The top of the work area it was let go on.
         nw, nh = d0[2], d0[3]
         lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
 
         def follow():
-            nonlocal dx, dy, nw, nh
+            nonlocal dx, dy, nw, nh, top
             cx, cy = self.clicks.moved()
             cx, cy = round(cx - sx), round(cy - sy)
             if what == "move":  # Never past the edge of the screen it is dragged on (Synapse_Overlay host.py drag).
                 under = place.monitor_at(px + cx, py + cy, monitors)
+                top = (under["work"] if under else work)[1]
                 nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], under["work"] if under else work)
                 dx, dy = nx - r0[0], ny - r0[1]
                 win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
@@ -1623,6 +1691,10 @@ class Host:
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
             placement = settings.get("placement") or {}
+            if row[1] > d0[1] and d0[1] + dy <= top:
+                # Let go with its title bar against the top of the screen: the bar has no room above, so its row is
+                # kept at the top and sits there once edit mode is off; in edit mode the bar pushes it down again.
+                row = [row[0], d0[1], row[2], row[3]]
             # Moved from its own place by the drag plus the row's drawn shift, so a beside dock's offsets carry it too.
             moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
                                   settings["keep"]["edge_parts"])

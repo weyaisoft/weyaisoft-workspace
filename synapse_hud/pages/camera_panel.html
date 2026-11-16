@@ -1,0 +1,13 @@
+<!doctype html>
+<!-- The TV's camera panel (Synapse_Overlay camera/page/panel.html): drawn by Synapse Screen over what the TV shows,
+     served at /camera/panel through adb reverse. camera_panel.js draws it from /camera/state in the theme in use; its x
+     (only where the PC says the screen is touch and not a TV) closes it until the screen's Camera switch changes. -->
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Camera</title>
+<link rel="stylesheet" href="/camera/panel.css">
+</head><body><div id="root"><header class="top"><span class="nm" id="name"></span>
+<button type="button" class="x" id="close" hidden>×</button></header>
+<div class="pic" id="pic"><img id="cam" alt=""><div class="msg" id="msg"></div></div></div>
+<script src="/camera/panel.js"></script></body></html>

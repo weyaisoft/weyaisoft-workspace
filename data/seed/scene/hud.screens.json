@@ -1,0 +1,42 @@
+{
+  "id": "hud.screens",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Screens",
+  "description": "The Screens panel (Synapse_Overlay's Screens menu): opened and shut by the Control dock's Screens button or its x; one card per phone, tablet or TV with a switch for each part it shows and its Full screen (none on a TV). It sits under the Control dock where the settings window does, stepped 6 x 32 px in from it as the overlay steps its menu panels (control.py STEP, Screens 6th).",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Screens"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": -192,
+      "offset_y": 192
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    },
+    "frame": {
+      "min_width": 200,
+      "max_height": 640,
+      "moves_any_time": true
+    }
+  },
+  "permissions": []
+}

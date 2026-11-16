@@ -1,0 +1,11 @@
+[
+  {"port": 5555, "serial": "R5CT22PLUS", "android_id": "a1b2c3d4e5f60001", "name": "Galaxy S22+", "model": "SM_S906B",
+   "features": ["android.hardware.camera", "android.hardware.camera.front", "android.hardware.touchscreen"],
+   "size": "1080x2340", "density": "420", "browser": true, "window": [380, 520], "x": 20},
+  {"port": 5556, "serial": "G0W0FIREHD", "android_id": "a1b2c3d4e5f60002", "name": "Fire Tablet", "model": "KFMAWI",
+   "features": ["android.hardware.camera", "android.hardware.camera.front", "android.hardware.touchscreen"],
+   "size": "1200x1920", "density": "240", "browser": true, "window": [560, 420], "x": 420},
+  {"port": 5557, "serial": "TVSTICK001", "android_id": "a1b2c3d4e5f60003", "name": "Living room TV", "model": "AFTKA",
+   "features": ["android.software.leanback", "android.hardware.type.television", "android.hardware.camera"],
+   "size": "1920x1080", "density": "320", "browser": false, "window": [480, 270], "x": 20}
+]

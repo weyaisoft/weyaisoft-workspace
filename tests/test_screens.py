@@ -1,0 +1,459 @@
+"""The Screens panel and the screens service (docs/reference/overlay-buttons/screens.md), ported from Synapse_Overlay's
+screens package and control.py: screens found over adb and given their row once, the panel's cards and switches (no
+Full screen on a TV), opening a screen's page once, Full screen through Synapse Screen, the page's state and taps, the
+agents' screens_list and screen_show_request, and the phones' and tablets' cameras. adb is a stand-in (the device
+boundary); the store, behaviours, permissions, tool server and window host are the real ones, on temp databases."""
+import hashlib
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from synapse_hud.core.behaviours import Behaviours, View
+from synapse_hud.core.cameras.cameras import Cameras
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import OWNER, Permissions
+from synapse_hud.core.screens import adb as adbm
+from synapse_hud.core.screens.app import APK, INFO
+from synapse_hud.core.screens.pages import ScreenPages
+from synapse_hud.core.screens.screens import ScreenError, Screens, capabilities
+from synapse_hud.core.store import Store
+from synapse_hud.core.themes import theme_in_use
+from synapse_hud.service.tools import Refused, Tools
+
+LIST = "hud.screens.list"
+PORT = 8850
+AGENT = "agent:test"
+PHONE_FEATURES = "feature:android.hardware.camera\nfeature:android.hardware.camera.front\n" \
+                 "feature:android.hardware.touchscreen\n"
+TV_FEATURES = "feature:android.software.leanback\nfeature:android.hardware.camera\n"
+
+
+class Device:
+    def __init__(self, serial, android_id, name, features, size, density="420", model="M1", browser=True):
+        self.serial, self.android_id, self.name, self.features = serial, android_id, name, features
+        self.size, self.density, self.model, self.browser = size, density, model, browser
+        self.power, self.app_version, self.appops = "Awake", None, False
+
+
+class FakeAdb:
+    """adb and the devices it reaches (the hardware boundary): answers each command as adb would; calls keep argv."""
+
+    def __init__(self):
+        self.transports = {}  # transport -> Device
+        self.calls = []
+
+    def run(self, argv, timeout, both=False):
+        args = list(argv[1:])
+        self.calls.append(args)
+        if args[:1] == ["devices"]:
+            return "List of devices attached\n" + "".join(
+                f"{t}\tdevice model:{d.model}\n" for t, d in self.transports.items())
+        if args[:1] == ["mdns"]:
+            return ""
+        if args[:1] == ["-s"]:
+            d, rest = self.transports.get(args[1]), args[2:]
+            if d is None:
+                return ""
+            if rest[:1] == ["install"]:
+                d.app_version = self.version
+                return "Performing Streamed Install\nSuccess\n"
+            if rest[:1] != ["shell"]:
+                return ""
+            cmd = rest[1:]
+            answers = {("getprop", "ro.serialno"): d.serial,
+                       ("settings", "get", "secure", "android_id"): d.android_id,
+                       ("pm", "list", "features"): d.features,
+                       ("wm", "size"): f"Physical size: {d.size}", ("wm", "density"): f"Physical density: {d.density}",
+                       ("settings", "get", "global", "device_name"): d.name,
+                       ("dumpsys", "power"): f"mWakefulness={d.power}",
+                       ("dumpsys", "package", "com.synapse.screen"):
+                           f"    versionName={d.app_version}\n" if d.app_version else "",
+                       ("appops", "get", "com.synapse.screen", "SYSTEM_ALERT_WINDOW"):
+                           "SYSTEM_ALERT_WINDOW: allow" if d.appops else "SYSTEM_ALERT_WINDOW: default",
+                       ("pidof", "com.synapse.screen"): "4242"}
+            if tuple(cmd) in answers:
+                return answers[tuple(cmd)]
+            if cmd[:2] == ["cmd", "package"]:
+                return "com.android.chrome/com.google.android.apps.chrome.IntentDispatcher" if d.browser \
+                    else "No activity found"
+            if cmd[:3] == ["appops", "set", "com.synapse.screen"]:
+                d.appops = True
+            return ""
+        return ""
+
+    def of(self, *head):
+        return [c for c in self.calls if c[:len(head)] == list(head)]
+
+
+class MemSecrets:
+    def __init__(self):
+        self.kept = {}
+
+    def get(self, key):
+        return self.kept.get(key)
+
+    def set(self, key, text):
+        self.kept[key] = text
+
+
+class ScreensBase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):  # The seed loaded once; each test works on its own copy of that database.
+        cls.seeded = Path(tempfile.mkdtemp())
+        store = Store(cls.seeded / "hud.db", assets=cls.seeded / "assets")
+        store.load_seed()
+        store.close()
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.seeded, ignore_errors=True)
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        shutil.copytree(self.seeded, self.dir, dirs_exist_ok=True)
+        self.store = Store(self.dir / "hud.db", assets=self.dir / "assets")
+        self.fake = FakeAdb()
+        self.phone = Device("R3CT001", "aaaa1111", "Galaxy S22+", PHONE_FEATURES, "1080x2340")
+        self.tablet = Device("G0W0001", "bbbb2222", "Fire Tablet", PHONE_FEATURES, "1200x1920", density="240")
+        self.tv = Device("TV00001", "cccc3333", "Living room TV", TV_FEATURES, "1920x1080", density="320",
+                         browser=False)
+        self.fake.transports = {"R3CT001": self.phone, "G0W0001": self.tablet, "192.0.2.50:5555": self.tv}
+        self.secrets = MemSecrets()
+        self.now = [1000.0]
+        self.permissions = Permissions(self.store)
+        self.screens = self.make()
+        self.view = View()
+        self.cams = Cameras(self.store, self.view, find_usb=lambda: [], screens=self.screens)
+        self.behaviours = Behaviours(self.store, self.permissions,
+                                     framework_registry(cameras=self.cams, screens=self.screens), view=self.view)
+        self.addCleanup(self.close)
+
+    def make(self):
+        return Screens(self.store, self.permissions, self.dir / "tools", self.secrets, port=PORT,
+                       adb=adbm.Adb("adb.exe", run=self.fake.run), clock=lambda: self.now[0],
+                       local_ips=lambda: [], probe=lambda host: False)
+
+    def close(self):
+        self.cams.close()
+        self.store.close()
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def step(self, n=1):
+        for _ in range(n):
+            self.screens.step()
+            self.now[0] += 5
+
+    def rows(self):
+        return {r["serial"]: r for r in self.screens.rows()}
+
+    def node(self):
+        return self.store.get(LIST)
+
+    def set(self, serial, field, on):
+        return self.screens.set_switch(self.node(), self.rows()[serial]["name"], field, on)
+
+
+class FoundTests(ScreensBase):
+    def test_each_screen_found_gets_its_row_once_and_a_tv_no_full_screen(self):
+        self.assertEqual(self.screens.lines(self.node()),
+                         {"cards": [], "empty": "No screens yet. Phones and tablets appear here when adb finds them."})
+        self.step()
+        rows = self.rows()
+        self.assertEqual({s: (r["name"], r["text_size"], r["tilt"], r["fps"]) for s, r in rows.items()},
+                         {"R3CT001": ("Galaxy S22+", 100, 0, 30), "G0W0001": ("Fire Tablet", 150, 0, 30),
+                          "TV00001": ("Living room TV", 100, 0, 30)})
+        self.assertFalse(any(k.startswith("show_") or k == "full_screen" for r in rows.values() for k in r))
+        cards = {c["name"]: c for c in self.screens.lines(self.node())["cards"]}
+        self.assertEqual([s["field"] for s in cards["Galaxy S22+"]["switches"]],
+                         ["show_deck", "show_capture", "show_theme", "show_approvals", "show_feed", "show_camera",
+                          "full_screen"])
+        self.assertNotIn("full_screen", [s["field"] for s in cards["Living room TV"]["switches"]])
+        deck = cards["Galaxy S22+"]["switches"][0]
+        self.assertEqual((deck["label"], deck["help"], deck["on"]),
+                         ("Deck", "Big keys: captures, theme and full screen.", False))
+        self.assertEqual(self.fake.of("-s", "R3CT001", "reverse"), [])  # Nothing shown: no tunnel, no page.
+        self.assertEqual(self.fake.of("-s", "R3CT001", "shell", "am"), [])
+
+    def test_a_row_owner_removed_is_not_added_again(self):
+        self.step()
+        self.screens._set("screens", lambda old: [r for r in old if r["serial"] != "G0W0001"])
+        self.step(2)
+        self.assertNotIn("G0W0001", self.rows())
+        self.assertEqual(self.make().known()["G0W0001"]["android_id"], "bbbb2222")
+
+    def test_two_screens_of_one_name_are_told_apart(self):
+        self.tablet.name = "Galaxy S22+"
+        self.step()
+        self.assertEqual((self.rows()["G0W0001"]["name"], self.rows()["R3CT001"]["name"]), ("Galaxy S22+", "Galaxy S22+ 2"))
+
+    def test_another_device_giving_a_screens_serial_is_refused(self):
+        self.step()
+        impostor = Device("R3CT001", "ffff9999", "Evil", PHONE_FEATURES, "1080x2340")
+        self.fake.transports["10.0.0.9:5555"] = impostor
+        self.step()
+        self.assertEqual(self.screens.devices()["R3CT001"]["transports"], ["R3CT001"])
+
+    def test_without_platform_tools_nothing_is_found_and_it_says_so_once(self):
+        said = []
+        screens = Screens(self.store, self.permissions, self.dir / "tools", self.secrets, port=PORT,
+                          emit=said.append, clock=lambda: self.now[0])
+        screens.step()
+        screens.step()
+        self.assertEqual(said, [{"screens": "off: platform-tools is not in runtime/tools",
+                                 "fix": "python scripts/get_screen_tools.py"}])
+        self.assertEqual(screens.listing()["screens"], [])
+
+
+class SwitchTests(ScreensBase):
+    def setUp(self):
+        super().setUp()
+        self.step()
+
+    def test_the_screens_key_opens_and_shuts_its_panel(self):
+        self.behaviours.run(OWNER, "hud.control.screens")
+        self.assertTrue(self.view.is_open("hud.screens"))
+        self.behaviours.run(OWNER, "hud.control.screens")
+        self.assertFalse(self.view.is_open("hud.screens"))
+
+    def test_a_switch_saves_and_refusals_are_the_overlays(self):
+        self.assertEqual(self.set("R3CT001", "show_theme", True), "saved")
+        self.assertTrue(self.rows()["R3CT001"]["show_theme"])
+        self.assertEqual(self.set("R3CT001", "show_theme", False), "saved")
+        self.assertFalse(self.rows()["R3CT001"]["show_theme"])
+        with self.assertRaisesRegex(ScreenError, "^full_screen is not set here$"):
+            self.set("TV00001", "full_screen", True)
+        with self.assertRaisesRegex(ScreenError, "only on or off"):
+            self.set("R3CT001", "show_deck", "yes")
+        with self.assertRaisesRegex(ScreenError, "the list changed; try again"):
+            self.screens.set_switch(self.node(), "Gone phone", "show_deck", True)
+
+    def test_turning_a_part_on_opens_its_page_once_and_a_restart_never_again(self):
+        self.set("R3CT001", "show_theme", True)
+        self.step()
+        token = self.screens.token("R3CT001")
+        self.assertEqual(self.fake.of("-s", "R3CT001", "reverse"), [["-s", "R3CT001", "reverse", "tcp:8850", "tcp:8850"]])
+        self.assertEqual(self.fake.of("-s", "R3CT001", "shell", "am"),
+                         [["-s", "R3CT001", "shell", "am", "start", "-a", "android.intent.action.VIEW", "-d",
+                           f"'http://localhost:8850/screen?s=R3CT001&t={token}'"]])
+        self.step(2)
+        self.assertEqual(len(self.fake.of("-s", "R3CT001", "shell", "am")), 1)
+        self.assertTrue(self.screens.known()["R3CT001"]["page_shown"])
+        again = self.make()  # A restart: the browser has had the page, so no second tab.
+        again.step()
+        self.assertEqual(len(self.fake.of("-s", "R3CT001", "shell", "am")), 1)
+        self.assertEqual(again.token("R3CT001"), token)  # The same link across restarts.
+        self.set("R3CT001", "show_deck", True)  # A part it did not show: given the page once more.
+        self.step(2)
+        self.assertEqual(len(self.fake.of("-s", "R3CT001", "shell", "am")), 2)
+
+    def test_a_screen_asleep_is_never_woken(self):
+        self.phone.power = "Asleep"
+        self.set("R3CT001", "show_theme", True)
+        self.step()
+        self.assertEqual(self.fake.of("-s", "R3CT001", "shell", "am"), [])
+        self.phone.power = "Awake"
+        self.now[0] += 20
+        self.step()
+        self.assertEqual(len(self.fake.of("-s", "R3CT001", "shell", "am")), 1)
+
+    def test_full_screen_puts_the_page_in_synapse_screen_once_it_is_built(self):
+        self.set("R3CT001", "show_theme", True)
+        self.step()
+        self.set("R3CT001", "full_screen", True)
+        self.step()
+        self.assertEqual(self.screens.app.problem, "Synapse Screen is not built for Synapse_HUD")
+        self.assertEqual(self.fake.of("-s", "R3CT001", "install"), [])
+        tools = self.dir / "tools"
+        tools.mkdir(exist_ok=True)
+        (tools / APK).write_bytes(b"apk")
+        (tools / INFO).write_text(json.dumps({"package": "com.synapse.screen", "port": PORT, "version_name": "1.0 x",
+                                              "sha256": hashlib.sha256(b"apk").hexdigest()}), encoding="utf-8")
+        self.fake.version = "1.0 x"
+        self.now[0] += 61
+        self.step()
+        self.assertEqual(len(self.fake.of("-s", "R3CT001", "install")), 1)
+        token = self.screens.token("R3CT001")
+        self.assertIn(["-s", "R3CT001", "shell", "am", "start", "-n", "com.synapse.screen/.ScreenActivity", "-d",
+                       f"'http://localhost:8850/screen?s=R3CT001&t={token}'", "--ez", "full", "true"], self.fake.calls)
+        self.assertEqual(self.screens.state("R3CT001")["full_screen"], True)
+
+    def test_a_tv_showing_the_camera_wants_its_panel_until_the_switch_goes_off(self):
+        self.set("TV00001", "show_camera", True)
+        self.cams.tick()
+        self.assertEqual(list(self.screens.overlays["TV00001"]), ["camera"])
+        url, w, h = self.screens.overlays["TV00001"]["camera"]
+        self.assertEqual((w, h), (480, 300))
+        self.assertTrue(url.startswith("http://localhost:8850/camera/panel?s=TV00001&t="))
+        self.assertNotIn("camera", self.screens.state("TV00001")["tabs"])  # A TV shows it as a panel, not a tab.
+        self.set("TV00001", "show_camera", False)
+        self.cams.tick()
+        self.assertNotIn("TV00001", self.screens.overlays)
+
+
+class PageTests(ScreensBase):
+    def setUp(self):
+        super().setUp()
+        self.step()
+        self.pages = ScreenPages(self.screens, PORT)
+        self.token = self.screens.token("R3CT001")
+
+    def get(self, path, host=f"localhost:{PORT}"):
+        status, body, _ = self.pages.handle("GET", path, {"Host": host}, None)
+        return status, json.loads(body) if body[:1] in (b"{", b"[") else body
+
+    def post(self, body):
+        data = json.dumps({"s": "R3CT001", "t": self.token, **body}).encode("utf-8")
+        status, out, _ = self.pages.handle("POST", "/screen/act", {"Host": f"localhost:{PORT}",
+                                                                   "Content-Type": "application/json",
+                                                                   "Content-Length": str(len(data))},
+                                           lambda n: data)
+        return status, json.loads(out)
+
+    def test_the_page_shows_only_the_parts_turned_on_and_its_taps_are_checked(self):
+        self.assertEqual(self.get("/screen/state?s=R3CT001&t=" + "0" * 64)[0], 403)
+        self.assertEqual(self.get(f"/screen/state?s=R3CT001&t={self.token}", host="evil:80")[0], 403)
+        status, page = self.get("/screen")
+        self.assertEqual(status, 200)
+        self.assertIn(b"/screen/screen.js", page)
+        status, state = self.get(f"/screen/state?s=R3CT001&t={self.token}")
+        self.assertEqual((status, state["tabs"], state["name"], state["listed"]), (200, [], "Galaxy S22+", True))
+        self.assertNotIn("skins", state)
+        self.assertEqual(self.post({"action": "skin", "skin_id": "theme.nord"})[0], 403)
+        self.set("R3CT001", "show_theme", True)
+        self.set("R3CT001", "show_approvals", True)
+        state = self.get(f"/screen/state?s=R3CT001&t={self.token}")[1]
+        self.assertEqual(state["tabs"], ["theme", "approvals"])
+        self.assertIn({"id": "theme.nord", "label": "Nord"}, state["skins"])
+        self.assertEqual(state["approvals"], [])
+        self.assertEqual(state["words"]["tab_theme"], "Theme")
+        self.assertTrue(all(k.startswith("--t-") for k in state["style"]))
+        status, state = self.post({"action": "skin", "skin_id": "theme.nord"})
+        self.assertEqual((status, state["skin"], theme_in_use(self.store)["id"]), (200, "theme.nord", "theme.nord"))
+        status, state = self.post({"action": "text_size", "step": 1})
+        self.assertEqual((status, state["text_size"], self.rows()["R3CT001"]["text_size"]), (200, 125, 125))
+        self.assertEqual(self.post({"action": "capture", "capture": "screen", "on": True})[0], 403)
+        self.assertEqual(self.post({"action": "nope"})[0], 400)
+
+    def test_the_camera_tab_says_the_mode_does_not_allow_it(self):
+        self.set("R3CT001", "show_camera", True)
+        self.cams.refresh()
+        self.cams.tick()
+        camera = self.screens.state("R3CT001")["camera"]
+        self.assertEqual((camera["name"], camera["state"], camera["src"]),
+                         ("Galaxy S22+ back", "off", None))
+        self.assertEqual(camera["text"], "Off: the active mode does not allow the camera.")
+
+
+class CameraTests(ScreensBase):
+    def test_phone_and_tablet_cameras_are_listed_and_a_cabled_phones_back_is_shown(self):
+        self.step()
+        self.cams.refresh()
+        listing = self.cams.listing()
+        self.assertEqual([(c["id"], c["kind"], c["position"]) for c in listing["cameras"]],
+                         [("G0W0001-back", "tablet", "back"), ("G0W0001-front", "tablet", "front"),
+                          ("R3CT001-back", "phone", "back"), ("R3CT001-front", "phone", "front")])
+        self.assertEqual(listing["shown"], "R3CT001-back")
+        self.assertTrue(self.cams._cabled("R3CT001-back"))
+        self.fake.transports.pop("R3CT001")
+        self.step()
+        self.cams.refresh()
+        here = {c["id"]: c["here"] for c in self.cams.listing()["cameras"]}
+        self.assertFalse(here["R3CT001-back"])
+        self.assertEqual(self.cams.listing()["shown"], "G0W0001-back")
+
+
+class AgentTests(ScreensBase):
+    def setUp(self):
+        super().setUp()
+        self.step()
+        self.tools = Tools(self.store, self.permissions, self.behaviours, screens=self.screens)
+
+    def test_screens_list_and_screen_show_request_asks_first(self):
+        listing = self.tools.call(AGENT, "screens_list", {})
+        phone = next(s for s in listing["screens"] if s["serial"] == "R3CT001")
+        self.assertEqual((phone["connected"], phone["text_size"], phone["show"]["theme"]), (True, 100, False))
+        with self.assertRaisesRegex(Refused, "no screen Nobody"):
+            self.tools.call(AGENT, "screen_show_request", {"screen": "Nobody", "field": "theme", "on": True})
+        self.assertEqual(self.tools.call(AGENT, "screen_show_request",
+                                         {"screen": "Galaxy S22+", "field": "theme", "on": False})["status"],
+                         "unchanged")
+        args = {"screen": "Galaxy S22+", "field": "camera", "on": True}
+        asked = self.tools.call(AGENT, "screen_show_request", args)
+        self.assertEqual(asked["answer"], "ask")
+        self.assertEqual(self.permissions.pending()[asked["ask_id"]]["words"]["where"], "Show Camera on Galaxy S22+?")
+        self.assertNotIn("show_camera", self.rows()["R3CT001"])
+        grant = self.permissions.approve(asked["ask_id"], by=OWNER)
+        done = self.tools.call(AGENT, "screen_show_request", {**args, "grant": grant})
+        self.assertEqual((done["status"], self.rows()["R3CT001"]["show_camera"]), ("done", True))
+        with self.assertRaisesRegex(Refused, "args.field"):
+            self.tools.call(AGENT, "screen_show_request", {"screen": "Galaxy S22+", "field": "full_screen", "on": True})
+
+    def test_no_one_but_owner_sets_full_screen(self):
+        cap = capabilities(self.screens)[0]
+        ctx = SimpleNamespace(element=self.node(), caller=AGENT,
+                              inputs={"screen": "Galaxy S22+", "field": "full_screen", "on": True})
+        self.assertEqual(cap.prepare(ctx), ["only the owner sets a screen's Full screen, from the Screens panel"])
+        self.assertEqual(cap.prepare(SimpleNamespace(**{**vars(ctx), "caller": OWNER})), [])
+
+
+class PanelClickTests(ScreensBase):
+    """the owner's real clicks on the Screens panel, through the window host (raw input stood in)."""
+
+    def setUp(self):
+        super().setUp()
+        self.step()
+        from synapse_hud.core.answers import Answers
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Host
+        self.host = Host(self.store, self.permissions, self.behaviours, Answers(self.permissions),
+                         clock=lambda: self.now[0], screens=self.screens)
+        self.host.clicks = win32.Clicks(clock=lambda: self.now[0], ticks=lambda: round(self.now[0] * 1000))
+        for target, value in (("rect", lambda hwnd: [400, 200, 600, 500]), ("scale", lambda hwnd: 1.0),
+                              ("root", lambda hwnd: hwnd)):
+            patcher = mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = mock.patch("synapse_hud.host.host.CATCH_UP_S", 0)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.window = SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, ask=False,
+                                      node_id="hud.screens", frame=None, model=None, shown_n=0)
+
+    def click(self, message, real=True):
+        self.window.model = self.host.model_for(self.window)
+        self.now[0] += 5
+        self.host.clicks.record(not real, 500, 250, ["down"], hit=1)
+        self.host.on_message(self.window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
+        self.now[0] += 0.1
+        self.host.clicks.record(not real, 500, 250, ["up"])
+        self.now[0] += 0.1
+        self.host.on_message(self.window, {**message, "node": LIST, "type": "press", "pointer": True, "x": 100,
+                                           "y": 50})
+
+    def notice(self):
+        return self.host.current_view()["values"][LIST]["notice"]
+
+    def card(self, name):
+        cards = self.screens.lines(self.node())["cards"]
+        return next(i for i, c in enumerate(cards) if c["name"] == name)
+
+    def test_a_switch_click_saves_and_a_changed_card_or_a_switch_not_drawn_is_refused(self):
+        phone, tv = self.card("Galaxy S22+"), self.card("Living room TV")
+        self.click({"row": phone, "label": "Galaxy S22+", "act": "show_feed", "value": True})
+        self.assertTrue(self.rows()["R3CT001"]["show_feed"])
+        self.assertIsNone(self.notice())
+        self.click({"row": tv, "label": "Living room TV", "act": "full_screen", "value": True})
+        self.assertEqual(self.notice(), "Not done: full_screen is not set here")
+        self.click({"row": phone, "label": "Someone else", "act": "show_deck", "value": True})
+        self.assertEqual(self.notice(), "Not done: the list changed; try again")
+        self.click({"row": phone, "label": "Galaxy S22+", "act": "show_deck", "value": True}, real=False)
+        self.assertNotIn("show_deck", self.rows()["R3CT001"])  # Not the owner's own click: nothing happens.
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -80,7 +80,7 @@ const sent = [], props = {};
 const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const f = JSON.parse(process.argv[2]);
 const hud = {style: {setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; }},
-  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493), querySelectorAll: () => []};
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 const dock = {style: {setProperty() {}}, getBoundingClientRect: box(f.x, f.y, 196, 44)};
@@ -97,6 +97,46 @@ console.log(JSON.stringify({x: d.x, y: d.y, width: d.width, height: d.height, tr
         self.assertEqual((round(drawn["x"] * 1.5, 9), round(drawn["y"] * 1.5, 9)), (493, 638))  # Whole device px.
         self.assertIn(f"translate({-drawn['x']}px, {-drawn['y']}px)", drawn["transform"])
         self.assertEqual(place.from_page({**drawn, "frame": frame}, work, 1.5, dock)[:2], dock[:2])
+
+    def test_a_panel_is_never_taller_than_the_room_under_the_dock_it_sits_beside(self):
+        """VM final/screens at 150%: the Screens panel (max_height 640) with three screens grew to 640 page px, more than
+        the room under Control, so the window was pushed up over Control and its Services key could not be pressed. The
+        page caps the panel at the room its placement leaves it, so it scrolls instead."""
+        import json
+        import shutil
+        import subprocess
+        work, control = [0, 0, 1280, 740], [494, 18, 768, 66]
+        pl = {"anchor": "top_right", "beside": {"dock": "hud.control", "gap": 8, "direction": "column"},
+              "offset_x": -192, "offset_y": 192}
+        settings = {"sizing": {"resizable": True, "mode": "fit"}, "frame": {"min_width": 200, "max_height": 640}}
+        size = place.size(settings, [430, 900], 1.5)
+        natural = place.dock_rect(pl, work, size, 1.5, control, None, "top_right")
+        frame = place.frame(place.inside(natural, work), work, 1.5, settings["sizing"], size,
+                            place.limits(settings, True)[:2], None, place.limits(settings, True)[2:])
+        frame["room"] = place.room(natural, work, 1.5, pl, "top_right")
+        self.assertLess(frame["room"], 640)
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const sent = [], props = {};
+const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
+const f = JSON.parse(process.argv[2]);
+const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
+const dock = {style: {setProperty: (k, v) => { props[k] = v; }}, dataset: {}, getBoundingClientRect: box(f.x, f.y, 430, 300)};
+globalThis.SynapseDraw = {draw: () => ({root: dock, overlay: null})};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({view: {frame: f}, styles: {}, menus: {}}, 1);
+console.log(JSON.stringify(props));
+"""
+        out = subprocess.run([node, "-e", script, str(page), json.dumps(frame)], capture_output=True, text=True,
+                             timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout)["max-height"], f"{frame['room']}px")
 
     def test_a_dock_beside_another_follows_it_as_it_grows(self):
         """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
@@ -224,6 +264,7 @@ class OverlayPlacement(unittest.TestCase):
 const sent = [], added = [];
 const box = (l, t, w, h) => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: () => box(0, 0, 853, 493)};
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 globalThis.getComputedStyle = () => ({borderLeftWidth: "1px", borderRightWidth: "1px"});
@@ -327,6 +368,28 @@ class FieldFocus(unittest.TestCase):
 
 
 class PageScale(unittest.TestCase):
+    def test_a_dock_that_keeps_redrawing_is_logged_with_what_changed(self):
+        """the owner, 16 November 2026: tooltips came and went while the pointer rested on a key, and a VM did not show
+        it. A dock drawn more than 5 times in 2 s says so in the log, once per 10 s: host models against the page's own
+        redraws, and what the last model changed."""
+        from types import SimpleNamespace
+
+        from synapse_hud.host import host as host_module
+        lines, t = [], [100.0]
+        window = host_module.Window(SimpleNamespace(log=lines.append), "hud.control")
+        self.addCleanup(window.close)
+        window.draw({"root": "hud.control", "view": {"edit": False}})
+        window.draw({"root": "hud.control", "view": {"edit": False, "states": {"a": "open"}}})
+        for seq in (1, 2, 2, 2, 2):
+            window.note_drawn(seq, now=lambda: t[0])
+            t[0] += 0.2
+        self.assertEqual(lines, [])  # Five in 2 s is not many.
+        for seq in (2, 2, 2):
+            window.note_drawn(seq, now=lambda: t[0])
+            t[0] += 0.2
+        self.assertEqual(lines, ["hud.control: drawn 6 times in 2 s (2 models from the host, 4 redraws of its own); "
+                                 "last change: view.states"])
+
     def test_the_page_draws_at_the_windows_own_scale_whatever_the_text_size(self):
         """At 150% with Windows' text size at 110% WebView2 drew the page at 1.65 device px per page px while the host
         placed, sized and matched clicks at 1.5: docks were cut off and real clicks ignored (the owner's PC; reproduced
@@ -410,6 +473,7 @@ const sent = [], queries = [];
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener() {}});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}},
   matchMedia: (q) => { const m = {q, on: [], addEventListener: (t, f) => m.on.push(f),
@@ -574,6 +638,7 @@ const handlers = {}, timers = new Map(); let ids = 0, draws = 0;
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}};
 globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
@@ -876,6 +941,36 @@ console.log(draws);
         moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
         self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, 12 + 30 + 200, 386, 44])
 
+    def test_a_dock_dragged_up_against_the_top_in_edit_mode_sits_at_the_top_once_edit_mode_is_off(self):
+        """Control 100 px down shows its 30 px title bar above its row in edit mode. Dragged up past the top of the
+        screen, the window stops with the bar against the top; its row is kept at the top, so with edit mode off it
+        sits there (the owner, 16 November 2026: the HUD would no longer go to the top of the screen)."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work = MONITORS[1]["work"]
+        now = [100.0]
+        host = self._host(now, [882, 70, 386, 74])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, dock=[882, 70, 386, 74],
+                                 seen=[882, 100, 386, 44], frame={"side": "right"}, closed=False, dragging=False,
+                                 drawn=None)
+        host.clicks.record(False, 1000, 80, ["down"])
+        steps = [lambda: host.clicks.record(False, 1000, -120), lambda: host.clicks.record(False, 1000, -120, ["up"])]
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(1000, 80)), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
+        self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, work[1], 386, 44])
+
     def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
         """Notifications sits beside Control at the top, so in edit mode its row too is drawn under its title bar, 30 px
         below its own place. Its offsets carry the move from the row as drawn, so let go 200 px lower it stays there."""
@@ -1166,6 +1261,7 @@ const handlers = {}, docHandlers = {}, posts = [], draws = [];
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { docHandlers[t] = f; }};
 globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => posts.push(m)}}};
 globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};
@@ -1316,13 +1412,13 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         window = self._window(ask=False, node_id="hud.control", frame=None, model=None)
         window.model = host.model_for(window)
         self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "press", "node": "hud.control.screens", "pointer": True, "x": 100, "y": 50})
-        self.assertEqual(logged[-1], "hud.control: pressed hud.control.screens: failed Screens is not built yet.")
+        host.on_message(window, {"type": "press", "node": "hud.control.lights", "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(logged[-1], "hud.control: pressed hud.control.lights: failed Lights is not built yet.")
         self.assertEqual([b["id"] for b in self.store.nodes("behaviour")
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
         not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
                      if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 2)  # Built: Settings, Stack monitor, Services, Layout, Cameras, the bell, Mute.
+        self.assertEqual(len(not_built), 1)  # Built: Settings, Stack monitor, Services, Layout, Cameras, Screens, the bell, Mute.
         for button in not_built:
             self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 

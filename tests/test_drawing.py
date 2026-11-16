@@ -40,7 +40,7 @@ class Drawing(unittest.TestCase):
     def test_shipped_scene_draws_from_records(self):
         self.assertEqual([d["id"] for d in drawing.shown_docks(self.store)],
                          ["hud.notifications", "hud.control", "hud.programs", "hud.settings", "hud.monitor",
-                          "hud.services", "hud.attention", "hud.cameras", "hud.layout"])
+                          "hud.services", "hud.attention", "hud.cameras", "hud.layout", "hud.screens"])
         control = drawing.model(self.store, "hud.control")
         self.assertEqual(self.labels(control, "hud.control"), CONTROL)
         self.assertEqual(self.labels(drawing.model(self.store, "hud.notifications"), "hud.notifications"),
@@ -202,6 +202,20 @@ class Drawing(unittest.TestCase):
         self.assertEqual(m["vars"]["--b-label-ink"], "var(--t-ink)")
         css = (PAGES / "draw.css").read_text(encoding="utf-8")
         self.assertIn(".key .ic { font-size: calc(var(--d-key) * var(--d-icon-scale));", css)
+
+    def test_a_docks_own_opacity_replaces_the_skins_so_full_is_solid(self):
+        """Synapse_Overlay hub.py look: a dock's backing takes the owner's dock opacity setting instead of the skin's
+        opacity for the part. The HUD multiplied the two, so at 100% a frost dock was still 92% (the owner, 16 November
+        2026: every element slightly see-through at 100%)."""
+        from synapse_hud.pages import PAGES
+        css = re.sub(r"/\*.*?\*/", "", (PAGES / "draw.css").read_text(encoding="utf-8"), flags=re.S)
+        backing = re.search(r"\.dock \{[^}]*?background: ([^;]+);", css).group(1)
+        self.assertEqual(backing, "color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * "
+                                  "var(--d-frame, var(--t-part-opacity)) * 100%), transparent)")
+        # Menus and tooltips are solid too, as Synapse_Overlay's (#menu background var(--soft)); they were 95% and 96%.
+        m = drawing.model(self.store, "hud.control")
+        solid = "color-mix(in srgb, var(--t-paper) 100%, transparent)"
+        self.assertEqual((m["vars"]["--m-fill"], m["vars"]["--b-tip-fill"]), (solid, solid))
 
     def test_keys_are_spaced_as_the_overlays_from_the_grid_setting(self):
         """key-spacing: Synapse_Overlay's control dock is its layout region's width (span 10 cells of cog-size plus

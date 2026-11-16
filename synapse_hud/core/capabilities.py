@@ -14,7 +14,8 @@ capabilities are here (send an event, change a setting, open a menu or dock, sho
 node, move a node among its siblings or to another parent, reset a dock's window, open or close a dock, say a feature
 is not built yet); starting, restarting and closing programs and scripts are in programs.py, running
 a service's tool is in services.py, enabling, disabling and restarting the services Synapse runs in services_run.py,
-filling a dock with the apps used most is in apps.py, and the camera pick and camera windows are in cameras/cameras.py.
+filling a dock with the apps used most is in apps.py, the camera pick and camera windows are in cameras/cameras.py,
+and a screen's switches are in screens/screens.py.
 """
 from __future__ import annotations
 
@@ -441,21 +442,23 @@ FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMO
              NOT_BUILT)
 
 
-def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None):
+def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
     services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
     disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner) and the
-    camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras)."""
+    camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras) and a screen's switches
+    (screens/screens.py, with the given screens.Screens)."""
     from . import apps as apps_mod
     from . import layouts as layouts_mod
     from . import programs as programs_mod
     from . import services as services_mod
     from . import services_run
     from .cameras import cameras as cameras_mod
+    from .screens import screens as screens_mod
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
                      *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
-                     *cameras_mod.capabilities(cameras)])
+                     *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens)])
 
 
 def _copy(value):

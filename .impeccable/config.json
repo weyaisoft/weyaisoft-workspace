@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "synapse_hud/pages/camera_panel.html"
+        ],
+        "createdAt": "2026-11-16T07:56:51.081Z",
+        "reason": "agent: the camera picture's src is set by camera_panel.js from the stream address; CSS hides img:not([src]) (Synapse_Overlay panel.html does the same)"
+      }
+    ]
+  }
+}
