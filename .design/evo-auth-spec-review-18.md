@@ -322,7 +322,7 @@ Main was joined into the branch (head `a1637b55`) and a VM agent ran the browser
 
 ## 15. Rulings on the build of step 2 (2026-11-16)
 
-The builder's hand-over (`temp/username-step-2/handover.md`, branch `t3/username-step-2` at `970bc728`) listed two places where the design and the build may differ, fourteen choices of its own and one triage case. The spec's author read the hand-over and `usernameTaken.tsx` on that commit and ruled as below. Most stands as built; A1, A3 and B7 change, and reviewer A builds them. The look of the field and of U1 is ruled after the browser run, as section 14's screens were.
+The builder's hand-over (`temp/username-step-2/handover.md`, branch `t3/username-step-2` at `970bc728`) listed two places where the design and the build may differ, fourteen choices of its own and one triage case. The spec's author read the hand-over and `usernameTaken.tsx` on that commit and ruled as below. Most stands as built; A1 and A3 change, and reviewer A builds them. The look of the field and of U1 is ruled after the browser run, as section 14's screens were.
 
 - **A1. The taken name may cross to the sign-in page in the tab's `sessionStorage`, with a time limit and a clear-on-mount.** A `SignUp` on its own page moves the browser to `signInUrl` for a second step, so the page that held the chosen name is gone; the built hand-off keeps it under `evo-auth:username-taken` and reads it once. It holds only the person's own typed name, in their own tab.
   - The value is stored with the time it was kept. `takeTakenUsername()` ignores and removes a value older than 10 minutes, the pending sign-in's lifetime: past that, the step it belongs to is gone.
@@ -333,10 +333,10 @@ The builder's hand-over (`temp/username-step-2/handover.md`, branch `t3/username
   - New key `usernameTakenBodyUnnamed`: "The username you chose is already taken. Choose another, or skip. You can add one in your profile."
   - The rest of U1 is unchanged. A unit case covers blocked storage and the link page opened in another browser.
 - **A4. A name that becomes reserved between the start and the completion stays triage.** A real person meets it only if an operator reserves that exact name inside the 10-minute window.
-- **B. The builder's fourteen choices are confirmed, except B7** (B4 is A2, B5 is A3 as changed, B6 is A1 with its additions, and B12 gains A3's fifth string).
+- **B. The builder's fourteen choices are confirmed** (B4 is A2, B5 is A3 as changed, B6 is A1 with its additions, and B12 gains A3's fifth string).
   - **B1.** A name set at sign-up records `username_changed`, the same event as a profile set.
   - **B2.** The name is in the new user row before `onUserCreated` runs.
-  - **B7. Changed.** The username field keeps `name="new-username"` and `autocomplete="off"`. The sign-up card's address field carries `autocomplete="username"` while usernames are on and `email` while they are off. That matches the sign-in field (`username webauthn` and `email webauthn`, section 14 M1), so a password manager saves the address as the credential's identifier: the address always signs in, while the name may be taken and dealt with in U1.
+  - **B7. As built, corrected the same day.** The sign-up card's address field keeps `autocomplete="username"` in every case, as it already does on main; the username field keeps `name="new-username"` and `autocomplete="off"`. A password manager reads `username` as the identifier to save, which is right for an address too: the address always signs in, while the name may be taken and dealt with in U1. The first ruling made the address field's value depend on the setting (`email` while usernames are off); the lead checked `signUp.tsx` on main, found `username` in both forms, and the author withdrew that half, since it would have changed every app with usernames off.
   - **B9.** The browser cases leave out the reserved refusal; unit tests and the network-faked screenshot cover it, and the suite's rule against logged 4xx stays as it is.
 - **C.** `docs/email-password.md` now says a username change or removal uses the confirmation up, as section 14 C3 rules (main, `f8cabe03`).
 
