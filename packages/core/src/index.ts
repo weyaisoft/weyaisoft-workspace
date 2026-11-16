@@ -50,6 +50,8 @@ export { publicConfig } from "./public-config/index.js";
 export type { PublicConfig } from "./public-config/index.js";
 
 export { fromEnv } from "./secrets/index.js";
+// The reseal after EVO_AUTH_SECOND_FACTOR_KEY is replaced (REQ-0212, ARC-0145): the server's command and the Convex action run it.
+export { resealSecondFactors } from "./second-factor/reseal.js";
 export type {
   AuthSecrets,
   ProviderCredentials,
