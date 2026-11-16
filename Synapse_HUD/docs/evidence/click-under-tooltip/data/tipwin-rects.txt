@@ -1,0 +1,24 @@
+windows ['hud.ask', 'hud.control', 'hud.notifications', 'hud.programs', 'hud.tip']
+0.1 hud.tip [897, 88, 376, 78]
+0.2 hud.control [494, 18, 768, 66]
+0.2 hud.programs [490, 638, 300, 66]
+0.2 hud.notifications [260, 18, 222, 66]
+0.2 hud.ask [-32000, -32000, 1280, 740]
+166.8 hud.tip [-32000, -32000, 376, 78] cloaked
+2860.7 hud.tip [394, 88, 422, 106] cloaked
+2862.9 hud.tip [394, 88, 422, 106]
+4793.4 hud.tip [-32000, -32000, 422, 106] cloaked
+7556.7 hud.tip [316, 88, 422, 104] cloaked
+7559.1 hud.tip [316, 88, 422, 104]
+9504.3 hud.tip [-32000, -32000, 422, 104] cloaked
+12479.9 hud.tip [897, 88, 376, 78] cloaked
+12482.1 hud.tip [897, 88, 376, 78]
+14211.6 hud.tip [-32000, -32000, 376, 78] cloaked
+16980.4 hud.tip [82, 88, 422, 106]
+18918.4 hud.tip [-32000, -32000, 422, 106] cloaked
+21691.1 hud.tip [327, 88, 244, 78]
+23626.0 hud.tip [-32000, -32000, 244, 78] cloaked
+26403.6 hud.tip [474, 545, 410, 78]
+28336.6 hud.tip [-32000, -32000, 410, 78] cloaked
+31103.6 hud.tip [546, 519, 422, 105]
+33049.3 hud.tip [-32000, -32000, 422, 105] cloaked

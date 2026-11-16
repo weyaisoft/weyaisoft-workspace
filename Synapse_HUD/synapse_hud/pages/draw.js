@@ -684,11 +684,12 @@
   }
   // Places an overlay under (or, with no room, over) the element it belongs to, inside the frame: the menu style's
   // edge (kept clear of the frame's sides) and gap (from the dock), the button style's tooltip_gap (from the key).
-  function place(ctx, box, anchor, mode) {
+  // at: the anchor's and its dock's boxes (a, dk) where they are not drawn here (the tooltip window: tip below).
+  function place(ctx, box, anchor, mode, at) {
     var container = ctx.container, mo = style(ctx, "menu").options, bo = style(ctx, "button").options;
     var edge = mo.edge || 0, gap = mo.gap || 0, tipGap = bo.tooltip_gap || 0;
-    var c = container.getBoundingClientRect(), a = anchor.getBoundingClientRect();
-    var dk = (anchor.closest(".dock") || anchor).getBoundingClientRect();
+    var c = container.getBoundingClientRect(), a = at ? at.a : anchor.getBoundingClientRect();
+    var dk = at ? at.dk : (anchor.closest(".dock") || anchor).getBoundingClientRect();
     var w = box.offsetWidth, h = box.offsetHeight;
     var left = mode === "tip" ? a.left - c.left + a.width / 2 - w / 2 : a.left - c.left - edge;
     left = Math.max(edge, Math.min(left, Math.max(edge, c.width - w - edge)));
@@ -700,7 +701,7 @@
     var roomBelow = c.height - edge - below, roomAbove = dk.top - c.top - gap - edge;
     // A tall dock's own menu (its title bar's ...: the Services panel's) that fits neither below nor above opens
     // under its title bar, over the dock, as Synapse_Overlay's panel menu does, rather than squeezed beside it.
-    var bar = anchor === ctx.container.firstChild && anchor.querySelector(".tbar");
+    var bar = !!anchor && anchor === ctx.container.firstChild && anchor.querySelector(".tbar");
     var under = bar ? bar.getBoundingClientRect().bottom - c.top + gap : null;
     if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove && under !== null
         && c.height - edge - under > Math.max(roomBelow, roomAbove)) {
@@ -1289,19 +1290,24 @@
     while (at) { var next = at.nextSibling; parent.removeChild(at); at = next; }
   }
 
-  function draw(container, model, keep) {
-    var view = model.view || {};
+  // The frame's own look: the theme's tokens and effects, and the layout grid's pitch (a cell, its frame and the gap;
+  // the root dock's grid setting), which a row's key gap reads (draw.css), so every dock's keys sit as far apart as the
+  // control dock's (Synapse_Overlay keysAsCog --kgap).
+  function setup(container, model, view) {
     view.states = view.states || {}; view.values = view.values || {}; view.force = view.force || {};
-    var ctx = {model: model, view: view, container: container};
     container.classList.add("hud-frame");
     container.classList.toggle("still", !!view.still);
     vars(container, model.vars);
-    // The layout grid's pitch (a cell, its frame and the gap; the root dock's grid setting), which a row's key gap
-    // reads (draw.css), so every dock's keys sit as far apart as the control dock's (Synapse_Overlay keysAsCog --kgap).
     var grid = ((model.nodes[model.root] || {}).settings || {}).grid;
     if (grid) container.style.setProperty("--g-pitch", grid.cell + grid.frame + grid.gap + "px");
     container.dataset.theme = model.theme.id;
     flags(container, model.theme.flags);
+    return {model: model, view: view, container: container};
+  }
+
+  function draw(container, model, keep) {
+    var view = model.view || {};
+    var ctx = setup(container, model, view);
     var look = model.look || {}, bottom = view.frame && view.frame.height && view.frame.y > view.frame.height / 2;
     motionVars(container, look.motion_menus, look, bottom ? "up" : "down", "--menu");
     motionVars(container, look.motion_panels, look, bottom ? "up" : "down", "--panel");
@@ -1328,11 +1334,32 @@
     return {root: root, overlay: overlay};
   }
 
+  // The tooltip window's drawing (host.py TIP_DOCK): a key's tooltip alone, from its dock's model, in a container the
+  // size of the dock's frame, placed as it would be beside its key in the dock (view.tip: the key's node, and the key's
+  // and its dock's boxes in that frame, page px). The dock's own window never holds it, so showing it never moves the
+  // dock (docs/evidence/click-under-tooltip). Returns the tooltip's element, or null.
+  function tip(container, model) {
+    var view = model.view || {}, t = view.tip || {};
+    var ctx = setup(container, model, view);
+    var box = t.node ? tooltipBox(ctx, t.node) : null;
+    if (box && (model.theme.flags || {}).grain === true) grain(ctx, box);
+    morph(container, box ? [box] : [], null);
+    box = container.firstChild;
+    if (!box) return null;
+    var c = container.getBoundingClientRect();
+    function at(b) {
+      return {left: c.left + b[0], top: c.top + b[1], width: b[2], height: b[3], right: c.left + b[0] + b[2],
+              bottom: c.top + b[1] + b[3]};
+    }
+    place(ctx, box, null, "tip", {a: at(t.key), dk: at(t.dock)});
+    return box;
+  }
+
   // How long a motion runs (ms): none is 0, reduced motion a fade of at most 100 ms.
   function motionMs(m, look) {
     if (!m || m.type === "none") return 0;
     return reduced(look || {}) ? Math.min(m.duration_ms, 100) : m.duration_ms;
   }
 
-  window.SynapseDraw = {draw: draw, morph: morph, render: RENDER, motionMs: motionMs, warningOf: warningOf};
+  window.SynapseDraw = {draw: draw, tip: tip, morph: morph, render: RENDER, motionMs: motionMs, warningOf: warningOf};
 })();

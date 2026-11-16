@@ -2,7 +2,8 @@
    window.synapseHud.draw(model, seq); the page draws it with SynapseDraw (the render tool draws with the same code) and
    reports what the user does as messages: press, menu, choose (a slider's with its value), change, control (the
    title bar's ⋯ is the page's own: it opens the dock's menu), and drawn with the box it needs
-   (the dock's size, and the box of the dock with its open menu or tooltip). For the window host: down (a mouse-down anywhere, which brings
+   (the dock's size, and the box of the dock with its open menu), and tip (the key whose tooltip shows: the host draws
+   it in a window of its own). For the window host: down (a mouse-down anywhere, which brings
    the window to the front), drag (the title bar or the corner grip in edit mode, or any time where frame.moves_any_time), and field, focus and blur for text
    fields. Hover tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to
    decide (IMP-0003): the page says what happened and never reads document.activeElement. */
@@ -79,7 +80,7 @@
     watchRatio();
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
-    var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
+    var view = Object.assign({}, model.view, {menu: local.menu || model.view.menu,
                                               pick: local.pick, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
                                               menu_motion: local.menuMotion,
                                               motion: local.motion, confirm: local.confirm, armed: local.armed});
@@ -150,6 +151,35 @@
     // that press, for the host's log. A draw the host asked for is timed by the host from his raw press.
     if (downAt !== null && !hostDrawing) { msg.local_ms = Math.round(performance.now() - downAt); downAt = null; }
     post(msg);
+    tipSay();  // The key under the tooltip may have moved or gone.
+  }
+  // A key's tooltip has a window of its own (host.py TIP_DOCK): the page says which key's tooltip shows, with the key's
+  // and its dock's boxes in the frame (page px), and the host draws it there from this dock's model. Showing or hiding
+  // it never draws the dock again or changes the box its window is cut to: when the tooltip was drawn here, one that
+  // overhung the dock moved the dock in its window at once and the host moved the window only after, so a click
+  // pressed in between landed on the next key and did nothing (docs/evidence/click-under-tooltip). Said only when it
+  // changes: where it is, or what it reads (the key's record, state and value: Voice pressed under its tooltip reads
+  // Unmute, as the dock's own drawing of it did), so the host draws it again from the dock's newer model.
+  var tipSaid = JSON.stringify({type: "tip", node: null});
+  function tipSay() {
+    var msg = {type: "tip", node: local.tooltip || null}, f = model && model.view.frame, k = null, reads = "";
+    if (msg.node && model) {
+      var v = model.view || {};
+      reads = JSON.stringify([(model.nodes || {})[msg.node], (v.states || {})[msg.node], (v.values || {})[msg.node]]);
+    }
+    if (msg.node && f) {
+      (hud.querySelectorAll ? hud.querySelectorAll(".key[data-node]") : []).forEach(function (e) {
+        if (e.dataset.node === msg.node) k = e;
+      });
+    }
+    if (k) {
+      var c = hud.getBoundingClientRect();
+      var box = function (r) { return [r.left - c.left, r.top - c.top, r.width, r.height]; };
+      msg.key = box(k.getBoundingClientRect()); msg.dock = box((k.closest(".dock") || k).getBoundingClientRect());
+      msg.frame = f;
+    }
+    var said = JSON.stringify(msg) + reads;
+    if (said !== tipSaid) { tipSaid = said; post(msg); }
   }
   // When the owner last pressed on the page (its event time), until that press's click or right-click has been handled:
   // only a drawing the page makes for that press is timed from it. hostDrawing: the host is drawing.
@@ -201,9 +231,9 @@
     return found;
   }
 
-  // Where the pointer last was on the screen. Showing a tooltip grows the window and redraws the dock, so for a moment
-  // the dock sits elsewhere under a pointer that has not moved; the page then gets pointerover and pointerleave events
-  // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
+  // Where the pointer last was on the screen. A tooltip drawn in the dock's own window grew the window and redrew the
+  // dock (a menu still does), so for a moment the dock sat elsewhere under a pointer that had not moved; the page then
+  // got pointerover and pointerleave events at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
   // back over and over while the pointer rested on a key (the owner, 16 November 2026).
   var pointerAt = null, keysDrawn = null;
   function stillPointer(e) {
@@ -221,15 +251,15 @@
     clearTimeout(hoverTimer);
     // Off its key (onto the tooltip itself, or the dock between keys) the tooltip goes, so it never covers what is
     // under it: the cog's tooltip lay over the settings window's x (seen in the VM).
-    if (!k && local.tooltip) { local.tooltip = null; redraw(); }
-    if (!k || local.menu) return;
+    if (!k && local.tooltip) { local.tooltip = null; tipSay(); }
+    if (!k || local.menu || e.buttons) return;  // No tooltip starts while a button is held (see pointerdown).
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
-    hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
+    hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; tipSay(); }, delay);
   });
   hud.addEventListener("pointerleave", function (e) {
     if (stillPointer(e)) return;
     clearTimeout(hoverTimer);
-    if (local.tooltip) { local.tooltip = null; redraw(); }
+    if (local.tooltip) { local.tooltip = null; tipSay(); }
   });
   // Menus open and close with the look's menu motion (Synapse_Overlay panel.html:997-1031): the enter plays once, and a
   // closing menu plays its leave for 70% of the motion before it goes.
@@ -457,6 +487,9 @@
   document.addEventListener("pointerdown", function (e) {
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
     downAt = e.timeStamp;
+    // A press puts off the tooltip still to come, and none starts while a button is held (pointerover): a key pressed
+    // is being used, not looked at (docs/evidence/click-under-tooltip).
+    clearTimeout(hoverTimer);
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
     var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
