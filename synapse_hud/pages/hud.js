@@ -137,6 +137,14 @@
     var msg = {type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
                dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio};
     if (tb) { msg.bar = bar; msg.row_width = rowWidth; }
+    // Each key's place in the dock (page px from the dock's top left): the host keeps a key Hide everything leaves
+    // on the screen pixels it had, so a second click on the same spot shows everything again (Host.fit).
+    var keys = {};
+    (dock.querySelectorAll ? dock.querySelectorAll('[data-kind="button"][data-node]') : []).forEach(function (k) {
+      var kr = k.getBoundingClientRect();
+      keys[k.dataset.node] = [kr.left - d.left, kr.top - d.top];
+    });
+    msg.keys = keys;
     // Drawn by the page itself straight after the owner pressed on it (a right-click menu, a confirm line): how long from
     // that press, for the host's log. A draw the host asked for is timed by the host from his raw press.
     if (downAt !== null && !hostDrawing) { msg.local_ms = Math.round(performance.now() - downAt); downAt = null; }
