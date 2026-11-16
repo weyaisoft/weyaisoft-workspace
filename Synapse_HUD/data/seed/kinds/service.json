@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "service",
-  "description": "A service: its name, manual URL (this machine only) and the token it needs, by secret name, which the tool.run capability calls; and, when it says how to run it, the program Synapse starts hidden, whether it is enabled (started whenever Synapse starts) and the tool that stops it.",
+  "description": "A service: its name, manual URL (this machine only) and the token it needs, by secret name, which the tool.run capability calls; when it says how to run it, the program Synapse starts hidden, whether it is enabled (started whenever Synapse starts) and the tool that stops it; and the stack monitor's fields: where its status comes from, its log file and its owner's restart and unload tools.",
   "order": 29,
   "owner": "synapse",
   "lifetime": null,
@@ -47,10 +47,11 @@
               "type": "null"
             },
             {
-              "$ref": "urn:synapse-hud:node#/$defs/id"
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(/[A-Za-z0-9._-]{1,80}){0,2}(?!\\n)$"
             }
           ],
-          "description": "The secret holding the token, used by name; null: none."
+          "description": "The secret holding the token, used by name: a secret's own name, or a Settings row's <setting id>/<row name>/<field>; null: none. Read only for a record the owner or the HUD wrote."
         },
         "run_exe": {
           "type": "string",
@@ -95,6 +96,37 @@
             }
           ],
           "description": "The tool in its manual that stops it; null: Synapse ends the process tree it started."
+        },
+        "status_tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$",
+          "description": "The tool in its manual that answers its status (host-status.v2, Synapse_Overlay's overlay-status.v2) with no inputs: the stack monitor's status source. Absent: status_path, else the monitor knows only whether it answers."
+        },
+        "status_path": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^/[!-~]*$",
+          "description": "The path it answers GET on with its status (host-status.v2), on its manual URL's own loopback host and port, such as /status. Used when it names no status tool."
+        },
+        "log_file": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^[A-Za-z]:\\[^\u0000-\u001f\"*<>?|]*$",
+          "description": "The log file the stack monitor's Logs tab tails, read-only. Absent: none."
+        },
+        "restart_tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$",
+          "description": "The tool in its manual that restarts it, only if its owner offers one: the stack monitor's Restart asks first, then calls it. Absent: no such control."
+        },
+        "unload_tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}$",
+          "description": "The tool in its manual that unloads what it has loaded, only if its owner offers one: the stack monitor's Unload asks first, then calls it. Absent: no such control."
+        },
+        "kept": {
+          "type": "boolean",
+          "description": "It keeps items while the override is on, and its manual has kept_list and kept_delete (Synapse_Overlay's overlay-kept.v1), for the Kept items group. Absent: false."
         }
       }
     },
@@ -126,6 +158,18 @@
             "minimum": 0.05,
             "maximum": 10,
             "description": "How long one answer check waits for its manual's host and port."
+          },
+          "status_s": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 30,
+            "description": "How long a GET on its status path waits for an answer."
+          },
+          "status_wait_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 60,
+            "description": "How long the stack monitor waits for its own status each refresh before it shows unknown (Synapse_Overlay waits up to its refresh interval)."
           }
         }
       }
@@ -135,7 +179,9 @@
         "start_wait_s": 60,
         "stop_wait_s": 10,
         "poll_s": 5,
-        "connect_s": 0.5
+        "connect_s": 0.5,
+        "status_s": 2,
+        "status_wait_s": 4
       }
     },
     "sits_under": [

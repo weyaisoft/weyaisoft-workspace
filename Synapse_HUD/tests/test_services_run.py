@@ -96,8 +96,8 @@ class RunnerTests(unittest.TestCase):
         self.act("enable", ran)
         line = self.until(ran, "running")
         pid = self.runner.held[ran]["proc"].pid
-        self.assertEqual(rows()["ran"], {"name": "ran", "state": "running", "detail": f"enabled, pid {pid}",
-                                         "up": True})
+        self.assertEqual(rows()["ran"], {"id": ran, "restart": False, "unload": False, "name": "ran",
+                                         "state": "running", "detail": f"enabled, pid {pid}", "up": True})
         self.assertIn(f"running (pid {pid})", line["status"])
 
     def test_enable_runs_hidden_disable_and_restart_wait_for_approve(self):

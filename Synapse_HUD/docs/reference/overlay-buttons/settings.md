@@ -7,7 +7,8 @@ control dock (above it when the dock is in a bottom corner); clicking it again, 
 holds how things look and behave: Find, the Modes, Approvals and Kept items groups, then one group per settings group
 (Look, Hotkeys, Motion, Placement, Spacing, Sizes, Attention, Services, Linked hosts, Monitor, Screens, Cameras,
 Lighting, Input and output, Voice). Wide enough (720 px or more), it shows the groups down its side and the chosen one
-beside them; narrower, one column of cards. The menus and Settings show together, each in its own place.
+beside them; narrower, one column of cards. The menus and Settings show together, each in its own place. The Services
+group's list (add, edit and remove a service, its sealed token) is in [settings-services.md](settings-services.md).
 
 ## 2. Behaviour
 

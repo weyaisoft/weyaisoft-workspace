@@ -18,6 +18,7 @@
         "field": "state",
         "in": [
           "ok",
+          "degraded",
           "answers",
           "running"
         ]

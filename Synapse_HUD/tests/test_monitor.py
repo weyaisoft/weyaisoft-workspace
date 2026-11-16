@@ -300,7 +300,8 @@ class Readers(unittest.TestCase):
         self.assertIsNone(why)
         self.assertEqual(value["items"], [
             {"name": "Synapse", "state": "ok", "detail": "up 1 min", "up": True},
-            {"name": "voice", "state": "down", "detail": "not answering on port 9000", "up": False}])
+            {"id": "service.voice", "restart": False, "unload": False, "name": "voice", "state": "down",
+             "detail": "not answering on port 9000", "up": False}])
         ctx.connect = lambda host, port: (host, port) == ("127.0.0.1", 9000)
         self.assertEqual(readers.synapse_services(ctx, {})[0]["items"][0]["state"], "answers")
         value, why = readers.synapse_agents(ctx, {"types": ["agent"]})

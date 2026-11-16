@@ -1,0 +1,21 @@
+{
+  "id": "hud.monitor.view.restart",
+  "parent_id": "hud.monitor.view",
+  "kind": "behaviour",
+  "label": "Restart",
+  "description": "After the owner's Approve: the service picked on the Services card has its own restart tool called (Synapse_Overlay monitor.py _ask, _call).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "service.tool",
+    "inputs": {
+      "service": {
+        "$choice": "id"
+      },
+      "act": "restart"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

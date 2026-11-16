@@ -498,6 +498,12 @@ class Host:
         if screens is not None:
             screens.listeners.append(self.dirty.set)  # A screen came or went, or the screens list changed.
         if runner is not None:
+            # Settings' Services rows: each run service's status, and the runner's check on a row written.
+            setting = next((s["id"] for s in store.nodes("setting")
+                            if (s["fields"].get("records") or {}).get("kind") == "service"), None)
+            if setting:
+                self.registry.extras[setting] = runner.row_status
+                self.registry.row_checks[setting] = runner.row_check
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
             runner.listeners.append(lambda: self.sampler.due("synapse.services"))
@@ -1032,6 +1038,9 @@ class Host:
         if self.runner is not None:
             for n in self.store.nodes("service_list"):
                 values[n["id"]] = {"lines": self.runner.lines(n), "notice": self.notices.get(n["id"])}
+            for n in self.store.nodes("monitor_view"):  # Its last click's words, or the last tool call's outcome.
+                said = max([self.notices.get(n["id"]) or (0.0, None), self.runner.said], key=lambda s: s[0])
+                values[n["id"]] = {"notice": said[1]}
         if self.cameras is not None:
             for n in self.store.nodes("camera_list"):
                 values[n["id"]] = {"lines": self.cameras.lines(n), "notice": self.notices.get(n["id"])}
@@ -1394,6 +1403,8 @@ class Host:
                     node = self._own_node(window, message.get("node"))
                     if node and node["kind"] == "service_list":
                         self.service_act(window, node, message)
+                    elif node and node["kind"] == "monitor_view" and self.runner is not None:
+                        self.monitor_act(window, node, message)
                     elif node and node["kind"] == "attention_list" and self.attention is not None:
                         self.attention_act(window, node, message)
                     elif node and node["kind"] == "camera_list" and self.cameras is not None:
@@ -1509,6 +1520,44 @@ class Host:
                                                           str(run.get("state"))))
         self.dirty.set()
 
+    def monitor_act(self, window, node, message):
+        """the owner's Restart or Unload on a stack monitor row (Synapse_Overlay monitor.py click restart:/unload:): the row
+        must still be the one drawn at that place on that card with that name, and still offer that control, read
+        from the sampler's values now; then the card's behaviour for it runs with the row's service, which the
+        monitor's rules ask the owner about first. What happens is the panel's notice."""
+        from synapse_hud.core import monitor as monitor_mod
+        words = node["fields"]["words"]
+        card_id, row, label, act = (message.get(k) for k in ("card", "row", "label", "act"))
+        drawn = ((window.model or {}).get("monitor") or {}).get("tabs") or []
+        now = monitor_mod.page(self.store, node, self.sampler.snapshot()).get("tabs") or []
+
+        def rows(tabs):
+            card = next((c for t in tabs for c in t["cards"] if c["id"] == card_id), None)
+            return [r for b in (card or {}).get("blocks", []) for r in b.get("rows", [])]
+        was, is_now = rows(drawn), rows(now)
+        card = self.store.get(card_id) if isinstance(card_id, str) else None
+        spec = next((a for a in (((card or {}).get("fields") or {}).get("rows") or {}).get("acts", [])
+                     if a["id"] == act), None) if card and card["kind"] == "monitor_card" else None
+        ok = isinstance(row, int) and not isinstance(row, bool) and 0 <= row < min(len(was), len(is_now))
+        reason, run = None, None
+        if spec is None or not ok or was[row]["label"] != label or is_now[row]["label"] != label \
+                or was[row].get("key") != is_now[row].get("key"):
+            reason = words["changed"]
+        elif act not in [a["id"] for a in is_now[row].get("acts", [])]:
+            reason = fill(words["not_offered"], name=label, act=spec["label"])
+        else:
+            run = self.behaviours.run(OWNER, spec["behaviour"], choice=is_now[row]["key"])
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+            elif run.get("state") == "waiting":
+                self.notices[node["id"]] = (time.monotonic(), fill(words["asked"], act=spec["label"].lower(),
+                                                                   name=label))
+        if reason is not None:
+            self.notices[node["id"]] = (time.monotonic(), fill(words["refused"], reason=reason))
+        self.log(f"{window.node_id}: {act} {label}: " + (f"refused: {reason}" if reason is not None else
+                                                          str(run.get("state"))))
+        self.dirty.set()
+
     def camera_act(self, window, node, message):
         """the owner's click on a control of a Cameras panel line (Synapse_Overlay control.py _named and _camera_act): the
         line must still be the one drawn at that place with that name, and its camera must still offer that control;
@@ -1588,6 +1637,10 @@ class Host:
         node = self.store.get(run.get("element") or "") if run else None
         if node is not None and node["kind"] == "service_list" and run.get("state") == "failed":
             self.notices[node["id"]] = fill(node["fields"]["words"]["refused"], reason=run.get("error") or "")
+            self.dirty.set()
+        elif node is not None and node["kind"] == "monitor_view" and run.get("state") in ("failed", "cancelled"):
+            said = fill(node["fields"]["words"]["refused"], reason=run.get("error") or run.get("state"))
+            self.notices[node["id"]] = (time.monotonic(), said)
             self.dirty.set()
 
     def control(self, window, message):

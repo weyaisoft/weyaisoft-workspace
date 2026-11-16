@@ -1,0 +1,89 @@
+{
+  "id": "tool.service_request",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "service_request",
+  "description": "Asks the owner to enable, disable or restart a service Synapse runs, or to restart or unload one through its owner's own tool (Synapse_Overlay's service_request): only what services_list offers for it now. Always asked first, Enable included, in the Services panel's words (\"Disable <name>: Synapse stops it ...\"): call again with the same inputs and the grant his Approve gives; it is checked again then. unchanged when it is already so (enable while enabled, disable while disabled).",
+  "order": 19,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "service_request",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "act": {
+          "enum": [
+            "enable",
+            "disable",
+            "restart",
+            "unload"
+          ]
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "name",
+        "act"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "unchanged"
+          ]
+        },
+        "service": {
+          "type": "string"
+        },
+        "act": {
+          "enum": [
+            "enable",
+            "disable",
+            "restart",
+            "unload"
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "services.request"
+  },
+  "settings": {},
+  "permissions": []
+}
