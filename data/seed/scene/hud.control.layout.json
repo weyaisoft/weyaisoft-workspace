@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Layout",
-  "description": "Opens Layout to switch or save the arrangement of docks and windows.",
+  "description": "Opens Layout: use a saved layout, save a new one, auto-switch layouts and each layout's theme.",
   "order": 2,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.layout.press",
-    "does": "Not built yet: opens Layout to switch or save the arrangement of docks and windows."
+    "does": "Opens Layout: use a saved layout, save a new one, auto-switch, each layout's theme."
   },
   "settings": {},
   "permissions": []

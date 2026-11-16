@@ -46,6 +46,7 @@ class Capability:
     prepare: Callable = lambda ctx: []
     targets: Callable = lambda inputs, element: []
     states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
+    owns: Callable | None = None  # ([inputs], pid) -> [bool]: whether a process is the program each would run
     asks: Callable | None = None  # (inputs, element) -> {"what", "where"}: an ask's own words (services_run.py)
     before_ask: Callable | None = None  # (inputs, element) -> problems, checked before any ask (and again in prepare)
     binds: Callable | None = None  # (inputs, element) -> what an ask names beyond its inputs; changed by Approve: fails
@@ -316,6 +317,9 @@ def set_shown(store, view, dock_id, mode):
                 store.update(dock_id, {"settings": settings}, dock["revision"])
             except StaleRevision:
                 continue
+        if close != closed:
+            from .layouts import dock_shown
+            dock_shown(store, dock_id, not close)  # A layout of the owner's in use keeps which docks are open.
         if not close:
             view.show([dock_id], "show")  # Opened: shown now, unless Hide everything hides it (as the overlay's
             # hidden_why puts the hide before a dock's own show rules).
@@ -431,13 +435,14 @@ def framework_registry(programs=None, services=None, apps=None, runner=None, cam
     camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras) and a screen's switches
     (screens/screens.py, with the given screens.Screens)."""
     from . import apps as apps_mod
+    from . import layouts as layouts_mod
     from . import programs as programs_mod
     from . import services as services_mod
     from . import services_run
     from .cameras import cameras as cameras_mod
     from .screens import screens as screens_mod
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
-                     *apps_mod.capabilities(apps), *services_run.capabilities(runner),
+                     *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
                      *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens)])
 
 

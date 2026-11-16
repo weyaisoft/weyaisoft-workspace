@@ -1,0 +1,20 @@
+{
+  "id": "hud.layout.list.use",
+  "parent_id": "hud.layout.list",
+  "kind": "behaviour",
+  "label": "Use a layout",
+  "description": "Makes the layout on the line clicked the one in use.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.use",
+    "inputs": {
+      "layout": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

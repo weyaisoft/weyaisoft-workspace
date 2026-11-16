@@ -207,8 +207,9 @@ class Registry:
                 {"id": d["name"], "label": d["name"].removeprefix("\\\\.\\")} for d in self.displays]
         if "options_from" in f:
             src = f["options_from"]
-            return [{"id": n["id"], "label": n["label"] or n["id"]}
-                    for n in self.store.children(src["under"]) if n["kind"] == src["kind"]]
+            return [dict(o) for o in src.get("first") or []] + [
+                {"id": n["id"], "label": n["label"] or n["id"]}
+                for n in self.store.children(src["under"]) if n["kind"] == src["kind"]]
         words = f.get("labels") or {}
         return [{"id": v, "label": words.get(str(v), str(v))} for v in schema.get("enum", [])]
 
