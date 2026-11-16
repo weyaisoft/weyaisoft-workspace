@@ -43,6 +43,13 @@ a click on one of its controls names the line it was drawn on and the control, a
 that name and still offers that control; anything refused, then or after the owner's Approve, shows at the top of the
 list as the list's own refusal words until his next click there, so no refusal is lost.
 
+The Cameras panel (a camera list) is drawn from the cameras' lines (core/cameras/cameras.py, as Synapse_Overlay's
+control.py _cameras): a click on a line's control names the line it was drawn on and the control, runs only if that
+line is still there with that name (else "the list changed; try again") and the camera on it still offers that control,
+and a refusal shows at the top of the panel ("Not done: ..."). A camera window (a camera view in a dock of its own, made
+per camera) shows its camera's picture from the tool server's port and its Start or Stop in its title bar; its x ends
+it, as Close does.
+
 A run of the owner's own that a rule asks him about first (Disable and Restart on the Services panel) waits on the ask;
 his Approve makes it go on with the grant (Behaviours.resume) and his Refuse cancels it. An ask that carries its own
 words (the capability's: what Synapse will do) shows them in place of the surface's own lines.
@@ -66,6 +73,7 @@ import time
 import traceback
 
 from synapse_hud.core import drawing, layouts, readers
+from synapse_hud.core.cameras.cameras import window_key
 from synapse_hud.core.monitor import Sampler
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
@@ -389,9 +397,10 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None):
+                 runner=None, cameras=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
+        self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
         self.notices = {}  # service list id -> its refusal line, until the owner's next click in it
         self.clock = clock
         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
@@ -424,6 +433,8 @@ class Host:
         self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner), on_change=self.dirty.set)
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
+        if cameras is not None:
+            cameras.listeners.append(self.dirty.set)  # The list, the pick, a window or a running camera changed.
         if runner is not None:
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
@@ -750,6 +761,12 @@ class Host:
         if self.runner is not None:
             for n in self.store.nodes("service_list"):
                 values[n["id"]] = {"lines": self.runner.lines(n), "notice": self.notices.get(n["id"])}
+        if self.cameras is not None:
+            for n in self.store.nodes("camera_list"):
+                values[n["id"]] = {"lines": self.cameras.lines(n), "notice": self.notices.get(n["id"])}
+            for n in self.store.nodes("camera_view"):
+                if n["parent_id"] == window_key(n["fields"]["camera"]):  # A camera's window (not the template's).
+                    values[n["id"]] = self.cameras.window_view(n)
         return {"edit": self.view.edit, "states": states, "values": values}
 
     def outside_press(self, hit):
@@ -1036,6 +1053,10 @@ class Host:
                     node = self._own_node(window, message.get("node"))
                     if node and node["kind"] == "service_list":
                         self.service_act(window, node, message)
+                    elif node and node["kind"] == "camera_list" and self.cameras is not None:
+                        self.camera_act(window, node, message)
+                    elif node and node["kind"] == "camera_view":
+                        self.camera_window_act(window, node, message)
                     elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
@@ -1129,6 +1150,51 @@ class Host:
             self.notices[node["id"]] = fill(words["refused"], reason=reason)
         self.log(f"{window.node_id}: {act} {label}: " + (f"refused: {reason}" if reason is not None else
                                                           str(run.get("state"))))
+        self.dirty.set()
+
+    def camera_act(self, window, node, message):
+        """the owner's click on a control of a Cameras panel line (Synapse_Overlay control.py _named and _camera_act): the
+        line must still be the one drawn at that place with that name, and its camera must still offer that control;
+        then the control's behaviour runs for that camera. A refusal, now or from the run, is the panel's notice."""
+        words = node["fields"]["words"]
+        self.notices.pop(node["id"], None)  # Each click in the panel clears its last refusal.
+        drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"]) or {}
+        items = (drawn.get("lines") or {}).get("items") or []
+        row, label, act = message.get("row"), message.get("label"), message.get("act")
+        reason, run = None, None
+        if not (isinstance(row, int) and not isinstance(row, bool) and 0 <= row < len(items)) \
+                or items[row]["label"] != label:
+            reason = words["changed"]
+        else:
+            camera_id = items[row]["id"]
+            now = next((i for i in self.cameras.lines(node)["items"] if i["id"] == camera_id), None)
+            if now is None or act not in [a["id"] for a in now["acts"]]:
+                reason = fill(words["not_offered"], act=str(act)[:20])
+            else:
+                behaviour = next(a["behaviour"] for a in node["fields"]["acts"] if a["id"] == act)
+                run = self.behaviours.run(OWNER, behaviour, choice=camera_id)
+                if run.get("state") == "failed":
+                    reason = run.get("error") or ""
+        if reason is not None:
+            self.notices[node["id"]] = fill(words["refused"], reason=reason)
+        done = (run or {}).get("result") or {}
+        self.log(f"{window.node_id}: {act} {label}: " + (f"refused: {reason}" if reason is not None else
+                                                          str(done.get("status") or run.get("state"))))
+        self.dirty.set()
+
+    def camera_window_act(self, window, node, message):
+        """the owner's Start or Stop in a camera window's title bar: only the one the window offers now runs, by its
+        behaviour (camera.window on the view's camera)."""
+        act = message.get("act")
+        running = self.cameras.window_view(node)["running"] if self.cameras is not None else False
+        offered = "stop" if running else "start"
+        spec = next((a for a in node["fields"]["acts"] if a["id"] == act), None)
+        if spec is None or act != offered:
+            self.log(f"{window.node_id}: {str(act)[:20]!r} refused: not offered now ({offered} is)")
+            self.dirty.set()
+            return
+        run = self.behaviours.run(OWNER, spec["behaviour"])
+        self.log(f"{window.node_id}: {act}: {run.get('state')} {run.get('error') or ''}".rstrip())
         self.dirty.set()
 
     def notice_run(self, run):

@@ -1316,13 +1316,13 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         window = self._window(ask=False, node_id="hud.control", frame=None, model=None)
         window.model = host.model_for(window)
         self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "press", "node": "hud.control.cameras", "pointer": True, "x": 100, "y": 50})
-        self.assertEqual(logged[-1], "hud.control: pressed hud.control.cameras: failed Cameras is not built yet.")
+        host.on_message(window, {"type": "press", "node": "hud.control.screens", "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(logged[-1], "hud.control: pressed hud.control.screens: failed Screens is not built yet.")
         self.assertEqual([b["id"] for b in self.store.nodes("behaviour")
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
         not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
                      if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 5)  # Settings, Stack monitor, Services and Layout (REQ-0027) are built.
+        self.assertEqual(len(not_built), 4)  # Settings, Stack monitor (REQ-0031, REQ-0033), Services, Layout (REQ-0027) and Cameras are built.
         for button in not_built:
             self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 

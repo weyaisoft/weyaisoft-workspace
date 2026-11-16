@@ -120,6 +120,26 @@
       "who": "provider:*",
       "what": "tool:render_comment",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:camera_stop",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:camera_close",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:camera_stop",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:camera_close",
+      "answer": "allow"
     }
   ]
 }

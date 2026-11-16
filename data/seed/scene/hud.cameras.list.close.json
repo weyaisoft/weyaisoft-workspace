@@ -1,0 +1,21 @@
+{
+  "id": "hud.cameras.list.close",
+  "parent_id": "hud.cameras.list",
+  "kind": "behaviour",
+  "label": "Close",
+  "description": "Closes the camera picked's window; the camera stops.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.window",
+    "inputs": {
+      "camera": {
+        "$choice": "id"
+      },
+      "act": "close"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

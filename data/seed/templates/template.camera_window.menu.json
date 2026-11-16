@@ -1,0 +1,19 @@
+{
+  "id": "template.camera_window.menu",
+  "parent_id": "template.camera_window",
+  "kind": "menu",
+  "label": "Camera window menu",
+  "description": "The window's ... menu: Opacity, Clicks pass through and Reset, as Synapse_Overlay's windows (Show as left out).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": [
+      "menu.dock.show_as"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}
