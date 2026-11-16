@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 32,
+  "revision": 39,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -499,8 +499,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
@@ -538,14 +538,14 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0009 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
@@ -583,14 +583,14 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0010 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
@@ -628,20 +628,20 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0009",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0009 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0010 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
@@ -679,20 +679,20 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0010 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0012 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
@@ -730,20 +730,20 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0011",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0011 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0012 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
@@ -781,20 +781,20 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Built as ARC-0005 says."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0010 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         },
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Needs IMP-0012 built first."
+          "reviewed_revision": 2,
+          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
         }
       ],
       "history": [
