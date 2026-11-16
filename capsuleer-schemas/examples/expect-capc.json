@@ -19,6 +19,21 @@
   "path": ".put[0].capsule.trace.access[5]",
   "message": "trace access names a capsule its target cannot reach"
  },
+ "agent-tool-action-not-effect.json": {
+  "code": "R_UNKNOWN_NAME",
+  "path": ".capsules[2].logic.op.action",
+  "message": "unknown effect focus"
+ },
+ "agent-tool-input-unwired.json": {
+  "code": "L_INPUT_REQUIRED",
+  "path": ".capsules[2].ports[3]",
+  "message": "required input name needs a wire or binding"
+ },
+ "agent-tool-result-type.json": {
+  "code": "L_WIRE_TYPE",
+  "path": ".capsules[4].wires[9]",
+  "message": "wire typed.create.result -> typed.create.end joins different value types or units"
+ },
  "app-reach-const.json": {
   "code": "R_APP_REACH",
   "path": ".put[0].capsule.logic.op.value",
@@ -1033,6 +1048,11 @@
   "code": "L_EFFECT_DECLARATION",
   "path": ".put[0].capsule.logic.op",
   "message": "script must declare max_effects on itself or its type"
+ },
+ "effect-handler-unknown.json": {
+  "code": "S_ENUM",
+  "path": ".effects[0].handler",
+  "message": "value is not in [\"notice\",\"navigate\",\"request\",\"signals\",\"files\",\"change\"]"
  },
  "effect-lowers-money.json": {
   "code": "L_EFFECT_MONEY",

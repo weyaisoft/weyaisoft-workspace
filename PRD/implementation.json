@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0004",
- "revision": 2,
+ "revision": 3,
  "document": "implementation_plan",
  "status": "draft",
  "title": "Implementation Plan",
@@ -229,6 +229,46 @@
     }
    ],
    "evidence": []
+  },
+  {
+   "id": "IMP-0006",
+   "revision": 1,
+   "kind": "task",
+   "title": "Core 29: the agent tool's operations as change effects",
+   "description": "Add the change effect handler to core.schema.json and a core 29 catalogue release: one write effect on change for each change operation of the agent tool (create, rename, move, delete, set_setting, undo, set_text, add_theme, add_script, add_trigger, add_step, set_value, change_logic, remove_logic, add_variable, change_variable, bind, add_rule, wire, add_output), with its arguments as inputs, and list_types, tree, positions and screenshot as read effects raising types.listed, tree.read, positions.read and screenshot.taken; create raises capsule.created. The app shows a change effect as not runnable here. Prove with a tool script for each operation passing capc. First of four units for REQ-0007; the agent tool runs the scripts in the next.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0121",
+    "BRN-0151",
+    "BRN-0152"
+   ],
+   "links": [
+    {
+     "id": "REQ-0007",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "Its first unit: what the catalogue needs so a tool script compiles."
+    },
+    {
+     "id": "ARC-0004",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "The change handler and its effects this design rests on."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "16 Nov, from the harness proof run; the second of four harness units follows it."
+    }
+   ],
+   "evidence": [
+    {
+     "path": "capsuleer-schemas/examples/valid/agent-tools.json",
+     "check": "cargo run --offline -p capsule-compiler --bin capc -- corpus",
+     "result": "pass"
+    }
+   ]
   },
   {
    "id": "TST-0002",

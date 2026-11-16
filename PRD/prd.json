@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0002",
- "revision": 3,
+ "revision": 4,
  "document": "product_requirements",
  "status": "draft",
  "title": "Product Requirements",
@@ -211,8 +211,8 @@
     {
      "id": "BRN-0152",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Goal for the harness's tools and skills, from existing types."
+     "reviewed_revision": 2,
+     "review_note": "Goal for the harness's tools and skills, from existing types; revision 2 says how a tool does its operation (change effects, core 29), which the goal already covers."
     }
    ],
    "history": [

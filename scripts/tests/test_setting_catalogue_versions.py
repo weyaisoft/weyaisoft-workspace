@@ -135,6 +135,9 @@ class ShippedCatalogueTests(unittest.TestCase):
 # Version 28 adds the compute ops (BRN-0130): record_with, count, find_first, list, map_get, map_put, map_keys, join,
 # interval_overlaps and interval_clamp; sort by a field, intersect, an interval's width, compare's ne, math's mod, abs
 # and neg; and the scale rule for mul and div (V8).
+# Version 29 adds the change handler (BRN-0152): a write effect for each of the agent tool's change operations, the
+# list_types, tree, positions and screenshot read effects, and the capsule.created, types.listed, tree.read,
+# positions.read and screenshot.taken events they raise.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -161,7 +164,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  25: "87e7504a64407c8cfa94697f340ee6347876720bd0921cc8abccdc709685c3f4",
                  26: "f9531be4aa7eb4c39c2ef29b63b6649f79d49e8fe8f1644beef0752a504e0eb2",
                  27: "df4f170713ffeb771429b80e24afd35ed94117d6c6aec0a4b27ad03228764abe",
-                 28: "9abc0a3e84475c54c9e94694bbdb1998650c4df3af182a885585ae3b7e52b83e"}
+                 28: "9abc0a3e84475c54c9e94694bbdb1998650c4df3af182a885585ae3b7e52b83e",
+                 29: "2b5234000c4f7ce7853a4b5ee48d9c63735c18e1d31558f3ce8d56571ed6bf70"}
 
 
 class ShippedCoreTests(unittest.TestCase):

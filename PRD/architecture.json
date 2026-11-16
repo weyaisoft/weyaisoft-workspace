@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "id": "DOC-0003",
- "revision": 2,
+ "revision": 3,
  "document": "architecture",
  "status": "draft",
  "title": "Architecture",
@@ -91,6 +91,34 @@
     {
      "revision": 1,
      "summary": "14 Nov."
+    }
+   ],
+   "evidence": []
+  },
+  {
+   "id": "ARC-0004",
+   "revision": 1,
+   "kind": "component",
+   "title": "Agent harness tools and skills as capsules",
+   "description": "The agent is a group capsule holding a Skills group of text capsules and a Tools group of scripts, one per agent tool operation: each script's interface in ports are the tool's inputs, a call trigger starts it, one effect step on the engine's change handler (core 29) does the operation and a wait on its result event feeds the return. The change handler reads or changes the world's own declarations through the store's apply_change_set and undo_change_set, never a person's layer; the agent tool (ARC-0003) runs it and builds the tool list and instructions from these capsules; the app runs no change effect.",
+   "status": "accepted",
+   "origin_ids": [
+    "BRN-0121",
+    "BRN-0151",
+    "BRN-0152"
+   ],
+   "links": [
+    {
+     "id": "REQ-0007",
+     "relation": "implements",
+     "reviewed_revision": 1,
+     "review_note": "How the tools and skills are capsules the agent reads and changes."
+    }
+   ],
+   "history": [
+    {
+     "revision": 1,
+     "summary": "16 Nov, from BRN-0152 revision 2 and the harness proof run."
     }
    ],
    "evidence": []

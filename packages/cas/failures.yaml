@@ -819,3 +819,9 @@ failures:
     status: closed
     fix: 'PR 830: while a dialog hands focus back (data-focus-returning, set by dialog.tsx around the focus move) the frame counts the dialog as still covering it, so the bar the dialog held stays open'
     test: {file: app/about-browser.test.mjs, name: 'D3 About holds an already open bar through pointer leave and window blur, using the loaded theme'}
+  - id: FAIL-0102
+    date: '2026-11-16'
+    kind: schema_gap
+    what_failed: 'A tool script for the agent harness (BRN-0152) could not take the agent tool''s operations as effect steps: core.schema.json''s effect handler list was closed (S_ENUM, a handler is notice, navigate, request, signals or files), the catalogue had no effect for any of them (rename came back R_UNKNOWN_NAME, since effect steps resolve only against effects, and the rename action writes the person''s own layer), and an effect returns no value.'
+    concerns: {schema: capsuleer-schemas/schemas/core.schema.json}
+    status: open
