@@ -278,6 +278,20 @@ p:not(.evo-root p) {
   margin: 0;
 }
 
+/* ---- the protected page's export: an action of the app's own that asks for a recent confirmation ------------- */
+
+.export {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.export h2,
+.export p {
+  margin: 0;
+}
+
 /* ---- the settings page: the package's field, input and button inside an evo-root, laid out as a short form ------- */
 
 .settings {
