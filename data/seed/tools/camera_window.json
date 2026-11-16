@@ -1,0 +1,95 @@
+{
+  "id": "tool.camera_window",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "camera_window",
+  "description": "A camera's own window, as the owner's Cameras panel and the window's buttons work it (Synapse_Overlay's camera_window): open (its camera comes on), start, stop (off, the window stays) or close. stop and close act at once; open and start ask the owner first: call again with the same inputs and the grant his Approve gives. unchanged when already so. camera_id as cameras_list gives it.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "camera_window",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "camera_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 72,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "act": {
+          "enum": [
+            "open",
+            "start",
+            "stop",
+            "close"
+          ]
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "camera_id",
+        "act"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "unchanged"
+          ]
+        },
+        "camera_id": {
+          "type": "string"
+        },
+        "window": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "running",
+            "stopped",
+            "closed",
+            null
+          ]
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "cameras.window"
+  },
+  "settings": {},
+  "permissions": []
+}

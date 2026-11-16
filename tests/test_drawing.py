@@ -31,7 +31,7 @@ class Drawing(unittest.TestCase):
     def test_shipped_scene_draws_from_records(self):
         self.assertEqual([d["id"] for d in drawing.shown_docks(self.store)],
                          ["hud.notifications", "hud.control", "hud.programs", "hud.settings", "hud.monitor",
-                          "hud.services"])
+                          "hud.services", "hud.cameras"])
         control = drawing.model(self.store, "hud.control")
         self.assertEqual(self.labels(control, "hud.control"), CONTROL)
         self.assertEqual(self.labels(drawing.model(self.store, "hud.notifications"), "hud.notifications"),

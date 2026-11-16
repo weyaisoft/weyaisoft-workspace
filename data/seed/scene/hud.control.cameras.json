@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Cameras",
-  "description": "Opens the camera list to show a camera window.",
+  "description": "Opens the Cameras panel, or shuts it when it is open (Synapse_Overlay's Cameras key).",
   "order": 6,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.cameras.press",
-    "does": "Not built yet: opens the camera list to show a camera window."
+    "does": "Opens the Cameras panel: which camera screens show, and each camera's own window."
   },
   "settings": {},
   "permissions": []

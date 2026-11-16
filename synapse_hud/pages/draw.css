@@ -163,6 +163,47 @@
 .sl-acts .ib:has(.sl-word) { width: auto; }
 .sl-acts .sl-word { font-size: var(--sl-status-text); padding: 0 var(--m-chip-pad); }
 
+/* The camera list (the Cameras panel), as Synapse_Overlay's menu panel cards: a card's head folds it (its summary
+   shows while it is shut), each line has its name (the current one marked), its type to the right and its controls as
+   small icons, its status under it in its state's colour. */
+.cml { --k-fg: var(--t-muted); display: flex; flex-direction: column; gap: var(--cl-card-gap); width: var(--cl-width); max-width: 100%; }
+.dock[data-sized] .cml { width: auto; }
+.dock > .row:has(> .cml) { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.cml .cl-notice { margin: 0; padding: var(--cl-notice-pad); border-radius: calc(var(--t-radius) * var(--cl-line-radius));
+  background: var(--cl-notice-fill); color: var(--t-ink); font-size: var(--cl-status-text); }
+.cml .cl-empty { margin: 0; padding: var(--cl-line-pad); color: var(--t-muted); font-size: var(--cl-name-text); }
+.cl-card { display: flex; flex-direction: column; gap: var(--cl-gap); }
+.cl-head { display: flex; align-items: center; gap: var(--cl-line-gap); width: 100%; padding: var(--cl-card-pad); border: 0;
+  background: none; color: var(--t-ink); font: inherit; font-size: var(--m-head-text); text-align: left; cursor: pointer; }
+.cl-head .cl-fold { width: 1em; color: var(--t-muted); }
+.cl-head .t { flex: 1 1 auto; min-width: 0; }
+.cl-head .s { color: var(--t-muted); overflow-wrap: anywhere; }
+.cl-head:focus-visible { outline: var(--d-focus) solid var(--t-accent); outline-offset: var(--d-hair); }
+.cl-body { display: flex; flex-direction: column; gap: var(--cl-gap); }
+.cl-body[hidden] { display: none; }
+.cl-line { display: flex; align-items: center; gap: var(--cl-line-gap); padding: var(--cl-line-pad);
+  border-radius: calc(var(--t-radius) * var(--cl-line-radius)); }
+.cl-line:hover { background: var(--t-soft); }
+.cl-name { flex: 1 1 auto; min-width: 0; color: var(--t-ink); font-size: var(--cl-name-text); font-weight: var(--cl-name-weight);
+  overflow-wrap: anywhere; }
+.cl-mark { color: var(--t-accent-fg); margin-right: 0.35em; }
+.cl-text { flex: none; max-width: 45%; color: var(--t-muted); font-size: var(--cl-text-text); text-align: right; overflow-wrap: anywhere; }
+.cl-status { margin: calc(var(--cl-gap) * -1) 0 0; padding: 0 8px 4px; color: var(--k-fg); font-size: var(--cl-status-text);
+  overflow-wrap: anywhere; }
+.cl-line .ib:has(.cl-word) { width: auto; }
+.cl-word { font-size: var(--cl-status-text); padding: 0 var(--m-chip-pad); }
+
+/* A camera window, as Synapse_Overlay's: its picture fills the window edge to edge on black at the stream's shape; with
+   no picture, a box saying why. Live or the failure beside the title, Start or Stop before the window's controls. */
+.dock > .row:has(> .camv) { padding: 0; }
+.camv { --k-fg: var(--t-muted); display: block; background: #000; line-height: 0; }
+.camv .cv-pic { display: block; object-fit: contain; background: #000; }
+.camv .cv-off { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: var(--cv-off-pad);
+  background: var(--t-code); color: var(--k-fg); font-size: var(--cv-off-text); line-height: 1.4; text-align: center; }
+.tbar .cv-st { flex: none; max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-fg);
+  font-size: var(--cl-status-text, 11.5px); }
+
 /* Content elements: one column inside a dock */
 .content { --k-fg: var(--t-ink); width: var(--c-width); padding: 0 calc(var(--c-pad) - var(--d-pad)); color: var(--k-fg, var(--t-ink)); }
 .row > .content:first-child { padding-top: calc(var(--c-pad) - var(--d-pad)); }

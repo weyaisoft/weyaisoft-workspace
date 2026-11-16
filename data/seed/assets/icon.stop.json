@@ -1,0 +1,18 @@
+{
+  "id": "icon.stop",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Stop",
+  "description": "Stop icon: Synapse_Overlay's 'stop' line drawing (host/panel.html ICONS).",
+  "order": 73,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 6h12v12H6z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

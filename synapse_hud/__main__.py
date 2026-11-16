@@ -8,7 +8,8 @@ marked to run once at start (the Programs dock filling itself with the apps used
 Every enabled service Synapse runs is started at start-up and stopped at a clean stop (services_run.py). The running record
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
 that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
-providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log.
+providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log, and the
+cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log.
 """
 from __future__ import annotations
 
@@ -46,11 +47,13 @@ def main(argv=None):
             with open(args.runtime / "host.log", "a", encoding="utf-8") as log:
                 log.write(time.strftime("%H:%M:%S ") + f"seed upgrade: {node_id} kept as the owner had it; the shipped "
                           f"change merged into it breaks its kind: {'; '.join(why)[:2000]}\n")
-        providers, runner = parts["providers"], parts["runner"]
+        providers, runner, cameras = parts["providers"], parts["runner"], parts["cameras"]
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
+        cameras.emit = cameras.feeds.emit = _line_log(Path(args.runtime) / "cameras.log")
         try:
             server.start()
             providers.start()
+            cameras.start()  # Finds this PC's cameras every few seconds; none is turned on until a window opens.
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
             if args.no_windows:
@@ -59,6 +62,7 @@ def main(argv=None):
                 run_host(args.runtime, store, parts, claim)
         finally:
             runner.close()  # Each service Synapse started is stopped, before the store closes.
+            cameras.close()  # Every camera stops and every picture's stream ends, before the server closes.
             providers.close()
             server.close()
             services.close()
@@ -88,7 +92,8 @@ def run_host(runtime, store, parts, claim):
         with lock, open(Path(runtime) / "host.log", "a", encoding="utf-8") as f:
             f.write(time.strftime("%H:%M:%S ") + line + "\n")
 
-    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"])
+    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
+                cameras=parts["cameras"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

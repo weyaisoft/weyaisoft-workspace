@@ -1,0 +1,77 @@
+{
+  "id": "style.camera_list",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Cameras list look",
+  "description": "How the Cameras panel's list is drawn, as Synapse_Overlay's menu panel lines: the panel width, each line's name with its type to the right, its status under it in its state's colour, the current one marked, its controls as small icons, and the Not connected card folding.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "camera_list"
+    ],
+    "vars": {
+      "cl-width": {
+        "px": 420
+      },
+      "cl-gap": {
+        "px": 2
+      },
+      "cl-line-pad": "6px 8px",
+      "cl-line-gap": {
+        "px": 8
+      },
+      "cl-line-radius": 0.5,
+      "cl-name-text": {
+        "px": 12.5
+      },
+      "cl-name-weight": 600,
+      "cl-text-text": {
+        "px": 11.5
+      },
+      "cl-status-text": {
+        "px": 11.5
+      },
+      "cl-act-gap": {
+        "px": 2
+      },
+      "cl-notice-pad": "6px 8px",
+      "cl-notice-fill": {
+        "mix": [
+          "alert",
+          14
+        ]
+      },
+      "cl-card-pad": "4px 0",
+      "cl-card-gap": {
+        "px": 6
+      }
+    },
+    "looks": {
+      "stopped": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "running": {
+        "fg": {
+          "token": "ok_fg"
+        }
+      },
+      "failed": {
+        "fg": {
+          "token": "alert_fg"
+        }
+      }
+    },
+    "options": {
+      "fallback_look": "stopped",
+      "current_mark": "●",
+      "fold_shut": "▸",
+      "fold_open": "▾"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

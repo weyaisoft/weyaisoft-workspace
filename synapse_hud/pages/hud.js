@@ -17,6 +17,8 @@
   // The stack monitor panel's own page state (draw.js monitor): the chosen tab, kept while the window is shut and
   // opened again; a restart starts at the first tab (Synapse_Overlay monitor.py: tab is in memory only).
   var mui = {tab: null};
+  // The Cameras panel's cards open or shut (draw.js cameraList): the page's own, by list node, as the overlay's groups.
+  var cui = {};
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -60,7 +62,8 @@
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
-                                              pick: local.pick, settings_ui: sui, monitor_ui: mui, menu_motion: local.menuMotion,
+                                              pick: local.pick, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
+                                              menu_motion: local.menuMotion,
                                               motion: local.motion, confirm: local.confirm});
     var f = model.view.frame || null;
     frame(f);
@@ -166,6 +169,8 @@
   // How a click came: pointer, with the mouse (not a key, not a script), and where (page px). The host acts as the owner
   // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
+  // A camera window's picture has come in (draw.js cameraView): drawn again at the stream's own shape, so the window fits it.
+  hud.addEventListener("synapse-camera", function () { redraw(); });
   hud.addEventListener("click", function (e) {
     if (e.target.closest("[data-cancel]")) { local.confirm = null; closeMenu(); return; }  // Runs nothing.
     var entry = e.target.closest("[data-entry]");
@@ -189,6 +194,11 @@
       return;
     }
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
+    var cf = e.target.closest("[data-cfold]");  // A Cameras card folded or opened: the page's own, nothing is sent.
+    if (cf) {
+      var list = nodeOf(e), was = cui[list] || {}, open = cf.getAttribute("aria-expanded") === "true";
+      cui[list] = Object.assign({}, was); cui[list][cf.dataset.cfold] = !open; redraw(); return;
+    }
     var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
     if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
     // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which.
