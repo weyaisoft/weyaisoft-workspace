@@ -77,6 +77,29 @@ class RunnerTests(unittest.TestCase):
     def act(self, act, rid):
         return self.behaviours.run(OWNER, f"{LIST}.{act}", choice=rid)
 
+    def test_stack_monitor_services_tab_reads_the_runner_as_the_panel_does(self):
+        """One source: a service Synapse runs has the runner's state on the stack monitor's Services tab, as on the
+        Services panel; one Synapse does not run keeps the monitor's port answer."""
+        from synapse_hud.core import readers
+        ran, _ = self.service("ran", listener)
+        idle, idle_port = self.service("idle", listener)
+        rec = self.store.get(idle)
+        self.store.update(idle, {"fields": {k: v for k, v in rec["fields"].items() if k != "run_exe"}},
+                          rec["revision"])
+        ctx = readers.Context(self.store, runner=self.runner, connect=lambda host, port: port == idle_port)
+
+        def rows():
+            return {r["name"]: r for r in readers.synapse_services(ctx, {})[0]["items"]}
+        self.assertEqual((rows()["ran"]["state"], rows()["ran"]["detail"], self.line(ran)["state"]),
+                         ("stopped", "disabled", "stopped"))
+        self.assertEqual(rows()["idle"]["state"], "answers")  # Not run by Synapse: its port answers.
+        self.act("enable", ran)
+        line = self.until(ran, "running")
+        pid = self.runner.held[ran]["proc"].pid
+        self.assertEqual(rows()["ran"], {"name": "ran", "state": "running", "detail": f"enabled, pid {pid}",
+                                         "up": True})
+        self.assertIn(f"running (pid {pid})", line["status"])
+
     def test_enable_runs_hidden_disable_and_restart_wait_for_approve(self):
         rid, _ = self.service("demo", listener)
         self.assertEqual(self.line(rid)["status"], "Disabled, stopped")

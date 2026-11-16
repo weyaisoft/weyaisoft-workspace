@@ -1,0 +1,16 @@
+{
+  "id": "monitor.tab.overview",
+  "parent_id": "store.monitor",
+  "kind": "monitor_tab",
+  "label": "Overview",
+  "description": "The summary: agents, services, CPU, RAM, the system drive and each GPU.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Overview",
+    "count": null
+  },
+  "settings": {},
+  "permissions": []
+}

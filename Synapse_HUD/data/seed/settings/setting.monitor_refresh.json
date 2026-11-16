@@ -1,0 +1,19 @@
+{
+  "id": "setting.monitor_refresh",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Refresh every",
+  "description": "The Refresh every setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.monitor",
+    "path": "monitor_refresh",
+    "title": "Refresh every",
+    "help": "A source that hasn't answered by the next read shows as unknown.",
+    "unit": "s"
+  },
+  "settings": {},
+  "permissions": []
+}

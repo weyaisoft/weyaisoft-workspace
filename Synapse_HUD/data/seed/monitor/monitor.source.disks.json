@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.disks",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Drives",
+  "description": "This PC's fixed drives: free space and size.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "pc.disks"
+  },
+  "settings": {},
+  "permissions": []
+}

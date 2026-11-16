@@ -1,0 +1,18 @@
+{
+  "id": "service.vmtest",
+  "parent_id": "store.services",
+  "kind": "service",
+  "label": "vmtest",
+  "description": "VM-only: a service record whose manual URL nothing answers on (loopback port 9), so the stack monitor shows a service down.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "vmtest",
+    "manual_url": "http://127.0.0.1:9/utcp",
+    "token_variable": null,
+    "token_secret": null
+  },
+  "settings": {},
+  "permissions": []
+}

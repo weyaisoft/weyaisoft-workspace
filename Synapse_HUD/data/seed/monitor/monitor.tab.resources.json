@@ -1,0 +1,16 @@
+{
+  "id": "monitor.tab.resources",
+  "parent_id": "store.monitor",
+  "kind": "monitor_tab",
+  "label": "Resources",
+  "description": "This PC: CPU, RAM, uptime, each drive and each GPU.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Resources",
+    "count": null
+  },
+  "settings": {},
+  "permissions": []
+}

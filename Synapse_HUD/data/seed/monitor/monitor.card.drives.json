@@ -1,0 +1,38 @@
+{
+  "id": "monitor.card.drives",
+  "parent_id": "monitor.tab.resources",
+  "kind": "monitor_card",
+  "label": "Drives",
+  "description": "Each fixed drive's free space.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Drives",
+    "shape": "tiles",
+    "tiles": [
+      {
+        "source": "monitor.source.disks",
+        "each": true,
+        "label": "{name}",
+        "value": [
+          "{free_gb:g} GB free",
+          "–"
+        ],
+        "sub": [
+          "of {total_gb:g} GB",
+          "unknown"
+        ],
+        "meter": "used_pct",
+        "warn": {
+          "field": "used_pct",
+          "at": 90
+        },
+        "note": "{why_some}"
+      }
+    ],
+    "empty": "No fixed drives found."
+  },
+  "settings": {},
+  "permissions": []
+}
