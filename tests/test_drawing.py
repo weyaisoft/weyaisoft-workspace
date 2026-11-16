@@ -265,6 +265,29 @@ class Drawing(unittest.TestCase):
         changed = models.model("hud.control", {**view, "edit": True}, epoch=1)
         self.assertEqual((models.built["hud.control"], changed["nodes"]["hud.control.theme"]["label"]), (4, "Themes"))
 
+    def test_a_settings_rows_status_from_outside_the_store_builds_the_window_again_when_it_changes(self):
+        """The update path merged with main's Settings Services and Linked hosts rows: their status comes from the
+        runner or the link (row_extras), not the store, so the kept model must follow what those rows say now, and
+        the callables never reach the page."""
+        from synapse_hud.core.settings import Registry
+        Registry(self.store).apply("setting.linked_hosts", {"op": "add", "fields": {
+            "name": "linux-host", "ssh_target": "owner@linux-host", "agent_port": 8851}})
+        said = {"state": "stopped", "text": "Not connected"}
+        view = {"row_extras": {"setting.linked_hosts": lambda row: {"status": dict(said), "acts": []}}}
+        models = drawing.Models(self.store)
+
+        def status():
+            m = models.model("hud.settings", view)
+            self.assertNotIn("row_extras", m["view"])
+            group = next(g for g in m["settings"]["groups"] if g["id"] == "settings.linked_hosts")
+            return group["rows"][0]["rows"][0]["status"]
+        self.assertEqual(status(), {"state": "stopped", "text": "Not connected"})
+        self.assertEqual(status()["text"], "Not connected")
+        self.assertEqual(models.built, {"hud.settings": 1})
+        said.update(state="running", text="Connected: ok")  # The link came up: nothing in the store changed.
+        self.assertEqual(status(), {"state": "running", "text": "Connected: ok"})
+        self.assertEqual(models.built, {"hud.settings": 2})
+
     def test_a_record_change_changes_what_is_drawn(self):
         dock = self.store.get("style.dock")
         fields = copy.deepcopy(dock["fields"])

@@ -183,8 +183,9 @@ def model(store, root_id, view=None, theme=None):
     return out
 
 
-READS = ("omit", "states", "edit", "notice", "monitor", "displays")  # The view parts model() builds from; the rest of
-# the view (frame, open, close, values, focus, ...) it only hands on to the page.
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras")  # The view parts model() builds
+# from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
+BUILT_ONLY = ("monitor", "displays", "row_extras")  # Read by the build, never handed to the page as they are.
 
 
 class Models:
@@ -194,21 +195,34 @@ class Models:
     (READS). The rest of the view is laid over the kept model as it is now. built counts the models built, by root."""
 
     def __init__(self, store):
-        self.store, self.kept, self.built = store, {}, {}
+        self.store, self.kept, self.built, self.registry = store, {}, {}, None
 
     def model(self, root_id, view, epoch=0):
         view = dict(view or {})
         generation = self.store.generation  # Read before building: a write during the build makes the next one new.
-        key = json.dumps([generation, epoch, {k: view.get(k) for k in READS}], sort_keys=True,
-                         separators=(",", ":"), default=str)
+        parts = {k: view.get(k) for k in READS}
+        if parts["row_extras"]:  # Each list row's status read now, not the callables that read it.
+            parts["row_extras"] = self._said(parts["row_extras"])
+        key = json.dumps([generation, epoch, parts], sort_keys=True, separators=(",", ":"), default=str)
         kept = self.kept.get(root_id)
         if kept is None or kept[0] != key:
             kept = (key, model(self.store, root_id, {k: view[k] for k in READS if k in view}))
             self.kept[root_id] = kept
             self.built[root_id] = self.built.get(root_id, 0) + 1
         out = dict(kept[1])
-        out["view"] = {**json.loads(json.dumps(VIEW)), **{k: v for k, v in view.items()
-                                                        if k not in ("monitor", "displays")}}
+        out["view"] = {**json.loads(json.dumps(VIEW)), **{k: v for k, v in view.items() if k not in BUILT_ONLY}}
+        return out
+
+    def _said(self, extras):
+        """What each list setting's row extras say for its rows now (a run service's status, a linked host's link and
+        Set up): state outside the store, so a change to it builds the settings window again."""
+        if self.registry is None:
+            self.registry = Registry(self.store)
+        out = {}
+        for setting_id in sorted(extras):
+            setting = self.store.get(setting_id)
+            rows = self.registry.value(setting) if setting and self.registry.problem(setting) is None else None
+            out[setting_id] = [extras[setting_id](r) for r in rows or []]
         return out
 
 
