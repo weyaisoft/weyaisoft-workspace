@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 24,
+  "revision": 32,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -478,11 +478,11 @@
     },
     {
       "id": "IMP-0009",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Map canvas settings: a box's position and a link's ends and relation (setting catalogue 14)",
       "description": "Release setting catalogue 14 with placement.map_position, structure.link_from, structure.link_to and structure.link_relation, with the value types, defaults and scope ARC-0005 gives and en-GB labels and help that say what a map position and a link are, following capsuleer-schemas/README.md, Adding a setting catalogue release (releases/settings-13.json, setting-migration-14.json, the ledger). README's Structure group row names the link settings. Compiler tests (crates/capsule-compiler) prove: a text capsule whose structure.link_to names a capsule the world doesn't hold is refused with R_UNKNOWN_NAME; deleting a capsule a link names, without the link, is refused; a position past 10000 is refused; a link with both ends and a box with a position are accepted. A refusal ARC-0005 expects that doesn't happen is fixed in the compiler with a failure log entry. First unit of REQ-0008.\nDone when: cargo test --offline -p capsule-compiler passes with these tests, and the catalogue version test (scripts/tests/test_setting_catalogue_versions.py) passes.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -507,17 +507,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0010",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Agent operations made by a person as well as the agent; delete takes its links",
       "description": "The operations in scripts/agent-tool/tools.ts and logic.ts take their maker from the caller, a person or the agent, instead of always the agent; the agent tool still passes its agent. delete also deletes, in the same change set, every link (a capsule whose structure.link_from or structure.link_to names a capsule it deletes), and its History intent counts them. The canvas can then run create, move, set_setting, delete, wire, bind, add_script, add_variable, add_rule and add_step as the person. Settles whether the app's production build can import these from scripts/agent-tool (ARC-0005 point 3) and moves the shared code under app/src if not.\nDone when: app/convex/agent-tool.test.ts, against a real store, shows an operation run with a person as maker listed in history as that person's and undone by that person's undo_change_set, and a delete of an idea with a link removing both in one revision; and npm run build in app/ passes with the canvas module importing the operations.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -548,17 +552,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0011",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Running-order lines: the order operation (core 30) and its agent tool",
       "description": "Core 30 adds the effect order on the change handler, with inputs script, from (a step and one of its exits) and to (a step). Its operation in scripts/agent-tool/logic.ts joins that exit to that step in the script's flow, replacing the line already leaving the exit, as one checked change set. packages/agent gains the order tool script. scripts/dev_store.py takes each addition to packages/agent into a store that already took the package in, as a seed set of its own name, once, so an existing world's agent gets the order tool and keeps its own changes to its other tools.\nDone when: an agent-tool test shows order joining a branch step's yes exit to another step and accepted by the compiler, and an order naming a step outside the script refused with its reason; and a dev_store test shows a store that took packages/agent in before getting the order tool once, with an edited description of another tool kept.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -589,17 +597,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0012",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "The canvas view: boxes at their positions, opened and arranged",
       "description": "The app_map renderer (app/src/app-map.tsx) gains the Structure | Canvas switch beside the map's title. Canvas draws the zoomed capsule's children (mapZoom) as boxes at placement.map_position, or where the zoom diagram's layout puts them when they have none, with their ports, thin value wires, thick running-order lines and links as curves labelled with their relation. Open, or a double-click on a box, zooms into it, and the breadcrumb zooms out. Dragging a box saves its position with set_setting as the person. The toolbar's Undo undoes the person's last change and History opens the History page. No move handles or corner handles. Every word comes from the text catalogue.\nDone when: on a CAS run on the server host, dragging a box in an app's canvas and reloading leaves it where it was dropped; History lists the move as the person's; the toolbar's Undo puts it back; the agent's tree shows the box's placement.map_position; app/shots.mjs captures of the canvas match the approved mockup's first screen.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -636,17 +648,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0013",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Building on the canvas: create, select, move and delete",
       "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -683,17 +699,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0014",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Wiring on the canvas: value wires and running-order lines",
       "description": "Dragging from an out port to an in port inside a script or program makes a value wire (wire); from a program's output to a drawn capsule's input, a binding (bind); from a step's exit to a step, a running-order line (order). The wire follows the pointer while dragging, as the mockup's second screen shows; letting go where it can't go changes nothing and says why, in the operation's or the compiler's words.\nDone when: on a CAS run on the server host, in a script's canvas, a rule's out wired to a step's in and a step's exit joined to another step both show and are listed in History, and a wire between ports of different value types is refused with the reason.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -730,17 +750,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "IMP-0015",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Links between capsules on the canvas: the plan of ideas",
       "description": "Link (the toolbar, or dragging from a box's edge to another box) makes a link text capsule in the viewed capsule with structure.link_from, structure.link_to and structure.link_relation (create), drawn as a curve labelled with its relation. Selecting it shows its side card with From, To and Relation; Relation changes through set_setting, and Delete removes it. A link the agent makes shows the same way.\nDone when: on a CAS run on the server host, three idea text capsules in a group linked with depends on and part of show as labelled curves, a changed relation changes its label, and History lists each change; the agent's tree on that group gives the same ideas, positions and links; and a link the agent makes appears on the canvas.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -777,17 +801,21 @@
         {
           "revision": 1,
           "summary": "Build plan for REQ-0008, in build order (ARC-0005)."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": []
     },
     {
       "id": "TST-0004",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "The 2D map: arranging an app, wiring a script, and a plan the agent reads",
       "description": "The owner, on the running CAS, arranges an app's capsules on the canvas, wires inside a script, and builds a plan of linked ideas that the agent reads back and adds to, covering the approved mockup's three screens.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -806,6 +834,10 @@
         {
           "revision": 1,
           "summary": "User check for REQ-0008."
+        },
+        {
+          "revision": 2,
+          "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
         }
       ],
       "evidence": [],
