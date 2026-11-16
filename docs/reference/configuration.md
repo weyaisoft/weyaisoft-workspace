@@ -345,7 +345,7 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `10`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window in the `password_sign_in_account` bucket. Failed password sign-ins (`POST {basePath}/email/sign-in/password`) per address (kept only as a hash), whichever client tries; only failures count, so signing in never does. Only while `emailAuth.password` is true.
+- Description: Requests allowed per window in the `password_sign_in_account` bucket. Failed password sign-ins per identifier typed, whichever client tries: per address at `POST {basePath}/email/sign-in/password`, and per username at `POST {basePath}/username/sign-in` while `usernames.enabled` is true, each kept only as a hash, so a full bucket for a username never changes the answers for the account's address, or the reverse; the 100 failures in a row that turn a password off are counted on the password whichever way in. Only failures count, so signing in never does. Only while `emailAuth.password` is true.
 
 #### `rateLimits.password_sign_in_account.windowSeconds`
 
