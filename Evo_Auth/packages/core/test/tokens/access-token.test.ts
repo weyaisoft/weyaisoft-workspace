@@ -15,6 +15,7 @@ import { newJti, newNonce, newSessionId, randomBytes } from "../../src/crypto/ra
 import { loadSigningKey, publicSetOf } from "../../src/keys/index.js";
 import { fromEnv, type SigningKeyEntry } from "../../src/secrets/index.js";
 import { type AccessTokenInput, createAccessTokenSigner } from "../../src/tokens/sign.js";
+import { TOKEN_CLAIMS } from "../../src/tokens/claims.js";
 import { CLAIM_NAMES, MAX_TOKEN_LENGTH, createAccessTokenVerifier } from "../../src/tokens/index.js";
 import { createAccessTokenVerifier as createVerifierBeforeVat } from "./fixtures/verify-before-vat.js";
 
@@ -700,7 +701,8 @@ describe("TST-0191: the verification claim vat", () => {
     }
     const organization = { id: "organizations:42", slug: "acme", role: "member" };
     const both = decodePart((await signer.signAccessToken(signingKey, input({ lastVerifiedAt: VERIFIED_MS, organization }))).accessToken, 1);
-    expect(Object.keys(both)).toEqual([...CLAIM_NAMES, "o"]);
+    // The release check's claims list is exactly what the signer writes with every optional claim present.
+    expect(Object.keys(both)).toEqual([...TOKEN_CLAIMS]);
   });
 
   it("is never later than iat: a verification stamped by a clock ahead of the signer's is carried as the issue second", async () => {

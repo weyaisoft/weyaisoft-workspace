@@ -11,7 +11,7 @@
 //   wire   from the built packages: the cookies (COOKIE_TABLE in core), the routes (routeTable() in core), the error codes
 //          and their statuses (ERROR_CODES), the settings and their defaults (SETTINGS, which the configuration reference
 //          is generated from), the variables and the roles that require them (ENV_VARIABLES), the email template keys
-//          (EMAIL_MESSAGE_TYPES), the access token's claims (CLAIM_NAMES), the localization keys and the admin strings'
+//          (EMAIL_MESSAGE_TYPES), the access token's claims (TOKEN_CLAIMS, o included), the localization keys and the admin strings'
 //          keys in @evo-auth/react, the custom properties and class names of its styles.css (by pattern), and the webhook
 //          event names (WEBHOOK_EVENT_TYPES in @evo-auth/server).
 //
@@ -507,7 +507,7 @@ export async function readWire(treeRoot) {
     settings: sortedObject(definition.SETTINGS.map((one) => [one.name, setting(one)])),
     variables: sortedObject(definition.ENV_VARIABLES.map((one) => [one.name, { requiredIn: [...one.requiredIn].sort() }])),
     emailTemplates: [...email.EMAIL_MESSAGE_TYPES].sort(),
-    claims: [...claims.CLAIM_NAMES].sort(),
+    claims: [...claims.TOKEN_CLAIMS].sort(),
     localizationKeys: Object.keys(localization.defaultLocalization).sort(),
     adminStrings: Object.keys(adminStrings.defaultAdminLocalization).sort(),
     css: readCss(readFileSync(join(treeRoot, "packages", "react", "dist", "styles.css"), "utf8")),

@@ -34,6 +34,12 @@ import { ROLE_KEY_PATTERN, isOrganizationSlug } from "../storage/records.js";
  */
 export const CLAIM_NAMES = Object.freeze(["iss", "aud", "sub", "sid", "iat", "nbf", "exp", "jti", "v", "name", "picture", "vat"] as const);
 
+/**
+ * Every claim the token can carry, the organisation claim o included: the release check's claims list (review 21
+ * Q18), kept apart from CLAIM_NAMES, which is the signer's order without o.
+ */
+export const TOKEN_CLAIMS = Object.freeze([...CLAIM_NAMES, "o"] as const);
+
 /** The one claim format version. */
 export const TOKEN_VERSION = 1;
 

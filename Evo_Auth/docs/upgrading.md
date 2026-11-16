@@ -44,8 +44,7 @@ It cannot see:
 
 - behaviour behind a declaration that did not change: a function that keeps its signature and does something else;
 - a type reached only through an inline `import("...")` in a declaration file;
-- the command line's flags: `evo-auth` and `evo-auth-server` parse their arguments in code, not from a table, so a removed or renamed flag is listed by hand;
-- the organisation claim `o`: it is written after the claims of `CLAIM_NAMES` and is not in that list, so its removal is listed by hand.
+- the command line's flags: `evo-auth` and `evo-auth-server` parse their arguments in code, not from a table, so a removed or renamed flag is listed by hand.
 
 The release script writes the new snapshots for the release commit, so the next release is compared with this one.
 
