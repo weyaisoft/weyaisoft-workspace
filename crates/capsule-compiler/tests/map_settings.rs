@@ -1,0 +1,81 @@
+// trace: REQ-0008 ARC-0005 IMP-0009
+//! Setting catalogue 14's map settings (IMP-0009): a box's position on the Map page's canvas (placement.map_position)
+//! and a link, a text capsule naming the two capsules it joins (structure.link_from, structure.link_to) and how they
+//! relate (structure.link_relation). The world is the tx example set: a page holding the text capsule tx.note.
+mod support;
+use capsule_compiler::Report;
+use serde_json::{json, Value};
+use support::*;
+
+fn text_capsule(id: &str, values: Value) -> Value {
+    json!({"schema":"capsuleer/capsule@1","id":id,"type":{"id":"text","version":1},"revision":1,
+        "owner":{"kind":"package","id":"tx"},
+        "text":{"title_key":"capsule.tx.note.title","intent":"Example: a text capsule on the tx page's map.",
+            "description":"Part of the map settings tests: a text capsule on the tx page's canvas."},
+        "home":{"capsule":"tx.page","host":"main"},
+        "origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000_i64},
+        "values":values})
+}
+fn link(to: &str) -> Value {
+    text_capsule("tx.link", json!({"structure.link_from":"tx.note","structure.link_to":to,"structure.link_relation":"part_of"}))
+}
+fn change(put: Vec<Value>, delete: Vec<Value>) -> (String, Value) {
+    ("map-change.json".into(), json!({"schema":"capsuleer/change-set@1","id":"tx.map","made_by":{"kind":"package","id":"tx"},
+        "intent":"Lay out and link capsules on the tx page's map.","base_world_revision":0,"check_only":true,
+        "put":put.into_iter().map(|c| json!({"capsule":c,"replaces_revision":null})).collect::<Vec<_>>(),
+        "delete":delete,"text":{}}))
+}
+/// The tx world with an idea box at a position and a link from tx.note to it already held.
+fn linked_world() -> Vec<(String, Value)> {
+    let mut docs = world(&["text-note", "text.en-GB"]);
+    docs.push(("map-world.json".into(), json!({"schema":"capsuleer/package@1","name":"tx","version":"1.0.1","publisher":"capsuleer",
+        "requires":{"schema_versions":{},"renderers":[]},
+        "capsules":[text_capsule("tx.idea", json!({"placement.map_position":{"x":120,"y":80}})), link("tx.idea")]})));
+    docs
+}
+fn refused_at<'a>(report: &'a Report, code: &str, capsule: &str, path_end: &str) -> &'a capsule_compiler::Diagnostic {
+    assert!(!report.accepted(), "expected a refusal");
+    report.refusals.iter().find(|d| d.code == code && d.capsule == capsule && d.path.ends_with(path_end))
+        .unwrap_or_else(|| panic!("no {code} on {capsule} at …{path_end}: {:?}", reasons(report)))
+}
+
+#[test]
+fn a_link_with_both_ends_and_a_box_with_a_position_are_accepted() {
+    let docs = world(&["text-note", "text.en-GB"]);
+    let report = check(&docs, &[change(vec![
+        text_capsule("tx.idea", json!({"placement.map_position":{"x":0,"y":10000}})),
+        link("tx.idea"),
+    ], vec![])]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+    // The same capsules held in the world, rather than put by a change set, compile too.
+    let report = check(&linked_world(), &[]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+}
+
+#[test]
+fn a_link_to_a_capsule_the_world_does_not_hold_is_refused() {
+    let report = check(&world(&["text-note", "text.en-GB"]), &[change(vec![link("tx.missing")], vec![])]);
+    let refusal = refused_at(&report, "R_UNKNOWN_NAME", "tx.link", ".values.structure.link_to");
+    assert!(refusal.message.contains("tx.missing"), "{}", refusal.message);
+}
+
+#[test]
+fn deleting_a_capsule_a_link_names_is_refused_unless_the_link_goes_too() {
+    let docs = linked_world();
+    let idea = json!({"id":"tx.idea","revision":1});
+    let report = check(&docs, &[change(vec![], vec![idea.clone()])]);
+    let refusal = refused_at(&report, "R_UNKNOWN_NAME", "tx.link", ".values.structure.link_to");
+    assert!(refusal.message.contains("tx.idea"), "{}", refusal.message);
+    let report = check(&docs, &[change(vec![], vec![idea, json!({"id":"tx.link","revision":1})])]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+}
+
+#[test]
+fn a_map_position_past_10000_is_refused() {
+    let docs = world(&["text-note", "text.en-GB"]);
+    for (position, axis) in [(json!({"x":10001,"y":0}), "x"), (json!({"x":0,"y":10001}), "y")] {
+        let report = check(&docs, &[change(vec![text_capsule("tx.idea", json!({"placement.map_position":position}))], vec![])]);
+        let refusal = refused_at(&report, "T_VALUE", "tx.idea", &format!(".values.placement.map_position.{axis}"));
+        assert!(refusal.message.contains("10001 is outside 0..10000"), "{}", refusal.message);
+    }
+}
