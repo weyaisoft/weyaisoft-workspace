@@ -60,7 +60,7 @@ A password is hashed with PBKDF2-HMAC-SHA256 at 600,000 iterations and a random 
 
 The iteration count is fixed by core, and only a release raises it. It is never a setting. A stored hash whose count is above 2,000,000 is refused before anything is derived, so an imported or altered value cannot make the server burn CPU. A person who signs in with a hash made at an older, lower count has it replaced by a current one in the same operation.
 
-Hashing runs in the HTTP action or the server's handler and never in a storage operation: only the finished string reaches storage. The spike in [Password hashing](spikes/password-hashing.md) timed 600,000 iterations at about 46 ms in a Convex HTTP action, 71 ms in a Node-runtime action and 58 ms on Node 26.3, on the machine that ran it. Convex's default runtime refuses a count above a figure between 2 and 3 million, and the 2,000,000 limit sits below it.
+Hashing runs in the HTTP action or the server's handler and never in a storage operation: only the finished string reaches storage. The password-hashing spike timed 600,000 iterations at about 46 ms in a Convex HTTP action, 71 ms in a Node-runtime action and 58 ms on Node 26.3, on the machine that ran it. Convex's default runtime refuses a count above a figure between 2 and 3 million, and the 2,000,000 limit sits below it.
 
 ### The pepper
 
