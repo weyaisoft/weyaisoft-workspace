@@ -65,5 +65,25 @@ monitor_get (scope scene): the figures and each service's health, and whether th
 
 ## 4. What the HUD does not have yet
 
-- The Stack monitor key's behaviour (`hud.control.monitor.press` is `feature.not_built`).
-- The stack monitor panel itself (tabs, cards, T3 threads, logs, service restart/unload asks).
+Built on feat/stack-monitor (step by step in `docs/evidence/stack-monitor/README.md`): the key opens and shuts the
+panel (`hud.control.monitor.press`: open, mode toggle on `hud.monitor`), its × shuts it, it is shut after a restart,
+placed at the grid's column 12, row 1, 420 × 640, on the display Settings › Monitor names; tabs Overview, Agents,
+Services and Resources from records in `store.monitor`, the last tab kept while open and Overview after a restart;
+sources CPU, RAM, uptime, drives, GPU memory (read-only counters), Synapse's own agents and services, each read every
+Refresh every seconds while the panel is open.
+
+Still not built:
+
+- The launcher's "Stack monitor" entry: the HUD has no launcher yet.
+- Agent tools `monitor_panel` and `monitor_get`: agent paths, outside the key and panel.
+- T3's figures (server health, version, uptime, threads, projects, providers, linked machines), the Connect card and
+  Open T3, View a thread and Back: they need the T3 read token (secret `t3-read-token`) and T3's API.
+- The Logs tab (sources, level, search, pause, Apply the filter) and the `monitor-log-level` setting: a log reader and
+  typed filter controls, not among the sources this panel needs.
+- The Alerts tab and the alert rules (REQ-0034), with `monitor-alerts`.
+- Service Restart and Unload (both asked first) and per-service status (status tool or path): HUD service records have
+  no restart, unload or status fields yet; the Services panel work (feat/services) owns them.
+- Stray processes card and its Check action.
+- Linked hosts card, the status strip and host bars (REQ-0033), and `monitor-strip`.
+- The `monitor-cards` setting rows (shown, tab, order per card): cards are records under their tab, each with its own
+  `card_shown` setting, but no Settings row edits them yet.

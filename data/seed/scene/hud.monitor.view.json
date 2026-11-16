@@ -1,0 +1,24 @@
+{
+  "id": "hud.monitor.view",
+  "parent_id": "hud.monitor",
+  "kind": "monitor_view",
+  "label": "Stack monitor",
+  "description": "The stack monitor's tabs and cards, drawn from store.monitor.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "records": "store.monitor",
+    "words": {
+      "updated": "Updated {time}",
+      "no_data": "No data yet",
+      "no_data_card": "No data yet.",
+      "unknown": "{title}: unknown ({why})",
+      "all_off": "All tabs are off (Settings, Monitor).",
+      "tabs": "Stack monitor tabs",
+      "more": "{n} more not shown."
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,56 @@
+{
+  "id": "monitor.card.gpus",
+  "parent_id": "monitor.tab.resources",
+  "kind": "monitor_card",
+  "label": "GPUs",
+  "description": "Each graphics card's own memory in use.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "GPUs",
+    "shape": "tiles",
+    "tiles": [
+      {
+        "source": "monitor.source.gpus",
+        "each": true,
+        "where": {
+          "integrated": false
+        },
+        "label": "{short}",
+        "value": [
+          "{used_pct:.0f}%",
+          "–"
+        ],
+        "sub": [
+          "{used_gb:.1f} of {total_gb:.0f} GB",
+          "VRAM unknown (no counter)"
+        ],
+        "meter": "used_pct",
+        "warn": {
+          "field": "used_pct",
+          "at": 90
+        }
+      },
+      {
+        "source": "monitor.source.gpus",
+        "each": true,
+        "where": {
+          "integrated": true
+        },
+        "label": "{short}",
+        "value": [
+          "{used_mb:,} MB",
+          "–"
+        ],
+        "sub": [
+          "integrated",
+          "VRAM unknown (no counter)"
+        ]
+      }
+    ],
+    "empty": "No graphics cards found."
+  },
+  "settings": {},
+  "permissions": []
+}

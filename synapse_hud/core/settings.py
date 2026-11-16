@@ -127,10 +127,11 @@ def _dpapi(protect, data, entropy):
 class Registry:
     """The registry over the store: its groups and settings as the window draws them, and the owner's changes."""
 
-    def __init__(self, store, secrets=None):
+    def __init__(self, store, secrets=None, displays=None):
         self.store = store
         self.tree = Tree(store)
         self.secrets = secrets or Secrets(Path(store.path).parent / "secrets")
+        self.displays = list(displays or [])  # This PC's monitors now ({name, primary}): options_live displays.
 
     # Reading ------------------------------------------------------------------------------------------------------
 
@@ -191,6 +192,10 @@ class Registry:
 
     def options(self, schema, f):
         """A choice's options as [{id, label}]: its enum with the record's words, or the nodes options_from names."""
+        if f.get("options_live") == "displays":  # Synapse_Overlay x-options-from monitors: primary, then each one.
+            words = f.get("labels") or {}
+            return [{"id": None, "label": words.get("primary", "Primary")}] + [
+                {"id": d["name"], "label": d["name"].removeprefix("\\\\.\\")} for d in self.displays]
         if "options_from" in f:
             src = f["options_from"]
             return [{"id": n["id"], "label": n["label"] or n["id"]}
@@ -345,7 +350,7 @@ class Registry:
                 sub, words, dotted = schema["properties"][field], (f.get("fields") or {}).get(field) or {}, \
                     f"{f['path']}.{field}"
             value = message.get("value")
-            if "options_from" in words and value not in [o["id"] for o in self.options(sub, words)]:
+            if ("options_from" in words or "options_live" in words) and                     value not in [o["id"] for o in self.options(sub, words)]:
                 raise SettingsError(f"{words.get('title') or title}: {str(value)[:64]} is not one of its options now")
             self._write(node, value, path=dotted)
         elif op == "reset":
@@ -471,7 +476,7 @@ def kind_of(schema, words=None):
     words = words or {}
     if words.get("secret"):
         return "secret"
-    if words.get("options_from"):
+    if words.get("options_from") or words.get("options_live"):
         return "choice"
     t = schema.get("type")
     if t == "boolean":

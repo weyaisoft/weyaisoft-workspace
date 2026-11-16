@@ -1,0 +1,45 @@
+{
+  "id": "monitor.card.this_pc",
+  "parent_id": "monitor.tab.resources",
+  "kind": "monitor_card",
+  "label": "This PC",
+  "description": "CPU, RAM and how long the PC has been up.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "This PC",
+    "shape": "tiles",
+    "tiles": [
+      {
+        "source": "monitor.source.cpu",
+        "label": "CPU",
+        "value": "{pct:.0f}%",
+        "meter": "pct",
+        "warn": {
+          "field": "pct",
+          "at": 90
+        }
+      },
+      {
+        "source": "monitor.source.ram",
+        "label": "RAM",
+        "value": "{pct:.0f}%",
+        "sub": "{used_gb:.1f} of {total_gb:.1f} GB",
+        "meter": "pct",
+        "warn": {
+          "field": "pct",
+          "at": 90
+        }
+      },
+      {
+        "source": "monitor.source.uptime",
+        "label": "Up for",
+        "value": "{for}",
+        "sub": "since {since}"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

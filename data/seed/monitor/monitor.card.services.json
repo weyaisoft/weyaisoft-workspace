@@ -1,0 +1,30 @@
+{
+  "id": "monitor.card.services",
+  "parent_id": "monitor.tab.services",
+  "kind": "monitor_card",
+  "label": "Services",
+  "description": "Synapse and each service: its state and why.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Services",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.services",
+      "label": "{name}",
+      "sub": "{detail}",
+      "state": "{state}",
+      "ok": {
+        "field": "state",
+        "in": [
+          "ok",
+          "answers"
+        ]
+      }
+    },
+    "empty": "No services yet."
+  },
+  "settings": {},
+  "permissions": []
+}

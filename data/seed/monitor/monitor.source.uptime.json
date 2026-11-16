@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.uptime",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Up for",
+  "description": "How long this PC has been up.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "pc.uptime"
+  },
+  "settings": {},
+  "permissions": []
+}

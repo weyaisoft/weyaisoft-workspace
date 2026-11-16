@@ -1,0 +1,28 @@
+{
+  "id": "monitor.card.overview_services",
+  "parent_id": "monitor.tab.overview",
+  "kind": "monitor_card",
+  "label": "Services",
+  "description": "Each service's state.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Services",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.services",
+      "label": "{name}",
+      "state": "{state}",
+      "ok": {
+        "field": "state",
+        "in": [
+          "ok",
+          "answers"
+        ]
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

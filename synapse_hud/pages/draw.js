@@ -710,6 +710,80 @@
     return root;
   }
 
+  // ---- the stack monitor panel (REQ-0033), drawn from the page the model carries (model.monitor, core/monitor.py), as
+  // Synapse_Overlay's panel parts (panel.html tabsBlock, sectionBlock, tilesBlock, rowsBlock): the time of the last
+  // read, the tab bar with counts, then the chosen tab's cards. The chosen tab is the page's own (view.monitor_ui),
+  // kept while the window is shut and opened again, and the first tab after a restart (monitor.py tab, in memory).
+
+  function monitorTiles(ctx, tiles) {
+    var o = style(ctx, "monitor_view").options, g = el("div", "mo-tiles");
+    tiles.forEach(function (t) {
+      var c = el("div", "mo-tile" + (t.tone ? " t-" + t.tone : ""));
+      c.appendChild(el("div", "lb", t.label));
+      c.appendChild(el("div", "v", t.value));
+      if (t.sub) c.appendChild(el("div", "sb", t.sub));
+      if (typeof t.progress === "number") {
+        var m = el("div", "m"), f = el("i");
+        f.style.width = Math.round(t.progress * 100) + "%";
+        f.className = t.progress >= (o.meter_high || 0.9) ? "hi" : t.progress >= (o.meter_mid || 0.75) ? "mid" : "";
+        m.appendChild(f); c.appendChild(m);
+      }
+      g.appendChild(c);
+    });
+    return g;
+  }
+  function monitorRows(rows) {
+    var box = el("div", "mo-rows");
+    rows.forEach(function (r) {
+      var row = el("div", "mo-rw" + (r.tone ? " t-" + r.tone : "")), tx = el("div", "tx");
+      tx.appendChild(el("div", "nm", r.label));
+      if (r.sub) tx.appendChild(el("div", "sb", r.sub));
+      row.appendChild(tx);
+      if (r.state) row.appendChild(el("span", "chip" + (r.tone ? " t-" + r.tone : ""), r.state));
+      box.appendChild(row);
+    });
+    return box;
+  }
+  function monitor(ctx, n) {
+    var page = ctx.model.monitor || {tabs: []}, ui = ctx.view.monitor_ui || {};
+    var o = style(ctx, "monitor_view").options, win = o.window || {}, fr = ctx.view.frame;
+    // As wide and high as its window (style options.window: Synapse_Overlay's panel-width by 640), inside the screen's
+    // work area once the host has said where it is, or the size the owner gave it by its corner.
+    var w = win.width || 420, h = win.height || 640, inset = win.inset || 0;
+    if (fr && fr.width) w = Math.min(w, Math.max(240, fr.width - 2 * inset));
+    if (fr && fr.height) h = Math.min(h, Math.max(200, fr.height - (fr.y || 0) - inset));
+    if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }
+    if (ctx.dock) { ctx.dock.classList.add("mo-dock"); ctx.dock.style.setProperty("width", w + "px"); ctx.dock.style.setProperty("height", h + "px"); }
+    var root = el("div", "mo");
+    root.appendChild(el("div", "mo-sub", page.updated || ""));
+    if (!page.tabs.length) { root.appendChild(el("div", "mo-note t-hint", page.all_off || "")); return root; }
+    var chosen = page.tabs.filter(function (t) { return t.id === ui.tab; })[0] || page.tabs[0];
+    var bar = el("div", "mo-tabs");
+    bar.setAttribute("role", "tablist"); bar.setAttribute("aria-label", words(n, "tabs"));
+    page.tabs.forEach(function (t) {
+      var b = el("button", "mo-tab"); b.type = "button"; b.dataset.mtab = t.id;
+      b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(t === chosen));
+      b.appendChild(el("span", null, t.label));
+      if (typeof t.count === "number") { b.appendChild(el("span", "n", String(t.count))); b.setAttribute("aria-label", t.label + ", " + t.count); }
+      bar.appendChild(b);
+    });
+    root.appendChild(bar);
+    var body = el("div", "mo-body"); body.setAttribute("role", "tabpanel"); body.dataset.tab = chosen.id;
+    chosen.cards.forEach(function (c) {
+      if (!c.blocks.length) return;  // Nothing to say (no agent waits on the owner): the card is left out.
+      var card = el("section", "mo-card"), head = el("div", "mo-card-h");
+      head.appendChild(el("span", "t", c.title)); card.appendChild(head); card.dataset.card = c.id;
+      c.blocks.forEach(function (b) {
+        if (b.tiles) card.appendChild(monitorTiles(ctx, b.tiles));
+        else if (b.rows) card.appendChild(monitorRows(b.rows));
+        else card.appendChild(el("div", "mo-note" + (b.tone ? " t-" + b.tone : ""), b.text));
+      });
+      body.appendChild(card);
+    });
+    root.appendChild(body);
+    return root;
+  }
+
   // Menu and window motion from the look settings (Synapse_Overlay panel.html:997-1031): each as --menu-* and
   // --panel-* (duration, easing, from-transform, clip, origin) on the frame; reduced motion is a quick fade.
   var EASE = {smooth: "cubic-bezier(.2,.8,.2,1)", spring: "cubic-bezier(.34,1.56,.64,1)", gentle: "cubic-bezier(.45,0,.55,1)", linear: "linear"};
@@ -738,7 +812,7 @@
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
-                settings: settings};
+                settings: settings, monitor: monitor};
 
   function node(ctx, id) {
     var n = ctx.model.nodes[id], kind = ctx.model.kinds[n.kind], fn = kind && RENDER[kind.render];

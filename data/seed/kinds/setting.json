@@ -118,6 +118,12 @@
           },
           "description": "An object setting's fields (one row each), or a list's row fields."
         },
+        "options_live": {
+          "enum": [
+            "displays"
+          ],
+          "description": "A choice whose options are what this PC has now: displays (each monitor by its device name, after one for the primary, null, worded by labels.primary), as Synapse_Overlay's x-options-from monitors."
+        },
         "options_from": {
           "type": "object",
           "additionalProperties": false,

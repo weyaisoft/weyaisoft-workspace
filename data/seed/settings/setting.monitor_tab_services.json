@@ -1,0 +1,17 @@
+{
+  "id": "setting.monitor_tab_services",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Tabs shown: Services",
+  "description": "The Tabs shown setting's Services tab.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.tab.services",
+    "path": "tab_shown",
+    "title": "Tabs shown: Services"
+  },
+  "settings": {},
+  "permissions": []
+}

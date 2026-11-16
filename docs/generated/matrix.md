@@ -23,6 +23,10 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | mark_spot | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | menu | - | - | open | describe, find, act, create, move, delete | - |
 | menu_entry | - | - | choose | describe, find, act, create, move, delete | dock.reset, dock.set_shown, edit, event.send, node.move, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| monitor_card | - | - | - | describe, find | - |
+| monitor_source | - | - | - | describe, find | - |
+| monitor_tab | - | - | - | describe, find | - |
+| monitor_view | - | - | - | describe, find | - |
 | number_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |

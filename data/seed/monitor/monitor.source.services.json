@@ -1,0 +1,18 @@
+{
+  "id": "monitor.source.services",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "Services",
+  "description": "Synapse itself, then each service record, answering on its own port or not.",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "synapse.services",
+    "options": {
+      "self": "Synapse"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
