@@ -80,6 +80,7 @@
   },
   "env": {
     "FLEET_MEMORY_PROJECT": "evo-auth",
+    "FLEET_TESTS_BY_NAME": "on",
     "VITEST_MAX_WORKERS": "8"
   },
   "skillListingBudgetFraction": 0.04
