@@ -38,6 +38,7 @@ a call is checked and logged once.
 Usage: hard_lines.py [--host claude|codex]
 """
 
+import fnmatch
 import json
 import math
 import os
@@ -413,7 +414,7 @@ def nested(name, args):
     return None
 
 
-CD = ('cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl')
+CD = ('cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl', 'push-location', 'pop-location')
 
 
 def commands(text, ps=False, depth=0, known=True, moves=()):
@@ -1242,6 +1243,206 @@ def fail_fast_note(runners):
                                       for r in runners))
     return ('Fleet hard line (fail-fast): tests run fail-fast, so the hook %s, and the call ran with that change. Add '
             'the flag yourself.' % changes)
+
+
+# --------------------------------------------------------------------------------------------------
+# Project line: tests by name only (FLEET_TESTS_BY_NAME=on in the project's .env)
+# --------------------------------------------------------------------------------------------------
+
+TESTS_BY_NAME_KEY = 'FLEET_TESTS_BY_NAME'
+# pytest options that take a separate value, so the value is not read as a test target.
+PYTEST_VALUE_FLAGS = ('-k', '-m', '-p', '-c', '-o', '-W', '--rootdir', '--confcutdir', '--basetemp', '--deselect',
+                      '--ignore', '--ignore-glob', '--tb', '--durations', '--maxfail', '--log-level', '--junitxml',
+                      '--cov', '--cov-report', '--import-mode', '-n', '--dist')
+UNITTEST_VALUE_FLAGS = ('-k', '--durations')
+
+
+def tests_by_name_on(cwd):
+    """FLEET_TESTS_BY_NAME=on (or 1, true, yes) for this project: the process environment, then the project's own
+    .env. Not master.env: it is one project's rule, never every project's."""
+    value = os.environ.get(TESTS_BY_NAME_KEY) or ''
+    module = events_module()
+    if not value and module:
+        root = module.git_root(cwd)
+        value = (module.read_env(os.path.join(root, '.env')) if root else {}).get(TESTS_BY_NAME_KEY) or ''
+    return str(value).strip().lower() in ('on', '1', 'true', 'yes')
+
+
+def test_targets(args, value_flags):
+    """The positional arguments of a test runner: its targets, with option values left out."""
+    targets, skip = [], False
+    for arg in args:
+        if skip:
+            skip = False
+        elif arg.startswith('-'):
+            skip = arg in value_flags
+        else:
+            targets.append(arg)
+    return targets
+
+
+def named_test(runner, target):
+    """Whether one target names a single test: unittest's package.module.Class.test_name, or pytest's
+    path::test_name / path::Class::test_name (a parametrised test_name[case] included)."""
+    if runner == 'unittest':
+        parts = target.split('.')
+        return len(parts) >= 3 and parts[-1].startswith('test') and parts[-2][:1].isupper() and \
+            '/' not in target and '\\' not in target
+    nodes = target.split('::')
+    return len(nodes) >= 2 and nodes[-1].split('[', 1)[0].startswith('test')
+
+
+# The owner's testing mode for a project, set only by his own /testing command (testing_command, at UserPromptSubmit in a
+# main thread): scoped refuses every unittest or pytest run that does not name each test, full lets wide runs through.
+# Kept in the repository's shared Git folder, so one setting covers the project, its worktrees and their sub-agents.
+# Unset: scoped where FLEET_TESTS_BY_NAME is on, else no project line (the owner's global testing rules apply).
+MODE_FILE = 'fleet-testing-mode.json'
+MODES = ('full', 'scoped')
+TESTING_COMMAND = re.compile(r'^\s*(?:/testing(?=\s|$)(?P<plain>[^\n]*)|<command-message>testing</command-message>\s*'
+                             r'<command-name>/testing</command-name>(?:\s*<command-args>(?P<args>.*?)</command-args>)?)',
+                             re.S)
+
+
+def mode_path(cwd):
+    """The project's testing-mode file in its shared Git folder, or None outside Git."""
+    module = events_module()
+    root = module.git_root(cwd) if module else None
+    if not root:
+        return None
+    own, shared = module.git_dirs(root) or (None, None)
+    folder = shared or own
+    return os.path.join(folder, MODE_FILE) if folder else None
+
+
+def testing_mode(cwd):
+    """(mode, where it came from): ('full' | 'scoped', 'set by /testing') from the owner's command, else ('scoped',
+    FLEET_TESTS_BY_NAME) where that is on, else (None, 'not set')."""
+    path = mode_path(cwd)
+    try:
+        with open(path, encoding='utf-8') as stream:
+            stored = json.load(stream)
+        if isinstance(stored, dict) and stored.get('mode') in MODES:
+            return stored['mode'], 'set by /testing'
+    except (OSError, ValueError, TypeError):
+        pass
+    if tests_by_name_on(cwd):
+        return 'scoped', TESTS_BY_NAME_KEY + ' is on'
+    return None, 'not set'
+
+
+def mode_line(mode, origin):
+    if mode == 'full':
+        return 'full (%s): wide and full test runs are allowed in this project.' % origin
+    if mode == 'scoped':
+        return ('scoped (%s): only named tests run in this project (tests.module.Class.test_name or path::test_name); '
+                'any wider unittest or pytest run is refused.' % origin)
+    return 'not set: the global testing rules apply, with no project check on how tests are named.'
+
+
+def testing_command(event):
+    """(reason code, context) for the owner's /testing --full, --scoped or --mode, or None for any other message. Only a message
+    typed in a main thread counts: a sub-agent's or a delegated child's prompt is its lead's text, never the owner's."""
+    prompt = event.get('prompt')
+    match = TESTING_COMMAND.match(prompt) if isinstance(prompt, str) else None
+    if not match:
+        return None
+    if event.get('agent_id') or (os.environ.get('T3CODE_THREAD_ID') or '').startswith('thread:delegated-task:'):
+        return 'not-owner', ('Fleet testing mode: /testing changes nothing here. Only the owner sets it, in a main '
+                             'thread. Tell whoever sent this.')
+    words = (match.group('plain') if match.group('plain') is not None else match.group('args') or '').split()
+    cwd = str(event.get('cwd') or os.getcwd())
+    path = mode_path(cwd)
+    wanted = [w[2:] for w in words if w in ('--full', '--scoped', '--mode')]
+    if len(wanted) != 1:
+        return 'bad-arguments', ('Fleet testing mode: /testing takes one of --full, --scoped or --mode. Tell the '
+                                 'owner that in one line and do nothing else.')
+    if wanted[0] in MODES:
+        if not path:
+            return 'no-repository', ('Fleet testing mode: this folder is not in a Git repository, so there is no '
+                                     'project mode to set. Tell the owner.')
+        temporary = path + '.tmp'
+        with open(temporary, 'w', encoding='utf-8') as stream:
+            json.dump({'mode': wanted[0], 'set': time.strftime('%Y-%m-%dT%H:%M:%S%z')}, stream)
+        os.replace(temporary, path)
+        mode, origin = testing_mode(cwd)
+        return 'set-' + mode, ('Fleet testing mode: the owner set this project to %s Tell him the mode in one line, '
+                               'then carry on. It holds until he types /testing again.' % mode_line(mode, origin))
+    mode, origin = testing_mode(cwd)
+    return 'reported', 'Fleet testing mode for this project: %s Tell the owner the mode in one line.' % mode_line(
+        mode, origin)
+
+
+def tests_by_name(item, cwd):
+    """The project line for a unittest or pytest run in a project with FLEET_TESTS_BY_NAME on: every target must name
+    one test. A whole module, class, file or folder, a -k pattern, unittest discover or a run with no target is
+    refused, every time, while the project's testing mode is scoped (testing_mode)."""
+    runner, args = test_target(item['name'], item['args'])
+    if runner not in ('unittest', 'pytest'):
+        return []
+    if any(a in ('--help', '-h', '--version', '--collect-only', '--co') for a in flags(args)):
+        return []
+    if testing_mode(working_folder(item, cwd) or cwd)[0] != 'scoped':  # The project the runner starts in, after any cd.
+        return []
+    if runner == 'unittest' and args[:1] == ['discover']:
+        wide = ['discover']
+    else:
+        targets = test_targets(args, UNITTEST_VALUE_FLAGS if runner == 'unittest' else PYTEST_VALUE_FLAGS)
+        wide = [t for t in targets if not named_test(runner, t)] or ([] if targets else ['no target'])
+        if '-k' in args:
+            wide.append('-k')
+    if not wide:
+        return []
+    form = 'tests.module.Class.test_name' if runner == 'unittest' else 'path/test_file.py::test_name'
+    return ['This project runs tests by name only (testing mode scoped): %s does not name one test. Run the named '
+            'tests that assert the behaviour you changed, each as %s. A wider run needs the owner to type /testing '
+            '--full himself; ask him, never set it yourself.' % (', '.join(wide[:4]), form)]
+
+
+MODE_OWNER = ('Only the owner sets the testing mode, by typing /testing --full or /testing --scoped himself. Leave '
+              '%s alone and never pass /testing to another session; ask him if a wider run is needed.' % MODE_FILE)
+TESTING_LINE = re.compile(r'^[ \t]*(?:/testing|<command-name>/testing</command-name>)(?=\s|$)', re.M)
+
+
+def mode_file(word, folder=''):
+    """Whether a path word names the testing-mode file, its temporary copy or a glob that takes it, in any case. A glob
+    counts only in a Git folder, or one it cannot read (a variable, or a cd it cannot follow: folder None), so
+    rm -rf build/* is fine."""
+    word = word.strip('"\'').replace('\\', '/')
+    parent, _, name = word.rpartition('/')
+    name = name.lower()
+    if name.startswith(MODE_FILE[:-len('.json')]):
+        return True
+    if not any(c in name for c in '*?[') or not (
+            fnmatch.fnmatchcase(MODE_FILE, name) or fnmatch.fnmatchcase(MODE_FILE + '.tmp', name)):
+        return False
+    if any(mark in parent for mark in '$%`'):
+        return True
+    if word.startswith('/') or re.match(r'[A-Za-z]:/', word):
+        where = parent or '/'
+    elif folder is None:
+        return True
+    else:
+        where = os.path.join(folder, os.path.expanduser(parent)) if parent else folder
+    last = os.path.basename(os.path.normpath(where.replace('\\', '/'))).lower()
+    return last.endswith('.git') or fnmatch.fnmatchcase('.git', last)
+
+
+def mode_change(item, cwd):
+    """The project line for an agent's own change to the testing mode: a shell write, move or removal of the mode file
+    (sed -i included), or an agent CLI handed a message with a line that starts /testing, which that session's prompt
+    hook would take as the owner's. Reading or naming the file is fine."""
+    targets = [word for word, _ in write_targets(item)]
+    pattern = IN_PLACE.get(item['name'])
+    if pattern and any(pattern.fullmatch(a) for a in item['args']):
+        targets += [a for a in item['args'] if not a.startswith('-')]
+    folder = working_folder(item, cwd)
+    if any(mode_file(word, folder) for word in targets):
+        return [MODE_OWNER]
+    following = program(item['next']['words'])[0] if item['next'] else None
+    if (item['name'] or '') in AGENT_CLIS or following in AGENT_CLIS:
+        if any(TESTING_LINE.search(text) for text in item['args'] + [item['stage']['heredoc'] or ''] if text):
+            return [MODE_OWNER]
+    return []
 
 
 # --------------------------------------------------------------------------------------------------
@@ -2167,7 +2368,9 @@ def working_folder(item, cwd):
     folder = cwd
     for name, args in item.get('moves', ()):
         words = [a for a in args if not a.startswith('-')]
-        if name == 'popd' or '-' in args or not words:
+        if name in ('cd', 'chdir') and len(words) > 1 and words[0].lower() == '/d':
+            words = words[1:]  # cmd's cd /d <folder>: the switch is not the folder.
+        if name in ('popd', 'pop-location') or '-' in args or not words:
             return None
         folder = resolve(home_word(words[0]), folder, True)
         if folder is None:
@@ -2214,6 +2417,8 @@ def check_shell(cwd, root, tool, command, attempt):
         found += tagged('history', attempt(history_rewrite, item))
         found += tagged('hidden', attempt(hidden_shell, item))
         found += tagged('fail-fast', attempt(fail_fast, item))
+        found += tagged('tests-by-name', attempt(tests_by_name, item, cwd))
+        found += tagged('tests-by-name', attempt(mode_change, item, cwd))
         found += attempt(command_rules, item, cwd)  # In a repository or not: the rules live in the home folder.
         if root:
             found += attempt(command_models, item, root)
@@ -2286,6 +2491,8 @@ def check_writes(event, cwd, root, attempt):
                           'files.' % os.path.basename(path)))
         for rule in (write_rules, write_secret, write_children, write_timescale):
             found += attempt(rule, path, new, old, root)
+        if attempt(mode_file, path):  # An edit tool's write to the testing-mode file.
+            found.append(('tests-by-name', MODE_OWNER))
     return found
 
 
@@ -2670,6 +2877,15 @@ def main(argv=None):
         if kind == 'UserPromptSubmit':  # The owner's message: the reminders may name skills; never a block.
             output = reminder('prompted', event, host)
             note = post_merge('noted', event, host)  # A merged cleanup that failed, told once (post_merge.py).
+            try:
+                mode = testing_command(event)  # The owner's /testing --full, --scoped or --mode.
+            except Exception as error:
+                mode = 'failed', 'Fleet testing mode: the command failed (%s); the mode is unchanged. Tell the owner.' % (
+                    type(error).__name__)
+            if mode:
+                log_event('testing-mode', 'UserPromptSubmit', 'failed' if mode[0] == 'failed' else 'recorded', mode[0],
+                          None, hook_input=event, host=host, started=started)
+                note = '\n\n'.join(filter(None, (mode[1], note)))
             if note:
                 told = ((output or {}).get('hookSpecificOutput') or {}).get('additionalContext')
                 output = dict(output or {}, hookSpecificOutput={'hookEventName': 'UserPromptSubmit',
