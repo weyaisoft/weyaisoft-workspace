@@ -113,7 +113,7 @@ fn jot_change(app_values: Value, page_values: Value) -> (String, Value) {
 fn an_app_and_a_page_keep_a_map_position_and_the_rest_of_their_placement_stays_locked() {
     // Core 31 (IMP-0017, FAIL-0109): the app and page types lock the placement group but turn placement.map_position on.
     let docs = world(&["several-apps"]);
-    let report = check(&docs, &[jot_change(json!({"appearance.icon":"notes","placement.map_position":{"x":40,"y":60}}),
+    let report = check(&docs, &[jot_change(json!({"appearance.icon":"notes","placement.map_position":{"x":680,"y":34}}),
         json!({"placement.map_position":{"x":320,"y":60}}))]);
     assert!(report.accepted(), "{:?}", reasons(&report));
     let report = check(&docs, &[jot_change(json!({"appearance.icon":"notes","placement.order":1}), json!({}))]);

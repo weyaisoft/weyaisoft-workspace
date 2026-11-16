@@ -28,8 +28,8 @@
       "values": {
         "appearance.icon": "notes",
         "placement.map_position": {
-          "x": 40,
-          "y": 60
+          "x": 680,
+          "y": 34
         }
       },
       "origin": {
