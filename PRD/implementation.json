@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 131,
+  "revision": 132,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -39271,11 +39271,11 @@
     },
     {
       "id": "IMP-0115",
-      "revision": 5,
+      "revision": 6,
       "kind": "task",
       "title": "Review 16 section 12 step 7: SignIn's second step and set-up, the profile's Two-step sign-in section, the dialog's methods, the admin block, and the three-browser cases",
       "description": "Builds ARC-0123 for REQ-0189 and REQ-0190 (review 16 section 10, React, and sections 13 and 14). The drawn mockups REQ-0189 and REQ-0190 (IMP-0114) are reference only: the owner ruled on 15 November 2026 that screens in the approved look are built straight into the existing components and shown to him as screenshots of the built screen, with no mockup step (AGENTS.md). Built so: SignIn's second step (the code field, \"Use a backup code\", \"Use a passkey\", cancel), reading the pending state from the first factor's answer, which carries secondFactor: { step, methods, expiresAt, account } and is shown with no second request (review 16 section 15 point 3), or from the marker ?evo_step=second_factor, then asking GET /signin/second-factor and showing its step, methods and account label (a 404 shows the normal sign-in); set-up inside SignIn when the answer or the GET says set_up, with the full address under the QR code (section 15 point 8) and the codes shown before the redirect; the backup-codes screen; UserProfile's \"Two-step sign-in\" section with set-up, the count and warning, \"New backup codes\", \"Replace authenticator\" and Turn off with its two dialogs; every state and string that REQ-0189 and REQ-0190 list (section 13 point 27, section 14 points 1, 4 to 12 and 18 to 23), word for word, including the lost-access line, the passkey-only person's line, the wait in whole minutes and the admin block's rules; useReverification's title and description reaching the dialog as plain text; the confirm-identity dialog offering passkey, authenticator code and backup code, in that order and nothing else, for a user with a second factor; the admin user block with status and Remove; React's reading of publicConfig's secondFactor member; and the examples' set-up (both examples switch secondFactor on and carry the key in their variable templates). It also builds the three-browser cases: on both example stacks, in Chromium, Firefox and WebKit, a test helper under tests/acceptance computes the code from the base32 secret the set-up screen shows; the cases sign in with a password and a computed code, with a backup code that is then refused a second time, and with a passkey through the virtual authenticator; set up under required; set up from the profile, regenerate and turn off; and an admin removes a user's factor. Build order (review 16 section 12, REQ-0192): after IMP-0111 to IMP-0114, then IMP-0116. Depends on: IMP-0111, IMP-0112, IMP-0113, IMP-0114. Paths it may change: packages/react/src/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/react.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when: pnpm test:react test/components test/admin test/provider test/hooks passes with --bail 1; its own three-browser spec files pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC, and the screenshots of TST-0194 are taken in the three engines, light and dark, and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: the standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes, security included; the author rated this step a normal review, the second factor's server side having had the stricter review in IMP-0110 to IMP-0113. Tests it writes: TST-0193, TST-0196. Test it feeds: TST-0194, TST-0195. Review 16 section 17 (records pass 37). Point 3: SignIn calls the cancel route before it starts an ordinary passkey sign-in or any other first factor, and its \"Start again\" link does the same; the server stays as built (IMP-0112). Point 11: AuthProvider supplies ReverificationHostContext and renders the existing confirm-identity dialog once, with the authenticator-code and backup-code forms in it and the token refresh after a provider reverification's redirect, so an app that uses useReverification adds no component; the app's title and description are shown as plain text (ARC-0121, ARC-0123).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -39399,7 +39399,28 @@
           "review_note": "Read IMP-0114 r2: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/second-factor.spec.ts",
+          "check": "reviewer A on 049b5879, in a VM on the Ubuntu server, no patch applied: the two second-factor spec files, Chromium, Firefox and WebKit, on the Convex and the server stack, 19 passed including the setup project (reviewer A's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/secondStep.tsx",
+          "check": "reviewer A on 049b5879, once each: pnpm test:react test/components test/admin test/provider test/hooks test/organizations --bail 1, 45 files and 2521 tests passed; pnpm build; check-exports.mjs; pnpm lint exit 0; pnpm check:docs; pnpm check:snippets (reviewer A's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/twoStepSection.tsx",
+          "check": "pnpm test:react test/components/twoStep.test.tsx test/components/reverificationHost.test.tsx test/admin/twoStep.test.tsx --bail 1 on the merged tree, 16 November 2026, run by the lead: 3 files, 42 tests passed; reviewer B's focus test failed without its fix and passed with it (reviewer B's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/admin/user.tsx",
+          "check": "110 screenshots of 47 states, Chromium light and dark at 1440 by 900 and the main screens in Firefox and WebKit, in temp/second-factor-react/shots (not committed); reviewer A looked at all of them, the lead at eight, C3 retaken after the toast fix",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -39420,6 +39441,10 @@
         {
           "revision": 5,
           "summary": "Records pass 38 (review 16 section 17, the lead's correction of gap 3 for the spec author's ruling there, DEC-0001): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change"
+        },
+        {
+          "revision": 6,
+          "summary": "Built on branch t3/second-factor-react (217f350b, joined to main as b10713c0, then 049b5879 and 27b9a22f) and merged into main on 16 November 2026 (merge commit 3a658581), reviewed at normal size in two rounds: reviewer A joined main in, read the branch's diff, looked at all 47 screenshot states, checked three guides against the built screens, fixed four bugs and two guide sentences, and ran the browser cases on the real code; because those fixes changed behaviour, reviewer B read A's five fix commits, found nothing more, and built review 16 section 18 point 5. Built straight into the existing components in the approved look, with no mockup step (the drawn mockups REQ-0189 and REQ-0190 were reference only): SignIn's second step from the first factor's JSON answer or the ?evo_step=second_factor marker, with the code, a backup code and a passkey, and the wait, ended and passkey-only states; set-up during sign-in with the QR code on a plate that is white in every theme, the secret as text and the backup-codes screen; UserProfile's Two-step sign-in section (set up, the count and its warning, New backup codes, Replace authenticator, Turn off); the confirm-identity dialog offering a passkey, an authenticator code and a backup code to a person with a second factor; AuthProvider providing ReverificationHostContext and rendering the dialog once, with the app's title and description as plain text; the admin user block with status and Remove; React's reading of publicConfig's secondFactor member; both examples with secondFactor enabled and EVO_AUTH_SECOND_FACTOR_KEY named in their variable templates; the React tests and the three-browser cases with a helper that computes the code from the secret the set-up screen shows. Choices, ruled in review 16 section 18: the screen cancels a pending step before a passkey sign-in, on Back to sign in and on Start again, not before other first factors (point 1); Turn off opens its dialog first and the confirm choices appear inside it on a 403, and set-up, replace and new codes try the server first (point 2); the builder's copy stands (point 3). Found by this build's browser run and fixed on main by the lead (a006896b): the proxy's cookie list lacked the pending sign-in's cookie, so the code step failed through either example's proxy; the trap is in pitfalls.json. Review triage (the reviewers' ledger): L1, every admin toast showed one letter per line, a fault older than this branch (9d648336): fixed in 29f9fe07, the screenshot C3 retaken and looked at by the lead. L2 and L3, the admin page's and OrganizationProfile's organisation-delete dialogs sent a person with an authenticator to a provider the server refuses for them: fixed in 1874a485 and 86d17882. L4, four places read GET /me's authenticator alone and with the setting off offered only the authenticator and backup code, whose route is not mounted then (the screens' side of section 17 point 13): fixed in 62528722. L5, two guide sentences: fixed in 049b5879. L6 and L7: ruled as built (section 18 points 1 and 3). L8, the confirm dialog's code form stays locked after a 429 until the dialog is reopened: left for this version by section 18 point 4. L9, three confirm dialogs returned focus to a ref only Turn off set: fixed in 27b9a22f by section 18 point 5. L10, three items from the builder's hand-over that nobody has checked: tests/acceptance/app/password-shots.spec.ts line 80 removes routes with a newly made matcher, so its rewrites never come off; on Convex a 401 from /auth/token sends a body that never finishes; acceptAnswered when two calls run at once. Open by section 18 point 6: REQ-0190's states B7 and B7b have no screenshot, because neither example has an app action that asks for a recent confirmation; IMP-0117 adds one and takes them, and TST-0194 stays open until then. Not checked: a real authenticator app on a phone scanning the QR code (TST-0195, the owner's check); real email delivery; widths other than 1440; the detector's page-level rules."
         }
       ]
     },
@@ -39585,8 +39610,8 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0115 r5 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [
@@ -44668,11 +44693,11 @@
     },
     {
       "id": "TST-0193",
-      "revision": 5,
+      "revision": 6,
       "kind": "automated_test",
       "title": "The second factor's React screens: SignIn's second step and set-up, the profile's section, the dialog and the admin block",
       "description": "Layer: React component tests with a stubbed client. Proves: REQ-0189 and REQ-0190 (ARC-0123). How: render SignIn with each answer of the first factor (a session, a pending second step with each list of methods, a setupOnly challenge, a refusal); render UserProfile with secondFactor absent, enabled, and a user with and without an authenticator and with 10, 2 and 0 codes left; render the confirm-identity dialog for a user with and without an authenticator; render AdminPanel's user view; read publicConfig with the member, without it and malformed. Passes when: SignIn shows the code field, \"Use a backup code\" and, only when the methods include it, \"Use a passkey\", and cancel returns to the first step; a wrong code shows one plain refusal; set-up shows the QR code, the secret as text and a code field, then the ten codes once with copy and \"download as .txt\"; the profile section appears only while enabled, shows the count, warns at two or fewer, regenerates and turns off with the line \"Your other devices will be signed out.\"; the dialog offers passkey (when the user has one), authenticator code and backup code in that order and nothing else for a user with an authenticator, and the earlier methods for one without; the admin block shows status and Remove; a malformed member is refused and an absent one means off; SignIn shows the secondFactor member of a JSON first factor's answer with no second request, asks GET /signin/second-factor on the marker alone and shows the normal sign-in on a 404; set-up during sign-in shows the full address under the QR code; the step shows the account label, a wrong code inline with no count of tries left, the wait in whole minutes with \"Use a passkey\" refused, the ended-step card for an expired challenge and for used-up tries, the lost-access line always, the passkey-only person's line and no set-up offer, and the saved-password line after a reset; set-up shows the QR at 200 CSS px, \"Can't scan?\" with the secret in groups of four and a copy control, and no \"Add a passkey instead\"; the profile offers \"New backup codes\", \"Replace authenticator\" and Turn off with the confirm-identity dialog first outside the recent window and the passkey line under required; the admin block has no Remove on the admin's own account or another admin's, and \"They'll get an email.\" only with an address while emailDelivery is on; the dialog shows the text a hook passes; no string is hard-coded. Run by pnpm test:react test/components test/admin test/provider test/hooks with --bail 1. Written by IMP-0115. Review 16 section 17 (records pass 37), also: with a pending step showing, SignIn calls the cancel route before it starts a passkey sign-in or any other first factor, and its \"Start again\" link calls it too (point 3); with AuthProvider mounted and no other component, a refusal handed to useReverification opens the confirm-identity dialog once (point 11).",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -44768,11 +44793,22 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0115 r5 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. This item was also revised in the same pass."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/components/secondStep.tsx",
+          "check": "pnpm test:react test/components test/admin test/provider test/hooks test/organizations --bail 1 on 049b5879: 45 files, 2521 passed (reviewer A's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/src/components/twoStepSection.tsx",
+          "check": "pnpm test:react on three files on the merged tree, 16 November 2026, run by the lead: 42 passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -44793,6 +44829,10 @@
         {
           "revision": 5,
           "summary": "Records pass 38 (review 16 section 17, the lead's correction of gap 3 for the spec author's ruling there, DEC-0001): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change"
+        },
+        {
+          "revision": 6,
+          "summary": "Written by IMP-0115: the React component tests for SignIn's second step and set-up, the profile's section, the dialog and its host, and the admin block, with the two-step states added to the shared localization, markup and class-name scans; the reviewers added one regression test each for the organisation-delete dialogs, the setting-off case and the focus return. The folders passed on 049b5879 in reviewer A's run; the lead ran three of the files on the merged tree."
         }
       ]
     },
@@ -44904,8 +44944,8 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0115 r5 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -45030,8 +45070,8 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0115 r5 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -45051,11 +45091,11 @@
     },
     {
       "id": "TST-0196",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The second factor in three browsers: sign-in with a computed code, a backup code and a passkey, set-up under required, the profile and an admin's removal",
       "description": "Layer: three-browser, on both example stacks, with the development mailbox page and the virtual authenticator. Proves: REQ-0180, REQ-0181, REQ-0182, REQ-0183, REQ-0185, REQ-0189 and REQ-0190 end to end (ARC-0117, ARC-0119, ARC-0123, ARC-0124). How: in Chromium, Firefox and WebKit, set up an authenticator from the profile by reading the base32 secret off the screen and computing the code with the test helper; sign out and sign in with the password and a computed code; sign in again with a backup code and try the same code a second time; add a passkey and sign in with it as the second step; under required, sign up a new user and be taken through set-up before any session; make new codes and see the old ones refused; replace the authenticator and sign in with the new one's computed code; as an admin remove the user's factor and see their other browser signed out. Passes when: each step ends signed in or with the stated result; the same backup code is refused the second time; no session or token exists between the first factor and the second step; the admin's removal ends the user's sessions and the user is asked to set up again at the next sign-in under required. Run by pnpm exec playwright test on its own spec files, in a VM on the Ubuntu server, never the whole suite. Written by IMP-0115.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45181,11 +45221,22 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0115 r5 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. No change was made in this item for it."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/second-factor.spec.ts",
+          "check": "Convex stack: Chromium, Firefox and WebKit 3 passed each, on 049b5879 with no patch (reviewer A's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-second-factor.spec.ts",
+          "check": "server stack: Chromium, Firefox and WebKit 3 passed each, on 049b5879 with no patch (reviewer A's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -45194,6 +45245,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the browser case replaces the authenticator (section 13 point 6)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0115: the second factor in three browsers on both example stacks: set up from the profile, then sign in with a computed code, a backup code and a passkey; new codes stop the old ones, a replaced authenticator signs in, and with two-step turned off the password alone signs in; under required a new person sets up first, and an admin's removal signs them out; reviewer A added a step that measures the admin toast's size. Passed on 049b5879 on the real code in reviewer A's VM run; not rerun by the lead."
         }
       ]
     },
@@ -45645,8 +45700,8 @@
         {
           "id": "IMP-0115",
           "relation": "depends_on",
-          "reviewed_revision": 5,
-          "review_note": "Read IMP-0115 r5 (records pass 38, review 16 section 17): the React provider component is AuthProvider, not EvoAuthProvider (review 16 section 17 point 11, corrected in review 16): the item's own text now says AuthProvider; no other change. the two-step sign-in screens, which this step builds on (review 17 section 12 point 17)."
+          "reviewed_revision": 6,
+          "review_note": "Read IMP-0115 r6: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
