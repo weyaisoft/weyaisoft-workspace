@@ -319,3 +319,25 @@ Main was joined into the branch (head `a1637b55`) and a VM agent ran the browser
 - **P1. The password step's back link.** A new string, used only on the password step, whenever usernames are on, whatever was typed: key `usernameDifferentEntry`, "Use a different email or username". `emailDifferentAddress` ("Use a different address") is also used by the email-code step and by passkey sign-up, which only ever take an address, so it stays there; with usernames off the password step keeps it. One React unit case for each of the two settings. 90%.
 - **P2. The Username row with no email account** becomes a plain line like Password's: "Add an email address to choose a username.", with no icon and no shaded box. The shaded box with an icon stays for empty states that offer a button. 90%.
 - **P3. The card's refusal under the field keeps its string and its place.** The stylesheet gives the field-error text `text-wrap: balance`, for every field error, so the line breaks into two even lines. `U-card-invalid` is retaken in light and dark to show it. 85%.
+
+## 15. Rulings on the build of step 2 (2026-11-16)
+
+The builder's hand-over (`temp/username-step-2/handover.md`, branch `t3/username-step-2` at `970bc728`) listed two places where the design and the build may differ, fourteen choices of its own and one triage case. The spec's author read the hand-over and `usernameTaken.tsx` on that commit and ruled as below. Most stands as built; A1, A3 and B7 change, and reviewer A builds them. The look of the field and of U1 is ruled after the browser run, as section 14's screens were.
+
+- **A1. The taken name may cross to the sign-in page in the tab's `sessionStorage`, with a time limit and a clear-on-mount.** A `SignUp` on its own page moves the browser to `signInUrl` for a second step, so the page that held the chosen name is gone; the built hand-off keeps it under `evo-auth:username-taken` and reads it once. It holds only the person's own typed name, in their own tab.
+  - The value is stored with the time it was kept. `takeTakenUsername()` ignores and removes a value older than 10 minutes, the pending sign-in's lifetime: past that, the step it belongs to is gone.
+  - Any `SignIn` mount without the step marker removes the key, so a person who never reaches the second step does not carry the name into a later sign-in.
+  - Unit cases: read once; expired; cleared by a mount without the marker.
+- **A2. U1 gets its own token from `POST /token`, on one condition:** the token is held only in U1's memory, never broadcast and never handed to the provider. If the provider adopted it, the page would turn signed in; `SignIn` renders nothing while signed in, so U1 would disappear in the middle of the step. The rotation is the ordinary one, and a later provider refresh reads the new cookie.
+- **A3. When the taken name cannot be recalled, U1 shows without naming it, and is not skipped.** A person who is not told will try to sign in with a name they do not hold. The server's answer still carries `usernameTaken`, so U1 knows a name was taken even when storage is blocked or the link was opened in another browser.
+  - New key `usernameTakenBodyUnnamed`: "The username you chose is already taken. Choose another, or skip. You can add one in your profile."
+  - The rest of U1 is unchanged. A unit case covers blocked storage and the link page opened in another browser.
+- **A4. A name that becomes reserved between the start and the completion stays triage.** A real person meets it only if an operator reserves that exact name inside the 10-minute window.
+- **B. The builder's fourteen choices are confirmed, except B7** (B4 is A2, B5 is A3 as changed, B6 is A1 with its additions, and B12 gains A3's fifth string).
+  - **B1.** A name set at sign-up records `username_changed`, the same event as a profile set.
+  - **B2.** The name is in the new user row before `onUserCreated` runs.
+  - **B7. Changed.** The username field keeps `name="new-username"` and `autocomplete="off"`. The sign-up card's address field carries `autocomplete="username"` while usernames are on and `email` while they are off. That matches the sign-in field (`username webauthn` and `email webauthn`, section 14 M1), so a password manager saves the address as the credential's identifier: the address always signs in, while the name may be taken and dealt with in U1.
+  - **B9.** The browser cases leave out the reserved refusal; unit tests and the network-faked screenshot cover it, and the suite's rule against logged 4xx stays as it is.
+- **C.** `docs/email-password.md` now says a username change or removal uses the confirmation up, as section 14 C3 rules (main, `f8cabe03`).
+
+Confidence: 85% (the author's).
