@@ -132,7 +132,7 @@ describe("TST-0090 admin reads and kept actor events on the component", () => {
     const reads = onComponent.reads as Record<string, Record<string, unknown>>;
     expect(reads.searchBanned?.users).toEqual([expect.objectContaining({ id: "banned", login: "banned", providers: ["github"] })]);
     for (const entry of (reads.list as { users: Record<string, unknown>[] }).users) {
-      expect(Object.keys(entry).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "login", "providers"]);
+      expect(Object.keys(entry).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "login", "providers", "username"]);
     }
     expect(reads.searchPlainBanned?.users).toEqual([]);
     expect(reads.searchGone?.users).toEqual([]);

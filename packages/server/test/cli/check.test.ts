@@ -122,6 +122,52 @@ describe("evo-auth-server check", () => {
     expect(unused.out.split("\n")).toContain("  EVO_AUTH_SECOND_FACTOR_KEY: present; unused while secondFactor.enabled is off");
   });
 
+  it("TST-0221: warns, and still exits 0, while usernames.enabled is off and users hold a name, and lists held names the reserved list would now refuse; says nothing when there is nothing to say", async () => {
+    const live = await liveProject();
+    const quiet = await runWith(live.dir, { env: live.env }, "check");
+    expect(quiet.code).toBe(0);
+    expect(quiet.out).not.toContain("WARNING");
+    const database = new DatabaseSync(live.database);
+    try {
+      const insert = database.prepare(`INSERT INTO "users" ("_id", "_creationTime", "doc", "username") VALUES (?, 1, '{}', ?)`);
+      insert.run("user-1", "ada.l");
+      insert.run("user-2", "ad.min");
+      insert.run("user-3", "fern-hill");
+      insert.run("user-4", null);
+    } finally {
+      database.close();
+    }
+    const off = await runWith(live.dir, { env: live.env }, "check");
+    expect(off.code).toBe(0);
+    const lines = off.out.split("\n");
+    expect(lines).toContain("  WARNING: 3 users hold a username, which sign nobody in while usernames.enabled is off.");
+    expect(lines).toContain("  WARNING: 1 held username is on the reserved list and stays held, since the list applies to new choices only: ad.min.");
+    expect(off.out).toContain("Everything the server needs is in place.");
+    // With usernames on, the names sign in: only the reserved line, which now counts usernames.reserved too.
+    const pepper = Buffer.alloc(32, 0x5e).toString("base64url");
+    const on = await liveProject({
+      database: live.database,
+      config: { email: { sender: memorySender() }, emailAuth: { password: true }, usernames: { enabled: true, reserved: ["fernhill"] } },
+    });
+    const enabled = await runWith(on.dir, { env: { ...on.env, EVO_AUTH_PASSWORD_PEPPER: pepper } }, "check");
+    expect(enabled.code).toBe(0);
+    expect(enabled.out.match(/WARNING/g)).toHaveLength(1);
+    expect(enabled.out.split("\n")).toContain(
+      "  WARNING: 2 held usernames are on the reserved list and stay held, since the list applies to new choices only: ad.min, fern-hill.",
+    );
+    // One name held while usernames are off: the singular.
+    const single = await liveProject();
+    const one = new DatabaseSync(single.database);
+    try {
+      one.prepare(`INSERT INTO "users" ("_id", "_creationTime", "doc", "username") VALUES ('user-9', 1, '{}', 'grace')`).run();
+    } finally {
+      one.close();
+    }
+    expect((await runWith(single.dir, { env: single.env }, "check")).out.split("\n")).toContain(
+      "  WARNING: 1 user holds a username, which signs nobody in while usernames.enabled is off.",
+    );
+  });
+
   it("TST-0185: warns, and still exits 0, when secondFactor.enabled is off and users still have a second factor; says nothing when none is left", async () => {
     const live = await liveProject();
     const quiet = await runWith(live.dir, { env: live.env }, "check");

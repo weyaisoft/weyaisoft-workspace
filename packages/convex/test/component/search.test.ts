@@ -4,7 +4,8 @@
 // lowercase forms, a login that looks like an email, more than 100 users on one email) is made on the component and on
 // the in-memory adapter, and each search runs as the component's adminListUsers query. Each case checks what the
 // search finds and that the component gives the same answer as the in-memory adapter once ids are named by role. Since
-// review 14 section 15.2 a search by login or email is a prefix match that pages with a cursor.
+// review 14 section 15.2 a search by login or email is a prefix match that pages with a cursor. TST-0220 adds the search
+// by username (ARC-0139): a prefix of the stored name in any letter case, read through users.by_username.
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { StorageContractAdapter } from "@evo-auth/core/testing";
@@ -49,6 +50,11 @@ async function build(adapter: StorageContractAdapter): Promise<Built> {
   const banned = await signIn("team-2", { login: "team-2", email: "Team@Example.com" });
   await signIn("team-3", { provider: "gitlab", login: "team-3", email: "TEAM@EXAMPLE.COM" });
   await adapter.banUser(banned, admin);
+  // Usernames (TST-0220): ada and two team members hold one, the banned one included; the deleted user's is cleared.
+  const holds = async (role: string, username: string) => adapter.transact((tx) => tx.patch("users", ids[role] as string, { username }));
+  await holds("ada", "ada.l");
+  await holds("team-1", "team.one");
+  await holds("team-2", "team.two");
   const twin = await signIn("twin", { login: "Twin", email: "twin@example.com" });
   adapter.clock.advance(SECOND);
   await adapter.transact((tx) =>
@@ -65,6 +71,7 @@ async function build(adapter: StorageContractAdapter): Promise<Built> {
     }),
   );
   const gone = await signIn("gone", { login: "gone-user", email: "team@example.com" });
+  await holds("gone", "team.gone");
   await adapter.deleteUserStart(gone, admin);
   ids.old = await adapter.transact(async (tx) => {
     const userId = await tx.insert("users", { displayName: "old name", avatarUrl: null, email: "old@example.com", createdAt: tx.now(), updatedAt: tx.now(), publicMetadata: {}, privateMetadata: {} });
@@ -207,7 +214,17 @@ describe("TST-0097 the admin search by login and by email on the component", () 
 
   it("carries email on the list entry and the detail, absent for a user without one, the same as in memory", async () => {
     const [ada] = (await both({ by: "login", text: "Ada-Lovelace" })).users;
-    expect(ada).toEqual({ id: "ada", displayName: "ada name", avatarUrl: null, email: "Ada.Lovelace@Example.COM", createdAt: expect.any(Number), bannedAt: null, login: "Ada-Lovelace", providers: ["github"] });
+    expect(ada).toEqual({
+      id: "ada",
+      displayName: "ada name",
+      avatarUrl: null,
+      email: "Ada.Lovelace@Example.COM",
+      createdAt: expect.any(Number),
+      bannedAt: null,
+      login: "Ada-Lovelace",
+      providers: ["github"],
+      username: "ada.l",
+    });
     const [shared] = (await both({ by: "login", text: "shared-login" })).users;
     expect(shared).not.toHaveProperty("email");
     for (const role of ["ada", "twin", "shared-1"]) {
@@ -230,5 +247,34 @@ describe("TST-0097 the admin search by login and by email on the component", () 
       // The validator's own refusal, before the flow's argument check could run.
       await expect(component.adapter.adminListUsers({ search: { by, text: "x" } as Any, banned: false, cursor: null })).rejects.toThrow(/validator/i);
     }
+  });
+});
+
+describe("TST-0220 the admin search by username on the component", () => {
+  it("has the index users.by_username in the component's schema", () => {
+    const indexes = (schema as Any).tables.users.export().indexes as { indexDescriptor: string; fields: string[] }[];
+    expect(indexes).toEqual(expect.arrayContaining([{ indexDescriptor: "by_username", fields: ["username"] }]));
+  });
+
+  it("finds a user by the start of a username in any letter case, in name order, the same as in memory", async () => {
+    expect(roles(await both({ by: "username", text: "ada.l" }))).toEqual(["ada"]);
+    expect(roles(await both({ by: "username", text: "ADA" }))).toEqual(["ada"]);
+    expect(roles(await both({ by: "username", text: "Team." }))).toEqual(["team-1", "team-2"]);
+    expect(await both({ by: "username", text: "lovelace" })).toEqual(none);
+    expect(await both({ by: "username", text: "Ada-Lovelace" })).toEqual(none);
+  });
+
+  it("leaves out a deleted user, whose name deletion cleared, and keeps to the banned filter", async () => {
+    expect(await both({ by: "username", text: "team.gone" })).toEqual(none);
+    expect(roles(await both({ by: "username", text: "team" }, true))).toEqual(["team-2"]);
+  });
+
+  it("carries the username on the list entry and the detail, null for a user without one", async () => {
+    const [ada] = (await both({ by: "username", text: "ada" })).users;
+    expect(ada?.username).toBe("ada.l");
+    const [shared] = (await both({ by: "login", text: "shared-login" })).users;
+    expect(shared?.username).toBeNull();
+    const detail = named(component, await component.adapter.adminGetUser(component.ids.ada as string)) as Record<string, Any>;
+    expect(detail.user.username).toBe("ada.l");
   });
 });

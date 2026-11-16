@@ -11,6 +11,12 @@
 // 404 not_found. GET /admin/user's answer carries the user's secondFactor: { authenticator, backupCodesRemaining } and,
 // with an authenticator, enabledAt.
 //
+// With usernames.enabled on (ARC-0139, review 18 section 12 point 9), POST /admin/user/username takes { userId } and only
+// clears the user's username, after the admin's own recent verification, which it keeps, as ban does: username_changed
+// records the admin as actor, and a user who holds no name is answered the same with nothing written. GET /admin/user's
+// user and every entry of GET /admin/users carry username, the name or null, whatever the setting is, and the list's
+// search takes searchBy=username, a prefix of the stored name in any letter case.
+//
 // With organisations on (ARC-0086), the admin acts on any organisation whatever their own role in it, as the actor
 // "admin", so each event records the admin as actorUserId: GET /admin/organizations (a page of organisations), GET
 // /admin/organization (one, with a page of its members and its publicMetadata), and POST /admin/organization/update,
@@ -37,7 +43,7 @@
 //                storage call, then by the stored id; a user id that storage holds under another spelling is 400
 //                invalid_request; a target user that does not exist or is deleted, or a session that is not the target
 //                user's, is 404 not_found;
-//   reverification  ban, unban, delete and the second factor's removal only: the session row's lastVerifiedAt within
+//   reverification  ban, unban, delete, the second factor's removal and the username's clear only: the session row's lastVerifiedAt within
 //                reverification.maxAgeSeconds (ARC-0037), otherwise 403 reverification_required.
 //
 // A failure at the token, the admins list or the live session is the handler's own 404 for a path that does not exist:
@@ -102,6 +108,7 @@ export const ADMIN_ROUTES = Object.freeze([
   "adminRevokeAll",
   "adminRemovePasskey",
   "adminRemoveSecondFactor",
+  "adminUsername",
   "adminOrganizations",
   "adminOrganization",
   "adminOrganizationUpdate",
@@ -136,6 +143,9 @@ export const ADMIN_PASSKEY_STORAGE_OPERATIONS = Object.freeze(["listPasskeys", "
 /** The storage operations the admin routes call besides those while secondFactor.enabled is on. */
 export const ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS = Object.freeze(["removeSecondFactor"] as const satisfies readonly (keyof Storage)[]);
 
+/** The storage operations the admin routes call besides those while usernames.enabled is on. */
+export const ADMIN_USERNAME_STORAGE_OPERATIONS = Object.freeze(["changeUsername"] as const satisfies readonly (keyof Storage)[]);
+
 /** The storage operations the admin routes call besides those while organisations are on. */
 export const ADMIN_ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
   "adminListOrganizations",
@@ -155,6 +165,7 @@ export const ADMIN_ORGANIZATION_STORAGE_OPERATIONS = Object.freeze([
 export type AdminStorage = Pick<Storage, (typeof ADMIN_STORAGE_OPERATIONS)[number]> &
   Partial<Pick<Storage, (typeof ADMIN_PASSKEY_STORAGE_OPERATIONS)[number]>> &
   Partial<Pick<Storage, (typeof ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS)[number]>> &
+  Partial<Pick<Storage, (typeof ADMIN_USERNAME_STORAGE_OPERATIONS)[number]>> &
   Partial<Pick<Storage, (typeof ADMIN_ORGANIZATION_STORAGE_OPERATIONS)[number]>>;
 
 type OrganizationStorage = Pick<Storage, (typeof ADMIN_ORGANIZATION_STORAGE_OPERATIONS)[number]>;
@@ -194,6 +205,7 @@ const POST_ROUTES: ReadonlySet<AdminRouteName> = new Set([
   "adminRevokeAll",
   "adminRemovePasskey",
   "adminRemoveSecondFactor",
+  "adminUsername",
   "adminOrganizationUpdate",
   "adminOrganizationDelete",
   "adminOrganizationAddMember",
@@ -273,6 +285,11 @@ function readContext(route: unknown, request: unknown, ctx: AdminContext): Conte
     for (const name of ADMIN_SECOND_FACTOR_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
   } else if (route === "adminRemoveSecondFactor") {
     throw fault("ctx.config", "a config with secondFactor.enabled set to true for the second factor's removal");
+  }
+  if (config.usernames.enabled) {
+    for (const name of ADMIN_USERNAME_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
+  } else if (route === "adminUsername") {
+    throw fault("ctx.config", "a config with usernames.enabled set to true for the username's clear");
   }
   if (config.organizations.enabled) {
     for (const name of ADMIN_ORGANIZATION_STORAGE_OPERATIONS) requireFunction((storage as Record<string, unknown>)[name], `ctx.storage.${name}`);
@@ -387,10 +404,11 @@ type SearchField = NonNullable<UsersQuery["search"]>["by"];
 
 /**
  * The values of searchBy: the one field a search matches. id is the stored user id exactly; login and email match an
- * account's from the start, in any letter case (review 14 section 15.2). The result is shown to the admin and nothing more: every route that acts on a user
- * names them by the stored id through resolveUser, never by a search.
+ * account's from the start, in any letter case (review 14 section 15.2); username matches the user's stored name from
+ * the start, in any letter case (ARC-0139). The result is shown to the admin and nothing more: every route that acts on
+ * a user names them by the stored id through resolveUser, never by a search.
  */
-const SEARCH_FIELDS: readonly SearchField[] = ["id", "login", "email"];
+const SEARCH_FIELDS: readonly SearchField[] = ["id", "login", "email", "username"];
 
 function isSearchField(value: string): value is SearchField {
   return (SEARCH_FIELDS as readonly string[]).includes(value);
@@ -516,6 +534,7 @@ function userEntry(c: Context, entry: AdminUserEntry): AdminUserEntry & { readon
     bannedAt: entry.bannedAt,
     ...(typeof entry.login === "string" ? { login: entry.login } : {}),
     providers: entry.providers.map(providerId),
+    username: typeof entry.username === "string" ? entry.username : null,
     isAdmin: c.admins.has(entry.id),
   };
 }
@@ -600,6 +619,7 @@ async function user(c: Context, url: URL): Promise<Response> {
       createdAt: found.createdAt,
       bannedAt: found.bannedAt,
       publicMetadata: found.publicMetadata,
+      username: typeof found.username === "string" ? found.username : null,
     },
     accounts: accounts.map((account) => ({
       provider: account.provider,
@@ -745,6 +765,14 @@ async function write(c: Context, route: AdminRouteName, request: Request, caller
       const outcome = (await c.storage.deleteUserStart(target, actor))?.outcome;
       // already_deleted: another request deleted the user after the target check; the user is gone either way.
       return outcome === "started" || outcome === "already_deleted" ? success(DONE) : refuse(c, "not_found");
+    }
+    case "adminUsername": {
+      // Only a clear: the admin never chooses a name for someone (review 18 section 12 point 9). The admin's verification
+      // is kept, as for ban; a user holding no name is unchanged, with nothing written and nothing recorded.
+      const cleared = await (c.storage.changeUsername as Storage["changeUsername"])({ userId: target, actorUserId: actor }, null);
+      if (cleared?.outcome === "removed" || cleared?.outcome === "unchanged") return success(DONE);
+      if (cleared?.outcome === "not_found") return refuse(c, "not_found");
+      throw new Error("changeUsername gave an outcome the storage interface does not name");
     }
     default:
       throw new Error("handleAdmin: a write route without a write");

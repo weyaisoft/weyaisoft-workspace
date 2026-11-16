@@ -103,7 +103,11 @@ export async function issueAuthCode(
   return { outcome: "issued", userId: session.userId, authTime, expiresAt };
 }
 
-/** The user's claims for an id_token (ARC-0053), from the user row and the primary account, the earliest linked. */
+/**
+ * The user's claims for an id_token (ARC-0053), from the user row and the primary account, the earliest linked: the
+ * account's login and, when they hold one, the user's username. A flow reads no config, so the hub's token route puts
+ * the username in place of the login only while usernames.enabled is on (review 18 section 16, A4; ARC-0140).
+ */
 async function claimsOf(tx: Transaction, user: UserDoc): Promise<AuthCodeUser> {
   const [primary] = await tx.query("accounts", "by_userId", { eq: [user._id], limit: 1 });
   const login = primary?.login;
@@ -111,6 +115,7 @@ async function claimsOf(tx: Transaction, user: UserDoc): Promise<AuthCodeUser> {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     ...(login === undefined || login.length === 0 ? {} : { login }),
+    ...(user.username === undefined || user.username.length === 0 ? {} : { username: user.username }),
     ...(user.email === undefined ? {} : { email: user.email, emailVerified: primary?.emailVerified === true }),
   };
 }

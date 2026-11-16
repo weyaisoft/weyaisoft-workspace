@@ -38,4 +38,8 @@ export const authConfig = validateConfig({
   // a user who has not turned it on signs in as before. The authenticator secrets are sealed under
   // EVO_AUTH_SECOND_FACTOR_KEY; the auth side refuses to start without it.
   secondFactor: { enabled: true },
+  // The admins: user ids, one per person who may open the admin page (/admin). Empty, the admin routes do not exist and
+  // the page shows "Not available". To add yourself, sign in, open Profile, copy the id under your name, put it in this
+  // list as a string, and restart the Evo Auth server.
+  admins: { userIds: [] },
 });

@@ -378,9 +378,9 @@ function cursorId(cursor: string, prefix: string): string | null {
 /**
  * A user as the admin's user list shows them, from allow-listed fields, never metadata: the five user fields, the
  * user's email (left out when there is none), the primary account's login (the earliest linked, the rule namesOf uses;
- * left out when there is no account or its login is empty) and the distinct provider ids of the accounts in linking
- * order, never a provider user id or a lowercase search form. One read of the user's accounts through
- * accounts.by_userId, at most ADMIN_ACCOUNTS_LIMIT rows.
+ * left out when there is no account or its login is empty), the distinct provider ids of the accounts in linking
+ * order, never a provider user id or a lowercase search form, and the user's username or null (ARC-0139). One read of
+ * the user's accounts through accounts.by_userId, at most ADMIN_ACCOUNTS_LIMIT rows.
  */
 async function userEntry(tx: Transaction, user: UserDoc): Promise<AdminUserEntry> {
   const accounts = await tx.query("accounts", "by_userId", { eq: [user._id], limit: ADMIN_ACCOUNTS_LIMIT });
@@ -396,6 +396,7 @@ async function userEntry(tx: Transaction, user: UserDoc): Promise<AdminUserEntry
     bannedAt: user.bannedAt ?? null,
     ...(login === undefined || login.length === 0 ? {} : { login }),
     providers,
+    username: user.username ?? null,
   };
 }
 
@@ -413,10 +414,12 @@ function isListed(user: UserDoc | null): user is UserDoc {
 type SearchField = NonNullable<AdminListUsersInput["search"]>["by"];
 
 /** The values of `search.by`. */
-const SEARCH_FIELDS: readonly SearchField[] = ["id", "login", "email"];
+const SEARCH_FIELDS: readonly SearchField[] = ["id", "login", "email", "username"];
 
 /** Search cursors: the prefix and the last account row's id in base64url. */
 const SEARCH_CURSOR_PREFIX = "accounts.";
+/** Username search cursors: the prefix and the last user row's id in base64url. */
+const USERNAME_CURSOR_PREFIX = "usernames.";
 
 /**
  * One page of a search by login or by email (review 14 section 15.2): the users of the accounts whose lowercase form
@@ -458,6 +461,33 @@ async function searchPage(
     const user = await tx.get("users", account.userId);
     if (isListed(user) && (!banned || user.bannedAt !== undefined)) users.push(user);
   }
+  return { outcome: "search", users: await userEntries(tx, users), nextCursor };
+}
+
+/**
+ * One page of a search by username (ARC-0139, review 18 section 13 point 9): the users whose stored username starts
+ * with the text put through searchForm, so a term with capitals finds the lower-cased name, read as the index range
+ * prefixRange computes on users.by_username, in name order, with the rules of searchPage: at most LIST_USERS_PAGE_LIMIT
+ * + 1 user rows read, the cursor holding the page's last user row, and a cursor that names no user or one whose name is
+ * outside the range (another search's, or a name since changed) `invalid_cursor`. A user without a username holds no
+ * value in the index and is never found; a user marked deleted holds none either (deleteUserStart clears it).
+ */
+async function searchByUsername(tx: Transaction, text: string, banned: boolean, cursor: string | null): Promise<AdminListUsersOutcome> {
+  const range = prefixRange(text);
+  const take = LIST_USERS_PAGE_LIMIT + 1;
+  let after: string | undefined;
+  if (cursor !== null) {
+    const id = cursorId(cursor, USERNAME_CURSOR_PREFIX);
+    const row = id === null ? null : await tx.get("users", id);
+    const name = row?.username;
+    if (row === null || row._id !== id || typeof name !== "string" || !name.startsWith(range.gte)) return { outcome: "invalid_cursor" };
+    after = row._id;
+  }
+  const rows = await tx.query("users", "by_username", { ...range, limit: take, ...(after === undefined ? {} : { after }) });
+  const page = rows.slice(0, LIST_USERS_PAGE_LIMIT);
+  const last = page[page.length - 1];
+  const nextCursor = rows.length > LIST_USERS_PAGE_LIMIT && last !== undefined ? `${USERNAME_CURSOR_PREFIX}${toBase64url(last._id)}` : null;
+  const users = page.filter((user) => isListed(user) && (!banned || user.bannedAt !== undefined));
   return { outcome: "search", users: await userEntries(tx, users), nextCursor };
 }
 
@@ -543,23 +573,25 @@ function bannedCursor(cursor: string): { readonly at: number; readonly id: strin
  * The admin's user list (ARC-0045, REQ-0100). With no search: a page of at most LIST_USERS_PAGE_LIMIT users in
  * creation order, or of banned users when `banned` is true, with `nextCursor` (null when no user follows). With a
  * search by login or by email: a page of the users whose accounts' login or email starts with `search.text` in any
- * letter case (searchPage), with `nextCursor` the same way; by id: the one user whose stored id is the text
- * (searchById). A search leaves a user marked deleted out and, when `banned` is true, keeps only the banned ones
+ * letter case (searchPage), with `nextCursor` the same way; by username: a page of the users whose username starts
+ * with it in any letter case (searchByUsername); by id: the one user whose stored id is the text (searchById). A search leaves a user marked deleted out and, when `banned` is true, keeps only the banned ones
  * (search and filter combine by AND). A cursor this code did not write, or one naming no row of the list, is
- * `invalid_cursor`. Each entry is {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers}
- * (userEntry), bannedAt null when not banned. Writes nothing.
+ * `invalid_cursor`. Each entry is {id, displayName, avatarUrl, email?, createdAt, bannedAt, login?, providers,
+ * username} (userEntry), bannedAt and username null when there is none. Writes nothing.
  */
 export async function adminListUsers(tx: Transaction, input: AdminListUsersInput): Promise<AdminListUsersOutcome> {
   requireListUsersInput(input);
   const { search, banned, cursor } = input;
   if (search === null) return listPage(tx, banned, cursor);
   if (search.by === "id") return searchById(tx, search.text, banned, cursor);
+  if (search.by === "username") return searchByUsername(tx, search.text, banned, cursor);
   return searchPage(tx, search.by === "login" ? "by_loginLower" : "by_emailLower", search.text, banned, cursor);
 }
 
 /**
  * One user as the admin's user detail shows them (ARC-0045): the server API's view without privateMetadata (id,
- * displayName, avatarUrl, email?, createdAt, bannedAt, publicMetadata) and the linked accounts {provider, login,
+ * displayName, avatarUrl, email?, createdAt, bannedAt, publicMetadata, and username or null, ARC-0139) and the linked
+ * accounts {provider, login,
  * email?, emailVerified, linkedAt, passwordSet, passwordDisabled}, at most ADMIN_ACCOUNTS_LIMIT, never a provider user
  * id, a lowercase search form or a password hash; an email is left out when there is none, and emailVerified is true
  * only for a stored true. passwordSet and passwordDisabled say whether the account has a password and whether it is off
@@ -584,6 +616,7 @@ export async function adminGetUser(tx: Transaction, userId: string): Promise<Adm
       createdAt: user.createdAt,
       bannedAt: user.bannedAt ?? null,
       publicMetadata: user.publicMetadata,
+      username: user.username ?? null,
     },
     accounts: accounts.map((account, index) => ({
       provider: account.provider,

@@ -4,7 +4,10 @@
 // cursors here), the search with the field it matches chosen beside it (searchBy, always sent with a search), and the
 // banned filter, which combines with either by AND. The search runs as the admin types (review 14 section 15.2): login
 // and email match from the start, a user id in full, and a search pages with next and previous as the list does. Each row opens the user. The list shows what each entry
-// carries and nothing else; the email column shows an entry's email when the response has one.
+// carries and nothing else; the email column shows an entry's email when the response has one. While publicConfig's
+// usernames is on (ARC-0141), the search offers Username, a prefix of the name in any letter case; the panel's
+// subtitle and the search's footer name usernames, and the list has a Username column between User and Providers: the
+// name, or "—" when there is none (review 18 section 16, S1 and S2).
 
 import { type FormEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -34,14 +37,18 @@ const SCOPES: readonly { readonly by: SearchBy; readonly label: AdminLocalizatio
   { by: "id", label: "searchById", placeholder: "searchPlaceholderId", input: "searchLabelId", icon: "key", with: "searchResultWithId", empty: "searchEmptyBodyId" },
   { by: "login", label: "searchByLogin", placeholder: "searchPlaceholderLogin", input: "searchLabelLogin", icon: "user", with: "searchResultWithLogin", empty: "searchEmptyBodyLogin" },
   { by: "email", label: "searchByEmail", placeholder: "searchPlaceholderEmail", input: "searchLabelEmail", icon: "mail", with: "searchResultWithEmail", empty: "searchEmptyBodyEmail" },
+  { by: "username", label: "searchByUsername", placeholder: "searchPlaceholderUsername", input: "searchLabelUsername", icon: "hash", with: "searchResultWithUsername", empty: "searchEmptyBodyUsername" },
 ];
 
 const scopeOf = (by: SearchBy): (typeof SCOPES)[number] => SCOPES.find((scope) => scope.by === by) as (typeof SCOPES)[number];
 
+/** The fields the search offers: Username only while publicConfig's usernames is on. */
+const scopesFor = (usernames: boolean): readonly (typeof SCOPES)[number][] => (usernames ? SCOPES : SCOPES.filter((scope) => scope.by !== "username"));
+
 /** The section heading and the Users, Organisations and Events switch, shared by every view of the panel. */
 export function PanelHeader({ section, onSection }: { readonly section: PanelSection; readonly onSection: (section: PanelSection) => void }): ReactNode {
   const { part, text, config } = usePanel();
-  const description = section === "events" ? text.adminEventsDescription : section === "organizations" ? text.adminOrganizationsDescription : text.adminUsersDescription;
+  const description = section === "events" ? text.adminEventsDescription : section === "organizations" ? text.adminOrganizationsDescription : config.usernames ? text.adminUsersDescriptionWithUsername : text.adminUsersDescription;
   return (
     <div className={part("adminHeader")}>
       <div>
@@ -71,7 +78,7 @@ export function PanelHeader({ section, onSection }: { readonly section: PanelSec
 // ---- the toolbar: search with its field, and the filter --------------------------------------------------------------
 
 function ScopeMenu({ current, disabled, onPick }: { readonly current: SearchBy; readonly disabled: boolean; readonly onPick: (by: SearchBy) => void }): ReactNode {
-  const { part, text } = usePanel();
+  const { part, text, config } = usePanel();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
@@ -144,7 +151,7 @@ function ScopeMenu({ current, disabled, onPick }: { readonly current: SearchBy; 
           <li role="none" className={part("scopeMenuLabel")}>
             {text.searchScopeHeading}
           </li>
-          {SCOPES.map((item) => (
+          {scopesFor(config.usernames).map((item) => (
             <li key={item.by} role="none">
               <button
                 type="button"
@@ -233,11 +240,12 @@ function Toolbar({ query, onQuery, disabled }: { readonly query: UsersQuery; rea
 // ---- the table -------------------------------------------------------------------------------------------------------
 
 function TableHead(): ReactNode {
-  const { text } = usePanel();
+  const { text, config } = usePanel();
   return (
     <>
       <colgroup>
         <col data-evo-col="user" />
+        {config.usernames ? <col data-evo-col="username" /> : null}
         <col data-evo-col="providers" />
         <col data-evo-col="email" />
         <col data-evo-col="created" />
@@ -247,6 +255,7 @@ function TableHead(): ReactNode {
       <thead>
         <tr>
           <th scope="col">{text.columnUser}</th>
+          {config.usernames ? <th scope="col">{text.username}</th> : null}
           <th scope="col">{text.columnProviders}</th>
           <th scope="col">{text.columnEmail}</th>
           <th scope="col">{text.columnCreated}</th>
@@ -261,7 +270,7 @@ function TableHead(): ReactNode {
 }
 
 function UserRow({ user }: { readonly user: ListUser }): ReactNode {
-  const { part, text, me, openUser } = usePanel();
+  const { part, text, config, me, openUser } = usePanel();
   const onKey = (event: KeyboardEvent<HTMLTableRowElement>): void => {
     if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
@@ -292,6 +301,17 @@ function UserRow({ user }: { readonly user: ListUser }): ReactNode {
           </div>
         </div>
       </td>
+      {config.usernames ? (
+        <td data-evo-cell={typeof user.username === "string" ? "muted" : undefined} data-evo-truncate="" title={typeof user.username === "string" ? user.username : undefined}>
+          {typeof user.username === "string" ? (
+            <span data-evo-username="">{user.username}</span>
+          ) : (
+            <span data-evo-none="" aria-label={text.usernameNone}>
+              —
+            </span>
+          )}
+        </td>
+      ) : null}
       <td>
         <div data-evo-chips="">
           {user.providers.map((provider) => (
@@ -326,7 +346,7 @@ function UserRow({ user }: { readonly user: ListUser }): ReactNode {
 const SKELETON_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 function LoadingRows(): ReactNode {
-  const { part } = usePanel();
+  const { part, config } = usePanel();
   return (
     <tbody>
       {SKELETON_ROWS.map((row) => (
@@ -340,6 +360,11 @@ function LoadingRows(): ReactNode {
               </div>
             </div>
           </td>
+          {config.usernames ? (
+            <td>
+              <Skeleton shape="date" />
+            </td>
+          ) : null}
           <td>
             <Skeleton shape={row % 3 === 0 ? "chips-wide" : "chips"} />
           </td>
@@ -364,7 +389,7 @@ function LoadingRows(): ReactNode {
 type Load = { readonly state: "loading" } | { readonly state: "done"; readonly page: UsersPage } | { readonly state: "failed"; readonly reason: "rate-limited" | "unavailable" | "failed" };
 
 export function UsersView({ query, onQuery, onSection }: { readonly query: UsersQuery; readonly onQuery: (next: UsersQuery) => void; readonly onSection: (section: PanelSection) => void }): ReactNode {
-  const { api, part, text, base, lost } = usePanel();
+  const { api, part, text, base, config, lost } = usePanel();
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
   const cursor = query.cursors[query.cursors.length - 1] ?? null;
@@ -472,7 +497,7 @@ export function UsersView({ query, onQuery, onSection }: { readonly query: Users
         )}
         <div className={part("footer")}>
           <AdminIcon name="info" size={14} />
-          <span>{text.searchFooter}</span>
+          <span>{config.usernames ? text.searchFooterWithUsername : text.searchFooter}</span>
           {pager}
         </div>
       </>
