@@ -2427,7 +2427,9 @@ def _navigation_start(self, sender, args):
 def _script_notify(self, _sender, args):
     """The page's js_api calls only: pywebview's alert box, console printing and file drops never run. Each page
     message is numbered here, on the window's UI thread in the order the page sent it, so the host handles them in
-    that order (Turn) although pywebview runs each on a thread of its own."""
+    that order (Turn) although each runs on a thread of its own. One posted with no reply id (the HUD's own pages,
+    hud.js and tip.js, post them so) is handed to the window's Api with no reply: pywebview's reply is a script run
+    in the page through this same UI thread, which every window shares, so each message held up the next drawing."""
     import webview.platforms.edgechromium as ec
     try:
         name, param, value_id = json.loads(args.get_WebMessageAsJson())
@@ -2437,6 +2439,19 @@ def _script_notify(self, _sender, args):
         if name == "page_message" and isinstance(param, list) and param and isinstance(param[0], dict):
             self._hud_order = getattr(self, "_hud_order", 0) + 1
             param[0]["_order"] = self._hud_order  # Whatever the page put there is replaced.
+            api = getattr(self.pywebview_window, "_js_api", None)
+            if value_id is None and isinstance(api, Api):
+                threading.Thread(target=_page_message, args=(api, param[0]), daemon=True,
+                                 name="page-message").start()
+                return
         ec.js_bridge_call(self.pywebview_window, name, param, value_id)
     except Exception:  # noqa: BLE001 - anything else the page sends is dropped.
         return
+
+
+def _page_message(api, message):
+    """A page message with no reply, on a thread of its own (as pywebview runs a js_api call): a failure is logged."""
+    try:
+        api.page_message(message)
+    except Exception:  # noqa: BLE001 - logged; the page carries on.
+        api._window.host.log(f"{api._window.node_id}: page message: {traceback.format_exc(limit=3)}")

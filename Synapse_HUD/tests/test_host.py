@@ -318,6 +318,51 @@ class Patch(unittest.TestCase):
         self.assertTrue(patch.check(patch.VERSION, {**texts, "winforms.py": texts["winforms.py"].replace(
             "self.browser.webview.Focus()", "pass")}))
 
+    def test_a_hud_page_message_goes_straight_to_its_window_with_no_reply(self):
+        """Edit trailed Synapse_Overlay: every page message (each dock's drawn among them) was answered by pywebview
+        with a script run in the page through the UI thread every window shares, which held up the next dock's
+        drawing. The HUD's pages post their messages in pywebview's form with no reply id, and the host hands each to
+        that window's Api, numbered in order, with no reply; one with an id still goes through pywebview."""
+        import json
+        import shutil
+        import subprocess
+        import threading
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const posted = [];
+const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, querySelectorAll: () => []};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, chrome: {webview: {postMessage: (m) => posted.push(m)}},
+  pywebview: {api: {page_message: () => { throw new Error("pywebview's api used"); }}}};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+console.log(JSON.stringify(posted));
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        posted = json.loads(out.stdout)
+        self.assertEqual([(p[0], json.loads(p[1])[0]["type"], p[2]) for p in posted], [("page_message", "ready", None)])
+
+        got, done = [], threading.Event()
+        window = SimpleNamespace(node_id="hud.control", host=SimpleNamespace(
+            on_message=lambda w, m: (got.append((w.node_id, m)), done.set())))
+        edge = SimpleNamespace(pywebview_window=SimpleNamespace(_js_api=host_module.Api(window)))
+        bridged = []
+        with mock.patch("webview.platforms.edgechromium.js_bridge_call", side_effect=lambda *a: bridged.append(a)):
+            host_module._script_notify(edge, None, SimpleNamespace(get_WebMessageAsJson=lambda: json.dumps(posted[0])))
+            self.assertTrue(done.wait(5))
+            host_module._script_notify(edge, None, SimpleNamespace(get_WebMessageAsJson=lambda: json.dumps(
+                ["page_message", json.dumps([{"type": "down"}]), "7"])))
+        self.assertEqual(got, [("hud.control", {"type": "ready", "_order": 1})])
+        self.assertEqual([(b[1], b[2][0], b[3]) for b in bridged], [("page_message", {"type": "down", "_order": 2}, "7")])
+
 
 class FieldFocus(unittest.TestCase):
     def test_a_field_still_under_the_pointer_after_tab_or_enter_takes_the_next_click(self):
