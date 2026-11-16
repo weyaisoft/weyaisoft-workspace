@@ -102,6 +102,7 @@
         "gitlab",
         "google",
         "hasPermission",
+        "isReservedUsername",
         "isValidatedConfig",
         "jwksDataUri",
         "linkedin",
