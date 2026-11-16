@@ -20,13 +20,28 @@ export function accountMenuOf(page: Page, address: string): Locator {
 }
 
 /**
+ * The sign-in card's field: "Email address", or "Email or username" while usernames are on (review 18 section 7). Both
+ * examples have them on; the label is matched whole, so the sign-up card's own "Email address" field is the only other
+ * match, and the two cards are never on one page.
+ */
+export function signInField(page: Page): Locator {
+  return page.getByLabel(/^(Email address|Email or username)$/);
+}
+
+/**
+ * The password step's refusal: the address's own line, or while usernames are on the one line for a name and an address
+ * alike (review 18 section 7).
+ */
+export const PASSWORD_REFUSED = /That email address and password didn't work\.|That username, email address or password isn't right\./;
+
+/**
  * Opens the sign-in page, types the address, presses Continue and waits for the step after it. Both examples sign in
  * with passwords too, so Continue opens the password step and sends nothing; "Email me a code" there asks for the
  * message, whose email holds the link as well.
  */
 export async function askForEmail(page: Page, address: string): Promise<void> {
   await page.goto("/sign-in");
-  const field = page.getByLabel("Email address");
+  const field = signInField(page);
   await clickWhenHydrated(field);
   await field.fill(address);
   await page.getByRole("button", { name: "Continue" }).click();
