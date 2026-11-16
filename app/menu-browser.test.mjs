@@ -236,6 +236,39 @@ for (const width of [1440]) for (const percent of [0, 50])
     } finally { await page.close() }
   })
 
+test('separator-only menus keep focus for Escape and submenu Left at 1440 px', async () => {
+  const fixture = withMenu({ 'content.menu.items': { items: [{ kind: 'separator' }] } })
+  const { page, nav, menus } = await open(1440, fixture)
+  try {
+    await nav.focus()
+    await page.keyboard.press('Shift+F10')
+    await expect.poll(() => menus.count()).toBe(1)
+    expect(await menus.first().evaluate(element => element === document.activeElement)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => menus.count()).toBe(0)
+    expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
+  } finally { await page.close() }
+
+  const nested = withMenu({ 'content.menu.items': { items: [
+    { kind: 'submenu', label_key: 'action.help.label', items: [{ kind: 'separator' }] }] } })
+  const view = await open(1440, nested)
+  try {
+    await view.nav.focus()
+    await view.page.keyboard.press('Shift+F10')
+    await expect.poll(() => view.menus.count()).toBe(1)
+    const parent = view.menus.first().getByRole('menuitem').first()
+    for (const closeKey of ['ArrowLeft', 'Escape']) {
+      await view.page.keyboard.press('ArrowRight')
+      await expect.poll(() => view.menus.count()).toBe(2)
+      expect(await view.menus.nth(1).evaluate(element => element === document.activeElement)).toBe(true)
+      await view.page.keyboard.press(closeKey)
+      await expect.poll(() => view.menus.count()).toBe(1)
+      expect(await parent.evaluate(element => element === document.activeElement)).toBe(true)
+    }
+    await view.page.keyboard.press('Escape')
+    expect(await view.nav.evaluate(element => element === document.activeElement)).toBe(true)
+  } finally { await view.page.close() }
+})
 // Inside the viewport, with nothing spilling sideways from the page.
 async function fits(page, menu, width) {
   const shown = await box(menu)
@@ -262,6 +295,8 @@ test('[2246] the DejaVu Sans gate refuses a family this browser lacks', async ()
 // and the following capsule's movement. Opening/closing the menu must retain the same baseline, without tolerance.
 for (const { width, run } of [
   ...[1440].map(width => ({ width })),
+  ...Array.from({ length: 20 }, (_, index) => ({ width: 1440, run: index + 1 })),
+  { width: 1440, run: 'deferred' },
 ]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer${run === 'deferred' ? ' [2246 deferred scheduler]' : run ? ` [2246 DejaVu CPU x6 run ${run}/20]` : ''}`, async () => {
   const { page, errors, heading, focused, menus } = await open(width, cas, undefined, run)
   try {
@@ -322,6 +357,35 @@ for (const { width, run } of [
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
     if (run) expect(await heading.evaluate(element => getComputedStyle(element).fontFamily)).toContain('DejaVu Sans')
+  } finally { await page.close() }
+})
+
+// Ticket 2366: the right-click test above reads the frame as soon as window.capsuleBoxes answers and expects it not to
+// move. CAS's floating note is placed from the content host's top, which its first measure does not have yet (it came out
+// 140 px higher until a later frame corrected it), so under a slowed renderer that read could land in the gap. The
+// frame the app reports from its first answer on must already have the note where it settles. Every run records the note's
+// top from the page's start, in animation frames, and nothing may change once capsuleBoxes exists. The content host's top
+// is not 0 at 1440 px either (the header sits above it), so the origin-0 place the first measure gives is wrong here too.
+for (const run of Array.from({ length: 5 }, (_, index) => index + 1)) test(`[2366] at 1440 px cas.floating is in its place from the first frame capsuleBoxes answers [DejaVu CPU x6 run ${run}/5]`, async () => {
+  const { page, errors } = await open(1440, cas, undefined, run, page => page.addInitScript(() => {
+    window.ticket2366 = { answered: null, tops: [] }
+    const tick = () => {
+      const note = document.querySelector('[data-capsule-id="cas.floating"]')
+      if (typeof window.capsuleBoxes === 'function' && window.ticket2366.answered === null) window.ticket2366.answered = window.ticket2366.tops.length
+      if (note) window.ticket2366.tops.push(Math.round(note.getBoundingClientRect().top))
+      requestAnimationFrame(tick)
+    }
+    tick()
+  }))
+  try {
+    await page.waitForTimeout(1500) // several slowed frames after the app is up
+    const seen = await page.evaluate(() => window.ticket2366)
+    expect(seen.answered, 'capsuleBoxes answered').not.toBeNull()
+    const after = seen.tops.slice(seen.answered)
+    expect(after.length, 'the note was sampled once capsuleBoxes answered').toBeGreaterThan(1)
+    expect(new Set(after).size, `the note's top never changes once capsuleBoxes answers: ${after.join(', ')}`).toBe(1)
+    expect(after[0], 'not the origin-0 place the first measure gives').not.toBe(260)
+    expect(errors).toEqual([])
   } finally { await page.close() }
 })
 

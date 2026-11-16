@@ -1,13 +1,16 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
 // Ticket 2259 spec, in the built app with a fixture built here (nothing emitted, no package or compiler change): a
-// table's toolbar draws its three controls in one row at 1440 px. (Where the row runs out of room the children give
-// way to their icons in their layout.collapse_order (alpha 0, beta 10, gamma 20), lowest first; that needed a phone
-// width, which CAS no longer tests.)
+// table's toolbar draws its three controls in one row at 1440 px, and when the table is narrowed to 320 px in the same
+// 1440 px window (the host is narrowed, not the viewport) the row runs out of room, so the children give way to their
+// icons in their layout.collapse_order (alpha 0, beta 10, gamma 20), lowest first, until the row fits again; widening
+// brings them back, and the decision for one width is stable.
 // The fixture is the app's own app/frame/text shape built from demo-image.json's compiled capsules: an app capsule
 // whose contents hold a table (dest), whose toolbar host holds alpha, beta and gamma in placement order. The widths are
 // the fixture's own CSS, so only what the person sees is asserted: the table is 1000 px wide but never wider than the
 // page, and a control in a form other than its icon is 150 px wide, while style.css draws every icon at 40 px.
+// Expected red on the base commit: the app reads no collapse order, so every child stays full at both widths of the
+// table (the row simply wraps when it is narrowed).
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -64,8 +67,8 @@ async function fixture() {
 }
 // The fixture's own widths: the table fills the page up to 1000 px, and a control that is not an icon is 150 px wide.
 const CSS = `
-@media (min-width: 701px) { [data-capsule-id="dest"] { width: 1000px; } }
-@media (max-width: 700px) { [data-capsule-id="dest"] { width: 320px; } }
+[data-capsule-id="dest"] { width: 1000px; }
+html[data-narrow] [data-capsule-id="dest"] { width: 320px; }
 [data-capsule-id="alpha"]:not([data-form="icon"]), [data-capsule-id="beta"]:not([data-form="icon"]),
 [data-capsule-id="gamma"]:not([data-form="icon"]) { width: 150px; height: 40px; }
 `
@@ -99,7 +102,11 @@ async function open(width) {
   await page.locator('.host-toolbar [data-capsule-id="alpha"]').waitFor()
   return { page, errors }
 }
-// The room the toolbar really has beside a full child: enough for three full children at 1440 px.
+// The window stays at 1440 px; the table is what gets narrower (the fixture's own CSS above).
+const narrow = (page, on) => page.evaluate(on => document.documentElement.toggleAttribute('data-narrow', on), on)
+// The room the toolbar really has beside a full child: enough for three full children when the table is wide, not when
+// it is narrowed, so the fixture does create the overflow the ticket is about (a test that failed here proves nothing
+// about collapsing).
 const room = page => page.evaluate(() => {
   const host = document.querySelector('.host-toolbar').getBoundingClientRect().width
   const full = document.querySelector('[data-capsule-id="gamma"]').getBoundingClientRect().width
@@ -111,6 +118,12 @@ const forms = page => page.evaluate(() => {
   return [...host.querySelectorAll('[data-capsule-id]')].filter(element => element.closest('.capsule-host') === host)
     .map(element => `${element.dataset.capsuleId}:${element.dataset.form}`)
 })
+const icons = page => page.evaluate(() => {
+  const host = document.querySelector('.host-toolbar')
+  return [...host.querySelectorAll('[data-capsule-id]')].filter(element => element.closest('.capsule-host') === host)
+    .filter(element => element.dataset.form === 'icon').map(element => element.dataset.capsuleId)
+})
+
 beforeAll(async () => { current = await fixture() })
 
 test('at 1440 px the toolbar row fits, so every child draws in full', async () => {
@@ -120,6 +133,41 @@ test('at 1440 px the toolbar row fits, so every child draws in full', async () =
     const space = await room(page)
     expect(space.host, 'three full children fit at 1440 px').toBeGreaterThanOrEqual(space.three)
     expect(await page.locator('[role="alert"]').allTextContents(), 'no capsule shows an error').toEqual([])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+test('with the table narrowed to 320 px the two lowest collapse orders give way to their icons until the row fits', async () => {
+  const { page, errors } = await open(1440)
+  try {
+    await narrow(page, true)
+    // The fixture really does run out of room here, so a row that stayed full would be the defect under test.
+    await expect.poll(async () => { const space = await room(page); return space.host < space.three }).toBe(true)
+    await expect.poll(() => icons(page)).toEqual(['alpha', 'beta'])
+    await expect.poll(() => forms(page)).toEqual(['alpha:icon', 'beta:icon', 'gamma:full'])
+    // An icon is still the same capsule: its id tag, its name and the 40 px box style.css draws for it.
+    await expect.poll(() => page.evaluate(() => window.capsuleBoxes().find(box => box.id === 'alpha')?.box.width)).toBe(40)
+    expect(await page.locator('[data-capsule-id="alpha"]').getAttribute('aria-label')).toBe('Alpha')
+    expect(await page.locator('[data-capsule-id="alpha"] [role="img"]').getAttribute('aria-label')).toBe('Alpha')
+    expect(await page.locator('[role="alert"]').allTextContents(), 'no capsule shows an error').toEqual([])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+test('the decision for a width is stable: widening and narrowing again gives the same row, with no reload', async () => {
+  const { page, errors } = await open(1440)
+  try {
+    await expect.poll(() => forms(page)).toEqual(['alpha:full', 'beta:full', 'gamma:full'])
+    await page.evaluate(() => { window.__kept = 'open' })
+    const space = await room(page)
+    expect(space.host, 'three full children fit in the wide table').toBeGreaterThanOrEqual(space.three)
+    await narrow(page, true)
+    await expect.poll(() => icons(page)).toEqual(['alpha', 'beta'])
+    await narrow(page, false)
+    await expect.poll(() => forms(page)).toEqual(['alpha:full', 'beta:full', 'gamma:full'])
+    await narrow(page, true)
+    await expect.poll(() => forms(page)).toEqual(['alpha:icon', 'beta:icon', 'gamma:full'])
+    expect(await page.evaluate(() => window.__kept), 'the page did not reload').toBe('open')
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)

@@ -100,3 +100,61 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(errors).toEqual([])
   } finally { await page.close() }
 })
+
+test('D3 About holds an already open bar through pointer leave and window blur, using the loaded theme', async () => {
+  const fixture = structuredClone(cas)
+  fixture.theme.tokens.surface_2.value = '#223344'
+  fixture.theme.tokens.text.value = '#f1e2d3'
+  const page = await browser.newPage({ viewport: { width: 1440, height: heights[1440] }, deviceScaleFactor: 1 })
+  await page.bringToFront()
+  try {
+    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await page.route(`${origin}/__about__.json`, route => route.fulfill({ json: fixture }))
+    await page.goto(`${origin}/?image=/__about__.json`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    await page.locator('[data-zone-for="cas.bar.right"]').focus()
+    const bar = page.locator('[data-capsule-id="cas.bar.right"]')
+    await expect.poll(() => bar.getAttribute('data-state')).toBe('open')
+    const before = await frame(page)
+    const brand = page.locator('[data-part="bar_head"][data-part-of="cas.header"]').getByRole('button')
+      .filter({ hasText: /^\s*Capsuleer\s*$/ })
+    expect(await brand.count(), "the header's brand is a button").toBe(1)
+    // Activate directly so pointer/focus leaving the bar before About opens cannot shut it first.
+    // The matrix above separately proves real pointer and keyboard activation.
+    await brand.evaluate(b => b.click())
+    const dialog = page.getByRole('dialog')
+    await expect.poll(() => dialog.count()).toBe(1)
+    expect(await dialog.evaluate(d => getComputedStyle(d).backgroundColor)).toBe('rgb(34, 51, 68)')
+    expect(await dialog.evaluate(d => getComputedStyle(d).color)).toBe('rgb(241, 226, 211)')
+    await bar.evaluate(b => b.parentElement.dispatchEvent(new PointerEvent('pointerleave')))
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    expect(await bar.getAttribute('data-state')).toBe('open')
+    expect(await frame(page)).toEqual(before)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => dialog.count()).toBe(0)
+    expect(await bar.getAttribute('data-state')).toBe('open')
+    expect(await frame(page)).toEqual(before)
+    expect(await brand.evaluate(b => b === document.activeElement)).toBe(true)
+  } finally { await page.close() }
+})
+
+test('D2 the close button closes About too', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: heights[1440] }, deviceScaleFactor: 1 })
+  await page.bringToFront()
+  try {
+    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await page.goto(`${origin}/`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const brand = page.locator('[data-part="bar_head"][data-part-of="cas.header"]').getByRole('button')
+      .filter({ hasText: /^\s*Capsuleer\s*$/ })
+    expect(await brand.count(), "the header's brand is a button").toBe(1)
+    await brand.click()
+    const dialog = page.getByRole('dialog')
+    await expect.poll(() => dialog.count()).toBe(1)
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
+    expect(await close.evaluate(c => c === document.activeElement)).toBe(true)
+    await close.click()
+    await expect.poll(() => dialog.count()).toBe(0)
+    await expect.poll(() => brand.evaluate(b => b === document.activeElement)).toBe(true)
+  } finally { await page.close() }
+})
