@@ -2,16 +2,16 @@
   "id": "hud.control.lights.press",
   "parent_id": "hud.control.lights",
   "kind": "behaviour",
-  "label": "Lights (not built yet)",
-  "description": "Says that Lights is not built yet.",
+  "label": "Lights",
+  "description": "Opens the Lights panel, or shuts it when it is open.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "Lights",
-      "message": "Lights is not built yet."
+      "target": "hud.lights",
+      "mode": "toggle"
     }
   },
   "settings": {},

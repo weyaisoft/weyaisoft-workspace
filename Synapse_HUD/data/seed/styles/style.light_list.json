@@ -1,0 +1,26 @@
+{
+  "id": "style.light_list",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Lights panel look",
+  "description": "How the Lights panel is drawn: Synapse_Overlay's control-dock menu panels (panel.html cards, switches and sliders) as values pointing at theme tokens and the look settings, as the Layout panel's.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "light_list"
+    ],
+    "vars": {},
+    "looks": {},
+    "options": {
+      "window": {
+        "width": 420,
+        "max_height": 640,
+        "inset": 12
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

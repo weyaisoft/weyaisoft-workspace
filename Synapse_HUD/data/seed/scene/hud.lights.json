@@ -1,0 +1,50 @@
+{
+  "id": "hud.lights",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Lights",
+  "description": "The Lights panel (Synapse_Overlay's Lights menu): opened and shut by the Control dock's Lights button or its x; the PC lights card with Lights follow the theme, Lights off and Brightness, each applied at once. It sits under the Control dock where the settings window does, stepped 7 x 32 px in from it as the overlay steps its menu panels (control.py STEP, Lights 7th).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Lights"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": -224,
+      "offset_y": 224
+    },
+    "orientation": "column",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "frame": {
+      "moves_any_time": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    }
+  },
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "capability:lights.*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "capability:lights.*",
+      "answer": "deny"
+    }
+  ]
+}

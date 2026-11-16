@@ -1,5 +1,5 @@
 # Synapse_HUD framework host on CPython 3.12 (Windows). Exact pins (ARC-0002), carried from Synapse_Overlay's
-# requirements.txt: the framework's needs and the cameras', no other hardware or voice packages. The first block is
+# requirements.txt: the framework's needs, the cameras' and the lights', no voice packages. The first block is
 # what the framework imports; the rest are their dependencies as pip freeze reports them in .venv.
 pywebview==6.2.1
 pythonnet==3.2.1
@@ -44,3 +44,7 @@ numpy==2.5.4
 pyusb==1.3.1
 libusb-package==1.0.30.1
 importlib_resources==7.1.0
+# Lights (Synapse_Overlay IMP-0018, its pins): cuesdk is Corsair's iCUE SDK (its DLL inside the wheel), openrgb-python
+# talks to OpenRGB's SDK server. Neither has dependencies.
+cuesdk==4.0.84
+openrgb-python==0.3.8

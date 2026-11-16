@@ -34,6 +34,15 @@ SCHEMAS = {"theme2": "overlay-theme.v2.schema.json", "theme1": "overlay-theme.v1
 EXPECTED = 21  # REQ-0016: the old overlay's themes, and a skin for each.
 HEX = "^#[0-9a-fA-F]{6}$"
 THEME_REF = {"$ref": "urn:synapse-hud:node#/$defs/id", "pattern": "^theme\\."}
+LIGHTS_THEME = {  # Synapse_Overlay's lights_skin (program_layouts.py, style.py), held as a setting of the themes store.
+    "type": "object", "additionalProperties": False, "required": ["theme", "while"],
+    "properties": {"theme": THEME_REF, "while": THEME_REF},
+    "description": "The theme whose colours the PC's lights keep (theme) while another is in use (while): "
+                   "Synapse_Overlay's lights_skin, REQ-0027. Set when one of the owner's layouts brings in its theme "
+                   "without its lights switch; it holds only while the theme it was kept for is the one in use, so "
+                   "any other theme switch (the Settings window, a layout with its lights switch on) has the lights "
+                   "follow the theme in use again, as the overlay's set_skin does; removed when that switch is turned "
+                   "on for the layout in use. Not set: the lights follow the theme in use."}
 STORE_ID = "store.themes"
 DEFAULT_THEME = "theme.fluent-mica"  # The overlay's own default skin (style.DEFAULT_SKIN) points at this theme.
 TOOLS = ["describe", "find", "act", "create", "move", "delete"]
@@ -128,7 +137,8 @@ def kind_records(schemas):
     return [
         kind_record("theme", 27, "A theme: every token the HUD is drawn from. A new theme is a new record.", theme,
                     ["store"], declares={"theme": {**THEME_REF, "description": "The theme record in use (REQ-0016): "
-                                                   "switching theme is changing this one setting."}},
+                                                   "switching theme is changing this one setting."},
+                                         "lights_theme": LIGHTS_THEME},
                     default={"theme": DEFAULT_THEME}),
         kind_record("skin", 28, "A skin: a theme with changes for some parts. It points at a theme record.", skin,
                     ["store"])]

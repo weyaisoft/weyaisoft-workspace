@@ -359,7 +359,7 @@
   function sliderOf(e) { return e.target.matches("input[type=range]") ? e.target.closest("[data-entry]") : null; }
   hud.addEventListener("input", function (e) {
     var r = e.target, d = r.dataset || {}, range = !!(r.matches && r.matches("input[type=range]"));
-    var out = range && (sliderOf(e) || d.sslider || d.fid) && r.parentNode.querySelector("output");
+    var out = range && (sliderOf(e) || d.sslider || d.lslider || d.fid) && r.parentNode.querySelector("output");
     if (out) out.textContent = Math.round(Number(r.value) * Number(d.scale || 1) * 100) / 100 + (d.unit || "");
     if (d.find) { sui.q = r.value; sui.sure = null; redraw(); return; }  // Find narrows the rows as it is typed.
     if (d.fid && !d.sslider) sui.drafts[d.fid] = range ? Number(r.value) : r.value;
@@ -376,6 +376,11 @@
       var msg = {type: "setting", node: nodeOf(e), setting: d.setting, op: "set", value: Number(e.target.value)};
       if (d.field !== undefined) msg.field = d.field;
       post(Object.assign(msg, release(e)));
+      return;
+    }
+    if (d.lslider) {  // The Lights panel's Brightness, on release, with where the mouse button came up.
+      post(Object.assign({type: "act", node: nodeOf(e), control: d.lcontrol, act: "set", label: d.llabel,
+                          value: Number(e.target.value)}, release(e)));
       return;
     }
     if (e.target.closest(".swin")) return;  // Its text is saved by its check icon, never by leaving the field.

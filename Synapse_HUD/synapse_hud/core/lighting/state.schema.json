@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:synapse-hud:lighting-state:v1",
+  "title": "Synapse_HUD lighting state v1",
+  "description": "What the PC's lights are doing now: <runtime>/lighting/state.json, written by the lights worker (synapse_hud/core/lighting/lights.py) whenever any of it changes, never per animation frame. Synapse_Overlay's overlay-lighting-state.v1 with the HUD's theme record in place of the overlay's skin, and no alert (the HUD has no attention items yet). Per device: who controls its lights (synapse: Synapse paints it; icue: iCUE's own lighting, since Synapse let it go or never took it, while iCUE runs; device: the device keeps whatever colour it was last given or its own lighting; null: its open route listed devices without it), the colour and pattern Synapse gives it (null when it is not Synapse's), and its status in the light list's words. Per route: open, opening, failed (with why), closed, or not_set (OpenRGB with no OpenRGB.exe set), and what OpenRGB looks for. written says when the state last changed, checked when the worker last confirmed it (at least every 30 s), and pid which HUD process wrote it; a file that cannot be written is removed rather than left saying something old, and a worker that stops cleanly says every device is given back.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "written", "checked", "pid", "follow", "off", "brightness", "reduce_motion", "theme",
+               "routes", "devices"],
+  "$defs": {
+    "hex": {"type": "string", "pattern": "^#[0-9a-f]{6}$"},
+    "text": {"type": "string", "maxLength": 300},
+    "route": {"type": "object", "additionalProperties": false, "required": ["state", "why"], "properties": {
+      "state": {"enum": ["closed", "opening", "open", "failed", "not_set"]},
+      "why": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}], "description": "Why it is failed or not_set; null otherwise."},
+      "looks_for": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/text"},
+                    "description": "OpenRGB only: the detectors it runs (lighting_openrgb_detectors); every other one stays off."}}},
+    "device": {"type": "object", "additionalProperties": false,
+      "required": ["id", "name", "route", "zone", "on", "here", "controller", "colour", "pattern", "fixed_colour",
+                   "state", "text"],
+      "properties": {
+        "id": {"type": "string", "maxLength": 64},
+        "name": {"type": "string", "maxLength": 24},
+        "route": {"enum": ["icue", "openrgb"]},
+        "zone": {"enum": ["keyboard", "keyboard_accent", "case", "gpu", "headset", "mouse"]},
+        "on": {"type": "boolean", "description": "the owner has it on (lighting_devices)."},
+        "here": {"type": "boolean", "description": "Found at the last finding."},
+        "controller": {"enum": ["synapse", "icue", "device", null]},
+        "colour": {"anyOf": [{"$ref": "#/$defs/hex"}, {"type": "null"}],
+                   "description": "The colour Synapse gives it at the set brightness, before any breathe; null when Synapse is not painting it."},
+        "pattern": {"enum": ["static", "breathe", "off", null]},
+        "fixed_colour": {"type": ["string", "null"], "maxLength": 24,
+                         "description": "The one colour this device's LEDs show whatever they are sent, in words; null when it shows what it is sent."},
+        "state": {"enum": ["running", "starting", "stopped", "failed"]},
+        "text": {"$ref": "#/$defs/text"}}}
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "written": {"type": "string", "maxLength": 40, "description": "When the state last changed (ISO 8601, local time with offset)."},
+    "checked": {"type": "string", "maxLength": 40, "description": "When the worker last wrote the file: at every change and at least every 30 s while it runs."},
+    "pid": {"type": "integer", "minimum": 1},
+    "follow": {"type": "boolean", "description": "lighting_follow."},
+    "off": {"type": "boolean", "description": "lighting_off: every zone black."},
+    "brightness": {"type": "integer", "minimum": 5, "maximum": 100},
+    "reduce_motion": {"type": "boolean", "description": "motion_reduce in effect: the theme's breathe shows as static."},
+    "theme": {"type": "object", "additionalProperties": false, "required": ["id", "kept", "block", "effect"], "properties": {
+      "id": {"type": "string", "maxLength": 128, "description": "The theme record whose colours the lights show."},
+      "kept": {"type": "boolean", "description": "A layout kept this theme for the lights while another is in use (the themes store's lights_theme)."},
+      "block": {"type": "boolean", "description": "The theme has a lighting block; without one every zone takes the accent."},
+      "effect": {"enum": ["static", "breathe"]}}},
+    "routes": {"type": "object", "additionalProperties": false, "required": ["icue", "openrgb"], "properties": {
+      "icue": {"$ref": "#/$defs/route"}, "openrgb": {"$ref": "#/$defs/route"}}},
+    "devices": {"type": "array", "maxItems": 12, "items": {"$ref": "#/$defs/device"}}
+  }
+}

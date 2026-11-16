@@ -150,6 +150,16 @@
       "who": "provider:*",
       "what": "action:camera_close",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:lights_set",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:lights_set",
+      "answer": "allow"
     }
   ]
 }

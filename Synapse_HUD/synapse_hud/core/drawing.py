@@ -160,6 +160,14 @@ def model(store, root_id, view=None, theme=None):
                 drawable = asset(store, icon_id)
                 if drawable is not None:
                     out["assets"][icon_id] = drawable
+    lights = [n for n in drawn.values() if n["kind"] == "light_list"]
+    if lights:  # The Lights panel: its card from the lighting settings the list keeps (lighting/lights.py page).
+        from .lighting import lights as lights_mod
+        data = lights_mod.page(store, store.get(lights[0]["id"]))
+        notice = ((view or {}).get("notice") or {}).get("text")
+        if notice:
+            data["notice"] = notice
+        out["lights"] = data
     monitors = [n for n in drawn.values() if n["kind"] == "monitor_view"]
     if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
         out["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
@@ -419,25 +427,40 @@ def _look(look):
     return {"vars": vars_, "flags": flags}
 
 
-def theme_vars(store, theme, skin=None, part=None):
-    """The theme tokens (--t-*) for a theme record with its skin's changes for a part, worked out from style.theme:
-    the skin's colours replace the palette keys they stand for (and, for a theme imported from a v1 file, the keys
-    derived from them: the old overlay's TOKEN_PALETTE_V1 rule), its radius and edge replace the shape's, its colours
-    then stand as the tokens themselves, and its opacity for the part is a token of its own."""
+def _skinned(store, theme, skin=None, part=None):
+    """(style.theme, the theme record's fields with its skin's colours for a part in its palette, that part's skin
+    values): the skin's colours replace the palette keys they stand for, and, for a theme imported from a v1 file, the
+    keys derived from them (the old overlay's TOKEN_PALETTE_V1 rule)."""
     rec = store.get("style.theme")
     if rec is None:
         raise NotFound("no style.theme record")
-    f, opts = rec["fields"], rec["fields"]["options"].get("skin", {})
+    opts = rec["fields"]["options"].get("skin", {})
     doc = json.loads(json.dumps(theme["fields"]))
     over = ((skin or {}).get("fields", {}).get("parts") or {}).get(part) or {} if part else {}
-    tokens = over.get("tokens") or {}
     v1 = _test(doc, opts["v1_when"]) if opts.get("v1_when") else False
-    for token, colour in tokens.items():
+    for token, colour in (over.get("tokens") or {}).items():
         keys = list(opts.get("tokens_to_palette", {}).get(token, []))
         if v1:
             keys += opts.get("tokens_to_palette_v1", {}).get(token, [])
         for key in keys:
             doc["palette"][key] = colour
+    return rec, doc, over
+
+
+def palette(store, theme, skin=None, part=None):
+    """A theme record's palette as its skin's part changes it (what the PC's lights take their colours from, as the old
+    overlay's Styles.lighting reads the palette of the panel part)."""
+    return _skinned(store, theme, skin, part)[1]["palette"]
+
+
+def theme_vars(store, theme, skin=None, part=None):
+    """The theme tokens (--t-*) for a theme record with its skin's changes for a part, worked out from style.theme:
+    the skin's colours replace the palette keys they stand for (and, for a theme imported from a v1 file, the keys
+    derived from them: the old overlay's TOKEN_PALETTE_V1 rule), its radius and edge replace the shape's, its colours
+    then stand as the tokens themselves, and its opacity for the part is a token of its own."""
+    rec, doc, over = _skinned(store, theme, skin, part)
+    f, opts = rec["fields"], rec["fields"]["options"].get("skin", {})
+    tokens = over.get("tokens") or {}
     for key, dotted in (opts.get("values") or {}).items():
         if key in over:
             _set(doc, dotted, over[key])
