@@ -26,9 +26,13 @@ type AnyTest = TestType<any, any>;
 
 const ADDED = "Passkey added. You can sign in with it now.";
 
-/** A wrong code and a link in the other browser answer 400 on purpose, which each engine prints as a failed load. */
+/**
+ * A wrong code and a link in the other browser answer 400 on purpose, a token refresh while signed out 401, an add that
+ * needs a confirmation 403, and the sign-in card's cancel of a pending second step 404 when there is none: each engine
+ * prints these as failed loads.
+ */
 function refusalsExpected(guards: Fixtures["guards"]): void {
-  for (const guard of guards) guard.allowed.push(/status of 40[014]\b/);
+  for (const guard of guards) guard.allowed.push(/status of 40[0134]\b/);
 }
 
 /** S1 on /sign-up: the address and "Continue with a passkey"; waits for S2. */
@@ -101,8 +105,10 @@ export function passkeySignUpCases(test: AnyTest, label: string): void {
       context,
       newContext,
       browserName,
+      guards,
     }: Fixtures) => {
       test.setTimeout(360_000);
+      refusalsExpected(guards);
       await context.credentials.install();
       const address = emailOf("passkey-signup", browserName);
       await startPasskeySignUp(page, address);
@@ -122,6 +128,7 @@ export function passkeySignUpCases(test: AnyTest, label: string): void {
 
       // Another browser: signed in by an emailed code, it adds its own passkey after confirming by email.
       const other = await newContext();
+      refusalsExpected(guards);
       await other.credentials.install();
       const otherPage = await other.newPage();
       await signInWithEmailCode(otherPage, other, address, 2);
@@ -157,6 +164,7 @@ export function passkeySignUpCases(test: AnyTest, label: string): void {
       await signUp(page, context, address, passwordOf("passkey-known", browserName));
 
       const other = await newContext();
+      refusalsExpected(guards);
       await other.credentials.install();
       const otherPage = await other.newPage();
       await startPasskeySignUp(otherPage, address);
@@ -169,8 +177,9 @@ export function passkeySignUpCases(test: AnyTest, label: string): void {
       expect(await hasSession(otherPage)).toBe(false);
     });
 
-    test(`${label}: a cancelled prompt returns to S3, and a second press creates the passkey`, async ({ page, context, browserName }: Fixtures) => {
+    test(`${label}: a cancelled prompt returns to S3, and a second press creates the passkey`, async ({ page, context, browserName, guards }: Fixtures) => {
       test.setTimeout(300_000);
+      refusalsExpected(guards);
       await context.credentials.install();
       const address = emailOf("passkey-cancel", browserName);
       await startPasskeySignUp(page, address);
@@ -208,6 +217,7 @@ export function passkeySignUpCases(test: AnyTest, label: string): void {
       expect(url).toContain("evo_passkey_sign_up=");
 
       const other = await newContext();
+      refusalsExpected(guards);
       const elsewhere = await other.newPage();
       await elsewhere.goto(url);
       await expect(elsewhere.getByRole("heading", { name: "Finish creating your account" })).toBeVisible({ timeout: 30_000 });
