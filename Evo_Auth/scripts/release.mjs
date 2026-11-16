@@ -1139,6 +1139,11 @@ async function selfTest() {
   report(remoteTagCommit(`${other}\trefs/tags/evo-auth/v0.1.0\n${tagged}\trefs/tags/evo-auth/v0.1.0^{}\n`, "evo-auth/v0.1.0") === tagged, "an annotated tag on origin is read through to its commit");
   report(remoteTagCommit("", "evo-auth/v0.1.0") === null, "no tag on origin reads as none");
 
+  console.log("The full-suite record is written only from a clean tree (scripts/run-gate.mjs --self-test, its record cases):");
+  const gate = spawnSync(process.execPath, [join(root, "scripts", "run-gate.mjs"), "--self-test"], { cwd: root, encoding: "utf8", windowsHide: true });
+  const recordLines = gate.stdout.split(/\r?\n/).filter((line) => line.includes("record case"));
+  report(gate.status === 0 && recordLines.length > 0 && recordLines.some((line) => line.includes("not recorded")), `run-gate's self-test exits ${gate.status}; ${recordLines.length} record cases, ${recordLines.filter((line) => line.includes("not recorded")).length} of them refused`);
+
   console.log("The publishing step is gone and nothing here tags or pushes:");
   const self = fileURLToPath(import.meta.url);
   for (const flag of ["--tag-and-upload", "--go-ahead"]) {
