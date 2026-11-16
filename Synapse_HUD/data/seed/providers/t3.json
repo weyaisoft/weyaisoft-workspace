@@ -13,7 +13,7 @@
       "T3CODE_THREAD_ID"
     ],
     "target_env": "T3CODE_THREAD_ID",
-    "target_pattern": "[A-Za-z0-9][A-Za-z0-9-]{0,99}",
+    "target_pattern": "[A-Za-z0-9][A-Za-z0-9-]{0,99}|mcp:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(:fork)?|mcp:launch:[0-9a-f]{64}",
     "command": {
       "env": "T3CODE_CLI_PATH",
       "argv": [
