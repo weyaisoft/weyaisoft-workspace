@@ -22,6 +22,7 @@ function user(overrides: Partial<AuthApiUser> = {}): AuthApiUser {
     publicMetadata: {},
     privateMetadata: {},
     email: "ada@example.com",
+    username: null,
     ...overrides,
   };
 }
