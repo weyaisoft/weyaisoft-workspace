@@ -304,7 +304,8 @@ def validate_history(root, base, documents, items):
         existing = set(git(root, "ls-tree", "-r", "--name-only", commit).splitlines())
         if path not in existing:
             continue  # First adoption introduces this document; no prior identity exists.
-        old = load_yaml(git(root, "show", f"{commit}:{path}"), f"{commit}:{path}")
+        # ./ reads from this folder, which is the repository's root or a project folder inside a larger repository.
+        old = load_yaml(git(root, "show", f"{commit}:./{path}"), f"{commit}:{path}")
         if not isinstance(old, dict) or "schema_version" not in old:
             continue  # One-time migration from the original empty starters.
         require(current["id"] == old["id"], f"{path}: document ID changed")

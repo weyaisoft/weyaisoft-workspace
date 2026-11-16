@@ -168,20 +168,18 @@
     },
     {
       "date": "2026-11-14",
-      "text": "On 14 November 2026 Evo_Auth became the Evo_Auth/ folder of the private monorepo weyaisoft/weyaisoft-workspace (main), keeping this checkout's own layout and branch master. Pushes, pull requests, merges and pulls go through scripts/workspace_sync.py. A release tag, a tarball upload and npm stay the owner's call each time. The memory project is pinned to evo-auth in .claude/settings.json and in .env.",
+      "text": "On 14 November 2026 Evo_Auth became the Evo_Auth/ folder of the private monorepo weyaisoft/weyaisoft-workspace (main), keeping this checkout's own layout and branch master. Until 16 November 2026 pushes, pull requests, merges and pulls went through scripts/workspace_sync.py; the entry of that date replaces this and the script is removed. A release tag, a tarball upload and npm stay the owner's call each time. The memory project is pinned to evo-auth in .claude/settings.json and in .env.",
       "why": "The Synapse_HUD project's thread relayed the arrangement to the lead as the owner's decision for all his projects. The owner himself then put the memory pin and the GitHub token line into this checkout's .env, which the lead had told him it would treat as his go-ahead for the push.",
       "files": [
-        "scripts/workspace_sync.py",
         "AGENTS.md",
         ".claude/settings.json"
       ]
     },
     {
       "date": "2026-11-14",
-      "text": "Since 14 November 2026 this checkout's local line is main, not master.",
+      "text": "From 14 November 2026 the standalone checkout's local line was main, not master. Since 16 November 2026 there is no separate local line: the branch is the monorepo's main (the entry of that date).",
       "why": "The lead's choice, taken from the Synapse_HUD thread's report that the clean-up deleted its local master, and confirmed in scripts/housekeeping.py; not the owner's words.",
       "files": [
-        "scripts/workspace_sync.py",
         "AGENTS.md"
       ]
     },
@@ -217,6 +215,18 @@
       "why": "The owner, 16 November 2026: 'new project rule. Your briefs to lineage must not contradict current API's Rules, Skills, Hooks and newer Project memories. rerunning old briefs that bypass any of the above is strictly forbidden and rerunning briefs need to be checked against the above and disgarded. If the new systems clash anywhere causing issues you feed that back to the Fleet thread and report it to me'.",
       "files": [
         "AGENTS.md"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "Since 16 November 2026 Evo_Auth is worked on as the Evo_Auth/ folder of a normal clone of the monorepo weyaisoft/weyaisoft-workspace, at D:/Projects/weyaisoft-workspace. Pushes, pull requests, merges and pulls are plain git and gh: branches auth/<what>, pull requests titled 'Evo_Auth: <what>', merge commits only. scripts/workspace_sync.py, its test and the workspace-sync skill are removed. Triage findings go to the monorepo's GitHub issues titled 'Evo_Auth: <what>', as DEC-0013 said they would once a remote with issues existed. The memory project and tests-by-name are named in .claude/settings.json's env. A sub-agent's checkout gets no automatic dependency install, so its brief has it run the install and build first. The standalone checkout at D:/Projects/Evo_Auth is left as it was, as the backup. This replaces the two entries of 14 November 2026 on the sync script and the local line.",
+      "why": "The lead's change, following the Synapse_HUD project's move to plain git the same day (its pull request 197). The owner, 16 November 2026, after the lead listed what the move had left stale in this folder and proposed this tidy-up: 'ok correct everything that needs done'.",
+      "files": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README.md",
+        ".claude/settings.json",
+        "scripts/validate_planning.py"
       ]
     }
   ]

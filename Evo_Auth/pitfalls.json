@@ -2,29 +2,12 @@
   "schema_version": 1,
   "pitfalls": [
     {
-      "date": "2026-11-14",
-      "text": "scripts/release.mjs refuses its tag-and-upload step when no git remote exists, and scripts/workspace_sync.py adds the remote origin. With origin present, only the --go-ahead flag stops it, and it would push a bare v<version> tag to the shared monorepo weyaisoft/weyaisoft-workspace, where other projects' tags live.",
-      "fix": "Change scripts/release.mjs before any release (for example, tag under an Evo_Auth-specific name, or publish by another route). Never run its tag-and-upload step as it stands.",
+      "date": "2026-11-16",
+      "text": "scripts/release.mjs refuses its tag-and-upload step only when no git remote named origin exists, and this clone always has origin: the shared monorepo weyaisoft/weyaisoft-workspace. Only the --go-ahead flag stops the step, and it would push a bare v<version> tag to the monorepo, where other projects' tags live. The planned replacement (REQ-0239, ARC-0163, IMP-0129; review 21's ruling Q5) pushes the tag evo-auth/v<v> through a workspace_sync.py tag command, and that script was removed on 16 November 2026, when this project became a folder of a normal clone.",
+      "fix": "Never run the tag-and-upload step as it stands. Before IMP-0129 is briefed, the spec's author rules how the tag is pushed now that the sync script is gone (DEC-0001), and the three records are brought in line with the ruling.",
       "files": [
         "scripts/release.mjs",
-        "scripts/workspace_sync.py"
-      ]
-    },
-    {
-      "date": "2026-11-14",
-      "text": "A first send whose head is a merge commit makes git's subtree split step walk the project's whole history and crash with a segmentation fault on Windows.",
-      "fix": "land passes the recorded mainline's parent as --onto, so split never nests (split_onto in scripts/workspace_sync.py).",
-      "files": [
-        "scripts/workspace_sync.py"
-      ]
-    },
-    {
-      "date": "2026-11-14",
-      "text": "With the monorepo as origin, Fleet's session-start clean-up (scripts/housekeeping.py) deletes a local master that is not checked out, because all its commits are in origin/main.",
-      "fix": "The local line is main (LOCAL_MAIN in scripts/workspace_sync.py), which the clean-up keeps as the default branch.",
-      "files": [
-        "scripts/workspace_sync.py",
-        "scripts/housekeeping.py"
+        "PRD/implementation.json"
       ]
     },
     {
@@ -50,18 +33,20 @@
     },
     {
       "date": "2026-11-16",
-      "text": "scripts/workspace_sync.py merge merges the pull request and deletes sync/BRANCH before land checks that the checkout is on main and clean. Run from another branch or with uncommitted changes, it merges, deletes, then refuses; a second merge then fails on the sync branch that is already gone, so land never runs.",
-      "fix": "Run merge only from a clean main. After a refused land, run scripts/workspace_sync.py land by hand from main. The proper fix is to make merge check the branch and the working tree before it merges (reported by the Synapse_HUD lead on 16 November 2026, whose copy has the same fault; confirmed in this copy at merge() and land()).",
-      "files": [
-        "scripts/workspace_sync.py"
-      ]
-    },
-    {
-      "date": "2026-11-16",
       "text": "Every agent that needs a VM makes one from the stock image and installs Node, pnpm, the browsers and the repository's dependencies again before its real work starts; the hidden-tab check on 16 Nov 2026 spent about six minutes of its run on that.",
       "fix": "Keep one prepared base VM for this repository (Node and pnpm at the versions package.json names, Playwright's three browsers with their system packages, GNOME Web, the dependencies installed) and have briefs start from it with fleet_vm.py fork <base>, which the tool already supports, then fetch the branch and build.",
       "files": [
         "tests/acceptance/app/nextjs-stack.ts"
+      ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "A new worktree of the monorepo gets no dependency install for this project. The install that .fleet/project.json declares (worktree_setup) is started by this folder's .githooks/post-checkout, which looks for scripts/fleet_hook.sh at the repository's root; the root is now the monorepo, whose own .githooks/post-checkout (the one core.hooksPath names) writes the session files and starts no install.",
+      "fix": "A sub-agent's brief has it run pnpm install --frozen-lockfile --prefer-offline and pnpm build from its own Evo_Auth/ folder first (AGENTS.md says so). The proper fix is for the root post-checkout to start the project's own worktree setup. That hook is shared with Synapse_HUD, whose pull request 198 wrote it, so it is raised as an issue on the monorepo and not changed from this folder.",
+      "files": [
+        ".fleet/project.json",
+        ".githooks/post-checkout",
+        "scripts/fleet_worktree_setup.py"
       ]
     }
   ]
