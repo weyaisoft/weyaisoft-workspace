@@ -341,3 +341,17 @@ The builder's hand-over (`temp/username-step-2/handover.md`, branch `t3/username
 - **C.** `docs/email-password.md` now says a username change or removal uses the confirmation up, as section 14 C3 rules (main, `f8cabe03`).
 
 Confidence: 85% (the author's).
+
+### Rulings on the built screens of step 2, after the browser run (2026-11-16)
+
+The VM agent joined main into the branch, ran the listed spec files in Chromium, Firefox and WebKit and took the 36 images in `temp/username-step-2/shots/` (`temp/username-step-2/vm-run.md`). It found two faults in the screens; the author looked at `U-taken-light.png`, read `withName` and the example's sign-in and sign-up pages on `35654d09`, and ruled:
+
+- **P4. A username inside a sentence never breaks.** In U1's body the bold name split at its dash ("shots-" then "taken.chromium"). `withName` wraps the name in `<b data-evo-username="">`, and the stylesheet gives `[data-evo-username]` `white-space: nowrap`. The rule caps a name at 30 characters, which fits the 318 px column at that size. The same attribute goes on every place a username sits inside running text: U1's body and the profile's confirm dialog. The password step's chip is its own element and is untouched. Addresses do not get the rule: an address can run to 254 characters and must be allowed to wrap. `U-taken-*` is retaken in Chromium and WebKit.
+- **P5. The app's header stays as built while U1 is open, and U1 hands the session to the provider if the person leaves.**
+  - While U1 shows, the example's header still offers "Sign in", because the provider has not adopted the session (A2). Adopting it while U1 is open does not work: the example's `/sign-in` page wraps `SignIn` in `<SignedOut>`, and apps commonly do the same, so the card and U1 with it would unmount the moment the provider turned signed in. A2's condition stands while U1 is open.
+  - The defect to fix is what follows a press on a header link: the next page shows the person signed out until a full reload. So U1 calls the provider's `getToken({ force: true })` when it unmounts, unless Save or Skip has already sent the browser on a full page load. The provider refreshes from the session cookie, adopts the token and broadcasts it as usual, and the page the person moved to shows them signed in.
+  - The name is not set on that path; the person can add one in the profile.
+  - A unit case: an unmount without Save or Skip makes exactly one forced refresh, and Save or Skip makes none. A browser case: from U1, a press on the header's Profile link shows the profile signed in.
+- **Standing as built:** the field's refusal wraps narrower than the hint it replaces, which is section 14 P3 working as ruled. Triage, not findings against this branch: the committed `packages/convex/src/component/_generated/component.ts` differs from a fresh generation in member order and in the line wrapping of four members this branch did not touch (the two members it edited by hand are identical to the generated ones); and `postCode` and `postLink` in `tests/acceptance/app/email-fixtures.ts` leave a response body unread, the pattern that hung Chromium in `hasSession()`.
+
+Confidence: 85% (the author's).
