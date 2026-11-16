@@ -33,7 +33,7 @@ import type { Transaction } from "../transaction.js";
 import type { VerifiedCandidate } from "../verified-candidate.js";
 import { EMAIL_PROVIDER, provenChallenge, readProof } from "./email.js";
 import { matchRefresh, sessionIsLive } from "./match.js";
-import { counterRegressed, passkeyUse, readAssertion } from "./passkey.js";
+import { counterRegressed, expectedHandle, passkeyUse, readAssertion } from "./passkey.js";
 import { writeSessionEvents } from "./purge.js";
 import { acceptTotpStep, confirmsOnlyBySecondFactor, consumeBackupCode } from "./second-factor.js";
 import { revokeLiveSession } from "./session.js";
@@ -165,7 +165,8 @@ export async function reverifyWithPasskey(tx: Transaction, sessionId: string, as
 
   const [passkey] = await tx.query("passkeys", "by_credentialIdHash", { eq: [given.credentialIdHash], limit: 1 });
   if (passkey === undefined || passkey.userId !== session.userId) return { outcome: "refused" };
-  if (given.userHandle !== null && given.userHandle !== session.userId) return { outcome: "refused" };
+  // A handle, when the authenticator sent one, is the owner's expected handle (ARC-0127); none is still accepted.
+  if (given.userHandle !== null && (user === null || given.userHandle !== expectedHandle(user))) return { outcome: "refused" };
   if (counterRegressed(passkey.signCount, given.signCount)) return { outcome: "counter_regressed" };
 
   await tx.patch("passkeys", passkey._id, passkeyUse(passkey, given, now));

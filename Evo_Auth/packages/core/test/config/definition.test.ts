@@ -66,6 +66,7 @@ const EXPECTED_SETTINGS = [
   "hub.enabled",
   "hub.allowedClients",
   "passkeys.enabled",
+  "passkeys.signUp",
   "passkeys.rpId",
   "organizations.enabled",
   "organizations.roles",

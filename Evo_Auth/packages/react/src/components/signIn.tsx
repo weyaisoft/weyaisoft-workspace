@@ -50,11 +50,15 @@ import { useAuthContext } from "../provider/index.js";
 import { type PendingStep, SECOND_STEP_PARAM, SECOND_STEP_VALUE, cancelSecondStep, readSecondStep } from "../secondFactor/api.js";
 import { EmailIcon } from "./emailIcons.js";
 import { EmailCodeStep, EmailLinkPage, EmailLinkSentStep, takeEmailLinkToken } from "./emailSignIn.js";
+
+/** The query parameter a passkey sign-up's link carries its token in (review 17 section 12 point 8). */
+export const PASSKEY_SIGN_UP_PARAM = "evo_passkey_sign_up";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
 import { PasswordReset, PasswordStep } from "./passwordSignIn.js";
 import { SecondStep } from "./secondStep.js";
 import { SecondStepContext } from "./stepHandoff.js";
-import { SignUpCard } from "./signUp.js";
+import { PasskeySignUpLanding } from "./passkeySignUp.js";
+import { SignUpCard, signUpOffered } from "./signUp.js";
 
 export interface SignInProps {
   /** Where to land after signing in, passed to each provider button. Default: the page the user is on. */
@@ -114,6 +118,9 @@ export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
   // The email link's token, taken from the address once per mount and held in memory only.
   const emailToken = useRef<string | null | undefined>(undefined);
   const [landing, setLanding] = useState<string | null>(null);
+  // A passkey sign-up's link (evo_passkey_sign_up), taken the same way; then S3, once its landing has proved the address.
+  const [signUpLanding, setSignUpLanding] = useState<string | null>(null);
+  const [signUpProved, setSignUpProved] = useState(false);
   // The pending second step being shown, and whether the marker's step is still being read.
   const [second, setSecond] = useState<{ readonly pending: PendingStep; readonly afterReset: boolean } | null>(null);
   const [readingStep, setReadingStep] = useState(false);
@@ -131,6 +138,7 @@ export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
     if (emailToken.current === undefined) {
       emailToken.current = takeEmailLinkToken();
       setLanding(emailToken.current);
+      setSignUpLanding(takeEmailLinkToken(PASSKEY_SIGN_UP_PARAM));
     }
     // Back from a provider with a second step pending: the server says what it is, or the normal sign-in shows.
     if (!stepRead.current) {
@@ -165,6 +173,31 @@ export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
         passkeySupported={publicConfig.passkeys && supported}
         mounted={mounted}
         onLeave={() => setSecond(null)}
+      />
+    );
+  }
+  if (signUpProved) {
+    return (
+      <SignUpCard
+        back={given ?? link?.back ?? null}
+        mounted={mounted}
+        start="name"
+        onSignIn={() => {
+          setSignUpProved(false);
+          setSignUpLanding(null);
+        }}
+      />
+    );
+  }
+  if (signUpLanding !== null && publicConfig.passkeySignUp && publicConfig.emailAuth.signUp) {
+    return (
+      <PasskeySignUpLanding
+        basePath={publicConfig.basePath}
+        token={signUpLanding}
+        codeOn={publicConfig.emailAuth.code}
+        mounted={mounted}
+        onProved={() => setSignUpProved(true)}
+        onLeave={() => setSignUpLanding(null)}
       />
     );
   }
@@ -227,7 +260,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   const [emailRefusal, setEmailRefusal] = useState<string | null>(null);
   const [step, setStep] = useState<EmailStep | null>(null);
   const [cameBack, setCameBack] = useState(false);
-  const { code: codeOn, link: linkOn, password: passwordOn, signUp: signUpOn } = publicConfig.emailAuth;
+  const { code: codeOn, link: linkOn, password: passwordOn } = publicConfig.emailAuth;
   const emailOn = codeOn || linkOn || passwordOn;
   const waiting = state === "waiting";
   const held = waiting || sending;
@@ -440,7 +473,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
           </form>
         </>
       ) : null}
-      {passwordOn && signUpOn ? (
+      {signUpOffered(publicConfig) ? (
         <p data-evo-alt-line="">
           {publicConfig.appName === null ? text.signUpPromptNoApp : formatMessage(text.signUpPrompt, { app: publicConfig.appName })}{" "}
           <button type="button" data-evo-text-button="" aria-disabled={held ? true : undefined} onClick={toSignUp}>

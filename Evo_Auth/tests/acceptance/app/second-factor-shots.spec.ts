@@ -7,8 +7,8 @@
 // (too many attempts, an expired step, a rate limit, a cancelled passkey prompt) is given by the network layer or the
 // page; the backup codes left (8, 2 and 0) and the account of a person with no email address are rewritten in the
 // answer the server sent; and the admin's dialog for a person with no email address drops the address from the user's
-// page answer. REQ-0190 B7 and B7b (an app's own action asking through useReverification) are not shot: neither example
-// has such an action. The emails (REQ-0190 D1 to D5b) are the email task's.
+// page answer. REQ-0190 B7 and B7b (an app's own action asking through useReverification) are shot in
+// passkey-sign-up-shots.spec.ts, on the protected page's export. The emails (REQ-0190 D1 to D5b) are the email task's.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -16,7 +16,7 @@ import type { BrowserContext, Page, Route } from "@playwright/test";
 
 import { clickWhenHydrated, expect, settle, test } from "./fixtures.js";
 import { emailOf, nameOf, readMailbox } from "./email-fixtures.js";
-import { passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
+import { choosePassword, passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
 import { confirmIn, finishWithCode, profileId, readCodes, readKey, setUpFromProfile, toSecondStep, twoStepSection } from "./second-factor-cases.js";
 
 const FOLDER = process.env["EVO_AUTH_SECOND_FACTOR_SHOTS"] ?? "";
@@ -417,6 +417,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
     const n = emailOf("shots-new", browserName);
     const pn = passwordOf("shots-new", browserName);
     await pageN.goto("/sign-up");
+    await choosePassword(pageN);
     const field = pageN.getByLabel("Email address");
     await clickWhenHydrated(field);
     await field.fill(n);

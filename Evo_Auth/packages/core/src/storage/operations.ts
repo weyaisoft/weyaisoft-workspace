@@ -69,6 +69,11 @@ export interface SelfUser {
   readonly avatarUrl: string | null;
   readonly createdAt: number;
   readonly publicMetadata: Metadata;
+  /**
+   * The user handle a person made by passkey sign-up has (ARC-0127), present only then: the add-passkey options send it
+   * as WebAuthn's user.id. /me does not show it.
+   */
+  readonly passkeyUserHandle?: string;
 }
 
 /**
@@ -793,7 +798,7 @@ export type AcceptInvitationOutcome =
  * sends (review 15 section 5, the code route's timing).
  */
 export type EmailChallengeInput =
-  | { readonly purpose: "sign_in" | "reset_password"; readonly emailLower: string; readonly binding: string }
+  | { readonly purpose: "sign_in" | "reset_password" | "sign_up_passkey"; readonly emailLower: string; readonly binding: string }
   | { readonly purpose: "sign_up"; readonly emailLower: string; readonly binding: string; readonly pendingPasswordHash: string };
 
 /**
@@ -892,6 +897,61 @@ export type CompleteEmailSignInOutcome =
   | CompleteSignInOutcome
   | { readonly outcome: "refused" }
   | { readonly outcome: "other_browser" };
+
+/**
+ * What verifyPasskeySignUp checks (ARC-0126; review 17 section 12 points 1, 7, 8 and 12). `challengeId` and `binding`
+ * are the email cookie's, null when the browser has none (a link only). `code`: the keyed hash of the code typed, made
+ * with the row id. `link`: the keyed hash of the link token; the row is found by it, and the cookie's row is used as for
+ * `none` when no row has it any more, so a link opened twice in the browser that asked gets fresh options. `none`: the
+ * body was {}, a retry for fresh options on a verified row. `ceremony_failed`: the registration failed its checks at
+ * verify, which counts toward the row's attempts as a wrong code does.
+ */
+export type PasskeySignUpProof =
+  | { readonly kind: "code"; readonly challengeId: string; readonly binding: string; readonly codeHash: string }
+  | { readonly kind: "link"; readonly linkHash: string; readonly challengeId: string | null; readonly binding: string | null }
+  | { readonly kind: "none"; readonly challengeId: string; readonly binding: string }
+  | { readonly kind: "ceremony_failed"; readonly challengeId: string; readonly binding: string };
+
+/**
+ * verifyPasskeySignUp's answer. `verified`: the row is proved (now or before), with the address, the handle and the
+ * row's expiry, for the registration options. `not_found`: no sign_up_passkey row matches the cookie, or the link's
+ * row is gone; nothing written. `other_browser`: the link's row exists but this browser holds no email cookie of it;
+ * nothing written. `expired`: the row is past expiresAt; nothing written. `wrong_code`: a wrong code, counted, or {} on
+ * a row not yet proved, not counted. `too_many_attempts`: the fifth wrong code or failed registration deleted the row.
+ * `counted`: a failed registration added one to the row's attempts.
+ */
+export type VerifyPasskeySignUpOutcome =
+  | { readonly outcome: "verified"; readonly challengeId: string; readonly emailLower: string; readonly userHandle: string; readonly expiresAt: number }
+  | { readonly outcome: "not_found" }
+  | { readonly outcome: "other_browser" }
+  | { readonly outcome: "expired" }
+  | { readonly outcome: "wrong_code" }
+  | { readonly outcome: "too_many_attempts" }
+  | { readonly outcome: "counted" };
+
+/**
+ * readPasskeySignUp's answer: `found` for a live, proved sign_up_passkey row of that binding, with its address, handle
+ * and expiry; `expired` for one past its expiry; `not_found` for anything else.
+ */
+export type ReadPasskeySignUpOutcome =
+  | { readonly outcome: "found"; readonly emailLower: string; readonly userHandle: string; readonly expiresAt: number }
+  | { readonly outcome: "expired" }
+  | { readonly outcome: "not_found" };
+
+/**
+ * completePasskeySignUp's answer. `signed_in`: the user, the verified email account, the passkey and the session were
+ * made and the row deleted. `address_taken`: the address has an email account by now; `passkey_exists`: the credential is
+ * stored already; `expired`: the row is gone, past its expiry or not proved; `refused`: the row is another address's,
+ * another browser's or of another purpose; `session_exists`: the new session id is taken. Nothing is written for any
+ * of them, and none counts toward the row's attempts.
+ */
+export type CompletePasskeySignUpOutcome =
+  | ({ readonly outcome: "signed_in" } & IssuedSession<0>)
+  | { readonly outcome: "session_exists" }
+  | { readonly outcome: "address_taken" }
+  | { readonly outcome: "passkey_exists" }
+  | { readonly outcome: "expired" }
+  | { readonly outcome: "refused" };
 
 /** The proof of a code typed in the browser that asked: the challenge the email cookie names, and the code's keyed hash. */
 export type EmailCodeProof = Extract<EmailProof, { readonly kind: "code" }>;
@@ -1361,6 +1421,32 @@ export interface Operations {
   /** One run of the guarded sweep of expired email challenges (ARC-0036, ARC-0096). */
   sweepEmailChallenges(tx: Transaction): Promise<SweepOutcome>;
   /**
+   * POST /passkeys/sign-up/options's proof of the address (ARC-0126): checks the binding, then that the row is live, then
+   * the proof; on the first right one it sets verifiedAt and `userHandle` (made by the route), removes both hashes, sets
+   * attempts back to 0 and gives the row 5 minutes. A failed registration at verify is counted here too
+   * (`ceremony_failed`), through the same write a wrong code makes.
+   */
+  verifyPasskeySignUp(tx: Transaction, proof: PasskeySignUpProof, userHandle: string): Promise<VerifyPasskeySignUpOutcome>;
+  /** POST /passkeys/sign-up/verify's read of the row before it checks the registration (ARC-0126). */
+  readPasskeySignUp(tx: Transaction, challengeId: string, binding: string): Promise<ReadPasskeySignUpOutcome>;
+  /**
+   * POST /passkeys/sign-up/verify's change (ARC-0126, ARC-0128): reads the email account of `emailLower` and the
+   * credential before it inserts anything, re-checks the row, then creates the user (with the row's handle as
+   * passkeyUserHandle), the verified email account, the passkey and the session, records sign_up, passkey_added and
+   * sign_in, runs onUserCreated and onSignIn, and deletes the row. It makes no second-step decision.
+   */
+  completePasskeySignUp(
+    tx: Transaction,
+    challengeId: string,
+    binding: string,
+    emailLower: string,
+    registration: PasskeyRegistration,
+    userAgent: string,
+    replaced: ReplacedSession | null,
+    newSessionId: string,
+    newNonceHash: string,
+  ): Promise<CompletePasskeySignUpOutcome>;
+  /**
    * POST /email/add's change (ARC-0099): checks that the live session `sessionId` was reverified within
    * `maxAgeSeconds` (reverification.maxAgeSeconds) and uses that reverification up, deletes every earlier verify_address
    * challenge of its user, and starts a verify_address challenge for the user, bound to that session, whoever holds the
@@ -1591,6 +1677,9 @@ export const OPERATION_NAMES = Object.freeze([
   "claimEmailChallenge",
   "completeEmailSignIn",
   "sweepEmailChallenges",
+  "verifyPasskeySignUp",
+  "readPasskeySignUp",
+  "completePasskeySignUp",
   "startAddEmail",
   "readPassword",
   "recordPasswordFailure",

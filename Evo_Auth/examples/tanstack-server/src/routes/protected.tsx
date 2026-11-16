@@ -3,12 +3,19 @@
 // A page only signed-in users see. Signed out, RedirectToSignIn sends the browser to the sign-in page, with redirect
 // set to this page, and nothing of the page renders first. Signed in, it shows who the app server says you are: the
 // user getAuth read from the session cookie it verified, handed over by a server function.
+//
+// "Export my data" is an action of the app's own that needs a recent confirmation of identity: its server function
+// checks the session's verifiedAt with requireRecentVerification and answers reverification_required when the last
+// confirmation is older than 5 minutes, and useReverification then opens the confirm-identity dialog with the app's own
+// title and description, and calls the function once more after the person has confirmed.
 
-import { RedirectToSignIn, SignedIn, SignedOut } from "@evo-auth/react";
+import { requireRecentVerification } from "@evo-auth/core";
+import { RedirectToSignIn, SignedIn, SignedOut, useReverification } from "@evo-auth/react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
+import { EXPORT_CONFIRM, EXPORT_MAX_AGE_SECONDS } from "../../shared/export.js";
 import { middlewareAuthState } from "../lib/auth-state.js";
 
 const whoami = createServerFn().handler(({ context }) => {
@@ -16,10 +23,64 @@ const whoami = createServerFn().handler(({ context }) => {
   return auth.state === "signed-in" ? { name: auth.user.name, userId: auth.user.id } : null;
 });
 
+const exportData = createServerFn({ method: "POST" }).handler(({ context }) => {
+  const auth = middlewareAuthState(context);
+  if (auth.state !== "signed-in") return { ok: false, error: "unauthenticated" } as const;
+  const recent = requireRecentVerification(auth, { maxAgeSeconds: EXPORT_MAX_AGE_SECONDS });
+  if (!recent.ok) return recent;
+  return { ok: true, data: { name: auth.user.name, userId: auth.user.id } } as const;
+});
+
 export const Route = createFileRoute("/protected")({
   loader: () => whoami(),
   component: ProtectedPage,
 });
+
+type ExportState =
+  | { readonly kind: "idle" | "busy" | "unconfirmed" | "failed" }
+  | { readonly kind: "done"; readonly data: { readonly name: string; readonly userId: string } };
+
+function ExportData(): ReactNode {
+  const [state, setState] = useState<ExportState>({ kind: "idle" });
+  const guarded = useReverification(() => exportData(), EXPORT_CONFIRM);
+  const run = async (): Promise<void> => {
+    if (state.kind === "busy") return;
+    setState({ kind: "busy" });
+    try {
+      const result = await guarded();
+      // The dialog closed without a confirmation: the first refusal comes back as it was.
+      if (result.ok) setState({ kind: "done", data: result.data });
+      else setState({ kind: result.error === "reverification_required" ? "unconfirmed" : "failed" });
+    } catch {
+      setState({ kind: "failed" });
+    }
+  };
+  return (
+    <div className="evo-root export">
+      <h2>Your data</h2>
+      <p className="muted">The export asks you to confirm it's you when you last did so more than 5 minutes ago.</p>
+      <button type="button" className="evo-button" data-evo-kind="secondary" aria-busy={state.kind === "busy" ? true : undefined} onClick={() => void run()}>
+        {state.kind === "busy" ? "Exporting…" : "Export my data"}
+      </button>
+      {state.kind === "done" ? (
+        <dl className="facts">
+          <dt>Name</dt>
+          <dd>{state.data.name}</dd>
+          <dt>User id</dt>
+          <dd>{state.data.userId}</dd>
+        </dl>
+      ) : state.kind === "unconfirmed" ? (
+        <p role="status" className="muted">
+          Not exported: it needs a recent confirmation that it's you.
+        </p>
+      ) : state.kind === "failed" ? (
+        <p role="alert" className="notice">
+          Couldn't export your data. Try again.
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 function ProtectedPage(): ReactNode {
   const identity = Route.useLoaderData();
@@ -41,6 +102,7 @@ function ProtectedPage(): ReactNode {
             <dd>{identity.userId}</dd>
           </dl>
         )}
+        <ExportData />
       </SignedIn>
     </>
   );

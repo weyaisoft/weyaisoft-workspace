@@ -97,7 +97,7 @@ export type HubProviders = "github" | "github-and-acme";
 const EXAMPLE_PUBLIC_URL = 'publicUrl: "http://localhost:3000/auth",';
 const EXAMPLE_INVITATION_URL = 'invitationUrl: "http://localhost:3000/accept-invitation"';
 const EXAMPLE_COOKIES = "cookies: { devMode: true },";
-const EXAMPLE_PASSKEYS = "passkeys: { enabled: true },";
+const EXAMPLE_PASSKEYS = "passkeys: { enabled: true, signUp: true },";
 
 /** The example's organisation invitation address moved to a copy's own origin, which the product requires of a copy whose publicUrl differs. */
 function invitationOn(config: string, origin: string): string {

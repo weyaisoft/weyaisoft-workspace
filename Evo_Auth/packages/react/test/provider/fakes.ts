@@ -20,6 +20,7 @@ export const CONFIG: PublicConfig = Object.freeze({
   emailAuth: Object.freeze({ password: false, code: false, link: false, signUp: false }),
   emailDelivery: false,
   appName: null,
+  passkeySignUp: false,
 });
 
 export const START = new Date("2026-11-12T12:00:00.000Z").getTime();
@@ -46,14 +47,16 @@ export interface TokenClaims {
   readonly name?: string;
   /** The active organisation claim, as core writes it. */
   readonly o?: { readonly id: string; readonly slg: string; readonly rol: string };
+  /** The vat claim: the session's last confirmation of identity, in seconds. */
+  readonly vat?: number;
 }
 
 /** An unsigned access token with core's claim shape. Every token made is scanned for after each test. */
-export function makeToken({ sub = "user_a", sid = SID_A, ttl = 300, name = "Ada Lovelace", skew = 0, o }: TokenClaims = {}): string {
+export function makeToken({ sub = "user_a", sid = SID_A, ttl = 300, name = "Ada Lovelace", skew = 0, o, vat }: TokenClaims = {}): string {
   const iat = nowSeconds() + skew;
   const header = b64url(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "k".repeat(43) }));
   const payload = b64url(
-    JSON.stringify({ iss: "http://localhost:3000/api/auth", aud: "app", sub, sid, iat, nbf: iat, exp: iat + ttl, jti: randomPart(16), v: 1, name, ...(o === undefined ? {} : { o }) }),
+    JSON.stringify({ iss: "http://localhost:3000/api/auth", aud: "app", sub, sid, iat, nbf: iat, exp: iat + ttl, jti: randomPart(16), v: 1, name, ...(o === undefined ? {} : { o }), ...(vat === undefined ? {} : { vat }) }),
   );
   const token = `${header}.${payload}.${randomPart(64)}`;
   issued.add(token);

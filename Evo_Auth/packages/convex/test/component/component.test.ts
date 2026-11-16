@@ -227,11 +227,13 @@ describe("component: sweep chains", () => {
     expect(await guard(adapter, "ratelimit_sweep")).toEqual([]);
   });
 
-  it("continues an account cleanup chain after a full batch, then anonymises the user", async () => {
+  it("continues an account cleanup chain after a full batch, then anonymises the user, clearing its passkey user handle", async () => {
     const adapter = createComponentAdapter();
     const { userId } = await signIn(adapter);
     const now = adapter.clock.now();
     await adapter.transact(async (tx) => {
+      // As a passkey sign-up leaves the user (TST-0201).
+      await tx.patch("users", userId, { passkeyUserHandle: "AAAAAAAAAAAAAAAAAAAAAA" });
       for (let i = 0; i < 1_000; i += 1) {
         await tx.insert("sessions", {
           sessionId: randomSessionId(),
@@ -262,6 +264,8 @@ describe("component: sweep chains", () => {
     expect(await pendingJobs(adapter, "jobs:cleanupBatch")).toEqual([]);
     const user = await adapter.getUser(userId);
     expect([user?.displayName, user?.avatarUrl, user?.publicMetadata, typeof user?.deletedAt]).toEqual(["", null, {}, "number"]);
+    const [row] = await adapter.dump("users");
+    expect([row?._id, "passkeyUserHandle" in (row ?? {})]).toEqual([userId, false]);
   });
 
   it("keeps one rate-limit row for two concurrent first hits on one key", async () => {

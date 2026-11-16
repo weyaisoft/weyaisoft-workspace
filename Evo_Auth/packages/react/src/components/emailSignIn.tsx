@@ -18,6 +18,9 @@
 // The address the person typed is kept in this browser's localStorage for the ten minutes a code or link lives, so the
 // link's page, usually opened in a new tab, can name it (email/address.ts says when it is removed). Nothing else of the
 // flow is kept.
+//
+// Passkey sign-up (ARC-0130) reuses the code step as its S2, with its own words and its own check of the code, and the
+// link page's other-browser and dead-link cards for its landing.
 
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
@@ -41,21 +44,22 @@ export const CODE_LENGTH = 6;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 /**
- * Removes evo_email_link from the address bar, keeping everything else and the history entry's state, and returns its
- * token: the one value when it has the token's shape, otherwise null. Null too when the address has none.
+ * Removes evo_email_link (or another link's parameter, such as passkey sign-up's) from the address bar, keeping
+ * everything else and the history entry's state, and returns its token: the one value when it has the token's shape,
+ * otherwise null. Null too when the address has none.
  */
-export function takeEmailLinkToken(): string | null {
+export function takeEmailLinkToken(param: string = EMAIL_LINK_PARAM): string | null {
   const { pathname, search, hash } = window.location;
-  const values = new URLSearchParams(search).getAll(EMAIL_LINK_PARAM);
+  const values = new URLSearchParams(search).getAll(param);
   if (values.length === 0) return null;
-  const kept = searchWithoutMarker(search, EMAIL_LINK_PARAM);
+  const kept = searchWithoutMarker(search, param);
   window.history.replaceState(window.history.state, "", `${pathname}${kept ?? ""}${hash}`);
   const token = values.length === 1 ? (values[0] as string) : "";
   return TOKEN.test(token) ? token : null;
 }
 
 /** Where a finished sign-in goes: the card's own target, else the page the user is on. */
-function finish(back: string | null): void {
+export function finish(back: string | null): void {
   forgetAddress();
   navigation.assign(back ?? currentRedirect() ?? "/");
 }
@@ -197,16 +201,27 @@ export interface EmailStepProps {
   readonly linkOn: boolean;
   readonly mounted: { readonly current: boolean };
   readonly onBack: () => void;
-  /** sign-up: the code finishes creating the account (PRD/mockups/REQ-0170.html, B6), so the words say so. */
-  readonly mode?: "sign-in" | "sign-up";
+  /**
+   * sign-up: the code finishes creating the account (PRD/mockups/REQ-0170.html, B6), so the words say so. passkey-sign-up:
+   * the code proves the address and the card goes on to name the passkey (REQ-0194's S2), through `check`.
+   */
+  readonly mode?: "sign-in" | "sign-up" | "passkey-sign-up";
   /** Asks for a new code; resolves with the refusal to show, or null once it is on its way. Default: a sign-in code. */
   readonly resend?: () => Promise<string | null>;
+  /**
+   * Checks the code itself, in place of POST /email/verify: accepted, the server's own refusals, or a sentence to show.
+   * The step then counts nothing itself, since the server says which refusal it is.
+   */
+  readonly check?: (code: string) => Promise<CodeCheck>;
 }
+
+/** What a code step's own check came to. */
+export type CodeCheck = "accepted" | "wrong" | "void" | "expired" | { readonly refusal: string };
 
 type CodePhase = "typing" | "checking" | "wrong" | "void" | "expired";
 
 /** The code step: six cells over one input, Sign in, and the two controls under a rule. */
-export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack, mode = "sign-in", resend: resendOverride }: EmailStepProps): ReactNode {
+export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack, mode = "sign-in", resend: resendOverride, check }: EmailStepProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const titleId = useId();
@@ -217,6 +232,7 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
   const [phase, setPhase] = useState<CodePhase>("typing");
   const [sentAt, setSentAt] = useState(() => Date.now());
   const signUp = mode === "sign-up";
+  const passkeySignUp = mode === "passkey-sign-up";
   const [resent, setResent] = useState(false);
   const [resending, setResending] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -247,6 +263,19 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
     }
     setPhase("checking");
     setRefusal(null);
+    if (check !== undefined) {
+      const outcome = await check(digits);
+      if (!mounted.current) return;
+      setDigits("");
+      // Accepted: the caller has moved on, and this step is gone.
+      if (outcome === "accepted") return;
+      if (typeof outcome === "object") {
+        setPhase("typing");
+        setRefusal(outcome.refusal);
+      } else setPhase(outcome);
+      inputRef.current?.focus();
+      return;
+    }
     const result = await verifyEmailCode(basePath, digits);
     if (!mounted.current) return;
     if (result.ok && result.secondFactor !== undefined) {
@@ -293,7 +322,9 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
     if (phase === "wrong" && next !== "") setPhase("typing");
   };
 
-  const lede = dead ? text.emailCodeSentDead : resent ? text.emailNewCodeSent : signUp ? text.signUpCodeSent : text.emailCodeSent;
+  const lede = dead ? text.emailCodeSentDead : resent ? text.emailNewCodeSent : passkeySignUp ? text.passkeySignUpCodeSent : signUp ? text.signUpCodeSent : text.emailCodeSent;
+  const label = passkeySignUp ? text.emailContinue : signUp ? text.createAccount : text.emailSignIn;
+  const busyLabel = passkeySignUp ? text.emailContinue : signUp ? text.creatingAccount : text.emailSigningIn;
   const state = phase === "wrong" ? "wrong" : dead || checking ? "held" : undefined;
 
   return (
@@ -326,14 +357,14 @@ export function EmailCodeStep({ basePath, address, back, linkOn, mounted, onBack
         ) : (
           <button type="submit" className={part("button")} data-evo-kind="primary" data-evo-size="lg" aria-disabled={checking ? true : undefined} aria-busy={checking ? true : undefined}>
             {checking ? <Icon name="spinner" size={14} /> : null}
-            {checking ? (signUp ? text.creatingAccount : text.emailSigningIn) : signUp ? text.createAccount : text.emailSignIn}
+            {checking ? busyLabel : label}
           </button>
         )}
       </form>
       {linkOn && !dead ? (
         <p data-evo-hint="">
           <Icon name="link" />
-          <span>{signUp ? text.signUpCodeLinkHint : text.emailCodeLinkHint}</span>
+          <span>{passkeySignUp ? text.passkeySignUpLinkHint : signUp ? text.signUpCodeLinkHint : text.emailCodeLinkHint}</span>
         </p>
       ) : null}
       <StepFoot
@@ -431,6 +462,47 @@ export interface EmailLinkPageProps {
 
 type LinkPhase = "ready" | "finishing" | "other" | "dead";
 
+/** A link opened in a browser that did not ask: open it where the address was entered. */
+export function LinkOtherBrowser({ codeOn, onLeave }: { readonly codeOn: boolean; readonly onLeave: () => void }): ReactNode {
+  const part = usePartClass();
+  const text = useLocalization();
+  const titleId = useId();
+  return (
+    <CardFrame titleId={titleId} landing>
+      <span data-evo-halo="" aria-hidden="true">
+        <Icon name="laptop" size={20} />
+      </span>
+      <h2 id={titleId} className={part("title")}>
+        {text.emailLinkOtherTitle}
+      </h2>
+      <p>{codeOn ? text.emailLinkOtherBody : text.emailLinkOtherBodyNoCode}</p>
+      <StepFoot backText={text.emailLinkOtherBack} onBack={onLeave} />
+    </CardFrame>
+  );
+}
+
+/** A link that is used up or expired. */
+export function LinkDead({ onLeave }: { readonly onLeave: () => void }): ReactNode {
+  const part = usePartClass();
+  const text = useLocalization();
+  const titleId = useId();
+  return (
+    <CardFrame titleId={titleId} landing>
+      <span data-evo-halo="" aria-hidden="true">
+        <EmailIcon name="clock" size={20} />
+      </span>
+      <h2 id={titleId} className={part("title")}>
+        {text.emailLinkDeadTitle}
+      </h2>
+      <p>{text.emailLinkDeadBody}</p>
+      <button type="button" className={part("button")} data-evo-kind="secondary" onClick={onLeave}>
+        <EmailIcon name="chevronLeft" size={14} />
+        {text.emailLinkBack}
+      </button>
+    </CardFrame>
+  );
+}
+
 /** The page a sign-in link opens: one button that sends the token, then the other-browser or no-longer-works message. */
 export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted, onLeave }: EmailLinkPageProps): ReactNode {
   const part = usePartClass();
@@ -471,37 +543,8 @@ export function EmailLinkPage({ basePath, token, back, codeOn, appName, mounted,
     }
   };
 
-  if (phase === "other") {
-    return (
-      <CardFrame titleId={titleId} landing>
-        <span data-evo-halo="" aria-hidden="true">
-          <Icon name="laptop" size={20} />
-        </span>
-        <h2 id={titleId} className={part("title")}>
-          {text.emailLinkOtherTitle}
-        </h2>
-        <p>{codeOn ? text.emailLinkOtherBody : text.emailLinkOtherBodyNoCode}</p>
-        <StepFoot backText={text.emailLinkOtherBack} onBack={onLeave} />
-      </CardFrame>
-    );
-  }
-  if (phase === "dead") {
-    return (
-      <CardFrame titleId={titleId} landing>
-        <span data-evo-halo="" aria-hidden="true">
-          <EmailIcon name="clock" size={20} />
-        </span>
-        <h2 id={titleId} className={part("title")}>
-          {text.emailLinkDeadTitle}
-        </h2>
-        <p>{text.emailLinkDeadBody}</p>
-        <button type="button" className={part("button")} data-evo-kind="secondary" onClick={onLeave}>
-          <EmailIcon name="chevronLeft" size={14} />
-          {text.emailLinkBack}
-        </button>
-      </CardFrame>
-    );
-  }
+  if (phase === "other") return <LinkOtherBrowser codeOn={codeOn} onLeave={onLeave} />;
+  if (phase === "dead") return <LinkDead onLeave={onLeave} />;
   const finishing = phase === "finishing";
   return (
     <CardFrame titleId={titleId} landing>

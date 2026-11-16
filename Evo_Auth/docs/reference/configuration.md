@@ -373,7 +373,7 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `10`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window in the `email_sign_up` bucket. Password sign-ups (`POST {basePath}/email/sign-up`) per client address, counted before anything is written or sent. Only while `emailAuth.password` and `emailAuth.signUp` are both true.
+- Description: Requests allowed per window in the `email_sign_up` bucket. Sign-ups per client address: password sign-ups (`POST {basePath}/email/sign-up`) and passkey sign-ups (`POST {basePath}/passkeys/sign-up/start`), counted before anything is written or sent. Only while `emailAuth.password` and `emailAuth.signUp` are both true, or `passkeys.signUp` is true.
 
 #### `rateLimits.email_sign_up.windowSeconds`
 
@@ -451,7 +451,14 @@ Every setting appears once, in the order the definition lists it.
 - Type: `boolean`
 - Default: `false`
 - Limits: true or false
-- Description: Passkeys: a signed-in user can add a passkey (WebAuthn) from their profile, then sign in or confirm their identity with it. Off by default, and with it off nothing changes. A passkey is never a way to sign up: it is added to an existing account after a recent confirmation, like linking a provider account. A user's accounts and passkeys count together as their ways to sign in, so the last one cannot be removed, by the user or by an admin.
+- Description: Passkeys: a signed-in user can add a passkey (WebAuthn) from their profile, then sign in or confirm their identity with it. Off by default, and with it off nothing changes. A passkey is added to an existing account after a recent confirmation, like linking a provider account, unless `passkeys.signUp` is on, when a new person can also sign up with an email address and a passkey. A user's accounts and passkeys count together as their ways to sign in, so the last one cannot be removed, by the user or by an admin.
+
+#### `passkeys.signUp`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false
+- Description: Passkey sign-up: a new person can sign up with an email address and a passkey, and never sets a password. The address is proved first by an emailed code, or a link while `emailAuth.link` is on, and the account is created only in the step that stores the passkey, so a half-finished sign-up leaves no account behind. Adds `POST {basePath}/passkeys/sign-up/start`, `/passkeys/sign-up/options` and `/passkeys/sign-up/verify`. Needs `passkeys.enabled`, `emailAuth.signUp` (so one switch still stops every kind of sign-up), `email.sender`, and at least one of `emailAuth.code`, `emailAuth.link` and `emailAuth.password`, so a person who signed up this way has a way back by email if the passkey is lost. Off by default.
 
 #### `passkeys.rpId`
 

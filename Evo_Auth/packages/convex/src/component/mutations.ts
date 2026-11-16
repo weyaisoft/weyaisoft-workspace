@@ -29,6 +29,7 @@ import {
   passkeyAssertion,
   passkeyRegistration,
   passkeyRemover,
+  passkeySignUpProof,
   failureBuckets,
   pendingSlot,
   providerAccount,
@@ -320,6 +321,38 @@ export const claimEmailChallenge = mutation({
   },
   handler: (ctx, { settings, hooks, challengeId, signUp, codeHash, linkHash, requiredCodeHash }) =>
     flows.claimEmailChallenge(mutationTransaction(ctx, settings, hooks), challengeId, signUp, codeHash, linkHash, requiredCodeHash ?? null),
+});
+
+// Passkey sign-up (ARC-0126): the options route's proof of the address, and verify's one write that makes the account.
+export const verifyPasskeySignUp = mutation({
+  args: { ...operationContext, proof: passkeySignUpProof, userHandle: v.string() },
+  handler: (ctx, { settings, hooks, proof, userHandle }) => flows.verifyPasskeySignUp(mutationTransaction(ctx, settings, hooks), proof, userHandle),
+});
+
+export const completePasskeySignUp = mutation({
+  args: {
+    ...operationContext,
+    challengeId: v.string(),
+    binding: v.string(),
+    emailLower: v.string(),
+    registration: passkeyRegistration,
+    userAgent: v.string(),
+    replaced: v.union(replacedSession, v.null()),
+    newSessionId: v.string(),
+    newNonceHash: v.string(),
+  },
+  handler: (ctx, { settings, hooks, challengeId, binding, emailLower, registration, userAgent, replaced, newSessionId, newNonceHash }) =>
+    flows.completePasskeySignUp(
+      mutationTransaction(ctx, settings, hooks),
+      challengeId,
+      binding,
+      emailLower,
+      registration,
+      userAgent,
+      replaced === null ? null : { sessionId: replaced.sessionId, candidates: verified(replaced.candidates) },
+      newSessionId,
+      newNonceHash,
+    ),
 });
 
 export const completeEmailSignIn = mutation({

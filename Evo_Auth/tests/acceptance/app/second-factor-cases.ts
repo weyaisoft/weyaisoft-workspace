@@ -11,7 +11,7 @@ import type { BrowserContext, BrowserContextOptions, Locator, Page, TestType } f
 import { expect } from "@playwright/test";
 import { clickWhenHydrated, settle } from "./fixtures.js";
 import { accountMenuOf, emailOf, hasSession, nameOf, readMailbox } from "./email-fixtures.js";
-import { passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
+import { choosePassword, passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
 import { Authenticator } from "./totp.js";
 
 interface Fixtures {
@@ -123,6 +123,7 @@ export async function tryBackupCode(page: Page, code: string): Promise<void> {
 /** Signs up under required: the address, the password and the emailed code, then set-up before any session. */
 export async function signUpThroughSetUp(page: Page, context: BrowserContext, address: string, password: string): Promise<{ authenticator: Authenticator; codes: string[] }> {
   await page.goto("/sign-up");
+  await choosePassword(page);
   const field = page.getByLabel("Email address");
   await clickWhenHydrated(field);
   await field.fill(address);

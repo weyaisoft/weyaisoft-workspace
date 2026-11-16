@@ -24,6 +24,8 @@ A field is never removed or retyped in the same release that stops writing it. T
 
 Email sign-in and passwords add two tables to the component, `emailChallenges` (the codes and links being waited for) and `passwords` (one hash for each user who has a password). New tables are backward compatible, so Convex needs no migration for them. Setting `EVO_AUTH_PASSWORD_PEPPER` is a step of its own: see [Email and password](email-password.md#the-pepper).
 
+Passkey sign-up adds no table. `emailChallenges` gains the purpose `sign_up_passkey` and three optional fields, `verifiedAt`, `userHandle` and `noticedAt`, and `users` gains the optional `passkeyUserHandle`. Those are backward compatible, so Convex needs no migration; once a row holds one of them, rolling back to an earlier version needs that row changed first.
+
 Two-step sign-in adds two more, `secondFactors` (each user's authenticator secret, sealed, and the hashes of their backup codes) and `signInChallenges` (the pending sign-ins between a first factor and a second step). They are new tables too, so Convex needs no migration for them. Setting `EVO_AUTH_SECOND_FACTOR_KEY` is a step of its own, and only while `secondFactor.enabled` is on: see [Two-step sign-in](second-factor.md#the-key).
 
 ## The standalone server's SQLite file
@@ -39,8 +41,9 @@ The file of [the standalone server](server.md) holds its schema version, and eac
 | 5 | The `passwords` table and its indexes, and an index of `emailChallenges` by user. |
 | 6 | The `secondFactors` table and its indexes: each user's authenticator secret, sealed, and the hashes of their backup codes. |
 | 7 | The `signInChallenges` table and its indexes: the pending sign-ins between a first factor and a second step. |
+| 8 | No table change: passkey sign-up's fields are kept in the rows' data. The version moves so that an earlier release, which cannot read those rows, refuses the file. |
 
-A migration runs every step after the file's version. A file already at version 4 gets the steps for 5, 6 and 7, and a file from before version 4 gets all of 4 to 7. This release reads version 7. A release that reads an earlier version refuses a migrated file, so to roll the server back, restore the `.bak` copy made before the migration.
+A migration runs every step after the file's version. A file already at version 4 gets the steps for 5 to 8, and a file from before version 4 gets all of 4 to 8. This release reads version 8. A release that reads an earlier version refuses a migrated file, so to roll the server back, restore the `.bak` copy made before the migration.
 
 ## What `pnpm check:schema` enforces
 
