@@ -35,7 +35,7 @@ function seed() {
   const docs = Object.keys(FILES).filter(p => p.startsWith('packages/demo/')).sort().map(p => JSON.parse(FILES[p]))
   const text: Record<string, Record<string, string>> = {}
   for (const doc of docs.filter(d => d.schema === 'capsuleer/text@1')) Object.assign(text[doc.locale] ??= {}, doc.entries)
-  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: 'Seed the world with packages/demo',
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'system', id: 'dev-store' }, intent: 'Seed the world with packages/demo',
     base_world_revision: 0, check_only: false, put: docs.filter(d => d.schema === 'capsuleer/capsule@1').map(capsule => ({ capsule, replaces_revision: null })),
     delete: [], text, themes: docs.filter(d => d.schema === 'capsuleer/theme@1') }
 }

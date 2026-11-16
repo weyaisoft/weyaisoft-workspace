@@ -41,7 +41,7 @@ function seed(folder: string, base: number, home?: string) {
   const put = docs.filter(d => d.schema === 'capsuleer/capsule@1')
     .map(capsule => ({ capsule: home !== undefined && !('home' in capsule) ? { ...capsule, home: { capsule: home, host: 'contents' } } : capsule, replaces_revision: null }))
   const themes = docs.filter(d => d.schema === 'capsuleer/theme@1')
-  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: `Seed the world with ${folder}`,
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'system', id: 'dev-store' }, intent: `Seed the world with ${folder}`,
     base_world_revision: base, check_only: false, put, delete: [], text, ...(themes.length ? { themes } : {}) }
 }
 
@@ -108,5 +108,9 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     expect(keys.every(key => shipped[key])).toBe(true)
     // The set is logged under the folder's name, which dev_store.refresh_cas reads to know the store has taken it in.
     expect(rows.document.some(d => d.name.startsWith(`${AGENT}/seed@`))).toBe(true)
+    // Issue 862: the seed is the system's (dev_store.MAKER), not an agent's, so a person's Undo of it, which History offers
+    // on any agent's change (BRN-0147), is refused and the Agent stays.
+    await expect(t.mutation(api.store.undo_change_set, { key: KEY, revision: base + 1, profile: 'owner' })).rejects.toThrow(/isn't owner's own change/)
+    expect(JSON.parse((await t.query(api.store.app_image, { key: KEY }) as { image: string }).image).capsules['agent.claude']).toBeDefined()
   })
 }

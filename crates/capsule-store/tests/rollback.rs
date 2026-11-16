@@ -107,6 +107,24 @@ fn a_capsule_new_since_goes_and_takes_the_capsules_still_naming_it() {
     assert!(saved["put"].as_array().unwrap().is_empty() && saved["check_only"] == false);
 }
 
+/// BRN-0147: Roll back to here puts back what an agent's change sets put or deleted, as the person rolling back, like
+/// anyone else's: the store lists capsules by what the log holds, never by who changed them.
+#[test]
+fn an_agents_capsule_changes_are_listed_and_rolled_back_by_a_person() {
+    let mut store = loaded();
+    let start = store.metadata.revision;
+    let (room, _) = pair(&store);
+    let mut agent = change(&store, "mia", json!([{"capsule":room,"replaces_revision":null}]), json!([]), json!([]));
+    agent["made_by"] = json!({"kind":"agent","id":"claude"});
+    apply_change_set(&mut store, "agent", &agent.to_string(), &mut NoMeter).unwrap();
+    let listed = plan(&mut store, start, &[]);
+    assert_eq!(listed.listed.iter().map(|c| (c.id.as_str(), c.now, c.then)).collect::<Vec<_>>(), vec![("spec.room", true, "absent")]);
+    roll(&mut store, start, "spec.room");
+    assert!(body(&store, "spec.room").is_none());
+    let logged = &store.log[&store.metadata.revision];
+    assert_eq!(serde_json::from_str::<Value>(&logged.made_by).unwrap(), json!({"kind":"person","id":"mia"}));
+}
+
 #[test]
 fn a_definition_put_back_takes_what_it_names_and_keeps_the_revision_rule() {
     let mut store = loaded();

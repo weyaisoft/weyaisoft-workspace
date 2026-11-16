@@ -54,7 +54,7 @@ function seedChange(folder = 'packages/blank', base = 0, home?: string) {
   const docs = Object.keys(FILES).filter(p => p.startsWith(`${folder}/`) && !p.slice(folder.length + 1).includes('/')).sort().map(p => JSON.parse(FILES[p]))
   const text: Record<string, Record<string, string>> = {}
   for (const doc of docs.filter(d => d.schema === 'capsuleer/text@1')) Object.assign(text[doc.locale] ??= {}, doc.entries)
-  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'agent', id: 'dev-store' }, intent: `Seed the world with ${folder}`,
+  return { schema: 'capsuleer/change-set@1', id: 'world.seed', made_by: { kind: 'system', id: 'dev-store' }, intent: `Seed the world with ${folder}`,
     base_world_revision: base, check_only: false, put: docs.filter(d => d.schema === 'capsuleer/capsule@1')
       .map(capsule => ({ capsule: home !== undefined && !('home' in capsule) ? { ...capsule, home: { capsule: home, host: 'contents' } } : capsule, replaces_revision: null })),
     delete: [], text }
@@ -158,8 +158,8 @@ test('an agent builds, refuses, undoes and deletes through the tool, each change
 
   // History: every change after the seeds is the agent's, the undos among them.
   const history = await t.query(api.store.history, { key: KEY, limit: 50, person: null }) as { name: string; made_by: { kind: string; id: string }; intent: string }[]
-  expect(history.slice(-2).map(entry => [entry.made_by, entry.intent])).toEqual([[{ kind: 'agent', id: 'dev-store' }, 'Seed the world with packages/agent'],
-    [{ kind: 'agent', id: 'dev-store' }, 'Seed the world with packages/blank']])
+  expect(history.slice(-2).map(entry => [entry.made_by, entry.intent])).toEqual([[{ kind: 'system', id: 'dev-store' }, 'Seed the world with packages/agent'],
+    [{ kind: 'system', id: 'dev-store' }, 'Seed the world with packages/blank']])
   expect(history.slice(0, -2).every(entry => entry.made_by.kind === 'agent' && entry.made_by.id === 'claude')).toBe(true)
   expect(history.slice(0, 4).map(entry => entry.intent)).toEqual(['Delete main and the 1 capsule inside it', 'Move app 1 into main',
     'Undo revision 8', 'Undo revision 9'])

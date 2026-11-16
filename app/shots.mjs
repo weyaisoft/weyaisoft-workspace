@@ -134,7 +134,22 @@ async function shoot(page, name, out, fullPage = false) {
   console.log(path)
 }
 
-export async function shots({ out, url, image, timeout, visits }, run) {
+// Called from a test, `store` answers the app's store calls in place of a running store, so a page can be shot against
+// convex-test's store module without starting one: every request to `store.origin`/api/<query|mutation|action> goes to
+// `store.answer(kind, path, args)`, which gives `{ value }` or `{ refused }` (the ConvexError's data), replied to as Convex
+// replies. The page's store address is that origin (?store=<origin>&db=...&profile=...).
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' }
+async function answerStore(route, store) {
+  const request = route.request()
+  if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS })
+  const kind = new URL(request.url()).pathname.split('/').pop(), { path, args } = request.postDataJSON()
+  const outcome = await store.answer(kind, path, Array.isArray(args) ? args[0] ?? {} : {})
+  return route.fulfill('refused' in outcome
+    ? { status: 560, headers: CORS, json: { status: 'error', errorMessage: `Uncaught ConvexError: ${outcome.refused}`, errorData: outcome.refused, logLines: [] } }
+    : { headers: CORS, json: { status: 'success', value: outcome.value, logLines: [] } })
+}
+
+export async function shots({ out, url, image, timeout, visits, store }, run) {
   let server, browser, origin = url
   run.defer(() => server && new Promise((done, fail) => server.httpServer.close(error => error ? fail(error) : done())))
   run.defer(() => browser?.close())
@@ -174,6 +189,8 @@ export async function shots({ out, url, image, timeout, visits }, run) {
       page.on('pageerror', error => console.error(`${visit.name}: page error: ${error.message}`))
       page.on('console', message => { if (message.type() === 'error') console.error(`${visit.name}: console error: ${message.text()}`) })
       if (json) await page.route(new URL(IMAGE_PATH, origin).href, route => route.fulfill({ json }))
+      if (store) await page.route(at => at.origin === new URL(store.origin).origin && /^\/api\/(query|mutation|action)$/.test(at.pathname),
+        route => answerStore(route, store))
       await page.goto(new URL(visit.page, origin).href)
       // CAS draws each capsule with data-capsule-id; a visit with "ready": null shoots whatever loaded.
       const ready = visit.ready === undefined ? '[data-capsule-id]' : visit.ready

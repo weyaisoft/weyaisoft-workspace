@@ -316,7 +316,7 @@ export async function loadHistory(address: StoreAddress, limit: number, fetcher:
   return entries
 }
 
-// Undo (ticket 2782): the store undoes the profile's own saved change set at revision through its undo_change_set
+// Undo (ticket 2782): the store undoes the profile's own saved change set at revision, or an agent's (BRN-0147), through its undo_change_set
 // reducer, as one new change set that puts back what that set replaced. The store builds it from its log, so the app
 // never reads a change set's text. It resolves when the store accepted it; a refusal (a value changed since, say) or an
 // unreachable store rejects with the reason, and the store writes nothing.

@@ -154,10 +154,23 @@ fn another_profiles_entry_or_the_systems_is_refused() {
     set_width(&mut store, "mia", 1111, None);
     refused(&mut store, 1, "ann", "Revision 1 isn't ann's own change");
     refused(&mut store, 9, "mia", "No saved change has revision 9");
+    // An agent undoes only its own: not a person's, even one with its id, nor another agent's.
+    let before = store.clone();
+    let error = undo_change_set(&mut store, 1, &Maker::agent("mia"), &mut NoMeter).unwrap_err();
+    assert!(refusal(&error).contains("Revision 1 isn't mia's own change"), "{error}");
+    assert!(store == before, "a refused undo writes nothing");
     let mut agent = change(&store, "mia", json!([{"value":width(Some("mia"), 1222, 2),"replaces_revision":1}]), json!([]));
-    agent["made_by"] = json!({"kind":"agent","id":"mia"});
+    agent["made_by"] = json!({"kind":"agent","id":"builder"});
     apply_change_set(&mut store, "agent", &agent.to_string(), &mut NoMeter).unwrap();
-    refused(&mut store, 2, "mia", "Revision 2 isn't mia's own change");
+    let before = store.clone();
+    let error = undo_change_set(&mut store, 2, &Maker::agent("other"), &mut NoMeter).unwrap_err();
+    assert!(refusal(&error).contains("Revision 2 isn't other's own change"), "{error}");
+    assert!(store == before, "a refused undo writes nothing");
+    // The system's change is no one's to undo.
+    let mut system = change(&store, "mia", json!([{"value":width(Some("mia"), 1333, 3),"replaces_revision":2}]), json!([]));
+    system["made_by"] = json!({"kind":"system","id":"capsuleer"});
+    apply_change_set(&mut store, "system", &system.to_string(), &mut NoMeter).unwrap();
+    refused(&mut store, 3, "mia", "Revision 3 isn't mia's own change");
 }
 
 /// A capsule the agent `builder` makes: an app map, titled by `spec.undo.title`, with `values` of its own.
@@ -185,8 +198,11 @@ fn an_agents_capsule_and_text_changes_are_undone_and_redone_by_the_agent() {
     agent_change(&mut store, json!([{"capsule":map(1, json!({})),"replaces_revision":null}]), json!([]), json!({"en-GB":{"spec.undo.title":"Map"}}));
     agent_change(&mut store, json!([{"capsule":map(2, json!({"appearance.show_title":false})),"replaces_revision":1}]), json!([]),
         json!({"en-GB":{"spec.undo.title":"Renamed"}}));
-    // Only the agent that made it undoes it, not a person of the same name.
-    refused(&mut store, 2, "builder", "Revision 2 isn't builder's own change");
+    // Another agent can't undo it (a person can: a_person_undoes_an_agents_change_and_it_shows_as_theirs).
+    let before = store.clone();
+    let error = undo_change_set(&mut store, 2, &Maker::agent("other"), &mut NoMeter).unwrap_err();
+    assert!(refusal(&error).contains("Revision 2 isn't other's own change"), "{error}");
+    assert!(store == before, "a refused undo writes nothing");
     // Revision 2 undone: the capsule's definition and its title before it, in a new revision made by the agent.
     agent_undo(&mut store, 2).unwrap();
     assert_eq!((body(&store, "spec.undo.map"), title(&store).as_deref()), (Some(map(3, json!({}))), Some("Map")));
@@ -209,6 +225,36 @@ fn an_agents_capsule_and_text_changes_are_undone_and_redone_by_the_agent() {
     agent_change(&mut fresh, json!([{"capsule":map(1, json!({})),"replaces_revision":null}]), json!([]), json!({"en-GB":{"spec.undo.title":"Map"}}));
     agent_undo(&mut fresh, 1).unwrap();
     assert_eq!((body(&fresh, "spec.undo.map"), title(&fresh).as_deref()), (None, Some("Map")));
+}
+
+/// BRN-0147 (TST-0003 step 4): each agent change can be undone from History, so a person undoes an agent's change set
+/// through the same checks as their own: what it changed goes back, in a new revision made by the person, and anything
+/// changed since is refused with the revision that changed it.
+#[test]
+fn a_person_undoes_an_agents_change_and_it_shows_as_theirs() {
+    let mut store = loaded();
+    agent_change(&mut store, json!([{"capsule":map(1, json!({})),"replaces_revision":null}]), json!([]), json!({"en-GB":{"spec.undo.title":"Map"}}));
+    agent_change(&mut store, json!([]), json!([]), json!({"en-GB":{"spec.undo.title":"Renamed"}}));
+    // The agent's text change, undone by owner: the title before it is back, and History lists the undo as owner's.
+    undo(&mut store, 2, "owner").unwrap();
+    assert_eq!(title(&store).as_deref(), Some("Map"));
+    let undone = &history(&store, 1, None).unwrap()[0];
+    assert_eq!((undone.revision, undone.name.as_str(), undone.made_by.kind.as_str(), undone.made_by.id.as_str(), undone.intent.as_str()),
+        (3, "undo.2", "person", "owner", "Undo revision 2"));
+    // The undo is owner's own, so owner redoes it; the agent can't undo a person's change.
+    let before = store.clone();
+    let error = agent_undo(&mut store, 3).unwrap_err();
+    assert!(refusal(&error).contains("Revision 3 isn't builder's own change"), "{error}");
+    assert!(store == before, "a refused undo writes nothing");
+    undo(&mut store, 3, "owner").unwrap();
+    assert_eq!(title(&store).as_deref(), Some("Renamed"));
+    // Revision 1's title changed again since, so undoing it is refused with that reason and writes nothing.
+    refused(&mut store, 1, "owner", "Text spec.undo.title (en-GB) changed again since revision 1; undo that first");
+    // The agent's capsule put, undone by a person, removes the capsule it made.
+    let mut fresh = loaded();
+    agent_change(&mut fresh, json!([{"capsule":map(1, json!({})),"replaces_revision":null}]), json!([]), json!({"en-GB":{"spec.undo.title":"Map"}}));
+    undo(&mut fresh, 1, "mia").unwrap();
+    assert_eq!(body(&fresh, "spec.undo.map"), None);
 }
 
 #[test]

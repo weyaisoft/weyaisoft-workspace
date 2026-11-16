@@ -22,7 +22,8 @@
 // person's own, and one whose every entry is another person's is left out. An entry given in history has no entries to
 // read, so it shows as given.
 // Ticket 2782 adds undo_change_set(revision, profile), as the store's (crates/capsule-store/src/lib.rs undo_change_set):
-// it works out the inverse of the profile's own logged set and reset entries from the change sets it accepted, and
+// it works out the inverse of the logged set and reset entries of the profile's own change set, or an agent's, from the
+// change sets it accepted (it holds no capsule definitions or text log, so it refuses capsules and text, which the store undoes), and
 // applies it through apply_change_set as undo.<revision> (so changeSets() lists it), or refuses with the reason.
 // Goal 1 adds apply_change_set's themes: each is checked as the store checks one and, saved, joins the image's themes
 // with the set's text.
@@ -261,8 +262,8 @@ export function fakeStore(store: FakeStore) {
       const [revision, profile] = body as [number, string], at = `undo.${revision}`
       const entry = world.log.find(e => e.revision === revision)
       if (!entry) return refused('R_UNDO', at, `No saved change has revision ${revision}`)
-      if (entry.made_by.kind !== 'person' || entry.made_by.id !== profile)
-        return refused('R_UNDO', at, `Revision ${revision} isn't ${profile}'s own change; only the person who made a change can undo it`)
+      if (entry.made_by.kind === 'person' ? entry.made_by.id !== profile : entry.made_by.kind !== 'agent')
+        return refused('R_UNDO', at, `Revision ${revision} isn't ${profile}'s own change; only the one who made a change, or a person for an agent's, can undo it`)
       const kinds = [...new Set(UNDO_REFUSES.filter(([count]) => entry.counts[count] > 0).map(([, kind]) => kind))]
       if (kinds.length) return refused('R_UNDO', at, `This change can't be undone yet: it changes ${kinds.join(', ')}`)
       if (!entry.counts.set && !entry.counts.reset) return refused('R_UNDO', at, `Revision ${revision} changes no values, so there is nothing to undo`)
