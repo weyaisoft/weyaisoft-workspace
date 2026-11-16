@@ -1,0 +1,23 @@
+{
+  "id": "template.program_button.layout",
+  "parent_id": "template.program_button",
+  "kind": "behaviour",
+  "label": "Layout",
+  "description": "Keeps {name}'s Layout: off, or the layout in use now when it starts or once it is in front.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.program",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "when": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

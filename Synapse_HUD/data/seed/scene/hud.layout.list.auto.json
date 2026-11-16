@@ -1,0 +1,16 @@
+{
+  "id": "hud.layout.list.auto",
+  "parent_id": "hud.layout.list",
+  "kind": "behaviour",
+  "label": "Auto-switch layouts",
+  "description": "Turns Auto-switch layouts on or off.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.auto",
+    "inputs": {}
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1260,7 +1260,8 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         host.set_setting("hud.programs", "frame.locked", True)
         model = host.model_for(window)
         self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),  # Alone on its dock: no moves.
-                         ["hud.programs.t3code.menu.remove", "hud.programs.t3code.menu.start", "menu.button.move"])
+                         ["hud.programs.t3code.menu.layout", "hud.programs.t3code.menu.remove",
+                          "hud.programs.t3code.menu.start", "menu.button.move"])  # Layout: unlocked only (docks.py).
         self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
         self.assertEqual(self._entries(model, "hud.programs"),
                          ["menu.dock.show_as", "menu.dock.opacity", "menu.dock.click_through"])  # No Reset.
@@ -1321,7 +1322,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
         not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
                      if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 5)  # Settings, Stack monitor (REQ-0031, REQ-0033), Services and Cameras are built.
+        self.assertEqual(len(not_built), 4)  # Settings, Stack monitor (REQ-0031, REQ-0033), Services, Layout (REQ-0027) and Cameras are built.
         for button in not_built:
             self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 

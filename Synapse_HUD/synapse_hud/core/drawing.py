@@ -113,7 +113,8 @@ def model(store, root_id, view=None, theme=None):
         f = n["fields"]
         icons.add(f.get("icon"))
         icons.update((s or {}).get("icon") for s in (f.get("states") or {}).values())
-        icons.update((a or {}).get("icon") for a in (f.get("acts") or []))  # A service list's controls.
+        acts = f.get("acts")  # A service, camera or camera window list's controls; a layout list's is a map, no icons.
+        icons.update(a.get("icon") for a in (acts if isinstance(acts, list) else []) if isinstance(a, dict))
     for m in menus.values():
         icons.update(e.get("icon") for s in m["sections"] for e in s["entries"])
     for style in out_styles.values():
@@ -145,6 +146,20 @@ def model(store, root_id, view=None, theme=None):
             if drawable is not None:
                 out["assets"][icon_id] = drawable
         out["settings"] = page
+    lists = [n for n in drawn.values() if n["kind"] == "layout_list"]
+    if lists:  # The Layout panel: its groups from the layouts store, its line controls' icons with the rest.
+        from . import layouts
+        node = lists[0]
+        data = layouts.shown(layouts.page(store, node["fields"]["words"]))
+        notice = ((view or {}).get("notice") or {}).get("text")
+        if notice:
+            data["notice"] = notice
+        out["layouts"] = data
+        for icon_id in (styles.get("layout_list", {}).get("options") or {}).get("icons", {}).values():
+            if icon_id not in out["assets"]:
+                drawable = asset(store, icon_id)
+                if drawable is not None:
+                    out["assets"][icon_id] = drawable
     monitors = [n for n in drawn.values() if n["kind"] == "monitor_view"]
     if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
         out["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
@@ -232,6 +247,11 @@ def menu(store, tree, node_id, view=None):
             v = item["value"]
             if f["entry_type"] == "slider" and isinstance(v, (int, float)) and not isinstance(v, bool):
                 item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
+        elif "marks" in f:  # Run by a behaviour with an option: the option its setting holds is the one shown.
+            item["value"] = _at(values, f["marks"])
+            if f["entry_type"] == "picker":  # A picker's line says it in words (Layout  Off ›).
+                item["value"] = next((o["label"] for o in f.get("options") or [] if o["id"] == item["value"]),
+                                     item["value"])
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
         if "picks" in f:
