@@ -1,0 +1,23 @@
+{
+  "id": "hud.programs.t3code.layout",
+  "parent_id": "hud.programs.t3code",
+  "kind": "behaviour",
+  "label": "Layout",
+  "description": "Keeps T3 Code's Layout: off, or the layout in use now when it starts or once it is in front.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.program",
+    "inputs": {
+      "target": {
+        "$subject": "id"
+      },
+      "when": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

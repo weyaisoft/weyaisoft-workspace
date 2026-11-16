@@ -1,0 +1,21 @@
+{
+  "id": "hud.layout.list.set_theme",
+  "parent_id": "hud.layout.list",
+  "kind": "behaviour",
+  "label": "Use the theme in use",
+  "description": "Gives the layout on the line clicked the theme in use now.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.theme",
+    "inputs": {
+      "layout": {
+        "$choice": "id"
+      },
+      "mode": "set"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

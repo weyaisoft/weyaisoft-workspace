@@ -1,0 +1,21 @@
+{
+  "id": "hud.layout.list.keep_theme",
+  "parent_id": "hud.layout.list",
+  "kind": "behaviour",
+  "label": "Keep current theme",
+  "description": "Takes the theme off the layout on the line clicked, so it keeps the current theme.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.theme",
+    "inputs": {
+      "layout": {
+        "$choice": "id"
+      },
+      "mode": "keep"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
