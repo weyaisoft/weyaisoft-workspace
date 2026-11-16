@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 168,
+  "revision": 177,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -49918,10 +49918,10 @@
     },
     {
       "id": "IMP-0122",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 20: rotating EVO_AUTH_SECOND_FACTOR_KEY: the previous key, backup codes sealed, routes that open under either key, the changed answer, the reseal in core, the server command and the Convex action, and the guides",
-      "description": "Builds ARC-0144, ARC-0145, ARC-0146 and the changes review 20 makes to ARC-0111, ARC-0112, ARC-0114, ARC-0115, ARC-0117, ARC-0119, ARC-0120, ARC-0031, ARC-0023, ARC-0067 and ARC-0015, for REQ-0210 to REQ-0215, REQ-0179 and REQ-0182 (review 20 sections 1 to 7 as section 10 corrects them, rulings 1 to 4, Q1 to Q11, A and B). ARC-0111, ARC-0114 and ARC-0115 are written by records pass 40, so the task builds what they now say. No screens: there is no mockup and no screenshot check. Built so: the setting (REQ-0210, ARC-0111): EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS in ENV_VARIABLES (roles auth, secret, not required) and commented out in the env template, with the generated reference regenerated; fromEnv reads it as secondFactorPreviousKey() and refuses it malformed or equal to EVO_AUTH_SECRET or EVO_AUTH_PASSWORD_PEPPER, naming the variable and never a value, and accepts it equal to the current key; createAuth derives the second AES key from it only while secondFactor.enabled is on; evo-auth check and evo-auth-server check warn while it is set. Backup codes (REQ-0182, ARC-0114): each entry of backupCodeHashes is seal(key, \"evo-auth backup code\", base64url(SHA-256(normalised code))), exactly 95 base64url characters, checked by one shared pattern that replaces requireHash and requireHashes for backup codes in packages/core/src/storage/flows/second-factor.ts and HASH_43 for them in packages/core/src/storage/flows/signin-challenge.ts; deriveBackupCodeKey and its label are retired in packages/core/src/crypto/keys.ts; no table and no field type changes, so SQLite's schema version stays 9. Storage on the in-memory, Convex and SQLite adapters (ARC-0115): readSecondFactor returns the sealed codes; acceptTotpStep, consumeBackupCode and confirmSecondFactor take the matched stored text and the reseal or the current-key seal as section 10 gives them and answer changed when that text is no longer stored; two new operations, resealSecondFactor and a page read over secondFactors rows; the contract suite in packages/core/src/testing/contract.ts, the component's validators (packages/convex/src/component/validators.ts) and mutations (mutations.ts), and the Convex storage adapter follow. Routes (REQ-0211, ARC-0144, ARC-0117, ARC-0119, ARC-0120): packages/core/src/selfservice/second-step.ts, second-factor.ts and second-factor-reverify.ts open every value with both keys first, answer 503 only for the value checked, log second_factor.key_unusable, build the reseal, and retry once on changed; the pipeline's second step and the Convex component's completeSignInChallenge pass changed back. The reseal (REQ-0212, ARC-0145): resealSecondFactors in core, evo-auth-server second-factor reseal in packages/server/src/cli, and createSecondFactorReseal with its component query and mutation in packages/convex, with the export fixtures and with the action's page size and time budget measured as ARC-0145 sets out (10,000 seeded rows on the local Convex backend; the figures and the measurement go in the hand-over for the lead to record in ARC-0145). The guides (REQ-0210): docs/rotating-secrets.md, docs/security-model.md, docs/second-factor.md and docs/command-line.md as REQ-0210 lists them; docs/reference regenerated. The example apps: examples/tanstack-server runs the rotation in the browser case, and examples/tanstack-convex exports the action beside its email job so the guide's snippet is checked. Depends on: IMP-0119, which takes SQLite's schema to version 9 (this task changes no table). It can be built beside IMP-0120 and IMP-0121: the second-step handoff is a file both this task and IMP-0120 change (point 7 of username step 2 sends the username flag through it), so whichever merges second reruns the second-step tests (packages/core/test/handler/second-step.test.ts and the folders below) on the merged result. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-server/**, examples/tanstack-convex/**, docs/rotating-secrets.md, docs/security-model.md, docs/second-factor.md, docs/command-line.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/second-factor test/crypto test/secrets test/config test/storage test/handler test/reverify test/selfservice test/cli test/cli-check test/public-config test/admin test/audit; pnpm test:convex test/component/contract.test.ts test/component/schema.test.ts test/component/component.test.ts test/client/routes.test.ts test/client/server-api.test.ts test/client/boundary.test.ts; pnpm test:server test/storage test/cli. These include runStorageContract once on each of the three adapters (core's in-memory adapter in test/storage, the Convex component in test/component/contract.test.ts and SQLite in the server's test/storage), which run because this changes three storage operations and adds two, and the command's tests (packages/server/test/cli) and the action's (packages/convex/test/component). Its one new browser spec file, tests/acceptance/app/server-second-factor-rotation.spec.ts, and the two existing second-factor spec files rerun once beside it, tests/acceptance/app/second-factor.spec.ts and tests/acceptance/app/server-second-factor.spec.ts, pass in Chromium, Firefox and WebKit (pnpm exec playwright test tests/acceptance/app/server-second-factor-rotation.spec.ts tests/acceptance/app/second-factor.spec.ts tests/acceptance/app/server-second-factor.spec.ts; review 20 section 11 R8: this task changes how every authenticator and backup code is checked on both stacks, and tests/acceptance/app/second-factor-shots.spec.ts is not rerun because no screen changes), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC: rotate the key in examples/tanstack-server, sign in with an authenticator code, then a backup code, run the reseal until it reports 0 and 0, drop the previous key, and sign in again. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it changes how backup codes are stored, how every second-step and reverification route opens secrets, and a key operators replace; the reviewers are pointed at what holds the author's confidence down: the signature changes through every second-step proof and the Convex validators, the compare-and-set on Convex and SQLite against the existing backup-code consume operation, and the Convex action's wiring and time budget. Tests it writes: TST-0224, TST-0225, TST-0226, TST-0227, TST-0228.",
+      "description": "Builds ARC-0144, ARC-0145, ARC-0146 and the changes review 20 makes to ARC-0111, ARC-0112, ARC-0114, ARC-0115, ARC-0117, ARC-0119, ARC-0120, ARC-0031, ARC-0023, ARC-0067 and ARC-0015, for REQ-0210 to REQ-0215, REQ-0179 and REQ-0182 (review 20 sections 1 to 7 as section 10 corrects them, rulings 1 to 4, Q1 to Q11, A and B). ARC-0111, ARC-0114 and ARC-0115 are written by records pass 40, so the task builds what they now say. No screens: there is no mockup and no screenshot check. Built so: the setting (REQ-0210, ARC-0111): EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS in ENV_VARIABLES (roles auth, secret, not required) and commented out in the env template, with the generated reference regenerated; fromEnv reads it as secondFactorPreviousKey() and refuses it malformed or equal to EVO_AUTH_SECRET or EVO_AUTH_PASSWORD_PEPPER, naming the variable and never a value, and accepts it equal to the current key; createAuth derives the second AES key from it only while secondFactor.enabled is on; evo-auth check and evo-auth-server check warn while it is set. Backup codes (REQ-0182, ARC-0114): each entry of backupCodeHashes is seal(key, \"evo-auth backup code\", base64url(SHA-256(normalised code))), exactly 95 base64url characters, checked by one shared pattern that replaces requireHash and requireHashes for backup codes in packages/core/src/storage/flows/second-factor.ts and HASH_43 for them in packages/core/src/storage/flows/signin-challenge.ts; deriveBackupCodeKey and its label are retired in packages/core/src/crypto/keys.ts; no table and no field type changes, so SQLite's schema version stays 9. Storage on the in-memory, Convex and SQLite adapters (ARC-0115): readSecondFactor returns the sealed codes; acceptTotpStep, consumeBackupCode and confirmSecondFactor take the matched stored text and the reseal or the current-key seal as section 10 gives them and answer changed when that text is no longer stored; two new operations, resealSecondFactor and a page read over secondFactors rows; the contract suite in packages/core/src/testing/contract.ts, the component's validators (packages/convex/src/component/validators.ts) and mutations (mutations.ts), and the Convex storage adapter follow. Routes (REQ-0211, ARC-0144, ARC-0117, ARC-0119, ARC-0120): packages/core/src/selfservice/second-step.ts, second-factor.ts and second-factor-reverify.ts open every value with both keys first, answer 503 only for the value checked, log second_factor.key_unusable, build the reseal, and retry once on changed; the pipeline's second step and the Convex component's completeSignInChallenge pass changed back. The reseal (REQ-0212, ARC-0145): resealSecondFactors in core, evo-auth-server second-factor reseal in packages/server/src/cli, and createSecondFactorReseal with its component query and mutation in packages/convex, with the export fixtures and with the action's page size and time budget measured as ARC-0145 sets out (10,000 seeded rows on the local Convex backend; the figures and the measurement go in the hand-over for the lead to record in ARC-0145). The guides (REQ-0210): docs/rotating-secrets.md, docs/security-model.md, docs/second-factor.md and docs/command-line.md as REQ-0210 lists them, the optional EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS row in docs/convex.md's and docs/server.md's environment tables and the reseal action's snippet in docs/convex.md (review 20 section 12 C1, added in the review); docs/reference regenerated. The reseal command's old-format line (section 12 B7) is added in the review too. The example apps: examples/tanstack-server runs the rotation in the browser case, and examples/tanstack-convex exports the action beside its email job so the guide's snippet is checked. Depends on: IMP-0119, which takes SQLite's schema to version 9 (this task changes no table). It can be built beside IMP-0120 and IMP-0121: the second-step handoff is a file both this task and IMP-0120 change (point 7 of username step 2 sends the username flag through it), so whichever merges second reruns the second-step tests (packages/core/test/handler/second-step.test.ts and the folders below) on the merged result. Paths it may change: packages/core/src/** except src/providers/** and src/hub/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/server/src/storage/**, packages/server/src/server/**, packages/server/src/cli/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-server/**, examples/tanstack-convex/**, docs/rotating-secrets.md, docs/security-model.md, docs/second-factor.md, docs/command-line.md, docs/convex.md, docs/server.md, docs/reference/**, CHANGELOG.md, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/second-factor test/crypto test/secrets test/config test/storage test/handler test/reverify test/selfservice test/cli test/cli-check test/public-config test/admin test/audit; pnpm test:convex test/component/contract.test.ts test/component/second-factor-reseal.test.ts test/component/schema.test.ts test/component/component.test.ts test/client/routes.test.ts test/client/server-api.test.ts test/client/boundary.test.ts; pnpm test:server test/storage test/cli. These include runStorageContract once on each of the three adapters (core's in-memory adapter in test/storage, the Convex component in test/component/contract.test.ts and SQLite in the server's test/storage), which run because this changes three storage operations and adds two, and the command's tests (packages/server/test/cli) and the action's (packages/convex/test/component). Its one new browser spec file, tests/acceptance/app/server-second-factor-rotation.spec.ts, and the two existing second-factor spec files rerun once beside it, tests/acceptance/app/second-factor.spec.ts and tests/acceptance/app/server-second-factor.spec.ts, pass in Chromium, Firefox and WebKit (pnpm exec playwright test tests/acceptance/app/server-second-factor-rotation.spec.ts tests/acceptance/app/second-factor.spec.ts tests/acceptance/app/server-second-factor.spec.ts; review 20 section 11 R8: this task changes how every authenticator and backup code is checked on both stacks, and tests/acceptance/app/second-factor-shots.spec.ts is not rerun because no screen changes), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC: rotate the key in examples/tanstack-server, sign in with an authenticator code, then a backup code, run the reseal until it reports 0 and 0, drop the previous key, and sign in again. After pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it changes how backup codes are stored, how every second-step and reverification route opens secrets, and a key operators replace. What holds the author's confidence down, for the builder: the signature changes through every second-step proof and the Convex validators, the compare-and-set on Convex and SQLite against the existing backup-code consume operation, and the Convex action's wiring and time budget. Tests it writes: TST-0224, TST-0225, TST-0226, TST-0227, TST-0228.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -50009,20 +50009,20 @@
         {
           "id": "REQ-0210",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0210 r1: the previous key, the operator's steps and the guides this task builds."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0211",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0211 r2: the same R2 sentence for a backup code that matches none of the opened codes."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0212",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0212 r1: the reseal this task builds."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0213",
@@ -50057,14 +50057,14 @@
         {
           "id": "ARC-0144",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0144 r2: a backup code that matches none of the opened codes is sent as matchedSealedCode: null and counts through the wrong-code path (review 20 section 11 R2)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0145",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0145 r2: a retry on changed re-reads only the changed row (R5), the action's argument is { after } (R6) and its page size and time budget are measured (R9)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0146",
@@ -50154,15 +50154,19 @@
         {
           "revision": 2,
           "summary": "Records pass 41 (review 20 section 11, the spec author's confirmation of the readings of records pass 40, DEC-0001): R8: two existing second-factor browser spec files are rerun once beside the new one; R9: the page size and time budget of the Convex action are measured by the task."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 42: review 20 section 12, the author's rulings on the build of key rotation (IMP-0122)."
         }
       ]
     },
     {
       "id": "TST-0224",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "Routes with two keys: the open order, each route's three cases, a 503 that depends only on the value checked and counts nothing, the log line, and the retry once on changed",
-      "description": "Review 20 section 3 and section 7 as section 10 replaces them, with Q2, Q5, Q7, Q8 and Q9 (REQ-0211, REQ-0213, ARC-0144). Unit tests of the sign-in second step, confirming identity by a code and the confirm route, with a test second-factor key and a test previous key. The open order: a value sealed under the current key opens, one under the previous key opens, one under neither does not. Each route's three cases: a value under the current key behaves as today; one under the previous key has its code checked as today and, on success, the row is resealed under the current key; one under neither answers 503 unavailable, logs second_factor.key_unusable with the reason unavailable, writes no audit event and counts no attempt in the challenge or any bucket. A 503 depends only on the value checked against: a backup code answers 503 when any one of the row's codes opens under neither key and an authenticator code does not, and a pending secret that will not open only stops the reseal. The log line carries no value and no user id. A reseal dropped because the three fields changed does not block the step. changed is answered by the three storage operations without counting an attempt, and the route reads again, opens again, matches again and retries once: a second changed answers 503 with nothing counted; a replacement confirmed in between still refuses the old authenticator's code on the retry, as a wrong attempt; a backup code used in another tab is wrong on the retry. Each backup code is sealed separately and every one is compared whatever matches. A first set-up begun before the key change, and a replacement sealed under the previous key, confirm under the current key. Written by IMP-0122 in packages/core/test/handler/second-factor-key-rotation.test.ts and where the existing cases change in packages/core/test/handler/second-step.test.ts, second-factor.test.ts and second-factor-reverify.test.ts, run by pnpm test:core test/handler test/second-factor test/selfservice test/reverify with --bail 1.",
+      "description": "Review 20 section 3 and section 7 as section 10 replaces them, with Q2, Q5, Q7, Q8 and Q9 (REQ-0211, REQ-0213, ARC-0144). Unit tests of the sign-in second step, confirming identity by a code and the confirm route, with a test second-factor key and a test previous key. The open order: a value sealed under the current key opens, one under the previous key opens, one under neither does not. Each route's three cases: a value under the current key behaves as today; one under the previous key has its code checked as today and, on success, the row is resealed under the current key; one under neither answers 503 unavailable, logs second_factor.key_unusable with the reason unavailable, writes no audit event and counts no attempt in the challenge or any bucket. A 503 depends only on the value checked against: a backup code answers 503 when any one of the row's codes opens under neither key and an authenticator code does not, and a pending secret that will not open only stops the reseal. The log line carries no value and no user id. A reseal dropped because the three fields changed does not block the step. changed is answered by the three storage operations without counting an attempt, and the route reads again, opens again, matches again and retries once: a second changed answers 503 with nothing counted; a replacement confirmed in between still refuses the old authenticator's code on the retry, as a wrong attempt; a backup code used in another tab is wrong on the retry. Each backup code is sealed separately and every one is compared whatever matches. A first set-up begun before the key change, and a replacement sealed under the previous key, confirm under the current key. Written by IMP-0122 in packages/core/test/handler/second-factor-key-rotation.test.ts and where the existing cases change in packages/core/test/handler/second-step.test.ts, second-factor.test.ts and second-factor-reverify.test.ts, run by pnpm test:core test/handler test/second-factor test/selfservice test/reverify with --bail 1. Added by review 20 section 12 A1 and A2: a second changed logs second_factor.changed_twice with the reason unavailable and no user id before the 503; a second first-confirm on an already confirmed row answers refused, and a double confirm of a replacement answers changed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -50250,8 +50254,8 @@
         {
           "id": "REQ-0211",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0211 r2: the same R2 sentence for a backup code that matches none of the opened codes."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0213",
@@ -50262,8 +50266,8 @@
         {
           "id": "IMP-0122",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0122 r2: its done-when reruns two existing second-factor browser spec files (review 20 section 11 R8) and it measures the Convex action's page size (R9)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
@@ -50271,6 +50275,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md section 3 and section 7 as replaced and section 10 (Q2, Q5, Q7, Q8 and Q9) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 42: review 20 section 12, the author's rulings on the build of key rotation (IMP-0122)."
         }
       ]
     },
@@ -50367,8 +50375,8 @@
         {
           "id": "REQ-0211",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0211 r2: the same R2 sentence for a backup code that matches none of the opened codes."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0182",
@@ -50379,8 +50387,8 @@
         {
           "id": "IMP-0122",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0122 r2: its done-when reruns two existing second-factor browser spec files (review 20 section 11 R8) and it measures the Convex action's page size (R9)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
@@ -50484,14 +50492,14 @@
         {
           "id": "REQ-0210",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0210 r1: the previous key's setting and the checks' warning."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "IMP-0122",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0122 r2: its done-when reruns two existing second-factor browser spec files (review 20 section 11 R8) and it measures the Convex action's page size (R9)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
@@ -50504,10 +50512,10 @@
     },
     {
       "id": "TST-0227",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "The reseal: core's resealSecondFactors, the server's second-factor reseal command and the Convex action: counts, paging, exit codes, the K list and the refusal",
-      "description": "Review 20 sections 4 and 7 as section 10 replaces them, with Q3 (REQ-0212, ARC-0145). Core: over several pages, a row under the previous key is resealed and counted, a row under the current key is left alone, a row with one value under neither key is not resealed and its user id is in neither, a changed answer is retried once and a second changed leaves the row in stillPrevious, next is null after the last page, both keys are read whatever secondFactor.enabled says, and it refuses without the previous key, naming EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS. The command, on a real SQLite file: it prints the three count lines and the user ids counted in K, exits 0 when M and K are both 0, exits non-zero when M is above 0 and when K is above 0, says the K rows were sealed under a third, older key and must be removed with users second-factor remove and names user ids only, and refuses without the previous key. The Convex action, on the component's test harness: the same counts, next paging until null, sealing only in the action and never in a mutation (the component query and mutation receive and return sealed text only), and the same refusal. Written by IMP-0122 in packages/core/test/second-factor/reseal.test.ts, packages/server/test/cli/second-factor-reseal.test.ts and packages/convex/test/component/second-factor-reseal.test.ts, run by pnpm test:core test/second-factor, pnpm test:server test/cli and pnpm test:convex test/component/component.test.ts test/client/boundary.test.ts with --bail 1.",
+      "description": "Review 20 sections 4 and 7 as section 10 replaces them, with Q3 (REQ-0212, ARC-0145). Core: over several pages, a row under the previous key is resealed and counted, a row under the current key is left alone, a row with one value under neither key is not resealed and its user id is in neither, a changed answer is retried once and a second changed leaves the row in stillPrevious, next is null after the last page, both keys are read whatever secondFactor.enabled says, and it refuses without the previous key, naming EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS. The command, on a real SQLite file: it prints the three count lines and the user ids counted in K, exits 0 when M and K are both 0, exits non-zero when M is above 0 and when K is above 0, says the K rows were sealed under a third, older key and must be removed with users second-factor remove and names user ids only, and refuses without the previous key. The Convex action, on the component's test harness: the same counts, next paging until null, sealing only in the action and never in a mutation (the component query and mutation receive and return sealed text only), and the same refusal. Written by IMP-0122 in packages/core/test/second-factor/reseal.test.ts, packages/server/test/cli/second-factor-reseal.test.ts and packages/convex/test/component/second-factor-reseal.test.ts, run by pnpm test:core test/second-factor, pnpm test:server test/cli and pnpm test:convex test/component/second-factor-reseal.test.ts test/component/component.test.ts test/client/boundary.test.ts (review 20 section 12 C2) with --bail 1. Added by review 20 section 12 A5, A6, B1 and B7: stop() turning true between pages returns that page's counts and next; a row that changes and then opens under neither key is listed once; a tied row read twice after its cursor row was deleted is counted and listed once, across the command's whole loop and within one call of the action; the command prints \"Backup codes in the old format: N (the person makes new codes, or the factor is removed)\" for backup codes stored as 43-character HMACs.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -50595,14 +50603,14 @@
         {
           "id": "REQ-0212",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0212 r1: the reseal this test checks."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "IMP-0122",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0122 r2: its done-when reruns two existing second-factor browser spec files (review 20 section 11 R8) and it measures the Convex action's page size (R9)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
@@ -50610,6 +50618,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md sections 4 and 7 as replaced and section 10 (Q3) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 42: review 20 section 12, the author's rulings on the build of key rotation (IMP-0122)."
         }
       ]
     },
@@ -50706,26 +50718,26 @@
         {
           "id": "REQ-0210",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0210 r1: the operator's steps this case runs."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0211",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0211 r2: the same R2 sentence for a backup code that matches none of the opened codes."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0212",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0212 r1: the reseal this case runs to 0 and 0."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         },
         {
           "id": "IMP-0122",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0122 r2: its done-when reruns two existing second-factor browser spec files (review 20 section 11 R8) and it measures the Convex action's page size (R9)."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 20 section 12: the second log line, the reseal's as-built rulings, the guides' rows and TST-0227's run line); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
