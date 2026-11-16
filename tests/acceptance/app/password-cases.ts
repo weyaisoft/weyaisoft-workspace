@@ -9,7 +9,7 @@
 import type { BrowserContext, BrowserContextOptions, Page, TestType } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { clickWhenHydrated, settle } from "./fixtures.js";
-import { PASSWORD_REFUSED, accountMenuOf, emailOf, hasSession, nameOf, readMailbox, signInField } from "./email-fixtures.js";
+import { USERNAME_REFUSED, accountMenuOf, emailOf, hasSession, nameOf, readMailbox, signInField } from "./email-fixtures.js";
 
 interface Fixtures {
   readonly page: Page;
@@ -114,7 +114,7 @@ export function passwordCases(test: AnyTest, label: string): void {
       await toPasswordStep(page, address);
       await page.getByLabel("Password", { exact: true }).fill(passwordOf("wrong", browserName));
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await expect(page.getByRole("alert")).toContainText(PASSWORD_REFUSED);
+      await expect(page.getByRole("alert")).toHaveText(USERNAME_REFUSED);
 
       await signInWithPassword(page, address, password);
       expect(await hasSession(page)).toBe(true);
@@ -151,7 +151,7 @@ export function passwordCases(test: AnyTest, label: string): void {
       await toPasswordStep(page, address);
       await page.getByLabel("Password", { exact: true }).fill(first);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
-      await expect(page.getByRole("alert")).toContainText(PASSWORD_REFUSED);
+      await expect(page.getByRole("alert")).toHaveText(USERNAME_REFUSED);
       await signInWithPassword(page, address, second);
       await other.close();
     });

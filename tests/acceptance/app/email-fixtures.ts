@@ -29,10 +29,10 @@ export function signInField(page: Page): Locator {
 }
 
 /**
- * The password step's refusal: the address's own line, or while usernames are on the one line for a name and an address
- * alike (review 18 section 7).
+ * The one refusal for a username, an address or a password (review 18 section 7). Both examples have usernames on, so
+ * the password step refuses an address with it too, and the cases assert it exactly (review 18 section 14 point D6).
  */
-export const PASSWORD_REFUSED = /That email address and password didn't work\.|That username, email address or password isn't right\./;
+export const USERNAME_REFUSED = "That username, email address or password isn't right.";
 
 /**
  * Opens the sign-in page, types the address, presses Continue and waits for the step after it. Both examples sign in

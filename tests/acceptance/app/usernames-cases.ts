@@ -7,7 +7,7 @@
 import type { BrowserContext, BrowserContextOptions, Locator, Page, TestType } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { clickWhenHydrated, settle } from "./fixtures.js";
-import { accountMenuOf, emailOf, hasSession, nameOf, signInField } from "./email-fixtures.js";
+import { USERNAME_REFUSED, accountMenuOf, emailOf, hasSession, nameOf, signInField } from "./email-fixtures.js";
 import { passwordOf, signInWithPassword, signOut, signUp } from "./password-cases.js";
 
 interface Fixtures {
@@ -21,8 +21,7 @@ interface Fixtures {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyTest = TestType<any, any>;
 
-/** The one refusal for a username, an address or a password (review 18 section 7). */
-export const USERNAME_REFUSED = "That username, email address or password isn't right.";
+export { USERNAME_REFUSED };
 
 /** A username for one case: letters, a dot and the engine, so no engine meets another's name. */
 export const usernameOf = (step: string, engine: string): string => `${step}.${engine}`;
