@@ -14,7 +14,8 @@ tools, providers, principals, renders and comments are nodes too, so adding to t
   record is added when new and updated when it changed and the owner has not changed it since. One he has changed takes
   the shipped change key by key (_merge, through fields and settings): a key he never changed takes the new shipped
   value, a key the seed adds is added, a key the seed drops goes, and a key he changed keeps his value; a dock's
-  placement is one unit (his whole if he changed any of it, else the shipped one). One he
+  placement is one unit (his whole if he changed any of it, else the shipped one). A merge its kind refuses leaves
+  his record as it was and is named in the report's kept_whole (and host.log); the load carries on. One he
   deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing. Each
   row keeps the shipped record it was last loaded from (seed_body) and its hash (seed_hash). Copies of a shipped
   template (a dock fill's program buttons) follow a change to it the same way (_upgrade_copies).
@@ -146,13 +147,14 @@ def _merge(mine, old, new, path=()):
     return out
 
 
-def _upgrade_copies(db, records, was, added, now):
+def _upgrade_copies(db, records, was, added, now, undo):
     """Copies of a shipped template (tree.create_from_template, then "{name}" filled with the copy's label: a dock
     fill's program buttons) follow a change to the template as a shipped record does. In each copied node, its label,
     description, order, permissions, fields and settings take the template's change key by key (_merge): a key the
     copy still has as the template made it takes the template's new value; one the owner changed keeps his. A node added
     to the template is added to each copy. A copy is a node no seed loaded whose subtree has, at the same places and
-    of the same kinds, every node the template had before this load. Returns the copied nodes changed or added."""
+    of the same kinds, every node the template had before this load. Returns the copied nodes changed or added; each
+    changed one's row as it was goes in undo (load_seed puts it back if the merge fails its kind)."""
     from .tree import _repoint  # As create_from_template points a copy's references at the copy's own nodes.
 
     def root_of(node_id):
@@ -203,6 +205,7 @@ def _upgrade_copies(db, records, was, added, now):
                                    'revision = revision + 1, updated = ? WHERE id = ?',
                                    (rec["label"], rec["description"], rec["order"],
                                     dumps({k: rec[k] for k in BODY}), now, ids[n]))
+                        undo.setdefault(ids[n], dict(row))
                         out.append(ids[n])
             for n in sorted((n for n in nodes if n in added), key=lambda n: n.count(".")):  # Parents first.
                 parent = ids.get(records[n]["parent_id"])
@@ -478,7 +481,8 @@ class Store:
         errors = seed_errors(records.values())
         if errors:
             raise RecordInvalid(errors)
-        report = {"added": [], "updated": [], "merged": [], "kept": [], "unchanged": [], "removed": [], "copies": []}
+        report = {"added": [], "updated": [], "merged": [], "kept": [], "unchanged": [], "removed": [], "copies": [],
+                  "kept_whole": {}}
         with self.lock:
             with self.tx() as db:
                 self._fill_seed_bodies(db, records)
@@ -488,6 +492,7 @@ class Store:
                 removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
                 now, was = time.time(), {}  # was: each updated record as it stood before (copies follow it).
                 after = dict(records)  # Each record as it now stands where a merge kept the owner's keys.
+                undo = {}  # Each merged row as it was, put back whole if the merge fails its kind.
                 for node_id, rec in records.items():
                     shipped = content_hash(rec)
                     row = db.execute("SELECT * FROM nodes WHERE id = ?", (node_id,)).fetchone()
@@ -517,15 +522,33 @@ class Store:
                                 {k: rec[k] for k in keys})})
                             outcome = "kept" if content_hash(out) == content_hash(mine) else "merged"
                             after[node_id] = out
+                            if outcome == "merged":
+                                undo[node_id] = dict(row)
                         db.execute('UPDATE nodes SET parent_id = ?, kind = ?, label = ?, description = ?, '
                                    '"order" = ?, owner = ?, lifetime = ?, body = ?, revision = revision + ?, '
                                    'seed_hash = ?, seed_body = ?, updated = ? WHERE id = ?',
                                    (*_columns(out), int(outcome != "kept"), shipped, dumps(rec), now, node_id))
                         report[outcome].append(node_id)
                 report["removed"] = self._drop_unshipped(db, records)
-                report["copies"] = _upgrade_copies(db, after, was, set(report["added"]), now)
-                kinds = self._load_kinds(db)
-                errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
+                report["copies"] = _upgrade_copies(db, after, was, set(report["added"]), now, undo)
+                while True:
+                    kinds = self._load_kinds(db)
+                    errors = kinds.check_all([_row_record(r) for r in db.execute("SELECT * FROM nodes")])
+                    # A merged record its kind refuses (the owner's keys and the seed's together break a rule neither
+                    # broke alone) goes back to his record as it was, untouched, and is named; the load carries on.
+                    bad = {i: [e for e in errors if e.startswith(f"{i}: ")] for i in undo}
+                    bad = {i: e for i, e in bad.items() if e}
+                    if not bad:
+                        break
+                    for node_id, why in bad.items():
+                        row = undo.pop(node_id)
+                        cols = [c for c in row if c != "id"]
+                        sets = ", ".join('"' + c + '" = ?' for c in cols)
+                        db.execute(f"UPDATE nodes SET {sets} WHERE id = ?", (*(row[c] for c in cols), node_id))
+                        for key in ("merged", "copies"):
+                            if node_id in report[key]:
+                                report[key].remove(node_id)
+                        report["kept_whole"][node_id] = why
                 if errors:
                     raise RecordInvalid(errors)
                 db.execute("INSERT INTO meta (key, value) VALUES ('seed_digest', ?) "

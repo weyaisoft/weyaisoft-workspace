@@ -293,6 +293,29 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual((vars_["d-icon-scale"], vars_["d-gap"]), (0.6, "9px"))
         self.assertEqual(self.store.check(), [])
 
+    def test_a_merge_its_kind_refuses_keeps_his_record_and_the_load_carries_on(self):
+        """Review L2: the owner pointed Reset at another behaviour; the seed then turned Reset into a setting entry.
+        Merged, his behaviour and the shipped setting both stand, which a menu entry's schema refuses (one or the
+        other), and load_seed raised so the HUD would not start. His record stays as it was and is named."""
+        mine = self.store.get("menu.dock.reset")
+        his = {**mine["fields"], "behaviour": "behaviour.remove_node"}
+        self.store.update("menu.dock.reset", {"fields": his}, mine["revision"])
+
+        def new(rec):
+            if rec["id"] == "menu.dock.reset":
+                fields = {k: v for k, v in rec["fields"].items() if k != "behaviour"}
+                return {**rec, "fields": {**fields, "entry_type": "toggle", "setting": "frame.click_through"}}
+            if rec["id"] == "style.dock":  # A merge elsewhere in the same load still goes in.
+                rec["fields"]["vars"]["d-icon-scale"] = 0.6
+                return rec
+        report = self.store.load_seed(self._seed_copy("new", new))
+        self.assertEqual(list(report["kept_whole"]), ["menu.dock.reset"])
+        self.assertTrue(report["kept_whole"]["menu.dock.reset"])  # Why, for the host log.
+        self.assertNotIn("menu.dock.reset", report["merged"])
+        self.assertEqual(self.store.get("menu.dock.reset")["fields"], his)
+        self.assertEqual(self.store.get("style.dock")["fields"]["vars"]["d-icon-scale"], 0.6)
+        self.assertEqual(self.store.check(), [])
+
     def test_new_kind_is_only_a_new_record(self):
         gauge = json.loads(json.dumps(self.store.kind("status")))
         gauge.update(id="kind.gauge", label="gauge", description="A dial showing a value between limits.")
