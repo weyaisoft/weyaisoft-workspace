@@ -20,34 +20,17 @@
 // The development server allows inline styles as well, and nothing else: Vite's dev client injects <style> elements
 // that arrive without the nonce. What decides it is import.meta.hot, which Vite defines only in a module its
 // development server compiles: every build compiles this module without it, and vite preview serves that build
-// unchanged.
+// unchanged. The policy text itself is core's pagePolicy; this module says which switches this app turns on. In
+// development the policy also lets the page open Vite's live-reload socket (review 22 section 8 D5).
 
-/** 16 random bytes from Web Crypto, base64-encoded: a fresh nonce for one response. */
-export function createNonce(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return btoa(String.fromCharCode(...bytes));
-}
+import { createNonce, pagePolicy } from "@evo-auth/core";
 
-function productionPolicy(nonce: string): string {
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
-    "style-src 'self'",
-    "img-src 'self' https: data:",
-    "connect-src 'self'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join("; ");
-}
+export { createNonce };
 
-/** The development server's policy: the production one, plus the inline styles Vite's dev client injects. */
-function developmentPolicy(nonce: string): string {
-  return productionPolicy(nonce).replace("style-src 'self'", "style-src 'self' 'unsafe-inline'");
-}
+// Vite's live-reload socket in development, which connect-src 'self' alone blocked (review 22 section 8 D5).
+const HMR_SOCKET = "ws://localhost:24678";
 
 /** The Content-Security-Policy header value for a response whose inline scripts carry nonce. */
 export function contentSecurityPolicy(nonce: string): string {
-  return import.meta.hot ? developmentPolicy(nonce) : productionPolicy(nonce);
+  return import.meta.hot ? pagePolicy(nonce, { inlineStyles: true, connectSrc: [HMR_SOCKET] }) : pagePolicy(nonce);
 }

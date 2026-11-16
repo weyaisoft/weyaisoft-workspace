@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: MIT
-// The loop-guard marker's removal from a query, shared by the server entry (requireAuth's redirect= value) and the
-// client entry (AuthRefresh's strip of the address bar). The same removal core's handshake and the React provider make:
-// every parameter whose decoded name is the marker's goes, whatever its value, and every other piece is kept exactly as
-// written and in order.
+// The loop-guard marker's removal from a query, for AuthRefresh's strip of the address bar. The same removal core's
+// handshake and the React provider make: every parameter whose decoded name is the marker's goes, whatever its value, and
+// every other piece is kept exactly as written and in order. (The sign-in redirect's removal is core's signInLocation.)
 
 /** One query name decoded as a form component; null when its percent-encoding is broken. */
 function decodeComponent(text: string): string | null {
