@@ -55,6 +55,14 @@
       "files": [
         "scripts/workspace_sync.py"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "Every agent that needs a VM makes one from the stock image and installs Node, pnpm, the browsers and the repository's dependencies again before its real work starts; the hidden-tab check on 16 Nov 2026 spent about six minutes of its run on that.",
+      "fix": "Keep one prepared base VM for this repository (Node and pnpm at the versions package.json names, Playwright's three browsers with their system packages, GNOME Web, the dependencies installed) and have briefs start from it with fleet_vm.py fork <base>, which the tool already supports, then fetch the branch and build.",
+      "files": [
+        "tests/acceptance/app/nextjs-stack.ts"
+      ]
     }
   ]
 }
