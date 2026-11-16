@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 69,
+  "revision": 70,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -792,10 +792,10 @@
     },
     {
       "id": "IMP-0014",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Wiring on the canvas: value wires and running-order lines",
-      "description": "Dragging from an out port to an in port inside a script or program makes a value wire (wire); from a program's output to a drawn capsule's input, a binding (bind); from a step's exit to a step, a running-order line (order). The wire follows the pointer while dragging, as the mockup's second screen shows; letting go where it can't go changes nothing and says why, in the operation's or the compiler's words.\nDone when: on a CAS run on the server host, in a script's canvas, a rule's out wired to a step's in and a step's exit joined to another step both show and are listed in History, and a wire between ports of different value types is refused with the reason.",
+      "description": "Dragging from an out port to an in port inside a script or program makes a value wire (wire); from a program's output to a drawn capsule's input, a binding (bind); from a step's exit to a step, a running-order line (order). The wire follows the pointer while dragging, as the mockup's second screen shows; letting go where it can't go changes nothing and says why, in the operation's or the compiler's words.\nDone when: on a CAS run on the server host, in a script's canvas, a rule's out wired to a step's in and a step's exit joined to another step both show and are listed in History, and a wire between ports of different value types is refused with the reason. Before a person wires by hand, the script operations that rebuild a script's order as one straight line (add_step, add_trigger, change_logic and remove_logic, through rejoin in scripts/agent-tool/logic.ts) keep the running-order lines order drew, and work on a script with a branch (issue 886, found by IMP-0011 from the code). Done also when: an agent-tool test shows a step added to a script holding a line drawn by order, with that line kept and the change accepted.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0112",
@@ -837,6 +837,10 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0011 found that the other script operations would drop the lines order draws, and be refused on a script with a branch (issue 886)"
         }
       ],
       "evidence": []
