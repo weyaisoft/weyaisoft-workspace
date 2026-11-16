@@ -215,29 +215,34 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
   const level = useMemo(() => canvasLevel(image, zoom, locale, say), [image, zoom, locale, say])
   const auto = useMemo(() => autoPlaces(level), [level])
   const { store } = useContext(SettingEditContext)
-  // The box being dragged and where it is now; then where each dropped box was put while its save is out.
+  // The box being dragged and where it is now; then where each dropped box was put while its save is out, with the world
+  // revision its save made once the store has taken it.
   const [dragging, setDragging] = useState<{ id: string } & Point>()
-  const [placed, setPlaced] = useState<ReadonlyMap<string, Point>>(new Map())
+  const [placed, setPlaced] = useState<ReadonlyMap<string, Point & { revision?: number }>>(new Map())
   const [selected, setSelected] = useState<string>()
   const [alert, setAlert] = useState<string>()
   const [last, setLast] = useState<HistoryEntry>()
   const area = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: string; pointer: number; start: Point; from: Point; moved: boolean; stop: () => void }>()
   const where = (box: CanvasBox): Point => dragging?.id === box.id ? dragging : placed.get(box.id) ?? box.saved ?? auto.get(box.id) ?? { x: 0, y: 0 }
-  // A dropped box's own place goes once the image holds it, or holds another one it was given since.
+  const address = store?.address, revision = store?.revision
+  // The world revision of the image drawn: the store's revision moves on at a commit, its image only once emitted.
+  const drawn = store?.image ?? revision
+  // A dropped box's own place goes once the image holds it, or once the image is of the world its save made or a newer
+  // one, which holds that move or whatever undid or replaced it since.
   useEffect(() => {
     setPlaced(previous => {
       const kept = new Map([...previous].filter(([id, at]) => {
         const box = level.boxes.find(each => each.id === id)
         return box !== undefined && (box.saved?.x !== at.x || box.saved?.y !== at.y)
+          && !(at.revision !== undefined && drawn !== undefined && drawn >= at.revision)
       }))
       return kept.size === previous.size ? previous : kept
     })
-  }, [level])
+  }, [level, drawn, placed])
   // A level the person zooms to starts with nothing selected and no message from the one before.
   useEffect(() => { setSelected(undefined); setAlert(undefined) }, [zoom])
   // The person's last change, read again whenever the world's revision moves.
-  const address = store?.address, revision = store?.revision
   useEffect(() => {
     if (!address) return setLast(undefined)
     let live = true
@@ -250,7 +255,8 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
 
   const save = async (box: CanvasBox, at: Point) => {
     if (!store) return
-    setPlaced(previous => new Map(previous).set(box.id, at))
+    const drop = { ...at }
+    setPlaced(previous => new Map(previous).set(box.id, drop))
     setAlert(undefined)
     const refused = (reason: string) => {
       setPlaced(previous => { const next = new Map(previous); next.delete(box.id); return next })
@@ -259,6 +265,9 @@ export function Canvas({ view, image, locale, zoom, go }: { view: RendererView; 
     try {
       const result = await runOperation(store.address, 'set_setting', { capsule: box.id, setting: MAP_POSITION, value: at }, image, locale)
       if (result.isError) return refused(result.content[0].text)
+      // The revision the move made (the operation's result), kept with this drop unless the box was dropped again since.
+      const made = (JSON.parse(result.content[0].text) as { revision?: unknown }).revision
+      if (typeof made === 'number') setPlaced(previous => previous.get(box.id) === drop ? new Map(previous).set(box.id, { ...drop, revision: made }) : previous)
       await store.refresh?.()
     } catch (error) { refused((error as Error).message) }
   }
