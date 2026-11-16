@@ -3,15 +3,18 @@ Cameras menu of its control.py (_cameras, _camera_lines, _camera_act): the camer
 the Cameras panel's lines.
 
 The list (the cameras setting on the camera list node, kind camera_list, as the overlay's cameras setting; written only
-by this module): every FIND_S seconds the finder (finders.py) lists this PC's USB cameras. A camera already listed
+by this module): every FIND_S seconds the finders (finders.py) list this PC's USB cameras and each phone's or tablet's
+back and front cameras as the screens' adb discovery read them (core/screens). A camera already listed
 keeps its name and its place and is marked here now; one not found is kept, marked gone; a new one is added named
 after its device and position, told apart from a name in use by a number. At CAMERAS_MAX rows gone ones are dropped
 first, oldest first; more cameras than that are not listed. The setting is written only when it changes.
 
 The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
 set it, no tool does): the owner's camera while it is here; else a phone's back camera, one on the cable first, then a
-phone's front camera, then any camera not on a TV. Screens show the pick in the overlay; the HUD has no screens yet, so
-the pick is kept and said ("On your screens", "Showing <name>") and nothing else reads it.
+phone's front camera, then any camera not on a TV. Screens show the pick: a Camera tab on a phone or tablet (its
+picture while the active mode allows the camera; the HUD has no modes yet, so the gate stays shut and the tab says so)
+and on a TV the camera panel drawn over what it shows (Screens.overlay, at the screen's corner), which that screen's
+Camera switch on the Screens panel turns off; an x, where one shows, closes it until that switch changes.
 
 Camera windows (REQ-0033): any listed camera opens in a window of its own, a dock made once per camera from the
 template template.camera_window (id hud.camera.<12 hex of its id's SHA-256>, so where the owner moves it is kept per
@@ -21,7 +24,9 @@ on"); Stop turns the camera off and keeps the window, Start turns it on again, C
 memory only and are not opened again after a restart. Its picture is the camera's stream on the tool server's loopback
 port (stream.py) under a key only this run knows.
 
-A camera runs only while a window views it (feeds.py). Discovering a camera never turns it on.
+A camera runs only while something views it: a window that is on, whatever the mode, or a screen's tab or TV panel
+while the active mode allows the camera (feeds.py). A phone whose camera runs counts as serving (Screens.serving).
+Discovering a camera never turns it on.
 
 Lock order: Cameras.lock, then the store's. The view is opened and shut only after Cameras.lock is let go, since its
 listeners (the window host) take locks of their own and call back in here.
@@ -40,6 +45,7 @@ from ..store import StaleRevision
 from ..tree import Tree
 from . import finders
 from .feeds import Feeds
+from .phone import SCRCPY, PhoneReader
 from .ps3eye import Ps3EyeReader
 from .readers import ReaderError, WebcamReader
 
@@ -51,6 +57,7 @@ AUTO = "auto"
 LABELS = {"back": " back", "front": " front", "usb": ""}
 FIELDS = ("name", "id", "device", "position", "kind", "available")
 TEMPLATE = "template.camera_window"
+TV_PANEL = ("camera", "/camera/panel")  # The TV panel's name and page; its size is the screen list's tv_panel.
 WINDOW = "hud.camera."  # A camera window's dock id: this and 12 hex of its camera id's SHA-256.
 LABEL_MAX, STATUS_MAX, ROWS_MAX = 120, 160, 100  # Synapse_Overlay protocol LABEL_MAX, ROW_STATUS_MAX, LIST_ROWS_MAX.
 NAME_REFUSED = re.compile(r"[^ -~ -￿]+")  # What the row's name pattern refuses (C1 controls, emoji).
@@ -142,13 +149,17 @@ def _cut(value, limit):
 
 
 class Cameras:
-    """store; view (behaviours.View: a camera window is a dock shown while open); emit(line): one log line. find_usb,
-    make_reader(info, sink), clock and allowed(): stand-ins in tests (allowed: whether the active mode allows the camera
-    for a screen; the HUD has no modes or screens, so never)."""
+    """store; view (behaviours.View: a camera window is a dock shown while open); emit(line): one log line; screens:
+    the screens service (core/screens: its devices, adb and page tokens), or None. find_usb, make_reader(info, sink),
+    clock and allowed(): stand-ins in tests (allowed: whether the active mode allows the camera for a screen; the HUD
+    has no modes, so never: the gate fails closed)."""
 
     def __init__(self, store, view, emit=lambda line: None, find_usb=finders.usb_cameras, make_reader=None,
-                 clock=time.monotonic, allowed=lambda: False):
+                 clock=time.monotonic, allowed=lambda: False, screens=None):
         self.store, self.view, self.emit, self.clock = store, view, emit, clock
+        self.screens, self.allowed = screens, allowed
+        self.usb_found = []  # This PC's USB cameras as last found (one failed listing keeps them).
+        self.epoch, self.pick_was, self.allowed_was = 0, None, False  # A screen's stream changes with these.
         self.tree = Tree(store)
         self.find_usb = find_usb
         self.make_reader = make_reader or self._reader
@@ -165,6 +176,8 @@ class Cameras:
         self.stopping = threading.Event()
         self.thread = None
         view.listeners.append(self._view_changed)
+        if screens is not None:
+            screens.camera = self.screen_view
 
     # The list and the pick ---------------------------------------------------------------------------------------------
     def holder(self):
@@ -200,9 +213,12 @@ class Cameras:
         """Find the cameras and keep the list to them (outside Cameras.lock: listing USB devices takes a while)."""
         said = None
         try:
-            found = self.find_usb()
+            self.usb_found = self.find_usb()
         except OSError as e:  # Kept as last found: one failed listing does not mark this PC's cameras gone.
-            found, said = None, f"USB cameras could not be listed: {e}"[:300]
+            said = f"USB cameras could not be listed: {e}"[:300]
+        found = list(self.usb_found)
+        if self.screens is not None:
+            found += finders.android_cameras(self.screens.devices())
         changed, shut = False, []
         with self.lock:
             if found is not None:
@@ -237,9 +253,13 @@ class Cameras:
             self.windows.pop(key, None)
         return gone
 
+    def _cabled(self, camera_id):
+        serial = (self.found.get(camera_id) or {}).get("adb")
+        return self.screens is not None and serial is not None and self.screens.cabled(serial)
+
     def picked(self):
         rows, chosen = self.values()
-        return pick(rows, chosen, lambda camera_id: False)  # No phone is on a cable: the HUD reads no phones yet.
+        return pick(rows, chosen, self._cabled)
 
     def set_pick(self, camera_id):
         """Automatic ("auto") or a camera here now as the one screens show (the Cameras panel's Automatic and Show on
@@ -266,12 +286,19 @@ class Cameras:
             raise ReaderError("the camera is disconnected")
         return self.make_reader(info, sink)
 
-    @staticmethod
-    def _reader(info, sink):
+    def _reader(self, info, sink):
         if "dshow" in info:
             return WebcamReader(sink, info["dshow"])
         if "usb" in info:
             return Ps3EyeReader(sink, info["usb"], ports=info.get("ports"))
+        if "adb" in info:  # A phone's or tablet's camera, through scrcpy-server over the screens' adb.
+            d = self.screens.devices().get(info["adb"]) if self.screens is not None else None
+            if d is None or self.screens.adb is None:
+                raise ReaderError("the phone is not connected")
+            jar = self.screens.tools / SCRCPY["file"]
+            if not jar.is_file():
+                raise ReaderError("scrcpy-server is not in runtime/tools (python scripts/get_screen_tools.py)")
+            return PhoneReader(sink, self.screens.adb, d["transport"], info["facing"], jar)
         raise ReaderError("this camera cannot be read here")
 
     def stream_key(self, camera_id):
@@ -481,6 +508,69 @@ class Cameras:
                        for r in rows]
             return {"cameras": cameras, "pick": chosen, "shown": self.picked()}
 
+    # Screens (Synapse_Overlay cameras.py screen_view, screen_stream, screen_still, _screens) ----------------------
+    def screen_view(self, serial, token):
+        """What a screen's Camera tab or TV panel shows: {name, state, text, src} (src: its stream on this origin, which
+        changes with the pick and the mode, so the page reconnects). Its words are the screen list's page words."""
+        words = self.screens.page_words() if self.screens is not None else {}
+        chosen = self.picked()
+        with self.lock:
+            row, allowed, epoch = self._rows().get(chosen), self.allowed_was, self.epoch
+        if row is None:
+            return {"name": None, "state": "stopped", "text": words.get("no_camera", ""), "src": None}
+        if not allowed:
+            return {"name": row["name"], "state": "off", "text": words.get("mode_off", ""), "src": None}
+        status, said = self.feeds.status(chosen)
+        return {"name": row["name"], "state": "failed" if status == "failed" else "running",
+                "text": said if status == "failed" else words.get("live", ""),
+                "src": f"/camera/stream?s={serial}&t={token}&n={epoch}"}
+
+    def screen_stream(self, serial):
+        """(camera id, epoch, fps) a screen's stream shows now, or None when it shows no camera."""
+        chosen = self.picked()
+        row = self.screens.row_of(serial) if self.screens is not None else None
+        with self.lock:
+            if chosen is None or not (row and row.get("show_camera")):
+                return None
+            return chosen, self.epoch, row.get("fps") or 30
+
+    def screen_still(self, serial, camera_id, epoch):
+        """Whether a screen's stream is still wanted: the same pick and mode, the screen still shows the camera, and
+        (on a TV) the owner has not closed its panel."""
+        row = self.screens.row_of(serial) if self.screens is not None else None
+        with self.lock:
+            if self.epoch != epoch or self.pick_was != camera_id:
+                return False
+        return bool(row and row.get("show_camera")) and (serial, TV_PANEL[0]) not in self.screens.panel_closed
+
+    def _screens_tick(self):
+        """Each TV that shows the camera wants its panel (unless the owner closed it); a phone whose camera runs serves."""
+        screens = self.screens
+        devices = screens.devices()
+        node = screens.holder()
+        size = (node or {}).get("fields", {}).get("tv_panel") or {}
+        name, path = TV_PANEL
+        listed = set()
+        for r in screens.rows():
+            serial, d = r["serial"], devices.get(r["serial"])
+            listed.add(serial)
+            if r.get("show_camera") and d is not None and d["kind"] == "tv" and size \
+                    and (serial, name) not in screens.panel_closed:
+                screens.overlay(serial, name, path, size["width"], size["height"])
+            else:
+                screens.overlay_off(serial, name)
+        with screens.overlay_lock:
+            wanted = list(screens.overlays)
+        for serial in wanted:
+            if serial not in listed:  # Its row was removed.
+                screens.overlay_off(serial, name)
+        serving = {}
+        for camera_id in self.feeds.running():
+            serial = (self.found.get(camera_id) or {}).get("adb")
+            if serial in devices:
+                serving[serial] = devices[serial]["transport"]
+        screens.serving = serving
+
     # The tick and the end ----------------------------------------------------------------------------------------------
     def start(self):
         self.thread = threading.Thread(target=self._run, daemon=True, name="cameras")
@@ -500,9 +590,16 @@ class Cameras:
     def tick(self, find_due=0.0):
         """About once a second: find cameras when due; stop cameras no window views; tell listeners when what runs
         changed (a window's picture says Live or why not)."""
-        self.feeds.tick()
+        allowed = bool(self.feeds.tick())
         if self.clock() >= find_due:
             self.refresh()
+        chosen = self.picked()
+        with self.lock:
+            if allowed != self.allowed_was or chosen != self.pick_was:  # Screens' pictures reconnect; windows' keep on.
+                self.epoch += 1
+            self.allowed_was, self.pick_was = allowed, chosen
+        if self.screens is not None:
+            self._screens_tick()
         running = self.feeds.running()
         statuses = tuple(self.feeds.status(c) for c in sorted({w["id"] for w in list(self.windows.values())}))
         if (running, statuses) != self.running_was:

@@ -1,0 +1,53 @@
+{
+  "id": "style.screen_list",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Screens list look",
+  "description": "How the Screens panel's list is drawn, as Synapse_Overlay's menu panel groups: the panel width, a card per screen whose head folds it, each switch's row with its label, the switch at the row's end and its help under it.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "screen_list"
+    ],
+    "vars": {
+      "sc-width": {
+        "px": 420
+      },
+      "sc-card-gap": {
+        "px": 6
+      },
+      "sc-card-pad": "4px 0",
+      "sc-head-weight": 600,
+      "sc-row-pad": "6px 8px",
+      "sc-line-gap": {
+        "px": 8
+      },
+      "sc-line-radius": 0.5,
+      "sc-label-text": {
+        "px": 12.5
+      },
+      "sc-help-text": {
+        "px": 11.5
+      },
+      "sc-help-gap": {
+        "px": 2
+      },
+      "sc-notice-pad": "6px 8px",
+      "sc-notice-fill": {
+        "mix": [
+          "alert",
+          14
+        ]
+      }
+    },
+    "looks": {},
+    "options": {
+      "fold_shut": "▸",
+      "fold_open": "▾"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

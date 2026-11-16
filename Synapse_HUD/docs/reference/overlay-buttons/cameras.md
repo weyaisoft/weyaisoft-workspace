@@ -103,10 +103,8 @@ Built on feat/cameras (evidence: `docs/evidence/cameras/README.md`): the key, th
 USB cameras (webcams through DirectShow, a PS3 Eye on WinUSB), the camera-pick, camera windows with their stream, and
 the agent tools `cameras_list` and `camera_window`. Still missing, because what they rest on is not in the HUD yet:
 
-- Phones' and tablets' cameras (the overlay's `finders.android_cameras` and `phone.py`): they come from the Screens
-  feature's adb discovery, which the HUD does not have yet.
-- Screens showing the pick (a phone's or tablet's Camera tab, a TV's camera panel, `cameras.screen_view`): the
-  Screens feature. The pick is kept and said on the panel; nothing else reads it yet.
+- Phones' and tablets' cameras and screens showing the pick: built with the Screens key on feat/screens
+  (`docs/evidence/screens/README.md`); a screen's picture waits on the modes' gate below.
 - A linked host's cameras (`host_agent/link.py`): the HUD has no linked hosts yet.
 - The modes' camera gate (`captures_on`): the HUD has no modes; only windows view cameras, and they run whatever the
   mode, as the overlay's do.

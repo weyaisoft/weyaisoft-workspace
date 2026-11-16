@@ -1,0 +1,565 @@
+{
+  "id": "kind.screen_list",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "screen list",
+  "description": "The Screens panel's list (Synapse_Overlay's Screens menu, control.py _screens): a card per screen with a switch for each part it shows and, but on a TV, Full screen. It keeps the screens list (screens) and every screen found (screens_known), written only by Synapse's screens and its switches. Every word is a field.",
+  "order": 49,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "empty",
+        "switches",
+        "behaviour",
+        "words",
+        "page",
+        "tv_panel"
+      ],
+      "properties": {
+        "empty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Shown when the screens list has no row."
+        },
+        "switches": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "show_deck",
+              "show_capture",
+              "show_theme",
+              "show_approvals",
+              "show_feed",
+              "show_camera",
+              "full_screen"
+            ]
+          },
+          "description": "The switches a card draws, in order (the screens list's readOnly fields, Synapse_Overlay settings.py READ_ONLY screens); labels and help are the screens setting's titles and descriptions."
+        },
+        "behaviour": {
+          "$ref": "urn:synapse-hud:node#/$defs/id",
+          "description": "What a switch runs: screen.show with the screen, field and value the click gives."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "refused",
+            "changed",
+            "not_here",
+            "not_bool",
+            "no_screen",
+            "bad_field",
+            "ask_title",
+            "ask_on",
+            "ask_off"
+          ],
+          "properties": {
+            "refused": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "changed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_here": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_bool": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_screen": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "bad_field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "A refused click's words ({reason}, {field}) and an agent's screen_show_request ask and refusals ({field}, {screen})."
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tab_deck",
+            "tab_capture",
+            "tab_theme",
+            "tab_approvals",
+            "tab_feed",
+            "tab_camera",
+            "theme_head",
+            "approvals_head",
+            "nothing_waiting",
+            "capture_off",
+            "asks_on_pc",
+            "on",
+            "off",
+            "prev_theme",
+            "next_theme",
+            "current_theme",
+            "full",
+            "exit_full",
+            "this_screen",
+            "smaller",
+            "larger",
+            "text_size",
+            "empty_title",
+            "empty_hint",
+            "unlisted_title",
+            "unlisted_hint",
+            "disconnected",
+            "bad_link",
+            "not_done",
+            "answer_pc",
+            "cameras_off",
+            "no_camera",
+            "mode_off",
+            "live",
+            "feed_off",
+            "live_camera",
+            "panel_close",
+            "starting"
+          ],
+          "properties": {
+            "tab_deck": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tab_capture": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tab_theme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tab_approvals": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tab_feed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "tab_camera": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "theme_head": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "approvals_head": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "nothing_waiting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "capture_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "asks_on_pc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "prev_theme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "next_theme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "current_theme": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "full": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "exit_full": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "this_screen": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "smaller": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "larger": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "text_size": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "empty_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "empty_hint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "unlisted_title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "unlisted_hint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "disconnected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "bad_link": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_done": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "answer_pc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "cameras_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_camera": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mode_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "live": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "feed_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "live_camera": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "panel_close": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "starting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "Every word a screen's page and a TV's camera panel show ({name}: the screen's)."
+        },
+        "tv_panel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 2000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 80,
+              "maximum": 2000
+            }
+          },
+          "description": "The camera panel's size over what a TV shows, in the TV's dp (Synapse_Overlay's Desk layout tv_panel; 80 to 2000 as its app's SIZE_DP)."
+        }
+      }
+    },
+    "declares_settings": {
+      "screens": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "serial"
+          ],
+          "properties": {
+            "name": {
+              "title": "Name",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+            },
+            "serial": {
+              "title": "Serial",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9._-]+$",
+              "description": "As adb reports it."
+            },
+            "show_deck": {
+              "title": "Deck",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Big keys: captures, theme and full screen."
+            },
+            "show_capture": {
+              "title": "Capture",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Capture mode and its switches."
+            },
+            "show_theme": {
+              "title": "Theme",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Theme picker."
+            },
+            "show_approvals": {
+              "title": "Approvals",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Items waiting for your answer."
+            },
+            "show_feed": {
+              "title": "Feed",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Questions, answers and updates, in the screen layout below."
+            },
+            "show_camera": {
+              "title": "Camera",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "The camera shown; a TV gets its overlay."
+            },
+            "full_screen": {
+              "title": "Full screen",
+              "type": "boolean",
+              "readOnly": true,
+              "description": "Hides the status and navigation bars. TVs are always full screen."
+            },
+            "text_size": {
+              "title": "Text size",
+              "type": "integer",
+              "minimum": 50,
+              "maximum": 300,
+              "multipleOf": 25,
+              "default": 100,
+              "description": "A- and A+ on the screen change it too."
+            },
+            "deck_grid": {
+              "title": "Deck grid",
+              "type": "string",
+              "enum": [
+                "3x4",
+                "4x5",
+                "5x6"
+              ],
+              "default": "3x4",
+              "description": "Columns × rows of deck keys. Default 3 × 4."
+            },
+            "tilt": {
+              "title": "Tilt",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 40,
+              "multipleOf": 5,
+              "default": 0,
+              "description": "How far the screen leans back; text is drawn to read upright. 0 is upright."
+            },
+            "fps": {
+              "title": "Camera frame rate",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "multipleOf": 1,
+              "default": 30,
+              "description": "Frames a second a camera sends this screen."
+            },
+            "overlay_corner": {
+              "title": "Panel corner",
+              "type": "string",
+              "enum": [
+                "top_left",
+                "top_right",
+                "bottom_left",
+                "bottom_right"
+              ],
+              "description": "Where panels such as the camera sit over what a TV shows. None picked: bottom right."
+            },
+            "io_layout": {
+              "title": "Screen layout",
+              "type": "string",
+              "maxLength": 40,
+              "description": "How the Feed tab splits the screen. Default: the one for its kind of device."
+            }
+          }
+        },
+        "description": "the owner's screens (Synapse_Overlay's screens setting): added when adb first finds them. Each one's show switches and Full screen are set only from the Screens panel (readOnly in Settings); the rest in Settings."
+      },
+      "screens_known": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "serial",
+            "android_id",
+            "listed",
+            "page_shown"
+          ],
+          "properties": {
+            "serial": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "android_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 64,
+              "pattern": "^[0-9A-Za-z._-]+$"
+            },
+            "listed": {
+              "type": "boolean"
+            },
+            "page_shown": {
+              "type": "boolean"
+            }
+          }
+        },
+        "description": "Every screen adb has found, kept across restarts (Synapse_Overlay's store tables screens and screen_ids): a screen listed has had its row and is never given one again (the owner removed it), its android_id refuses another device giving its serial, and page_shown says its browser was given the page (a restart never opens a second tab). Written only by Synapse's screens."
+      }
+    },
+    "default_settings": {
+      "screens": [],
+      "screens_known": []
+    },
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "screen.show"
+    ],
+    "render": "screen_list"
+  },
+  "settings": {},
+  "permissions": []
+}
