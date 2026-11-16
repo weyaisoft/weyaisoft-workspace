@@ -1,7 +1,7 @@
 #!/bin/sh
 # Monorepo root post-checkout. T3 makes a sub-agent's or thread's checkout at <worktrees>/<project folder>/<branch>
 # and starts the session at the checkout's top, where no project's rules, skills, hooks or session settings load
-# (they live in the project's folder). For a new worktree whose parent folder is named after a project folder here,
+# (they live in the project's folder). For a new worktree with a folder above it named after a project folder here,
 # this writes that project's session files at the top, from the project's own:
 #   .claude/settings.json  its settings, with $CLAUDE_PROJECT_DIR/ pointed at its folder (hooks, env block, the rest)
 #   .claude/skills         a copy of its skills
@@ -33,9 +33,17 @@ fi
 case $1 in *[!0]*) exit 0 ;; esac  # Only a new worktree: the previous HEAD is all zeros.
 [ "${3:-}" = 1 ] || exit 0
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-parent=${root%/*}
-project=${parent##*/}
-case $project in ''|.*|*[!A-Za-z0-9_-]*) exit 0 ;; esac
+# The project: the nearest folder above the worktree that is named after a project folder here. T3's checkouts sit at
+# <worktrees>/<project>/<branch>, a lead's own at <clone>/<project>/temp/wt-<what>.
+project=
+dir=$root
+while next=${dir%/*} && [ -n "$next" ] && [ "$next" != "$dir" ]; do
+  dir=$next
+  name=${dir##*/}
+  case $name in ''|.*|*[!A-Za-z0-9_-]*) continue ;; esac
+  if [ -d "$root/$name" ]; then project=$name; break; fi
+done
+[ -n "$project" ] || exit 0
 # The project's declared worktree_setup steps (dependency install) start in the background; the launcher returns at
 # once, and fails open, so a project whose copies are not fixed yet neither fails nor holds git.
 [ -f "$root/$project/scripts/fleet_hook.sh" ] &&
