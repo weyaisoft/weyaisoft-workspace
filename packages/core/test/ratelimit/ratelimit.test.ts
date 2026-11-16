@@ -493,8 +493,8 @@ describe("the redirect_fallback pair", () => {
 });
 
 describe("the helpers", () => {
-  it("bucketKey gives bucket:subject for each of the twenty names and refuses any other name or an empty subject", () => {
-    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(20);
+  it("bucketKey gives bucket:subject for each of the twenty-one names and refuses any other name or an empty subject", () => {
+    expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket)).toHaveLength(21);
     for (const { bucket } of RATE_LIMIT_BUCKETS) expect(bucketKey(bucket, "x")).toBe(`${bucket}:x`);
     const subject = "private-subject-text-98765";
     for (const bad of ["refresh", "handshake", "signout", "reverify", "start", "refresh_refusal_session", "", "Callback_refusal", "Token"]) {
