@@ -7,9 +7,10 @@
 // Origin rule; and frame-ancestors 'none' on every response of the three paths.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { base64urlDecode, base64urlEncode, sha256 } from "../../src/crypto/index.js";
+import { base64urlDecode, base64urlEncode, randomBytes, sha256 } from "../../src/crypto/index.js";
 import { checkClient } from "../../src/hub/clients.js";
 import { evoHub } from "../../src/providers/oidc.js";
+import { memorySender } from "../../src/testing/index.js";
 import { ADDRESS, Browser, ORIGIN, SECOND, type World, createWorld, expectRefusal, operations, request, signInThrough } from "../handler/support.js";
 import {
   AUTHORIZE,
@@ -357,8 +358,15 @@ describe("TST-0100: the token route", () => {
   // The client lists a second callback address, so presenting it passes the client rule and meets the code's binding.
   const allowedClients = [REDIRECT, OTHER_REDIRECT, `${CLIENT}/elsewhere`];
 
-  async function issued(): Promise<{ world: World; browser: Browser; attempt: Attempt; code: string; userId: string }> {
-    const { world, browser, userId } = await signedIn(await hubWorld({ config: { hub: { enabled: true, allowedClients } } }));
+  async function issued(options: { usernames?: boolean } = {}): Promise<{ world: World; browser: Browser; attempt: Attempt; code: string; userId: string }> {
+    // usernames.enabled needs the email account's password, so its world has a sender and a made-up pepper.
+    const usernames = options.usernames
+      ? {
+          config: { email: { sender: memorySender() }, emailAuth: { password: true }, password: { breachCheck: false }, usernames: { enabled: true } },
+          env: { EVO_AUTH_PASSWORD_PEPPER: base64urlEncode(randomBytes(32)) },
+        }
+      : { config: {} };
+    const { world, browser, userId } = await signedIn(await hubWorld({ ...usernames, config: { hub: { enabled: true, allowedClients }, ...usernames.config } }));
     const attempt = await newAttempt();
     return { world, browser, attempt, code: await codeFor(browser, attempt), userId };
   }
@@ -504,8 +512,18 @@ describe("TST-0100: the token route", () => {
     expect(profile).toEqual({ ok: true, profile: { providerUserId: userId, login: "ada", name: "Ada Lovelace" } });
   });
 
+  it("TST-0221: with usernames.enabled off, the id_token's preferred_username is the account's login even when a name is stored", async () => {
+    const { world, attempt, code, userId } = await issued();
+    const login = (world.adapter.dump("accounts").find((row) => row.userId === userId) as { login: string }).login;
+    await world.adapter.transact((tx) => tx.patch("users", userId, { username: "ada.l" }));
+    const response = await exchange(world, goodForm(code, attempt));
+    expect(response.status).toBe(200);
+    const claims = decodePayload(((await response.json()) as { id_token: string }).id_token);
+    expect([claims["preferred_username"], JSON.stringify(claims).includes("ada.l")]).toEqual([login, false]);
+  });
+
   it("TST-0221: puts the user's username in the id_token as preferred_username, which evoHub() maps to the login; the access token carries no username", async () => {
-    const { world, browser, attempt, code, userId } = await issued();
+    const { world, browser, attempt, code, userId } = await issued({ usernames: true });
     // The code user is read when the code is redeemed, so a name held by then is the one the id_token carries.
     await world.adapter.transact((tx) => tx.patch("users", userId, { username: "ada.l" }));
     routeFetchToHub(world);

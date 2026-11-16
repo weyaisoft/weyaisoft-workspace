@@ -411,13 +411,15 @@ export type IssueAuthCodeOutcome =
 
 /**
  * The hub user's claims a redeemed code carries (ARC-0053): the user's displayName and avatarUrl, the primary account's
- * login (the earliest linked; absent with no account or an empty login), and the user's email with the primary
- * account's emailVerified, both absent when the user has no email.
+ * login (the earliest linked; absent with no account or an empty login), the user's username (absent when they hold
+ * none), and the user's email with the primary account's emailVerified, both absent when the user has no email. A flow
+ * reads no config: the hub's token route puts the username in place of the login only while usernames.enabled is on.
  */
 export interface AuthCodeUser {
   readonly displayName: string;
   readonly avatarUrl: string | null;
   readonly login?: string;
+  readonly username?: string;
   readonly email?: string;
   readonly emailVerified?: boolean;
 }

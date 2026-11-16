@@ -104,18 +104,18 @@ export async function issueAuthCode(
 }
 
 /**
- * The user's claims for an id_token (ARC-0053), from the user row and the primary account, the earliest linked. The
- * login is the user's username when they hold one, so the id_token's preferred_username is the name, and otherwise the
- * primary account's login as before (review 18 section 6; ARC-0140). The name is read whatever usernames.enabled is,
- * as GET /me and the admin read it.
+ * The user's claims for an id_token (ARC-0053), from the user row and the primary account, the earliest linked: the
+ * account's login and, when they hold one, the user's username. A flow reads no config, so the hub's token route puts
+ * the username in place of the login only while usernames.enabled is on (review 18 section 16, A4; ARC-0140).
  */
 async function claimsOf(tx: Transaction, user: UserDoc): Promise<AuthCodeUser> {
   const [primary] = await tx.query("accounts", "by_userId", { eq: [user._id], limit: 1 });
-  const login = user.username ?? primary?.login;
+  const login = primary?.login;
   return {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     ...(login === undefined || login.length === 0 ? {} : { login }),
+    ...(user.username === undefined || user.username.length === 0 ? {} : { username: user.username }),
     ...(user.email === undefined ? {} : { email: user.email, emailVerified: primary?.emailVerified === true }),
   };
 }

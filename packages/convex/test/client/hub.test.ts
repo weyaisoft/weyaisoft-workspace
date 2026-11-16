@@ -4,6 +4,7 @@
 // from authorize to an id_token for the client, the code is used once, and every answer on a hub path carries
 // frame-ancestors 'none'. Requests go through t.fetch with the fake GitHub, as the app's proxy forwards them.
 
+import { memorySender } from "@evo-auth/core/testing";
 import { describe, expect, it } from "vitest";
 import { base64url, randomText } from "./encoding.js";
 import { Browser, componentRows, createWorld, decodeJwt, expectRefusal, send, signIn, type World } from "./support.js";
@@ -11,8 +12,10 @@ import { Browser, componentRows, createWorld, decodeJwt, expectRefusal, send, si
 const CLIENT = "https://notes.example.net";
 const REDIRECT = `${CLIENT}/auth/evo/callback`;
 
-function hubWorld(): Promise<World> {
-  return createWorld({ config: { appId: "evo-hub", hub: { enabled: true, allowedClients: [REDIRECT] } } });
+function hubWorld(usernames = false): Promise<World> {
+  // usernames.enabled needs the email account's password, so its world has a sender.
+  const names = usernames ? { email: { sender: memorySender() }, emailAuth: { password: true }, password: { breachCheck: false }, usernames: { enabled: true } } : {};
+  return createWorld({ config: { appId: "evo-hub", hub: { enabled: true, allowedClients: [REDIRECT] }, ...names } });
 }
 
 async function authorizeQuery(): Promise<{ query: string; verifier: string; nonce: string; state: string }> {
@@ -79,7 +82,7 @@ describe("TST-0100 on Convex: the hub's routes through registerRoutes", () => {
   });
 
   it("TST-0221: puts the user's username in the id_token as preferred_username, read through the component when the code is redeemed", async () => {
-    const world = await hubWorld();
+    const world = await hubWorld(true);
     const { browser } = await signIn(world);
     const [user] = await componentRows(world, "users");
     const exchangeOnce = async () => {

@@ -4753,15 +4753,15 @@ export function runStorageContract(
       },
     );
 
-    contractCase("TST-0221: a redeemed code carries the user's username as its login when one is held, and the account's login otherwise", REDEEM_FLOWS, async () => {
+    contractCase("TST-0221: a redeemed code carries the account's login, and the user's username beside it once one is held", REDEEM_FLOWS, async () => {
       const adapter = createAdapter({});
       const who = profile();
       const signed = await signIn(adapter, who);
       const before = await adapter.redeemAuthCode((await issued(adapter, signed)).grant.codeHash);
-      sameUsername(before.outcome === "redeemed" ? before.user.login : before.outcome, who.login, "the account's login with no name held");
+      sameUsername(before.outcome === "redeemed" ? [before.user.login, "username" in before.user] : before.outcome, [who.login, false], "the account's login and no username with no name held");
       await holdsName(adapter, signed.userId, "octo.cat");
       const after = await adapter.redeemAuthCode((await issued(adapter, signed)).grant.codeHash);
-      sameUsername(after.outcome === "redeemed" ? after.user.login : after.outcome, "octo.cat", "the username once one is held");
+      sameUsername(after.outcome === "redeemed" ? [after.user.login, after.user.username] : after.outcome, [who.login, "octo.cat"], "the login and the username once one is held");
     });
 
     // ---- passkey sign-up (TST-0200, ARC-0126; review 17 section 3 and section 12 points 1, 2, 3, 7, 11, 12, 13 and 18) ----
