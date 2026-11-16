@@ -1,0 +1,71 @@
+2026-11-16 13:57:39 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 13:57:39 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+2026-11-16 13:57:39 hud.ask: window 0x300b6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 13:57:39 hud.tip: window 0x10290 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 13:57:39 hud.notifications: window 0x10298 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 13:57:39 hud.control: window 0x102a0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 13:57:39 hud.programs: window 0x102a8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 13:57:42 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1026a
+2026-11-16 13:57:42 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1026a
+2026-11-16 13:57:42 raw mouse input on
+2026-11-16 13:57:42 hud.control: shown at [494, 18, 768, 66]; foreground 0x1026a
+2026-11-16 13:58:27 hud.control: pressed hud.control.docks: done
+2026-11-16 13:58:27 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 13:58:33 hud.control: drawn 89 ms after its own press (the page's own drawing)
+2026-11-16 13:58:39 hud.control: drawn 85 ms after its own press (the page's own drawing)
+2026-11-16 13:58:45 hud.notifications: drawn 85 ms after its own press (the page's own drawing)
+2026-11-16 13:58:51 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:00:51 hud.programs: drawn 86 ms after its own press (the page's own drawing)
+2026-11-16 14:00:51 hud.programs: drawn 80 ms after its own press (the page's own drawing)
+2026-11-16 14:00:58 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:00:59 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:00:59 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:03 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:07 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:01:07 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:07 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:12 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:15 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:01:16 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:16 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:20 hud.programs: drawn 32 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:24 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:01:24 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:24 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:29 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:32 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:01:33 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:33 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:37 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:41 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:01:42 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:42 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:46 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:50 hud.programs: drawn 85 ms after its own press (the page's own drawing)
+2026-11-16 14:01:50 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:50 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:01:55 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:01:59 hud.programs: drawn 83 ms after its own press (the page's own drawing)
+2026-11-16 14:01:59 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:01:59 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:02:03 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:02:07 hud.programs: drawn 85 ms after its own press (the page's own drawing)
+2026-11-16 14:02:07 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:02:07 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:02:12 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:02:15 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:02:16 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:02:16 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:02:20 hud.programs: drawn 32 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:02:24 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:02:24 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:02:24 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:02:29 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:02:33 hud.programs: drawn 86 ms after its own press (the page's own drawing)
+2026-11-16 14:02:33 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:02:33 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:02:37 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:02:41 hud.programs: drawn 84 ms after its own press (the page's own drawing)
+2026-11-16 14:02:42 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:02:42 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:02:46 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle

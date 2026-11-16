@@ -1,0 +1,226 @@
+2026-11-16 14:23:52 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 14:23:52 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+2026-11-16 14:23:52 hud.ask: window 0x800e8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 14:23:52 hud.tip: window 0x20292 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+2026-11-16 14:23:52 hud.menu: window 0x302c6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 14:23:52 hud.notifications: window 0x300ee blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 14:23:52 hud.control: window 0x402e0 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 14:23:52 hud.programs: window 0x202fc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 14:23:53 hud.programs: shown at [490, 638, 300, 66]; foreground 0x200aa
+2026-11-16 14:23:53 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x200aa
+2026-11-16 14:23:53 raw mouse input on
+2026-11-16 14:23:53 hud.control: shown at [494, 18, 768, 66]; foreground 0x200aa
+2026-11-16 14:24:20 hud.control: pressed hud.control.docks: done
+2026-11-16 14:24:20 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 14:24:51 hud.control: pressed hud.control.theme: done
+2026-11-16 14:24:51 hud.control: drawn 125 ms after the owner's press on hud.control
+2026-11-16 14:26:59 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:26:59 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:04 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:27:08 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:27:08 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:12 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:27:16 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:27:16 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:21 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:27:25 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:27:25 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:30 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:27:34 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:27:34 hud.programs: drawn 46 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:38 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:27:42 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:27:42 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:47 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:27:51 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:27:51 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:27:56 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:00 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:00 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:28:05 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:09 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:10 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:28:14 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:18 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:18 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:28:23 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:27 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:27 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:28:32 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:36 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:36 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:28:41 hud.programs: drawn 62 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:45 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:45 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:28:50 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:28:54 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:28:54 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:02 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:06 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:06 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:11 hud.programs: drawn 62 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:15 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:15 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:19 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:23 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:23 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:28 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:32 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:32 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:36 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:40 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:40 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:45 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:49 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:49 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:29:53 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:29:58 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:29:58 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:02 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:06 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:06 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:11 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:15 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:15 hud.programs: drawn 31 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:19 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:23 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:23 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:28 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:32 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:32 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:36 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:40 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:40 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:45 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:49 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:49 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:30:53 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:30:58 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:30:58 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:02 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:06 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:06 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:11 hud.programs: drawn 62 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:15 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:15 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:19 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:23 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:23 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:28 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:32 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:32 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:36 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:40 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:40 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:45 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:49 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:49 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:31:53 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:31:57 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:31:57 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:02 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:32:06 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:32:06 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:10 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:32:14 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:32:14 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:19 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:32:23 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:32:23 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:29 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:32:33 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:32:34 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:39 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:32:43 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:32:43 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:48 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:32:51 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:32:52 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:32:56 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:01 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:01 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:05 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:09 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:09 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:13 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:17 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:17 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:22 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:26 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:26 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:30 hud.programs: drawn 32 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:34 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:34 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:39 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:43 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:43 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:47 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:33:51 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:33:51 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:33:56 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:00 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:00 hud.programs: drawn 46 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:05 hud.programs: drawn 62 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:09 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:09 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:13 hud.programs: drawn 62 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:17 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:17 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:22 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:26 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:26 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:30 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:34 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:34 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:39 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:43 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:43 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:47 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:34:51 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:34:51 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:34:56 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:00 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:00 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:05 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:09 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:09 hud.programs: drawn 46 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:13 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:17 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:17 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:22 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:26 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:26 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:30 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:34 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:34 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:39 hud.programs: drawn 32 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:43 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:43 hud.programs: drawn 78 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:47 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:35:51 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:35:51 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:35:56 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:00 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:00 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:05 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:09 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:09 hud.programs: drawn 62 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:13 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:17 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:17 hud.programs: drawn 63 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:22 hud.programs: drawn 46 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:26 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:26 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:30 hud.programs: drawn 63 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:34 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:34 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:39 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:43 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:43 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:47 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:36:51 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:36:51 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:36:56 hud.programs: drawn 31 ms after the program scan found hud.programs.paint idle
+2026-11-16 14:37:00 hud.programs: pressed hud.programs.paint: running
+2026-11-16 14:37:00 hud.programs: drawn 47 ms after the program scan found hud.programs.paint open
+2026-11-16 14:37:05 hud.programs: drawn 47 ms after the program scan found hud.programs.paint idle
