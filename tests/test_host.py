@@ -806,7 +806,8 @@ console.log(draws);
         own left the bell 134 px away)."""
         control, bell = (self.hud.tree.settings(d)["values"] for d in ("hud.control", "hud.notifications"))
         self.assertEqual(control["grid"], {"cell": 32, "frame": 12, "gap": 8, "corner": "top_right", "inset": 12})
-        self.assertEqual(control["placement"]["grid"], {"at": 0, "row": 0, "span": 10})
+        self.assertEqual(control["placement"]["grid"], {"at": 0, "row": 0})
+        self.assertEqual(control["sizing"]["span"], 10)  # Its size (key-spacing), not its place.
         self.assertIsNone(bell["placement"]["grid"])
         self.assertEqual(bell["placement"]["beside"], {"dock": "hud.control", "gap": bell["grid"]["gap"]})
         self.assertEqual(control["keep"], {"edge_parts": 3})

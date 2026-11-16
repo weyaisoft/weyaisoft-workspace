@@ -145,16 +145,11 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 20
-                  },
-                  "span": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 16
                   }
                 }
               }
             ],
-            "description": "The dock's cell on the layout grid (the grid setting), as Synapse_Overlay's layout places the control dock (settings-cog) and the bell: at cells along the edge and row cells in from grid.corner, span cells wide (the control dock 10, the bell 3; ranges as overlay-layout.v1's group_slot). The dock sits in its region's corner, so its anchor is grid.corner and the region's insets its offsets; its own offsets then move it from there. A move in edit mode takes it off the grid (its place is then its own); Reset puts it back."
+            "description": "The dock's cell on the layout grid (the grid setting), as Synapse_Overlay's layout places the control dock (settings-cog) and the bell: at cells along the edge and row cells in from grid.corner (ranges as overlay-layout.v1's group_slot). The dock sits in its region's corner, so its anchor is grid.corner and the region's insets its offsets; its own offsets then move it from there. How many cells wide it is, is sizing.span. A move in edit mode takes it off the grid (its place is then its own); Reset puts it back."
           },
           "pin": {
             "anyOf": [
@@ -414,6 +409,19 @@
                 ]
               }
             ]
+          },
+          "span": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              }
+            ],
+            "description": "A dock of buttons span cells of the layout grid wide (the grid setting: span cells and the gaps between them), its keys spread evenly across it, as Synapse_Overlay's control dock is its region's width (layouts/desk.json settings-cog span 10; panel.html .bare .dock justify-content:space-between). Its size, not its place: it stays span cells wide where the owner moves it. Null: as wide as its keys (the grid's pitch less the key apart, draw.css). Range as overlay-layout.v1's group_slot span."
           }
         },
         "required": [
@@ -464,7 +472,8 @@
       "title_bar": "edit_mode",
       "sizing": {
         "resizable": false,
-        "mode": "fit"
+        "mode": "fit",
+        "span": null
       }
     },
     "sits_under": [

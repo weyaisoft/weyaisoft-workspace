@@ -14,12 +14,15 @@
     "placement": {
       "grid": {
         "at": 0,
-        "row": 0,
-        "span": 10
+        "row": 0
       }
     },
     "show": {
       "closable": false
+    },
+    "sizing": {
+      "mode": "fit",
+      "span": 10
     }
   },
   "permissions": []

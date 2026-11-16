@@ -223,6 +223,7 @@ class StoreAndKinds(unittest.TestCase):
         settings = store.get("hud.control")["settings"]
         self.assertEqual(settings["show"], {"closable": False, "held_hidden": False})
         self.assertEqual(settings["placement"], {"anchor": "top_right", "offset_x": -662, "offset_y": 0})
+        self.assertEqual(settings["sizing"], {"mode": "fit", "span": 10})  # Key spacing reaches his moved Control.
         self.assertEqual(store.check(), [])
         self.assertEqual(store.load_seed(self._seed_copy("same", lambda rec: None))["merged"], [])  # Nothing new.
 
