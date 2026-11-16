@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 351,
+  "revision": 352,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54438,11 +54438,11 @@
     },
     {
       "id": "IMP-0129",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Review 21 step 2: release gates: check:api and the wire snapshots, the extended CHANGELOG rule, release.mjs's dry run with the full-suite gate, VM leg and --verify-published, --tag-and-upload retired, and the package list read from the workspace",
       "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export, a changed cookie or route, or an unrecorded full-suite run must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps 1 to 7 as Q7 replaces 4 and 7, step 4 accepting a recorded full-suite run on a commit whose diff to the release commit touches only the release records and writing the supported-versions rows from it; --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs records a run only from a clean tree. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. scripts/release.mjs also gains --tag-check (ARC-0163), placed here by the tag ruling of 2026-11-16 in review 21, which replaces Q5's workspace_sync.py tag command and R19: it reads only, and nothing in this step makes or pushes a tag. What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/run-gate.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/gate/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, packages/core/src/tokens/** (only for the claims list Q18 names, kept apart from CLAIM_NAMES) and packages/core/test/tokens/** (both added on 16 November 2026: review round 1 found the o claim outside the wire snapshot, and the derived path list had left the list's home out), docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, step 4's acceptance and refusal, step 5, --verify-published against a changed tarball, --tag-and-upload gone, and --tag-check's refusals and printed commands decided by its pure function over the notes' commit, the ancestry result and the existing tags); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies, test/handler or test/tokens); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -54566,9 +54566,19 @@
         {
           "revision": 3,
           "summary": "The paths gain packages/core/src/tokens/** and packages/core/test/tokens/** for Q18's claims list: security review round 1 (L2) found the o claim missing from the wire snapshot, which the list is needed to fix."
+        },
+        {
+          "revision": 4,
+          "summary": "Merged as 200b2b94 on 16 Nov 2026 after three security review rounds. As built: --tag-check reads the notes' line '- Tagged commit: <hash>'; --verify-published takes --registry for the VM leg; step 3 reads the previous release's snapshots at its tag when the clone has it and otherwise at the accepted run's commit (the builder's reading; issue 213 holds the edge case); scripts/check-snippets.mjs still lists the packages by hand, outside this task's paths."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "On merge 200b2b94 the lead ran, in a fresh worktree of main after pnpm build: check-exports, pnpm run release --self-test, pnpm check:schema, pnpm check:packed and pnpm check:docs, each passing, pnpm lint exit 0, and pnpm test:core test/cookies test/handler test/tokens, which failed on one test that pinned the core root's exports without IMP-0125's four names; with that pin and two more stale tests fixed in the same change, pnpm test:core passed (184 files). Three security review rounds on pull request 210: reviewer A fixed L1 (the declaration reader mis-split an interface whose type parameters hold braces, 04244a7d); reviewer B fixed L2 (the o claim was outside the wire snapshot: TOKEN_CLAIMS in packages/core/src/tokens/claims.ts, 3c2e38ab) and L4 (a route moved to another group was not reported, ec285006); reviewer A's third round was Clean. L3, L5, L6 and L7 are triage on issue 213. The implementor reported the VM leg: --verify-published against a local registry in a VM exited 0 on the tarballs as packed and 1 with one byte of the react tarball changed; the lead did not rerun it. The lead read scripts/release.mjs on the merge: it runs no git tag and no git push.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0130",
@@ -54684,8 +54694,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0129's change of 16 November 2026 (the claims list's paths for Q18's o claim); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the dependency is met; the package list is read from the workspace and --tag-and-upload is retired. Nothing in this item's text changes."
         }
       ],
       "history": [
@@ -55099,8 +55109,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0129's change of 16 November 2026 (the claims list's paths for Q18's o claim); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the dependency is met; the dry run has its seven steps, the notes name the tagged commit and --tag-check reads it. Nothing in this item's text changes."
         },
         {
           "id": "IMP-0130",
@@ -55320,11 +55330,11 @@
     },
     {
       "id": "TST-0251",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
       "title": "check:api and the wire snapshots: a removed or re-kinded export, a changed declaration, each surface of Q18, and the CHANGELOG entry that must name each",
       "description": "Review 21 A1, A2 and Q10, Q18 (REQ-0235, ARC-0163). After pnpm build, node tests/acceptance/exports/check-exports.mjs compares each entry point's exported names, kinds and declaration text against the release snapshot: a removed export, a changed kind and a changed declaration are each found by a fixture; a changed declaration not named in the CHANGELOG.md entry refuses, and one named under ### Breaking changes with Upgrade: steps or under ### Changed as \"not breaking\" passes. The wire and surface snapshots each find a change in a fixture: a cookie's name, prefix, Path or SameSite; a route removed or moved; an error code removed or with a changed status; a setting removed or its default changed; a localization or admin key removed; a CSS custom property or class removed; an email template key, a required variable, a webhook event name and a claim removed. Written by IMP-0129 in tests/acceptance/exports and its fixtures, run by node tests/acceptance/exports/check-exports.mjs and pnpm run release --self-test.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55414,25 +55424,35 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0129's change of 16 November 2026 (the claims list's paths for Q18's o claim); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the test is written and passes."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "Written by IMP-0129 and passing on merge 200b2b94."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "tests/acceptance/exports/check-exports.mjs",
+          "check": "On merge 200b2b94 the lead ran node tests/acceptance/exports/check-exports.mjs after pnpm build in a fresh worktree of main: 'the packages and every fixture behaved as required'. Reviewers showed the check failing on a removed o claim, on a route moved to another group with its check switched off, and on the generic-default-member-changed fixture without the L1 fix.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0252",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The release dry run's gates: the extended CHANGELOG rule, step 4's recorded full-suite run, version agreement, the notes, --verify-published, --tag-and-upload gone, and the read-only tag check",
       "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses with no recorded full-suite run, refuses when a file outside the release records differs between the recorded run's commit and the release commit, and accepts when only tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots differ, writing the supported-versions rows from that run; run-gate.mjs refuses to record from a dirty tree; step 5 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; --tag-check refuses a tagged commit that is not an ancestor of origin's main and a tag evo-auth/v<v> that names any other commit, and otherwise prints the commands still to run or reports that origin's tag names the tagged commit, with nothing tagged or pushed (the tag ruling of 2026-11-16 in review 21; that these cases belong to this test is a reading of the records, since the ruling names the self-test and not the test record); the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -55522,8 +55542,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "Read IMP-0129's change of 16 November 2026 (the claims list's paths for Q18's o claim); nothing here changes."
+          "reviewed_revision": 4,
+          "review_note": "Checked against IMP-0129 as built (merge 200b2b94): the test is written and passes."
         }
       ],
       "history": [
@@ -55534,9 +55554,19 @@
         {
           "revision": 2,
           "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0129 and passing on merge 200b2b94; the VM leg as the implementor reported it."
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "scripts/release.mjs",
+          "check": "On merge 200b2b94 the lead ran pnpm run release --self-test in a fresh worktree of main: 'release self-test: every fixture behaved as required'. The VM leg's --verify-published run is the implementor's report (exit 0 untampered, 1 with one byte changed, against a local registry in a VM); the lead did not rerun it.",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "TST-0253",

@@ -65,8 +65,14 @@ beforeAll(async () => {
   const pnpm = process.env.npm_execpath;
   if (pnpm === undefined || !/pnpm/i.test(pnpm)) throw new Error("run this test through pnpm (pnpm test:core), which names its own script in npm_execpath");
   scratch = newScratch();
-  clone = join(scratch, "clone");
-  mustRun("git", ["clone", "-q", "--no-hardlinks", "--", REPO_ROOT, clone], scratch);
+  // The project is the Git repository's root, or a folder inside a larger repository (the monorepo): Git names the
+  // checkout's top and this folder's path below it, and the clone of the top holds the project at that same path.
+  const top = hidden("git", ["rev-parse", "--show-toplevel"], REPO_ROOT);
+  const prefix = hidden("git", ["rev-parse", "--show-prefix"], REPO_ROOT);
+  if (top.status !== 0 || prefix.status !== 0) throw new Error(`git rev-parse exited ${top.status}: ${top.stderr.slice(-2000)}`);
+  const checkout = join(scratch, "clone");
+  mustRun("git", ["clone", "-q", "--no-hardlinks", "--", top.stdout.trim(), checkout], scratch);
+  clone = join(checkout, prefix.stdout.trim());
   mustRun(process.execPath, [pnpm, "install", "--frozen-lockfile", "--offline", "--ignore-scripts"], clone);
   mustRun(process.execPath, [pnpm, "run", "build"], clone);
   fixture = join(clone, "packages", "core", "test", "cli-check", "fixture");
