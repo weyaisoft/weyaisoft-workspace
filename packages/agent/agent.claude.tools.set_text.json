@@ -1,0 +1,110 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.set_text",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.set_text.title",
+    "intent": "Add or change a text entry of a capsule's own, for content that names text by key.",
+    "description": "Adds or changes the text entry <capsule>.<name> and gives its key, as one checked change made by the agent: for content props that name text by key, such as a text's body_key, a table's or chart's label_keys, or a format rule's template. Inputs: capsule, the capsule the entry is for; name, lower-case words joined by _ or ., such as label.note; value, the text people see."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 128,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.set_text.start",
+      "exit": "next",
+      "to": "agent.claude.tools.set_text.do"
+    },
+    {
+      "from": "agent.claude.tools.set_text.do",
+      "exit": "next",
+      "to": "agent.claude.tools.set_text.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_text",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_text.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_text",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_text.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_text",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_text.do",
+        "port": "value"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

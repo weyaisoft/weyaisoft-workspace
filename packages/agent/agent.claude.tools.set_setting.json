@@ -1,0 +1,110 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.set_setting",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.set_setting.title",
+    "intent": "Set one setting of a capsule, such as its width, its order or its type.",
+    "description": "Sets one setting on a capsule as one checked change made by the agent: any catalogue setting (layout.width, layout.weight, layout.place_contents, placement.order, placement.shown, design.parts, appearance.theme and the rest; list_types with a type says what each does), text.title, text.help, text.purpose, text.intent, text.description, content.props.<name>, or type (a drawable type id, to make it, say, a panel that holds capsules). Inputs: capsule, the capsule to change; setting, the setting's id; value, the new value as JSON text, of the setting's value type, or null to go back to its default."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "setting",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 128,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.set_setting.start",
+      "exit": "next",
+      "to": "agent.claude.tools.set_setting.do"
+    },
+    {
+      "from": "agent.claude.tools.set_setting.do",
+      "exit": "next",
+      "to": "agent.claude.tools.set_setting.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_setting",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_setting.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_setting",
+        "port": "setting"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_setting.do",
+        "port": "setting"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.set_setting",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.set_setting.do",
+        "port": "value"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

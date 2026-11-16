@@ -1,0 +1,143 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_output",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_output.title",
+    "intent": "Give a program an output that a drawn capsule can show.",
+    "description": "Gives a program an output port fed by one of its rules, as one checked change made by the agent; giving a name it already has changes it. bind with output then shows it, worked out again whenever what the program reads changes. Inputs: program, the program; name, the output's port name (lower-case letters, digits and _); value_type, its value type as JSON text, the same as the rule port feeding it; from, that rule port, an object {capsule, port}, such as {\"capsule\": \"blank.words.greeting\", \"port\": \"out\"}."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "program",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+      },
+      "required": true
+    },
+    {
+      "name": "value_type",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 16384,
+        "format": "plain"
+      },
+      "required": true
+    },
+    {
+      "name": "from",
+      "direction": "in",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "capsule": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "port": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "token"
+          }
+        },
+        "required": [
+          "capsule",
+          "port"
+        ]
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.add_output.start",
+      "exit": "next",
+      "to": "agent.claude.tools.add_output.do"
+    },
+    {
+      "from": "agent.claude.tools.add_output.do",
+      "exit": "next",
+      "to": "agent.claude.tools.add_output.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_output",
+        "port": "program"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_output.do",
+        "port": "program"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_output",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_output.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_output",
+        "port": "value_type"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_output.do",
+        "port": "value_type"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.add_output",
+        "port": "from"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.add_output.do",
+        "port": "from"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

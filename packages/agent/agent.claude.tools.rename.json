@@ -1,0 +1,90 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.rename",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.rename.title",
+    "intent": "Change a capsule's title, the name people see.",
+    "description": "Renames a capsule as one checked change made by the agent. Inputs: capsule, the capsule to rename; name, its new title."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 8000,
+        "format": "plain"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.rename.start",
+      "exit": "next",
+      "to": "agent.claude.tools.rename.do"
+    },
+    {
+      "from": "agent.claude.tools.rename.do",
+      "exit": "next",
+      "to": "agent.claude.tools.rename.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.rename",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.rename.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.rename",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.rename.do",
+        "port": "name"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

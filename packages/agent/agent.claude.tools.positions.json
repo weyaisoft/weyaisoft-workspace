@@ -1,0 +1,220 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.positions",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.positions.title",
+    "intent": "Measure where each drawn capsule is on screen, with a screenshot of that moment.",
+    "description": "Reads CAS's own box map at a window size and returns (result) each drawn capsule's box, centre and corners in px from the page's top left, the capsule it is inside, and which capsules beside it it is left of, above and overlapping, with the distance in px from each; image is the screenshot taken at the same moment. Optional inputs: size, the window's WIDTHxHEIGHT in px from 320x240 to 3840x2160 (absent: 1440x900); name, a short name for the files (1 to 40 letters, digits, - or _); capsules, only these capsules' entries (absent: every drawn capsule)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "size",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 9,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "name",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 40,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "capsules",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "list",
+          "item": {
+            "kind": "ref",
+            "to": "capsule"
+          },
+          "max_items": 1000
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "result",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 16777216,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    },
+    {
+      "name": "image",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 16777216,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.positions.start",
+      "exit": "next",
+      "to": "agent.claude.tools.positions.do"
+    },
+    {
+      "from": "agent.claude.tools.positions.do",
+      "exit": "next",
+      "to": "agent.claude.tools.positions.result"
+    },
+    {
+      "from": "agent.claude.tools.positions.result",
+      "exit": "next",
+      "to": "agent.claude.tools.positions.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.positions",
+        "port": "size"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.positions.do",
+        "port": "size"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.positions",
+        "port": "name"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.positions.do",
+        "port": "name"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.positions",
+        "port": "capsules"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.positions.do",
+        "port": "capsules"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.positions.result",
+        "port": "result"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.positions.end",
+        "port": "result"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.positions.result",
+        "port": "image"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.positions.end",
+        "port": "image"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

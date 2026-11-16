@@ -835,3 +835,9 @@ failures:
     status: closed
     fix: 'PR 855: the view''s FROM list takes the four sources and the catalogue text gives each its words, so every port in the real matrix reads in words'
     test: {file: app/src/map-drives.test.tsx, name: 'every event, op, effect and port group in the matrix is one row, in the matrix order'}
+  - id: FAIL-0104
+    date: '2026-11-16'
+    kind: schema_gap
+    what_failed: 'The agent''s builder skill (packages/agent, REQ-0007) could not say how a text names a placeholder in its own words: a text entry has no way to write a literal brace, so "a text''s {placeholder}" in the skill''s body_key text was refused as a placeholder naming no input port (TXT_PLACEHOLDER_PORT). The skill says it in words instead; the bind tool''s description, which is not text-table text, keeps the braces.'
+    concerns: {schema: capsuleer-schemas/schemas/text.schema.json}
+    status: open

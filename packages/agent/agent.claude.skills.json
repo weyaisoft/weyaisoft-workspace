@@ -1,0 +1,32 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.skills",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.skills.title",
+    "intent": "The agent's skills: what it knows about building in a world.",
+    "description": "Each skill is a text capsule the agent reads before it works."
+  },
+  "home": {
+    "capsule": "agent.claude",
+    "host": "members"
+  },
+  "values": {
+    "placement.order": 1
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

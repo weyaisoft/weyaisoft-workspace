@@ -1,0 +1,124 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.list_types",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.list_types.title",
+    "intent": "Read the drawable types this world offers, or one type's settings.",
+    "description": "Reads the world's drawable types with their hosts and parts, and returns them (result). Optional input: type, one type whose settings to list instead, each with its label and help (what it does), value type, default and whether it is locked."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "type",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "type"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "result",
+      "direction": "out",
+      "value_type": {
+        "kind": "object",
+        "fields": {
+          "name": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "type": {
+            "kind": "text",
+            "max_bytes": 255,
+            "format": "plain"
+          },
+          "size": {
+            "kind": "int",
+            "min": 0,
+            "max": 16777216,
+            "unit": "count"
+          },
+          "hash": {
+            "kind": "text",
+            "max_bytes": 64,
+            "format": "plain"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "size",
+          "hash"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.list_types.start",
+      "exit": "next",
+      "to": "agent.claude.tools.list_types.do"
+    },
+    {
+      "from": "agent.claude.tools.list_types.do",
+      "exit": "next",
+      "to": "agent.claude.tools.list_types.result"
+    },
+    {
+      "from": "agent.claude.tools.list_types.result",
+      "exit": "next",
+      "to": "agent.claude.tools.list_types.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.list_types",
+        "port": "type"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.list_types.do",
+        "port": "type"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.list_types.result",
+        "port": "result"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.list_types.end",
+        "port": "result"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

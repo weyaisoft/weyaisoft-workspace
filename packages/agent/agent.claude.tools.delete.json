@@ -1,0 +1,70 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.delete",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.delete.title",
+    "intent": "Delete a capsule and everything inside it.",
+    "description": "Deletes a capsule and every capsule inside it, as one checked change made by the agent. Input: capsule, the capsule to delete."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.delete.start",
+      "exit": "next",
+      "to": "agent.claude.tools.delete.do"
+    },
+    {
+      "from": "agent.claude.tools.delete.do",
+      "exit": "next",
+      "to": "agent.claude.tools.delete.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.delete",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.delete.do",
+        "port": "capsule"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}
