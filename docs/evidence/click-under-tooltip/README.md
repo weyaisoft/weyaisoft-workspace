@@ -76,10 +76,10 @@ It removes case 1 (0 of 25 lost at 0.30 to 0.38 s, against 5 of 20 at 0.32 to 0.
 3 of 5 lost at 0.42 s. The Programs dock, whose tooltips open above it, lost none of 25 at 0.38 to 0.48 s (why
 that upward growth loses nothing was not probed).
 
-## Not fixed: case 2
+## Case 2 (as it stood after `c9689e1e`)
 
-Case 2 needs the window's origin not to move when a tooltip shows, or the tooltip out of the dock's window. Neither
-is done here; each changes how tooltips look or how windows are placed:
+Case 2 needs the window's origin not to move when a tooltip shows, or the tooltip out of the dock's window. The two
+ways seen then:
 
 - Keep the tooltip inside the dock's width when centring it under the key would overhang the dock's left edge (it
   is then not centred under the first keys). Small (`draw.js` `place`), and would cover the Edit case measured here (not tried); a dock
@@ -87,11 +87,94 @@ is done here; each changes how tooltips look or how windows are placed:
 - Show the tooltip in a window of its own, as Synapse_Overlay's system tooltip is (`btn.title`). The dock's window
   never changes. Larger.
 
+## Fixed: a tooltip window of its own (`fix/click-under-tooltip` from `669c35be`)
+
+A key's tooltip is drawn in one window of its own, as Synapse_Overlay's system tooltip is, so showing or hiding it
+never moves, grows or redraws a dock's window (both cases above go: nothing moves under the pointer).
+
+- `host.py`: the host makes the tooltip window (`TIP_DOCK`, `pages/tip.html`) once at start: capture-excluded,
+  `WS_EX_NOACTIVATE`, click-through (`WS_EX_LAYERED` and `WS_EX_TRANSPARENT`), topmost, put away (cloaked and
+  off-screen, never `SW_HIDE`) while no tooltip shows. A dock's page says which key's tooltip shows (`tip`, with the
+  key's and the dock's boxes in its frame); the host hands the tooltip window that key, the button style and the
+  theme from that dock's model, and places the window where the page put the tooltip in the dock's frame
+  (`place.from_page`), above the docks. A dock saying none takes away only its own tooltip; a dock put away or closed
+  takes its tooltip with it.
+- `hud.js`: the tooltip is no longer part of the dock's drawing, so the dock is not drawn again and its window's box
+  does not change. The press rule from `c9689e1e` is kept (below).
+- `draw.js`: `SynapseDraw.tip` draws the tooltip alone with the same `tooltipBox` (parts from the button style's
+  `options.tooltip`) and `place` (the style's gaps; `place` takes the key's and dock's boxes when they are not drawn
+  in the same page). Renders still draw a tooltip inside the dock's picture (`view.tooltip`).
+- Not chosen: a fixed dock window cut with a window region. It would still need a rect wide enough for any tooltip
+  on every side, and a dock's window cut by a region keeps taking clicks on the tooltip; the tooltip window takes none.
+
+Regression tests: `tests.test_host.AsksAndEdit.test_a_tooltip_shows_without_drawing_the_dock_again_or_changing_its_box`
+(the page) and `tests.test_host.AsksAndEdit.test_a_tooltip_shows_in_its_own_window_beside_its_key_and_the_dock_window_never_moves`
+(the host); each fails on the branch before this change (`aee9ac6e`, `e0715d59` with main merged).
+
+### VM proof
+
+VM `synhud-tipwin`, a disk fork of `synhud-win150` as above (1280x800 at 150%, text size 110%), `git archive` builds
+on a fresh database. In this VM's layout Notifications sits at the top left of Control, Control runs to 18 px from
+the screen's right edge, and Programs sits at the bottom.
+
+Presses: `tools/sweeps.sh` (each line `tools/sweep.sh`, as above), on `f8a176f9`. An Edit press is undone with a
+hardware click on Edit in edit mode (604, 98); the eye key, Docks and Settings with a second press on the same key;
+Paint by closing Paint in the guest. Every press acted: a `pressed` line in `host.log` and a change on screen in the
+region watched (Notifications for Edit, Control for the eye key, the menu's place for Docks, the settings window's
+place for Settings, Paint's window for Paint). Every undo press acted too. No `ignored` line in the log.
+
+| Build | Key | Press time (s) | Acted | Lost |
+|---|---|---|---|---|
+| `f8a176f9` | Control, Edit (604, 50) | 0.30 | 10 | 0 |
+| | | 0.34 | 10 | 0 |
+| | | 0.38 | 10 | 0 |
+| | | 0.42 | 10 | 0 |
+| | | 0.46 | 10 | 0 |
+| | Programs, Paint (678, 670) | 0.38, 0.42 | 20 | 0 |
+| | Notifications, eye key (292, 50), pressed twice | 0.38, 0.42 | 20 | 0 |
+| | Control's leftmost, Docks (526, 50) | 0.38, 0.42 | 20 | 0 |
+| | Control's rightmost, Settings (1229, 50) | 0.38, 0.42 | 20 | 0 |
+
+150 of 150 acted (against 3 of 5 lost at 0.42 s on `c9689e1e`). linux-host's load average was 1.9 to 4.5.
+
+Window rects (`tools/hover.sh` with `tools/rectwatch.py`, on `e88a5e75`, the head): every HUD window's rect and cloak
+state, polled every 2 ms in the guest, while the pointer rested on the desktop, then 2 s on each of seven keys, then
+the desktop again. `data/tipwin-rects.txt`: the three docks' windows kept their first rects throughout
+(Control `[494, 18, 768, 66]`, Notifications `[260, 18, 222, 66]`, Programs `[490, 638, 300, 66]`); only the tooltip
+window changed, shown beside each key and put away (cloaked, off-screen) after it:
+
+| Key | Tooltip window (device px) |
+|---|---|
+| Edit | `[394, 88, 422, 106]`, centred under the key, overhanging Control's left edge |
+| Docks (Control's leftmost) | `[316, 88, 422, 104]` |
+| Settings (Control's rightmost) | `[897, 88, 376, 78]`, kept inside the screen's right edge |
+| Eye (Notifications) | `[82, 88, 422, 106]` |
+| Bell (Notifications) | `[327, 88, 244, 78]` |
+| Paint (Programs) | `[474, 545, 410, 78]`, above the dock |
+| Programs' rightmost key | `[546, 519, 422, 105]`, above the dock |
+
+Screenshots (QEMU's framebuffer; the windows are capture-excluded in the guest): `shots/tip-edit.png` (Control),
+`shots/tip-control-right.png` (Settings at the screen's edge), `shots/tip-notif-eye.png` (Notifications),
+`shots/tip-prog-paint.png` (Programs). Each tooltip reads as before: label, hotkey where the key has one, and description, beside its key.
+
+A first build (`669c35be`) placed the tooltip window right but never drew it: the patched pywebview leaves every
+window's first show to the host, and the tooltip window had none (`f8a176f9` shows it on its first use).
+
+### The press rule from `c9689e1e`
+
+Kept. It no longer guards a click (nothing moves under the pointer now), but a tooltip that comes up over a key
+being pressed, or while a button is held to drag, covers what is being used. Its side effect stays: a key clicked
+before its tooltip showed shows it again only when the pointer next comes onto a key.
+
 ## Not checked
 
 - the owner's PC; this is a 4-vCPU VM with software rendering on a shared host.
-- The Notifications dock, and Programs on main (the stop rule called for them only after 25 of 25 on Edit).
-- Keys other than Edit and Paint, and whether any other key's tooltip overhangs its dock.
+- Two monitors at different scales: the tooltip window is set to the scale of the dock it shows for on each use, but
+  only one monitor was tested.
+- How long after the pointer arrives the tooltip shows on the new build (the page's 450 ms delay, then one more
+  message to the host and one draw in the tooltip window); not timed.
+- Keys inside panels (the settings window's own keys) and the ask surface's Approve and Refuse tooltips: they take
+  the same path, not exercised in the VM.
 
 ## Files
 
@@ -102,3 +185,7 @@ is done here; each changes how tooltips look or how windows are placed:
 - `data/probe-main-lost.txt`, `data/probe-fix-lost.txt`: the probe's lines for one lost press of each case.
 - `tools/sweep.sh` (on linux-host, beside `fork.sh`'s tools and `qwatch.py`), `tools/probe.js`, `tools/guest.sh`
   (puts the probe in the guest's page or takes it out, restarting the guest's HUD).
+- Tooltip window: `data/tipwin-*.txt` (one line per press, as above), `data/tipwin.host.log` (the HUD's log for
+  those runs, with all 247 `pressed` lines: the counted presses and the undo presses), `data/tipwin-rects.txt`
+  (`rectwatch.py`'s log), `shots/tip-*.png`. `tools/sweeps.sh` runs the presses, `tools/hover.sh` the rects and
+  screenshots (`tools/rectwatch.py` in the guest).
