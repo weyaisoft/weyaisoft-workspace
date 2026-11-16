@@ -36,17 +36,23 @@
         "source": "monitor.source.gpus",
         "each": true,
         "where": {
-          "integrated": true
+          "integrated": true,
+          "known": true
         },
         "label": "{short}",
-        "value": [
-          "{used_mb:,} MB",
-          "–"
-        ],
-        "sub": [
-          "integrated",
-          "VRAM unknown (no counter)"
-        ]
+        "value": "{used_mb:,} MB",
+        "sub": "integrated"
+      },
+      {
+        "source": "monitor.source.gpus",
+        "each": true,
+        "where": {
+          "integrated": true,
+          "known": false
+        },
+        "label": "{short}",
+        "value": "–",
+        "sub": "VRAM unknown (no counter)"
       }
     ],
     "empty": "No graphics cards found."

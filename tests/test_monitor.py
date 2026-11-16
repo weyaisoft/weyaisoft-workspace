@@ -28,10 +28,12 @@ FULL = {  # One read of every source, as the readers give it.
     S + "disks": {"items": [{"name": "C:", "system": True, "free_gb": 50.5, "total_gb": 500.0, "used_pct": 89.9},
                             {"name": "D:", "system": False}], "n": 2, "why_some": "not read: D: (OSError)"},
     S + "gpus": {"items": [{"name": "AMD Radeon RX 7900 XTX", "short": "RX 7900 XTX", "integrated": False,
-                            "total_gb": 24.0, "used_mb": 2048, "used_gb": 2.0, "used_pct": 8.3},
-                           {"name": "Basic", "short": "Basic", "integrated": False, "total_gb": 0.0},
+                            "total_gb": 24.0, "used_mb": 2048, "used_gb": 2.0, "used_pct": 8.3, "known": True},
+                           {"name": "Basic", "short": "Basic", "integrated": False, "total_gb": 0.0, "known": False},
                            {"name": "AMD Radeon(TM) Graphics", "short": "Graphics", "integrated": True,
-                            "total_gb": 2.0, "used_mb": 687, "used_gb": 0.7}], "n": 3, "cards": 2},
+                            "total_gb": 2.0, "used_mb": 687, "used_gb": 0.7, "known": True},
+                           {"name": "Render", "short": "Render", "integrated": True, "total_gb": 0.0,
+                            "known": False}], "n": 4, "cards": 2},
     S + "agents": {"items": [{"name": "alpha", "type": "agent", "state": "waiting on you", "waiting": 2, "live": True},
                              {"name": "beta", "type": "agent", "state": "revoked", "waiting": 0, "live": False}],
                    "n": 2, "live": 1, "waiting": 2},
@@ -135,7 +137,7 @@ class MonitorPage(unittest.TestCase):
         gpus = tiles(card(built, "monitor.tab.resources", "monitor.card.gpus"))
         self.assertEqual([(t["label"], t["value"], t.get("sub")) for t in gpus],
                          [("RX 7900 XTX", "8%", "2.0 of 24 GB"), ("Basic", "–", "VRAM unknown (no counter)"),
-                          ("Graphics", "687 MB", "integrated")])
+                          ("Graphics", "687 MB", "integrated"), ("Render", "–", "VRAM unknown (no counter)")])
         drives = card(built, "monitor.tab.resources", "monitor.card.drives")["blocks"]
         self.assertEqual([(t["label"], t["value"]) for t in drives[0]["tiles"]], [("C:", "50.5 GB free"), ("D:", "–")])
         self.assertEqual(drives[1], {"text": "not read: D: (OSError)", "tone": "hint"})
@@ -270,10 +272,10 @@ class Readers(unittest.TestCase):
                                      read_memory=lambda: {"luid_0x00000000_0x00001234": 6141})
         self.assertIsNone(why)
         self.assertEqual(value["items"][0], {"name": "NVIDIA GeForce RTX 4090", "short": "RTX 4090",
-                                             "integrated": False, "total_gb": 24.0, "used_mb": 6141, "used_gb": 6.0,
-                                             "used_pct": 25.0})
+                                             "integrated": False, "total_gb": 24.0, "known": True, "used_mb": 6141,
+                                             "used_gb": 6.0, "used_pct": 25.0})
         self.assertEqual(value["items"][1], {"name": "Intel UHD", "short": "Intel UHD", "integrated": True,
-                                             "total_gb": 0.1})
+                                             "total_gb": 0.1, "known": False})
 
     def test_services_answer_or_are_down_and_agents_wait_on_owner(self):
         self.store.create({"id": "service.voice", "parent_id": "store.services", "kind": "service", "label": "voice",

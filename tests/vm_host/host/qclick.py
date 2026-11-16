@@ -3,7 +3,8 @@
 Windows in the guest sees device input, not injected input (unlike SendInput or mouse_event inside the guest). Runs on
 linux-host.
 Usage: qclick.py VMNAME X Y [--to X2 Y2] [--right] [--move]   (guest screen pixels on its 1280x800 screen; --to drags
-there, --right clicks the right button, --move only moves the pointer there)
+there, --right clicks the right button, --move only moves the pointer there, --wheel N turns the wheel N notches
+there: down when N > 0, up when N < 0)
        qclick.py VMNAME --keys KEY [KEY ...]   (hardware keys on the VM's keyboard, one after another: each a QEMU
 qcode, or several joined by - pressed together, such as a, shift-a, esc, tab, ret)"""
 import json
@@ -21,6 +22,10 @@ if "--to" in args:
 if "--rel" in args:  # Drag by DX DY mickeys on QEMU's relative (PS/2) mouse instead: Windows applies its ballistics.
     i = args.index("--rel")
     rel, args = (int(args[i + 1]), int(args[i + 2])), args[:i]
+wheel = None
+if "--wheel" in args:
+    i = args.index("--wheel")
+    wheel, args = int(args[i + 1]), args[:i] + args[i + 2:]
 keys = None
 if "--keys" in args:
     i = args.index("--keys")
@@ -78,6 +83,16 @@ if "--move" in args:  # Only move the pointer there (a hardware hover), in a few
         move(x - 5 + i, y)
         time.sleep(0.05)
     print(f"hardware move to ({x},{y})")
+    sys.exit(0)
+if wheel is not None:  # Hardware wheel notches over (x, y): QEMU sends each as a press and release of wheel-up/down.
+    move(x, y)
+    time.sleep(0.3)
+    notch = "wheel-down" if wheel > 0 else "wheel-up"
+    for _ in range(abs(wheel)):
+        send([{"type": "btn", "data": {"down": True, "button": notch}}])
+        send([{"type": "btn", "data": {"down": False, "button": notch}}])
+        time.sleep(0.08)
+    print(f"hardware wheel {wheel} at ({x},{y})")
     sys.exit(0)
 move(x, y)
 time.sleep(0.3)

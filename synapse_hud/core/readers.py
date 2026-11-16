@@ -256,7 +256,8 @@ def adapter_memory():
 
 def pc_gpus(ctx, options, read_adapters=None, read_memory=None):
     """Each graphics card: name (and short, with the options' drop words taken out), integrated, total and used GB
-    of its own memory and the share used; used is left out when Windows' counter has no value for it (sources.gpus)."""
+    of its own memory and the share used, and known (whether Windows' counter had a value for it; used is left out
+    when not) (sources.gpus)."""
     try:
         found = (read_adapters or adapters)()
     except OSError as e:
@@ -274,6 +275,7 @@ def pc_gpus(ctx, options, read_adapters=None, read_memory=None):
         row = {"name": a["name"], "short": one_line(short, 60) or a["name"], "integrated": bool(integrated),
                "total_gb": round(a["dedicated_mb"] / 1024, 1)}
         mb = used.get(a["luid"])
+        row["known"] = mb is not None  # Windows' counter gave its memory in use.
         if mb is not None:
             row["used_mb"] = int(mb)
             row["used_gb"] = round(mb / 1024, 1)
