@@ -31,6 +31,7 @@ import {
   installLocks,
   makeToken,
   mount,
+  nowSeconds,
   openChannels,
   otherTab,
   removeLocks,
@@ -407,6 +408,27 @@ describe("failures", () => {
     setVisibility("visible");
     expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
     expect(server.calls).toHaveLength(1);
+  });
+
+  it("reads a refused refresh's body to its end, a 503 and the 401 after it, so neither request stays open", async () => {
+    // A browser counts a fetch whose body nobody reads as still loading; on the Convex stack the relayed 401 then never
+    // finishes for the page.
+    const answered: Response[] = [];
+    const scripted = server.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await scripted(input, init);
+      answered.push(response);
+      return response;
+    });
+    setUat(UAT_A);
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    server.reply({ status: 503, body: { error: "unavailable" } }, { status: 401, body: { error: "invalid_refresh" } });
+    await advance(272_000);
+    expect(tab.value().isSignedIn).toBe(false);
+    expect(answered.map((response) => [response.status, response.bodyUsed])).toEqual([
+      [503, true],
+      [401, true],
+    ]);
   });
 
   it("429 and 503 retry with backoff 1, 2, 4, 8, 16, 30, 30 seconds while the current token still works", async () => {
@@ -1329,5 +1351,38 @@ describe("props", () => {
       return null;
     }
     expect(() => renderToString(createElement(Lost))).toThrow("must be rendered inside <AuthProvider>");
+  });
+});
+describe("a token a route answered (acceptAnswered)", () => {
+  it("two answered at once: the newer is held whichever comes second, and the older is refused", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    const older = makeToken({ ttl: 300, vat: nowSeconds() });
+    await advance(2_000);
+    const newer = makeToken({ ttl: 300, vat: nowSeconds() });
+    expect(tab.accept(newer)).toBe(true);
+    expect(tab.accept(older)).toBe(false);
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: true, sessionId: SID_A });
+    expect(await inAct(() => tab.value().getToken())).toBe(newer);
+    expect(tab.accept(makeToken({ ttl: 600, sid: SID_B }))).toBe(false);
+    expect(tab.accept(makeToken({ ttl: 600, sub: "user_b" }))).toBe(false);
+    expect(await inAct(() => tab.value().getToken())).toBe(newer);
+    expect(server.calls).toHaveLength(0);
+  });
+
+  it("one answered while a refresh is out: the refresh's older token does not replace it", async () => {
+    // The refresh reached the server first and its answer arrives last, so its token is older and has no vat.
+    const held = server.hold();
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 20 })) });
+    expect(server.tokenCalls()).toHaveLength(1);
+    const refreshed = makeToken({ ttl: 300 });
+    await advance(2_000);
+    const answered = makeToken({ ttl: 300, vat: nowSeconds() });
+    expect(tab.accept(answered)).toBe(true);
+    held.resolve(tokenReply(refreshed));
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: true, sessionId: SID_A });
+    expect(await inAct(() => tab.value().getToken())).toBe(answered);
+    expect(server.tokenCalls()).toHaveLength(1);
   });
 });
