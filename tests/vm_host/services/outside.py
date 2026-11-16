@@ -6,4 +6,6 @@ import time
 s = socket.socket()
 s.bind(("127.0.0.1", 8765))
 s.listen()
-time.sleep(3600)
+end = time.monotonic() + 3600
+while time.monotonic() < end:  # Each answer check is taken and closed, so the backlog never fills.
+    s.accept()[0].close()

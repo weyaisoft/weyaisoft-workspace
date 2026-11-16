@@ -10,7 +10,7 @@ PY = "C:\\hud\\app\\.venv\\Scripts\\python.exe"
 
 def listen(port, delay=0):
     return ["-c", f"import socket,time;time.sleep({delay});s=socket.socket();s.bind(('127.0.0.1',{port}));"
-                  f"s.listen();time.sleep(3600)"]
+                  f"s.listen();[s.accept()[0].close() for _ in iter(int, 1)]"]
 
 
 def record(name, order, port, args=None, start_wait=60, run=True):

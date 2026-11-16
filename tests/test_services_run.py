@@ -136,6 +136,101 @@ class RunnerTests(unittest.TestCase):
         assets = drawing.model(self.store, "hud.services")["assets"]  # The controls' icons reach the page.
         self.assertTrue({"icon.enable", "icon.disable", "icon.restart"} <= set(assets))
 
+    def test_a_stop_tool_stops_it_before_any_process_tree_is_ended(self):
+        calls = []
+        runner = self.runner
+
+        class Owner:  # The service's own stop tool: the network boundary, standing in for its manual's call.
+            def call(self, name, tool, inputs, owner=None):
+                calls.append((name, tool, inputs, owner))
+                runner.held[rid]["proc"].terminate()  # The service ends itself, as its stop tool says.
+        runner.services = Owner()
+        rid, _ = self.service("tooled", listener)
+        rec = self.store.get(rid)
+        self.store.update(rid, {"fields": {**rec["fields"], "stop_tool": "stop"}}, rec["revision"])
+        self.act("enable", rid)
+        self.until(rid, "running")
+        run = self.act("disable", rid)
+        self.assertIn("with its stop tool stop", self.permissions.pending()[run["ask_id"]]["words"]["where"])
+        self.behaviours.resume(run["ask_id"], self.permissions.approve(run["ask_id"], by=OWNER))
+        self.assertEqual(self.until(rid, "stopped")["status"], "Disabled, stopped")
+        self.assertEqual(calls, [("tooled", "stop", {}, "owner")])
+
+
+IDLE = {"id": "service.idle", "parent_id": "store.services", "kind": "service", "label": "idle",
+        "description": "A test service.", "owner": "owner", "settings": {}, "permissions": [],
+        "fields": {"name": "idle", "manual_url": "http://127.0.0.1:9/utcp", "token_variable": None,
+                   "token_secret": None, "run_exe": sys.executable, "run_args": ["-c", "pass"], "run_cwd": None,
+                   "enabled": False, "stop_tool": None}}
+
+
+class PanelClicks(unittest.TestCase):
+    """A click on a line's control names the line by place and name: a line that changed since it was drawn, or a
+    control it no longer offers, is refused, and the refusal shows at the top of the list (never lost, unlike
+    Synapse_Overlay's refusals on a dock's own controls)."""
+
+    def setUp(self):
+        import threading
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.core.answers import Answers
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Host
+        tmp = Path(tempfile.mkdtemp())
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.runner = Runner(self.store, answer=lambda url, timeout: False, watch_s=0.05)
+        self.addCleanup(self.runner.close, 15)
+        perms = Permissions(self.store)
+        self.behaviours = Behaviours(self.store, perms, framework_registry(runner=self.runner))
+        self.now = [100.0]
+        self.host = Host(self.store, perms, self.behaviours, Answers(perms), clock=lambda: self.now[0],
+                         runner=self.runner)
+        self.host.clicks = win32.Clicks(clock=lambda: self.now[0], ticks=lambda: round(self.now[0] * 1000))
+        patches = [mock.patch(f"synapse_hud.host.host.win32.{target}", side_effect=value)
+                   for target, value in (("rect", lambda hwnd: [400, 200, 600, 500]), ("scale", lambda hwnd: 1.0),
+                                         ("root", lambda hwnd: hwnd))] + [mock.patch("synapse_hud.host.host.CATCH_UP_S", 0)]
+        for patcher in patches:
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.window = SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, ask=False,
+                                      node_id="hud.services", frame=None, model=None)
+
+    def press(self, row, label, act):
+        """The page's message for the owner's real click (raw press and release where the page got it) on a control."""
+        self.window.model = self.host.model_for(self.window)
+        self.now[0] += 5
+        self.host.clicks.record(False, 500, 250, ["down"], hit=1)
+        self.host.on_message(self.window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
+        self.now[0] += 0.1
+        self.host.clicks.record(False, 500, 250, ["up"])
+        self.now[0] += 0.1
+        return {"type": "press", "node": LIST, "row": row, "label": label, "act": act, "pointer": True,
+                "x": 100, "y": 50}
+
+    def notice(self):
+        return self.host.current_view()["values"][LIST]["notice"]
+
+    def test_a_line_that_changed_or_a_control_not_offered_is_refused_on_the_panel(self):
+        self.store.create(IDLE)
+        message = self.press(0, "idle", "enable")
+        self.store.delete("service.idle", self.store.get("service.idle")["revision"])  # Gone since it was drawn.
+        self.host.on_message(self.window, message)
+        self.assertEqual(self.notice(), "Not done: the list changed; try again")
+
+        self.store.create({**IDLE, "id": "service.idle2"})
+        message = self.press(0, "idle", "enable")
+        self.behaviours.run(OWNER, f"{LIST}.enable", choice="service.idle2")  # Enabled since it was drawn.
+        self.host.on_message(self.window, message)
+        self.assertEqual(self.notice(), "Not done: idle: Enable is not offered now")
+
+        message = self.press(0, "idle", "disable")  # A click that goes through clears the last refusal.
+        self.host.on_message(self.window, message)
+        self.assertIsNone(self.notice())
+        self.assertEqual(self.behaviours.runs.of(LIST)["state"], "waiting")  # Disable waits on the owner's ask.
+
 
 if __name__ == "__main__":
     unittest.main()
