@@ -35,12 +35,14 @@ const API_METHODS = [
   "setOrganizationPublicMetadata",
   "setPrivateMetadata",
   "setPublicMetadata",
+  "setUsername",
   "unbanUser",
   "updateOrganization",
 ];
 const STORAGE_OPERATIONS = [
   "addMember",
   "banUser",
+  "changeUsername",
   "createInvitation",
   "createOrganization",
   "deleteOrganization",
@@ -146,6 +148,22 @@ describe("createAuthApi", () => {
     expect(events.find((row) => row.type === "second_factor_removed")?.actorUserId).toBeUndefined();
     expect(events.find((row) => row.type === "session_revoked" && row.reason === "credential_removed")).toBeDefined();
     expect(await componentRows(world, "emailChallenges")).toEqual([]);
+  });
+
+  it("TST-0220: setUsername sets a name through the component with no actor, the user read carries it, and a user with no email account is refused", async () => {
+    const { world, userId } = await setUp();
+    expect(await write(world, "a", "setUsername", [userId, "octo"])).toEqual({ outcome: "no_email_account" });
+    await world.t.runInComponent("evoauth", async (ctx: Any) => {
+      const address = "octo@example.test";
+      await ctx.db.insert("accounts", { userId, provider: "email", providerUserId: address, login: address, linkedAt: Date.now(), email: address, emailVerified: true, emailLower: address });
+    });
+    expect(await write(world, "b", "setUsername", [userId, "Octo.Cat"])).toEqual({ outcome: "set", username: "octo.cat" });
+    expect((await read(world, "getUser", [userId])).username).toBe("octo.cat");
+    expect(await write(world, "c", "setUsername", [userId, "no@name"])).toEqual({ outcome: "invalid" });
+    const events = (await componentRows(world, "authEvents")).filter((row) => row.userId === userId && row.type === "username_changed");
+    expect(events.map((row) => row.actorUserId)).toEqual([undefined]);
+    expect(await write(world, "d", "setUsername", [userId, null])).toEqual({ outcome: "removed", username: null });
+    expect((await read(world, "getUser", [userId])).username).toBeNull();
   });
 
   it("refuses createAuthApi an emailJob that is not a function reference", async () => {

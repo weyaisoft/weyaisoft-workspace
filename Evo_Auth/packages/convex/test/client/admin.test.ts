@@ -56,11 +56,25 @@ describe("the admin operations from the app to the component", () => {
     expect(sent.every((call) => call.kind === "mutation")).toBe(true);
   });
 
+  it("sends the admin's username clear as changeUsername with the admin as actor, and the server API's setUsername with none", async () => {
+    const { sent, adapter, api } = recording();
+    await adapter.changeUsername({ userId: "u1", actorUserId: "admin1", extra: 1 }, null);
+    await adapter.changeUsername({ sessionId: "s1", maxAgeSeconds: 600, extra: 1 }, "ada");
+    // The recording answers null, which setUsername cannot read; only what it sent matters here.
+    await api.setUsername("u1", "Ada").catch(() => undefined);
+    expect(sent.map((call) => [call.kind, own(call.args)])).toEqual([
+      ["mutation", { changer: { userId: "u1", actorUserId: "admin1" }, username: null }],
+      ["mutation", { changer: { sessionId: "s1", maxAgeSeconds: 600 }, username: "ada" }],
+      ["mutation", { changer: { userId: "u1", actorUserId: null }, username: "ada" }],
+    ]);
+  });
+
   it("runs the four admin reads as queries with exactly their arguments", async () => {
     const { sent, adapter } = recording();
     await adapter.adminListUsers({ search: { by: "id", text: "x" }, banned: true, cursor: null, extra: 1 });
     await adapter.adminListUsers({ search: { by: "login", text: "Some-Login" }, banned: false, cursor: null });
     await adapter.adminListUsers({ search: { by: "email", text: "Some@Example.com" }, banned: false, cursor: null });
+    await adapter.adminListUsers({ search: { by: "username", text: "Some.Name" }, banned: false, cursor: null });
     await adapter.adminGetUser("u1");
     await adapter.adminListSessions("u1");
     await adapter.adminListEvents({ userId: null, cursor: "events.abc", extra: 1 });
@@ -69,6 +83,7 @@ describe("the admin operations from the app to the component", () => {
       // The text goes as given: the flow puts it in the lowercase form, inside the component.
       { kind: "query", args: { search: { by: "login", text: "Some-Login" }, banned: false, cursor: null } },
       { kind: "query", args: { search: { by: "email", text: "Some@Example.com" }, banned: false, cursor: null } },
+      { kind: "query", args: { search: { by: "username", text: "Some.Name" }, banned: false, cursor: null } },
       { kind: "query", args: { userId: "u1" } },
       { kind: "query", args: { userId: "u1" } },
       { kind: "query", args: { userId: null, cursor: "events.abc" } },

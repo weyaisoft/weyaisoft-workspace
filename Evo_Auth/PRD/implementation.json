@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 139,
+  "revision": 155,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -47875,11 +47875,11 @@
     },
     {
       "id": "IMP-0121",
-      "revision": 1,
+      "revision": 5,
       "kind": "task",
       "title": "Review 18 section 11 step 3: admin, hub, webhooks and server API: the admin read, search, row and clear, the hub's preferred_username, the webhook field and verifyWebhook, setUsername, the check warnings, and the guides",
-      "description": "Builds ARC-0139, ARC-0140 and ARC-0141 (the admin page) for REQ-0204 and REQ-0206 (the admin page) (review 18 sections 5, 6 and 9 and section 12 points 9 and 12). The admin states are built straight into the existing components and shown as screenshots of the built screens, with no mockup step (the owner's ruling of 15 November 2026, AGENTS.md). Built so: POST /admin/user/username taking { userId } and only clearing, with admin_write and a recent reverification, and username_changed with the admin as actor (ARC-0139, point 9); the admin user read and list carrying username and the search's searchBy: \"username\" through a prefix range on users.by_username (ARC-0139); AdminPanel's list line, search option, Username row and clear dialog (ARC-0141); AuthApiUser's username and setUsername, with the rule and not the reserved list (ARC-0140); the webhook payload's username and verifyWebhook reading a missing one as null (point 12); the id_token's preferred_username as the username when one is set, with the hub code user's construction in packages/core/src/storage/flows/hub.ts checked and covered by a test; evo-auth-server check's two WARNING: lines (ARC-0140); the guides (docs/server-api.md says AuthApiUser's username and setUsername; docs/server.md and docs/command-line.md say the webhook field and the warning lines; docs/hub.md says the claim; docs/security-model.md says the admin clear). Build order (review 18 section 11, REQ-0209): the third of three steps. Depends on: IMP-0119. Paths it may change: packages/core/src/** except src/providers/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/**, packages/react/test/**, packages/server/src/storage/**, packages/server/src/webhooks/**, packages/server/src/cli/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/email-password.md, docs/configuration.md, docs/security-model.md, docs/upgrading.md, docs/convex.md, docs/server.md, docs/react.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. docs/hub.md, docs/server-api.md, docs/command-line.md. Done when, each with --bail 1: pnpm test:core test/admin test/hub test/webhooks test/api test/audit test/storage test/cli test/handler; pnpm test:convex test/component/admin.test.ts test/component/search.test.ts test/component/contract.test.ts test/component/component.test.ts test/client/admin.test.ts test/client/hub.test.ts test/client/server-api.test.ts; pnpm test:server test/webhooks test/cli test/storage test/server; pnpm test:react test/admin test/hooks. These include runStorageContract once on each of the three adapters, because the admin search is a storage read that changes. The first test written is the admin clear with its actor event (TST-0220). Its own three-browser spec files (tests/acceptance/app/usernames-admin.spec.ts for the Convex stack and tests/acceptance/app/server-usernames-admin.spec.ts for the server stack) pass in all three engines, and so does the existing admin spec file (tests/acceptance/app/admin.spec.ts), all run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the screenshots of TST-0223 (tests/acceptance/app/usernames-admin-shots.spec.ts) are taken in the three engines, light and dark, and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: normal. The standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes; the author rated this step a normal review (review 18 section 11). Tests it writes: TST-0220, TST-0221, TST-0222. Test it feeds: TST-0223.",
-      "status": "accepted",
+      "description": "Builds ARC-0139, ARC-0140 and ARC-0141 (the admin page) for REQ-0204 and REQ-0206 (the admin page) (review 18 sections 5, 6 and 9 and section 12 points 9 and 12). The admin states are built straight into the existing components and shown as screenshots of the built screens, with no mockup step (the owner's ruling of 15 November 2026, AGENTS.md). Built so: POST /admin/user/username taking { userId } and only clearing, with admin_write and a recent reverification, and username_changed with the admin as actor (ARC-0139, point 9); the admin user read and list carrying username and the search's searchBy: \"username\" through a prefix range on users.by_username (ARC-0139); AdminPanel's list line, search option, Username row and clear dialog (ARC-0141); AuthApiUser's username and setUsername, with the rule and not the reserved list (ARC-0140); the webhook payload's username and verifyWebhook reading a missing one as null (point 12); the id_token's preferred_username as the username when one is set, with the hub code user's construction in packages/core/src/storage/flows/hub.ts checked and covered by a test; evo-auth-server check's two WARNING: lines (ARC-0140); the guides (docs/server-api.md says AuthApiUser's username and setUsername; docs/server.md and docs/command-line.md say the webhook field and the warning lines; docs/hub.md says the claim; docs/security-model.md says the admin clear). Build order (review 18 section 11, REQ-0209): the third of three steps. Depends on: IMP-0119. Paths it may change: packages/core/src/** except src/providers/**, packages/core/test/**, packages/convex/src/**, packages/convex/test/**, packages/react/src/**, packages/react/test/**, packages/server/src/storage/**, packages/server/src/webhooks/**, packages/server/src/cli/**, packages/server/src/server/**, packages/server/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/email-password.md, docs/configuration.md, docs/security-model.md, docs/upgrading.md, docs/convex.md, docs/server.md, docs/react.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. docs/hub.md, docs/server-api.md, docs/command-line.md. Done when, each with --bail 1: pnpm test:core test/admin test/hub test/webhooks test/api test/audit test/storage test/cli test/handler; pnpm test:convex test/component/admin.test.ts test/component/search.test.ts test/component/contract.test.ts test/component/component.test.ts test/client/admin.test.ts test/client/hub.test.ts test/client/server-api.test.ts; pnpm test:server test/webhooks test/cli test/storage test/server; pnpm test:react test/admin test/hooks. These include runStorageContract once on each of the three adapters, because the admin search is a storage read that changes. The first test written is the admin clear with its actor event (TST-0220). Its own three-browser spec files (tests/acceptance/app/usernames-admin.spec.ts for the Convex stack and tests/acceptance/app/server-usernames-admin.spec.ts for the server stack) pass in all three engines, and so does the existing admin spec file (tests/acceptance/app/admin.spec.ts), all run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the screenshots of TST-0223 (tests/acceptance/app/usernames-admin-shots.spec.ts) are taken in the three engines, light and dark, and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs and pnpm check:snippets pass. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: standard-coding. Review: normal. The standard review, up to 3 rounds, by the review role in agents.json, covering only what this branch changes; the author rated this step a normal review (review 18 section 11). Tests it writes: TST-0220, TST-0221, TST-0222. Test it feeds: TST-0223. As built (merge 255d94b3, 16 November 2026; review 18 section 16 holds the rulings): reviewed at security size in three rounds, not the normal size this item names, because it holds auth logic; reviewer A came back clean on the third. One operation, changeUsername, takes a UsernameChanger (the session, or a user id with the admin as actor). POST /admin/user/username only clears, keeps the admin's confirmation and is mounted only while admin routes and usernames are both on. The hub's preferred_username is the username only while usernames.enabled is on (A4). The admin list has a Username column between User and Providers while usernames are on, with the full name as the cell's title (S2, T2); the subtitle and search footer mention usernames (S1); the clear dialog's title and its note after the provider name the username (S3, T1). The server example gained an /admin page and its stylesheet the admin's wide column. No cookie name was added and SQLite's schema version stays 9. Triage, not fixed: Cancel moves when an admin confirm button changes to its busy label, in every admin dialog (S4; the fix belongs in the shared confirm button); the toast covers the Role label for a moment at 1440 by 900 (S5); the server example's /admin page has no screenshot spec of its own; the design detector's side-stripe finding at examples/tanstack-server/src/styles/app.css:671 predates this task.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -48011,11 +48011,43 @@
           "review_note": "Read IMP-0119 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/admin/username.test.ts",
+          "check": "The lead on the merge 255d94b3: pnpm test:core test/admin/username.test.ts test/api/username.test.ts test/hub/routes.test.ts --bail 1, 3 files, 77 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/admin/username.test.tsx",
+          "check": "The lead on the merge 255d94b3: pnpm test:react test/admin/username.test.tsx --bail 1, 1 file, 11 tests passed",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/usernames-admin.spec.ts",
+          "check": "Reviewer B on a4ae7891 in a VM on the Ubuntu server, Chromium, Firefox and WebKit: usernames-admin.spec.ts and server-usernames-admin.spec.ts, 2 passed in each engine on each stack; reviewer A on 40cd57e4: those two and admin.spec.ts, none failed in any engine",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 11 step 3 and section 12 points 9 and 12 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 3,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 4,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 5,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
         }
       ]
     },
@@ -49371,11 +49403,11 @@
     },
     {
       "id": "TST-0220",
-      "revision": 1,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The admin clear and the search by username: POST /admin/user/username, its actor event and reverification, the reads that carry the name, the search by prefix on every adapter, and setUsername",
-      "description": "Review 18 section 5 and section 12 point 9 (ARC-0139, ARC-0140, REQ-0204). POST /admin/user/username takes { userId } and clears the name: it is not mounted while usernames are off, it follows the admin routes' order (the admins list, the live session, admin_write, the input, the target, then a recent reverification), answers 403 reverification_required without one and writes nothing, answers 404 for an unknown user and 400 for a second spelling of an id, rejects a body with a username member, and for a user with no name changes nothing and records nothing; with one it frees the name, records username_changed with actorUserId set to the admin and holds no name, and a second user can take the name. The admin user read, the list and GET /me carry the name, and still do while usernames are off. The search with searchBy: \"username\" finds users by a prefix, lower-cases the term, follows the existing searches' rules for the minimum term, the page size and the cursor, and runs on the memory adapter, the Convex component and SQLite. The server API's setUsername applies the rule without the reserved list, refuses a name that fails it or is taken, records username_changed with no actor and takes no bucket, and AuthApiUser carries username. Written by IMP-0121 as files under packages/core/test/admin, packages/core/test/api and packages/core/test/audit, packages/convex/test/component/admin.test.ts, packages/convex/test/component/search.test.ts, packages/convex/test/client/admin.test.ts and packages/convex/test/client/server-api.test.ts; run with the folders and files IMP-0121's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "description": "Review 18 section 5 and section 12 point 9 (ARC-0139, ARC-0140, REQ-0204). POST /admin/user/username takes { userId } and clears the name: it is not mounted while usernames are off, it follows the admin routes' order (the admins list, the live session, admin_write, the input, the target, then a recent reverification), answers 403 reverification_required without one and writes nothing, answers 404 for an unknown user and 400 for a second spelling of an id, rejects a body with a username member, and for a user with no name changes nothing and records nothing; with one it frees the name, records username_changed with actorUserId set to the admin and holds no name, and a second user can take the name. The admin user read, the list and GET /me carry the name, and still do while usernames are off. The search with searchBy: \"username\" finds users by a prefix, lower-cases the term, follows the existing searches' rules for the minimum term, the page size and the cursor, and runs on the memory adapter, the Convex component and SQLite. The server API's setUsername applies the rule without the reserved list, refuses a name that fails it or is taken, records username_changed with no actor and takes no bucket, and AuthApiUser carries username. Written by IMP-0121 as files under packages/core/test/admin, packages/core/test/api and packages/core/test/audit, packages/convex/test/component/admin.test.ts, packages/convex/test/component/search.test.ts, packages/convex/test/client/admin.test.ts and packages/convex/test/client/server-api.test.ts; run with the folders and files IMP-0121's done-when line names, with --bail 1. Written and passing on the merge 255d94b3 (16 November 2026). As built: the clear aimed at the caller or a listed admin answers 400 invalid_request with nothing written (review 18 section 16, B5, met by the case in packages/core/test/admin/username.test.ts); the Convex component's clear is covered by the contract case, and its admin.test.ts only lists the key (A5).",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49467,25 +49499,39 @@
         {
           "id": "IMP-0121",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0121 r1: the task that writes or feeds this."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0121 marked built; the test item needs no change beyond its own as-built note."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/admin/username.test.ts",
+          "check": "The lead on the merge 255d94b3: pnpm test:core test/admin/username.test.ts test/api/username.test.ts test/hub/routes.test.ts --bail 1, 3 files, 77 tests passed; reviewer A on 40cd57e4: the storage contract on the in-memory, Convex and SQLite adapters (core 520, Convex 221 and server 213 tests passed in its named runs)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 5 and section 12 point 9 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 3,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
         }
       ]
     },
     {
       "id": "TST-0221",
-      "revision": 1,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Usernames for receivers and the hub: the webhook field and verifyWebhook, the id_token's preferred_username, the hub code user's construction, and the check warning lines",
-      "description": "Review 18 sections 6 and 9 and section 12 point 12 (ARC-0140, REQ-0204, REQ-0207). The webhook body's user carries username, and a username change sends user.updated through the slot; verifyWebhook accepts a delivery whose user has no username and reads it as null, and an older reader given the field drops it; every other refusal of verifyWebhook is unchanged. The id_token carries preferred_username equal to the username when one is set and the primary account's login otherwise, left out when both are empty, and the access token carries no username claim; the code user built in packages/core/src/storage/flows/hub.ts takes the username as its login when one is set; a client that uses evoHub() maps the claim to its account's login; the hub's chooser page is unchanged. evo-auth-server check prints a WARNING: line with the count while usernames.enabled is off and users hold a name, and a WARNING: line with the count and the names the reserved list would now refuse, and prints neither when there is nothing to say. Written by IMP-0121 as files under packages/core/test/hub and packages/core/test/webhooks, packages/convex/test/client/hub.test.ts, and packages/server/test/webhooks and packages/server/test/cli; run with the folders and files IMP-0121's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "description": "Review 18 sections 6 and 9 and section 12 point 12 (ARC-0140, REQ-0204, REQ-0207). The webhook body's user carries username, and a username change sends user.updated through the slot; verifyWebhook accepts a delivery whose user has no username and reads it as null, and an older reader given the field drops it; every other refusal of verifyWebhook is unchanged. The id_token carries preferred_username equal to the username when one is set and the primary account's login otherwise, left out when both are empty, and the access token carries no username claim; the code user built in packages/core/src/storage/flows/hub.ts takes the username as its login when one is set; a client that uses evoHub() maps the claim to its account's login; the hub's chooser page is unchanged. evo-auth-server check prints a WARNING: line with the count while usernames.enabled is off and users hold a name, and a WARNING: line with the count and the names the reserved list would now refuse, and prints neither when there is nothing to say. Written by IMP-0121 as files under packages/core/test/hub and packages/core/test/webhooks, packages/convex/test/client/hub.test.ts, and packages/server/test/webhooks and packages/server/test/cli; run with the folders and files IMP-0121's done-when line names, with --bail 1. Written and passing on the merge 255d94b3 (16 November 2026). As built against this item's wording: preferred_username is the username only while usernames.enabled is on, with one unit case each way (review 18 section 16, A4); the older reader dropping the field is proved by the existing unknown-member case (A3).",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49583,25 +49629,39 @@
         {
           "id": "IMP-0121",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0121 r1: the task that writes or feeds this."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0121 marked built; no change needed."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/hub/routes.test.ts",
+          "check": "The lead on the merge 255d94b3: pnpm test:core test/admin/username.test.ts test/api/username.test.ts test/hub/routes.test.ts --bail 1, 3 files, 77 tests passed; reviewer B on c2959145: pnpm test:core test/hub test/admin/username.test.ts --bail 1, 206 passed, and pnpm test:convex test/client/hub.test.ts --bail 1, 4 passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md sections 6 and 9 and section 12 point 12 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 3,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
         }
       ]
     },
     {
       "id": "TST-0222",
-      "revision": 1,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Usernames on the admin page: the list line, the search option, the Username row and the clear dialog in React, and an administrator clearing a name in three browsers, in both examples",
-      "description": "Review 18 section 7 and section 11 step 3 (ARC-0141, ARC-0143, REQ-0206, REQ-0204). In React: the list shows the username under the display name, the search offers \"Username\" and searches by it, the user page shows a \"Username\" row with \"Clear\", the clear dialog reads \"Clear {name}'s username?\" with \"They can choose a new one from their account page.\" and the buttons \"Clear\" and \"Cancel\", it asks for a recent confirmation as ban does, and a user with no name shows no Clear; no string is hard-coded. In three browsers, on both example stacks in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC: an administrator searches by a username prefix, opens the user, clears the name and sees it gone, and the person can then sign in with their address and cannot with the name. Written by IMP-0121 in packages/react/test/admin, and as tests/acceptance/app/usernames-admin.spec.ts for the Convex stack and tests/acceptance/app/server-usernames-admin.spec.ts for the server stack, run as pnpm exec playwright test with those two files and the existing admin.spec.ts and never the whole browser suite; React tests run with the folders and files IMP-0121's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "description": "Review 18 section 7 and section 11 step 3 (ARC-0141, ARC-0143, REQ-0206, REQ-0204). In React: the list shows the username under the display name, the search offers \"Username\" and searches by it, the user page shows a \"Username\" row with \"Clear\", the clear dialog reads \"Clear {name}'s username?\" with \"They can choose a new one from their account page.\" and the buttons \"Clear\" and \"Cancel\", it asks for a recent confirmation as ban does, and a user with no name shows no Clear; no string is hard-coded. In three browsers, on both example stacks in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC: an administrator searches by a username prefix, opens the user, clears the name and sees it gone, and the person can then sign in with their address and cannot with the name. Written by IMP-0121 in packages/react/test/admin, and as tests/acceptance/app/usernames-admin.spec.ts for the Convex stack and tests/acceptance/app/server-usernames-admin.spec.ts for the server stack, run as pnpm exec playwright test with those two files and the existing admin.spec.ts and never the whole browser suite; React tests run with the folders and files IMP-0121's done-when line names, with --bail 1. Written and passing on the merge 255d94b3 (16 November 2026). As built against this item's wording (review 18 section 16, screens): the username has its own column in the list, not a place under the display name (S2); the clear dialog reads Clear the username {username}? (S3) and its note after the provider names the username (T1).",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49699,25 +49759,39 @@
         {
           "id": "IMP-0121",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0121 r1: the task that writes or feeds this."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0121 marked built; no change needed."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/usernames-admin.spec.ts",
+          "check": "Reviewer B on a4ae7891 in a VM on the Ubuntu server: usernames-admin.spec.ts and server-usernames-admin.spec.ts, 2 passed in each of Chromium, Firefox and WebKit on each stack; the lead on the merge 255d94b3: pnpm test:react test/admin/username.test.tsx --bail 1, 11 passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 7 and section 11 step 3 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 3,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
         }
       ]
     },
     {
       "id": "TST-0223",
-      "revision": 1,
+      "revision": 3,
       "kind": "user_check",
       "title": "Screenshots of the built admin page with usernames, in the approved look, are shown to the owner",
-      "description": "Review 18 section 7 and section 11 step 3: the admin page's list line, search option, Username row and clear dialog are states in the look the owner has already approved, so they are built straight into the existing components and shown to him as screenshots of the built screens, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md; REQ-0206). The screenshots are taken from the examples in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite. Written by IMP-0121 as tests/acceptance/app/usernames-admin-shots.spec.ts.",
-      "status": "accepted",
+      "description": "Review 18 section 7 and section 11 step 3: the admin page's list line, search option, Username row and clear dialog are states in the look the owner has already approved, so they are built straight into the existing components and shown to him as screenshots of the built screens, with no mockup step before them (the owner's ruling of 15 November 2026, AGENTS.md; REQ-0206). The screenshots are taken from the examples in the three engines, in a VM on the Ubuntu server, and looked at; it is not part of the automated suite. Written by IMP-0121 as tests/acceptance/app/usernames-admin-shots.spec.ts. Shown to the owner on 16 November 2026 as screenshots of the built screens, after the rulings on the screens were built.",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -49809,15 +49883,29 @@
         {
           "id": "IMP-0121",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read IMP-0121 r1: the task that writes or feeds this."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0121 marked built; no change needed."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/usernames-admin-shots.spec.ts",
+          "check": "Run in a VM on the Ubuntu server by the VM agent on 7d4caded, by reviewer A on 40cd57e4 and by reviewer B on a4ae7891, 2 passed in each of three engines each time; 38 images are in temp/username-step-3/shots, the lead looked at fifteen across the three runs, and four were shown to the owner in the lead's replies (the user page with the Username row, the list with the Username column, and the server example's page before and after its width fix)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 7 and section 11 step 3 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
+        },
+        {
+          "revision": 3,
+          "summary": "Username step 3 merged into main as 255d94b3 on 16 November 2026 after security review in three rounds."
         }
       ],
       "steps": [

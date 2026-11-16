@@ -19,6 +19,7 @@ import {
   type OrganizationPolicy,
   type SecondFactorRemover,
   type SecondFactorStarter,
+  type UsernameChanger,
   type PendingSlot,
   type SecondStepProof,
   type StorageSettings,
@@ -343,6 +344,12 @@ export const secondFactorRemover = v.union(
   v.object({ userId: v.string(), actorUserId: v.union(v.string(), v.null()) }),
 );
 
+/** Who changes a username: the person's session, or an admin (actorUserId) or the server API (null) by user. */
+export const usernameChanger = v.union(
+  v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }),
+  v.object({ userId: v.string(), actorUserId: v.union(v.string(), v.null()) }),
+);
+
 export const passkeyRemover = v.union(
   v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }),
   v.object({ userId: v.string(), actorUserId: v.string() }),
@@ -508,6 +515,7 @@ export type PolicyAgreesWithCore = Assert<
 >;
 export type SecondFactorStarterAgreesWithCore = Assert<Agrees<Infer<typeof secondFactorStarter>, SecondFactorStarter>>;
 export type SecondFactorRemoverAgreesWithCore = Assert<Agrees<Infer<typeof secondFactorRemover>, SecondFactorRemover>>;
+export type UsernameChangerAgreesWithCore = Assert<Agrees<Infer<typeof usernameChanger>, UsernameChanger>>;
 export type PendingSlotAgreesWithCore = Assert<Agrees<Infer<typeof pendingSlot>, PendingSlot>>;
 export type SecondStepProofAgreesWithCore = Assert<
   Infer<typeof secondStepProof> extends SecondStepProof ? (Equal<Infer<typeof secondStepProof>["method"], SecondStepProof["method"]> extends true ? true : false) : false

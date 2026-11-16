@@ -366,3 +366,62 @@ P5 rested on a premise the author had not checked in the provider, and reviewer 
 - **Nothing in review 19 or review 22 changes behaviour.** `AuthRefresh` never calls `getToken`. `useFreshSession` and review 22's `useFreshRetry` call it after an action answered `unauthenticated`; a signed-out tab whose `uat` names a new session now adopts it and the retry succeeds, which is the right outcome. Every forced call inside the React package runs while signed in.
 
 Confidence: 87% (the author's).
+
+## 16. Rulings on the build of step 3 (2026-11-16)
+
+Step 3 (IMP-0121) was built on branch `t3/username-step-3` at `7d4caded`. The builder met six places the spec or the records could be read two ways and made thirteen choices nothing settled. The author ruled on each, having read the admin write path on that commit. Everything stands as built except A4.
+
+**Read two ways**
+
+- **A1. As built.** One operation, `changeUsername(tx, changer, username)`, with a `UsernameChanger` of `{ sessionId, maxAgeSeconds }` or `{ userId, actorUserId }`, shaped like `SecondFactorRemover`. The admin path checks no reverification in storage, because the route already checked the admin's, and records `actorUserId` on the event. A missing or deleted user answers `not_found`; no session is written. 90%.
+- **A2. As built.** ARC-0141 is right, and TST-0222 runs on both stacks. The server example gains `/admin`, `admins: { userIds: [] }` and the README paragraph. 85%.
+- **A3. As built.** The existing test that drops unknown members proves an older reader drops the webhook's `username`. 90%.
+- **A4. Changed.** The hub's `preferred_username` carries the username only while `usernames.enabled` is on. With it off, the claim is the login, as before. Section 13 point 6 says nothing uses a name while the setting is off; publishing it to client apps would be a use. The hub's code-user construction reads the setting, with one unit case each way. 85%.
+- **A5. As built.** The contract case runs on all three adapters, Convex included, so the component's `admin.test.ts` only needs its key list. 85%.
+- **A6. As built.** The screens are the same `AdminPanel`, so the Convex example's screenshots cover TST-0223, as in step 2. 85%.
+
+**Choices nothing settled**
+
+- **B1. Confirmed.** `setUsername`'s outcomes are `set`, `changed`, `removed`, `unchanged`, `invalid`, `taken`, `no_email_account` and `not_found`. It lower-cases its input, throws a `TypeError` for a non-string, and works for banned users and whatever `usernames.enabled` says. It is the app's own server code, as point 9 ruled.
+- **B2. Confirmed.** The admin's confirmation is kept after a clear, as for ban and the other admin writes.
+- **B3. Confirmed.** `searchBy=username` is not gated by the setting on the server; the React admin page shows the Username search option only while usernames are on.
+- **B4. Confirmed.** The admin list line puts the username before the login.
+- **B5. Confirmed, with one case to add.** The Username row shows when a name is held or usernames are on; Clear shows only while usernames are on, a name is held and the user is not an admin. The server already refuses any admin write aimed at the caller or at a listed admin, before any storage write (`write()` in `packages/core/src/admin/index.ts`). The clear must go through that same path. One unit case proves a clear aimed at an admin answers `invalid_request` with nothing written and no event. Hiding the control in React is cosmetic, not the protection.
+- **B6. Confirmed.** The fifteen new strings, and the dialog's "x" icon with the danger tone.
+- **B7. Confirmed.** `isReservedUsername` is exported from `@evo-auth/core`; the function is pure and is in the export check.
+- **B8. Confirmed.** The check command's reserved-list warning prints whatever `usernames.enabled` says, as point 8 asks.
+- **B9. Confirmed.** `username_changed` shows by its raw name in the admin's event list.
+- **B10. Confirmed.** The username search is a prefix range on `users.by_username` with the cursor prefix `usernames.`, the existing minimum-term rules, deleted users left out and the banned filter honoured.
+- **B11. Confirmed.** The server example's users table does not store the username.
+- **B12. Confirmed.** The server test stack's `listAdmins` and `requireSecondFactor` keep each other's setting.
+- **B13. Confirmed.** No header link to `/admin` in the server example; its README says how to reach it.
+
+**The rest as built, confirmed:** the clear route answers `{ done: true }` for removed or unchanged and 404 for not found, needs `admin_write` and a recent confirmation, and is mounted only while admin routes and usernames are both on. No cookie name was added and SQLite's schema version stays 9. 90%.
+
+**What the code changes:** A4's setting check in the hub's code-user construction, with its two unit cases, and B5's unit case.
+
+Confidence: 87% (the author's).
+
+### Rulings on the built screens of step 3, after the browser run (2026-11-16)
+
+A VM agent ran the three admin spec files and the screenshot spec in Chromium, Firefox and WebKit on `7d4caded` and took 38 images. The lead put five screen points to the author. S1 to S3 change: each is this task's own wording or layout. S4 and S5 stay: both are existing behaviour every admin screen shares.
+
+- **S1. Changed: with usernames on, the two lines mention usernames.** Subtitle: "Find a user by id, login, username or email, end their sessions, or ban or delete them." Search footer: "Login, username and email match from the start · a user id matches in full". Both are new keys, named after the existing ones with `WithUsername`. The existing strings stay for usernames off, so those apps see no change. 90%.
+- **S2. Changed: the username gets its own column.** While usernames are on, a "Username" column sits between User and Providers. It shows the name, or "—" when there is none, as the Email column does. The list line's second row goes back to the login alone, as before step 3. This replaces B4. 85%.
+- **S3. Changed: the dialog's title names the username being cleared, not the person.** `clearUsernameTitle`: "Clear the username {username}?", with the name in `data-evo-username` so it never breaks (section 15 P4's rule). The body ("They can choose a new one from their account page.") and the person card under it stay, so the dialog still says whose name it is. 90%.
+- **S4. Left as built, logged once.** Every admin confirm button resizes with its busy label ("Ban" to "Banning…", "Delete user" to "Deleting…", "Clear" to "Clearing…"), so Cancel moves in each dialog. The fix belongs once in the shared confirm button, which should hold the width of the wider of its two labels. Triage, not this task. 85%.
+- **S5. Left as built.** The toast's place is the admin page's existing one, and it covers a label only for a moment. 85%.
+
+Two faults the screenshots show in the server example need no ruling and go to the review as bugs: its `/admin` page is squeezed into a narrow column, because its stylesheet lacks the admin-width rule the Convex example has; and the admin's own row in its list shows no display name.
+
+After S1 to S3 are built, `A-list`, `A-search`, `A-clear` and `A-clearing` are taken again in light and dark.
+
+### After review round 1 of step 3 (2026-11-16)
+
+Reviewer A built A4 and S1 to S3 and fixed the server example's squeezed admin page (branch `t3/username-step-3` at `40cd57e4`). The screenshots were retaken. The author ruled on three further points.
+
+- **B5. Met by the existing case.** `packages/core/test/admin/username.test.ts` already aims a clear at the caller and at a listed admin, gets 400 `invalid_request` and finds nothing written. No new case is added.
+- **T1. Changed: the dialog's note names the username.** `clearUsernameReturned` becomes "You confirmed with {provider}. Confirm once more to clear the username {username}.", with the name in `data-evo-username` so it never breaks. That matches the title; the person card above still says whose name it is. 90%.
+- **T2. Left as built, with one addition.** The Username column cuts a long name with an ellipsis, as the Email column does, and the user page shows the full name. The cell carries the full username in a `title` attribute, so hovering shows it. Widening the column for a 30-character name would squeeze User and Email at 1440 px. 85%.
+
+After T1 and T2 are built, `A-clear-returned` and `A-list` are taken again.

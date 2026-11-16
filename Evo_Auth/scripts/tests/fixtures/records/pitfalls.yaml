@@ -1,0 +1,4 @@
+# Pitfalls: add one when you hit a trap the next agent would hit too. Each entry has the date, what goes
+# wrong (text), the fix, and the files it concerns (paths or globs from the repository root).
+schema_version: 1
+pitfalls: []

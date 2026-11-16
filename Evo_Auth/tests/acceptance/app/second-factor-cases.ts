@@ -4,7 +4,7 @@
 // password and a computed code, with a backup code once (and is refused the second time), and with a passkey as the
 // second step; makes new codes and is refused an old one; replaces the authenticator and signs in with the new one;
 // turns it off. Under required, a new person is taken through set-up before any session, and an admin's removal (the
-// admin page on Convex, the server's own command on the server example, which has no admin page) signs them out and
+// admin page on Convex, the server's own command on the server example) signs them out and
 // asks for set-up again at their next sign-in. Every address is made up, under example.test.
 
 import type { BrowserContext, BrowserContextOptions, Locator, Page, TestType } from "@playwright/test";
