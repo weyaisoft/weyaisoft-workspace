@@ -59,9 +59,10 @@
 // text holds `Upgrade:` followed by text, or an indented numbered list.
 //
 // The previous release's snapshots (step 3) are the files scripts/fixtures/api/released.json and
-// scripts/fixtures/schema/released.json as they are at the commit of the full-suite run step 4 accepts: between that
-// commit and the release commit only the release records may change, so that commit still holds the previous release's
-// snapshots, also when the release commit (which rewrites them) is the one being checked.
+// scripts/fixtures/schema/released.json as they are at the commit of the highest tag evo-auth/v<x.y.z> below this version,
+// when this clone has one: a snapshot rewritten between releases then cannot hide a break. With no such tag (no release
+// yet, or the tag not fetched) they are read at the commit of the full-suite run step 4 accepts: between that commit and
+// the release commit only the release records may change, so it still holds the snapshots the release commit rewrites.
 //
 // Step 4 (Q7). docs/tested-versions.json records each passing full-suite run (scripts/run-gate.mjs records one only from a
 // clean tree). A run is accepted when its commit is in this repository's history and the only files under this folder that
@@ -645,6 +646,31 @@ function gitShow(commit, path) {
   return result.stdout;
 }
 
+const versionParts = (version) => version.split(".").map(Number);
+const versionBelow = (a, b) => {
+  const [x, y] = [versionParts(a), versionParts(b)];
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i];
+  return false;
+};
+
+/**
+ * The previous release among the tags, for `version`: { version, commit } of the highest evo-auth/v<x.y.z> below it, or
+ * null. `lines` are git for-each-ref's "<tag name> <object> <peeled object>" (the peeled one empty for a lightweight
+ * tag). Pure.
+ */
+function previousReleaseTag(lines, version) {
+  let best = null;
+  for (const line of lines) {
+    const [name, object, peeled] = line.trim().split(/\s+/);
+    const match = /^evo-auth\/v(\d+\.\d+\.\d+)$/.exec(name ?? "");
+    if (match === null) continue;
+    const commit = peeled || object;
+    if (!/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(commit ?? "")) continue;
+    if (versionBelow(match[1], version) && (best === null || versionBelow(best.version, match[1]))) best = { version: match[1], commit };
+  }
+  return best;
+}
+
 const treeIsClean = () => git(["status", "--porcelain", "--untracked-files=all", "--", "."]).stdout.trim() === "";
 
 // ---- scratch folders ----
@@ -728,8 +754,14 @@ async function dryRun({ cookieRecord, installProof }) {
   const accepted = acceptRun(record.runs, changedSinceCommit);
 
   console.log("3/7 check:schema and check:api against the previous release's snapshots, and the CHANGELOG entry");
-  if (accepted.refusal) fail(`the release is refused: the previous release's snapshots are read at the accepted full-suite run's commit, and ${accepted.refusal}`);
-  const previous = accepted.run.commit;
+  if (accepted.refusal) fail(`the release is refused: ${accepted.refusal}`);
+  // The previous release's snapshots: at its tag's commit when this clone has the tag, so a snapshot rewritten between
+  // releases cannot hide a break; otherwise (no release tagged yet) at the accepted run's commit.
+  const tags = git(["for-each-ref", "--format=%(refname:strip=2) %(objectname) %(*objectname)", `refs/tags/${TAG_PREFIX.slice(0, -2)}/`]);
+  if (tags.status !== 0) fail(`the release tags could not be read: ${tags.stderr.trim()}`);
+  const tagged = previousReleaseTag(tags.stdout.split(/\r?\n/), version);
+  const previous = tagged?.commit ?? accepted.run.commit;
+  console.log(`  previous release's snapshots: ${tagged === null ? `no earlier release tag here, so those at the accepted run's commit ${previous.slice(0, 12)}` : `those of ${TAG_PREFIX}${tagged.version} at ${previous.slice(0, 12)}`}`);
   const scratch = makeScratch("release-snapshots");
   let schemaBreaks;
   let surfaceProblems;
@@ -1023,6 +1055,14 @@ async function selfTest() {
   report(apiProblems.length === 1 && apiProblems[0].kind === "export-removed", `check:api found ${apiProblems.map((problem) => problem.line).join("; ") || "nothing"}`);
   expectOutcome("an entry that does not list it", changelogFaults("## [0.1.0]\n\n### Added\n\n- A thing.\n", "0.1.0", [], apiProblems), '"export-removed: @evo-auth/core entry . no longer exports removedForTheSelfTest" is not listed');
   expectOutcome("an entry that lists it with steps", changelogFaults("## [0.1.0]\n\n### Breaking changes\n\n- `removedForTheSelfTest` is gone. Upgrade: stop calling it.\n", "0.1.0", [], apiProblems), null);
+
+  console.log("Step 3's previous release, read from the tags:");
+  const [a, b, c] = ["a", "b", "c"].map((letter) => letter.repeat(40));
+  const tagLines = [`evo-auth/v0.1.0 ${"9".repeat(40)} ${a}`, `evo-auth/v0.2.0 ${b} `, `evo-auth/v0.10.0 ${c} `, `other/v0.1.5 ${c} `, "evo-auth/vnext x "];
+  report(previousReleaseTag(tagLines, "0.3.0")?.commit === b, "for 0.3.0: evo-auth/v0.2.0, a lightweight tag, at its commit");
+  report(previousReleaseTag(tagLines, "0.2.0")?.commit === a, "for 0.2.0: evo-auth/v0.1.0, an annotated tag, through to its commit");
+  report(previousReleaseTag(tagLines, "0.11.0")?.version === "0.10.0", "versions compare by number: 0.10.0 is above 0.2.0");
+  report(previousReleaseTag(tagLines, "0.1.0") === null && previousReleaseTag([], "0.1.0") === null, "no tag below the version: none, and the snapshots are read at the accepted run's commit");
 
   console.log("Production-cookie fixtures:");
   listed(join(fixtureRoot, "cookies"), COOKIE_FIXTURES);
