@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 65,
+  "revision": 74,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -20342,6 +20342,815 @@
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md section 11 and section 13 S7. The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
         }
       ]
+    },
+    {
+      "id": "REQ-0225",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "React Router support: the package @evo-auth/react-router for framework mode on React Router 8.5 and later, its peers, its two entries and exactly what each holds",
+      "description": "Review 22 section 1 as section 7 (\"The package as it now stands\", F2, F3, F14) and section 8 (D3, D7 a) correct it (BRN-0110; the author's confidence 75% for section 1, D3 95%, D7 80%). What it is: Evo Auth supports React Router in framework mode with server rendering, on the Node adapter, through a new package, @evo-auth/react-router. Supported: React Router 8.5 and later (measured on 8.5.1, docs/spikes/react-router.md); the floor stays 8.5 unless the build needs a newer minor (section 7, open question 6). The shape is the TanStack and Next.js integrations': the auth endpoints live behind the app's own first-party route at the config's basePath, which relays to the auth side with createAuthProxy; pages read the session with core's getAuth; an expired access token sends the browser once through the existing handshake (REQ-0031, REQ-0043). Peers: react-router ^8.5, react >=19.2.7, and @evo-auth/core and @evo-auth/react on the workspace's version line; the app needs Vite 7 or newer (@react-router/dev peers vite ^7 || ^8, F14). The package has no runtime dependency of its own. React Router itself needs Node 22.22 or newer; the example runs Node 26.3 because of the server package. Server entry, @evo-auth/react-router: createEvoAuth(config, { target, secrets?, policy? }) returns exactly: middleware (for the root route's middleware export); authContext (the context key holding the verified state); authLoader and authAction (two plain members for the resource route at auth/*; D3: the destructured form export const { loader, action } = evo.authRoute fails 8.5.1's build with \"Cannot remove destructured export\", so there is no authRoute member); requireAuth(args); readAuth(args) (F3); requireAuthForAction(args); documentSetup(loadContext) (F7); and clientAddressContext (the context key the app's server fills with the socket address). policy is { scriptEval?, inlineStyles?, connectSrc? }, the switches the package passes to core's pagePolicy (D7 a, REQ-0227). REQ-0226 gives what each member does. Client entry, @evo-auth/react-router/client: AuthRefresh and useFreshFetcher() (REQ-0228). No \"use client\" directive: framework mode is not React Server Components. Apps import components from @evo-auth/react directly, so the client entry re-exports nothing. Check: the package builds and its two entries hold exactly the names above; the export check passes with the package; app/routes/auth.ts with two plain exports builds under react-router build (TST-0241, TST-0244).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 1, 7 and 8."
+        },
+        {
+          "id": "REQ-0216",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Next.js package's shape, which this package follows."
+        },
+        {
+          "id": "REQ-0031",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "Pages read the session through core's getAuth."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "The list of packages gains @evo-auth/react-router."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0226",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Reading the session in React Router: the root middleware, requireAuth, readAuth and requireAuthForAction, the handshake on document and data requests, absolute redirects, the auth relay, and the 404 route",
+      "description": "Review 22 section 2 as section 7 (F1, F2, F3, F5, F7, F8, F13, F15) and section 8 (D1, D2, D6, D7 b, D8) correct it (BRN-0110; the author's confidence 70% for section 2; D1 90%, D2 85%, D6 95%, D7 80%, D8 85%). The middleware, for the root route's middleware export (F1, F15, D8): (1) it skips {basePath}/* untouched; the skip decodes url.pathname one segment at a time and tests the prefix on the result, so /%61uth/handshake is skipped like /auth/handshake, and a path with malformed encoding is not skipped (D8: not a security point, since the skip guards no privilege and an encoded path it misses still reaches the auth relay under core's own rules); (2) it builds a request on url (React Router's normalised URL, which never ends in .data or carries _routes), keeping the raw request's method and headers, and calls core's getAuth on it, so the stored state is right for document and data requests alike (F1); (3) for a document request in the handshake state it throws a 307 to the handshake's address, carrying PAGE_HEADERS and the content security policy, as the Next.js proxy does (F15); (4) otherwise it makes a fresh nonce, stores the state and the nonce in the request's context, and after next() sets PAGE_HEADERS and the Content-Security-Policy header from pagePolicy (REQ-0227). Loaders read the stored state with context.get(evo.authContext), so there is one verification per request. requireAuth(args), for page loaders only (D2): it reads the stored state, and verifies again from the request only when the context is empty, for a route used outside the root (section 6 open question 4, kept). Signed in, it returns the SignedInState. Signed out on a data request with handshakeLocation set (the uat cookie names a session, review 19 section 12 Q3, ARC-0150), it throws redirectDocument to the absolute handshake address, so the client loads the handshake as a document: one rotation, then a 307 back, and the provider strips the marker when it mounts (measured, spike check 2). Otherwise signed out, it throws redirect to the absolute signInLocation (REQ-0227). Every redirect it throws is absolute, built on the origin of config.publicUrl; React Router leaves an absolute address alone (router.js:2712, F5). redirect= keeps the path exactly as the request sent it, and validateRedirect's relative-only rule keeps it on the site (D8). Its doc comment says it is for page loaders only: the reload goes to the URL the request named (F3 as D2 rewords it), so a loader reached by fetcher.load, and any resource route, uses readAuth and answers its own 401; otherwise the reload lands on the fetcher's URL, which for a resource route is raw JSON (measured, spike check 4). The server cannot tell a fetcher load from a navigation, so the handshake lives in requireAuth and not in the middleware (F3, section 6 open question 1 with F3's reason). readAuth(args): the state, with no redirect, for a panel, a poll or a fetcher's loader; the loader answers data(null, { status: 401 }) when signed out, and the guide shows the panel handling it (section 7 open question 1). requireAuthForAction(args): { ok: true, auth } or { ok: false, response }, where response is data({ ok: false, error: \"unauthenticated\" }, { status: 401 }) and the action returns it; it never redirects (F2, as review 19 section 12 Q4 ruled for Next.js). A 4xx answer triggers no revalidation, so the page does not reload and the form keeps its input (measured, spike check 3). Actions get the real POST, so core's origin rule (REQ-0031) applies to it directly. The auth relay (D1, D3, F13): authLoader and authAction both mount createAuthProxy, with clientAddress read from clientAddressContext (REQ-0229), for the resource route app/routes/auth.ts (export const loader = evo.authLoader; export const action = evo.authAction;) at route(\"auth/*\", \"routes/auth.ts\"). GET, HEAD and OPTIONS go to the loader; POST, PUT, PATCH and DELETE go to the action; any other method gets 405; the route exports neither a default component nor an ErrorBoundary. The relay turns any relative Location in its answer (303, 307, 302) into an absolute address on publicUrl's origin before returning it, because React Router adds the basename to every relative Location a loader or action returns (router.js:2709-2718); without it sign-in and the handshake break under any basename (measured, spike check 5: sign-in landed on /app/app/public). Basename (F5): basePath and signInUrl are full paths that include the basename; the package adds no basename. Error pages and the nonce (F7 as D6 and D7 b correct it): only a 404 skips the middleware; a 405 runs it (measured, spike check 7). The developer's files add a splat route, route(\"*\", \"routes/not-found.tsx\"), whose loader throws data(null, { status: 404 }), so an unknown path matches a route and the middleware and the root loader run. documentSetup(loadContext) returns { nonce, headers }: the context's nonce, or a fresh one from createNonce() when the context has none, in which case headers carries PAGE_HEADERS and pagePolicy for entry.server to set itself; it stays as the backstop for anything that still skips the middleware. entry.server.tsx passes the nonce to <ServerRouter nonce> and renderToPipeableStream({ nonce }) and merges the headers. The root loader returns { auth, publicConfig: publicConfig(config) }, computed on the server; the config module is never imported into the browser bundle (D7 b; the spike's import of it put core in the root chunk). With no loader data the root Layout passes AuthProvider a signed-out initial state and the provider runs its normal start-up refresh (F7). Check: the middleware's skip with an encoded and a malformed path; /protected.data?_routes=..., /a/b/_.data and /_.data each yield a redirect= of the page's own path (F1); requireAuth's redirectDocument on a data request with handshakeLocation and its absolute redirect otherwise; an encoded protected path comes back encoded; readAuth's 401; requireAuthForAction's two shapes; the relay's rewrite of a relative Location and its leaving an absolute one alone; the 307 carrying PAGE_HEADERS and the policy; documentSetup with and without a context nonce; the splat route running the middleware and root loader on /nope and the built root chunk holding no core code (TST-0241, TST-0244).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0024",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 2, 7 and 8."
+        },
+        {
+          "id": "REQ-0225",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The members whose behaviour this gives."
+        },
+        {
+          "id": "REQ-0031",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "The origin rule applies to the action's real POST."
+        },
+        {
+          "id": "REQ-0043",
+          "relation": "derives_from",
+          "reviewed_revision": 9,
+          "review_note": "The handshake and rotation the middleware and requireAuth send the browser through."
+        },
+        {
+          "id": "REQ-0218",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Next.js rulings this follows: handshakeLocation and the action's returned failure."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0227",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The shared pieces: pagePolicy, createNonce, signInLocation and the unauthenticated value in core, useAuthTransitions, isUnauthenticated and the forced-refresh step in @evo-auth/react, and @evo-auth/nextjs and the TanStack server example moved onto them",
+      "description": "Review 22 section 1 (\"What's shared rather than copied\") as section 7 (F2, F4, F9, \"Shared pieces for slice 1\") and section 8 (D5) correct it (BRN-0110; the author's confidence 75% for section 1, D5 85%). Why: three pieces the Next.js package holds, and the TanStack example's policy builder, would otherwise be copied into a third place; the moves make both framework packages wrap one copy. Into @evo-auth/core, beside PAGE_HEADERS: (1) pagePolicy(nonce, { scriptEval, inlineStyles, connectSrc? }), the page's Content-Security-Policy text; each framework passes its own development needs: Next.js passes scriptEval and inlineStyles in development (NODE_ENV), and Vite apps pass inlineStyles in development (import.meta.env.DEV) and no scriptEval (measured: Vite's development server needs no 'unsafe-eval'); connectSrc adds extra connect-src sources only when the caller passes them, and development passes Vite's HMR socket origin (ws://localhost:24678 by default), because the policy's connect-src 'self' blocked it in all three engines (D5); (2) createNonce(); (3) signInLocation(config, pathAndQuery): the sign-in address with redirect=, the loop-guard marker removed from the redirect= value, the value checked with validateRedirect(..., { relativeOnly: true }), and an absolute signInUrl handled (F4); (4) the frozen { ok: false, error: \"unauthenticated\" } value with its type (F4). Core gets new unit tests for each pagePolicy shape; none exist to move (F9). Core keeps no runtime dependency. Into @evo-auth/react: useAuthTransitions({ refresh }), the decision AuthRefresh makes: an identity change reloads; a move from signed in to signed out while signingOut is false reloads a hidden tab and calls refresh in a visible one; an organisation change calls refresh; each framework passes its own refresh; isUnauthenticated(value), the predicate for the unauthenticated value; and the forced-refresh step (getToken({ force: true }) once). useFreshRetry is dropped as a shared piece (F2). @evo-auth/nextjs changed to use them: packages/nextjs/src/server/csp.ts is deleted and the package imports pagePolicy; packages/nextjs/src/marker.ts keeps only the address-bar strip; signInLocation comes from core; AuthRefresh and useFreshSession become wrappers of a few lines; their behaviour and public names do not change; their unit tests move with the logic, and the Next.js spec files are rerun in a VM. What stays Next.js-only: the request built from next/headers with its placeholder origin, and the address-bar strip. examples/tanstack-server/src/lib/csp.server.ts moves onto pagePolicy and passes the same connectSrc option in development (F9, D5). Check: pagePolicy's shapes (production, scriptEval, inlineStyles, connectSrc given and not given); createNonce's form; signInLocation's marker removal, its relative-only check and an absolute signInUrl; the unauthenticated value is frozen; useAuthTransitions's three decisions and its silence while signingOut; isUnauthenticated; the Next.js package's public names unchanged and its spec files passing in three engines; the export check lists the new core and react names (TST-0239, TST-0240).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 1, 7 and 8."
+        },
+        {
+          "id": "REQ-0216",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Next.js package whose pieces move."
+        },
+        {
+          "id": "REQ-0219",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "AuthRefresh's decision and useFreshSession's retry, which move into @evo-auth/react."
+        },
+        {
+          "id": "REQ-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "The content security policy the pages carry."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0228",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "React Router on the client: AuthRefresh with useRevalidator, useFreshFetcher, and the rules for protected loaders, forms and revalidation",
+      "description": "Review 22 sections 1 and 2 as section 7 (F2, F8, F10, open question 2) and section 8 (D2, D4) correct them (BRN-0110; the author's confidence 75% for section 1, 70% for section 2). AuthRefresh, from @evo-auth/react-router/client, rendered in the root Layout inside AuthProvider: useAuthTransitions (REQ-0227) with useRevalidator().revalidate as its refresh. React Router keeps no client-side cache of rendered pages: in framework mode with server rendering, loaders run again after every navigation, Back and Forward included, so Back after a sign-out runs the protected loader, which sends the person to sign-in (measured, spike check 10). useFreshFetcher() (F2): wraps useFetcher and keeps the last submission; when fetcher.data reads unauthenticated (isUnauthenticated) it calls getToken({ force: true }) once and submits once more; it never loops. It does not wrap useSubmit, and a navigation <Form> is not covered: protected forms use fetcher.Form (section 7 open question 2). A clientAction wrapper is not used: it has no React context, so it cannot reach the provider's getToken (section 6 open question 3). Rules the guide states: protection comes only from a route's own loader calling requireAuth; a route without one is unprotected on a client-side navigation (F8). The root has a loader, so every client-side navigation makes a data request and runs the middleware (measured, spike check 2). requireAuth is for page loaders only; a loader reached by fetcher.load, and any resource route, uses readAuth and answers its own 401 (D2). A protected route's shouldRevalidate returns defaultShouldRevalidate except in its own specific cases, and never false always; otherwise neither AuthRefresh nor Back protects it (F10). Check: AuthRefresh reloads a hidden tab and revalidates a visible one on a sign-out in another tab and does nothing while signingOut; useFreshFetcher refreshes once and resubmits once, with no revalidation between the 401 and the retry, no reload and the input kept (TST-0242, TST-0244).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 1, 2, 7 and 8."
+        },
+        {
+          "id": "REQ-0225",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The client entry's two names."
+        },
+        {
+          "id": "REQ-0227",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "useAuthTransitions and isUnauthenticated, which these wrap."
+        },
+        {
+          "id": "REQ-0027",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "The provider whose getToken and signingOut they use."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0229",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The client address on React Router: the example's Express server, clientAddressContext with no default, trust proxy, allowedActionOrigins, and the development server's flag",
+      "description": "Review 22 section 2 (\"The client address\") as section 7 (F6, F11, open questions 3 and 4) and section 8 (D4) correct it (BRN-0110; the author's confidence 70%, D4 85%). Rule: no recipe reads a forwarded-for header a client can set (REQ-0045). react-router-serve and react-router dev give the app no access to the socket, and getLoadContext works only in a custom server (maintainer answers), so react-router-serve is not a source of the client address. The example runs Express (F6, section 6 open question 5 flipped): Vite in middleware mode for development and the build in production; getLoadContext(req) returns a RouterContextProvider with clientAddressContext set to req.socket.remoteAddress, never req.ip; trust proxy is off in the example, because nothing is in front of it. The relay passes it as createAuthProxy's clientAddress. clientAddressContext has no default on purpose; the guide's troubleshooting section names proxy_refused for a server without getLoadContext, and the example never runs react-router dev (F11). The guide's deployment section: sets trust proxy bounded to the proxy's own address, never true, so request.url carries the browser's protocol and host; takes the client address from the edge-overwritten header (review 19 section 12 Q1); and says every origin in core's allowedOrigins must also be in React Router's allowedActionOrigins; the package does not set allowedActionOrigins (section 7 open questions 3 and 4). Measured (spike check 9): with nginx terminating TLS in front of Express and trust proxy bounded to nginx, an app action and the /auth/* POSTs succeed and a forged X-Forwarded-For does not change the address; with trust proxy off, React Router's own origin check (lib/actions.js:12-29) compares an https Origin against an http request URL and the app action answers 400, while the /auth/* POSTs still answer 200 because core's origin rule reads the Origin header against allowedOrigins; the guide warns of this. The development server (D4): the example's dev script and the guide use node --conditions=development server.ts --dev, with the reason in one line: without it Node loads React Router's production copy beside Vite's development copy, and AuthRefresh finds no router (\"useRevalidator must be used within a data router\"). ssr.noExternal is rejected, because it would split the context key between server.ts and the app. Check: a forged X-Forwarded-For (one address and a list) does not reach clientAddress in development and production; the same context key is read in both (TST-0243, TST-0244).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 2, 7 and 8."
+        },
+        {
+          "id": "REQ-0045",
+          "relation": "derives_from",
+          "reviewed_revision": 11,
+          "review_note": "The rule that no recipe reads a header a client can set."
+        },
+        {
+          "id": "REQ-0220",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The Next.js client-address rulings this follows for the guide's deployment recipe."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0230",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "React Router at every change of state: sign-out here and in another tab, sign out everywhere, account deletion, an expired token on each kind of request, rotation, a ban, an organisation switch, reverification, the second step and settings",
+      "description": "Review 22 section 4 as section 7 and section 8 correct it (BRN-0110; the author's confidence 70%). What the integration holds: the three auth cookies (unchanged); the request context's auth state and nonce, for one request only; the provider's token, the browser's back-forward cache and the HTTP cache. React Router keeps no data cache of its own; PAGE_HEADERS' no-store keeps pages out of the HTTP cache. Sign-out here: signOut() sets signingOut, then location.assign(afterSignOutUrl); AuthRefresh and RedirectToSignIn both do nothing while it is set; the next document load reads signed out (measured, spike check 12, in WebKit too). Account deletion on a requireAuth page lands on afterSignOutUrl in the same way, since UserProfile's deletion sets signingOut (review 19 section 16 R3; measured, spike check 12). Sign-out in another tab: a broadcast; a hidden tab reloads, a visible tab revalidates and its protected loaders send it to sign-in; Back runs the loaders again (measured, spike check 10: no signed-in page sampled every 15 ms, no pageshow with persisted=true). \"Sign out everywhere\": settles in place; signingOut stays false; this tab revalidates and its protected loaders send it to sign-in (review 19 section 14 N5). An expired token: the provider refreshes in the background; a document request takes the middleware's 307; a data request takes requireAuth's redirectDocument; a fetcher.load to a readAuth loader answers 401 with no reload; an action gets the 401 value and useFreshFetcher retries once (REQ-0226, REQ-0228). A rotated refresh value: only /auth/token and the handshake rotate; a concurrent duplicate is a grace match (review 19 section 13 S3). Ban or revocation: a 401 on the next refresh; the provider signs out; AuthRefresh revalidates. Organisation switch: a new token, then a revalidation. Reverification (vat): the new token's cookie; the next loader sees it. Second step pending: no session yet; pages render signed out; the sign-in card shows the step. Settings off and on: each feature's routes live behind /auth/* and answer as today; the integration reads only getAuth's state, so turning a feature off or on changes nothing in the package; cookies.devMode changes cookie names, which getAuth reads from the config; hub mode needs nothing extra. Check: the sign-outs, the expired-token paths and the revalidations above in browser cases and unit cases (TST-0241, TST-0242, TST-0244, TST-0245).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0024",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 section 4."
+        },
+        {
+          "id": "REQ-0226",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The reads and redirects each state meets."
+        },
+        {
+          "id": "REQ-0228",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "AuthRefresh and useFreshFetcher."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0231",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "React Router examples and guide: examples/react-router-server and examples/react-router-convex, docs/react-router.md with the developer's files, and the browser spec files",
+      "description": "Review 22 section 5 as section 7 (\"The developer's files\", F6, F8, F10, F11) and section 8 (D2, D3, D4, D5, D7, D9, D10, \"What is still unchecked\") correct it (BRN-0110; the author's confidence 80% for section 8). examples/react-router-server (slice 2): the standalone server package, an Express server (REQ-0229), and the pages of examples/tanstack-server built with the existing components in the approved look; there is no mockup, no mockup field and no mockup step, and the built pages are shown to the owner as screenshots (AGENTS.md). examples/react-router-convex (slice 3): Convex, with one Convex query reading the identity. The developer's files, which the guide docs/react-router.md lists and the server example carries: app/lib/auth.server.ts (createEvoAuth, with policy { inlineStyles: import.meta.env.DEV } and, in development, Vite's HMR socket in connectSrc, D5, D7 a); app/root.tsx (middleware = [evo.middleware]; a loader returning { auth, publicConfig: publicConfig(config) }; a Layout rendering AuthProvider, signed out when loader data is missing, and AuthRefresh; Scripts and ScrollRestoration); app/routes.ts (adds route(\"auth/*\", \"routes/auth.ts\") and route(\"*\", \"routes/not-found.tsx\")); app/routes/auth.ts (export const loader = evo.authLoader; export const action = evo.authAction;); app/routes/not-found.tsx (a loader that throws data(null, { status: 404 })); app/entry.server.tsx (documentSetup(loadContext), the nonce to <ServerRouter nonce> and renderToPipeableStream({ nonce }), the headers merged); server.ts (Express, REQ-0229); react-router.config.ts unchanged (ssr on); a protected route with a loader calling requireAuth. The guide also says: protection comes only from a route's own loader (F8); requireAuth for page loaders, readAuth for fetcher loaders and resource routes (D2); protected forms use fetcher.Form with useFreshFetcher; shouldRevalidate never false always (F10); basePath and signInUrl include the basename (F5); the deployment section (trust proxy bounded, the edge-overwritten header, allowedActionOrigins, REQ-0229); troubleshooting proxy_refused (F11); the development notes: the --conditions=development flag with its one-line reason (D4) and #15603's development-only hydration warning on <Links>, a console line while the page hydrates and works (D9); from slice 3, a Convex section. Its snippets are checked by pnpm check:snippets and its claims by pnpm check:docs. Browser cases, in a VM on the Ubuntu server through the fleet-vm skill, never on the Windows PC: tests/acceptance/app/react-router-signin.spec.ts and tests/acceptance/app/react-router-session.spec.ts in Chromium, Firefox and WebKit; tests/acceptance/app/signout.spec.ts, browser.spec.ts and unlink-signs-out.spec.ts rerun once (section 5 slice 2). Slice 2's first check is D7's splat route (the middleware and root loader run on /nope and the built root chunk holds no core code). Also in slice 2 (section 8): react-router typegen and a type-check of the example; the development server for the spike's checks 1, 4, 5, 7, 9, 10 and 12 in Chromium; a case for expiry racing the provider's own refresh, with the page clock moved and no cookie dropped (as Next.js S6 b); D8's unit cases. The real background tab is proven by hand in Chromium and Firefox by review 19 section 16 R2's method; WebKit is named as not proven by hand, and its headless run with the visibility overridden holds (D10). What a person can run after slice 2: the guide's files in a fresh React Router 8.5 app, signed in against the server package. Check: the example's pages show; the spec files pass in three engines; screenshots of the built pages are shown to the owner; the hand-run is recorded (TST-0244 to TST-0248).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 5, 7 and 8."
+        },
+        {
+          "id": "REQ-0225",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The package the examples and guide use."
+        },
+        {
+          "id": "REQ-0226",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The developer's files mount its members."
+        },
+        {
+          "id": "REQ-0229",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The example's Express server."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0232",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "What React Router support leaves out, with each reason, and what stays unproven",
+      "description": "Review 22 section 6 (\"Out\") and section 8 (\"What is still unchecked\") (BRN-0110). Out, each with its reason: React Server Components mode, which is unstable in React Router; SPA mode (ssr: false), Data mode and Declarative mode, which have no server to hold the cookies; react-router-serve as a source of the client address, since it has none; React Router 7 and Remix 2; Cloudflare, Deno and other adapters (Node only, as for Next.js); the Edge runtime. Stays not proven, and the guide says so: a real deployment (a public host, HTTP/2, a real certificate); Playwright's back-forward cache in Firefox and WebKit, as for Next.js; WebKit with a real background tab by hand (D10). Settled by the source and so not spiked (section 7): getLoadContext(request, client) in v8 (@react-router/node/dist/index.d.ts:9-12, index.js:23-27); a route with no loader making no server request (optimize-revalidation.md:24-25, single-fetch.js:126-127), now a guide rule; which origin check refuses first (lib/actions.js:12-29, server-runtime/server.js:212-219,325-338); root middleware on resource routes (router.js:1731-1738); prefetch, moot (F12: a data prefetch's response is never read, and a redirect on a data request is a 202 body nothing follows, single-fetch.js:146-155); the middleware's context being loadContext (server-runtime/server.js:56,220-221,293). Check: no export, setting, example or guide text exists for any exclusion, and the guide lists them with their reasons and names what stays unproven (TST-0241).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 6, 7 and 8."
+        },
+        {
+          "id": "REQ-0225",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "What the package supports."
+        },
+        {
+          "id": "REQ-0223",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "What Next.js support leaves out, which this follows."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0233",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "The order of React Router support: three slices, the shared pieces once Next.js step 1 has merged, then the package with the server example at security review, then Convex",
+      "description": "Review 22 section 5 as section 8 (\"Build order: unchanged\") confirms it (BRN-0110; overall confidence 80%; what holds it down is that D7 (b)'s splat route and D4's flag are each measured once, in one setup, and the example has not been type-checked). (1) IMP-0125, the shared pieces (REQ-0227), at normal review, once Next.js step 1 (IMP-0123) has merged, because both change the shared pieces; its checks: the moved unit tests, core's new pagePolicy tests, the export check and the Next.js spec files rerun in the VM. Nothing else blocks slice 1 (section 8). (2) IMP-0126, the package with examples/react-router-server and docs/react-router.md, at security review, because it holds the middleware, the handshake path and the client address; the builder gets its own VM for builds and one Chromium run (review 19 section 14 N6). Usable result: a developer runs the guide's files in a fresh React Router 8.5 app, signed in against the server package. (3) IMP-0127, examples/react-router-convex and the guide's Convex section, at normal review; its checks: the two spec files against this example, plus one Convex query reading the identity. Each: no mockup and no mockup step; scoped checks only (DEC-0011), never a whole package with no folder named, never the whole browser suite or pnpm check:repo except where DEC-0011's wide impact applies. Check: the three tasks and their tests exist, each with what it builds, its paths, what it depends on, its role, its review size and a done-when line (IMP-0125 to IMP-0127, TST-0239 to TST-0248).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0024",
+        "BRN-0026",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0036",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0109",
+        "BRN-0110"
+      ],
+      "links": [
+        {
+          "id": "BRN-0110",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 22 sections 5 and 8."
+        },
+        {
+          "id": "REQ-0224",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Next.js step 1, which slice 1 waits for."
+        },
+        {
+          "id": "REQ-0225",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The package."
+        },
+        {
+          "id": "REQ-0227",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Slice 1."
+        },
+        {
+          "id": "REQ-0231",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Slices 2 and 3."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
     }
   ]
 }
