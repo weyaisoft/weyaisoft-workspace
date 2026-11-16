@@ -207,8 +207,9 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 - The agent sees what it built: `screenshot` takes the running world at a window size (`1440x900` by default) and
   returns the PNG's path; `positions` reads CAS's own box map at that size: each drawn capsule's box, centre and
   corners in px, the capsule it is drawn inside, which capsules inside the same one it is left of, above and
-  overlapping, and its distance in px from each of them (0 when they touch or overlap); `tree` lists what is inside what from the store's image, with each capsule's id, type, name, host and
-  own settings. Screenshots and positions open the app `scripts/cas.py` started beside that store, through
+  overlapping, and its distance in px from each of them (0 when they touch or overlap); `tree` lists what is inside what from the store's image, with each capsule's id, type, name, host,
+  own settings and own text (its text entries, key to words in en-GB, so the agent reads a capsule's words, its skill
+  included, before `set_text` replaces the whole entry; a child capsule's entries are listed under the child). Screenshots and positions open the app `scripts/cas.py` started beside that store, through
   `app/shots.mjs`, and keep their PNGs and box maps in `temp/agent-shots/`.
 
 The agent's own skill and tools are capsules too (REQ-0007), in `packages/agent/`: the Agent group for the agent called

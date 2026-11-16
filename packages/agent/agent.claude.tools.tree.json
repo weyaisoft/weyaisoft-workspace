@@ -13,7 +13,7 @@
   "text": {
     "title_key": "agent.claude.tools.tree.title",
     "intent": "Read what is inside what in this world.",
-    "description": "Reads the store's image and returns (result) each capsule's id, type, name, host, own settings and the capsules inside it. Optional input: root, the capsule to start from (absent: every capsule with no home)."
+    "description": "Reads the store's image and returns (result) each capsule's id, type, name, host, own settings, own text (its text entries, key to words in en-GB; a child capsule's entries are listed under the child) and the capsules inside it. Optional input: root, the capsule to start from (absent: every capsule with no home)."
   },
   "home": {
     "capsule": "agent.claude.tools",

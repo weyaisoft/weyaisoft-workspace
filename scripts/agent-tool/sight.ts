@@ -6,7 +6,8 @@
 //   shot: each drawn capsule's box, centre and corners, the capsule it sits inside, and which of the capsules beside
 //   it (inside the same capsule) it is left of, above and overlapping, and how far it is from each, by
 //   app/src/relation.ts's measure.
-// - tree: what is inside what, from the store's image (app_image), with each capsule's id, type, name and own settings.
+// - tree: what is inside what, from the store's image (app_image), with each capsule's id, type, name, own settings and
+//   own text (the en-GB words of the text entries whose keys start with its id, none of a child capsule's).
 //
 // Each is an operation of the change handler (core 29): a tool script's effect step of the same name runs it (capsules.ts).
 //
@@ -104,13 +105,31 @@ const homeOf = (image: Image, id: string) => {
   return typeof home === 'string' && home !== id && home in image.capsules ? home : undefined
 }
 
+// Each text entry (key <capsule id>.<name>) by the capsule it belongs to: the longest capsule id the key starts with,
+// as ids nest by dots (agent.claude.skills.build.body belongs to agent.claude.skills.build, not agent.claude.skills).
+function textOf(image: Image) {
+  const owned = new Map<string, Record<string, string>>()
+  for (const [key, entry] of Object.entries(image.text[LOCALE] ?? {})) {
+    if (typeof entry?.text !== 'string') continue
+    const parts = key.split('.')
+    for (let n = parts.length - 1; n > 0; n--) {
+      const id = parts.slice(0, n).join('.')
+      if (!(id in image.capsules)) continue
+      owned.set(id, { ...owned.get(id), [key]: entry.text })
+      break
+    }
+  }
+  return owned
+}
+
 /**
  * What is inside what, from the image: each capsule with its id, type, renderer, name, the host of its parent it sits
- * in, its own settings (catalogue values set on it) and content props, and the capsules inside it. From `root`, or every
- * capsule with no home.
+ * in, its own settings (catalogue values set on it) and content props, its own text (key to words, en-GB; a text entry
+ * belongs to the longest capsule id its key starts with, so a parent leaves out its children's), and the capsules
+ * inside it. From `root`, or every capsule with no home.
  */
 export function tree(image: Image, root?: string) {
-  const titles = titlesOf(image), home = (id: string) => homeOf(image, id)
+  const titles = titlesOf(image), home = (id: string) => homeOf(image, id), words = textOf(image)
   const children = new Map<string, string[]>()
   for (const id of Object.keys(image.capsules)) {
     const parent = home(id)
@@ -124,6 +143,7 @@ export function tree(image: Image, root?: string) {
     if (c.home?.host) out.host = c.home.host
     if (d.values && Object.keys(d.values).length) out.settings = d.values
     if (d.content?.props && Object.keys(d.content.props).length) out.props = d.content.props
+    if (words.has(id)) out.text = words.get(id)
     const inner = (children.get(id) ?? []).filter(child => !seen.has(child))
     if (inner.length) out.inside = inner.map(child => node(child, new Set([...seen, child])))
     return out

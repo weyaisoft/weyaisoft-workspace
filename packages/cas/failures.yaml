@@ -849,3 +849,11 @@ failures:
     status: closed
     fix: 'PR 861: undo_change_set lets a person undo any agent''s change set (an agent still only its own), with the same checks, as a change set made by the person; History offers Undo exactly where the store would (the person''s own or an agent''s, changing capsules, text or values and no themes, catalogues or types)'
     test: {file: crates/capsule-store/tests/undo.rs, name: 'a_person_undoes_an_agents_change_and_it_shows_as_theirs'}
+  - id: FAIL-0106
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The agent tool could not read a capsule''s text back: no tool returned a text entry, so in TST-0003 the agent rebuilt its skill from the package file and set_text, which replaces the whole entry, would have overwritten any live edit made since the world was seeded.'
+    concerns: {code: scripts/agent-tool/sight.ts}
+    status: closed
+    fix: 'PR 867: tree returns each capsule''s own en-GB text entries (an entry belongs to the longest capsule id its key starts with), and the tree tool''s description and the builder skill say to read it before set_text'
+    test: {file: app/src/agent-sight.test.ts, name: 'tree gives each capsule its own text, none of a child capsule''s, and reads the builder skill back'}
