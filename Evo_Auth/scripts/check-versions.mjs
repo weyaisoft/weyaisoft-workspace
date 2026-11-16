@@ -4,7 +4,7 @@
 //   pnpm check:versions    check docs/supported-versions.md against docs/tested-versions.json, then run every fixture under
 //                          scripts/fixtures/versions and require its stated outcome
 //
-// docs/tested-versions.json is the record of passing full-suite runs:
+// docs/tested-versions.json is a record of passing runs that no script writes now:
 //   { "format": 1, "runs": [ { "commit": <40 hex digits>, "date": "YYYY-MM-DD", "versions": { "node": <text>, "pnpm":
 //   <text>, "convex": <text>, "react": <text>, "tanstack-start": <text>, "chromium": <text>, "firefox": <text>,
 //   "webkit": <text> } } ] }

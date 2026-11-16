@@ -1,0 +1,14 @@
+gap 0.10 round 1: acted 0 ignored 0 ({"gap": 0.1, "press1": 0.0, "release1": 82.7, "press2": 101.1, "release2": 182.0}) load 0.59
+gap 0.13 round 1: acted 1 ignored 0 ({"gap": 0.13, "press1": 0.0, "release1": 81.7, "press2": 130.8, "release2": 211.9}) load 0.58
+gap 0.16 round 1: acted 1 ignored 0 ({"gap": 0.16, "press1": 0.0, "release1": 81.8, "press2": 161.3, "release2": 242.2}) load 0.61
+gap 0.20 round 1: acted 1 ignored 0 ({"gap": 0.2, "press1": 0.0, "release1": 81.7, "press2": 200.8, "release2": 281.7}) load 0.90
+gap 0.25 round 1: acted 1 ignored 0 ({"gap": 0.25, "press1": 0.0, "release1": 81.1, "press2": 251.2, "release2": 332.1}) load 1.00
+gap 0.35 round 1: acted 1 ignored 0 ({"gap": 0.35, "press1": 0.0, "release1": 81.6, "press2": 350.8, "release2": 431.8}) load 1.08
+gap 0.60 round 1: acted 1 ignored 0 ({"gap": 0.6, "press1": 0.0, "release1": 81.5, "press2": 600.9, "release2": 681.7}) load 1.08
+gap 0.10 round 2: acted 1 ignored 0 ({"gap": 0.1, "press1": 0.0, "release1": 81.7, "press2": 100.8, "release2": 181.8}) load 1.21
+gap 0.13 round 2: acted 1 ignored 0 ({"gap": 0.13, "press1": 0.0, "release1": 80.9, "press2": 131.0, "release2": 212.0}) load 1.41
+gap 0.16 round 2: acted 1 ignored 0 ({"gap": 0.16, "press1": 0.0, "release1": 81.6, "press2": 161.2, "release2": 242.1}) load 1.30
+gap 0.20 round 2: acted 1 ignored 0 ({"gap": 0.2, "press1": 0.0, "release1": 81.8, "press2": 200.9, "release2": 281.9}) load 1.40
+gap 0.25 round 2: acted 1 ignored 0 ({"gap": 0.25, "press1": 0.0, "release1": 81.7, "press2": 251.3, "release2": 332.3}) load 1.42
+gap 0.35 round 2: acted 1 ignored 0 ({"gap": 0.35, "press1": 0.0, "release1": 81.7, "press2": 351.2, "release2": 432.1}) load 1.51
+gap 0.60 round 2: acted 1 ignored 0 ({"gap": 0.6, "press1": 0.0, "release1": 81.7, "press2": 601.0, "release2": 681.9}) load 1.39

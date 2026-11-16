@@ -684,7 +684,8 @@
   }
   // Places an overlay under (or, with no room, over) the element it belongs to, inside the frame: the menu style's
   // edge (kept clear of the frame's sides) and gap (from the dock), the button style's tooltip_gap (from the key).
-  // at: the anchor's and its dock's boxes (a, dk) where they are not drawn here (the tooltip window: tip below).
+  // at: the anchor's and its dock's boxes (a, dk) where they are not drawn here (the tooltip and menu windows: tip and
+  // menu below), and for a dock's own menu the bottom of its title bar (bar, frame px; null when it has none).
   function place(ctx, box, anchor, mode, at) {
     var container = ctx.container, mo = style(ctx, "menu").options, bo = style(ctx, "button").options;
     var edge = mo.edge || 0, gap = mo.gap || 0, tipGap = bo.tooltip_gap || 0;
@@ -701,8 +702,9 @@
     var roomBelow = c.height - edge - below, roomAbove = dk.top - c.top - gap - edge;
     // A tall dock's own menu (its title bar's ...: the Services panel's) that fits neither below nor above opens
     // under its title bar, over the dock, as Synapse_Overlay's panel menu does, rather than squeezed beside it.
-    var bar = !!anchor && anchor === ctx.container.firstChild && anchor.querySelector(".tbar");
-    var under = bar ? bar.getBoundingClientRect().bottom - c.top + gap : null;
+    var bar = at ? null : !!anchor && anchor === ctx.container.firstChild && anchor.querySelector(".tbar");
+    var under = at ? (typeof at.bar === "number" ? at.bar + gap : null)
+      : bar ? bar.getBoundingClientRect().bottom - c.top + gap : null;
     if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove && under !== null
         && c.height - edge - under > Math.max(roomBelow, roomAbove)) {
       var roomUnder = c.height - edge - under;
@@ -1347,11 +1349,34 @@
     box = container.firstChild;
     if (!box) return null;
     var c = container.getBoundingClientRect();
-    function at(b) {
-      return {left: c.left + b[0], top: c.top + b[1], width: b[2], height: b[3], right: c.left + b[0] + b[2],
-              bottom: c.top + b[1] + b[3]};
-    }
-    place(ctx, box, null, "tip", {a: at(t.key), dk: at(t.dock)});
+    place(ctx, box, null, "tip", {a: inFrame(c, t.key), dk: inFrame(c, t.dock)});
+    return box;
+  }
+  // A box [x, y, width, height] in the frame (page px) as a client rect, for place.
+  function inFrame(c, b) {
+    return {left: c.left + b[0], top: c.top + b[1], width: b[2], height: b[3], right: c.left + b[0] + b[2],
+            bottom: c.top + b[1] + b[3]};
+  }
+
+  // The menu window's drawing (host.py MENU_DOCK): a dock's open menu alone, from its dock's model, in a container the
+  // size of the dock's frame, placed as the dock would place it beside its element (view.menu_at: the element's and its
+  // dock's boxes in that frame, page px, and the bottom of the dock's title bar for the dock's own menu) and moving as
+  // it would (view.menu_motion). The dock's own window never holds it, so opening a menu never moves the dock
+  // (docs/evidence/menu-window). Returns the menu's element, or null.
+  function menu(container, model) {
+    var view = model.view || {}, at = view.menu_at || {}, look = model.look || {}, f = view.frame;
+    var ctx = setup(container, model, view);
+    motionVars(container, look.motion_menus, look, f && f.height && f.y > f.height / 2 ? "up" : "down", "--menu");
+    var box = view.menu && at.key && at.dock ? menuBox(ctx, view.menu) : null;
+    var moving = box && (view.menu_motion === "enter" || view.menu_motion === "leave");
+    if (moving) box.classList.add("m-" + view.menu_motion);
+    if (box && (model.theme.flags || {}).grain === true) grain(ctx, box);
+    morph(container, box ? [box] : [], null);
+    box = container.firstChild;
+    if (!box) return null;
+    var c = container.getBoundingClientRect();
+    place(ctx, box, null, "menu", {a: inFrame(c, at.key), dk: inFrame(c, at.dock), bar: at.bar});
+    if (moving && box.dataset.up) motionVars(box, look.motion_menus, look, "up", "--menu");  // Auto: away from the dock.
     return box;
   }
 
@@ -1361,5 +1386,6 @@
     return reduced(look || {}) ? Math.min(m.duration_ms, 100) : m.duration_ms;
   }
 
-  window.SynapseDraw = {draw: draw, tip: tip, morph: morph, render: RENDER, motionMs: motionMs, warningOf: warningOf};
+  window.SynapseDraw = {draw: draw, tip: tip, menu: menu, morph: morph, render: RENDER, motionMs: motionMs,
+                        warningOf: warningOf, pickerOf: pickerOf};
 })();

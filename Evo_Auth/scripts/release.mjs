@@ -8,17 +8,15 @@
 //                                          2. a clean build and the packed-manifest check (pnpm run check:packed);
 //                                          3. check:schema and check:api against the previous release's snapshots, with the
 //                                             CHANGELOG rule;
-//                                          4. a recorded full-suite run this tree may be released from (see below), whose
-//                                             versions become the supported-versions table's rows;
-//                                          5. pnpm pack of every package into temp/release/<version>/, one shared version,
+//                                          4. pnpm pack of every package into temp/release/<version>/, one shared version,
 //                                             and no workspace: left in any packed package.json;
-//                                          6. the release commit's files, written under temp/release/<version>/
-//                                             release-commit/: CHANGELOG.md with [Unreleased] moved to [<version>] - <date>,
-//                                             the new api and schema snapshots and docs/supported-versions.md;
-//                                          7. release-notes.md: one SHA-256 line per tarball, the build commit and the
+//                                          5. the release commit's files, written under temp/release/<version>/
+//                                             release-commit/: CHANGELOG.md with [Unreleased] moved to [<version>] - <date>
+//                                             and the new api and schema snapshots;
+//                                          6. release-notes.md: one SHA-256 line per tarball, the build commit and the
 //                                             tagged commit (written last, since the tagged commit is the one that holds
-//                                             step 6's files).
-//                                          It stops there. (A2 numbers the notes 6 and the release commit's files 7.)
+//                                             step 5's files).
+//                                          It stops there. (Review 21 A2 numbered the notes 6 and the release commit's files 7.)
 //   pnpm run release --install-proof       the dry run, then an empty scratch project under temp/ installs the tarballs by
 //                                          file path, `evo-auth init` prints the install command, `evo-auth check` runs,
 //                                          and a copy of the tarballs with one byte changed is shown not to match the notes
@@ -33,7 +31,7 @@
 //                                          tag that names another commit; otherwise it prints the owner's commands still to
 //                                          run, or reports that origin's tag names the tagged commit. It only reads.
 //   pnpm run release --self-test           every fixture under scripts/fixtures/release, a run of the real check-schema.mjs
-//                                          on a schema with breaks, and the pure decisions of steps 4 and 5, the notes,
+//                                          on a schema with breaks, and the pure decisions of step 4, the notes,
 //                                          --verify-published and --tag-check; it needs `pnpm build` done, and no network
 //   --cookie-record <folder>               where the recorded production-cookie run is read from
 //                                          (default temp/acceptance/cookie-probe)
@@ -61,18 +59,12 @@
 // The previous release's snapshots (step 3) are the files scripts/fixtures/api/released.json and
 // scripts/fixtures/schema/released.json as they are at the commit of the highest tag evo-auth/v<x.y.z> below this version,
 // when this clone has one: a snapshot rewritten between releases then cannot hide a break. With no such tag (no release
-// yet, or the tag not fetched) they are read at the commit of the full-suite run step 4 accepts: between that commit and
-// the release commit only the release records may change, so it still holds the snapshots the release commit rewrites.
-//
-// Step 4 (Q7). docs/tested-versions.json records each passing full-suite run (scripts/run-gate.mjs records one only from a
-// clean tree). A run is accepted when its commit is in this repository's history and the only files under this folder that
-// differ between it and this tree (committed, uncommitted and untracked alike) are the release records: CHANGELOG.md,
-// docs/tested-versions.json, docs/supported-versions.md and the two snapshots. The newest such run is taken; there is none,
-// the release is refused.
+// yet, or the tag not fetched) they are read at HEAD: the snapshots the release commit rewrites are still the committed
+// ones there.
 //
 // The two commits of the notes (A2 step 7, the tag ruling). The build commit is HEAD when the tarballs were packed, with
 // "and uncommitted changes" when the tree was not clean. The tagged commit is HEAD when HEAD is the release commit: the tree
-// is clean and each file step 7 writes is already the tree's own. Otherwise the notes say none is made yet, and once the
+// is clean and each file step 5 writes is already the tree's own. Otherwise the notes say none is made yet, and once the
 // release commit is made the dry run is run again on it. The notes hold it on one line, `- Tagged commit: <hash>`, which
 // --tag-check reads.
 //
@@ -126,23 +118,6 @@ const DEFAULT_COOKIE_RECORD = join(tempRoot, "acceptance", "cookie-probe");
 const NPM_REGISTRY = "https://registry.npmjs.org";
 const API_SNAPSHOT = "scripts/fixtures/api/released.json";
 const SCHEMA_SNAPSHOT = "scripts/fixtures/schema/released.json";
-const SUPPORTED_VERSIONS = "docs/supported-versions.md";
-const TESTED_VERSIONS = "docs/tested-versions.json";
-// The release records: the only files that may differ between an accepted full-suite run and the release commit (Q7).
-const RELEASE_RECORDS = Object.freeze(["CHANGELOG.md", TESTED_VERSIONS, SUPPORTED_VERSIONS, API_SNAPSHOT, SCHEMA_SNAPSHOT]);
-// The record's member for each product, and the product's name in the supported-versions table (check-versions.mjs).
-const PRODUCTS = [
-  ["node", "Node"],
-  ["pnpm", "pnpm"],
-  ["convex", "Convex"],
-  ["react", "React"],
-  ["tanstack-start", "TanStack Start"],
-  ["chromium", "Chromium"],
-  ["firefox", "Firefox"],
-  ["webkit", "WebKit"],
-];
-const TABLE_START = "<!-- supported-versions:start -->";
-const TABLE_END = "<!-- supported-versions:end -->";
 const TAG_PREFIX = "evo-auth/v";
 
 // A failure the script expects and explains; main() prints its message, without a stack, and exits 1.
@@ -325,58 +300,7 @@ function cookieGate(folder) {
   return { faults, lines };
 }
 
-// ---- step 4: the recorded full-suite run ----
-
-/**
- * The full-suite run a release may come from, decided over the record's runs and what differs since each: { run, changed }
- * for the newest run whose commit is known (`changedSince` gives null for an unknown one) and from which only release
- * records differ, or { refusal }. Pure: the caller reads git.
- */
-function acceptRun(runs, changedSince) {
-  if (!Array.isArray(runs) || runs.length === 0) return { refusal: `step 4 refused: ${TESTED_VERSIONS} holds no recorded full-suite run; run the full suite (pnpm check:repo) on a clean tree first` };
-  let newest = null;
-  for (const run of [...runs].reverse()) {
-    const changed = changedSince(run.commit);
-    if (changed !== null) {
-      const outside = changed.filter((path) => !RELEASE_RECORDS.includes(path));
-      if (outside.length === 0) return { run, changed };
-      newest ??= `files outside the release records differ between the newest recorded run (${run.commit.slice(0, 12)}, ${run.date}) and this tree: ${outside.slice(0, 5).join(", ")}${outside.length > 5 ? ` and ${outside.length - 5} more` : ""}`;
-    } else newest ??= `the newest recorded run's commit ${run.commit.slice(0, 12)} is not in this repository's history`;
-  }
-  return { refusal: `step 4 refused: no recorded full-suite run may be released from: ${newest}. Run the full suite on this commit; only ${RELEASE_RECORDS.join(", ")} may change after it` };
-}
-
-/** The supported-versions page with every product version of `run` in its table, the rows already there kept. Pure. */
-function supportedVersionsPage(text, run) {
-  const start = text.indexOf(TABLE_START);
-  const end = text.indexOf(TABLE_END);
-  if (start === -1 || end === -1 || end < start) fail(`${SUPPORTED_VERSIONS} has no table between the markers ${TABLE_START} and ${TABLE_END}`);
-  const eol = text.includes("\r\n") ? "\r\n" : "\n";
-  const lines = text.slice(start + TABLE_START.length, end).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const rows = lines.slice(2).map((line) => /^\|\s*(.+?)\s*\|\s*(.+?)\s*\|$/.exec(line)).filter(Boolean).map((match) => [match[1], match[2]]);
-  for (const [member, product] of PRODUCTS) {
-    const version = run.versions?.[member];
-    if (typeof version !== "string" || version === "") fail(`the accepted run ${run.commit} records no ${member} version`);
-    if (!rows.some(([name, listed]) => name === product && listed === version)) rows.push([product, version]);
-  }
-  const order = (name) => PRODUCTS.findIndex(([, product]) => product === name);
-  rows.sort(([a], [b]) => order(a) - order(b));
-  const table = ["| Product | Version |", "| --- | --- |", ...rows.map(([name, version]) => `| ${name} | ${version} |`)];
-  return `${text.slice(0, start + TABLE_START.length)}${eol}${table.join(eol)}${eol}${text.slice(end)}`;
-}
-
-// The files under this folder that differ between `commit` and the tree (committed, uncommitted and untracked), or null
-// when the commit is not in this repository's history.
-function changedSinceCommit(commit) {
-  if (typeof commit !== "string" || !/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(commit)) return null;
-  if (git(["cat-file", "-e", `${commit}^{commit}`]).status !== 0) return null;
-  const diff = git(["diff", "--name-only", "--no-renames", "--relative", commit, "--", "."]);
-  if (diff.status !== 0) fail(`git diff against ${commit} failed: ${diff.stderr.trim()}`);
-  const untracked = git(["ls-files", "--others", "--exclude-standard", "--", "."]);
-  return [...diff.stdout.split(/\r?\n/), ...untracked.stdout.split(/\r?\n/)].map((line) => line.trim()).filter(Boolean);
-}
-
-// ---- step 5: the packed manifests ----
+// ---- step 4: the packed manifests ----
 
 // The package.json inside a tarball, as text.
 function packedManifestText(tarball) {
@@ -414,7 +338,7 @@ function packedFaults(manifests, version) {
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const sha256File = (path) => sha256(readFileSync(path));
 
-function notesText({ version, hashes, entry, pathCommand, urlCommand, buildCommit, taggedCommit, run }) {
+function notesText({ version, hashes, entry, pathCommand, urlCommand, buildCommit, taggedCommit }) {
   return [
     `# EVO_AUTH ${version} release notes`,
     "",
@@ -426,7 +350,6 @@ function notesText({ version, hashes, entry, pathCommand, urlCommand, buildCommi
     "",
     `- Build commit: ${buildCommit}`,
     `- Tagged commit: ${taggedCommit}`,
-    `- Full-suite run: ${run}`,
     "",
     "The build commit is what was packed. The tagged commit is the release commit the tag evo-auth/v" + version + " names; `pnpm run release --tag-check` reads it from this file.",
     "",
@@ -707,7 +630,7 @@ function removeScratch(directory) {
   rmSync(base, { recursive: true, force: true });
 }
 
-// ---- step 7: the release commit's files ----
+// ---- step 5: the release commit's files ----
 
 /** CHANGELOG.md with its [Unreleased] entry headed [<version>] - <date> under a new, empty [Unreleased]. Pure. */
 function releasedChangelog(text, version, date) {
@@ -740,28 +663,23 @@ async function dryRun({ cookieRecord, installProof }) {
   const relativeFolder = toSlash(relative(root, folder));
   console.log(`Release ${version} of ${packages.map(([, name]) => name).join(", ")} (dry run: no tag, no upload, nothing sent to a registry)`);
 
-  console.log("1/7 production-cookie gate");
+  console.log("1/6 production-cookie gate");
   const gate = cookieGate(cookieRecord);
   if (gate.faults.length > 0) fail(`the release is blocked:\n${gate.faults.map((line) => `  ${line}`).join("\n")}`);
   for (const line of gate.lines) console.log(line);
 
-  console.log("2/7 clean build and packed-manifest check (pnpm run check:packed)");
+  console.log("2/6 clean build and packed-manifest check (pnpm run check:packed)");
   runPnpm(["run", "check:packed"], root, { quiet: true });
   console.log("  ok");
 
-  // Step 4's run is found first: its commit holds the previous release's snapshots, which step 3 compares with.
-  const record = JSON.parse(readFileSync(join(root, TESTED_VERSIONS), "utf8"));
-  const accepted = acceptRun(record.runs, changedSinceCommit);
-
-  console.log("3/7 check:schema and check:api against the previous release's snapshots, and the CHANGELOG entry");
-  if (accepted.refusal) fail(`the release is refused: ${accepted.refusal}`);
+  console.log("3/6 check:schema and check:api against the previous release's snapshots, and the CHANGELOG entry");
   // The previous release's snapshots: at its tag's commit when this clone has the tag, so a snapshot rewritten between
-  // releases cannot hide a break; otherwise (no release tagged yet) at the accepted run's commit.
+  // releases cannot hide a break; otherwise (no release tagged yet) at HEAD.
   const tags = git(["for-each-ref", "--format=%(refname:strip=2) %(objectname) %(*objectname)", `refs/tags/${TAG_PREFIX.slice(0, -2)}/`]);
   if (tags.status !== 0) fail(`the release tags could not be read: ${tags.stderr.trim()}`);
   const tagged = previousReleaseTag(tags.stdout.split(/\r?\n/), version);
-  const previous = tagged?.commit ?? accepted.run.commit;
-  console.log(`  previous release's snapshots: ${tagged === null ? `no earlier release tag here, so those at the accepted run's commit ${previous.slice(0, 12)}` : `those of ${TAG_PREFIX}${tagged.version} at ${previous.slice(0, 12)}`}`);
+  const previous = tagged?.commit ?? git(["rev-parse", "HEAD"]).stdout.trim();
+  console.log(`  previous release's snapshots: ${tagged === null ? `no earlier release tag here, so those at HEAD ${previous.slice(0, 12)}` : `those of ${TAG_PREFIX}${tagged.version} at ${previous.slice(0, 12)}`}`);
   const scratch = makeScratch("release-snapshots");
   let schemaBreaks;
   let surfaceProblems;
@@ -787,11 +705,7 @@ async function dryRun({ cookieRecord, installProof }) {
   const entry = entryFor(changelog, version);
   console.log(`  ok   against ${previous.slice(0, 12)}: entry [${entry.heading}] names ${schemaBreaks.length} schema and ${surfaceProblems.length} api and wire changes, and its ${breakingItems(entry.lines).length} breaking items have upgrade steps`);
 
-  console.log("4/7 a recorded full-suite run this tree may be released from");
-  console.log(`  ok   run ${accepted.run.commit.slice(0, 12)} on ${accepted.run.date}; since then only ${accepted.changed.length === 0 ? "nothing" : accepted.changed.join(", ")} changed`);
-  const supported = supportedVersionsPage(readFileSync(join(root, SUPPORTED_VERSIONS), "utf8"), accepted.run);
-
-  console.log(`5/7 pack into ${relativeFolder}/ (ignored by git): one shared version, no workspace: in a packed package.json`);
+  console.log(`4/6 pack into ${relativeFolder}/ (ignored by git): one shared version, no workspace: in a packed package.json`);
   const buildClean = treeIsClean();
   const head = git(["rev-parse", "HEAD"]).stdout.trim();
   mkdirSync(folder, { recursive: true });
@@ -808,11 +722,10 @@ async function dryRun({ cookieRecord, installProof }) {
   if (unexpected.length > 0) console.log(`  note: the folder also holds ${unexpected.join(", ")}, which this run did not make`);
   console.log(`  ok   ${packages.length} tarballs at ${version}`);
 
-  console.log(`6/7 the release commit's files in ${relativeFolder}/${RELEASE_COMMIT_FOLDER}/`);
+  console.log(`5/6 the release commit's files in ${relativeFolder}/${RELEASE_COMMIT_FOLDER}/`);
   const releaseFiles = new Map([
     ["CHANGELOG.md", releasedChangelog(changelog, version, today())],
     [API_SNAPSHOT, `${JSON.stringify(current, null, 2)}\n`],
-    [SUPPORTED_VERSIONS, supported],
   ]);
   const commitFolder = join(folder, RELEASE_COMMIT_FOLDER);
   for (const [path, text] of releaseFiles) {
@@ -826,7 +739,7 @@ async function dryRun({ cookieRecord, installProof }) {
   const isReleaseCommit = buildClean && differing.length === 0;
   if (isReleaseCommit) console.log(`  ok   HEAD ${head.slice(0, 12)} already holds every one of them: it is the release commit`);
 
-  console.log(`7/7 ${NOTES_FILE}: the hashes, the build commit and the tagged commit`);
+  console.log(`6/6 ${NOTES_FILE}: the hashes, the build commit and the tagged commit`);
   const hashes = packages.map(([, name]) => [tarballName(name, version), sha256File(join(folder, tarballName(name, version)))]);
   // The command init prints comes from the built init's own module, so the notes cannot drift from it.
   const { installCommand, tarballNames } = await import(pathToFileURL(join(root, "packages", "core", "dist", "cli", "templates.js")).href);
@@ -838,7 +751,6 @@ async function dryRun({ cookieRecord, installProof }) {
     urlCommand: `npm install ${tarballNames(version).map((file) => `<URL prefix>${file}`).join(" ")}`,
     buildCommit: buildClean ? head : `${head} and uncommitted changes`,
     taggedCommit: isReleaseCommit ? head : `none yet: commit the files in ${RELEASE_COMMIT_FOLDER}/${buildClean ? "" : " on a clean tree"}, then run the dry run on that commit`,
-    run: `${accepted.run.commit} on ${accepted.run.date}`,
   });
   writeFileSync(join(folder, NOTES_FILE), notes);
   const check = notesFaults(folder, version, packages);
@@ -956,17 +868,7 @@ const COOKIE_FIXTURES = [
   ["wrong-browser", 'it records the browser "firefox", not chromium'],
   ["no-cases", "firefox-production.json is not a valid record: it holds no cases"],
 ];
-// Step 4's fixtures under scripts/fixtures/release/full-suite: tested-versions.json, changed.json (what differs since each
-// commit, null for a commit not in the history) and, for one that is accepted, the supported-versions page before and the
-// rows it must get. Each: directory name, the text its refusal must hold (null: accepted), and the accepted run's commit.
-const FULL_SUITE_FIXTURES = [
-  ["no-run", "holds no recorded full-suite run", null],
-  ["outside-file-differs", "files outside the release records differ between the newest recorded run (bbbbbbbbbbbb, 2026-11-20) and this tree: packages/core/src/index.ts", null],
-  ["unknown-commit", "the newest recorded run's commit cccccccccccc is not in this repository's history", null],
-  ["only-release-records-differ", null, "dddddddddddddddddddddddddddddddddddddddd"],
-  ["newest-run-accepted", null, "ffffffffffffffffffffffffffffffffffffffff"],
-];
-// Step 5's fixtures under scripts/fixtures/release/packed: one folder per case, each holding the packed package.json of
+// Step 4's fixtures under scripts/fixtures/release/packed: one folder per case, each holding the packed package.json of
 // every package as <unscoped name>.json, all at version 0.1.0.
 const PACKED_FIXTURES = [
   ["ok", null],
@@ -1062,33 +964,13 @@ async function selfTest() {
   report(previousReleaseTag(tagLines, "0.3.0")?.commit === b, "for 0.3.0: evo-auth/v0.2.0, a lightweight tag, at its commit");
   report(previousReleaseTag(tagLines, "0.2.0")?.commit === a, "for 0.2.0: evo-auth/v0.1.0, an annotated tag, through to its commit");
   report(previousReleaseTag(tagLines, "0.11.0")?.version === "0.10.0", "versions compare by number: 0.10.0 is above 0.2.0");
-  report(previousReleaseTag(tagLines, "0.1.0") === null && previousReleaseTag([], "0.1.0") === null, "no tag below the version: none, and the snapshots are read at the accepted run's commit");
+  report(previousReleaseTag(tagLines, "0.1.0") === null && previousReleaseTag([], "0.1.0") === null, "no tag below the version: none, and the snapshots are read at HEAD");
 
   console.log("Production-cookie fixtures:");
   listed(join(fixtureRoot, "cookies"), COOKIE_FIXTURES);
   for (const [name, expected] of COOKIE_FIXTURES) expectOutcome(`cookies/${name}`, cookieGate(join(fixtureRoot, "cookies", name)).faults, expected);
 
-  console.log("Step 4, the recorded full-suite run (tested-versions.json and what differs since each run's commit):");
-  listed(join(fixtureRoot, "full-suite"), FULL_SUITE_FIXTURES);
-  for (const [name, expected, acceptedCommit] of FULL_SUITE_FIXTURES) {
-    const directory = join(fixtureRoot, "full-suite", name);
-    const record = readJsonFile(join(directory, "tested-versions.json"), { runs: [] });
-    const changed = readJsonFile(join(directory, "changed.json"), {});
-    const decision = acceptRun(record.runs, (commit) => (commit in changed ? changed[commit] : null));
-    if (expected !== null) {
-      expectOutcome(`full-suite/${name}`, decision.refusal ? [decision.refusal] : [], expected);
-      continue;
-    }
-    if (decision.refusal) {
-      report(false, `full-suite/${name} should be accepted but is refused: ${decision.refusal}`);
-      continue;
-    }
-    report(decision.run.commit === acceptedCommit, `full-suite/${name} accepts run ${decision.run.commit.slice(0, 12)} (only ${decision.changed.join(", ") || "nothing"} differs)`);
-    const page = supportedVersionsPage(readFileSync(join(directory, "supported-versions.md"), "utf8"), decision.run);
-    report(sameText(page, readFileSync(join(directory, "expected-supported-versions.md"), "utf8")), `full-suite/${name} writes the supported-versions rows from that run`);
-  }
-
-  console.log("Step 5, one shared version and no workspace: in a packed package.json:");
+  console.log("Step 4, one shared version and no workspace: in a packed package.json:");
   report(versionFaults([["@evo-auth/core", "0.1.0"], ["@evo-auth/react", "0.1.0"]]).length === 0, "the same version in every package passes");
   expectOutcome("a version that differs between packages", versionFaults([["@evo-auth/core", "0.1.0"], ["@evo-auth/react", "0.2.0"]]), "the packages do not share one version: @evo-auth/core 0.1.0, @evo-auth/react 0.2.0");
   listed(join(fixtureRoot, "packed"), PACKED_FIXTURES);
@@ -1178,11 +1060,6 @@ async function selfTest() {
   report(decide({ remoteTag: tagged }).done !== undefined, "origin's tag names the tagged commit, none here: reports it");
   report(remoteTagCommit(`${other}\trefs/tags/evo-auth/v0.1.0\n${tagged}\trefs/tags/evo-auth/v0.1.0^{}\n`, "evo-auth/v0.1.0") === tagged, "an annotated tag on origin is read through to its commit");
   report(remoteTagCommit("", "evo-auth/v0.1.0") === null, "no tag on origin reads as none");
-
-  console.log("The full-suite record is written only from a clean tree (scripts/run-gate.mjs --self-test, its record cases):");
-  const gate = spawnSync(process.execPath, [join(root, "scripts", "run-gate.mjs"), "--self-test"], { cwd: root, encoding: "utf8", windowsHide: true });
-  const recordLines = gate.stdout.split(/\r?\n/).filter((line) => /^\s+(ok|FAIL)\s+record case /.test(line));
-  report(gate.status === 0 && recordLines.some((line) => line.includes("not recorded")), `run-gate's self-test exits ${gate.status}; ${recordLines.length} record cases, ${recordLines.filter((line) => line.includes("not recorded")).length} of them refused`);
 
   console.log("The publishing step is gone and nothing here tags or pushes:");
   const self = fileURLToPath(import.meta.url);
