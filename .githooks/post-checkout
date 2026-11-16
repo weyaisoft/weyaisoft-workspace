@@ -1,0 +1,30 @@
+#!/bin/sh
+# Monorepo root post-checkout. T3 makes a sub-agent's or thread's checkout at <worktrees>/<project folder>/<branch>
+# and starts the session at the checkout's top, where no project's rules, skills, hooks or session settings load
+# (they live in the project's folder). For a new worktree whose parent folder is named after a project folder here,
+# this writes that project's session files at the top, from the project's own:
+#   .claude/settings.json  its settings, with $CLAUDE_PROJECT_DIR/ pointed at its folder (hooks, env block, the rest)
+#   .claude/skills         a copy of its skills
+#   CLAUDE.md              go to the project's folder first, then the project's own CLAUDE.md
+# They are ignored by the root .gitignore, never committed, and written once: change the project's files, not these.
+# Every other checkout is left alone. Set once per clone: git config core.hooksPath .githooks
+[ -n "${1:-}" ] || exit 0
+case $1 in *[!0]*) exit 0 ;; esac  # Only a new worktree: the previous HEAD is all zeros.
+[ "${3:-}" = 1 ] || exit 0
+root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+parent=${root%/*}
+project=${parent##*/}
+case $project in ''|.*|*[!A-Za-z0-9_-]*) exit 0 ;; esac
+[ -f "$root/$project/.claude/settings.json" ] || exit 0
+if [ -e "$root/.claude" ] || [ -e "$root/CLAUDE.md" ]; then exit 0; fi  # Never over something already there.
+mkdir -p "$root/.claude" || exit 0
+sed 's|[$]CLAUDE_PROJECT_DIR/|$CLAUDE_PROJECT_DIR/'"$project"'/|g' "$root/$project/.claude/settings.json" \
+  > "$root/.claude/settings.json" || exit 0
+[ -d "$root/$project/.claude/skills" ] && cp -R "$root/$project/.claude/skills" "$root/.claude/skills"
+{
+  printf '%s\n' "# Checkout for $project" '' \
+    "This checkout of the monorepo was made for the project in the \`$project/\` folder, and your session starts one folder above it. Before anything else, change into \`$project/\` and stay there: every path in its rules, skills and briefs is relative to that folder, and its commands (tests, scripts, git) run from it. The other project folders here belong to other leads: never change, build, run or commit anything in them. This file and the \`.claude/\` folder beside it are generated copies that git ignores: change the project's own files in \`$project/\`, never these." '' \
+    "The project's own rules follow." ''
+  [ -f "$root/$project/CLAUDE.md" ] && cat "$root/$project/CLAUDE.md"
+} > "$root/CLAUDE.md"
+exit 0
