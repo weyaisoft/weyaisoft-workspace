@@ -70,24 +70,24 @@ describe("TST-0227: createSecondFactorReseal on Convex", () => {
     vi.spyOn(Date, "now").mockImplementation(() => realNow() + (control.resealCalls.some((call) => call.kind === "query") ? SECOND_FACTOR_RESEAL_BUDGET_MS + 60_000 : 0));
 
     const first = await reseal(target);
-    expect([first.resealed, first.stillPrevious, first.neither, typeof first.next]).toEqual([SECOND_FACTOR_RESEAL_PAGE_SIZE, 0, [], "string"]);
+    expect([first.resealed, first.stillPrevious, first.neither, first.oldFormat, typeof first.next]).toEqual([SECOND_FACTOR_RESEAL_PAGE_SIZE, 0, [], [], "string"]);
     expect(control.resealCalls.filter((call) => call.kind === "query")).toHaveLength(1);
     expect(await allUnder(await aesKey(PREVIOUS), await rowOf(target, later as string))).toBe(true);
 
     const second = await reseal(target, { after: first.next });
-    expect(second).toEqual({ resealed: 1, stillPrevious: 0, neither: [lost], next: null });
+    expect(second).toEqual({ resealed: 1, stillPrevious: 0, neither: [lost], oldFormat: [], next: null });
     const currentKey = await aesKey(CURRENT);
     for (const userId of [page[0], page.at(-1), later, current]) expect(await allUnder(currentKey, await rowOf(target, userId as string))).toBe(true);
 
     // Run again from the start: nothing left to move, and the row under a third key is still listed.
-    expect(await reseal(target)).toEqual({ resealed: 0, stillPrevious: 0, neither: [lost], next: null });
+    expect(await reseal(target)).toEqual({ resealed: 0, stillPrevious: 0, neither: [lost], oldFormat: [], next: null });
   });
 
   it("seals only in the action: the component query and mutation get and give sealed text only, and the row keeps the texts the action sent", async () => {
     const target = await world();
     const [userId] = await seed(target, 1, await values(PREVIOUS));
     const before = await rowOf(target, userId as string);
-    expect(await reseal(target)).toEqual({ resealed: 1, stillPrevious: 0, neither: [], next: null });
+    expect(await reseal(target)).toEqual({ resealed: 1, stillPrevious: 0, neither: [], oldFormat: [], next: null });
 
     const queries = control.resealCalls.filter((call) => call.kind === "query");
     const mutations = control.resealCalls.filter((call) => call.kind === "mutation");

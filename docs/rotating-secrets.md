@@ -107,11 +107,13 @@ export const secondFactorReseal = createSecondFactorReseal(components.evoauth, {
 npx convex run auth:secondFactorReseal
 ```
 
-It answers `{ resealed, stillPrevious, neither, next }`. One run stops before Convex's time limit for an action; while `next` is not null, run it again from there with `npx convex run auth:secondFactorReseal '{"after": "<next>"}'`, adding up the counts. A pass that started with no `after` and ended with `next` null, with `stillPrevious` 0 and `neither` empty in every run, is the 0 and 0 of step 3; otherwise start another pass. The page size and the time a run allows were measured on a test harness, not on your deployment, so rerun with `next` whatever your timings are.
+It answers `{ resealed, stillPrevious, neither, oldFormat, next }`. One run stops before Convex's time limit for an action; while `next` is not null, run it again from there with `npx convex run auth:secondFactorReseal '{"after": "<next>"}'`, adding up the counts. A pass that started with no `after` and ended with `next` null, with `stillPrevious` 0 and `neither` and `oldFormat` empty in every run, is the 0 and 0 of step 3; otherwise start another pass. The page size and the time a run allows were measured on a test harness, not on your deployment, so rerun with `next` whatever your timings are.
 
 Both refuse to run without `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS`, naming it.
 
 A person counted under neither key had values sealed under a third, older key, which neither key opens; their authenticator code answers `503 unavailable`. The reseal lists their user ids. Remove each one's second factor (`evo-auth-server users second-factor remove <id>`, the admin page, or the server API's `removeSecondFactor(userId)`), and they set it up again. See [Recovery](second-factor.md#recovery).
+
+A person with backup codes in the old format has codes stored before backup codes were sealed. No key opens them, so the reseal leaves that person's values as they are. The command prints `Backup codes in the old format: N (the person makes new codes, or the factor is removed)` with their user ids and exits 1, and the Convex action lists them in `oldFormat`. The person makes new backup codes from their profile, or you remove their second factor as above; then run the reseal again.
 
 If you remove `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` before the reseal reports 0 and 0, the people still under the old key get `503 unavailable` for an authenticator code and a backup code. Nothing is lost: set the previous key again and run the reseal.
 

@@ -24,7 +24,7 @@ The first release has four packages, all at 0.1.0 and all under the MIT licence.
 
 ### Upgrade notes
 
-Backup codes made before the second-factor key could be replaced were stored as keyed hashes, which the new code does not read. A person with such codes can still sign in with their authenticator; a backup code of theirs answers `503 unavailable`, and `second-factor reseal` lists them under neither key. They make new backup codes from their profile, or their factor is removed and set up again. No schema changes: the SQLite file stays at version 9 and the component's tables are unchanged.
+Backup codes made before the second-factor key could be replaced were stored as keyed hashes, which the new code does not read. A person with such codes can still sign in with their authenticator; a backup code of theirs answers `503 unavailable`, and `second-factor reseal` lists them on their own line, as backup codes in the old format (the Convex action, in `oldFormat`). They make new backup codes from their profile, or their factor is removed and set up again. No schema changes: the SQLite file stays at version 9 and the component's tables are unchanged.
 
 A deployment that holds session rows written before the session sweep existed must add two fields to its session rows before it runs this version. `purgeAt` and `eventsUntil` are new on the component's `sessions` table. Until a release has been cut, nothing runs these steps for you.
 

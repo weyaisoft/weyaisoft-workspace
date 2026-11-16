@@ -350,11 +350,16 @@ export const SECOND_FACTOR_RESEAL_BUDGET_MS = 8 * 60 * 1000;
 /** createSecondFactorReseal's second argument: the validated config, the same object registerRoutes is given. */
 export type SecondFactorResealOptions = Pick<EvoAuthOptions, "config">;
 
-/** A run's answer: counts, the user ids under neither key, and the cursor to run again from, null once finished. */
+/**
+ * A run's answer: counts, the user ids under neither key, the user ids whose backup codes are in the old format (the
+ * person makes new codes, or the factor is removed; review 20 section 13 R15), and the cursor to run again from, null
+ * once finished.
+ */
 export interface SecondFactorResealResult {
   resealed: number;
   stillPrevious: number;
   neither: string[];
+  oldFormat: string[];
   next: string | null;
 }
 
@@ -385,7 +390,7 @@ export function createSecondFactorReseal(
         },
         { after: after ?? null, stop: () => Date.now() - started >= SECOND_FACTOR_RESEAL_BUDGET_MS },
       );
-      return { resealed: result.resealed, stillPrevious: result.stillPrevious, neither: [...result.neither], next: result.next };
+      return { resealed: result.resealed, stillPrevious: result.stillPrevious, neither: [...result.neither], oldFormat: [...result.oldFormat], next: result.next };
     },
   });
 }

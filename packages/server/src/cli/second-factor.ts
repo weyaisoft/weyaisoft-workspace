@@ -6,8 +6,9 @@
 // (a compare-and-set) read and write sealed text only, so a reseal never undoes a backup code used or an authenticator
 // replaced at the same moment. Like the other commands it takes no lease and runs while the server runs.
 //
-// It prints three counts, then the user ids counted in K and what to do with them, and exits 1 while M or K is above 0,
-// so it is run until it reports 0 and 0. It refuses without EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, naming it. Nothing it
+// It prints three counts, then the user ids counted in K and what to do with them, then any rows whose backup codes are
+// still in the old format (review 20 section 12 B7), and exits 1 while M, K or those are above 0, so it is run until it
+// reports 0 and 0. It refuses without EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, naming it. Nothing it
 // prints holds a key, a secret, a code or a sealed value: counts, variable names and user ids only.
 
 import { type AuthSecrets, fromEnv, resealSecondFactors } from "@evo-auth/core";
@@ -58,9 +59,12 @@ export async function secondFactorResealCommand(io: CliIo, optionsFile: string |
   }
 }
 
-/** Prints a run's three counts, the user ids counted in K and what to do next; true at 0 and 0. */
+/**
+ * Prints a run's three counts, the user ids counted in K, the rows whose backup codes are in the old format (which no key
+ * opens and the reseal leaves under the previous key) and what to do next; true at 0 and 0 with no such row.
+ */
 export function printResealReport(io: Pick<CliIo, "out">, result: ResealSecondFactorsResult): boolean {
-  const { resealed, stillPrevious, neither } = result;
+  const { resealed, stillPrevious, neither, oldFormat } = result;
   io.out(`Resealed: ${resealed}`);
   io.out(`Still under the previous key: ${stillPrevious}`);
   io.out(`Open under neither key: ${neither.length}`);
@@ -70,9 +74,12 @@ export function printResealReport(io: Pick<CliIo, "out">, result: ResealSecondFa
     );
     for (const userId of neither) io.out(`  ${userId}`);
   }
-  if (stillPrevious > 0) io.out("Some rows changed while they were resealed: run the command again.");
-  if (stillPrevious === 0 && neither.length === 0) {
-    io.out("Nothing is left under the previous key: remove EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS and restart the server.");
+  if (oldFormat.length > 0) {
+    io.out(`Backup codes in the old format: ${oldFormat.length} (the person makes new codes, or the factor is removed)`);
+    for (const userId of oldFormat) io.out(`  ${userId}`);
   }
-  return stillPrevious === 0 && neither.length === 0;
+  if (stillPrevious > 0) io.out("Some rows changed while they were resealed: run the command again.");
+  const done = stillPrevious === 0 && neither.length === 0 && oldFormat.length === 0;
+  if (done) io.out("Nothing is left under the previous key: remove EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS and restart the server.");
+  return done;
 }

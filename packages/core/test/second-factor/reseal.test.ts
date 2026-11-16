@@ -82,7 +82,7 @@ describe("TST-0227: resealSecondFactors", () => {
       neither: [await rowUnder(t.adapter, PREVIOUS, THIRD), await rowUnder(t.adapter, PREVIOUS, PREVIOUS, THIRD)],
     };
     const result = await resealSecondFactors(t.config, t.secrets, t.io);
-    expect(result).toEqual({ resealed: 2, stillPrevious: 0, neither: ids.neither, next: null });
+    expect(result).toEqual({ resealed: 2, stillPrevious: 0, neither: ids.neither, oldFormat: [], next: null });
     for (const id of ids.previous) expect((await under(t.adapter, id)).every((each) => each === "current")).toBe(true);
     expect((await under(t.adapter, ids.current[0] as string)).every((each) => each === "current")).toBe(true);
     // A row with a value under neither key is not resealed: its other values stay under the previous key.
@@ -90,16 +90,16 @@ describe("TST-0227: resealSecondFactors", () => {
     expect(await under(t.adapter, ids.neither[1] as string)).toEqual(["previous", "neither", "previous", "previous", "previous"]);
     expect(t.reseals.filter((id) => ids.current.includes(id) || ids.neither.includes(id))).toEqual([]);
     // A second run finds nothing more to do.
-    expect(await resealSecondFactors(t.config, t.secrets, t.io)).toEqual({ resealed: 0, stillPrevious: 0, neither: ids.neither, next: null });
+    expect(await resealSecondFactors(t.config, t.secrets, t.io)).toEqual({ resealed: 0, stillPrevious: 0, neither: ids.neither, oldFormat: [], next: null });
   });
 
   it("stops between pages when asked and gives the cursor to run again from, which a later run finishes", async () => {
     const t = await setup({ pageSize: 1 });
     const rows = [await rowUnder(t.adapter, PREVIOUS), await rowUnder(t.adapter, PREVIOUS), await rowUnder(t.adapter, PREVIOUS)];
     const first = await resealSecondFactors(t.config, t.secrets, t.io, { stop: () => true });
-    expect([first.resealed, first.stillPrevious, first.neither, typeof first.next]).toEqual([1, 0, [], "string"]);
+    expect([first.resealed, first.stillPrevious, first.neither, first.oldFormat, typeof first.next]).toEqual([1, 0, [], [], "string"]);
     const rest = await resealSecondFactors(t.config, t.secrets, t.io, { after: first.next });
-    expect(rest).toEqual({ resealed: 2, stillPrevious: 0, neither: [], next: null });
+    expect(rest).toEqual({ resealed: 2, stillPrevious: 0, neither: [], oldFormat: [], next: null });
     for (const id of rows) expect((await under(t.adapter, id)).every((each) => each === "current")).toBe(true);
   });
 
@@ -122,14 +122,14 @@ describe("TST-0227: resealSecondFactors", () => {
         return t.io.reseal(userId, kind, expected, next);
       },
     };
-    expect(await resealSecondFactors(t.config, t.secrets, io)).toEqual({ resealed: 2, stillPrevious: 0, neither: [], next: null });
+    expect(await resealSecondFactors(t.config, t.secrets, io)).toEqual({ resealed: 2, stillPrevious: 0, neither: [], oldFormat: [], next: null });
     expect(await under(t.adapter, raced)).toEqual(["current", "current", "current"]);
     expect(t.reseals.filter((id) => id === other)).toHaveLength(1);
 
     // Changed every time: one retry, then the row counts in stillPrevious and stays under the previous key.
     const stubborn = await rowUnder(t.adapter, PREVIOUS);
     const always = { readPage: t.io.readPage, reseal: async () => ({ outcome: "changed" as const }) };
-    expect(await resealSecondFactors(t.config, t.secrets, always)).toEqual({ resealed: 0, stillPrevious: 1, neither: [], next: null });
+    expect(await resealSecondFactors(t.config, t.secrets, always)).toEqual({ resealed: 0, stillPrevious: 1, neither: [], oldFormat: [], next: null });
     expect((await under(t.adapter, stubborn)).every((each) => each === "previous")).toBe(true);
   });
 
@@ -147,14 +147,28 @@ describe("TST-0227: resealSecondFactors", () => {
       },
       reseal: async () => ({ outcome: "changed" as const }),
     };
-    expect(await resealSecondFactors(t.config, t.secrets, replaying)).toEqual({ resealed: 0, stillPrevious: 1, neither: [lost], next: null });
+    expect(await resealSecondFactors(t.config, t.secrets, replaying)).toEqual({ resealed: 0, stillPrevious: 1, neither: [lost], oldFormat: [], next: null });
     expect((await under(t.adapter, raced)).every((each) => each === "previous")).toBe(true);
+  });
+
+  it("lists a row whose backup codes are in the old format under oldFormat, not under neither, and leaves it as stored (section 12 B7, section 13 R15)", async () => {
+    const t = await setup();
+    const fine = await rowUnder(t.adapter, PREVIOUS);
+    const old = await rowUnder(t.adapter, PREVIOUS);
+    const oldCodes = ["A".repeat(43), "B".repeat(43)];
+    await t.adapter.transact(async (tx) => {
+      const [row] = await tx.query("secondFactors", "by_userId_kind", { eq: [old, "totp"] });
+      await tx.patch("secondFactors", row?._id as string, { backupCodeHashes: oldCodes });
+    });
+    expect(await resealSecondFactors(t.config, t.secrets, t.io)).toEqual({ resealed: 1, stillPrevious: 0, neither: [], oldFormat: [old], next: null });
+    expect(t.reseals).toEqual([fine]);
+    expect(t.adapter.dump("secondFactors").find((each) => each.userId === old)?.backupCodeHashes).toEqual(oldCodes);
   });
 
   it("reads both keys whatever secondFactor.enabled says", async () => {
     const t = await setup({ enabled: false });
     const id = await rowUnder(t.adapter, PREVIOUS);
-    expect(await resealSecondFactors(t.config, t.secrets, t.io)).toEqual({ resealed: 1, stillPrevious: 0, neither: [], next: null });
+    expect(await resealSecondFactors(t.config, t.secrets, t.io)).toEqual({ resealed: 1, stillPrevious: 0, neither: [], oldFormat: [], next: null });
     expect((await under(t.adapter, id)).every((each) => each === "current")).toBe(true);
   });
 

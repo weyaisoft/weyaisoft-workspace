@@ -1,6 +1,6 @@
 // TST-0227, the command's part: evo-auth-server second-factor reseal on a real SQLite file, in-process with the
-// project's environment. It prints the three counts and the user ids counted in K, exits 0 at 0 and 0 and 1 while M or K
-// is above 0, and refuses without EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, naming it. The sealed values are made here with
+// project's environment. It prints the three counts, the user ids counted in K and the rows whose backup codes are in the
+// old format, exits 0 at 0 and 0 and 1 while M, K or those are above 0, and refuses without EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, naming it. The sealed values are made here with
 // WebCrypto as core makes them (HKDF-SHA-256 with the salt evo-auth and the label evo-auth/v1/second-factor-secret, then
 // AES-256-GCM with the seal name as additional data), an implementation of its own; keys are obviously fake fixed
 // bytes, and no output may hold one, a secret or a sealed value.
@@ -120,11 +120,38 @@ describe("evo-auth-server second-factor reseal", () => {
   it("exits 1 while rows are still under the previous key after a lost race, and says to run it again", () => {
     const out: string[] = [];
     const io = { out: (line: string) => out.push(line) };
-    expect(printResealReport(io, { resealed: 4, stillPrevious: 2, neither: [], next: null })).toBe(false);
+    expect(printResealReport(io, { resealed: 4, stillPrevious: 2, neither: [], oldFormat: [], next: null })).toBe(false);
     expect(out.slice(0, 3)).toEqual(["Resealed: 4", "Still under the previous key: 2", "Open under neither key: 0"]);
     expect(out.at(-1)).toBe("Some rows changed while they were resealed: run the command again.");
     out.length = 0;
-    expect(printResealReport(io, { resealed: 0, stillPrevious: 0, neither: [], next: null })).toBe(true);
+    expect(printResealReport(io, { resealed: 0, stillPrevious: 0, neither: [], oldFormat: [], next: null })).toBe(true);
+  });
+
+  it("prints the rows whose backup codes are in the old format on their own line, not under neither key, and exits 1 while they are there", async () => {
+    const live = await liveProject({ config: { secondFactor: { enabled: true } } });
+    const env = { ...live.env, EVO_AUTH_SECOND_FACTOR_KEY: CURRENT, EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: PREVIOUS };
+    const old = await seedFactor(live, "5001", PREVIOUS);
+    const adapter = openSqliteStorage({ path: live.database });
+    try {
+      await adapter.transact(context(), async (tx) => {
+        const [row] = await tx.query("secondFactors", "by_userId_kind", { eq: [old, "totp"] });
+        await tx.patch("secondFactors", row?._id as string, { backupCodeHashes: ["A".repeat(43), "B".repeat(43)] });
+      });
+    } finally {
+      await adapter.close();
+    }
+    const ran = await runWith(live.dir, { env }, "second-factor", "reseal");
+    expect(ran.code).toBe(1);
+    const lines = ran.out.split("\n");
+    expect(lines.slice(0, 5)).toEqual([
+      "Resealed: 0",
+      "Still under the previous key: 0",
+      "Open under neither key: 0",
+      "Backup codes in the old format: 1 (the person makes new codes, or the factor is removed)",
+      `  ${old}`,
+    ]);
+    expect(ran.out).not.toContain("Nothing is left under the previous key");
+    expectNoValue(ran.out + ran.err, Object.values(env));
   });
 
   it("refuses without EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, naming it and no value, and changes nothing", async () => {

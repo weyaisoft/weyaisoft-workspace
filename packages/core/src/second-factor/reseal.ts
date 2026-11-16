@@ -36,18 +36,24 @@ export interface ResealSecondFactorsOptions {
 /**
  * A run's counts: `resealed`, rows sealed again under the current key; `stillPrevious`, rows still under the previous key
  * after a lost race and the one retry; `neither`, the user ids of rows with a value that opens under neither key, which
- * were sealed under a third, older key; `next`, the cursor to run again from, or null once the last page was read.
- * One run counts and lists each row once, by its user and kind, however often a page read gives it (section 12 B1).
+ * were sealed under a third, older key; `oldFormat`, the user ids of rows whose backup codes are still the 43-character
+ * keyed hashes stored before codes were sealed (review 20 section 12 B7, section 13 R15), which no key opens and which
+ * are not resealed: the person makes new codes, or the factor is removed; `next`, the cursor to run again from, or null
+ * once the last page was read. One run counts and lists each row once, by its user and kind, however often a page read
+ * gives it (section 12 B1).
  */
 export interface ResealSecondFactorsResult {
   readonly resealed: number;
   readonly stillPrevious: number;
   readonly neither: readonly string[];
+  readonly oldFormat: readonly string[];
   readonly next: string | null;
 }
 
 const PREVIOUS_KEY = "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS";
 const CURRENT_KEY = "EVO_AUTH_SECOND_FACTOR_KEY";
+/** A backup code stored before codes were sealed: base64url(HMAC-SHA-256), 43 characters, never a 95-character seal. */
+const OLD_FORMAT_CODE = /^[A-Za-z0-9_-]{43}$/;
 
 /** The two keys, derived from the auth role's secrets whatever secondFactor.enabled says; refused by name without either. */
 async function bothKeys(secrets: AuthSecrets): Promise<SecondFactorKeys> {
@@ -68,10 +74,11 @@ async function bothKeys(secrets: AuthSecrets): Promise<SecondFactorKeys> {
   }
 }
 
-type RowOutcome = "resealed" | "changed" | "neither" | "current";
+type RowOutcome = "resealed" | "changed" | "neither" | "old_format" | "current";
 
 /** One row: opened whole; left alone under the current key, counted for neither, or resealed by compare-and-set. */
 async function resealRow(keys: SecondFactorKeys, io: ResealSecondFactorsIo, row: SecondFactorPageRow): Promise<RowOutcome> {
+  if (row.backupCodeHashes.some((code) => OLD_FORMAT_CODE.test(code))) return "old_format";
   const texts: SecondFactorSealedTexts = { secretSealed: row.secretSealed, pendingSecretSealed: row.pendingSecretSealed, backupCodeHashes: row.backupCodeHashes };
   const opened = await openRow(keys, texts);
   try {
@@ -90,7 +97,8 @@ async function resealRow(keys: SecondFactorKeys, io: ResealSecondFactorsIo, row:
 /**
  * resealSecondFactors(config, secrets, io, { after, stop }) (ARC-0145): works through pages of secondFactors rows from
  * `after`. For each row it opens every value (the secret, the pending secret and each backup code) with the current key
- * and then the previous one. A row whose values all open under the current key is left alone; a row with a value that
+ * and then the previous one. A row with a backup code in the old format is not opened or resealed and its user id goes
+ * into `oldFormat`. A row whose values all open under the current key is left alone; a row with a value that
  * opens under neither key is not resealed and its user id goes into `neither`; a row whose values all open, some under
  * the previous key, gets one io.reseal with the texts it read and every value sealed under the current key. On changed
  * (R5) the page is read again from the same cursor only to get that row's fresh texts, the row is opened again and
@@ -115,6 +123,7 @@ export async function resealSecondFactors(
   let resealed = 0;
   let stillPrevious = 0;
   const neither: string[] = [];
+  const oldFormat: string[] = [];
   // A page after a deleted cursor row may give rows of the same creation time again (section 12 B1): each counts once.
   const seen = new Set<string>();
   let after: string | null = start;
@@ -133,9 +142,10 @@ export async function resealSecondFactors(
       }
       if (outcome === "resealed") resealed += 1;
       else if (outcome === "neither") neither.push(row.userId);
+      else if (outcome === "old_format") oldFormat.push(row.userId);
     }
     after = page.next;
     if (after === null || stop?.() === true) break;
   }
-  return { resealed, stillPrevious, neither, next: after };
+  return { resealed, stillPrevious, neither, oldFormat, next: after };
 }
