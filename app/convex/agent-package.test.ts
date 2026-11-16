@@ -52,7 +52,7 @@ const WORLDS: Record<string, { folders: string[]; own?: string; app: string }> =
   demo: { folders: [], own: 'packages/demo', app: 'blank.app' },
 }
 const AGENT = 'packages/agent'
-// The 24 operations of the agent tool, each a script capc passes in capsuleer-schemas/examples/valid/agent-tools.json.
+// The 25 operations of the agent tool, each a script capc passes in capsuleer-schemas/examples/valid/agent-tools.json.
 const OPERATIONS = (JSON.parse(FILES['capsuleer-schemas/examples/valid/agent-tools.json']).capsules as { id: string; type: { id: string } }[])
   .filter(c => c.type.id === 'script').map(c => c.id.replace(/^harness\./, '')).sort()
 
@@ -60,7 +60,7 @@ type Image = { capsules: Record<string, { declaration?: Record<string, any> }> }
 
 for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
   test(`the ${world} world takes packages/agent in: the Agent hidden in ${app}, its skill and its ${OPERATIONS.length} tools`, async () => {
-    expect(OPERATIONS).toHaveLength(24)
+    expect(OPERATIONS).toHaveLength(25)
     const t = convexTest(schema, modules)
     await t.mutation(api.store.load_world_batch, { key: KEY, batch: JSON.stringify({ sequence: 0, total: 1, documents: documents(folders) }), finish: true })
     if (own) await t.mutation(api.store.apply_change_set, { key: KEY, name: `${own}/seed`, change_set: JSON.stringify(seed(own, 0)) })

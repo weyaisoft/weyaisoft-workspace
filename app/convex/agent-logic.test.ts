@@ -9,7 +9,8 @@ import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { loadRuntime, type Runtime } from '../src/runtime'
-import { StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { callOperation, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { said, word } from '../src/words'
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { api } from './_generated/api'
 import schema from './schema'
@@ -301,4 +302,67 @@ test('#742: an agent dates a variable\'s starting value as of a day, changes it,
   await ok('change_variable', { variable: days, as_of: null })
   expect((await op(days)).as_of).toBeUndefined()
   expect((await call('change_variable', { variable: days })).isError).toBe(true)
+})
+
+// IMP-0011 (core 30): order draws a script's running order a line at a time, as the Map page's thick lines do: one exit of
+// a step joined to another step of the same script, replacing the line already leaving that exit. A branch step, which
+// no tool makes yet, is put in by the system here; every order is then the agent's own checked change, judged by the
+// compiler in the store.
+test('an agent joins a branch step\'s then exit to another step, replaces that line, and is refused a step outside the script', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const call = (name: string, args: Record<string, unknown> = {}) => callTool(store, OPTIONS, name, args)
+  const ok = async (name: string, args: Record<string, unknown> = {}) => {
+    const result = await call(name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  await ok('set_setting', { capsule: 'blank.first', setting: 'type', value: 'panel' })
+  for (const n of [1, 2]) await ok('create', { type: 'page', parent: 'blank.first', name: `page ${n}`, id: `blank.page-${n}`,
+    intent: `Page ${n} of the walkthrough.`, description: `A page the script opens, number ${n}.` })
+  const added = await ok('add_script', { name: 'open pages', intent: 'Open one page or both.', description: 'A press on the first capsule opens the pages.',
+    when: { from: 'blank.first' }, steps: [{ do: 'open', capsule: 'blank.page-1' }, { do: 'open', capsule: 'blank.page-2' }] })
+  const s = added.script, [one, two] = added.steps
+  // The system puts a branch step first: its else exit leads to the first open, whose next leads to the second.
+  const check = `${s}.check`, when = `${check}.when`
+  const made = { kind: 'system', id: 'dev-store' }
+  const capsule = (id: string, type: string, body: object) => ({ capsule: { schema: 'capsuleer/capsule@1', id, type: { id: type, version: 1 }, revision: 1,
+    owner: made, origin: { made_by: made, created_ms: NOW }, text: { title_key: `${id}.title`, intent: 'A part of the branch the test puts in.',
+      description: 'Put in by the system, since no tool makes a branch step yet.' }, home: { capsule: s, host: 'steps' }, ...body }, replaces_revision: null })
+  const held = (await world(t)).capsules.get(s)
+  const script = { ...held, revision: held.revision + 1, flow: [{ from: added.trigger, exit: 'next', to: check }, { from: check, exit: 'else', to: one },
+    { from: one, exit: 'next', to: two }], wires: [...held.wires, { from: { capsule: when, port: 'out' }, to: { capsule: check, port: 'when' } }] }
+  await store.mutation('apply_change_set', { name: 'test.branch', change_set: JSON.stringify({ schema: 'capsuleer/change-set@1', id: 'test.branch', made_by: made,
+    intent: 'Put a branch step in', base_world_revision: await revision(t), check_only: false, delete: [],
+    put: [capsule(check, 'step', { logic: { op: { name: 'branch' } } }), capsule(when, 'rule', { logic: { op: { name: 'const', value_type: { kind: 'bool' }, value: true } },
+      ports: [{ name: 'out', direction: 'out', value_type: { kind: 'bool' } }] }), { capsule: script, replaces_revision: held.revision }],
+    text: { 'en-GB': { [`${check}.title`]: 'check', [`${when}.title`]: 'check when' } } }) })
+  const lines = async () => (await world(t)).capsules.get(s).flow
+
+  // The then exit joins the second open: the compiler accepts it, so the store writes it as the agent's change.
+  const before = await revision(t)
+  expect(await ok('order', { script: s, from: { step: check, exit: 'then' }, to: two })).toEqual({ revision: before + 1, script: s,
+    intent: 'In open pages, check leads to open page 2 by its then exit' })
+  expect(await revision(t)).toBe(before + 1)
+  expect(await lines()).toEqual([{ from: added.trigger, exit: 'next', to: check }, { from: check, exit: 'else', to: one },
+    { from: one, exit: 'next', to: two }, { from: check, exit: 'then', to: two }])
+  // Again from the same exit: the line already leaving it is replaced, not joined by a second.
+  await ok('order', { script: s, from: { step: check, exit: 'then' }, to: one })
+  expect((await lines()).filter((f: { from: string; exit: string }) => f.from === check && f.exit === 'then')).toEqual([{ from: check, exit: 'then', to: one }])
+  const [entry] = await t.query(api.store.history, { key: KEY, limit: 1, person: null }) as { name: string; made_by: object; intent: string }[]
+  expect([entry.name, entry.made_by, entry.intent]).toEqual(['agent.order', { kind: 'agent', id: 'claude' }, 'In open pages, check leads to open page 1 by its then exit'])
+
+  // A step outside the script is refused with its reason before the store, and nothing is written.
+  const at = await revision(t)
+  const outside = await call('order', { script: s, from: { step: check, exit: 'then' }, to: 'blank.page-2' })
+  expect(outside.isError).toBe(true)
+  expect(outside.content[0].text).toBe(`blank.page-2 isn't one of ${s}'s steps, so its running order can't join it; they are ${[added.trigger, one, two, check].join(', ')}.`)
+  // A person reads it in the text catalogue's words.
+  const person = await callOperation(store, { person: 'owner', now: () => NOW, words: (key, values) => word(undefined, 'en-GB', key, values) }, 'order',
+    { script: s, from: { step: check, exit: 'then' }, to: 'blank.page-2' })
+  expect([person.isError, person.content[0].text]).toEqual([true, said('cas.operation.refused.not_a_step_of', { step: 'page 2', script: 'open pages' })])
+  // An exit the step hasn't got is the compiler's to refuse.
+  const exit = await call('order', { script: s, from: { step: check, exit: 'next' }, to: two })
+  expect([exit.isError, exit.content[0].text]).toEqual([true, expect.stringMatching(/^The store refused this change; nothing was written\.\n[^]*has no next exit/)])
+  expect(await revision(t)).toBe(at)
 })

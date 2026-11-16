@@ -517,6 +517,27 @@ async function wire(store: Store, options: Options, a: Json) {
   return { ...done, [isProgram(s) ? 'program' : 'script']: s.id }
 }
 
+// One line of a script's running order (core 30, REQ-0008: the Map page's thick lines): the exit `exit` of step
+// `from.step` leads to step `to`, both steps of the script, replacing the line already leaving that exit. The compiler
+// judges the rest: that the step has that exit, that every step is still reached and that the order doesn't loop.
+async function order(store: Store, options: Options, a: Json) {
+  const world = await readWorld(store)
+  const draft = new Draft(world, options)
+  const s = script(world, a.script)
+  const from = a.from as Json
+  if (!from || typeof from !== 'object') throw new Refused('from is an object such as {"step": "blank.water.is-dry", "exit": "then"}: the step the line leaves and the exit it leaves by.',
+    'cas.operation.refused.not_an_exit', { field: 'from' })
+  const step = text(from.step, 'from\'s step', 1, 'from.step'), exit = text(from.exit, 'from\'s exit', 1, 'from.exit'), to = text(a.to, 'to')
+  const steps = draft.homedIn(s.id).filter(c => c.type?.id === 'step').map(c => c.id)
+  const named = (id: string) => world.capsules.has(id) ? titleOf(world, world.capsules.get(id)!) : id
+  for (const id of [step, to]) if (!steps.includes(id)) throw new Refused(`${id} isn't one of ${s.id}'s steps, so its running order can't join it; they are ${steps.join(', ') || 'none yet'}.`,
+    'cas.operation.refused.not_a_step_of', { step: named(id), script: titleOf(world, s) })
+  draft.edit(s.id, next => { next.flow = [...(next.flow ?? []).filter((f: Json) => !(f.from === step && f.exit === exit)), { from: step, exit, to }] })
+  const done = await send(store, world, options, 'order', say(options, 'cas.operation.intent.order', { script: titleOf(world, s), from: named(step), exit, to: named(to) },
+    `In ${titleOf(world, s)}, ${named(step)} leads to ${named(to)} by its ${exit} exit`), draft.change())
+  return { ...done, script: s.id }
+}
+
 // An output of a program: a port of the program, of a value type, fed by the port of one of its rules. A drawn capsule
 // binds to it (bind with output), and shows it as the runtime works it out, again whenever what it reads changes.
 async function addOutput(store: Store, options: Options, a: Json) {
@@ -552,5 +573,6 @@ export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, a
   bind,
   add_rule: addRule,
   wire,
+  order,
   add_output: addOutput,
 }

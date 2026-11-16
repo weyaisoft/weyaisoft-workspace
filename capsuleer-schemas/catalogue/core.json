@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 29,
+ "version": 30,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -9222,6 +9222,53 @@
       ]
      },
      "purpose": "The port it goes into."
+    }
+   ],
+   "moves_money": false,
+   "needs_approval": false
+  },
+  {
+   "id": "order",
+   "purpose": "Joins one exit of a step to another step of the same script in its running order, replacing the line already leaving that exit, in one checked change set made by its caller (the agent, or a person on the Map page), through the store's apply_change_set, written to the world's own declarations and never a person's layer; a refused change writes nothing and fails the step.",
+   "handler": "change",
+   "ports": [
+    {
+     "name": "script",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The script."
+    },
+    {
+     "name": "from",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "step": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "exit": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "step",
+       "exit"
+      ]
+     },
+     "purpose": "The step the line leaves and the exit it leaves by, such as next, or a branch's then or else."
+    },
+    {
+     "name": "to",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "purpose": "The step of the same script the line reaches."
     }
    ],
    "moves_money": false,

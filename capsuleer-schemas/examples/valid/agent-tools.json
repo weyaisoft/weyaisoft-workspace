@@ -4710,6 +4710,230 @@
   },
   {
    "schema": "capsuleer/capsule@1",
+   "id": "harness.order",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.order.title",
+    "intent": "The agent's order tool, as a script.",
+    "description": "Takes the change handler's order effect with the tool's inputs."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 1
+    }
+   },
+   "ports": [
+    {
+     "name": "script",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    },
+    {
+     "name": "from",
+     "direction": "in",
+     "value_type": {
+      "kind": "object",
+      "fields": {
+       "step": {
+        "kind": "ref",
+        "to": "capsule"
+       },
+       "exit": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+       }
+      },
+      "required": [
+       "step",
+       "exit"
+      ]
+     },
+     "required": true
+    },
+    {
+     "name": "to",
+     "direction": "in",
+     "value_type": {
+      "kind": "ref",
+      "to": "capsule"
+     },
+     "required": true
+    }
+   ],
+   "flow": [
+    {
+     "from": "harness.order.start",
+     "exit": "next",
+     "to": "harness.order.do"
+    },
+    {
+     "from": "harness.order.do",
+     "exit": "next",
+     "to": "harness.order.end"
+    }
+   ],
+   "wires": [
+    {
+     "from": {
+      "capsule": "harness.order",
+      "port": "script"
+     },
+     "to": {
+      "capsule": "harness.order.do",
+      "port": "script"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.order",
+      "port": "from"
+     },
+     "to": {
+      "capsule": "harness.order.do",
+      "port": "from"
+     }
+    },
+    {
+     "from": {
+      "capsule": "harness.order",
+      "port": "to"
+     },
+     "to": {
+      "capsule": "harness.order.do",
+      "port": "to"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.order.start",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.order.start.title",
+    "intent": "Starts the tool when the agent calls it.",
+    "description": "The tool's call trigger: the agent's call gives the script's in ports their values."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "home": {
+    "capsule": "harness.order",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.order.do",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.order.do.title",
+    "intent": "Does the order operation through the change handler.",
+    "description": "Takes the order effect with the tool's inputs, as one checked change made by the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "order",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "home": {
+    "capsule": "harness.order",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "harness.order.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "harness"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "harness"
+    },
+    "created_ms": 1795132800000
+   },
+   "text": {
+    "title_key": "capsule.harness.order.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "home": {
+    "capsule": "harness.order",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
    "id": "harness.add_output",
    "type": {
     "id": "script",
@@ -6246,6 +6470,10 @@
   "capsule.harness.wire.start.title": "wire start",
   "capsule.harness.wire.do.title": "wire do",
   "capsule.harness.wire.end.title": "wire end",
+  "capsule.harness.order.title": "order",
+  "capsule.harness.order.start.title": "order start",
+  "capsule.harness.order.do.title": "order do",
+  "capsule.harness.order.end.title": "order end",
   "capsule.harness.add_output.title": "add output",
   "capsule.harness.add_output.start.title": "add output start",
   "capsule.harness.add_output.do.title": "add output do",
