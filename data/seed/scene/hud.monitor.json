@@ -1,0 +1,35 @@
+{
+  "id": "hud.monitor",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Stack monitor",
+  "description": "The stack monitor panel, opened and closed by the control dock's Stack monitor button.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Stack monitor"
+  },
+  "settings": {
+    "placement": {
+      "grid": {
+        "at": 12,
+        "row": 1
+      }
+    },
+    "orientation": "column",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": false
+    },
+    "frame": {
+      "moves_any_time": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    }
+  },
+  "permissions": []
+}

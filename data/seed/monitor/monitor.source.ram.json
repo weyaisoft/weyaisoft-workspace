@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.ram",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "RAM",
+  "description": "This PC's memory in use.",
+  "order": 11,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "pc.ram"
+  },
+  "settings": {},
+  "permissions": []
+}

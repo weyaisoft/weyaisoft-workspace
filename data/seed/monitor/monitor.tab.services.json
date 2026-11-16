@@ -1,0 +1,19 @@
+{
+  "id": "monitor.tab.services",
+  "parent_id": "store.monitor",
+  "kind": "monitor_tab",
+  "label": "Services",
+  "description": "Synapse and each service.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "label": "Services",
+    "count": {
+      "source": "monitor.source.services",
+      "field": "n"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

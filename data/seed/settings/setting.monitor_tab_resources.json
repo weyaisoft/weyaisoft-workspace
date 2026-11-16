@@ -1,0 +1,17 @@
+{
+  "id": "setting.monitor_tab_resources",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Tabs shown: Resources",
+  "description": "The Tabs shown setting's Resources tab.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.tab.resources",
+    "path": "tab_shown",
+    "title": "Tabs shown: Resources"
+  },
+  "settings": {},
+  "permissions": []
+}

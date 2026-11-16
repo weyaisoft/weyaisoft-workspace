@@ -20,6 +20,7 @@ import json
 import re
 import xml.etree.ElementTree as ET
 
+from . import monitor as monitor_page
 from .settings import Registry
 from .store import NotFound
 from .themes import theme_in_use
@@ -61,7 +62,9 @@ def model(store, root_id, view=None, theme=None):
     if root is None:
         raise NotFound(f"no node {root_id!r}")
     kinds = store.kinds.by_name
-    registry = Registry(store)
+    view = dict(view or {})
+    snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
+    registry = Registry(store, displays=view.pop("displays", None))
     look = registry.look()
     styles = _styles(store, look)
     if theme is None:
@@ -142,6 +145,9 @@ def model(store, root_id, view=None, theme=None):
             if drawable is not None:
                 out["assets"][icon_id] = drawable
         out["settings"] = page
+    monitors = [n for n in drawn.values() if n["kind"] == "monitor_view"]
+    if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
+        out["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
     return out
 
 

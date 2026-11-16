@@ -1,0 +1,32 @@
+{
+  "id": "monitor.card.agents",
+  "parent_id": "monitor.tab.agents",
+  "kind": "monitor_card",
+  "label": "Agents",
+  "description": "Synapse's own agents: each one's state and its asks waiting on the owner.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Agents",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.agents",
+      "label": "{name}",
+      "sub": [
+        "{type} · token issued {issued}",
+        "{type}"
+      ],
+      "state": "{state}",
+      "ok": {
+        "field": "state",
+        "in": [
+          "live"
+        ]
+      }
+    },
+    "empty": "No agents have a token yet."
+  },
+  "settings": {},
+  "permissions": []
+}

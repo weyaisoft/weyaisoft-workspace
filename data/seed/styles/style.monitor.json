@@ -1,0 +1,130 @@
+{
+  "id": "style.monitor",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Stack monitor look",
+  "description": "How the stack monitor panel is drawn: Synapse_Overlay's panel parts (panel.html CSS 330-372: the tab bar with counts, cards, tiles with meters, rows with a state chip) as values pointing at theme tokens and the look settings; its window is panel-width (420) by 640, as layouts/desk.json monitor-panel.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "monitor_view"
+    ],
+    "vars": {
+      "mo-sp1": {
+        "px": 4
+      },
+      "mo-sp2": {
+        "px": 8
+      },
+      "mo-sp3": {
+        "px": 12
+      },
+      "mo-pad": {
+        "px": {
+          "look": "panel_padding"
+        }
+      },
+      "mo-radius": {
+        "token": "cradius"
+      },
+      "mo-body": {
+        "text": 12.5
+      },
+      "mo-caption": {
+        "text": 11.5
+      },
+      "mo-value": {
+        "text": 15
+      },
+      "mo-raised": {
+        "mix": [
+          "ink",
+          4
+        ]
+      },
+      "mo-edge": {
+        "mix": [
+          "line",
+          70
+        ]
+      },
+      "mo-rule": {
+        "mix": [
+          "line",
+          55
+        ]
+      },
+      "mo-tile": {
+        "mix": [
+          "ink",
+          5
+        ]
+      },
+      "mo-count": {
+        "mix": [
+          "ink",
+          9
+        ]
+      },
+      "mo-chip": {
+        "mix": [
+          "ink",
+          7
+        ]
+      },
+      "mo-chip-ok": {
+        "mix": [
+          "ok",
+          14
+        ]
+      },
+      "mo-chip-warn": {
+        "mix": [
+          "alert",
+          14
+        ]
+      },
+      "mo-tile-min": {
+        "px": 96
+      },
+      "mo-meter": {
+        "px": 3
+      },
+      "mo-tab-edge": {
+        "px": 2
+      },
+      "mo-tab-top": {
+        "px": 6
+      },
+      "mo-tab-side": {
+        "px": 7
+      },
+      "mo-tab-bottom": {
+        "px": 7
+      },
+      "mo-count-side": {
+        "px": 6
+      },
+      "mo-meter-gap": {
+        "px": 3
+      },
+      "mo-chip-top": {
+        "px": 1
+      }
+    },
+    "looks": {},
+    "options": {
+      "window": {
+        "width": 420,
+        "height": 640,
+        "inset": 12
+      },
+      "meter_mid": 0.75,
+      "meter_high": 0.9
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

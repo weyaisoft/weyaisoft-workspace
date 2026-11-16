@@ -1,0 +1,104 @@
+{
+  "id": "monitor.card.summary",
+  "parent_id": "monitor.tab.overview",
+  "kind": "monitor_card",
+  "label": "Summary",
+  "description": "The figures at a glance, as Synapse_Overlay's overview card.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Summary",
+    "shape": "tiles",
+    "tiles": [
+      {
+        "source": "monitor.source.agents",
+        "label": "Agents",
+        "value": "{live} live",
+        "sub": "{waiting} waiting on you",
+        "warn": {
+          "field": "waiting",
+          "at": 1
+        }
+      },
+      {
+        "source": "monitor.source.services",
+        "label": "Services",
+        "value": "{up} of {n} up",
+        "sub": [
+          "{down} down",
+          "none down"
+        ],
+        "warn": {
+          "field": "down",
+          "at": 1
+        }
+      },
+      {
+        "source": "monitor.source.cpu",
+        "label": "CPU",
+        "value": "{pct:.0f}%",
+        "meter": "pct",
+        "warn": {
+          "field": "pct",
+          "at": 90
+        }
+      },
+      {
+        "source": "monitor.source.ram",
+        "label": "RAM",
+        "value": "{pct:.0f}%",
+        "sub": "{used_gb:.1f} of {total_gb:.1f} GB",
+        "meter": "pct",
+        "warn": {
+          "field": "pct",
+          "at": 90
+        }
+      },
+      {
+        "source": "monitor.source.disks",
+        "each": true,
+        "label": "Disk {name}",
+        "value": [
+          "{free_gb:g} GB free",
+          "–"
+        ],
+        "sub": [
+          "of {total_gb:g} GB",
+          "unknown"
+        ],
+        "meter": "used_pct",
+        "warn": {
+          "field": "used_pct",
+          "at": 90
+        },
+        "where": {
+          "system": true
+        }
+      },
+      {
+        "source": "monitor.source.gpus",
+        "each": true,
+        "where": {
+          "integrated": false
+        },
+        "label": "{short}",
+        "value": [
+          "{used_pct:.0f}%",
+          "–"
+        ],
+        "sub": [
+          "{used_gb:.1f} of {total_gb:.0f} GB",
+          "VRAM unknown (no counter)"
+        ],
+        "meter": "used_pct",
+        "warn": {
+          "field": "used_pct",
+          "at": 90
+        }
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

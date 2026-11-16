@@ -1,0 +1,17 @@
+{
+  "id": "setting.monitor_tab_overview",
+  "parent_id": "settings.monitor",
+  "kind": "setting",
+  "label": "Tabs shown: Overview",
+  "description": "The Tabs shown setting's Overview tab.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "monitor.tab.overview",
+    "path": "tab_shown",
+    "title": "Tabs shown: Overview"
+  },
+  "settings": {},
+  "permissions": []
+}

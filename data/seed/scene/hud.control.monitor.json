@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Stack monitor",
-  "description": "Shows the stack monitor strip: processor, graphics, memory and services.",
+  "description": "Opens the stack monitor panel, or closes it when it is open.",
   "order": 5,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.monitor.press",
-    "does": "Not built yet: shows the stack monitor strip: processor, graphics, memory and services."
+    "does": "Opens the stack monitor panel, or closes it when it is open."
   },
   "settings": {},
   "permissions": []

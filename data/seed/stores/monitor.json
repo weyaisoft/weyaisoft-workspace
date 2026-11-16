@@ -1,0 +1,51 @@
+{
+  "id": "store.monitor",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Stack monitor",
+  "description": "The stack monitor's records (REQ-0033, REQ-0034): its tabs with their cards, and the sources its figures come from. Its own setting is how often every source is read.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "monitor_tab",
+      "monitor_source"
+    ],
+    "fallback": null,
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    }
+  ]
+}

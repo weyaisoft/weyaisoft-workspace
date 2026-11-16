@@ -1,0 +1,43 @@
+21:09:00 at start: hud.programs.icons: done {'icons': 0}
+21:09:00 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+21:09:01 hud.ask: window 0x2012c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:09:01 hud.notifications: window 0x10292 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:09:01 hud.control: window 0x1029a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:09:01 hud.programs: window 0x102a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:09:01 hud.test: window 0x102aa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:09:01 hud.test.ct: window 0x102b2 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+21:09:04 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x1026a
+21:09:04 hud.test: shown at [90, 270, 447, 72]; foreground 0x1026a
+21:09:04 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1026a
+21:09:04 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1026a
+21:09:04 hud.control: shown at [494, 18, 768, 66]; foreground 0x1026a
+21:09:04 raw mouse input on
+21:09:31 hud.control: pressed hud.control.monitor: done
+21:09:31 hud.monitor: window 0x1031a blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:09:32 hud.monitor: shown at [0, 96, 630, 626]; foreground 0x1026a
+21:10:23 hud.control: pressed hud.control.services: done
+21:10:23 hud.services: window 0x302e8 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:10:23 hud.services: shown at [425, 288, 645, 315]; foreground 0x1026a
+21:10:38 hud.services: enable rests: done
+21:10:58 hud.control: pressed hud.control.settings: done
+21:10:58 hud.settings: window 0x50172 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:10:59 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x1026a
+21:11:15 hud.settings: page focus without the foreground (0x1026a); blurred
+21:11:15 hud.settings: closed by its x
+21:11:19 hud.control: pressed hud.control.monitor: done
+21:11:30 at start: hud.programs.icons: done {'icons': 0}
+21:11:30 hud.ask: window 0x30224 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:11:30 hud.notifications: window 0x30190 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:11:30 hud.control: window 0x202bc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:11:30 hud.programs: window 0x302fc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:11:30 hud.test: window 0x202c6 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:11:30 hud.test.ct: window 0x202da blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+21:11:31 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x1026a
+21:11:31 hud.test: shown at [90, 270, 447, 72]; foreground 0x1026a
+21:11:31 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1026a
+21:11:31 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1026a
+21:11:32 hud.control: shown at [494, 18, 768, 66]; foreground 0x1026a
+21:11:32 raw mouse input on
+21:11:48 hud.control: pressed hud.control.monitor: done
+21:11:48 hud.monitor: window 0x202ac blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+21:11:48 hud.monitor: shown at [0, 96, 630, 626]; foreground 0x1026a
