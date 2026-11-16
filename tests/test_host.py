@@ -1248,6 +1248,25 @@ console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter(
 """)
         self.assertEqual(out, {"opened": "hud.programs", "shut": None, "sent": ["ready", "menu"]})
 
+    def test_a_confirm_line_acts_on_the_second_click(self):
+        """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
+        the first click. As Synapse_Overlay's (panel.html dockUi.confirm, "Click again to remove it"), the first click
+        arms it and draws its words, and only a second click is chosen."""
+        out = self._page("""
+SynapseDraw.warningOf = () => null;  // No warning form on this line.
+const menu = {sections: [{entries: [{id: "menu.dock.remove", entry_type: "action", label: "Remove this dock",
+                                      confirm: "Click again to remove it"}]}]};
+window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": menu}}, 2);
+openMenu();
+const line = target({"[data-entry]": {dataset: {entry: "menu.dock.remove"}}});
+const click = () => handlers.click({target: line, isTrusted: true, detail: 1, clientX: 5, clientY: 5});
+posts.length = 0;
+click(); const armed = draws[draws.length - 1].armed, first = posts.filter((p) => p.type === "choose").length;
+click(); const second = posts.filter((p) => p.type === "choose").map((p) => p.entry);
+console.log(JSON.stringify({armed, first, second}));
+""")
+        self.assertEqual(out, {"armed": "menu.dock.remove", "first": 0, "second": ["menu.dock.remove"]})
+
     def _page(self, body):
         """Runs hud.js under Node with a stand-in DOM, then body; returns what body printed, as JSON."""
         import json
