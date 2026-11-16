@@ -8,8 +8,10 @@ import { type MockInstance, describe, expect, it, vi } from "vitest";
 
 import { AuthLoading, RedirectToSignIn, SignInButton, SignOutButton, SignedIn, SignedOut } from "../../src/controls/index.js";
 import { navigation } from "../../src/controls/navigate.js";
+import { useAuth } from "../../src/hooks/index.js";
 import { AuthContext, type AuthContextValue } from "../../src/provider/index.js";
-import { CONFIG, installEnvironment, makeContext, mountWith, settle, signedOutContext, styled } from "./harness.js";
+import { inAct, makeToken, signedIn } from "../provider/fakes.js";
+import { CONFIG, installEnvironment, makeContext, mountProvided, mountWith, ok, server, settle, signedOutContext, styled } from "./harness.js";
 
 installEnvironment();
 
@@ -195,6 +197,30 @@ describe("RedirectToSignIn", () => {
     locate("//evil.example/x");
     await mountWith(signedOutContext().value, () => createElement(RedirectToSignIn));
     for (const [url] of assign.mock.calls) expect(url).not.toContain("evil");
+  });
+
+  it("does nothing while this tab's own sign-out navigates (signingOut), and navigates if the context then says otherwise", async () => {
+    const assign = spyNavigation();
+    const tab = await mountWith(signedOutContext({ signingOut: true }).value, () => createElement(RedirectToSignIn));
+    expect(assign).not.toHaveBeenCalled();
+    await tab.setContext(signedOutContext().value);
+    expect(assign).toHaveBeenCalledTimes(1);
+  });
+
+  it("with the real provider: signing out on a page that renders it navigates only to afterSignOutUrl (ARC-0151)", async () => {
+    locate("/protected");
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    let signOut: (() => Promise<void>) | undefined;
+    function Page(): null {
+      signOut = useAuth().signOut;
+      return null;
+    }
+    await mountProvided(() => createElement("div", null, createElement(Page), createElement(RedirectToSignIn)), { initialState: signedIn(makeToken({ ttl: 300 })) });
+    server.current.reply(ok({}));
+    await inAct(async () => signOut?.());
+    await settle();
+    expect(assign.mock.calls).toEqual([[CONFIG.afterSignOutUrl]]);
   });
 
   it("renders nothing on a server and does not navigate", () => {

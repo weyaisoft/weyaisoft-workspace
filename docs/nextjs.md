@@ -157,7 +157,7 @@ export default async function ProtectedPage(): Promise<ReactNode> {
 }
 ```
 
-Leave `RedirectToSignIn` off a page that `requireAuth()` protects: the server already sends a signed-out visitor away, and rendered when this tab presses Sign out, its redirect replaces the navigation to `afterSignOutUrl`. `SignedIn` hides the page at once when the session ends in place, and `AuthRefresh`'s refresh then sends the browser to sign in.
+A page that `requireAuth()` protects doesn't need `RedirectToSignIn`: the server already sends a signed-out visitor away. `SignedIn` hides the page at once when the session ends in place, and `AuthRefresh`'s refresh then sends the browser to sign in.
 
 ### A server action and its caller
 
