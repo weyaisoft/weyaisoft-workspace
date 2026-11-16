@@ -81,6 +81,10 @@ export type { PublicKeyRecord, PublicKeySet } from "./keys/index.js";
 
 export { PAGE_HEADERS, createGetAuth, hasPermission } from "./server/index.js";
 export type { AuthOrganization, AuthState, AuthUser, GetAuth, GetAuthExtras, HandshakeState, PageHeaders, SignedInState, SignedOutState } from "./server/index.js";
+export { createNonce, pagePolicy } from "./server/page-policy.js";
+export type { PagePolicyOptions } from "./server/page-policy.js";
+export { UNAUTHENTICATED, signInLocation } from "./server/sign-in-location.js";
+export type { Unauthenticated } from "./server/sign-in-location.js";
 export { requireRecentVerification } from "./server/recent-verification.js";
 export type { RecentVerificationOptions, RecentVerificationResult, VerificationHolder } from "./server/recent-verification.js";
 
