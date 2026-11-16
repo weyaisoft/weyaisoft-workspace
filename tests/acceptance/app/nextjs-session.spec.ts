@@ -350,8 +350,11 @@ test.describe("Next.js: the session, on the development server", () => {
 
 // TST-0234: a real hidden tab and the back-forward cache, headed, inside a VM's desktop. Registered only when asked for.
 if (process.env["EVO_NEXT_HEADED"] === "1") {
+  // headless is a worker option, which Playwright takes only at the top of a file: with EVO_NEXT_HEADED=1 every case
+  // this file runs is headed, and the run names this one with --grep @headed.
+  test.use({ headless: false });
   test.describe("Next.js: a real hidden tab @headed", () => {
-    test.use({ nextSetup: "custom", headless: false, actionTimeout: 60_000, navigationTimeout: 90_000 });
+    test.use({ nextSetup: "custom", actionTimeout: 60_000, navigationTimeout: 90_000 });
 
     test("Next.js @headed: a sign-out in another tab reloads the really hidden tab, and Back from either tab shows no signed-in page", async ({ page, context, next, browserName }) => {
       const user = fakeUser(9330);
