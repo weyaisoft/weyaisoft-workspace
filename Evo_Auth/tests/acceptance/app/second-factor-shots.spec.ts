@@ -15,7 +15,7 @@ import { join } from "node:path";
 import type { BrowserContext, Page, Route } from "@playwright/test";
 
 import { clickWhenHydrated, expect, settle, test } from "./fixtures.js";
-import { emailOf, nameOf, readMailbox } from "./email-fixtures.js";
+import { emailOf, nameOf, readMailbox, signInField } from "./email-fixtures.js";
 import { choosePassword, passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
 import { confirmIn, finishWithCode, profileId, readCodes, readKey, setUpFromProfile, toSecondStep, twoStepSection } from "./second-factor-cases.js";
 
@@ -310,7 +310,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
   await expect(page.getByRole("heading", { name: "This sign-in has ended" })).toBeVisible({ timeout: 30_000 });
   await shot(page, "REQ-0189-A7");
   await page.getByRole("button", { name: "Start again" }).click();
-  await expect(page.getByLabel("Email address")).toBeVisible({ timeout: 30_000 });
+  await expect(signInField(page)).toBeVisible({ timeout: 30_000 });
 
   await toSecondStep(page, a, pa);
   await page.getByLabel("Code", { exact: true }).fill("123456");
@@ -319,7 +319,7 @@ test("the two-step sign-in screens, by mockup state", async ({ page, context, ne
   await expect(page.getByRole("heading", { name: "This sign-in has ended" })).toBeVisible({ timeout: 30_000 });
   await shot(page, "REQ-0189-A7b");
   await page.getByRole("button", { name: "Start again" }).click();
-  await expect(page.getByLabel("Email address")).toBeVisible({ timeout: 30_000 });
+  await expect(signInField(page)).toBeVisible({ timeout: 30_000 });
 
   // A password reset, and the step after it.
   const pa2 = passwordOf("shots-a2", browserName);

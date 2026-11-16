@@ -115,6 +115,9 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   // An older server sends no passkeySignUp field, which reads as off (ARC-0125).
   const passkeySignUp = value.passkeySignUp;
   if (passkeySignUp !== undefined && typeof passkeySignUp !== "boolean") refuse("passkeySignUp", "must be true or false");
+  // An older server sends no usernames field, which reads as off (ARC-0134).
+  const usernames = value.usernames;
+  if (usernames !== undefined && typeof usernames !== "boolean") refuse("usernames", "must be true or false");
   const organizations = checkOrganizations(value.organizations);
   const emailAuth = checkEmailAuth(value.emailAuth);
   const password = checkPassword(value.password);
@@ -135,6 +138,7 @@ export function checkPublicConfig(value: unknown): PublicConfig {
     providers,
     passkeys: passkeys === true,
     passkeySignUp: passkeySignUp === true,
+    usernames: usernames === true,
     organizations,
     emailAuth,
     ...(password === undefined ? {} : { password }),

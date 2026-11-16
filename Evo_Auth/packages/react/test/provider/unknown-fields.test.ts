@@ -49,6 +49,16 @@ describe("TST-0121: fields the package does not know", () => {
     }
   });
 
+  it("read usernames as true only for true, as false when absent, and refuse any other value by name (ARC-0134)", () => {
+    expect(checkPublicConfig({ ...NEWER, usernames: true }).usernames).toBe(true);
+    expect(checkPublicConfig({ ...NEWER, usernames: false }).usernames).toBe(false);
+    const { usernames: _usernames, ...older } = { ...NEWER, usernames: true };
+    expect(checkPublicConfig(older).usernames).toBe(false);
+    for (const value of ["true", 1, null, { enabled: true }]) {
+      expect(() => checkPublicConfig({ ...NEWER, usernames: value })).toThrow(new TypeError("AuthProvider: publicConfig.usernames must be true or false"));
+    }
+  });
+
   it("read appName as the server sent it, as unset when null or absent, and refuse any other value by name", () => {
     expect(checkPublicConfig({ ...NEWER, appName: "Fernhill" }).appName).toBe("Fernhill");
     expect(checkPublicConfig({ ...NEWER, appName: null }).appName).toBeNull();

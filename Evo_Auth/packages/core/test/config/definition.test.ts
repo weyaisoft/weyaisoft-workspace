@@ -59,6 +59,8 @@ const EXPECTED_SETTINGS = [
   "rateLimits.email_sign_up.windowSeconds",
   "rateLimits.second_factor_user.limit",
   "rateLimits.second_factor_user.windowSeconds",
+  "rateLimits.username_change.limit",
+  "rateLimits.username_change.windowSeconds",
   "rateLimits.second_factor_address.limit",
   "rateLimits.second_factor_address.windowSeconds",
   "authEvents.retentionSeconds",
@@ -81,12 +83,14 @@ const EXPECTED_SETTINGS = [
   "emailAuth.password",
   "password.minLength",
   "password.breachCheck",
+  "usernames.enabled",
+  "usernames.reserved",
   "secondFactor.enabled",
   "secondFactor.required",
   "providers",
 ];
 
-/** The twenty rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
+/** The twenty-one rate-limit buckets with their defaults: [name, limit, windowSeconds]. */
 const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["redirect_fallback_site", 100, 600],
   ["redirect_fallback", 1, 600],
@@ -107,6 +111,7 @@ const EXPECTED_BUCKETS: readonly (readonly [string, number, number])[] = [
   ["password_sign_in_address", 30, 900],
   ["email_sign_up", 10, 3_600],
   ["second_factor_user", 10, 900],
+  ["username_change", 10, 86_400],
   ["second_factor_address", 30, 900],
 ];
 
@@ -169,6 +174,12 @@ describe("configuration definition", () => {
     expect([pepper?.roles, pepper?.requiredIn, pepper?.secret]).toEqual([["auth"], [], true]);
   });
 
+  it("states the username settings of ARC-0134: off by default, and a reserved list empty by default that holds names by the username rule", () => {
+    const by = new Map(SETTINGS.map((s) => [s.name, s]));
+    expect(by.get("usernames.enabled")).toMatchObject({ type: "boolean", required: false, default: false });
+    expect(by.get("usernames.reserved")).toMatchObject({ type: "string[]", format: "username", required: false, derivedDefault: "emptyList" });
+  });
+
   it("states the second factor's settings of ARC-0111: both off by default, and its own key, read by role auth only", () => {
     const by = new Map(SETTINGS.map((s) => [s.name, s]));
     expect(by.get("secondFactor.enabled")).toMatchObject({ type: "boolean", required: false, default: false });
@@ -178,7 +189,7 @@ describe("configuration definition", () => {
     expect(key?.purpose).toMatch(/every user then sets up their authenticator again/);
   });
 
-  it("names the twenty rate-limit buckets with their defaults and limits", () => {
+  it("names the twenty-one rate-limit buckets with their defaults and limits", () => {
     const by = new Map(SETTINGS.map((s) => [s.name, s]));
     expect(RATE_LIMIT_BUCKETS.map((b) => [b.bucket, b.limit, b.windowSeconds])).toEqual(EXPECTED_BUCKETS);
     for (const [bucket, limit, windowSeconds] of EXPECTED_BUCKETS) {
@@ -194,7 +205,7 @@ describe("configuration definition", () => {
 
   it("makes every seconds setting a whole number with a range", () => {
     const seconds = SETTINGS.filter((s) => s.name.endsWith("Seconds"));
-    expect(seconds.length).toBe(26);
+    expect(seconds.length).toBe(27);
     for (const s of seconds) {
       expect(s.type, s.name).toBe("integer");
       expect(s.min, s.name).toBeTypeOf("number");

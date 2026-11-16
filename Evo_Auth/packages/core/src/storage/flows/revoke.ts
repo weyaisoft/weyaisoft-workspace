@@ -127,7 +127,8 @@ export async function revokeForRemovedCredential(
 /**
  * Starts deleting a user (ARC-0036, REQ-0023). No user row is `not_found`; a user already marked deleted is
  * `already_deleted`, with nothing written, nothing scheduled and the hook not called. Otherwise, in this order and in
- * this one operation: sets deletedAt (and updatedAt) to now, which ends every session at once through sessionIsLive;
+ * this one operation: sets deletedAt (and updatedAt) to now, which ends every session at once through sessionIsLive, and
+ * clears the username in the same write, freeing it;
  * records user_deleted, and session_revoked with no session id and reason delete; calls the onUserDeleted hook, when
  * set, with the user row as it now is; schedules the first cleanupBatch run at once. No row is deleted here. A hook
  * that throws discards the whole operation, the deleted flag, the events and the job included, because the adapter
@@ -143,7 +144,9 @@ export async function deleteUserStart(tx: Transaction, userId: string, actorUser
   if (user === null) return { outcome: "not_found" };
   if (user.deletedAt !== undefined) return { outcome: "already_deleted" };
   const now = tx.now();
-  await tx.patch("users", user._id, { deletedAt: now, updatedAt: now });
+  // The username is freed at the start, in the same write as deletedAt (review 18 section 12 point 10), so another
+  // person can take it at once.
+  await tx.patch("users", user._id, { deletedAt: now, updatedAt: now, ...(user.username === undefined ? {} : { username: undefined }) });
   await cancelPendingSignIns(tx, user._id);
   await recordEvent(tx, { type: "user_deleted", userId: user._id }, actorUserId);
   await recordEvent(tx, { type: "session_revoked", userId: user._id, reason: "delete" }, actorUserId);
@@ -164,7 +167,8 @@ function isAnonymised(user: UserDoc): boolean {
     user.avatarUrl === null &&
     Object.keys(user.publicMetadata).length === 0 &&
     Object.keys(user.privateMetadata).length === 0 &&
-    user.passkeyUserHandle === undefined
+    user.passkeyUserHandle === undefined &&
+    user.username === undefined
   );
 }
 
@@ -185,7 +189,7 @@ function isAnonymised(user: UserDoc): boolean {
  * deletes it schedules the next run at once and returns `more`; it does not look further to see whether rows remain,
  * so the run after a run that ended exactly on the last row finds nothing and finishes. When every query came back
  * short of what it asked for, no row of the user is left: it anonymises the user row (displayName "", avatarUrl null,
- * both metadata objects empty, passkeyUserHandle cleared (ARC-0132), updatedAt now; the id, createdAt and deletedAt stay) and returns `done`. A run that
+ * both metadata objects empty, passkeyUserHandle cleared (ARC-0132), username cleared (review 18 section 12 point 10), updatedAt now; the id, createdAt and deletedAt stay) and returns `done`. A run that
  * finds the row already anonymised writes nothing, so running again after `done` changes nothing. `deleted` counts
  * the rows this run deleted; the anonymising write is not a delete. `userId` must be a non-empty string; anything
  * else is a TypeError naming it, before any read.
@@ -249,7 +253,15 @@ export async function cleanupBatch(tx: Transaction, userId: string): Promise<Cle
     return { outcome: "more", deleted };
   }
   if (!isAnonymised(user)) {
-    await tx.patch("users", user._id, { displayName: "", avatarUrl: null, publicMetadata: {}, privateMetadata: {}, passkeyUserHandle: undefined, updatedAt: tx.now() });
+    await tx.patch("users", user._id, {
+      displayName: "",
+      avatarUrl: null,
+      publicMetadata: {},
+      privateMetadata: {},
+      passkeyUserHandle: undefined,
+      username: undefined,
+      updatedAt: tx.now(),
+    });
   }
   return { outcome: "done", deleted };
 }

@@ -36,6 +36,7 @@ export type RouteName =
   | "delete"
   | "unlink"
   | "accountName"
+  | "accountUsername"
   | "link"
   | "jwks"
   | "hubAuthorize"
@@ -245,6 +246,16 @@ const EMAIL_ADD: ReadonlyMap<string, RouteEntry> = new Map([
 ]);
 const EMAIL_SIGN_UP: ReadonlyMap<string, RouteEntry> = new Map([["/email/sign-up", entry("emailSignUp", POST, false)]]);
 
+/**
+ * The username paths (review 18 section 5, ARC-0136, ARC-0138), relative to basePath: listed only while
+ * usernames.enabled is true (which needs emailAuth.password), otherwise the generic 404 of a feature that is off. Both
+ * POST, with a JSON body and no query.
+ */
+const USERNAMES: ReadonlyMap<string, RouteEntry> = new Map([
+  ["/username/sign-in", entry("usernameSignIn", POST, false)],
+  ["/account/username", entry("accountUsername", POST, false)],
+]);
+
 /** Which email paths the table lists: emailAuth.code, emailAuth.link, emailAuth.password and emailAuth.signUp. */
 export interface EmailRoutes {
   readonly code: boolean;
@@ -271,7 +282,8 @@ const NOT_FOUND: PathMatch = Object.freeze({ found: false });
  * is true, and the organisation paths only when `organizationRoutes` is true, which it passes when
  * organizations.enabled is true, and the second factor's paths only when `secondFactorRoutes` is true, which it passes
  * when secondFactor.enabled is true, and passkey sign-up's paths only when `passkeySignUpRoutes` is true, which it
- * passes when passkeys.signUp is true.
+ * passes when passkeys.signUp is true, and the username paths only when `usernameRoutes` is true, which it passes when
+ * usernames.enabled is true.
  */
 export function matchPath(
   url: URL,
@@ -284,6 +296,7 @@ export function matchPath(
   emailRoutes: EmailRoutes = NO_EMAIL_ROUTES,
   secondFactorRoutes = false,
   passkeySignUpRoutes = false,
+  usernameRoutes = false,
 ): PathMatch {
   const { pathname } = url;
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
@@ -306,7 +319,8 @@ export function matchPath(
     (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined) ??
     (secondFactorRoutes ? SECOND_STEP.get(rest) : undefined) ??
     (adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR.get(rest) : undefined) ??
-    (passkeySignUpRoutes ? PASSKEY_SIGN_UP.get(rest) : undefined);
+    (passkeySignUpRoutes ? PASSKEY_SIGN_UP.get(rest) : undefined) ??
+    (usernameRoutes ? USERNAMES.get(rest) : undefined);
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");
