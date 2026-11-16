@@ -15,7 +15,8 @@
 // - A tab holding a token adopts the token from its own POST {basePath}/token only when the sub is the same; the sid
 //   may differ. A different sub is discarded and the tab goes signed out locally, without broadcasting, retrying or
 //   changing cookies, and identityChanged becomes true for the life of the provider. From then on the tab never
-//   adopts a token for any sub but the one it held, so it never changes user without a page load.
+//   adopts a token for any sub but the one it held, so it never changes user without a page load. A token of the
+//   held session with an earlier exp than the held one is not adopted: a route answered a later one meanwhile.
 // - Each token gets one deadline on this tab's clock, from its exp moved by the tab's learnt clock offset and capped at
 //   one token life from receipt (token.ts). A clock that disagrees with the server's cannot make every token look due,
 //   and a broadcast delivered late is not live past its real expiry. Which of two tokens is fresher is decided by exp
@@ -520,6 +521,9 @@ export class TokenManager {
       this.#discardOtherUser(keep);
       return null;
     }
+    // A route answered a later token for this session while the refresh was out (acceptAnswered): it is kept, so an
+    // answer that arrives last but was minted first cannot take back the confirmation the later one carries.
+    if (held !== null && token.sid === held.sid && token.exp < held.exp) return null;
     this.#adopt(token);
     this.#broadcast({ type: "token", accessToken: token.value });
     return null;

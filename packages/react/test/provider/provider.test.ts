@@ -31,6 +31,7 @@ import {
   installLocks,
   makeToken,
   mount,
+  nowSeconds,
   openChannels,
   otherTab,
   removeLocks,
@@ -1350,5 +1351,38 @@ describe("props", () => {
       return null;
     }
     expect(() => renderToString(createElement(Lost))).toThrow("must be rendered inside <AuthProvider>");
+  });
+});
+describe("a token a route answered (acceptAnswered)", () => {
+  it("two answered at once: the newer is held whichever comes second, and the older is refused", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    const older = makeToken({ ttl: 300, vat: nowSeconds() });
+    await advance(2_000);
+    const newer = makeToken({ ttl: 300, vat: nowSeconds() });
+    expect(tab.accept(newer)).toBe(true);
+    expect(tab.accept(older)).toBe(false);
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: true, sessionId: SID_A });
+    expect(await inAct(() => tab.value().getToken())).toBe(newer);
+    expect(tab.accept(makeToken({ ttl: 600, sid: SID_B }))).toBe(false);
+    expect(tab.accept(makeToken({ ttl: 600, sub: "user_b" }))).toBe(false);
+    expect(await inAct(() => tab.value().getToken())).toBe(newer);
+    expect(server.calls).toHaveLength(0);
+  });
+
+  it("one answered while a refresh is out: the refresh's older token does not replace it", async () => {
+    // The refresh reached the server first and its answer arrives last, so its token is older and has no vat.
+    const held = server.hold();
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 20 })) });
+    expect(server.tokenCalls()).toHaveLength(1);
+    const refreshed = makeToken({ ttl: 300 });
+    await advance(2_000);
+    const answered = makeToken({ ttl: 300, vat: nowSeconds() });
+    expect(tab.accept(answered)).toBe(true);
+    held.resolve(tokenReply(refreshed));
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: true, sessionId: SID_A });
+    expect(await inAct(() => tab.value().getToken())).toBe(answered);
+    expect(server.tokenCalls()).toHaveLength(1);
   });
 });
