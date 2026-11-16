@@ -209,6 +209,14 @@ const SIGN_UP_USERNAME_STATES: Readonly<Record<string, (data: StateData) => Prom
   "SignUp, another username taken": (data) => takenSaved(withUsernames(data), UN_NEW, reason("username_taken")),
   "SignUp, another username reserved": (data) => takenSaved(withUsernames(data), UN_NEW, reason("username_reserved")),
   "SignUp, another username rate-limited": (data) => takenSaved(withUsernames(data), UN_NEW, refused(429, "rate_limited")),
+  // Review 18 section 15 A3: the link opened where nothing was kept, so U1 does not name the taken name.
+  "SignUp, choose another username, the name not recalled": async (data) => {
+    locate(`/sign-in?evo_email_link=${"Vq7n".repeat(10)}R2x`);
+    const tab = await usernameCard(withUsernames(data));
+    answer("POST", "/email/verify-link", TAKEN_SIGNED_IN);
+    await click(q(tab.container, "[data-evo-landing] > button"));
+    return tab;
+  },
 };
 
 export const USERNAME_STATES: Readonly<Record<string, (data: StateData) => Promise<Rendered>>> = {
