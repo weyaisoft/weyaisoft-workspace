@@ -879,3 +879,9 @@ failures:
     what_failed: 'REQ-0008''s canvas could not keep the position of an app or a page: core.json''s app and page policies lock the whole placement group (group:placement locked; a page turns only placement.order back on), so the store refused placement.map_position on either with A_SETTING_POLICY ("setting placement.map_position is locked for type page"), from the canvas and the agent''s set_setting alike. ARC-0005 point 1 had read the policies as leaving the placement group on for every type but layout. Found in IMP-0012''s live check: dragging Tea''s Guide page was refused, its reason shown and the box put back; a group, script or program moves and keeps its place.'
     concerns: {schema: capsuleer-schemas/catalogue/core.json}
     status: open
+  - id: FAIL-0110
+    date: '2026-11-16'
+    kind: platform_code
+    what_failed: 'The Map page''s Canvas view (IMP-0012, PR 888) kept a dropped box at its dropped place until an image held exactly those coordinates. When the person dragged a box and pressed the toolbar''s Undo before the move''s image arrived, or anything else gave the box another position first, the next image never held the dropped place, so the box stayed drawn there for as long as the canvas was mounted, though the store had undone or replaced the move (automatic review on PR 888, app/src/map-canvas.tsx line 232).'
+    concerns: {code: app/src/map-canvas.tsx}
+    status: open

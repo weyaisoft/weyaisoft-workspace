@@ -195,6 +195,35 @@ test('dragging a box by its body saves where it was dropped as the person\'s set
   expect(box(GUIDE)).toHaveStyle(guide)
 })
 
+// The store gives out a commit's image a while after it: the canvas keeps a dropped box where it was dropped until it
+// draws a world at least as new as the move's own revision, and from then draws what that world holds, even when that
+// never shows the dropped place (an Undo, or another position given to the box, before the move's image arrived).
+test.each([
+  ['an Undo puts the box back', undefined],
+  ['another position is given to the box', { x: 900, y: 40 }],
+])('a dropped box goes where the image says once the image is of its move\'s world or newer: %s', async (_, after) => {
+  run.mockImplementation(async (_address: unknown, action: string) => ({ content: [{ type: 'text',
+    text: JSON.stringify(action === 'undo' ? { undid: 15, intent: 'Set' } : { revision: 15, intent: 'Set', capsule: SCRIPT }) }] }))
+  const view = canvas(image(), true)
+  open(TEA)
+  const start = { left: box(SCRIPT).style.left, top: box(SCRIPT).style.top }
+  press(SCRIPT, 4, 100, 100)
+  await follow('pointermove', 4, 200, 150)
+  await follow('pointerup', 4, 200, 150)
+  const dropped = { left: `${Number.parseInt(start.left) + 100}px`, top: `${Number.parseInt(start.top) + 50}px` }
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  // An image of the world from before the move doesn't send the box back while the move's image is still to come.
+  view.rerender(<ImageView image={image()} pageId={MAP} store={{ ...store, revision: 14 }} />)
+  expect(box(SCRIPT)).toHaveStyle(dropped)
+  if (!after) fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(run).toHaveBeenCalledTimes(after ? 1 : 2))
+  // The next image is of the world after the Undo (or the other change): it never held the dropped place.
+  const next = image()
+  if (after) own(next, SCRIPT, 'placement.map_position', after)
+  view.rerender(<ImageView image={next} pageId={MAP} store={{ ...store, revision: 16 }} />)
+  expect(box(SCRIPT)).toHaveStyle(after ? { left: `${after.x}px`, top: `${after.y}px` } : start)
+})
+
 test('a box dragged past the canvas top left saves 0, 0, the least placement.map_position takes', async () => {
   run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
   canvas(image(), true)
