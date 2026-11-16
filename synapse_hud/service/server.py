@@ -10,6 +10,8 @@
 An agent connected through the bridge (bridge/start.mjs) sends X-Synapse-Identity on GET /utcp (providers.py checks
 it, 400 bad_identity otherwise); the manual then gives every tool's call template that checked identity as a header,
 so its calls carry it, and a call that answers ask is handed to the providers for answer-back when the owner answers.
+Every tool call is handed the checked identity and the SHA-256 of the token it used (attention_post keeps them with
+the item, so the owner's answer line goes back to that thread).
 
 A request whose Host header is not this server's own loopback address (127.0.0.1:<port> or localhost:<port>) is refused
 with 403 first, so a web page that rebinds a name of its own to 127.0.0.1 reaches nothing. A request carrying an Origin
@@ -186,14 +188,14 @@ class ToolServer:
             return 400, _error("malformed_json", "the body must be a JSON object"), caller
         if _depth(args) > settings["max_depth"]:
             return 400, _error("malformed_json", f"the body nests deeper than {settings['max_depth']} levels"), caller
+        made_with = tokens.digest(headers["Authorization"][len("Bearer "):])  # The token caller_for verified.
         try:
-            reply = self.tools.call(caller, name, args)
+            reply = self.tools.call(caller, name, args, identity=identity, token=made_with)
         except Refused as e:
             return e.status, _error(e.code, e.detail), caller
         except Exception as e:  # noqa: BLE001 - reported by type only: no stack trace, nothing the caller sent.
             return 500, _error("internal", type(e).__name__), caller
         if reply.get("answer") == "ask" and identity is not None:
-            made_with = tokens.digest(headers["Authorization"][len("Bearer "):])  # The token caller_for verified.
             self.providers.asked(reply["ask_id"], caller, identity, made_with)
         return (202 if reply.get("answer") == "ask" else 200), reply, caller
 

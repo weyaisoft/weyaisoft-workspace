@@ -1,0 +1,19 @@
+{
+  "id": "setting.fyi_auto_dismiss",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Close FYIs after",
+  "description": "The Close FYIs after setting.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "fyi_auto_dismiss",
+    "title": "Close FYIs after",
+    "help": "0 keeps them open.",
+    "unit": "s"
+  },
+  "settings": {},
+  "permissions": []
+}

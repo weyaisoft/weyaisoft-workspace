@@ -64,5 +64,10 @@ voice-on: settings registry, boolean, default true ("Speak": "Off: nothing is re
 
 ## 4. What the HUD does not have yet
 
-- The Mute key's behaviour (`hud.notifications.voice.press` is `feature.not_built`).
-- A voice (speech queue) and its voice-on setting.
+Built (branch feat/bell-mute): the voice_on setting (Settings, Voice, Speak; default on) and the Mute key, which flips
+it (`setting.change` with toggle) and shows its state as data: "Mute the voice" with the voice icon while on,
+"Unmute the voice" with the mute icon while off, however the setting was changed.
+
+Not built (REQ-0044): the HUD has no voice, so muting stops nothing and skips nothing today. The speech queue that
+REQ-0044 adds reads voice_on: it stops what is being said and skips new entries while off, as the overlay does.
+The voice_set tool and the volume setting come with it.

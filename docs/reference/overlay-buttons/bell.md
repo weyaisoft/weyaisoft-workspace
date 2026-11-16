@@ -131,7 +131,20 @@ items: runtime overlay.db attention_items (seen kept, so it outlasts a restart);
 
 ## 4. What the HUD does not have yet
 
-- The bell's behaviour (`hud.notifications.bell.press` is `feature.not_built`).
-- Attention items (post, answer, deliver to T3), the attention panel, count, ring and chime.
-- agents calling the owner by moving the bell (attention_show and bell_places).
-- Full-screen video auto-hide and the bell timers.
+Built (branch feat/bell-mute): attention items as records (`kind.attention_item` in `store.attention`), posted, read,
+listed and withdrawn by agents with the attention_post, attention_get, attention_list and attention_withdraw tools;
+the bell's count, tooltip, ring (bell_animation, quiet hours, Windows' reduce motion) and chime (bell_sound, quiet
+hours); the attention panel (`hud.attention`, opened and shut by the bell or its x) with groups, the 25-item cap, an
+item in full, answers, comments, dismissing FYIs and seen marking; the answer line sent back to the poster's T3
+thread through the provider answer-back queue; expiry, fyi_auto_dismiss and media_kept_days; the bell's dock showing
+while an item needs the owner even when closed, and the bell timers (bell_hide_after, bell_back_every).
+
+Not built:
+
+- agents calling the owner by moving the bell (attention_show and bell_places): wait on the Layout lane's placement work.
+- The launcher Attention entry: the HUD has no launcher.
+- Full-screen video auto-hide: the HUD has no full-screen video detection.
+- Escalation and send to phone: the HUD has no phone channel.
+- The attention-monitor and panel-width settings: the panel sits under the Notifications dock at the width its style
+  gives (as the Services panel).
+- grant_for on an item: permission asks go through the HUD's trusted ask surface instead.

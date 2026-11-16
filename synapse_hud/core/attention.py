@@ -1,0 +1,448 @@
+"""Attention items (REQ-0017) and what the bell and the attention panel read of them (REQ-0018, REQ-0019), ported from
+Synapse_Overlay's attention.py (docs/reference/overlay-buttons/bell.md). No window code.
+
+An item is a record of the attention_item kind in the sealed store.attention: one thing an agent needs the owner to see
+(notify), decide (ask) or review (review). Synapse gives its id; its owner is the principal whose token posted it (the
+"from"); agents never see the store, and the item kind has no generic tools, so the attention tools are the only way
+an agent reaches an item, and only its own. The limits and fixed words are the store's settings (attention_limits,
+attention_words, declared by the item kind); the owner's own (default expiry, closing FYIs, how long media is kept, quiet
+hours) are the settings window's Attention group (store.settings).
+
+- post: a new item, checked against the tool's input schema (data) and here against the limits: an expiry in the
+  future and at most expires_max_days ahead (default_expiry hours when none), media decoded and checked by type (an
+  image must start as a PNG, JPEG or WebP does, a mock must be UTF-8), media_max_bytes in all, kept as asset records
+  under the item (files named by their content, never by a path a caller gives). The thread the caller's identity
+  claims (providers.py) is kept with it, with the token it was posted with, so the owner's answer goes back there.
+- get (waiting up to wait_max_s while it is open), list (the caller's newest list_max) and withdraw (an open item
+  closes withdrawn; nothing is sent). No tool answers, dismisses or expires an item.
+- the owner answers only in the attention panel, by his real click (the window host checks it): answer() for an ask's
+  choice or a review's Approve or Reject (a comment needed to reject), dismiss() for a notify. An answered ask or
+  review with a thread queues its answer line there (listeners: the providers); one that expires queues the expired
+  line; a notify or a withdrawn item sends nothing.
+- sweep(): items past their expiry end expired; with fyi_auto_dismiss above 0 an open FYI older than that is dismissed
+  (a notify, surface auto) or expires (an ask or review); media goes media_kept_days after an item closes.
+- seen: the panel records when it first showed an item (mark_seen); the bell's come-back timer waits only for unseen ones.
+
+Where it differs from the overlay (a HUD decision, not a copy): an ask that asks for a grant (grant_for) is the HUD's
+own permission ask on the trusted ask surface, so attention items carry no grant_for; the answer line names the
+asking agent, as the HUD's ask lines do.
+"""
+from __future__ import annotations
+
+import base64
+import binascii
+import re
+import secrets
+import threading
+import time
+import unicodedata
+from datetime import datetime, timezone
+
+from .permissions import OWNER
+from .settings import Registry
+from .store import NotFound, StaleRevision
+from .tree import Tree
+
+STORE = "store.attention"
+KIND = "attention_item"
+PREFIX = "attention."
+ITEM_ID = re.compile(r"^[0-9a-f]{16}$")
+STATUSES = ("open", "answered", "withdrawn", "expired")
+URGENCY_ORDER = {"urgent": 0, "needs_you": 1, "fyi": 2}
+DAY_S = 86_400
+IMAGES = ("image/png", "image/jpeg", "image/webp")
+BIDI_CONTROLS = frozenset("‪‫‬‭‮⁦⁧⁨⁩")
+
+
+class AttentionError(ValueError):
+    """A request refused, in plain words."""
+
+
+def iso(t):
+    return datetime.fromtimestamp(t, timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def flat(text):
+    """One line: control characters and bidi embeddings, overrides and isolates dropped, every run of white space one
+    space (Synapse_Overlay attention._flat)."""
+    return " ".join("".join(c for c in str(text) if c.isspace() or not (
+        unicodedata.category(c) == "Cc" or c in BIDI_CONTROLS)).split())
+
+
+def looks_like(kind, data):
+    if kind == "image/png":
+        return data.startswith(b"\x89PNG\r\n\x1a\n")
+    if kind == "image/jpeg":
+        return data.startswith(b"\xff\xd8\xff")
+    if kind == "image/webp":
+        return len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+def quiet(spec, now):
+    """Whether now (the PC's local time, UK time on the owner's PC) is inside quiet hours "HH:MM-HH:MM" ("" for none)."""
+    if not spec:
+        return False
+    (sh, sm), (eh, em) = (map(int, part.split(":")) for part in spec.split("-"))
+    start, end = sh * 60 + sm, eh * 60 + em
+    local = datetime.fromtimestamp(now)
+    minute = local.hour * 60 + local.minute
+    if start == end:
+        return False
+    return start <= minute < end if start < end else (minute >= start or minute < end)
+
+
+def bell_off(now, latest, unseen, hide_after_min, back_every_min):
+    """Whether the bell's timers hide its dock now (Synapse_Overlay autohide.bell_off): hide_after_min after the latest
+    notification (created at latest); while one is unseen it comes back every back_every_min for hide_after_min. 0 is
+    never for each."""
+    if not hide_after_min or latest is None:
+        return False
+    age, shown, gone = now - latest, hide_after_min * 60, back_every_min * 60
+    if age < shown:
+        return False
+    if not (back_every_min and unseen):
+        return True
+    return age % (shown + gone) >= shown
+
+
+def agent_name(caller):
+    return caller.partition(":")[2] or caller
+
+
+class Attention:
+    def __init__(self, store, clock=time.time):
+        self.store, self.clock = store, clock
+        self.tree = Tree(store)
+        self.registry = Registry(store)
+        self.changed = threading.Condition()
+        self.listeners = []  # Called with (item record, line) for each answer line to queue (the providers).
+        self.sweep_lock = threading.Lock()
+        store.listeners.append(self._wake)
+
+    def _wake(self):
+        with self.changed:
+            self.changed.notify_all()
+
+    # Settings.
+
+    def limits(self):
+        return self.tree.settings(STORE)["values"]["attention_limits"]
+
+    def words(self):
+        return self.tree.settings(STORE)["values"]["attention_words"]
+
+    def look(self):
+        return self.registry.look()
+
+    # Reading.
+
+    def items(self, status=None):
+        out = [n for n in self.store.children(STORE) if n["kind"] == KIND]
+        if status is not None:
+            out = [n for n in out if n["fields"]["status"] == status]
+        return sorted(out, key=lambda n: (n["fields"]["created_at"], n["id"]))
+
+    def open_items(self):
+        return self.items("open")
+
+    def item(self, item_id):
+        node = self.store.get(PREFIX + item_id) if isinstance(item_id, str) and ITEM_ID.match(item_id) else None
+        return node if node is not None and node["kind"] == KIND else None
+
+    def needs(self):
+        """Whether an open item needs the owner (needs_you or urgent)."""
+        return any(n["fields"]["urgency"] != "fyi" for n in self.open_items())
+
+    def media(self, node):
+        """The item's media as {media_id, type, data} in its order, while it is kept."""
+        out = []
+        for m in node["fields"].get("media") or []:
+            a = self.store.get(f"{node['id']}.media.{m['media_id']}")
+            if a is None:
+                continue
+            try:
+                out.append({"media_id": m["media_id"], "type": m["type"],
+                            "data": self.store.file_path(a["fields"]["source"]["file"]).read_bytes()})
+            except OSError:
+                continue
+        return out
+
+    # The tools (the caller's own items only).
+
+    def post(self, caller, args, reply=None, token=None):
+        """A new item from caller: {id, status, expires_at}. reply: {provider, target, title} the caller's identity
+        claims, kept with the token (its SHA-256) it was posted with."""
+        if not (caller == OWNER or caller.startswith(("agent:", "provider:"))):
+            raise AttentionError(f"{caller} may not post attention items")
+        limits, now = self.limits(), self.clock()
+        expires = self._expiry(args.get("expires_at"), now, limits)
+        media, total = [], 0
+        for n, m in enumerate(args.get("media") or []):
+            try:
+                data = base64.b64decode(m["data"], validate=True)
+            except (binascii.Error, ValueError):
+                raise AttentionError(f"media[{n}]: data is not base64") from None
+            total += len(data)
+            if total > limits["media_max_bytes"]:
+                raise AttentionError(f"media: more than {limits['media_max_bytes']} bytes in all")
+            if not looks_like(m["type"], data):
+                raise AttentionError(f"media[{n}]: the data is not {m['type']}")
+            media.append((m["type"], data))
+        item_id = secrets.token_hex(8)
+        node_id = PREFIX + item_id
+        fields = {k: args[k] for k in ("kind", "title", "body", "choices", "allow_text") if k in args}
+        stored = [{"media_id": secrets.token_hex(4), "type": kind, "bytes": len(data)} for kind, data in media]
+        fields.update(urgency=args.get("urgency", "needs_you"), status="open", created_at=now, expires_at=expires,
+                      closed_at=None, seen_at=None, answer=None, media=stored, reply=reply, token_sha256=token,
+                      delivery=None)
+        files = [self.store.add_file(data) for _, data in media]  # Named by content; an unused one goes at the next start.
+        with self.store.tx():
+            self.store.create({"id": node_id, "parent_id": STORE, "kind": KIND, "label": args["title"][:200],
+                               "description": f"An attention item from {agent_name(caller)}.", "order": 0,
+                               "owner": caller, "lifetime": None, "fields": fields, "settings": {}, "permissions": []})
+            for m, sha in zip(stored, files):
+                self.store.create({"id": f"{node_id}.media.{m['media_id']}", "parent_id": node_id, "kind": "asset",
+                                   "label": m["media_id"], "description": f"Media {m['media_id']} of item {item_id}.",
+                                   "order": 0, "owner": caller, "lifetime": None,
+                                   "fields": {"asset_type": "attention_media",
+                                              "source": {"file": sha, "media_type": m["type"]}},
+                                   "settings": {}, "permissions": []})
+        return {"id": item_id, "status": "open", "expires_at": iso(expires)}
+
+    def _expiry(self, given, now, limits):
+        if given is None:
+            return now + self.look()["default_expiry"] * 3600
+        try:
+            at = datetime.fromisoformat(given.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            raise AttentionError("expires_at: not a date and time") from None
+        if at <= now:
+            raise AttentionError("expires_at: already past")
+        if at > now + limits["expires_max_days"] * DAY_S:
+            raise AttentionError(f"expires_at: more than {limits['expires_max_days']} days ahead")
+        return at
+
+    def _own(self, caller, item_id, open_only=False):
+        if not isinstance(item_id, str) or not ITEM_ID.match(item_id):
+            raise AttentionError("id is 16 lower-case hex digits")
+        node = self.item(item_id)
+        if node is None or node["owner"] != caller or (open_only and node["fields"]["status"] != "open"):
+            raise AttentionError(f"no {'open ' if open_only else ''}item {item_id} of yours")
+        return node
+
+    def get(self, caller, item_id, wait_s=0):
+        """One of the caller's items with its answer, waiting up to wait_s while it is open."""
+        self._own(caller, item_id)
+        deadline = time.monotonic() + wait_s
+        while True:
+            self.sweep()
+            node = self._own(caller, item_id)
+            left = deadline - time.monotonic()
+            if node["fields"]["status"] != "open" or left <= 0:
+                return self.view(node)
+            with self.changed:
+                self.changed.wait(min(left, 1.0))
+
+    def list(self, caller, status=None):
+        self.sweep()
+        mine = [n for n in self.items(status) if n["owner"] == caller]
+        mine.sort(key=lambda n: (n["fields"]["created_at"], n["id"]), reverse=True)
+        return {"items": [self.view(n) for n in mine[:self.limits()["list_max"]]]}
+
+    def withdraw(self, caller, item_id):
+        node = self._own(caller, item_id, open_only=True)
+        if not self._close(node, "withdrawn"):
+            raise AttentionError(f"no open item {item_id} of yours")
+        return {"id": item_id, "status": "withdrawn"}
+
+    def view(self, node):
+        """An item as the tools return it: plain data and media ids (never the token it was posted with)."""
+        f = node["fields"]
+        out = {"id": node["id"][len(PREFIX):], "kind": f["kind"], "from": agent_name(node["owner"]),
+               "status": f["status"], "title": f["title"], "urgency": f["urgency"],
+               **{k: f[k] for k in ("body", "choices", "allow_text") if k in f},
+               "expires_at": iso(f["expires_at"]), "created_at": iso(f["created_at"]),
+               "media": [] if f.get("media_gone") else [dict(m) for m in f.get("media") or []]}
+        if f.get("media_gone"):
+            out["media_deleted"] = True
+        if f.get("closed_at") is not None:
+            out["closed_at"] = iso(f["closed_at"])
+        if f.get("answer"):
+            a = f["answer"]
+            out["answer"] = {"choice": a["choice"], "text": a["text"], "answered_at": iso(a["answered_at"]),
+                             "surface": a["surface"]}
+        if f.get("reply"):
+            out["reply_title"] = f["reply"].get("title")
+        if f.get("delivery"):
+            d = f["delivery"]
+            out["delivery"] = {"state": d["state"], **({"at": iso(d["at"])} if "at" in d else {}),
+                               **({"why": d["why"]} if "why" in d else {})}
+        return out
+
+    # the owner, in the attention panel (the window host calls these after his real click).
+
+    def answer(self, item_id, n, comment=""):
+        """the owner's choice n on an ask or review: ("answered", choice), ("refused", the panel's words) or ("gone",
+        None) when it is no longer open."""
+        node, words = self.item(item_id), self.words()
+        if node is None or node["fields"]["status"] != "open":
+            return "gone", None
+        f = node["fields"]
+        if f["kind"] == "notify":
+            return "refused", "only a notify is dismissed; answer this one"
+        decide = f["kind"] == "review"
+        choices = words["decide"] if decide else f.get("choices") or []
+        if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n < len(choices):
+            return "refused", "that choice is not on this item"
+        text = comment if isinstance(comment, str) else ""
+        if len(text) > self.limits()["text_answer_max"]:
+            return "refused", f"a comment is at most {self.limits()['text_answer_max']} characters"
+        if text.strip() and not decide and not f.get("allow_text"):
+            return "refused", "this ask takes no comment"
+        if decide and n == 1 and not flat(text):  # Reject needs a comment (REQ-0017).
+            return "refused", words["reject_needs_comment"]
+        choice = choices[n]
+        if not self._close(node, "answered", {"choice": choice, "text": text.strip(), "answered_at": self.clock(),
+                                              "surface": "panel"}):
+            return "gone", None
+        return "answered", choice
+
+    def dismiss(self, item_id):
+        node = self.item(item_id)
+        if node is None or node["fields"]["status"] != "open":
+            return "gone", None
+        if node["fields"]["kind"] != "notify":
+            return "refused", "only a notify is dismissed; answer this one"
+        if not self._close(node, "answered", {"choice": self.words()["dismissed"], "text": "",
+                                              "answered_at": self.clock(), "surface": "panel"}):
+            return "gone", None
+        return "answered", self.words()["dismissed"]
+
+    def mark_seen(self, item_ids):
+        """The panel showed these items: each unseen one is seen from now (it no longer brings the bell back)."""
+        now = self.clock()
+        for item_id in item_ids:
+            for _ in range(3):
+                node = self.item(item_id)
+                if node is None or node["fields"].get("seen_at") is not None:
+                    break
+                try:
+                    self.store.update(node["id"], {"fields": {**node["fields"], "seen_at": now}}, node["revision"])
+                    break
+                except StaleRevision:
+                    continue
+
+    # Closing, and the answer line.
+
+    def _close(self, node, status, answer=None):
+        """Close an open item (answered, withdrawn or expired) once; False when it was no longer open. An answered ask
+        or review with a thread, or one that expired, queues its line (never a notify or a withdrawn item)."""
+        for _ in range(3):
+            node = self.store.get(node["id"])
+            if node is None or node["fields"]["status"] != "open":
+                return False
+            f = dict(node["fields"])
+            f.update(status=status, closed_at=self.clock(), answer=answer)
+            line = self._line(node, status, answer)
+            if line is not None:
+                f["delivery"] = {"state": "pending"}
+            try:
+                done = self.store.update(node["id"], {"fields": f}, node["revision"])
+            except StaleRevision:
+                continue
+            if line is not None:
+                for listener in list(self.listeners):
+                    listener(done, line)
+            return True
+        return False
+
+    def _line(self, node, status, answer):
+        f, words = node["fields"], self.words()
+        if not f.get("reply") or f["kind"] == "notify" or status not in ("answered", "expired"):
+            return None
+        fill = {"id": node["id"][len(PREFIX):], "agent": agent_name(node["owner"])}
+        if status == "expired":
+            return words["expired_line"].format(**fill)
+        line = words["line"].format(**fill, choice=flat(answer["choice"]))
+        if flat(answer["text"]):
+            line += words["comment"].format(comment=flat(answer["text"]))
+        return line
+
+    def delivered(self, item_id, state, why=None):
+        """The providers' outcome for an item's line: sent, failed or dropped (held and unsure stay pending)."""
+        for _ in range(3):
+            node = self.item(item_id)
+            if node is None:
+                return
+            d = {"state": state, "at": self.clock(), **({"why": str(why)[:300]} if why else {})}
+            try:
+                self.store.update(node["id"], {"fields": {**node["fields"], "delivery": d}}, node["revision"])
+                return
+            except StaleRevision:
+                continue
+
+    # Time.
+
+    def sweep(self):
+        """Expiry, closing FYIs after fyi_auto_dismiss, and media gone media_kept_days after an item closed."""
+        if not self.sweep_lock.acquire(blocking=False):
+            return  # Another thread is sweeping now.
+        try:
+            now, look = self.clock(), self.look()
+            auto = look["fyi_auto_dismiss"]
+            for node in self.open_items():
+                f = node["fields"]
+                if f["expires_at"] <= now:
+                    self._close(node, "expired")
+                elif auto > 0 and f["urgency"] == "fyi" and f["created_at"] <= now - auto:
+                    if f["kind"] == "notify":
+                        self._close(node, "answered", {"choice": self.words()["dismissed"], "text": "",
+                                                       "answered_at": now, "surface": "auto"})
+                    else:
+                        self._close(node, "expired")
+            kept = look["media_kept_days"] * DAY_S
+            for node in self.items():
+                f = node["fields"]
+                if f["status"] == "open" or f.get("media_gone") or not f.get("media") or f["closed_at"] > now - kept:
+                    continue
+                with self.store.tx():
+                    for child in self.store.children(node["id"]):
+                        self.store.delete(child["id"], child["revision"])
+                    current = self.store.get(node["id"])
+                    self.store.update(node["id"], {"fields": {**current["fields"], "media_gone": True}},
+                                      current["revision"])
+        except (NotFound, StaleRevision):
+            pass  # Changed meanwhile: the next sweep looks again.
+        finally:
+            self.sweep_lock.release()
+
+    def bell(self, now=None):
+        """What the bell shows now: {count, loud (open needs_you and urgent ids), urgent, quiet, latest (created of the
+        newest item, any status), unseen (an open one not yet shown)}."""
+        now = self.clock() if now is None else now
+        everything = self.items()
+        open_ = [n for n in everything if n["fields"]["status"] == "open"]
+        return {"count": len(open_),
+                "loud": {n["id"] for n in open_ if n["fields"]["urgency"] != "fyi"},
+                "urgent": any(n["fields"]["urgency"] == "urgent" for n in open_),
+                "needs_you": any(n["fields"]["urgency"] == "needs_you" for n in open_),
+                "quiet": quiet(self.look().get("quiet_hours", ""), now),
+                "latest": max((n["fields"]["created_at"] for n in everything), default=None),
+                "unseen": any(n["fields"].get("seen_at") is None for n in open_)}
+
+    def timers_off(self, now=None):
+        """Whether the bell's timers hide its dock now (bell_hide_after, bell_back_every)."""
+        now = self.clock() if now is None else now
+        look, b = self.look(), self.bell(now)
+        return bell_off(now, b["latest"], b["unseen"], look["bell_hide_after"], look["bell_back_every"])
+
+
+def panel_order(nodes):
+    """Open items as the panel lists them: urgent, needs_you, fyi, then oldest first."""
+    return sorted(nodes, key=lambda n: (URGENCY_ORDER[n["fields"]["urgency"]], n["fields"]["created_at"], n["id"]))
+

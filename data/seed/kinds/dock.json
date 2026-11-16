@@ -367,6 +367,10 @@
           "closable": {
             "type": "boolean",
             "description": "Whether the owner may close the dock (its title bar's x, and its line in the Docks list). Closed is held_hidden, kept until Docks opens it again. Synapse_Overlay's control dock is never closed."
+          },
+          "with_attention": {
+            "type": "boolean",
+            "description": "The bell's dock (Synapse_Overlay attention-bell): closed, it still shows while an open attention item needs the owner (needs_you or urgent), and the bell's timers (bell_hide_after, bell_back_every) hide it, never while its attention panel is open or while it is the way back from Hide everything."
           }
         }
       },

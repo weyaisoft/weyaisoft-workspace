@@ -83,6 +83,10 @@
 .look-ring-once .ic { transform-origin: 50% 12%; animation: hud-ring var(--b-ring-time) ease-out var(--b-ring-delay) 1; }
 @keyframes hud-ring { 10% { transform: rotate(14deg); } 22% { transform: rotate(-12deg); } 34% { transform: rotate(8deg); }
   46% { transform: rotate(-5deg); } 58% { transform: rotate(2deg); } 70%, 100% { transform: rotate(0); } }
+/* The bell ringing while something needs the owner (Synapse_Overlay panel.html .it.bell.ring: swings, then rests). */
+.look-ring .ic { transform-origin: 50% 12%; animation: hud-ring-loop var(--b-ring-loop) ease-in-out infinite; }
+@keyframes hud-ring-loop { 0%, 60%, 100% { transform: rotate(0); } 10% { transform: rotate(14deg); } 20% { transform: rotate(-12deg); }
+  30% { transform: rotate(8deg); } 40% { transform: rotate(-5deg); } 50% { transform: rotate(2deg); } }
 
 /* Tooltip and the menu kind */
 .tip { position: absolute; z-index: 30; max-width: var(--b-tip-width); padding: var(--b-tip-pad); color: var(--t-ink);
@@ -162,6 +166,46 @@
 .sl-acts { display: inline-flex; flex: none; gap: var(--sl-act-gap); }
 .sl-acts .ib:has(.sl-word) { width: auto; }
 .sl-acts .sl-word { font-size: var(--sl-status-text); padding: 0 var(--m-chip-pad); }
+
+/* The attention list (the attention panel): Synapse_Overlay's panel width; groups of rows, each with its urgency chip
+   in its tone's colour and a small Show icon; one item in full with its answers. Scrolls inside the panel's maximum. */
+.attn { --k-chip: var(--t-muted); display: flex; flex-direction: column; gap: var(--a-gap); width: var(--a-width); max-width: 100%; }
+.dock[data-sized] .attn { width: auto; }
+.dock > .row:has(> .attn) { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.attn p { margin: 0; }
+.a-notice { padding: var(--a-row-pad); border-radius: calc(var(--t-radius) * var(--a-radius)); background: var(--a-notice-fill);
+  color: var(--t-ink); font-size: var(--a-meta-text); }
+.a-sub, .a-group { padding: var(--m-head-pad); color: var(--t-muted); font-size: var(--a-head-text); }
+.a-group { margin-top: var(--a-gap); }
+.a-empty { padding: var(--a-row-pad); color: var(--t-muted); font-size: var(--a-title-text); }
+.a-row { display: flex; align-items: center; gap: var(--a-row-gap); padding: var(--a-row-pad);
+  border-radius: calc(var(--t-radius) * var(--a-radius)); }
+.a-row:hover { background: var(--t-soft); }
+.a-txt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.a-name { color: var(--t-ink); font-size: var(--a-title-text); font-weight: var(--a-title-weight); overflow-wrap: anywhere; }
+.a-meta { color: var(--t-muted); font-size: var(--a-meta-text); overflow-wrap: anywhere; }
+.a-chip { flex: none; padding: var(--a-chip-pad); border-radius: var(--d-pill); background: var(--a-chip-fill); color: var(--k-chip);
+  font-size: var(--a-chip-text); font-weight: var(--a-title-weight); white-space: nowrap; }
+.a-chip[data-look=warning] { background: var(--a-warn-fill); }
+.a-ib.a-worded { width: auto; gap: var(--a-gap); padding: 0 var(--m-chip-pad); }
+.a-word { font-size: var(--a-meta-text); }
+.a-head { display: flex; align-items: center; gap: var(--a-row-gap); }
+.a-title { padding: 0 var(--a-gap); color: var(--t-ink); font-size: var(--a-title-text); font-weight: var(--a-title-weight);
+  border-left: var(--b-ring) solid var(--k-chip); overflow-wrap: anywhere; }
+.a-body { padding: 0 var(--a-gap); color: var(--t-ink); font-size: var(--a-body-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.a-hint { padding: 0 var(--a-gap); color: var(--t-muted); font-size: var(--a-meta-text); overflow-wrap: anywhere; }
+.a-shot { max-width: 100%; border: var(--d-hair) solid var(--t-line); border-radius: calc(var(--t-radius) * var(--a-radius)); }
+.a-mock { width: 100%; height: var(--a-mock-height); border: var(--d-hair) solid var(--t-line);
+  border-radius: calc(var(--t-radius) * var(--a-radius)); background: var(--t-paper); }
+.a-comment { display: flex; flex-direction: column; gap: var(--a-gap); }
+.a-comment .a-hint { padding: 0; }
+.attn textarea.fld { width: 100%; box-sizing: border-box; height: var(--c-area-h); resize: none; line-height: var(--c-area-leading);
+  padding: var(--c-area-pad); }
+.a-acts { display: flex; flex-wrap: wrap; gap: var(--a-answer-gap); padding-top: var(--a-gap); }
+.a-ans { padding: var(--a-chip-pad); border: var(--t-edge) solid var(--t-line); border-radius: var(--d-pill); background: var(--t-key-fill);
+  color: var(--t-ink); font: inherit; font-size: var(--a-meta-text); font-weight: var(--a-title-weight); cursor: pointer; }
+.a-ans:hover, .a-ans:focus-visible { border-color: var(--t-accent); outline: none; }
 
 /* Content elements: one column inside a dock */
 .content { --k-fg: var(--t-ink); width: var(--c-width); padding: 0 calc(var(--c-pad) - var(--d-pad)); color: var(--k-fg, var(--t-ink)); }

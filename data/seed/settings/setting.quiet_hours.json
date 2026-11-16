@@ -1,0 +1,19 @@
+{
+  "id": "setting.quiet_hours",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Quiet hours",
+  "description": "The Quiet hours setting.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "quiet_hours",
+    "title": "Quiet hours",
+    "help": "UK time. Empty for none.",
+    "placeholder": "22:00-07:00"
+  },
+  "settings": {},
+  "permissions": []
+}

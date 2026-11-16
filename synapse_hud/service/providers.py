@@ -18,7 +18,8 @@ line itself (T3: the thread's next turn), so it is sent at once; otherwise it is
 ready (herdr: idle or done). A send that timed out is not sent again until arrived() says it never got there (the line
 is not in the host's whole recent history); when the host can no longer show whether, it is dropped, never sent twice.
 Each ask is delivered once; the line carries the answer, the ask id and the asking agent's name, never the grant, which the agent collects once
-through the answer tool. A host with no answer capability (Claude Code, Codex alone) gets nothing sent: its agent
+through the answer tool. An attention item's answer line (core/attention.py's words) goes the same way, to the thread
+the poster's identity claimed when it posted, kept with the item (item_answered); its outcome is told back to the item. A host with no answer capability (Claude Code, Codex alone) gets nothing sent: its agent
 waits through the answer tool.
 
 Only provider records in store.principals owned by owner or synapse are used, because their command is run. Every
@@ -193,7 +194,8 @@ class Providers:
         self.environ = dict(os.environ if environ is None else environ)
         self.lock = threading.Lock()
         self.asks = {}  # ask_id -> {caller, token, identity}: the claim made with the ask, while the owner has not answered
-        self.queue = {}  # ask_id -> {caller, token, provider, target, text, unsure, due}
+        self.queue = {}  # ask_id or item-<id> -> {caller, token, provider, target, text, unsure, due}
+        self.outcomes = []  # Called with (key, outcome, why) when a delivery ends: sent, failed or dropped.
         self.wake, self.stopping, self.thread = threading.Event(), threading.Event(), None
 
     # Records.
@@ -294,12 +296,49 @@ class Providers:
             return  # No answer-back for this host: the agent waits through the answer tool.
         text = (record["fields"]["answer_text"].replace("{agent}", agent_name(caller)).replace("{answer}", answer)
                 .replace("{ask_id}", ask_id))
+        self._queue(ask_id, caller, asked["token"], record["id"], where[1], text)
+
+    def item_answered(self, item, line):
+        """the owner answered (or let expire) an attention item whose poster's identity claimed a thread when it posted
+        (core/attention.py's listener): its line goes there once, as an ask's answer does, only while the token it was
+        posted with is still the poster's live one (answer_to, when the owner set one, wins). Its outcome comes back to
+        the item through the outcome listeners (key item-<id>)."""
+        f = item["fields"]
+        reply, key = f.get("reply") or {}, "item-" + item["id"].rpartition(".")[2]
+        where = self.destination(item["owner"], reply, f.get("token_sha256"))
+        record = self.record(where[0]) if where else None
+        if record is None or record["fields"]["answer_capability"] not in ANSWER:
+            self._told(key, "dropped", "no thread to send it to: read it with attention_get")
+            return
+        self._queue(key, item["owner"], f.get("token_sha256"), record["id"], where[1], line)
+
+    def _queue(self, key, caller, token, provider, target, text):
         with self.lock:
-            if ask_id in self.queue:
+            if key in self.queue:
                 return
-            self.queue[ask_id] = {"caller": caller, "token": asked["token"], "provider": record["id"],
-                                  "target": where[1], "text": text, "unsure": False, "due": self.clock()}
+            self.queue[key] = {"caller": caller, "token": token, "provider": provider, "target": target,
+                               "text": text, "unsure": False, "due": self.clock()}
         self.wake.set()
+
+    def _told(self, key, outcome, why=None):
+        for listener in list(self.outcomes):
+            try:
+                listener(key, outcome, why)
+            except Exception:  # noqa: BLE001 - a listener's fault never stops a delivery.
+                pass
+
+    def title(self, provider_id, target):
+        """The thread's title as its host reports it (T3: t3 thread show), for the attention panel's groups; None
+        when the host has none or cannot say."""
+        record = self.record(provider_id)
+        if record is None or not target:
+            return None
+        adapter, cmd = STATUS.get(record["fields"]["status_capability"]), self.command(record)
+        if adapter is not T3 or cmd is None:
+            return None
+        shown = T3(self.run)._show(cmd, target, 1, record["fields"]["timeout_s"])
+        title = (shown or {}).get("thread", {}).get("title")
+        return " ".join(title.split())[:200] or None if isinstance(title, str) else None
 
     def status(self, caller, identity):
         """The agent's status: waiting (on the owner) while one of its asks is open, else its host's (working, done,
@@ -341,6 +380,8 @@ class Providers:
                     self.queue[ask_id].update(unsure=outcome == "unsure" or d["unsure"], due=self.clock() + recheck)
             self.emit({"ask_id": ask_id, "provider": d["provider"], "outcome": outcome,
                        **({"why": why} if why else {})})
+            if outcome in ("sent", "failed", "dropped"):
+                self._told(ask_id, outcome, why)
         return outcomes
 
     def _deliver(self, d):

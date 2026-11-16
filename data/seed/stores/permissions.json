@@ -120,6 +120,16 @@
       "who": "provider:*",
       "what": "tool:render_comment",
       "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:attention",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:attention",
+      "answer": "allow"
     }
   ]
 }

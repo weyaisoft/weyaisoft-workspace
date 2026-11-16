@@ -1,0 +1,42 @@
+{
+  "id": "hud.attention",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Attention",
+  "description": "The attention panel (Synapse_Overlay's attention panel): opened and shut by the bell or its x; the open items grouped by thread or by who sent them, each shown in full with its answers. It sits under the Notifications dock one grid step in from its right edge, as the overlay's desk layout puts it (attention-panel: the cog group's corner, column 11, row 1).",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Attention"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.notifications",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": -52,
+      "offset_y": 0
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    },
+    "frame": {
+      "min_width": 200,
+      "max_height": 640,
+      "moves_any_time": true
+    }
+  },
+  "permissions": []
+}

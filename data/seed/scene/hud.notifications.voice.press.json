@@ -2,16 +2,17 @@
   "id": "hud.notifications.voice.press",
   "parent_id": "hud.notifications.voice",
   "kind": "behaviour",
-  "label": "The voice (not built yet)",
-  "description": "Says that The voice is not built yet.",
+  "label": "Mute the voice",
+  "description": "Flips Speak (voice_on on store.settings), as Synapse_Overlay's bell dock voice key does; the key shows the setting however it was set.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "setting.change",
     "inputs": {
-      "feature": "The voice",
-      "message": "The voice is not built yet."
+      "target": "store.settings",
+      "setting": "voice_on",
+      "toggle": true
     }
   },
   "settings": {},

@@ -1,0 +1,19 @@
+{
+  "id": "setting.default_expiry",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Default expiry",
+  "description": "The Default expiry setting.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "default_expiry",
+    "title": "Default expiry",
+    "help": "When the sender sets none.",
+    "unit": "h"
+  },
+  "settings": {},
+  "permissions": []
+}

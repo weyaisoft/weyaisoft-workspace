@@ -1,0 +1,18 @@
+{
+  "id": "setting.bell_sound",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Sound",
+  "description": "The Sound setting.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "bell_sound",
+    "title": "Sound",
+    "help": "When something new needs you."
+  },
+  "settings": {},
+  "permissions": []
+}

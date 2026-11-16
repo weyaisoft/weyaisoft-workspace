@@ -1,0 +1,366 @@
+"""The bell, the attention panel and Mute (REQ-0017, REQ-0018, REQ-0019; docs/reference/overlay-buttons/bell.md and
+mute-the-voice.md): attention items through the tools, each agent reaching only its own; the owner's real click in the
+panel answering, dismissing and showing; the bell's count, ring and chime; the Notifications dock coming back while
+something needs him and its timers; Mute flipping Speak; an answer line reaching the poster's thread once. The windows
+themselves are proven in the Windows VM (docs/evidence/bell-mute/), never on the owner's PC."""
+import base64
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from synapse_hud.core.answers import Answers
+from synapse_hud.core.attention import Attention, bell_off, quiet
+from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.capabilities import framework_registry
+from synapse_hud.core.permissions import OWNER, Permissions
+from synapse_hud.core.settings import Registry
+from synapse_hud.core.store import Store
+from synapse_hud.service import tokens
+from synapse_hud.service.providers import Providers
+from synapse_hud.service.tools import Refused, Tools
+
+LIST, PANEL, BELL, VOICE = "hud.attention.list", "hud.attention", "hud.notifications.bell", "hud.notifications.voice"
+PNG = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"\0" * 16).decode("ascii")
+NOON = 1_800_000_000.0  # A fixed wall clock.
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        from synapse_hud.host import win32
+        from synapse_hud.host.host import Host
+        tmp = Path(tempfile.mkdtemp(prefix="hud-attention-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        self.store = Store(tmp / "hud.db", assets=tmp / "assets")
+        self.addCleanup(self.store.close)
+        self.store.load_seed()
+        self.wall = [NOON]
+        self.now = [100.0]
+        self.perms = Permissions(self.store)
+        self.behaviours = Behaviours(self.store, self.perms, framework_registry())
+        self.attention = Attention(self.store, clock=lambda: self.wall[0])
+        self.sent = []  # (argv, stdin) of each host command the providers ran.
+
+        def run(argv, stdin, timeout):
+            self.sent.append((list(argv[1:]), stdin))
+            if argv[1:3] == ["thread", "show"]:
+                return 0, json.dumps({"thread": {"threadId": argv[-1], "title": "Bell work", "activeRunId": None},
+                                      "messages": []}), ""
+            return 0, "", ""
+        self.providers = Providers(self.store, self.perms, run=run, environ={})
+        self.attention.listeners.append(self.providers.item_answered)
+        self.providers.outcomes.append(lambda key, outcome, why: key.startswith("item-") and self.attention.delivered(
+            key[len("item-"):], outcome, why))
+        self.tools = Tools(self.store, self.perms, self.behaviours, Answers(self.perms), attention=self.attention,
+                           providers=self.providers)
+        self.host = Host(self.store, self.perms, self.behaviours, Answers(self.perms), clock=lambda: self.now[0],
+                         attention=self.attention, wall=lambda: self.wall[0])
+        self.host.clicks = win32.Clicks(clock=lambda: self.now[0], ticks=lambda: round(self.now[0] * 1000))
+        patches = [mock.patch(f"synapse_hud.host.host.win32.{t}", side_effect=v)
+                   for t, v in (("rect", lambda hwnd: [400, 200, 600, 500]), ("scale", lambda hwnd: 1.0),
+                                ("root", lambda hwnd: hwnd), ("animations_on", lambda: True))]
+        patches.append(mock.patch("synapse_hud.host.host.CATCH_UP_S", 0))
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        self.window = SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, ask=False,
+                                      node_id=PANEL, frame=None, model=None, shown_n=0, visible=True, seq=1)
+
+    def post(self, caller="agent:alpha", **args):
+        return self.tools.call(caller, "attention_post", args)
+
+    def look(self, **values):
+        node = self.store.get("store.settings")
+        self.store.update(node["id"], {"settings": {**node["settings"], **values}}, node["revision"])
+
+    def press(self, message, real=True):
+        """the owner's real click (raw press and release where the page got it) on what the panel drew."""
+        self.window.model = self.host.model_for(self.window)
+        self.now[0] += 5
+        self.host.clicks.record(not real, 500, 250, ["down"], hit=1)
+        self.host.on_message(self.window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
+        self.now[0] += 0.1
+        self.host.clicks.record(not real, 500, 250, ["up"])
+        self.now[0] += 0.1
+        self.host.on_message(self.window, {"type": "press", "node": LIST, "pointer": True, "x": 100, "y": 50,
+                                           **message})
+
+    def panel(self):
+        return self.host.current_view()["values"][LIST]
+
+
+class AgentTools(Base):
+    def test_post_get_list_withdraw_reach_only_the_callers_own_items(self):
+        ask = self.post(kind="ask", title="Which branch first?", choices=["a", "b"], allow_text=True)
+        self.assertEqual(ask["status"], "open")
+        self.assertEqual(self.post(kind="notify", title="Build done", urgency="fyi")["status"], "open")
+        review = self.post(kind="review", title="Look at this", media=[{"type": "image/png", "data": PNG}])
+        got = self.tools.call("agent:alpha", "attention_get", {"id": ask["id"]})
+        self.assertEqual((got["kind"], got["from"], got["urgency"], got["choices"]), ("ask", "alpha", "needs_you",
+                                                                                     ["a", "b"]))
+        self.assertNotIn("token_sha256", json.dumps(got))
+        item = self.store.get("attention." + review["id"])
+        self.assertEqual(item["owner"], "agent:alpha")
+        self.assertEqual(len(self.store.children(item["id"])), 1)  # Its image, an asset under it.
+        with self.assertRaises(Refused):  # Another agent never reaches it.
+            self.tools.call("agent:beta", "attention_get", {"id": ask["id"]})
+        self.assertEqual(self.tools.call("agent:beta", "attention_list", {})["items"], [])
+        self.assertEqual(len(self.tools.call("agent:alpha", "attention_list", {})["items"]), 3)
+        with self.assertRaises(Refused):
+            self.tools.call("agent:beta", "attention_withdraw", {"id": ask["id"]})
+        self.assertEqual(self.tools.call("agent:alpha", "attention_withdraw", {"id": ask["id"]})["status"],
+                         "withdrawn")
+        self.assertEqual([i["status"] for i in self.tools.call("agent:alpha", "attention_list",
+                                                               {"status": "withdrawn"})["items"]], ["withdrawn"])
+        # Agents cannot see or change the store directly: it is sealed and its kind has no generic tools.
+        with self.assertRaises(Refused):
+            self.tools.call("agent:alpha", "describe", {"node": item["id"]})
+        self.assertEqual(self.tools.call("agent:alpha", "find", {"kind": "attention_item"})["found"], [])
+
+    def test_posts_are_checked_against_the_schema_and_limits(self):
+        for args in ({"kind": "notify", "title": "x", "choices": ["a"]},  # A notify takes no choices.
+                     {"kind": "ask", "title": "x"},  # An ask needs its choices.
+                     {"kind": "review", "title": "x"},  # A review needs its media.
+                     {"kind": "notify", "title": " padded"},
+                     {"kind": "notify", "title": "x", "grant_for": {"tool": "t", "inputs_sha256": "0" * 64}}):
+            with self.assertRaises(Refused, msg=args) as e:
+                self.post(**args)
+            self.assertEqual(e.exception.code, "bad_args")
+        with self.assertRaises(Refused) as e:  # Not a PNG.
+            self.post(kind="review", title="x", media=[{"type": "image/png", "data": base64.b64encode(b"GIF89a....")
+                                                        .decode()}])
+        self.assertIn("the data is not image/png", e.exception.detail)
+        for when, why in (("2020-01-01T00:00:00Z", "already past"), ("2030-01-01T00:00:00Z", "more than 30 days")):
+            with self.assertRaises(Refused) as e:
+                self.post(kind="notify", title="x", expires_at=when)
+            self.assertIn(why, e.exception.detail)
+        self.look(default_expiry=2)
+        got = self.post(kind="notify", title="x")
+        item = self.store.get("attention." + got["id"])
+        self.assertEqual(item["fields"]["expires_at"], NOON + 2 * 3600)  # the owner's default expiry.
+
+    def test_expiry_and_closing_fyis(self):
+        ask = self.post(kind="ask", title="x", choices=["a"], expires_at="2027-01-15T08:00:10Z")
+        fyi = self.post(kind="notify", title="fyi", urgency="fyi")
+        self.wall[0] += 61  # Past Close FYIs after (60 s by default) and past the ask's expiry.
+        self.attention.sweep()
+        self.assertEqual(self.tools.call("agent:alpha", "attention_get", {"id": ask["id"]})["status"], "expired")
+        got = self.tools.call("agent:alpha", "attention_get", {"id": fyi["id"]})
+        self.assertEqual((got["status"], got["answer"]["surface"]), ("answered", "auto"))
+
+
+class Panel(Base):
+    def test_the_bell_opens_and_shuts_the_panel_and_a_real_click_answers(self):
+        self.assertEqual(self.behaviours.run(OWNER, BELL)["state"], "done")
+        self.assertTrue(self.behaviours.view.is_open(PANEL))
+        self.assertIn(PANEL, self.host.wanted())
+        self.behaviours.run(OWNER, BELL)
+        self.assertFalse(self.behaviours.view.is_open(PANEL))
+
+        ask = self.post(kind="ask", title="Which branch first?", choices=["main", "dev"])
+        self.post(kind="notify", title="Build done", urgency="urgent")
+        listed = self.panel()
+        self.assertEqual((listed["mode"], listed["sub"]), ("list", "2 open"))
+        self.assertEqual([r["title"] for g in listed["groups"] for r in g["rows"]], ["Build done",
+                                                                                    "Which branch first?"])
+        self.assertEqual(listed["groups"][0]["label"], "From alpha")
+        self.press({"act": "show", "item": ask["id"]}, real=False)  # Another program's made-up click: nothing.
+        self.assertEqual(self.panel()["mode"], "list")
+        self.press({"act": "show", "item": ask["id"]})
+        detail = self.panel()
+        self.assertEqual(detail["mode"], "detail")
+        self.assertEqual([a["label"] for a in detail["item"]["acts"]], ["main", "dev"])
+        self.assertEqual(detail["item"]["where"], "alpha reads your answer itself.")
+        self.press({"act": "answer", "item": ask["id"], "n": 1, "label": "main"})  # Not the answer drawn at 1.
+        self.assertEqual(self.attention.item(ask["id"])["fields"]["status"], "open")
+        self.press({"act": "answer", "item": ask["id"], "n": 0, "label": "main", "comment": "why"})
+        self.assertEqual(self.panel()["notice"], "this ask takes no comment")
+        self.press({"act": "answer", "item": ask["id"], "n": 1, "label": "dev"})
+        got = self.tools.call("agent:alpha", "attention_get", {"id": ask["id"]})
+        self.assertEqual((got["status"], got["answer"]["choice"], got["answer"]["surface"]),
+                         ("answered", "dev", "panel"))
+        self.assertEqual(self.panel()["mode"], "list")
+        self.host.update_bell()  # As each sync does.
+        self.assertEqual(self.host.current_view()["values"][BELL], 1)  # The count falls.
+
+    def test_reject_needs_a_comment_and_a_notify_is_dismissed(self):
+        review = self.post(kind="review", title="Mock", media=[{"type": "image/png", "data": PNG}])
+        note = self.post(kind="notify", title="Done")
+        self.press({"act": "show", "item": review["id"]})
+        item = self.panel()["item"]
+        self.assertEqual(item["comment"]["label"], "Comment (needed to reject)")
+        self.assertTrue(item["media"][0]["src"].startswith("data:image/png;base64,"))
+        self.press({"act": "answer", "item": review["id"], "n": 1, "label": "Reject"})
+        self.assertEqual(self.panel()["notice"], "Say why in the comment box to reject.")
+        self.assertEqual(self.panel()["mode"], "detail")  # Still on the item.
+        self.press({"act": "answer", "item": review["id"], "n": 1, "label": "Reject", "comment": "Too dark"})
+        got = self.attention.view(self.attention.item(review["id"]))
+        self.assertEqual((got["answer"]["choice"], got["answer"]["text"]), ("Reject", "Too dark"))
+        self.press({"act": "show", "item": note["id"]})
+        self.assertEqual(self.panel()["item"]["acts"], [{"act": "dismiss", "n": 0, "label": "Dismiss"}])
+        self.press({"act": "dismiss", "item": note["id"], "n": 0, "label": "Dismiss"})
+        self.assertEqual(self.attention.item(note["id"])["fields"]["answer"]["choice"], "dismissed")
+        self.assertEqual(self.panel()["empty"], "No open items.")
+
+    def test_an_item_gone_since_it_was_drawn_says_so(self):
+        ask = self.post(kind="ask", title="x", choices=["a"])
+        self.window.model = self.host.model_for(self.window)
+        self.tools.call("agent:alpha", "attention_withdraw", {"id": ask["id"]})
+        self.now[0] += 5
+        self.host.clicks.record(False, 500, 250, ["down"], hit=1)
+        self.host.on_message(self.window, {"type": "down", "button": 0, "pointer": True, "x": 100, "y": 50})
+        self.now[0] += 0.1
+        self.host.clicks.record(False, 500, 250, ["up"])
+        self.now[0] += 0.1
+        self.host.on_message(self.window, {"type": "press", "node": LIST, "act": "show", "item": ask["id"],
+                                           "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(self.panel()["notice"], "That item is no longer open.")
+
+    def test_at_most_25_listed_urgent_first_and_seen_once_shown(self):
+        for n in range(27):
+            self.post(kind="notify", title=f"n{n}", urgency="fyi")
+        self.wall[0] += 1
+        self.post(kind="notify", title="loud", urgency="urgent")
+        listed = self.panel()
+        rows = [r for g in listed["groups"] for r in g["rows"]]
+        self.assertEqual((len(rows), rows[0]["title"], rows[0]["chip"], rows[0]["tone"]),
+                         (25, "loud", "Urgent", "warning"))
+        self.assertEqual(listed["more"], "3 more not shown. Answer these to see them.")
+        self.window.model = self.host.model_for(self.window)
+        self.host.attention_seen(self.window, {"seq": 1})
+        seen = [n for n in self.attention.open_items() if n["fields"]["seen_at"] is not None]
+        self.assertEqual(len(seen), 25)  # The three not shown stay unseen.
+
+    def test_an_answer_goes_to_the_posting_thread_once(self):
+        tokens.issue(self.store, "in_t3", "agent")
+        identity = {"provider": "provider.t3", "target": "thread-1"}
+        ask = self.tools.call("agent:in_t3", "attention_post", {"kind": "ask", "title": "Go?", "choices": ["Yes"]},
+                              identity=identity, token=tokens.record_for(self.store, "agent:in_t3")["fields"]
+                              ["token_sha256"])
+        self.assertEqual(self.panel()["groups"][0]["label"], "Thread: Bell work")  # Its title, from t3.
+        self.press({"act": "show", "item": ask["id"]})
+        self.assertEqual(self.panel()["item"]["where"], "Your answer goes to the T3 thread “Bell work”.")
+        self.press({"act": "answer", "item": ask["id"], "n": 0, "label": "Yes"})
+        self.assertEqual(self.providers.step(), {"item-" + ask["id"]: "sent"})
+        self.assertEqual(self.providers.step(), {})
+        sends = [s for s in self.sent if s[0][:2] == ["thread", "send"]]
+        self.assertEqual(sends, [(["thread", "send", "thread-1", "-"],
+                                  f"[Synapse HUD] the owner answered item {ask['id']} from agent in_t3: Yes")])
+        self.assertEqual(self.tools.call("agent:in_t3", "attention_get", {"id": ask["id"]})["delivery"]["state"],
+                         "sent")
+        # Posted without a thread, the agent reads it itself: nothing is sent.
+        note = self.post(kind="ask", title="Solo?", choices=["Yes"])
+        self.press({"act": "show", "item": note["id"]})
+        self.press({"act": "answer", "item": note["id"], "n": 0, "label": "Yes"})
+        self.assertEqual(self.providers.step(), {})
+
+
+class Bell(Base):
+    def test_count_ring_quiet_hours_and_reduce_motion(self):
+        view = self.host.current_view()
+        self.assertEqual((view["states"][BELL], view["values"][BELL]), ("clear", 0))
+        self.post(kind="notify", title="fyi", urgency="fyi")
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["states"][BELL], "open")  # An FYI: counted, still.
+        self.post(kind="ask", title="x", choices=["a"])
+        self.host.update_bell()
+        self.assertEqual((self.host.current_view()["states"][BELL], self.host.current_view()["values"][BELL]),
+                         ("ringing", 2))
+        self.look(quiet_hours="00:00-23:59")
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["states"][BELL], "open")  # Quiet: needs_you does not ring.
+        self.post(kind="notify", title="!", urgency="urgent")
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["states"][BELL], "ringing")  # Urgent rings even then.
+        self.look(motion_reduce="always")
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["states"][BELL], "open")
+        self.look(motion_reduce="never", bell_animation=False)
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["states"][BELL], "open")
+        face = self.store.get(BELL)["fields"]["states"]
+        self.assertEqual((face["clear"]["label"], face["open"]["label"]), ("Attention: nothing open",
+                                                                            "Attention: {value} open"))
+
+    def test_chime_once_per_new_item_that_needs_owner_only_with_sound_on(self):
+        self.post(kind="ask", title="old", choices=["a"])
+        self.look(bell_sound=True)
+        self.host.update_bell()  # At start, what is open counts as chimed.
+        self.assertNotIn("chime", self.host.current_view())
+        self.post(kind="notify", title="fyi", urgency="fyi")
+        self.host.update_bell()
+        self.assertNotIn("chime", self.host.current_view())  # An FYI never chimes.
+        self.post(kind="ask", title="new", choices=["a"])
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["chime"], {"node": BELL, "n": 1})
+        self.host.update_bell()
+        self.assertEqual(self.host.current_view()["chime"]["n"], 1)  # Once.
+        self.now[0] += 6
+        self.assertNotIn("chime", self.host.current_view())  # A window drawn later never plays an old one.
+        self.look(bell_sound=False)
+        self.post(kind="ask", title="quiet", choices=["a"])
+        self.host.update_bell()
+        self.assertNotIn("chime", self.host.current_view())
+
+    def test_closed_notifications_come_back_while_something_needs_owner(self):
+        from synapse_hud.core.capabilities import set_shown
+        set_shown(self.store, self.behaviours.view, "hud.notifications", "close")
+        self.assertNotIn("hud.notifications", self.host.wanted())
+        self.post(kind="notify", title="fyi", urgency="fyi")
+        self.assertNotIn("hud.notifications", self.host.wanted())  # An FYI does not bring it back.
+        self.post(kind="ask", title="x", choices=["a"])
+        self.assertIn("hud.notifications", self.host.wanted())
+
+    def test_the_bells_timers(self):
+        self.assertFalse(bell_off(1000, 0, True, 0, 5))  # 0: never.
+        self.assertFalse(bell_off(59, 0, True, 1, 0))
+        self.assertTrue(bell_off(60, 0, False, 1, 0))
+        self.assertTrue(bell_off(60, 0, True, 1, 2))  # Hidden two minutes, back one, while unseen.
+        self.assertFalse(bell_off(180, 0, True, 1, 2))
+        self.assertTrue(bell_off(240, 0, True, 1, 2))
+        self.post(kind="notify", title="x")
+        self.look(bell_hide_after=1)
+        self.assertIn("hud.notifications", self.host.wanted())
+        self.wall[0] += 61
+        self.assertNotIn("hud.notifications", self.host.wanted())
+        self.behaviours.run(OWNER, BELL)  # Never while its panel is open.
+        self.assertIn("hud.notifications", self.host.wanted())
+        self.behaviours.run(OWNER, BELL)
+        self.behaviours.view.hide_everything("hide", ["hud.notifications.hide"])  # Nor while it is the way back.
+        self.assertIn("hud.notifications", self.host.wanted())
+
+    def test_quiet_hours_cross_midnight(self):
+        import time as t
+        at = t.mktime((2027, 1, 1, 23, 30, 0, 0, 0, -1))
+        self.assertTrue(quiet("22:00-07:00", at))
+        self.assertFalse(quiet("22:00-07:00", at - 3 * 3600))
+        self.assertFalse(quiet("", at))
+
+
+class Mute(Base):
+    def test_mute_flips_speak_and_its_key_shows_it_however_it_was_set(self):
+        self.assertEqual(self.host.current_view()["states"][VOICE], "on")
+        self.assertEqual(self.behaviours.run(OWNER, VOICE)["state"], "done")
+        self.assertFalse(Registry(self.store).look()["voice_on"])
+        self.assertEqual(self.host.current_view()["states"][VOICE], "off")
+        face = self.store.get(VOICE)["fields"]["states"]
+        self.assertEqual((face["off"]["label"], face["off"]["icon"], face["off"]["look"]),
+                         ("Unmute the voice", "icon.mute", "off"))
+        Registry(self.store).apply("setting.voice_on", {"op": "set", "value": True})  # The settings window's Speak.
+        self.assertEqual(self.host.current_view()["states"][VOICE], "on")
+        self.assertEqual(self.behaviours.run("agent:alpha", VOICE)["state"], "waiting")  # An agent asks the owner.
+
+    def test_hide_everything_still_leaves_only_its_key(self):
+        self.post(kind="ask", title="x", choices=["a"])
+        self.behaviours.run(OWNER, "hud.notifications.hide")
+        self.assertEqual(self.host.wanted(), ["hud.notifications"])
+        hidden = self.host.hidden_keys("hud.notifications")
+        self.assertTrue({BELL, VOICE} <= set(hidden) and "hud.notifications.hide" not in hidden)
+
+
+if __name__ == "__main__":
+    unittest.main()

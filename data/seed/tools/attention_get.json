@@ -1,0 +1,129 @@
+{
+  "id": "tool.attention_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "attention_get",
+  "description": "One of your own attention items with the owner's answer, waiting up to wait_s seconds while it is open.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "attention_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "The id attention_post gave."
+        },
+        "wait_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "default": 0,
+          "description": "Wait up to this many seconds while it is open."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        },
+        "urgency": {
+          "type": "string"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_text": {
+          "type": "boolean"
+        },
+        "expires_at": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "closed_at": {
+          "type": "string"
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "media_deleted": {
+          "type": "boolean"
+        },
+        "reply_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "properties": {
+            "choice": {
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            },
+            "answered_at": {
+              "type": "string"
+            },
+            "surface": {
+              "type": "string"
+            }
+          }
+        },
+        "delivery": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "why": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:attention",
+    "capability": "attention.get"
+  },
+  "settings": {},
+  "permissions": []
+}

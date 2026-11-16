@@ -118,6 +118,19 @@ def _change_setting(ctx):
         settings = _copy(target["settings"])
         if ctx.inputs.get("clear"):
             _clear(settings, path)
+        elif ctx.inputs.get("toggle"):  # Flipped from what the cascade gives it there now (Mute flips voice_on).
+            from .tree import Tree
+            current = Tree(store).settings(target_id)["values"]
+            for key in path:
+                current = current.get(key) if isinstance(current, dict) else None
+            if not isinstance(current, bool):
+                raise CapabilityError(f"{'.'.join(path)} is not on or off, so it cannot be flipped")
+            here = settings
+            for key in path[:-1]:
+                here = here.setdefault(key, {})
+                if not isinstance(here, dict):
+                    raise CapabilityError(f"{'.'.join(path)} is not inside an object setting")
+            here[path[-1]] = not current
         else:
             here = settings
             for key in path[:-1]:
@@ -344,10 +357,12 @@ SEND_EVENT = Capability(
     _send_event)
 
 CHANGE_SETTING = Capability(
-    "setting.change", "Sets (or clears) one setting on a node: the element itself unless target names another.",
+    "setting.change", "Sets, clears or flips (toggle: an on-or-off setting turned the other way) one setting on a "
+    "node: the element itself unless target names another.",
     {"type": "object", "additionalProperties": False, "required": ["setting"],
-     "properties": {"target": NODE_ID, "setting": SETTING_PATH, "value": {}, "clear": {"const": True}},
-     "oneOf": [{"required": ["value"]}, {"required": ["clear"]}]},
+     "properties": {"target": NODE_ID, "setting": SETTING_PATH, "value": {}, "clear": {"const": True},
+                    "toggle": {"const": True}},
+     "oneOf": [{"required": ["value"]}, {"required": ["clear"]}, {"required": ["toggle"]}]},
     _change_setting, targets=_setting_target)
 
 OPEN = Capability(

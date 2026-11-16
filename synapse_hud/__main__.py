@@ -88,7 +88,8 @@ def run_host(runtime, store, parts, claim):
         with lock, open(Path(runtime) / "host.log", "a", encoding="utf-8") as f:
             f.write(time.strftime("%H:%M:%S ") + line + "\n")
 
-    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"])
+    host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
+                attention=parts["attention"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

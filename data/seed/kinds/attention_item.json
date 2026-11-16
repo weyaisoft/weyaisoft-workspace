@@ -1,0 +1,425 @@
+{
+  "id": "kind.attention_item",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "attention item",
+  "description": "One thing an agent needs the owner to see (notify), decide (ask) or review (review) (REQ-0017): live state in the sealed store.attention, reached by agents only through the attention tools, answered only by the owner's click in the attention panel. Its limits and fixed words are settings it declares, set on store.attention.",
+  "order": 43,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "title",
+        "urgency",
+        "status",
+        "created_at",
+        "expires_at",
+        "closed_at",
+        "seen_at",
+        "answer",
+        "media",
+        "reply",
+        "token_sha256",
+        "delivery"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "notify",
+            "ask",
+            "review"
+          ],
+          "description": "notify: the owner sees it and dismisses it; ask: he picks a choice; review: he approves or rejects its media."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "urgency": {
+          "enum": [
+            "fyi",
+            "needs_you",
+            "urgent"
+          ]
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "allow_text": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "answered",
+            "withdrawn",
+            "expired"
+          ]
+        },
+        "created_at": {
+          "type": "number",
+          "description": "When it was posted (seconds since 1970, UTC)."
+        },
+        "expires_at": {
+          "type": "number"
+        },
+        "closed_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ]
+        },
+        "seen_at": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "When the attention panel first showed it; null: unseen."
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "choice",
+                "text",
+                "answered_at",
+                "surface"
+              ],
+              "properties": {
+                "choice": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2000
+                },
+                "answered_at": {
+                  "type": "number"
+                },
+                "surface": {
+                  "enum": [
+                    "panel",
+                    "auto"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "media": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "media_id",
+              "type",
+              "bytes"
+            ],
+            "properties": {
+              "media_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}$"
+              },
+              "type": {
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp",
+                  "text/html"
+                ]
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "description": "Its media, each an asset record under it (named <item>.media.<media_id>)."
+        },
+        "media_gone": {
+          "type": "boolean",
+          "description": "Its media was deleted media_kept_days after it closed."
+        },
+        "reply": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "provider",
+                "target"
+              ],
+              "properties": {
+                "provider": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "description": "The thread or pane the poster's identity claimed when it posted (providers.py): where the owner's answer line goes."
+        },
+        "token_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ],
+          "writeOnly": true,
+          "description": "The SHA-256 of the token it was posted with: the line goes only while that token is still the poster's."
+        },
+        "delivery": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "pending",
+                    "sent",
+                    "failed",
+                    "dropped"
+                  ]
+                },
+                "at": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "declares_settings": {
+      "attention_limits": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expires_max_days",
+          "media_max_bytes",
+          "text_answer_max",
+          "list_max",
+          "panel_items_max",
+          "wait_max_s"
+        ],
+        "properties": {
+          "expires_max_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365
+          },
+          "media_max_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50000000
+          },
+          "text_answer_max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "list_max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "panel_items_max": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "wait_max_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600
+          }
+        }
+      },
+      "attention_words": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "urgency",
+          "decide",
+          "dismissed",
+          "line",
+          "comment",
+          "expired_line",
+          "reject_needs_comment"
+        ],
+        "properties": {
+          "urgency": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fyi",
+              "needs_you",
+              "urgent"
+            ],
+            "properties": {
+              "fyi": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "needs_you": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "urgent": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          },
+          "decide": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          },
+          "dismissed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "expired_line": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "reject_needs_comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "default_settings": {
+      "attention_limits": {
+        "expires_max_days": 30,
+        "media_max_bytes": 10000000,
+        "text_answer_max": 2000,
+        "list_max": 100,
+        "panel_items_max": 25,
+        "wait_max_s": 300
+      },
+      "attention_words": {
+        "urgency": {
+          "fyi": "FYI",
+          "needs_you": "Needs you",
+          "urgent": "Urgent"
+        },
+        "decide": [
+          "Approve",
+          "Reject"
+        ],
+        "dismissed": "dismissed",
+        "line": "[Synapse HUD] the owner answered item {id} from agent {agent}: {choice}",
+        "comment": " - {comment}",
+        "expired_line": "[Synapse HUD] item {id} from agent {agent} expired unanswered",
+        "reject_needs_comment": "Say why in the comment box to reject."
+      }
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "asset"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

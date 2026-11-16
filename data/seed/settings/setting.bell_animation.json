@@ -1,0 +1,18 @@
+{
+  "id": "setting.bell_animation",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Bell animation",
+  "description": "The Bell animation setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "bell_animation",
+    "title": "Bell animation",
+    "help": "Moves when something new needs you."
+  },
+  "settings": {},
+  "permissions": []
+}

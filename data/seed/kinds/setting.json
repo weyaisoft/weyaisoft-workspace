@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "setting",
-  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide look settings of REQ-0031, set on store.settings.",
+  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide settings set on store.settings: REQ-0031's look settings, the bell's (REQ-0019) and Speak (REQ-0044's voice_on).",
   "order": 41,
   "owner": "synapse",
   "lifetime": null,
@@ -313,6 +313,49 @@
         "minimum": 75,
         "maximum": 150,
         "multipleOf": 5
+      },
+      "bell_animation": {
+        "type": "boolean"
+      },
+      "bell_sound": {
+        "type": "boolean"
+      },
+      "quiet_hours": {
+        "type": "string",
+        "pattern": "^$|^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$"
+      },
+      "fyi_auto_dismiss": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 600,
+        "multipleOf": 5
+      },
+      "default_expiry": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 720,
+        "multipleOf": 1
+      },
+      "media_kept_days": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 90,
+        "multipleOf": 1
+      },
+      "bell_hide_after": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 240,
+        "multipleOf": 1
+      },
+      "bell_back_every": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 240,
+        "multipleOf": 1
+      },
+      "voice_on": {
+        "type": "boolean"
       }
     },
     "default_settings": {
@@ -338,7 +381,16 @@
       "row_padding": 7,
       "tile_min_width": 128,
       "menu_min_width": 214,
-      "text_size": 100
+      "text_size": 100,
+      "bell_animation": true,
+      "bell_sound": false,
+      "quiet_hours": "",
+      "fyi_auto_dismiss": 60,
+      "default_expiry": 24,
+      "media_kept_days": 7,
+      "bell_hide_after": 0,
+      "bell_back_every": 0,
+      "voice_on": true
     },
     "sits_under": [
       "setting_group"

@@ -22,6 +22,11 @@ in the node shape of `data/schemas/node.v1.schema.json`; the folders only group 
   status is read. Adding a host is a new file here, plus adapter code only where the host needs one.
 - `surfaces/`: Synapse's own surfaces in the sealed `store.surfaces`, which agents can neither see nor change: the
   trusted ask window (`hud.ask`) the window host draws for each ask, with its wording and its Approve and Refuse buttons.
+- `settings/`: the settings registry's entries (Settings window rows), among them the bell's (Attention) and Speak
+  (Voice).
+
+Attention items (REQ-0017) are not shipped: agents post them with the attention tools into `store.attention`
+(`stores/attention.json`), which agents cannot change directly; the bell and its attention panel (`scene/`) show them.
 
 The whole set is checked before any of it is loaded. It loads on first start and whenever a file here changes: new
 records are added, a changed record replaces the stored one only if the owner has not changed it since, and a shipped

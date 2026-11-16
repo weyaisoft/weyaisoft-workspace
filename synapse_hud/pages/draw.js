@@ -267,6 +267,82 @@
     return c;
   }
 
+  // ---- the attention list (the attention panel): the open items as the window host hands them (view values), as a
+  // list grouped by thread or sender, or one item in full with its answers (Synapse_Overlay attention._list, _detail).
+  // An HTML mock is shown in a sandboxed frame: no scripts, network, forms or navigation (REQ-0018).
+
+  var MOCK_CSP = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; " +
+                 "img-src data:; form-action 'none'; base-uri 'none'\">";
+  var MEDIA_IMAGE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/;
+  function aButton(ctx, iconId, name, data, word) {
+    var b = el("button", "ib a-ib"); b.type = "button"; b.title = name; b.setAttribute("aria-label", name);
+    Object.keys(data).forEach(function (k) { b.dataset[k] = String(data[k]); });
+    var i = icon(ctx, iconId); if (i) b.appendChild(i); else word = word || name;
+    if (word) { b.classList.add("a-worded"); b.appendChild(el("span", "a-word", word)); }
+    return b;
+  }
+  function draftOf(ctx, id) {
+    var d = (ctx.view.settings_ui || {}).drafts || {};
+    return Object.prototype.hasOwnProperty.call(d, id) ? d[id] : "";
+  }
+  function attention(ctx, n) {
+    var v = ctx.view.values[n.id] || {}, o = style(ctx, "attention_list").options;
+    var c = el("div", "attn"); c.setAttribute("role", "group"); c.setAttribute("aria-label", n.label);
+    if (v.notice) { var nt = el("p", "a-notice", v.notice); nt.setAttribute("role", "alert"); c.appendChild(nt); }
+    var it = v.mode === "detail" ? v.item : null;
+    if (it) {
+      var head = el("div", "a-head");
+      head.appendChild(aButton(ctx, o.back_icon, v.back, {aact: "back", item: it.id}));
+      head.appendChild(el("span", "a-meta", it.meta));
+      c.appendChild(head);
+      var t = el("div", "a-title", it.title); look(ctx, t, "attention_list", it.tone); c.appendChild(t);
+      if (it.body) c.appendChild(el("p", "a-body", it.body));
+      if (it.where) c.appendChild(el("p", "a-hint", it.where));
+      if (it.media_gone) c.appendChild(el("p", "a-hint", it.media_gone));
+      (it.media || []).forEach(function (m) {
+        if (m.type === "image" && MEDIA_IMAGE.test(m.src)) {
+          var img = el("img", "a-shot"); img.alt = ""; img.src = m.src; c.appendChild(img);
+        } else if (m.type === "mock" && typeof m.html === "string") {
+          var f = el("iframe", "a-mock"); f.setAttribute("sandbox", ""); f.setAttribute("referrerpolicy", "no-referrer");
+          f.title = m.label; f.srcdoc = MOCK_CSP + m.html; c.appendChild(f);
+        }
+      });
+      if (it.comment) {
+        var fid = "acomment:" + it.id, box = el("label", "a-comment");
+        box.appendChild(el("span", "a-hint", it.comment.label));
+        var ta = el("textarea", "fld a-fld"); ta.maxLength = it.comment.max; ta.dataset.fid = fid; ta.dataset.acomment = "1";
+        ta.value = draftOf(ctx, fid); ta.setAttribute("aria-label", it.comment.label);
+        box.appendChild(ta); c.appendChild(box);
+      }
+      var acts = el("div", "a-acts");
+      (it.acts || []).forEach(function (a) {
+        var data = {aact: a.act, item: it.id, n: a.n, label: a.label};
+        if (a.act === "dismiss") { acts.appendChild(aButton(ctx, o.dismiss_icon, a.label, data, a.label)); return; }
+        var b = el("button", "a-ans", a.label); b.type = "button";
+        Object.keys(data).forEach(function (k) { b.dataset[k] = String(data[k]); });
+        acts.appendChild(b);
+      });
+      c.appendChild(acts);
+      return c;
+    }
+    if (v.sub) c.appendChild(el("div", "a-sub", v.sub));
+    if (v.empty) c.appendChild(el("p", "a-empty", v.empty));
+    (v.groups || []).forEach(function (g) {
+      c.appendChild(el("div", "a-group", g.label));
+      g.rows.forEach(function (r) {
+        var row = el("div", "a-row"); row.dataset.item = r.id;
+        var txt = el("div", "a-txt");
+        txt.appendChild(el("span", "a-name", r.title)); txt.appendChild(el("span", "a-meta", r.meta));
+        row.appendChild(txt);
+        var chip = el("span", "a-chip", r.chip); look(ctx, chip, "attention_list", r.tone); row.appendChild(chip);
+        row.appendChild(aButton(ctx, o.show_icon, r.tip, {aact: "show", item: r.id}));
+        c.appendChild(row);
+      });
+    });
+    if (v.more) c.appendChild(el("p", "a-hint", v.more));
+    return c;
+  }
+
   // ---- marks (positions relative to the dock)
 
   function mark(ctx, n, cls) {
@@ -779,6 +855,7 @@
 
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
+                attention: attention,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
                 settings: settings};
 

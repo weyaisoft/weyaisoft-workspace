@@ -68,7 +68,8 @@ class SettingsWindow(unittest.TestCase):
         and a status chip for each group."""
         page = self.reg.page()
         self.assertEqual([g["id"] for g in page["groups"]],
-                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.vmtest"])
+                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.attention",
+                          "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
         self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice"])
@@ -77,6 +78,11 @@ class SettingsWindow(unittest.TestCase):
         self.assertTrue(motion["summary"] and motion["status"], motion)
         test = self.group(page, "settings.vmtest")
         self.assertEqual([r["kind"] for r in test["rows"]], ["value", "list", "secret"])
+        attention = self.group(page, "settings.attention")  # The bell's (feat/bell-mute), as the overlay's group.
+        self.assertEqual([r["label"] for r in attention["rows"]],
+                         ["Bell animation", "Sound", "Quiet hours", "Close FYIs after", "Default expiry",
+                          "Media kept after an item closes", "Hide the bell after", "Bring the bell back every"])
+        self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]], ["Speak"])
         # Review L2: no shipped group has a Reset foot (the overlay's is on Hotkeys only); the VM's Test group has one.
         self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.vmtest"])
         self.assertIn("settings.vmtest", page["settings"])  # A group with a reset: its foot's button is drawn.

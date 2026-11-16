@@ -1,0 +1,60 @@
+{
+  "id": "store.attention",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Attention items",
+  "description": "The open and closed attention items (REQ-0017): live state, sealed, so agents reach their own items only through the attention tools; its settings are the items' limits and fixed words.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "attention_item"
+    ],
+    "fallback": null,
+    "sealed": true
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:act",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:act",
+      "answer": "deny"
+    }
+  ]
+}

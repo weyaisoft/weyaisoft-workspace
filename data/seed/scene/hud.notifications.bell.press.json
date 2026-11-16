@@ -2,16 +2,16 @@
   "id": "hud.notifications.bell.press",
   "parent_id": "hud.notifications.bell",
   "kind": "behaviour",
-  "label": "The attention list (not built yet)",
-  "description": "Says that The attention list is not built yet.",
+  "label": "Attention",
+  "description": "Opens the attention panel under the bell, or shuts it when it is open (Synapse_Overlay attention.toggle_panel).",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "The attention list",
-      "message": "The attention list is not built yet."
+      "target": "hud.attention",
+      "mode": "toggle"
     }
   },
   "settings": {},

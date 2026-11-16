@@ -192,6 +192,18 @@
       post(how(e, {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act}));
       return;
     }
+    // The attention panel: Show an item, Back, one of its answers or Dismiss, naming the item and answer it drew there;
+    // an answer carries what the comment box holds (typed text is only read here, at the owner's click).
+    var aa = e.target.closest("[data-aact]");
+    if (aa) {
+      var am = {type: "press", node: nodeOf(e), act: aa.dataset.aact, item: aa.dataset.item};
+      if (aa.dataset.n !== undefined) { am.n = Number(aa.dataset.n); am.label = aa.dataset.label; }
+      var cf = "acomment:" + aa.dataset.item, box = hud.querySelector('[data-fid="' + CSS.escape(cf) + '"]');
+      if (am.act === "answer") am.comment = box ? box.value : "";
+      post(how(e, am));
+      if (am.act === "answer" || am.act === "dismiss") delete sui.drafts[cf];
+      return;
+    }
     var s = e.target.closest(SETTINGS);
     if (s && s.dataset.sslider !== undefined) return;  // A slider says its value on release (change), not on click.
     if (s) { settingsClick(e, s); return; }
@@ -340,6 +352,23 @@
     typing = null; post({type: "blur"});
   });
 
+  // A short soft tone (the button style's chime: pitch, length, loudness); false when the page may not play sound.
+  var chimed = null;
+  function chime(c) {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext, ac = new A(), o = ac.createOscillator(), gn = ac.createGain();
+      var s = (Number(c.ms) || 550) / 1000;
+      o.frequency.value = Number(c.hz) || 880;
+      gn.gain.setValueAtTime(0.0001, ac.currentTime);
+      gn.gain.exponentialRampToValueAtTime(Number(c.gain) || 0.15, ac.currentTime + 0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + s - 0.05);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + s);
+      setTimeout(function () { ac.close(); }, s * 1000 + 250);
+      return ac.state !== "suspended";
+    } catch (x) { return false; }
+  }
+
   window.synapseHud = {
     draw: function (m, n) {
       model = m; seq = n || 0;
@@ -360,6 +389,12 @@
       // An agent's settings_open: that group shown, once; the owner picks another as usual (cog.open_at, focus).
       var g = m.view.focus;
       if (g && g.n !== focused) { focused = g.n; sui.group = g.group; sui.open[g.group] = true; sui.q = ""; }
+      // The bell's chime (Synapse_Overlay panel.html chime): once per new item that needs the owner, while Sound is on.
+      var ch = m.view.chime;
+      if (ch && ch.n !== chimed && m.nodes[ch.node]) {
+        chimed = ch.n;
+        post({type: "chimed", n: ch.n, ok: chime(((m.styles.button || {}).options || {}).chime || {})});
+      }
       redraw(); return true;
     },
     // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).

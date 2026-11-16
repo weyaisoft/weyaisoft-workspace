@@ -1,0 +1,222 @@
+{
+  "id": "tool.attention_post",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "attention_post",
+  "description": "Puts an item in the owner's attention bell: notify (he sees and dismisses it), ask (he picks one of your choices) or review (he approves or rejects your images or HTML mock). He answers only by his own click in the attention panel; in a T3 thread his answer line is sent there, else read it with attention_get. For a tool that needs his Approve, just call that tool: the trusted ask surface asks him.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "attention_post",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "notify",
+            "ask",
+            "review"
+          ],
+          "description": "notify: the owner sees it and dismisses it; nothing goes back. ask: he picks one of the choices. review: he looks at the media and approves or rejects it (a comment needed to reject)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\s\\u0000-\\u001f\\u007f]([^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$",
+          "description": "One line, no space at either end."
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+          "description": "Plain text; line breaks allowed, no other control characters."
+        },
+        "urgency": {
+          "enum": [
+            "fyi",
+            "needs_you",
+            "urgent"
+          ],
+          "default": "needs_you",
+          "description": "fyi: the bell stays still and it closes itself after the owner's FYI time. needs_you and urgent: the bell rings; in his quiet hours only urgent does."
+        },
+        "expires_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$",
+          "description": "When it ends unanswered (ISO 8601 with Z or an offset), in the future and at most 30 days ahead. Default: the owner's default expiry."
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\s\\u0000-\\u001f\\u007f]([^\\u0000-\\u001f\\u007f]*[^\\s\\u0000-\\u001f\\u007f])?$"
+          },
+          "description": "An ask's choices, each one line."
+        },
+        "allow_text": {
+          "type": "boolean",
+          "default": false,
+          "description": "An ask: the owner may add a comment to his choice."
+        },
+        "media": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "data"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp",
+                  "text/html"
+                ]
+              },
+              "data": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 13333336,
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$",
+                "description": "The file, base64. An image must start as its type says."
+              }
+            }
+          },
+          "if": {
+            "contains": {
+              "properties": {
+                "type": {
+                  "const": "text/html"
+                }
+              }
+            }
+          },
+          "then": {
+            "maxItems": 1
+          },
+          "description": "A review's media: up to 8 images, or one HTML mock alone; 10 MB decoded in all. A mock is shown in a sandboxed frame: no scripts, network, forms or navigation."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "notify"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "choices"
+                  ]
+                },
+                {
+                  "required": [
+                    "allow_text"
+                  ]
+                },
+                {
+                  "required": [
+                    "media"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ask"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "choices"
+            ],
+            "not": {
+              "required": [
+                "media"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "review"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "media"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "choices"
+                  ]
+                },
+                {
+                  "required": [
+                    "allow_text"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "const": "open"
+        },
+        "expires_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "expires_at"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:attention",
+    "capability": "attention.post"
+  },
+  "settings": {},
+  "permissions": []
+}

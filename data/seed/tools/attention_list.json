@@ -1,0 +1,133 @@
+{
+  "id": "tool.attention_list",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "attention_list",
+  "description": "Your own newest 100 attention items (of one status, if given), newest first.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "attention_list",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "open",
+            "answered",
+            "withdrawn",
+            "expired"
+          ]
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "body": {
+                "type": "string"
+              },
+              "urgency": {
+                "type": "string"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "allow_text": {
+                "type": "boolean"
+              },
+              "expires_at": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "closed_at": {
+                "type": "string"
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "media_deleted": {
+                "type": "boolean"
+              },
+              "reply_title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "answer": {
+                "type": "object",
+                "properties": {
+                  "choice": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "answered_at": {
+                    "type": "string"
+                  },
+                  "surface": {
+                    "type": "string"
+                  }
+                }
+              },
+              "delivery": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:attention",
+    "capability": "attention.list"
+  },
+  "settings": {},
+  "permissions": []
+}

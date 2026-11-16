@@ -4,8 +4,11 @@ A tool is a record of the tool kind in store.tools: name, description, input and
 the permission it needs and the capability it calls. Tools.call(caller, name, args) finds the record, checks args
 against its input schema (nothing is ever fetched), and runs the capability it names from CAPABILITIES; a new tool
 record whose capability exists needs no code. The generic tools: describe, find, act, create, move, delete and matrix;
-the render tools (core/renders.py): render, render_save, render_label and render_comment; and answer: the owner's answer to
-the caller's own ask (with the grant, once, when he approved).
+the render tools (core/renders.py): render, render_save, render_label and render_comment; answer: the owner's answer to
+the caller's own ask (with the grant, once, when he approved); and the attention tools (core/attention.py):
+attention_post, attention_get, attention_list and attention_withdraw, each reaching only the caller's own items, checked
+as the tool's permission on store.attention. A post keeps the thread or pane the caller's identity claims (the bridge's
+X-Synapse-Identity, providers.py) with the token it was posted with, so the owner's answer line goes back there.
 
 Who calls is the caller the service found from the verified token (tokens.py), never anything in the args. Every call
 is answered for that caller and goes through the permission engine (core/permissions.py):
@@ -39,6 +42,8 @@ import json
 from jsonschema import Draft202012Validator
 from referencing import Registry
 
+from synapse_hud.core.attention import STORE as ATTENTION
+from synapse_hud.core.attention import AttentionError
 from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
@@ -74,16 +79,18 @@ def _unique(items):
 
 
 class Call:
-    def __init__(self, caller, record, args):
+    def __init__(self, caller, record, args, identity=None, token=None):
         self.caller, self.record, self.args = caller, record, args
+        self.identity, self.token = identity, token  # The bridge's checked identity; the SHA-256 of the token used.
         self.grant = args.get("grant")
         self.inputs = {k: v for k, v in args.items() if k != "grant"}  # What a grant is bound to.
         self.permission = record["fields"]["permission"]
 
 
 class Tools:
-    def __init__(self, store, permissions, behaviours, answers=None, renders=None):
+    def __init__(self, store, permissions, behaviours, answers=None, renders=None, attention=None, providers=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
+        self.attention, self.providers = attention, providers
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -91,7 +98,9 @@ class Tools:
                              "matrix.read": self.matrix, "ask.answer": self.ask_answer,
                              "render.make": self.render_make, "render.save": self.render_save,
                              "render.label": self.render_label, "render.comment": self.render_comment,
-                             "view.hide": self.hide, "view.settings_open": self.settings_open}
+                             "view.hide": self.hide, "view.settings_open": self.settings_open,
+                             "attention.post": self.attention_post, "attention.get": self.attention_get,
+                             "attention.list": self.attention_list, "attention.withdraw": self.attention_withdraw}
 
     # Records.
 
@@ -101,7 +110,8 @@ class Tools:
     def record(self, name):
         return self.records().get(name)
 
-    def call(self, caller, name, args):
+    def call(self, caller, name, args, identity=None, token=None):
+        """identity: the checked X-Synapse-Identity the call came with; token: the SHA-256 of the token it used."""
         record = self.record(name)
         if record is None:
             raise Refused(404, "unknown_tool", f"no tool {str(name)[:64]}")
@@ -115,7 +125,7 @@ class Tools:
             raise Refused(501, "no_capability", f"{name} calls capability {record['fields']['capability']}, which "
                                                 f"this build does not have")
         try:
-            return handler(Call(caller, record, args))
+            return handler(Call(caller, record, args, identity, token))
         except Refused:
             raise
         except NotOwner as e:
@@ -124,7 +134,7 @@ class Tools:
             raise Refused(409, "stale", str(e)) from None
         except NotFound as e:
             raise Refused(404, "not_found", str(e)[:2000]) from None
-        except (StoreError, CapabilityError) as e:
+        except (StoreError, CapabilityError, AttentionError) as e:
             raise Refused(400, "refused", str(e)[:2000]) from None
 
     # Permission.
@@ -335,6 +345,44 @@ class Tools:
         if self.answers is None:
             raise Refused(501, "no_capability", "this build has no trusted ask surface")
         return self.answers.collect(call.caller, call.args["ask_id"])
+
+    # Attention items (core/attention.py): the caller's own only.
+
+    def _attention(self, call):
+        if self.attention is None:
+            raise Refused(501, "no_capability", "this build has no attention items")
+        return self.permit(call, [ATTENTION], [call.permission])
+
+    def attention_post(self, call):
+        asked = self._attention(call)
+        if asked:
+            return asked
+        reply = None
+        identity = call.identity or {}
+        if identity.get("provider") and identity.get("target"):  # Where the answer line goes: the caller's own claim.
+            title = self.providers.title(identity["provider"], identity["target"]) if self.providers else None
+            reply = {"provider": identity["provider"], "target": identity["target"], "title": title}
+        return {"answer": "allow", **self.attention.post(call.caller, call.args, reply=reply,
+                                                         token=call.token if reply else None)}
+
+    def attention_get(self, call):
+        asked = self._attention(call)
+        if asked:
+            return asked
+        wait = min(call.args.get("wait_s", 0), self.attention.limits()["wait_max_s"])
+        return {"answer": "allow", **self.attention.get(call.caller, call.args["id"], wait)}
+
+    def attention_list(self, call):
+        asked = self._attention(call)
+        if asked:
+            return asked
+        return {"answer": "allow", **self.attention.list(call.caller, call.args.get("status"))}
+
+    def attention_withdraw(self, call):
+        asked = self._attention(call)
+        if asked:
+            return asked
+        return {"answer": "allow", **self.attention.withdraw(call.caller, call.args["id"])}
 
     # Acting and writing.
 

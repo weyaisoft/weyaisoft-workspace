@@ -1,0 +1,34 @@
+{
+  "id": "hud.attention.list",
+  "parent_id": "hud.attention",
+  "kind": "attention_list",
+  "label": "Attention",
+  "description": "The open attention items: a list grouped by thread or sender, or one item in full with its answers.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "words": {
+      "sub_some": "{n} open",
+      "sub_none": "Nothing open",
+      "empty": "No open items.",
+      "more": "{n} more not shown. Answer these to see them.",
+      "thread": "Thread: {title}",
+      "from": "From {poster}",
+      "meta": "{urgency} · {kind} from {poster} · until {until}",
+      "until": "%d %b %H:%M",
+      "where_thread": "Your answer goes to the T3 thread “{title}”.",
+      "where_self": "{poster} reads your answer itself.",
+      "comment_needed": "Comment (needed to reject)",
+      "comment_optional": "Comment (optional)",
+      "show": "Show {title}",
+      "back": "All items",
+      "dismiss": "Dismiss",
+      "gone": "That item is no longer open.",
+      "media_gone": "Its media was deleted after it closed.",
+      "mock": "HTML mock"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

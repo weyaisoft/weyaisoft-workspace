@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "asset",
-  "description": "An entry in a store: an icon, image, sound, font and so on, from a file, a URL or inline SVG.",
+  "description": "An entry in a store: an icon, image, sound, font and so on, from a file, a URL or inline SVG; or an attention item's media, under that item.",
   "order": 2,
   "owner": "synapse",
   "lifetime": null,
@@ -75,7 +75,8 @@
     "declares_settings": {},
     "default_settings": {},
     "sits_under": [
-      "store"
+      "store",
+      "attention_item"
     ],
     "top_level": false,
     "holds": [],

@@ -14,11 +14,12 @@ from synapse_hud.core.tree import Tree
 
 SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service IMP-0007, style IMP-0009,
     # config IMP-0012; setting_group, setting and settings_view with the settings window (REQ-0030, REQ-0031);
-    # service_list feat/services.
+    # service_list feat/services; attention_item and attention_list feat/bell-mute.
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
     "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style", "config",
-    "setting_group", "setting", "settings_view", "service_list"}
+    "setting_group", "setting", "settings_view", "service_list", "attention_item",
+    "attention_list"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}

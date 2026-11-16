@@ -321,8 +321,8 @@ class BridgeTests(unittest.TestCase):
         header = base64.urlsafe_b64encode(json.dumps({"env": {"T3CODE_THREAD_ID": "thread-test-1"}}).encode()).decode()
         real = self.server.tools.call
 
-        def call_then_reissue(caller, name, args):  # the owner issues alpha's token again while the call is answered.
-            reply = real(caller, name, args)
+        def call_then_reissue(caller, name, args, **made_with):  # the owner issues alpha's token again meanwhile.
+            reply = real(caller, name, args, **made_with)
             tokens.issue(self.store, "alpha", "agent")
             return reply
 
