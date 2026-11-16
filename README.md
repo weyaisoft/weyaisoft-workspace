@@ -115,6 +115,7 @@ again with `scripts/cas.py --world demo --export packages/demo`.
 - `app/convex/`: the capsule store's Convex functions, which run the store module (`crates/capsule-store`) as wasm.
 - `capsuleer-schemas/`: the schemas, catalogue, themes and examples.
 - `packages/cas/`: CAS's capsule documents.
+- `packages/agent/`: the agent's own capsules, which every world takes in ([Agent tool](#agent-tool)).
 - `packages/blank/`: the blank world's seed; `packages/demo/`: the demo world's, [Fernhouse](#demo-fernhouse), exported from what an agent built.
 - `scripts/`: start CAS (`cas.py`, `dev_store.py`), check packages (`cas_pipeline.py`), build the runtime
   (`build_wasm.py`) and regenerate the time-zone table (`tzdata_table.py`), with their tests; `agent-tool/` is the MCP
@@ -189,9 +190,18 @@ approve the server. Start a world first, for example `scripts/cas.py --blank`.
   own settings. Screenshots and positions open the app `scripts/cas.py` started beside that store, through
   `app/shots.mjs`, and keep their PNGs and box maps in `temp/agent-shots/`.
 
+The agent's own skill and tools are capsules too (REQ-0007), in `packages/agent/`: the Agent group for the agent called
+claude, holding a Skills group with the builder skill (how to build in a world with these tools) and a Tools group with
+one script per operation above, each saying what it does and what each input means. Every world (CAS's, the blank world
+and the demo) takes it in as a seed set of its own after its other contents, with the Agent in its app root, hidden on
+every page; a store made before it existed takes it in at its next start. It is never refreshed, so what the agent
+changes in its own skill and tools is kept and can be undone from History, and `--export` leaves it out. To see it in
+CAS, open Map, search for Agent: its row is marked Hidden; zoom in for Skills and Tools, or Restore it to draw it in
+place. The agent tool doesn't run these scripts yet.
+
 `app/convex/agent-tool.test.ts` and `app/convex/agent-logic.test.ts` run the change and logic tools against the real
 store module on the blank world; `app/src/agent-sight.test.ts` runs the sight tools on a box map saved from the
-walkthrough and on the CAS image.
+walkthrough and on the CAS image; `app/convex/agent-package.test.ts` loads `packages/agent/` into each world.
 
 ## Checks
 
