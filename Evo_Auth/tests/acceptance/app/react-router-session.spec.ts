@@ -301,8 +301,10 @@ test.describe("React Router: the session, on a production build", () => {
     expect(notFound.status()).toBe(404);
     expectScriptsNonced(await notFound.text(), expectPageHeaders(notFound.headers(), "the 404"), "the 404");
 
-    // A document POST to a page with no action is React Router's 405, which runs the middleware (D6).
-    const notAllowed = await context.request.post("/", { form: { probe: "1" }, headers: { origin: RR_APP_ORIGIN }, maxRedirects: 0 });
+    // A document POST to a page with no action is React Router's 405, which runs the middleware (D6). The page is one
+    // with a path of its own: a POST to / without ?index is aimed at the root route (the layout route has no path), and
+    // the root's own error page shows it, with no provider (triage).
+    const notAllowed = await context.request.post("/users", { form: { probe: "1" }, headers: { origin: RR_APP_ORIGIN }, maxRedirects: 0 });
     expect(notAllowed.status()).toBe(405);
     expectScriptsNonced(await notAllowed.text(), expectPageHeaders(notAllowed.headers(), "the 405"), "the 405");
 
@@ -316,7 +318,7 @@ test.describe("React Router: the session, on a production build", () => {
     await page.evaluate(() => {
       const form = document.createElement("form");
       form.method = "post";
-      form.action = "/";
+      form.action = "/users";
       document.body.append(form);
       form.submit();
     });
@@ -516,7 +518,7 @@ test.describe("React Router: the session on the development server", () => {
       const notFound = await context.request.get("/nope", { maxRedirects: 0 });
       expect(notFound.status()).toBe(404);
       expectScriptsNonced(await notFound.text(), expectPageHeaders(notFound.headers(), "the 404"), "the 404");
-      const notAllowed = await context.request.post("/", { form: { probe: "1" }, headers: { origin: RR_APP_ORIGIN }, maxRedirects: 0 });
+      const notAllowed = await context.request.post("/users", { form: { probe: "1" }, headers: { origin: RR_APP_ORIGIN }, maxRedirects: 0 });
       expect(notAllowed.status()).toBe(405);
       expectPageHeaders(notAllowed.headers(), "the 405");
 
