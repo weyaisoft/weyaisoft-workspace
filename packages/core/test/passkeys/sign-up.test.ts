@@ -324,6 +324,20 @@ describe("TST-0199: a whole passkey sign-up", () => {
     expect(await bodyOf(exists)).toEqual({ error: "invalid_request", reason: "passkey_exists" });
   });
 
+  it("at verify: a malformed body is passkey_failed and counts nothing, since no ceremony was checked", async () => {
+    const { world, mail } = await signUpWorld();
+    const browser = new Browser(world);
+    await startSignUp(browser);
+    const options = await bodyOf(await post(browser, "/passkeys/sign-up/options", { code: codeOf(mail) }));
+    const credential = await registrationCredential(await newEs256Authenticator(), options);
+    const before = world.calls.length;
+    for (const body of [{ name: "Laptop" }, { name: "Laptop", credential: "not a credential" }, { name: "Laptop", credential, extra: true }]) {
+      expect(await bodyOf(await post(browser, "/passkeys/sign-up/verify", body))).toEqual({ error: "invalid_request", reason: "passkey_failed" });
+    }
+    expect(world.calls.slice(before).map((call) => call.operation)).toEqual([]);
+    expect(attemptsOf(world)).toEqual([0]);
+  });
+
   it("counts email_sign_up, email_send and email_recipient in that order, refuses at a full email_sign_up before the other two count, and records nothing at start or options", async () => {
     const { world, mail } = await signUpWorld({ rateLimits: { email_sign_up: { limit: 1, windowSeconds: 3600 } } });
     const browser = new Browser(world);
