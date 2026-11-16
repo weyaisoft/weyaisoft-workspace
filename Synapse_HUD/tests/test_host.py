@@ -1108,6 +1108,28 @@ console.log(draws);
             self.assertEqual(closes, [])
             self.assertIn("not offered now", logged[-1])
 
+    def test_a_running_scripts_key_opens_its_close_warning_as_the_overlays(self):
+        """Comparison report: a left click on a script the HUD started and still runs failed ('already starting or
+        running') where Synapse_Overlay's slot start shows the close warning. The press starts nothing and opens the
+        key's menu at Close's warning; a program's key that is open still runs its press (brought to the front)."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        t3, press = "hud.programs.t3code", self.store.get("hud.programs.t3code.press")
+        fields = {**press["fields"], "inputs": {**press["fields"]["inputs"], "program": r"C:\tools\backup.ps1"}}
+        self.store.update(press["id"], {"fields": fields}, press["revision"])
+        programs = self.hud.registry.get("program.start").states.__self__
+        programs.running[programs.identity({"program": r"C:\tools\backup.ps1"})] = 4242  # Started, still running.
+        host.scan_programs()
+        self.assertEqual(host.program_states[t3], "open")
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        window.model = host.model_for(window)
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "press", "node": t3, "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(host.model_for(window)["view"]["open"],
+                         {"node": t3, "n": host.open_count, "confirm": "hud.programs.t3code.menu.close"}, logged)
+        self.assertNotIn("pressed", logged[-1])  # Nothing was started.
+
     def test_a_toggle_over_a_named_setting_sets_its_on_and_off_values(self):
         """the owner's PC: choosing Start in the background on T3 Code's menu crashed (False is not one of background,
         front). A toggle entry with values sets the setting to its on or off value; the menu shows it on or off."""
@@ -1266,6 +1288,18 @@ press(3); const third = draws[draws.length - 1].menu || null;
 console.log(JSON.stringify([first, second, third]));
 """)
         self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
+
+    def test_an_opening_at_a_warning_shows_that_warning(self):
+        """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
+        Synapse_Overlay's left click on a running script shows the close warning."""
+        out = self._page("""
+SynapseDraw.warningOf = (menu, id) => (menu && id === "s.menu.close") ? {id} : null;
+const menus = {"s": {sections: []}};
+window.synapseHud.draw({view: {open: {node: "s", n: 1, confirm: "s.menu.close"}}, styles: {}, menus}, 11);
+const warned = draws[draws.length - 1];
+console.log(JSON.stringify([warned.menu, warned.confirm]));
+""")
+        self.assertEqual(out, ["s", "s.menu.close"])
 
     def test_a_confirm_line_acts_on_the_second_click(self):
         """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
