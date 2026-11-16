@@ -26,6 +26,16 @@
         "scripts/workspace_sync.py",
         "scripts/housekeeping.py"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "The proxy forwards and relays only the auth cookies named in its own list (packages/core/src/proxy/index.ts). A new cookie that is missing from the list works in handler tests and fails in any app that mounts the proxy, as both examples do: the pending sign-in's cookie was missed this way and three security reviews did not see it, because no test went through the proxy.",
+      "fix": "Any change that adds a cookie adds it to the proxy's list and adds a proxy test in the same change (packages/core/test/proxy/forwarding.test.ts shows both directions).",
+      "files": [
+        "packages/core/src/proxy/index.ts",
+        "packages/core/src/cookies/index.ts",
+        "packages/core/test/proxy/forwarding.test.ts"
+      ]
     }
   ]
 }
