@@ -288,13 +288,14 @@ A change and its deliveries commit together or not at all. A change made with `e
       "updatedAt": 1794571697940,
       "publicMetadata": {},
       "privateMetadata": {},
-      "email": "ada@example.com"
+      "email": "ada@example.com",
+      "username": "ada"
     }
   }
 }
 ```
 
-`<user>` is the user as the [server API](server-api.md) returns it, so it carries `privateMetadata` and the email. Send webhooks only to endpoints you trust with that. `bannedAt`, `deletedAt` and `revokedAllAt` appear only when set. A receiver keeps the row with the highest `user.updatedAt`.
+`<user>` is the user as the [server API](server-api.md) returns it, so it carries `privateMetadata` and the email. Send webhooks only to endpoints you trust with that. `bannedAt`, `deletedAt` and `revokedAllAt` appear only when set. `username` is the user's [username](email-password.md#usernames) or `null`; `verifyWebhook` reads a delivery without it, from a server before this release, as `null`. A receiver keeps the row with the highest `user.updatedAt`.
 
 Each request is a `POST` with `Content-Type: application/json` and three headers:
 

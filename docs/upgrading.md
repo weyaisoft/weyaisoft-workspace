@@ -32,6 +32,8 @@ Usernames add no table. `users` gains the optional `username` and the index `by_
 
 Choosing a username at sign-up adds no table either. `emailChallenges` gains the optional `pendingUsername`, not indexed, and the component's `completeEmailSignIn` the optional argument `usernames`, absent read as false. Both are backward compatible, so Convex needs no migration, and the standalone server's schema version stays at 9: its challenge rows are stored whole, so the field needs no column. The answers of `/email/verify` and `/email/verify-link` can carry `usernameTaken`, which an older `@evo-auth/react` ignores; it then follows the redirect and the person adds a name from the profile.
 
+Usernames for admins, apps and receivers add no table and leave the standalone server's schema version at 9. The component's `changeUsername` takes a `changer`, either the session or a user id with the acting admin, in place of its session arguments; the component and core are upgraded together, so nothing is left calling the old shape. The admin list and user answers gain `username`, which an older `AdminPanel` ignores. `AuthApiUser` and the webhook payload gain `username`: a receiver on an older `@evo-auth/core` keeps every other field, and one on this version reads a delivery without it as `null`.
+
 ## The standalone server's SQLite file
 
 The file of [the standalone server](server.md) holds its schema version, and each release reads one. `evo-auth-server migrate`, or the first `start` of a newer release, copies an older file to `<file>.pre-v<N>-<timestamp>.bak` and runs every step after its version in one transaction (see [Upgrading the server](server.md#8-upgrading)). A file a newer release wrote is refused and left unchanged.

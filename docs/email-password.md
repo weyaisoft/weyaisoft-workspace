@@ -103,6 +103,8 @@ With `usernames.enabled` on, a person can choose a username in the profile and t
 
 `GET {basePath}/me` carries `user.username`, the name or `null`. Deleting a user frees their name at once, in the same write that starts the deletion.
 
+**Admins, your server code and other systems.** An admin can clear a person's name from the [admin page](react.md#the-admin-page), behind a recent confirmation of the admin's identity, and can find people by the start of a name; an admin cannot set one ([the admin routes](server-api.md#the-admin-routes)). Your server code reads the name as `AuthApiUser`'s `username` and sets, changes or removes it with [`setUsername`](server-api.md#the-methods), which follows the rule but not the reserved list. Webhook payloads carry it, and a [shared sign-in server](hub.md#what-an-app-receives-about-a-person) sends it to apps as `preferred_username`. Turning `usernames.enabled` off keeps the names stored, and `evo-auth-server check` [warns](command-line.md) while any are held; adding a held name to `usernames.reserved` does not take it away, and `check` names it.
+
 ### Choosing one at sign-up
 
 `POST {basePath}/email/sign-up` takes an optional `"username"` beside the address and the password. `SignUp`'s password form shows it as "Username (optional)" and sends nothing for a blank field. The passkey form, and a sign-up by code or link, have no username: those people add one from the profile.
