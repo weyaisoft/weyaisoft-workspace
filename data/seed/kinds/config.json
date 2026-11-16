@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "config",
-  "description": "The service's config: the tool server's port, the web pages allowed to call it, the UTCP manual's version and the request limits (ARC-0007, REQ-0051, REQ-0052).",
+  "description": "The service's config: the tool server's port, the web pages allowed to call it, the UTCP manual's version, the request limits and how the HUD is started again after it stops unexpectedly (ARC-0007, REQ-0051, REQ-0052).",
   "order": 30,
   "owner": "synapse",
   "lifetime": null,
@@ -18,7 +18,10 @@
         "max_body",
         "max_depth",
         "request_timeout_s",
-        "request_deadline_s"
+        "request_deadline_s",
+        "restart_wait_s",
+        "restart_limit",
+        "restart_window_s"
       ],
       "properties": {
         "port": {
@@ -66,6 +69,24 @@
           "exclusiveMinimum": 0,
           "maximum": 600,
           "description": "The whole request (line, headers and body) must arrive within this many seconds of the connection, so a client that sends a byte at a time cannot hold a thread."
+        },
+        "restart_wait_s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "How long the service's watcher waits before it starts the HUD again after the HUD stopped unexpectedly (killed, or a crash), in seconds."
+        },
+        "restart_limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20,
+          "description": "How many times the watcher starts the HUD again within restart_window_s; one more unexpected stop in that time and it gives up, saying so in runtime/service.log. 0: never started again."
+        },
+        "restart_window_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "description": "The time, in seconds, over which restart_limit counts the restarts."
         }
       }
     },

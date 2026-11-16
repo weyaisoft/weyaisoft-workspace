@@ -3,7 +3,7 @@
   "parent_id": "store.config",
   "kind": "config",
   "label": "Service",
-  "description": "The tool server's port, allowed web pages, manual version and request limits.",
+  "description": "The tool server's port, allowed web pages, manual version, request limits and restart after an unexpected stop.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
@@ -14,7 +14,10 @@
     "max_body": 1000000,
     "max_depth": 64,
     "request_timeout_s": 10,
-    "request_deadline_s": 30
+    "request_deadline_s": 30,
+    "restart_wait_s": 1,
+    "restart_limit": 5,
+    "restart_window_s": 300
   },
   "settings": {},
   "permissions": []

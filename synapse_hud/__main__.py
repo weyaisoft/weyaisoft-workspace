@@ -7,7 +7,8 @@ main thread, and runs until its stop event is set.
 marked to run once at start (the Programs dock filling itself with the apps used most) run beside the window host.
 Every enabled service Synapse runs is started at start-up and stopped at a clean stop (services_run.py). The running record
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
-that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
+that cannot be taken, exits 2 with the reason in runtime/service.log (where the watcher, synapse_hud/supervisor.py,
+which starts this again after an unexpected stop, logs each restart); the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log, and the
 cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, the screens
 (synapse_hud/core/screens) log what they find and open to runtime/screens.log, the lights (synapse_hud/core/lighting)

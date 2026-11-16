@@ -1,6 +1,7 @@
 """hud_service control logic on a temporary runtime folder: mutex, state file, stop, and the tool server answering on
 the port it records. No window is ever opened."""
 import http.client
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import hud_service  # noqa: E402
-from synapse_hud import lifecycle  # noqa: E402
+from synapse_hud import lifecycle, supervisor  # noqa: E402
 
 
 class Control(unittest.TestCase):
@@ -86,6 +87,75 @@ class Control(unittest.TestCase):
         self.assertRegex(path.read_text(encoding="utf-8"), r"(?m)^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d line 29 x")
         self.assertIn("line 27 ", (self.runtime / "host.log.1").read_text(encoding="utf-8"))  # Newest old file is .1.
         self.assertNotIn("line 00 ", "".join(p.read_text(encoding="utf-8") for p in self.runtime.iterdir()))
+
+
+class _Hud:
+    """A HUD process as the watcher sees it: it comes up (writes its running record) and is killed before the watcher
+    looks (the record is left behind), or with early, exits once the watcher has seen it up; on_exit is called first
+    (a stop asked while it ran)."""
+
+    def __init__(self, runtime, code, early=False, on_exit=None):
+        self.runtime, self.code, self.early, self.on_exit = runtime, code, early, on_exit
+        lifecycle.write_state(self.runtime, state="running")
+
+    def wait(self, timeout=None):
+        if self.early:
+            self.early = False
+            raise subprocess.TimeoutExpired("hud", timeout)
+        if self.on_exit:
+            self.on_exit()
+        return self.code
+
+
+class Watcher(unittest.TestCase):
+    """synapse_hud/supervisor.py: the HUD started again after an unexpected stop (item 8 of
+    docs/evidence/overlay-better/README.md), never after a clean one, and not forever. No process is started."""
+
+    def setUp(self):
+        self._dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._dir.cleanup)
+        self.runtime, self.lines, self.started = Path(self._dir.name), [], []
+
+    def run_watch(self, codes, values, **hud):
+        def start(command):
+            self.started.append(command)
+            return _Hud(self.runtime, codes[min(len(self.started), len(codes)) - 1], **hud)
+        return supervisor.watch(self.runtime, port=0, windows=False, start=start, values=values, log=self.lines.append)
+
+    def test_an_unexpected_exit_starts_the_hud_again_after_the_config_records_wait(self):
+        from synapse_hud.core.store import Store
+        store = Store(self.runtime / "hud.db", assets=self.runtime / "assets")
+        store.load_seed()
+        config = store.get("config.service")
+        self.assertEqual({k: config["fields"][k] for k in ("restart_wait_s", "restart_limit", "restart_window_s")},
+                         {"restart_wait_s": 1, "restart_limit": 5, "restart_window_s": 300})  # The shipped values.
+        store.update("config.service", {"fields": {**config["fields"], "restart_wait_s": 0.25}}, config["revision"])
+        store.close()
+        self.assertEqual(self.run_watch([3221225477, 0], supervisor.restart_values, early=True), 0)  # A native fault.
+        self.assertEqual(len(self.started), 2)
+        self.assertIn("--no-windows", self.started[0])
+        self.assertIn("the HUD stopped unexpectedly (exit code 3221225477); starting it again in 0.25 s "
+                      "(restart 1 of 5 within 300 s)", self.lines[0])
+        self.assertIn("running again", self.lines[1])
+        self.assertIn("stopped cleanly", self.lines[-1])
+        self.assertFalse(lifecycle.watched(self.runtime))
+
+    def test_a_clean_stop_or_a_stop_asked_stays_stopped(self):
+        self.assertEqual(self.run_watch([0], lambda runtime: self.fail("values are read only to restart")), 0)
+        self.assertEqual(len(self.started), 1)
+        self.assertIn("stopped cleanly; not starting it again", self.lines[-1])
+        self.started.clear()  # A stop asked, then the HUD dies on its way down: still not started again.
+        self.assertEqual(self.run_watch([1], lambda runtime: (0, 5, 300),
+                                        on_exit=lambda: self.assertTrue(lifecycle.request_stop(self.runtime))), 0)
+        self.assertEqual(len(self.started), 1)
+        self.assertIn("after a stop was asked; not starting it again", self.lines[-1])
+
+    def test_a_hud_that_keeps_dying_is_given_up_on_and_the_log_says_so(self):
+        self.assertEqual(self.run_watch([1], lambda runtime: (0, 2, 300)), 1)
+        self.assertEqual(len(self.started), 3)  # The first start and two restarts.
+        self.assertIn("after 2 restarts within 300 s; giving up (restart_limit 2)", self.lines[-1])
+        self.assertFalse(lifecycle.watched(self.runtime))
+        self.assertIsNone(lifecycle.read_state(self.runtime))
 
 
 if __name__ == "__main__":
