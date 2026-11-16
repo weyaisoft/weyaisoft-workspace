@@ -102,7 +102,9 @@ export type EmailRefusalReason =
   | "password_too_long"
   | "password_breached"
   | "email_taken"
-  | "no_email_account";
+  | "no_email_account"
+  | "username_invalid"
+  | "username_reserved";
 
 /** One email route's request, once the context is checked. */
 export interface EmailRun {
@@ -224,19 +226,30 @@ async function signInWith(run: EmailRun, request: Request, proof: EmailProof, su
     kind: "email_sign_in",
     proof,
     signUp: run.c.config.emailAuth.signUp,
+    usernames: run.c.config.usernames.enabled,
     accountSubject: subject,
     userAgent: boundUserAgent(request.headers.get("user-agent")),
     replaced: verified.sessionId === null ? null : { sessionId: verified.sessionId, candidates: verified.candidates },
   });
+  // A password sign-up whose chosen name was taken at completion (review 18 section 5, section 12 point 7; ARC-0137):
+  // only someone who has just proved the mailbox gets this member, in either answer shape.
+  const taken = result.kind === "issued" || result.kind === "pending" ? result.usernameTaken === true : false;
   switch (result.kind) {
     case "issued":
       run.c.logger("email.signed_in");
-      return success({ accessToken: result.accessToken, expiresAt: result.expiresAt }, [...result.setCookie, run.cookies.clearEmail()]);
+      return success(
+        { accessToken: result.accessToken, expiresAt: result.expiresAt, ...(taken ? { usernameTaken: true } : {}) },
+        [...result.setCookie, run.cookies.clearEmail()],
+      );
     case "pending":
       // A second step applies (ARC-0117): the code or link is used up, and the answer carries the step, built as the GET
-      // builds it, with the pending cookie and no token.
+      // builds it, with the pending cookie and no token. A taken name rides inside the step, which the page keeps in its
+      // step handoff until the step is passed (ARC-0137).
       run.c.logger("email.second_factor");
-      return success({ secondFactor: pendingAnswer(result.pending) }, [...result.setCookie, run.cookies.clearEmail()]);
+      return success(
+        { secondFactor: { ...pendingAnswer(result.pending), ...(taken ? { usernameTaken: true } : {}) } },
+        [...result.setCookie, run.cookies.clearEmail()],
+      );
     case "refused":
       return result.reason === "other_browser" ? refuseFor(run, "email_other_browser") : codeRefused(run, "challenge_refused");
     case "transient":

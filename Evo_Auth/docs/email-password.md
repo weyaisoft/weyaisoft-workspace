@@ -70,7 +70,7 @@ Hashing runs in the HTTP action or the server's handler and never in a storage o
 
 ## Signing up
 
-With `emailAuth.password` and `emailAuth.signUp` on, `POST {basePath}/email/sign-up` takes `{ "email", "password" }`. It checks the address, the buckets and the password rules, hashes the password, and records a challenge that holds the hash. The answer is `200 { "sent": true }` and a cookie that names the browser. Nothing exists yet. The person types the emailed code at `POST {basePath}/email/verify`, or opens the link while `emailAuth.link` is on, and only then are the user, their email account and their password made and the browser signed in.
+With `emailAuth.password` and `emailAuth.signUp` on, `POST {basePath}/email/sign-up` takes `{ "email", "password" }`, and with [usernames](#usernames) on an optional `"username"` too (see [Choosing one at sign-up](#choosing-one-at-sign-up)). It checks the address, the buckets and the password rules, hashes the password, and records a challenge that holds the hash. The answer is `200 { "sent": true }` and a cookie that names the browser. Nothing exists yet. The person types the emailed code at `POST {basePath}/email/verify`, or opens the link while `emailAuth.link` is on, and only then are the user, their email account and their password made and the browser signed in.
 
 The route is mounted only while both settings are on. It hashes the password for every address before it inserts anything, so an address with an account takes as long as one without. For an address that already has an account the code is not sent: the person gets the `existing_account_notice` message instead, and the answer is the same. The `sign_up` message always carries a code, and a link only while `emailAuth.link` is on.
 
@@ -86,7 +86,7 @@ With `usernames.enabled` on, a person can choose a username in the profile and t
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `usernames.enabled` | `false` | Adds `POST {basePath}/username/sign-in` and `POST {basePath}/account/username`, `publicConfig.usernames` and the card's "Email or username" field. |
+| `usernames.enabled` | `false` | Adds `POST {basePath}/username/sign-in` and `POST {basePath}/account/username`, `publicConfig.usernames`, the sign-in card's "Email or username" field, and the sign-up card's "Username (optional)". |
 | `usernames.reserved` | `[]` | Up to 200 more names nobody may choose, each following the rule below. |
 
 **The rule.** 3 to 30 characters of `a` to `z`, `0` to `9`, `.`, `_` and `-`, starting and ending with a letter or a digit, with no two of `.`, `_` and `-` side by side, and not all digits. So a username never holds `@`, and a value with `@` is always an address. ASCII capitals are read as lower case and nothing else is changed: the server trims nothing, and `SignIn` trims what was typed before it checks. A name is reserved when, lower-cased and with its dots, dashes and underscores removed, it matches a built-in name (`admin`, `support`, `login`, `settings` and others) or one in `usernames.reserved` treated the same way.
@@ -102,6 +102,17 @@ With `usernames.enabled` on, a person can choose a username in the profile and t
 - Every request with a well-formed body counts in the `username_change` bucket: 10 for each user a day.
 
 `GET {basePath}/me` carries `user.username`, the name or `null`. Deleting a user frees their name at once, in the same write that starts the deletion.
+
+### Choosing one at sign-up
+
+`POST {basePath}/email/sign-up` takes an optional `"username"` beside the address and the password. `SignUp`'s password form shows it as "Username (optional)" and sends nothing for a blank field. The passkey form, and a sign-up by code or link, have no username: those people add one from the profile.
+
+- The checks run in this order: the body, the address, the username's rule (reason `username_invalid`) and the reserved list (reason `username_reserved`), then the buckets, the password rules and the hash. The two username refusals depend only on what was typed, so they come before anything is counted.
+- While `usernames.enabled` is off, a body that carries `"username"` is refused with `400 invalid_request`, and nothing is written.
+- The challenge holds the lower-cased name until the code is typed or the link is opened. **No answer before then says whether a name is taken.** A taken name and a free one get the same `200 { "sent": true }`, the same storage calls, the same work and the same email: the route never looks the name up.
+- At completion, `POST {basePath}/email/verify` or `POST {basePath}/email/verify-link`, one storage operation makes the user and sets the name if nobody holds it. If somebody does, the account is made without it, the person is signed in all the same, and the answer carries `"usernameTaken": true`: beside `accessToken` and `expiresAt`, or inside `secondFactor` when a second step comes first. Only someone who has just proved the mailbox sees it. Two people completing with one name at the same moment end with one holder, and the other is told.
+- On `usernameTaken`, `SignUp`'s code step, `SignIn`'s link page and the second step show "Choose another username" before following the redirect. Save sends `POST {basePath}/account/username`, which needs no confirmation for a first name; Skip goes on with no name. The flag lives in the page only, so a reload during a second step loses it, and the person can add a name from the profile.
+- If usernames are turned off between the start and the completion, the pending name is dropped.
 
 **What a username does not hide.** Usernames are public: anyone willing to make an account can learn which names are taken, so nothing may rely on a name being hard to find out. And anyone who knows a username can switch that person's password off by failing it 100 times (see [Throttling](#throttling-and-turning-a-password-off)), at most 10 tries every 15 minutes, until the person resets it by email. They can no longer hold up sign-in by the address while doing it, since the address and the name each have their own account bucket.
 
@@ -151,7 +162,7 @@ All are `POST` under `{basePath}/email`, with everything in the JSON body.
 | `/sign-up` | `emailAuth.password` and `emailAuth.signUp` are both on |
 | `/add`, `/add/verify`, `/reverify/code`, `/reverify/verify` | any of `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is on |
 
-With `usernames.enabled` on, `POST {basePath}/username/sign-in` and `POST {basePath}/account/username` are mounted too (see [Usernames](#usernames)).
+With `usernames.enabled` on, `POST {basePath}/username/sign-in` and `POST {basePath}/account/username` are mounted too, and `/sign-up` takes an optional `username` whose completion can answer `usernameTaken` (see [Usernames](#usernames)).
 
 `/add` and its three neighbours hash nothing, so they run without the pepper while only a code or a link is on. The code, link and `/verify` routes are in [Email](email.md#signing-in-by-code-or-link).
 

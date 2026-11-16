@@ -1319,6 +1319,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           };
           signUp: boolean;
           userAgent: string;
+          usernames?: boolean;
         },
         any,
         Name
@@ -7093,6 +7094,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                 binding: string;
                 emailLower: string;
                 pendingPasswordHash: string;
+                pendingUsername?: string;
                 purpose: "sign_up";
               };
           settings: {

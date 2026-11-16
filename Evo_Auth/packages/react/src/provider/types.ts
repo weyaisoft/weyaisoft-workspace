@@ -208,7 +208,8 @@ export interface AuthContextValue {
   setActiveOrganization(organizationId: string | null): Promise<SetActiveOutcome>;
   /**
    * The current access token, or null when signed out. It waits for a refresh in flight when the token is within
-   * 30 seconds of expiry, and never rejects for a transient failure while a valid token is held.
+   * 30 seconds of expiry, and never rejects for a transient failure while a valid token is held. Signed out, force
+   * refreshes only when a sign-in finished on this page without a page load (uat names a new session).
    */
   getToken(options?: GetTokenOptions): Promise<string | null>;
   /** POST {basePath}/signout, then navigate to afterSignOutUrl. Rejects, changing nothing, if the server did not answer 200. */
