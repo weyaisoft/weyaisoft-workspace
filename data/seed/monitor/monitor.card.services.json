@@ -19,7 +19,8 @@
         "field": "state",
         "in": [
           "ok",
-          "answers"
+          "answers",
+          "running"
         ]
       }
     },

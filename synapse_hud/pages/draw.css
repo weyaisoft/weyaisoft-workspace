@@ -141,6 +141,28 @@
 .fld::placeholder { color: var(--t-muted); }
 .fld:focus-visible { outline: var(--d-focus) solid var(--t-accent); outline-offset: var(--d-hair); }
 
+/* The service list (the Services panel): Synapse_Overlay's menu panel width, one line per service, its status in
+   the colour of its state's look, its controls as small icon buttons on the line. Scrolls inside a panel that holds
+   more than its maximum height. */
+.svl { --k-fg: var(--t-muted); display: flex; flex-direction: column; gap: var(--sl-gap); width: var(--sl-width); max-width: 100%; }
+.dock[data-sized] .svl { width: auto; }
+.dock > .row:has(> .svl) { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.svl .sl-head { padding: var(--m-head-pad); color: var(--t-muted); font-size: var(--m-head-text); }
+.svl .sl-notice { margin: 0; padding: var(--sl-notice-pad); border-radius: calc(var(--t-radius) * var(--sl-line-radius));
+  background: var(--sl-notice-fill); color: var(--t-ink); font-size: var(--sl-status-text); }
+.svl .sl-empty { margin: 0; padding: var(--sl-line-pad); color: var(--t-muted); font-size: var(--sl-name-text); }
+.sl-line { display: flex; align-items: center; gap: var(--sl-line-gap); padding: var(--sl-line-pad);
+  border-radius: calc(var(--t-radius) * var(--sl-line-radius)); }
+.sl-line:hover { background: var(--t-soft); }
+.sl-txt { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.sl-name { color: var(--t-ink); font-size: var(--sl-name-text); font-weight: var(--sl-name-weight); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.sl-status { color: var(--k-fg); font-size: var(--sl-status-text); overflow-wrap: anywhere; }
+.sl-acts { display: inline-flex; flex: none; gap: var(--sl-act-gap); }
+.sl-acts .ib:has(.sl-word) { width: auto; }
+.sl-acts .sl-word { font-size: var(--sl-status-text); padding: 0 var(--m-chip-pad); }
+
 /* Content elements: one column inside a dock */
 .content { --k-fg: var(--t-ink); width: var(--c-width); padding: 0 calc(var(--c-pad) - var(--d-pad)); color: var(--k-fg, var(--t-ink)); }
 .row > .content:first-child { padding-top: calc(var(--c-pad) - var(--d-pad)); }
@@ -149,7 +171,7 @@
 .c-heading { display: flex; align-items: center; gap: var(--c-heading-gap); margin: 0;
   font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head); text-wrap: balance; }
 .c-heading .ic { color: var(--t-accent-fg); font-size: var(--c-heading-icon); }
-.c-text { margin: 0; font-size: var(--c-text); line-height: var(--c-leading); text-wrap: pretty; }
+.c-text { margin: 0; font-size: var(--c-text); line-height: var(--c-leading); text-wrap: pretty; overflow-wrap: anywhere; }
 .c-list { margin: 0; padding-left: var(--c-list-indent); font-size: var(--c-text); line-height: var(--c-leading); }
 .c-list li + li { margin-top: var(--c-list-gap); }
 .c-list li::marker { color: var(--t-muted); font-variant-numeric: tabular-nums; }

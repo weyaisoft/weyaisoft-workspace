@@ -248,6 +248,11 @@ class Sampling(unittest.TestCase):
             clock[0] = 6.0
             s.step()
             self.assertEqual(len(calls), len(readers.READERS))
+            calls.clear()
+            s.due("synapse.services")  # A service's state changed in the runner: only its source is read now.
+            clock[0] = 7.0
+            s.step()
+            self.assertEqual(calls, ["synapse.services"])
         self.assertTrue(changes)
 
 

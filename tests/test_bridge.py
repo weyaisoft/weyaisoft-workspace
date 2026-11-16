@@ -22,14 +22,17 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import psutil
+
 from synapse_hud.core.answers import Answers
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import Permissions
+from synapse_hud.core import programs
 from synapse_hud.core.programs import System
 from synapse_hud.core.services import Services
 from synapse_hud.core.store import Store, StoreError
-from synapse_hud.service import tokens
+from synapse_hud.service import providers, tokens
 from synapse_hud.service.providers import Providers, run_hidden
 from synapse_hud.service.server import ToolServer
 from synapse_hud.service.tools import Tools
@@ -353,6 +356,22 @@ class BridgeTests(unittest.TestCase):
         self.assertIn(f"ask {herdr_ask} from agent in_herdr.", prompts[0][3])
         self.assertEqual([c["argv"] for c in sends], [["thread", "send", "thread-test-1", "-"]])
         self.assertIn(f"ask {t3_ask} from agent in_t3.", sends[0]["stdin"])
+
+    def test_a_timed_out_host_command_ends_only_the_processes_it_started(self):
+        # Review L9: the timeout ended its tree with taskkill /T, which follows parent pids alone; programs.py's walk now.
+        child = ("import subprocess,sys,time;subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'],"
+                 "creationflags=0x08000000);time.sleep(60)")
+        seen = []
+
+        def walk(pid, force, wait_s):
+            seen.extend(programs.own_tree([pid]))
+            return programs.end_tree(pid, force, wait_s)
+        with mock.patch.object(providers, "end_tree", side_effect=walk):
+            self.assertEqual(run_hidden([sys.executable, "-c", child], "", 3)[0], providers.TIMED_OUT)
+        self.addCleanup(lambda: [p.kill() for p in seen if p.is_running()])
+        self.assertGreaterEqual(len(seen), 2)  # The command and the process it started.
+        _, alive = psutil.wait_procs(seen, timeout=5)
+        self.assertEqual(alive, [])
 
     def test_host_commands_never_get_the_token(self):
         probe = [sys.executable, "-c", "import os, sys; sys.stdout.write(repr(sorted(k for k in os.environ "

@@ -1,0 +1,63 @@
+{
+  "id": "hud.services.list",
+  "parent_id": "hud.services",
+  "kind": "service_list",
+  "label": "Services",
+  "description": "One line per service record: its state, and Enable, or Disable and Restart, for one Synapse runs.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "heading": "Services",
+    "empty": "No services yet. Add one in Settings, Services.",
+    "not_run": "Not run by Synapse",
+    "status_max": 160,
+    "words": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "stopped": "stopped",
+      "starting": "starting",
+      "running": "running",
+      "failed": "failed",
+      "elsewhere": "running (not started by Synapse)",
+      "stopping": "stopping",
+      "pid": " (pid {pid})",
+      "reason": ": {reason}",
+      "no_stop_tool": ": to disable it, first stop it where it runs (it has no stop tool)",
+      "refused": "Not done: {reason}",
+      "changed": "the list changed; try again",
+      "not_offered": "{name}: {act} is not offered now",
+      "how_tool": "with its stop tool {tool}",
+      "how_tree": "by ending the process tree it started, pid {pid}",
+      "how_none": "it is not running",
+      "ask_title": "Synapse asks for your approval",
+      "ask_disable": "Disable {name}: Synapse stops it ({how}) and no longer starts it when Synapse starts.",
+      "ask_restart": "Restart {name}: Synapse stops it ({how}), waits for it to end, then starts {program} again.",
+      "no_service": "there is no service {id}",
+      "no_run": "{name} no longer says how to run it",
+      "already": "{name} is already {doing}"
+    },
+    "acts": [
+      {
+        "id": "enable",
+        "label": "Enable",
+        "icon": "icon.enable",
+        "behaviour": "hud.services.list.enable"
+      },
+      {
+        "id": "disable",
+        "label": "Disable",
+        "icon": "icon.disable",
+        "behaviour": "hud.services.list.disable"
+      },
+      {
+        "id": "restart",
+        "label": "Restart",
+        "icon": "icon.restart",
+        "behaviour": "hud.services.list.restart"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

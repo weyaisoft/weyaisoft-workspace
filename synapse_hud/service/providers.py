@@ -36,8 +36,8 @@ import re
 import subprocess
 import threading
 import time
-from pathlib import Path
 
+from ..core.programs import end_tree
 from . import tokens
 
 STORE = "store.principals"
@@ -84,22 +84,13 @@ def run_hidden(argv, stdin, timeout):
     try:
         out, err = proc.communicate((stdin or "").encode("utf-8"), timeout=timeout)
     except subprocess.TimeoutExpired:
-        _end_tree(proc.pid)
+        end_tree(proc.pid, True, 5)  # Only processes it started (programs.py's walk), never taskkill /T.
         try:
             proc.communicate(timeout=5)
         except subprocess.TimeoutExpired:
             proc.kill()
         return TIMED_OUT, "", ""
     return proc.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
-
-
-def _end_tree(pid):
-    taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "taskkill.exe"
-    try:
-        subprocess.run([str(taskkill), "/PID", str(pid), "/T", "/F"], stdin=subprocess.DEVNULL,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, creationflags=HIDDEN)
-    except (OSError, subprocess.TimeoutExpired):
-        pass
 
 
 def _clip(text):

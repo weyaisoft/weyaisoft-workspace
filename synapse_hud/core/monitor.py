@@ -251,6 +251,17 @@ class Sampler:
         if changed:
             self.wake.set()
 
+    def due(self, reader):
+        """The sources a reader feeds are read again now, not at their next refresh (the services runner's state
+        changed, so the Services tab shows what the Services panel shows)."""
+        ids = {s["id"] for s in self.sources() if s["fields"].get("reader") == reader}
+        with self.lock:
+            for source_id in ids:
+                self.read_at.pop(source_id, None)
+            on = self.active
+        if on and ids:
+            self.wake.set()
+
     def snapshot(self):
         with self.lock:
             return {k: dict(v) for k, v in self.values.items()}

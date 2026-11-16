@@ -3,7 +3,7 @@
   "parent_id": "store.kinds",
   "kind": "kind",
   "label": "service",
-  "description": "A service whose UTCP manual the tool.run capability calls: its name, manual URL (this machine only) and the token it needs, by secret name.",
+  "description": "A service: its name, manual URL (this machine only) and the token it needs, by secret name, which the tool.run capability calls; and, when it says how to run it, the program Synapse starts hidden, whether it is enabled (started whenever Synapse starts) and the tool that stops it.",
   "order": 29,
   "owner": "synapse",
   "lifetime": null,
@@ -51,11 +51,93 @@
             }
           ],
           "description": "The secret holding the token, used by name; null: none."
+        },
+        "run_exe": {
+          "type": "string",
+          "maxLength": 260,
+          "pattern": "^[A-Za-z]:\\\\[^\\u0000-\\u001f\"*<>?|]*\\.[Ee][Xx][Ee]$",
+          "description": "The program Synapse runs for it: a full path to an .exe on a drive of this machine. Absent: Synapse does not run it."
+        },
+        "run_args": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "description": "Its arguments, one per item."
+        },
+        "run_cwd": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 260,
+              "pattern": "^[A-Za-z]:\\\\[^\\u0000-\\u001f\"*<>?|]*$"
+            }
+          ],
+          "description": "The folder it starts in; null: the program's own folder."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Started whenever Synapse starts. Set by the Services panel's Enable and an approved Disable."
+        },
+        "stop_tool": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$"
+            }
+          ],
+          "description": "The tool in its manual that stops it; null: Synapse ends the process tree it started."
         }
       }
     },
-    "declares_settings": {},
-    "default_settings": {},
+    "declares_settings": {
+      "service_run": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start_wait_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 600,
+            "description": "A started service not answering by then is failed (its process is kept)."
+          },
+          "stop_wait_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "How long a stop waits before the process tree Synapse started is ended forcibly."
+          },
+          "poll_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 300,
+            "description": "How often a service Synapse holds no process for is checked for an answer."
+          },
+          "connect_s": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 10,
+            "description": "How long one answer check waits for its manual's host and port."
+          }
+        }
+      }
+    },
+    "default_settings": {
+      "service_run": {
+        "start_wait_s": 60,
+        "stop_wait_s": 10,
+        "poll_s": 5,
+        "connect_s": 0.5
+      }
+    },
     "sits_under": [
       "store"
     ],

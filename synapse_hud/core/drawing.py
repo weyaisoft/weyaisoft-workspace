@@ -113,6 +113,7 @@ def model(store, root_id, view=None, theme=None):
         f = n["fields"]
         icons.add(f.get("icon"))
         icons.update((s or {}).get("icon") for s in (f.get("states") or {}).values())
+        icons.update((a or {}).get("icon") for a in (f.get("acts") or []))  # A service list's controls.
     for m in menus.values():
         icons.update(e.get("icon") for s in m["sections"] for e in s["entries"])
     for style in out_styles.values():

@@ -33,6 +33,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | provider | - | - | - | describe, find, act, create, move, delete | - |
 | render | - | - | - | describe, find, act, create, move, delete, render, render_label, render_comment | - |
 | service | - | - | - | describe, find, create, delete | - |
+| service_list | - | - | - | describe, find, act | service.disable, service.enable, service.restart |
 | setting | - | - | - | describe, find | - |
 | setting_group | - | - | - | describe, find | - |
 | settings_view | - | - | - | describe, find | - |

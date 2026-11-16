@@ -237,6 +237,36 @@
     return control(ctx, n, i);
   }
 
+  // ---- the service list (the Services panel): one line per service, from the window host's lines (view values)
+
+  function serviceList(ctx, n) {
+    var f = n.fields, v = ctx.view.values[n.id] || {}, lines = v.lines || [];
+    var c = el("div", "svl"); c.setAttribute("role", "group"); c.setAttribute("aria-label", f.heading);
+    if (v.notice) { var nt = el("p", "sl-notice", v.notice); nt.setAttribute("role", "alert"); c.appendChild(nt); }
+    if (f.heading) c.appendChild(el("div", "sl-head", f.heading));
+    if (!lines.length) { c.appendChild(el("p", "sl-empty", f.empty)); return c; }
+    lines.forEach(function (ln, i) {
+      var row = el("div", "sl-line"); row.dataset.row = i; row.dataset.state = ln.state;
+      look(ctx, row, "service_list", ln.state);
+      var txt = el("div", "sl-txt");
+      txt.appendChild(el("span", "sl-name", ln.label));
+      txt.appendChild(el("span", "sl-status", ln.status));
+      row.appendChild(txt);
+      var acts = el("span", "sl-acts");
+      (ln.acts || []).forEach(function (a) {
+        var tip = a.label + " " + ln.label;
+        var b = el("button", "ib"); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
+        b.dataset.act = a.id; b.dataset.row = i; b.dataset.label = ln.label;
+        var ic = icon(ctx, a.icon);
+        if (ic) b.appendChild(ic); else b.appendChild(el("span", "sl-word", a.label));
+        acts.appendChild(b);
+      });
+      row.appendChild(acts);
+      c.appendChild(row);
+    });
+    return c;
+  }
+
   // ---- marks (positions relative to the dock)
 
   function mark(ctx, n, cls) {
@@ -428,6 +458,18 @@
     // larger room and scrolls, so it is never cut off and the dock never moves for it (seen with the theme picker
     // on a 760 px work area). A render has no frame and draws the menu whole.
     var roomBelow = c.height - edge - below, roomAbove = dk.top - c.top - gap - edge;
+    // A tall dock's own menu (its title bar's ...: the Services panel's) that fits neither below nor above opens
+    // under its title bar, over the dock, as Synapse_Overlay's panel menu does, rather than squeezed beside it.
+    var bar = anchor === ctx.container.firstChild && anchor.querySelector(".tbar");
+    var under = bar ? bar.getBoundingClientRect().bottom - c.top + gap : null;
+    if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove && under !== null
+        && c.height - edge - under > Math.max(roomBelow, roomAbove)) {
+      var roomUnder = c.height - edge - under;
+      if (h > roomUnder) { box.style.setProperty("max-height", Math.floor(roomUnder) + "px"); box.classList.add("scroll"); }
+      box.style.setProperty("left", Math.max(edge, Math.min(left, c.width - box.offsetWidth - edge)) + "px");
+      box.style.setProperty("top", under + "px");
+      return;
+    }
     if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove) {
       up = roomAbove > roomBelow;
       box.style.setProperty("max-height", Math.max(0, Math.floor(up ? roomAbove : roomBelow)) + "px");
@@ -810,7 +852,7 @@
   }
 
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
-                toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput,
+                toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
                 settings: settings, monitor: monitor};
 

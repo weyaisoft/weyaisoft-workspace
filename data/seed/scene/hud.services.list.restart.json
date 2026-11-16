@@ -1,0 +1,20 @@
+{
+  "id": "hud.services.list.restart",
+  "parent_id": "hud.services.list",
+  "kind": "behaviour",
+  "label": "Restart",
+  "description": "After the owner's Approve: the service picked stops, then starts again.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "service.restart",
+    "inputs": {
+      "service": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

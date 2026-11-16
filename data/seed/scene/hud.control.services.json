@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Services",
-  "description": "Shows the services Synapse runs and lets you start or stop them.",
+  "description": "Opens or shuts the Services panel: each service's state, with Enable, Disable and Restart.",
   "order": 4,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.services.press",
-    "does": "Not built yet: shows the services Synapse runs and lets you start or stop them."
+    "does": "Opens or shuts the Services panel: each service's state, with Enable, Disable and Restart."
   },
   "settings": {},
   "permissions": []

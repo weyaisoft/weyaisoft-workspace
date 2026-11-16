@@ -1,0 +1,82 @@
+{
+  "id": "style.service_list",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Services list look",
+  "description": "How the Services panel's list is drawn: Synapse_Overlay's panel width, each line's name, status and controls, with a colour per state.",
+  "order": 7,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "service_list"
+    ],
+    "vars": {
+      "sl-width": {
+        "px": 420
+      },
+      "sl-gap": {
+        "px": 2
+      },
+      "sl-line-pad": "6px 8px",
+      "sl-line-gap": {
+        "px": 10
+      },
+      "sl-line-radius": 0.5,
+      "sl-name-text": {
+        "px": 12.5
+      },
+      "sl-name-weight": 600,
+      "sl-status-text": {
+        "px": 11.5
+      },
+      "sl-act-gap": {
+        "px": 2
+      },
+      "sl-notice-pad": "6px 8px",
+      "sl-notice-fill": {
+        "mix": [
+          "alert",
+          14
+        ]
+      }
+    },
+    "looks": {
+      "stopped": {
+        "fg": {
+          "token": "muted"
+        }
+      },
+      "starting": {
+        "fg": {
+          "token": "warn_fg"
+        }
+      },
+      "running": {
+        "fg": {
+          "token": "ok_fg"
+        }
+      },
+      "elsewhere": {
+        "fg": {
+          "token": "ok_fg"
+        }
+      },
+      "failed": {
+        "fg": {
+          "token": "alert_fg"
+        }
+      },
+      "not_run": {
+        "fg": {
+          "token": "muted"
+        }
+      }
+    },
+    "options": {
+      "fallback_look": "stopped"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

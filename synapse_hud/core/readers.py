@@ -10,7 +10,9 @@ This PC: CPU, RAM, uptime and fixed drives from psutil; each graphics card's nam
 its use from Windows' GPU Adapter Memory counters (PDH), matched by adapter LUID; the integrated GPU is the UMA adapter
 (DXGI's non-local memory group has no budget). Nothing makes a device on any GPU: only counters are read.
 Synapse: its own agents (principal records of the types the options name, each live, revoked or waiting on the owner by
-its asks) and services (each service record's manual URL answering on its own loopback port, after Synapse's own row).
+its asks) and services, after Synapse's own row: a service Synapse runs (its record says how, run_exe) has the state
+the Services panel shows, from the same runner (services_run.Runner.health); any other answers on its manual URL's
+loopback port or is down.
 """
 from __future__ import annotations
 
@@ -340,9 +342,12 @@ def connects(host, port, timeout=CONNECT_S):
 
 
 def synapse_services(ctx, options):
-    """Synapse's own row (the option's self name, up since Synapse started), then each service record: answers when its
-    manual URL's loopback port takes a connection, else down (sources.py: a row with no status source shows whether
-    it answers). up counts the rows that answer."""
+    """Synapse's own row (the option's self name, up since Synapse started), then each service record. One Synapse
+    runs (run_exe, with the runner in the context) takes the runner's state, as the Services panel does: running,
+    starting, stopping, stopped or failed, with enabled or disabled, its pid and its reason as the detail; one that
+    answers while Synapse holds no process for it answers. Any other answers when its manual URL's loopback port
+    takes a connection, else down (sources.py: a row with no status source shows whether it answers). up counts the
+    rows that answer or run."""
     items = []
     own = options.get("self")
     if own:
@@ -353,6 +358,18 @@ def synapse_services(ctx, options):
         return None, f"the services could not be read ({type(e).__name__})"
     for rec in sorted(records, key=lambda r: (r.get("order", 0), r["fields"].get("name", ""))):
         name = rec["fields"].get("name") or rec["id"]
+        if ctx.runner is not None and rec["fields"].get("run_exe"):
+            h = ctx.runner.health(rec["id"])
+            words = ["enabled" if rec["fields"].get("enabled") is True else "disabled"]
+            words += [f"pid {h['pid']}"] if h["pid"] is not None else []
+            words += [one_line(h["reason"], 200)] if h["reason"] else []
+            if h["shown"] == "elsewhere":
+                items.append({"name": name, "state": "answers", "up": True,
+                              "detail": ", ".join(words + ["not started by Synapse"])})
+            else:
+                items.append({"name": name, "state": h["shown"], "detail": ", ".join(words),
+                              "up": h["shown"] == "running"})
+            continue
         try:
             parts = urlsplit(rec["fields"].get("manual_url") or "")
             port = parts.port or (443 if parts.scheme == "https" else 80)
@@ -382,10 +399,12 @@ READERS = {
 
 class Context:
     """What the readers read with: the store, the permissions (pending asks), when Synapse started, the clock, the
-    environment and the connect check (tests give stand-ins for the clock and connect only)."""
+    environment, the connect check (tests give stand-ins for the clock and connect only) and the services runner
+    (services_run.Runner, or None): the state of each service Synapse runs."""
 
-    def __init__(self, store, permissions=None, started=None, now=time.time, environ=None, connect=connects):
-        self.store, self.permissions, self.now, self.connect = store, permissions, now, connect
+    def __init__(self, store, permissions=None, started=None, now=time.time, environ=None, connect=connects,
+                 runner=None):
+        self.store, self.permissions, self.now, self.connect, self.runner = store, permissions, now, connect, runner
         self.environ = os.environ if environ is None else environ
         if started is None:
             try:

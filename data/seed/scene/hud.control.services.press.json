@@ -2,16 +2,16 @@
   "id": "hud.control.services.press",
   "parent_id": "hud.control.services",
   "kind": "behaviour",
-  "label": "Services (not built yet)",
-  "description": "Says that Services is not built yet.",
+  "label": "Services",
+  "description": "Opens the Services panel, or shuts it when it is open.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "Services",
-      "message": "Services is not built yet."
+      "target": "hud.services",
+      "mode": "toggle"
     }
   },
   "settings": {},
