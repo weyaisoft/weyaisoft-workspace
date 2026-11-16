@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.tests.showcase.machine",
+  "type": {
+    "id": "test",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.tests.showcase.machine.title",
+    "help_key": "cas.tests.showcase.machine.help",
+    "intent": "Check the machine showcase's status line shows the machine's state.",
+    "description": "The state program reads the machine's state variable: bound to one active state in each region, its status line reads Machine state: and both dotted paths."
+  },
+  "test": {
+    "target": {
+      "capsule": "cas.pages.showcase.machine.state",
+      "revision": 1
+    },
+    "mode": "isolated",
+    "inputs": {},
+    "bindings": [
+      {
+        "capsule": "cas.pages.showcase.machine.state.fields",
+        "port": "state",
+        "value": "working.task.review, working.lamp.dim"
+      }
+    ],
+    "triggers": [],
+    "expect": {
+      "outputs": {
+        "status": "Machine state: working.task.review, working.lamp.dim"
+      }
+    },
+    "effects": {
+      "mode": "stub",
+      "responses": []
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "claude"
+    },
+    "created_ms": 1794182400000
+  }
+}

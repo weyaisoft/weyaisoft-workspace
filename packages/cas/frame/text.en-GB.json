@@ -1350,6 +1350,8 @@
     "cas.pages.showcase.dry.limit.help": "This rule holds the dry limit, 30%.",
     "cas.pages.gallery.dry.below.title": "Below",
     "cas.pages.showcase.dry.below.help": "This rule compares the reading with the limit.",
+    "cas.tests.showcase.machine.title": "Machine state test",
+    "cas.tests.showcase.machine.help": "Checks that the machine showcase's status line shows the state its state variable holds.",
     "cas.tests.showcase.lists.title": "Lists showcase test",
     "cas.tests.showcase.lists.help": "Checks that the lists showcase's status line shows what its ops work out.",
     "cas.tests.showcase.dry.title": "Dry test",
