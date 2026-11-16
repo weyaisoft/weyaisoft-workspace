@@ -12,9 +12,9 @@
 // time is tx.now(). Nothing logs, and no error or event carries a name.
 
 import type { ChangeUsernameOutcome, ReadUsernameSignInOutcome } from "../operations.js";
-import { isUsername } from "../../usernames/rule.js";
 import type { AccountDoc, UserDoc } from "../records.js";
 import type { Transaction } from "../transaction.js";
+import { isUsername } from "../username-rule.js";
 import { recordEvent } from "./audit.js";
 import { EMAIL_PROVIDER } from "./email.js";
 import { sessionIsLive } from "./match.js";

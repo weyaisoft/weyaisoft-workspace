@@ -9,17 +9,19 @@
 // built-in name or of one in usernames.reserved, so "ad.min" is reserved too. The reserved list applies to new choices
 // only: a name already held that becomes reserved is kept (section 9).
 //
+// The shape check (the lengths, normalizeUsername and isUsername) lives in ../storage/username-rule.ts, inside core's
+// storage entry, so the username flow can use it there; it is re-exported here unchanged.
+//
 // React keeps its own copy of these rules (packages/react/src/email/username.ts), so its bundle imports nothing from core;
 // the two give the same answer on every case of TST-0211.
 
-/** The fewest and most characters a username may have. */
-export const USERNAME_MIN_LENGTH = 3;
-export const USERNAME_MAX_LENGTH = 30;
+import { isUsername, normalizeUsername } from "../storage/username-rule.js";
+
+export { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH, isUsername, normalizeUsername } from "../storage/username-rule.js";
+
 /** The most names usernames.reserved may list. */
 export const MAX_RESERVED_USERNAMES = 200;
 
-const SHAPE = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/;
-const ALL_DIGITS = /^[0-9]+$/;
 const SEPARATORS = /[._-]/g;
 
 /**
@@ -50,28 +52,6 @@ export const BUILT_IN_RESERVED_USERNAMES: readonly string[] = Object.freeze([
   "null",
   "undefined",
 ]);
-
-const ASCII_UPPER = /[A-Z]+/g;
-
-/**
- * What was typed with its ASCII capitals lower-cased: the form a username is checked, stored and matched in. Only A to Z
- * change, so a letter from another alphabet that lower-cases to an ASCII one (the Kelvin sign to "k") stays itself and
- * fails the rule. Nothing is trimmed.
- */
-export function normalizeUsername(text: string): string {
-  return text.replace(ASCII_UPPER, (letters) => letters.toLowerCase());
-}
-
-/** True for a name in its stored form that passes the rule. */
-export function isUsername(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    value.length >= USERNAME_MIN_LENGTH &&
-    value.length <= USERNAME_MAX_LENGTH &&
-    SHAPE.test(value) &&
-    !ALL_DIGITS.test(value)
-  );
-}
 
 /** The form reserved names are compared in: lower-cased, with ".", "-" and "_" removed. */
 export function reservedForm(name: string): string {
