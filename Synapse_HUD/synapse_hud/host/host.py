@@ -1655,6 +1655,10 @@ class Host:
             if kind == "ready":
                 with window.lock:
                     window.sent = window.paged = None  # A page loaded afresh holds no model.
+                # Nor a tooltip or an open menu: a page reloaded (a WebView2 crash) never says the one it showed has
+                # gone, so the tooltip and menu windows put away what they showed for this dock.
+                self.hide_tip(window)
+                self.hide_menu(window)
                 window.ready.set()
                 self.dirty.set()
             elif kind == "drawn":
