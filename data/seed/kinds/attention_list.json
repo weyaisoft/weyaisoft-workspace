@@ -1,0 +1,156 @@
+{
+  "id": "kind.attention_list",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "attention list",
+  "description": "The attention panel's content (REQ-0018): the open attention items as the window host hands them (view values), as a list grouped by thread or sender or one item in full with its answers; every word it shows is a field.",
+  "order": 44,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "words"
+      ],
+      "properties": {
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sub_some",
+            "sub_none",
+            "empty",
+            "more",
+            "thread",
+            "from",
+            "meta",
+            "until",
+            "where_thread",
+            "where_self",
+            "comment_needed",
+            "comment_optional",
+            "show",
+            "back",
+            "dismiss",
+            "gone",
+            "media_gone",
+            "mock"
+          ],
+          "properties": {
+            "sub_some": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "sub_none": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "more": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "thread": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "from": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "meta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "until": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "where_thread": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "where_self": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "comment_needed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "comment_optional": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "show": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "back": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "dismiss": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "gone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "media_gone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "mock": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": "attention"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,18 @@
+{
+  "id": "icon.back",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Back",
+  "description": "Back icon: a chevron pointing left, as Synapse_Overlay's back icon (host/panel.html ICONS.back), for the attention panel's way back to its list.",
+  "order": 65,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M15 5l-7 7 7 7'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

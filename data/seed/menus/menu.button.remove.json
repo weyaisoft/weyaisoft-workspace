@@ -12,7 +12,6 @@
     "entry_type": "action",
     "label": "Remove from dock",
     "icon": "icon.trash",
-    "confirm": "Remove {label} from {dock}?",
     "behaviour": "behaviour.remove_node",
     "unlocked_only": true
   },

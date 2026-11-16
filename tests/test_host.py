@@ -1108,6 +1108,28 @@ console.log(draws);
             self.assertEqual(closes, [])
             self.assertIn("not offered now", logged[-1])
 
+    def test_a_running_scripts_key_opens_its_close_warning_as_the_overlays(self):
+        """Comparison report: a left click on a script the HUD started and still runs failed ('already starting or
+        running') where Synapse_Overlay's slot start shows the close warning. The press starts nothing and opens the
+        key's menu at Close's warning; a program's key that is open still runs its press (brought to the front)."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        t3, press = "hud.programs.t3code", self.store.get("hud.programs.t3code.press")
+        fields = {**press["fields"], "inputs": {**press["fields"]["inputs"], "program": r"C:\tools\backup.ps1"}}
+        self.store.update(press["id"], {"fields": fields}, press["revision"])
+        programs = self.hud.registry.get("program.start").states.__self__
+        programs.running[programs.identity({"program": r"C:\tools\backup.ps1"})] = 4242  # Started, still running.
+        host.scan_programs()
+        self.assertEqual(host.program_states[t3], "open")
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        window.model = host.model_for(window)
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "press", "node": t3, "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(host.model_for(window)["view"]["open"],
+                         {"node": t3, "n": host.open_count, "confirm": "hud.programs.t3code.menu.close"}, logged)
+        self.assertNotIn("pressed", logged[-1])  # Nothing was started.
+
     def test_a_toggle_over_a_named_setting_sets_its_on_and_off_values(self):
         """the owner's PC: choosing Start in the background on T3 Code's menu crashed (False is not one of background,
         front). A toggle entry with values sets the setting to its on or off value; the menu shows it on or off."""
@@ -1181,6 +1203,11 @@ console.log(draws);
         self.assertEqual(run["state"], "waiting")  # An agent asks the owner first.
         self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
 
+        host.set_setting("hud.notifications", "frame.locked", True)  # A locked dock takes nothing, so is not offered.
+        entry = pick(programs, "hud.notifications")
+        self.assertEqual([o["id"] for o in entry["options"]], ["hud.control"])
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+
     def _choose(self, host, now, window, node, entry, real=True, **extra):
         """the owner's real click (or, real False, a page message with no real click) on a menu entry of node."""
         window.model = host.model_for(window)
@@ -1247,6 +1274,70 @@ click(); const shut = draws[draws.length - 1].menu || null;
 console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter((t) => t !== "drawn")}));
 """)
         self.assertEqual(out, {"opened": "hud.programs", "shut": None, "sent": ["ready", "menu"]})
+
+    def test_a_key_pressed_again_shuts_the_menu_it_opened(self):
+        """Comparison report, 16 November 2026 (seen in a VM with Theme): pressing Theme or Docks again left its menu
+        open, since each press hands the page a new opening. As Synapse_Overlay's second press (cog.py 569-580), an
+        opening of the menu already showing shuts it; the next press opens it again."""
+        out = self._page("""
+const menus = {"hud.control.theme": {sections: []}};
+const press = (n) => window.synapseHud.draw({view: {open: {node: "hud.control.theme", n: n}}, styles: {}, menus}, n + 10);
+press(1); const first = draws[draws.length - 1].menu || null;
+press(2); const second = draws[draws.length - 1].menu || null;
+press(3); const third = draws[draws.length - 1].menu || null;
+console.log(JSON.stringify([first, second, third]));
+""")
+        self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
+
+    def test_a_tooltip_goes_when_the_keys_drawn_change_under_a_still_pointer(self):
+        """Lane 1's bell VM run, 16 November 2026: after Show everything the tooltip read Hide everything while the
+        pointer rested on the bell, since the keys moved under a pointer that had not. As the overlay's Windows
+        tooltip, a change in the keys drawn takes the tooltip away; a redraw with the same keys keeps it."""
+        out = self._page("""
+const keys = (ids, omit) => ({view: {omit}, styles: {}, menus: {},
+  nodes: Object.fromEntries(ids.map((id) => [id, {kind: "button"}]))});
+const all = ["n.hide", "n.voice", "n.bell"];
+window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 1);
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: () => ({dataset: {node: "n.hide"}})}, screenX: 5, screenY: 5});
+const shown = draws[draws.length - 1].tooltip;
+window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 2);
+const same = draws[draws.length - 1].tooltip;
+window.synapseHud.draw(keys(all, []), 3);
+console.log(JSON.stringify([shown, same, draws[draws.length - 1].tooltip || null]));
+""")
+        self.assertEqual(out, ["n.hide", "n.hide", None])
+
+    def test_an_opening_at_a_warning_shows_that_warning(self):
+        """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
+        Synapse_Overlay's left click on a running script shows the close warning."""
+        out = self._page("""
+SynapseDraw.warningOf = (menu, id) => (menu && id === "s.menu.close") ? {id} : null;
+const menus = {"s": {sections: []}};
+window.synapseHud.draw({view: {open: {node: "s", n: 1, confirm: "s.menu.close"}}, styles: {}, menus}, 11);
+const warned = draws[draws.length - 1];
+console.log(JSON.stringify([warned.menu, warned.confirm]));
+""")
+        self.assertEqual(out, ["s", "s.menu.close"])
+
+    def test_a_confirm_line_acts_on_the_second_click(self):
+        """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
+        the first click. As Synapse_Overlay's (panel.html dockUi.confirm, "Click again to remove it"), the first click
+        arms it and draws its words, and only a second click is chosen."""
+        out = self._page("""
+SynapseDraw.warningOf = () => null;  // No warning form on this line.
+const menu = {sections: [{entries: [{id: "menu.dock.remove", entry_type: "action", label: "Remove this dock",
+                                      confirm: "Click again to remove it"}]}]};
+window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": menu}}, 2);
+openMenu();
+const line = target({"[data-entry]": {dataset: {entry: "menu.dock.remove"}}});
+const click = () => handlers.click({target: line, isTrusted: true, detail: 1, clientX: 5, clientY: 5});
+posts.length = 0;
+click(); const armed = draws[draws.length - 1].armed, first = posts.filter((p) => p.type === "choose").length;
+click(); const second = posts.filter((p) => p.type === "choose").map((p) => p.entry);
+console.log(JSON.stringify({armed, first, second}));
+""")
+        self.assertEqual(out, {"armed": "menu.dock.remove", "first": 0, "second": ["menu.dock.remove"]})
 
     def _page(self, body):
         """Runs hud.js under Node with a stand-in DOM, then body; returns what body printed, as JSON."""
@@ -1338,6 +1429,11 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                                   "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
         self.assertIn("hud.programs", host.wanted(), logged)
         self.assertIn("hud.programs", restarted().wanted())
+        self._click(host, now, 125.0, control)  # The same line, still drawn as Open: does what it said (nothing).
+        host.on_message(control, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
+                                  "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
+        self.assertIn("hud.programs", host.wanted(), logged)
+        self.assertIn("refused, the line said 'Open'", logged[-1])
 
     def test_a_locked_dock_offers_and_allows_only_what_the_overlays_lock_allows(self):
         """fix/dock-controls item 5: locking a dock left every menu entry working. Synapse_Overlay's lock
@@ -1418,7 +1514,8 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
         not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
                      if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 2)  # Settings, Stack monitor (REQ-0031, REQ-0033), Services, Layout (REQ-0027), Cameras, Screens and Lights are built.
+        self.assertEqual(len(not_built), 0)  # Every key is built: Settings, Stack monitor, Services, Layout, Cameras,
+        # Screens, Lights, the bell and Mute.
         for button in not_built:
             self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 

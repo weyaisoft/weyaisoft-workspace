@@ -1,0 +1,37 @@
+before: docks 12 layouts 4 panels present ['hud.settings', 'hud.services', 'hud.monitor', 'hud.cameras', 'hud.layout', 'hud.screens']
+check(): []
+kept_whole: {}
+removed: []
+added (23): ['icon.back', 'kind.attention_item', 'kind.attention_list', 'hud.attention', 'hud.attention.list', 'hud.attention.menu', 'hud.notifications.bell.menu', 'hud.notifications.voice.menu', 'setting.bell_animation', 'setting.bell_back_every', 'setting.bell_hide_after', 'setting.bell_sound', 'setting.default_expiry', 'setting.fyi_auto_dismiss', 'setting.media_kept_days', 'setting.quiet_hours', 'setting.voice_on', 'store.attention', 'style.attention_list', 'tool.attention_get', 'tool.attention_list', 'tool.attention_post', 'tool.attention_withdraw']
+updated (13): ['kind.asset', 'kind.dock', 'kind.setting', 'layout.desk', 'layout.gaming', 'layout.quiet', 'layout.wide', 'hud.notifications.bell', 'hud.notifications.bell.press', 'hud.notifications.voice', 'hud.notifications.voice.press', 'store.permissions', 'style.button']
+merged (1): ['hud.notifications']
+kept (1): ['hud.programs.fill']
+copies (0): []
+unchanged: 398
+
+== docks (envelope and settings, revision ignored)
+added dock hud.attention
+hud.notifications
+  + settings.show.with_attention = true
+
+== layouts
+layout.desk
+  
+  + fields.docks.hud.attention = {"placement": {"anchor": "top_right", "beside": {"direction": "column", "dock": "hud.notifications", "gap": 8}, "offset_x": -52, "offset_y": 0}, "sizing": {"mode": "fit", "resizable": true}}
+layout.gaming
+  
+  + fields.docks.hud.attention = {"frame": {"auto_hide_s": 10}, "placement": {"anchor": "top_right", "beside": {"direction": "column", "dock": "hud.notifications", "gap": 8}, "offset_x": -52, "offset_y": 0}, "sizing": {"mode": "fit", "resizable": true}}
+layout.quiet
+  
+  + fields.docks.hud.attention = {"frame": {"auto_hide_s": 10}, "placement": {"anchor": "top_right", "beside": {"direction": "column", "dock": "hud.notifications", "gap": 8}, "offset_x": -52, "offset_y": 0}, "sizing": {"mode": "fit", "resizable": true}}
+layout.wide
+  
+  + fields.docks.hud.attention = {"placement": {"anchor": "top_right", "beside": {"direction": "column", "dock": "hud.notifications", "gap": 8}, "offset_x": -52, "offset_y": 0}, "sizing": {"mode": "fit", "resizable": true}}
+
+== opened panels (each panel's whole subtree)
+hud.settings (2 records) unchanged
+hud.services (6 records) unchanged
+hud.monitor (2 records) unchanged
+hud.cameras (7 records) unchanged
+hud.layout (8 records) unchanged
+hud.screens (4 records) unchanged

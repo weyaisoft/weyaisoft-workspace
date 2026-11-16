@@ -266,15 +266,18 @@ def menu(store, tree, node_id, view=None):
             item["options"] = picks(store, tree, node, item.pop("picks"))
         grouped.setdefault(sid, []).append(item)
     out = [{"id": sid, "label": sections.get(sid, ""), "entries": grouped[sid]} for sid in grouped if grouped[sid]]
+    if not out:
+        return None  # Nothing offered: a right-click opens nothing (the bell and Mute keys omit every entry).
     return {"title": fill(layers[-1]["fields"]["title"]), "sections": out}
 
 
 def picks(store, tree, node, spec):
     """A picker's list ({"id", "label"}) from its picks record: every node of spec.kind in the owner's docks (each
     top-level dock and what it holds, shown, hidden or empty alike; templates and sealed stores are in no dock) that
-    `node` may move under by its kinds' placement rules, leaving out its own parent and anything inside it, in the
-    order the docks draw. With top_level: every top-level node of the kind instead (the docks list), those whose
-    setting `only` is true, each with "state": state.on when its setting state.setting is true, else state.off; a node
+    `node` may move under by its kinds' placement rules and that is not locked, leaving out its own parent and anything
+    inside it, in the order the docks draw. With top_level: every top-level node of the kind instead (the docks list),
+    those whose setting `only` is true, each with "state": state.on when its setting state.setting is true, else
+    state.off; a node
     for which `unless` holds is left out (_holds)."""
     kind = spec["kind"]
     if spec.get("top_level"):
@@ -294,8 +297,8 @@ def picks(store, tree, node, spec):
         return rows
     out = []
     for n in store.nodes(kind):
-        if n["id"] == node["parent_id"] or store.kinds.placement_errors(node, n):
-            continue
+        if n["id"] == node["parent_id"] or store.kinds.placement_errors(node, n) or tree.locked(n["id"]):
+            continue  # A locked dock (or a place in one) takes nothing, so it is not offered (capabilities._move).
         if spec.get("unless") and _holds(tree.settings(n["id"])["values"], spec["unless"]):
             continue
         path = tree.path(n["id"])

@@ -40,7 +40,7 @@ class Drawing(unittest.TestCase):
     def test_shipped_scene_draws_from_records(self):
         self.assertEqual([d["id"] for d in drawing.shown_docks(self.store)],
                          ["hud.notifications", "hud.control", "hud.programs", "hud.settings", "hud.monitor",
-                          "hud.services", "hud.cameras", "hud.layout", "hud.lights", "hud.screens"])
+                          "hud.services", "hud.attention", "hud.cameras", "hud.layout", "hud.lights", "hud.screens"])
         control = drawing.model(self.store, "hud.control")
         self.assertEqual(self.labels(control, "hud.control"), CONTROL)
         self.assertEqual(self.labels(drawing.model(self.store, "hud.notifications"), "hud.notifications"),
@@ -119,8 +119,9 @@ class Drawing(unittest.TestCase):
         self.store.update(own["id"], {"fields": {**own["fields"], "omit": []}}, own["revision"])
         menu = drawing.menu(self.store, tree, "hud.programs.t3code", edit)
         self.assertEqual([s["id"] for s in menu["sections"]], ["program", "button", "remove"])
-        self.assertEqual({e["id"]: e for s in menu["sections"] for e in s["entries"]}["menu.button.remove"]["confirm"],
-                         "Remove T3 Code from Programs?")
+        # Remove from dock acts on one click, as Synapse_Overlay's remove_slot (menus.json: no confirm); the HUD's line
+        # said "Remove T3 Code from Programs?" yet acted on the first click anyway (comparison report, 16 November 2026).
+        self.assertNotIn("confirm", {e["id"]: e for s in menu["sections"] for e in s["entries"]}["menu.button.remove"])
         self.store.update(own["id"], {"fields": {**own["fields"], "omit": ["menu.button.remove"]}},
                           self.store.get(own["id"])["revision"])
         menu = drawing.menu(self.store, tree, "hud.programs.t3code", edit)

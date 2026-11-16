@@ -147,6 +147,22 @@
           "mode": "fit"
         }
       },
+      "hud.attention": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "direction": "column",
+            "dock": "hud.notifications",
+            "gap": 8
+          },
+          "offset_x": -52,
+          "offset_y": 0
+        },
+        "sizing": {
+          "mode": "fit",
+          "resizable": true
+        }
+      },
       "hud.camera.*": {
         "placement": {
           "anchor": "bottom_right",

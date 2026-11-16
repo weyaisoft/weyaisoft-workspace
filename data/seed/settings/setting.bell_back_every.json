@@ -1,0 +1,19 @@
+{
+  "id": "setting.bell_back_every",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Bring the bell back every",
+  "description": "The Bring the bell back every setting.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "bell_back_every",
+    "title": "Bring the bell back every",
+    "help": "While a notification is unseen. 0 for never.",
+    "unit": "min"
+  },
+  "settings": {},
+  "permissions": []
+}
