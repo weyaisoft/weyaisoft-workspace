@@ -2,8 +2,8 @@
 // TST-0242: the client entry (ARC-0159). AuthRefresh runs @evo-auth/react's real useAuthTransitions with React Router's
 // revalidate; the provider's two hooks it reads (useAuth, useOrganization, in the built @evo-auth/react) and React
 // Router's useRevalidator are faked, and each test sets what they answer and re-renders, as the provider would publish a
-// new snapshot. useFreshFetcher wraps a fake useFetcher whose state and data the tests move as React Router would; the
-// forced-refresh step is faked at @evo-auth/react, and isUnauthenticated is the real predicate.
+// new snapshot. useFreshFetcher wraps a fake useFetcher whose state, data and submission the tests move as React Router
+// reports them; the forced-refresh step is faked at @evo-auth/react, and isUnauthenticated is the real predicate.
 
 import { readFileSync } from "node:fs";
 import { URL as NodeURL, fileURLToPath } from "node:url";
@@ -24,6 +24,13 @@ interface FakeAuth {
 interface FakeFetcher {
   state: "idle" | "submitting" | "loading";
   data: unknown;
+  Form?: unknown;
+  formMethod?: string;
+  formAction?: string;
+  formEncType?: string;
+  formData?: FormData;
+  json?: unknown;
+  text?: string;
   submit: (...args: unknown[]) => Promise<void>;
 }
 
@@ -157,15 +164,32 @@ describe("useFreshFetcher", () => {
     return null;
   }
 
-  /** Moves the fake fetcher to a state and data, as React Router does, and re-renders. */
-  async function settle(state: FakeFetcher["state"], data: unknown): Promise<void> {
-    fake.fetcher = { ...fake.fetcher, state, data };
+  /** Moves the fake fetcher to a state, data and submission, as React Router does, and re-renders. */
+  async function settle(state: FakeFetcher["state"], data: unknown, submission: Partial<FakeFetcher> = {}): Promise<void> {
+    const cleared = { formMethod: undefined, formAction: undefined, formEncType: undefined, formData: undefined, json: undefined, text: undefined };
+    fake.fetcher = { ...fake.fetcher, ...cleared, state, data, ...submission };
     await renderElement(createElement(Probe));
     // Lets the forced refresh's promise and the resubmission run.
     await act(async () => {
       await Promise.resolve();
+      await Promise.resolve();
     });
   }
+
+  /** A form submission as React Router reports it while the fetcher submits: fetcher.Form and fetcher.submit alike. */
+  function form(note: string): Partial<FakeFetcher> {
+    const formData = new FormData();
+    formData.set("note", note);
+    return { formMethod: "POST", formAction: "/protected", formEncType: "application/x-www-form-urlencoded", formData };
+  }
+
+  /** One full submission that the action answers with `answer`. */
+  async function submission(fields: Partial<FakeFetcher>, answer: unknown): Promise<void> {
+    await settle("submitting", undefined, fields);
+    await settle("idle", answer);
+  }
+
+  const UNAUTHENTICATED = Object.freeze({ ok: false, error: "unauthenticated" });
 
   beforeEach(async () => {
     submitted = [];
@@ -177,6 +201,7 @@ describe("useFreshFetcher", () => {
     fake.fetcher = {
       state: "idle",
       data: undefined,
+      Form: () => null,
       submit: async (...args: unknown[]) => {
         submitted.push(args);
       },
@@ -184,65 +209,57 @@ describe("useFreshFetcher", () => {
     await renderElement(createElement(Probe));
   });
 
-  const UNAUTHENTICATED = Object.freeze({ ok: false, error: "unauthenticated" });
-
-  it("submits through the fetcher, keeping everything else the fetcher gives", async () => {
-    await act(async () => {
-      await latest?.submit({ note: "kept" }, { method: "post" });
-    });
-    expect(submitted).toEqual([[{ note: "kept" }, { method: "post" }]]);
-    expect(latest?.state).toBe("idle");
+  it("is the fetcher itself, with its Form and its submit", () => {
+    expect(latest).toBe(fake.fetcher);
   });
 
-  it("on an unauthenticated answer refreshes once and submits the kept submission once more", async () => {
-    await act(async () => {
-      await latest?.submit({ note: "kept" }, { method: "post" });
-    });
-    await settle("submitting", undefined);
-    await settle("idle", UNAUTHENTICATED);
+  it("on an unauthenticated answer refreshes once and submits the kept form submission once more", async () => {
+    const fields = form("kept");
+    await submission(fields, UNAUTHENTICATED);
     expect(forced).toBe(1);
-    expect(submitted).toEqual([
-      [{ note: "kept" }, { method: "post" }],
-      [{ note: "kept" }, { method: "post" }],
-    ]);
+    expect(submitted).toEqual([[fields.formData, { method: "POST", action: "/protected", encType: "application/x-www-form-urlencoded" }]]);
+  });
+
+  it("keeps a JSON submission's body and encoding", async () => {
+    await submission({ formMethod: "POST", formAction: "/protected", formEncType: "application/json", json: { note: "kept" } }, UNAUTHENTICATED);
+    expect(submitted).toEqual([[{ note: "kept" }, { method: "POST", action: "/protected", encType: "application/json" }]]);
   });
 
   it("makes no third submission on a second unauthenticated answer", async () => {
-    await act(async () => {
-      await latest?.submit({ note: "kept" }, { method: "post" });
-    });
-    await settle("idle", UNAUTHENTICATED);
-    await settle("submitting", UNAUTHENTICATED);
+    const fields = form("kept");
+    await submission(fields, UNAUTHENTICATED);
+    // The resubmission, as React Router reports it, answered unauthenticated again.
+    await submission(fields, { ...UNAUTHENTICATED });
     await settle("idle", { ...UNAUTHENTICATED });
     expect(forced).toBe(1);
-    expect(submitted).toHaveLength(2);
-  });
-
-  it("leaves any other answer as it is", async () => {
-    await act(async () => {
-      await latest?.submit({ note: "kept" }, { method: "post" });
-    });
-    await settle("idle", { ok: false, error: "reverification_required" });
-    await settle("idle", { ok: true });
-    expect(forced).toBe(0);
     expect(submitted).toHaveLength(1);
   });
 
-  it("does nothing before a submission, and retries a new submission once again", async () => {
+  it("does not take its own resubmission for a new one, however often the page renders while it submits", async () => {
+    const fields = form("kept");
+    await submission(fields, UNAUTHENTICATED);
+    await settle("submitting", undefined, fields);
+    await settle("submitting", undefined, fields);
+    await settle("idle", { ...UNAUTHENTICATED });
+    expect(submitted).toHaveLength(1);
+  });
+
+  it("leaves any other answer as it is", async () => {
+    await submission(form("a"), { ok: false, error: "reverification_required" });
+    await submission(form("b"), { ok: true });
+    expect(forced).toBe(0);
+    expect(submitted).toHaveLength(0);
+  });
+
+  it("does nothing for an unauthenticated value it did not submit for, and retries each new submission once", async () => {
+    await settle("loading", undefined);
     await settle("idle", UNAUTHENTICATED);
     expect(submitted).toHaveLength(0);
-    expect(forced).toBe(0);
-    await act(async () => {
-      await latest?.submit({ n: 1 }, { method: "post" });
-    });
-    await settle("idle", { ...UNAUTHENTICATED });
-    await act(async () => {
-      await latest?.submit({ n: 2 }, { method: "post" });
-    });
-    await settle("submitting", undefined);
-    await settle("idle", { ...UNAUTHENTICATED });
+    await submission(form("one"), { ...UNAUTHENTICATED });
+    await submission(form("one"), { ok: true });
+    await submission(form("two"), { ...UNAUTHENTICATED });
     expect(forced).toBe(2);
-    expect(submitted.map((args) => args[0])).toEqual([{ n: 1 }, { n: 1 }, { n: 2 }, { n: 2 }]);
+    expect(submitted.map((args) => (args[0] as FormData).get("note"))).toEqual(["one", "two"]);
   });
 
   it("still submits once more when the refresh fails", async () => {
@@ -250,14 +267,8 @@ describe("useFreshFetcher", () => {
       forced += 1;
       throw new Error("refresh failed");
     };
-    await act(async () => {
-      await latest?.submit({ note: "kept" }, { method: "post" });
-    });
-    await settle("idle", UNAUTHENTICATED);
-    await act(async () => {
-      await Promise.resolve();
-    });
+    await submission(form("kept"), UNAUTHENTICATED);
     expect(forced).toBe(1);
-    expect(submitted).toHaveLength(2);
+    expect(submitted).toHaveLength(1);
   });
 });
