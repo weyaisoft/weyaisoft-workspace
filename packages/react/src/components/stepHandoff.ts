@@ -41,25 +41,44 @@ export function useSecondStepHandoff(): SecondStepHandoff {
   );
 }
 
-// A sign-up's taken username (ARC-0137) crosses the hop to signInUrl in this tab's sessionStorage, and SignIn takes it
-// with the marker, so a reload during the step finds nothing and shows no U1, as inside SignIn.
+// A sign-up's taken username (ARC-0137) crosses the hop to signInUrl in this tab's sessionStorage, with the time it was
+// kept, and SignIn takes it with the marker, so a reload during the step finds nothing and shows no U1, as inside SignIn.
+// Past the pending sign-in's lifetime the step it belongs to is gone, so an older value is ignored and removed, and a
+// SignIn mounted without the marker removes it (review 18 section 15 A1).
 const TAKEN_USERNAME_KEY = "evo-auth:username-taken";
+/** The pending sign-in's lifetime, past which a kept name is stale. */
+const TAKEN_USERNAME_LIFETIME_MS = 600_000;
 
 function keepTakenUsername(username: string): void {
   try {
-    window.sessionStorage.setItem(TAKEN_USERNAME_KEY, username);
+    window.sessionStorage.setItem(TAKEN_USERNAME_KEY, JSON.stringify({ username, keptAt: Date.now() }));
   } catch {
     // U1 is then not shown after the step; the person can add a name from the profile.
   }
 }
 
-/** The taken username the hop to signInUrl carried, removed as it is read; undefined when there is none. */
+/** The taken username the hop to signInUrl carried, removed as it is read; undefined when there is none or it is stale. */
 export function takeTakenUsername(): string | undefined {
   try {
-    const username = window.sessionStorage.getItem(TAKEN_USERNAME_KEY);
+    const raw = window.sessionStorage.getItem(TAKEN_USERNAME_KEY);
     window.sessionStorage.removeItem(TAKEN_USERNAME_KEY);
-    return username ?? undefined;
+    if (raw === null) return undefined;
+    const entry: unknown = JSON.parse(raw);
+    if (typeof entry !== "object" || entry === null) return undefined;
+    const { username, keptAt } = entry as { username?: unknown; keptAt?: unknown };
+    if (typeof username !== "string" || typeof keptAt !== "number") return undefined;
+    const age = Date.now() - keptAt;
+    return age >= 0 && age <= TAKEN_USERNAME_LIFETIME_MS ? username : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/** Removes a kept taken username: SignIn mounted without the step marker, so the step it belonged to is not this one. */
+export function forgetTakenUsername(): void {
+  try {
+    window.sessionStorage.removeItem(TAKEN_USERNAME_KEY);
+  } catch {
+    // Nothing was kept.
   }
 }

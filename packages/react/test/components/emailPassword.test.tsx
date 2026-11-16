@@ -4,7 +4,7 @@
 // and keeps the password out of storage and the address bar.
 
 import { act, createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { SignIn, SignUp, UserProfile } from "../../src/components/index.js";
 import { defaultLocalization as en, formatMessage } from "../../src/localization/index.js";
@@ -403,6 +403,7 @@ describe("TST-0217: state U1 after sign-up", () => {
 
   const STEP = { step: "verify", methods: ["authenticator"], expiresAt: NOW + 600_000, account: "a•••@example.com" } as const;
   const STEP_DONE = ok({ accessToken: "a.b.c", expiresAt: NOW, redirect: "/notes" });
+  const TAKEN_KEY = "evo-auth:username-taken";
 
   it("inside SignIn, a second step comes first: U1 shows once the step is passed, and Skip goes where the step was heading", async () => {
     const tab = await signedOutWith(NAMED.config);
@@ -438,26 +439,28 @@ describe("TST-0217: state U1 after sign-up", () => {
     expect(assign).toHaveBeenCalledWith("/notes");
   });
 
+  /** SignIn loaded at signInUrl with the step marker, and the step passed with an authenticator code. */
+  const passStep = async (): Promise<Awaited<ReturnType<typeof signedOutWith>>> => {
+    locate("/sign-in?evo_step=second_factor");
+    api.current.on("GET", "/signin/second-factor", ok(STEP));
+    const signIn = await signedOutWith(NAMED.config);
+    const input = q(signIn.container, "[data-evo-code-form] input[autocomplete=one-time-code]") as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    await act(async () => {
+      setter?.call(input, "123456");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await settle();
+    api.current.on("POST", "/signin/second-factor/verify", STEP_DONE);
+    await click(q(signIn.container, "[data-evo-code-form] button[type=submit]"));
+    return signIn;
+  };
+
   it("SignUp on a page of its own carries the name to SignIn's step, and a reload during the step loses it: no U1", async () => {
     const tab = await signUpCode(NAMED, ok({ secondFactor: { ...STEP, usernameTaken: true } }));
     expect(assign).toHaveBeenCalledWith(expect.stringContaining("evo_step=second_factor"));
     await tab.unmount();
 
-    const passStep = async (): Promise<Awaited<ReturnType<typeof signedOutWith>>> => {
-      locate("/sign-in?evo_step=second_factor");
-      api.current.on("GET", "/signin/second-factor", ok(STEP));
-      const signIn = await signedOutWith(NAMED.config);
-      const input = q(signIn.container, "[data-evo-code-form] input[autocomplete=one-time-code]") as HTMLInputElement;
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
-      await act(async () => {
-        setter?.call(input, "123456");
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-      });
-      await settle();
-      api.current.on("POST", "/signin/second-factor/verify", STEP_DONE);
-      await click(q(signIn.container, "[data-evo-code-form] button[type=submit]"));
-      return signIn;
-    };
     assign.mockClear();
     const first = await passStep();
     expect(text(first.container.querySelector("h2"))).toBe(en.usernameTakenTitle);
@@ -468,6 +471,31 @@ describe("TST-0217: state U1 after sign-up", () => {
     assign.mockClear();
     const reloaded = await passStep();
     expect(text(reloaded.container)).not.toContain(en.usernameTakenTitle);
+    expect(assign).toHaveBeenCalledWith("/notes");
+  });
+
+  it("a name kept for the hop longer than the pending sign-in's 10 minutes is ignored and removed: no U1", async () => {
+    const tab = await signUpCode(NAMED, ok({ secondFactor: { ...STEP, usernameTaken: true } }));
+    expect(sessionStorage.getItem(TAKEN_KEY)).not.toBeNull();
+    await tab.unmount();
+    vi.setSystemTime(Date.now() + 600_001);
+    assign.mockClear();
+    const late = await passStep();
+    expect(sessionStorage.getItem(TAKEN_KEY)).toBeNull();
+    expect(text(late.container)).not.toContain(en.usernameTakenTitle);
+    expect(assign).toHaveBeenCalledWith("/notes");
+  });
+
+  it("a SignIn mounted without the step marker removes the kept name, so a later step shows no U1", async () => {
+    const tab = await signUpCode(NAMED, ok({ secondFactor: { ...STEP, usernameTaken: true } }));
+    await tab.unmount();
+    locate("/sign-in");
+    const plain = await signedOutWith(NAMED.config);
+    expect(sessionStorage.getItem(TAKEN_KEY)).toBeNull();
+    await plain.unmount();
+    assign.mockClear();
+    const later = await passStep();
+    expect(text(later.container)).not.toContain(en.usernameTakenTitle);
     expect(assign).toHaveBeenCalledWith("/notes");
   });
 });

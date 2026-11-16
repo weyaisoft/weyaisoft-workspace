@@ -74,7 +74,7 @@ export const PASSKEY_SIGN_UP_PARAM = "evo_passkey_sign_up";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
 import { PasswordReset, PasswordStep } from "./passwordSignIn.js";
 import { SecondStep } from "./secondStep.js";
-import { SecondStepContext, takeTakenUsername } from "./stepHandoff.js";
+import { SecondStepContext, forgetTakenUsername, takeTakenUsername } from "./stepHandoff.js";
 import { PasskeySignUpLanding } from "./passkeySignUp.js";
 import { SignUpCard, signUpOffered } from "./signUp.js";
 
@@ -173,7 +173,7 @@ export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
           setReadingStep(false);
           if (pending !== null) setSecond({ pending: takenUsername === undefined ? pending : { ...pending, takenUsername }, afterReset: false });
         });
-      }
+      } else forgetTakenUsername();
     }
     return () => {
       mounted.current = false;
