@@ -2,16 +2,16 @@
   "id": "hud.control.layout.press",
   "parent_id": "hud.control.layout",
   "kind": "behaviour",
-  "label": "Layout (not built yet)",
-  "description": "Says that Layout is not built yet.",
+  "label": "Open or close Layout",
+  "description": "Opens the Layout panel, or shuts it when it is open.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "Layout",
-      "message": "Layout is not built yet."
+      "target": "hud.layout",
+      "mode": "toggle"
     }
   },
   "settings": {},
