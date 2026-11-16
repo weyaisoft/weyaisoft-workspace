@@ -8,7 +8,7 @@
 // trace: REQ-0044 REQ-0045 REQ-0046 ARC-0021 IMP-0025
 // trace: REQ-0047 ARC-0022 IMP-0026
 // trace: REQ-0048 REQ-0050
-import type { ComponentType, ReactNode } from 'react'
+import { useState, type ComponentType, type ReactNode } from 'react'
 import type { BoxOf } from './App'
 import type { AppImage, Fields } from './image'
 import type { Form } from './frame'
@@ -16,6 +16,7 @@ import { drawsBody, Icon } from './forms'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
 import { AppMap, MapDrives, MapTypes, type MapRow } from './app-map'
+import { MapModes, type MapMode } from './map-canvas'
 import { History } from './history'
 import { ScriptTextView } from './script-text-view'
 import { Launcher, type AppTile } from './launcher'
@@ -71,7 +72,7 @@ export interface RendererView {
   // An app_map's Locate (goal 23, src/locate.tsx): shows the capsule in the shell, or gives the reason it can't.
   locate?: (id: string) => string | undefined
   // A history's, command line's or script text's drawn image and locale, which its rollback panel reads capsule titles, setting labels and layers from
-  // (src/rollback.tsx).
+  // (src/rollback.tsx); an app_map's, which its canvas says its words in (src/map-canvas.tsx).
   world?: { image: AppImage; locale: string }
   // A control's or input's press, bound variable and input event (goal 28b, src/interact.tsx).
   act?: Act
@@ -98,7 +99,8 @@ export const outerPart = (renderer: string, form: string) =>
 // fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
 // where folding hides something.
 // plain is frameless content: its heading stays in the DOM, hidden, as a hidden title's does.
-function Surface({ view, head, title, brand, children }: { view: RendererView; head?: string; title?: string; brand?: boolean; children?: ReactNode }) {
+function Surface({ view, head, title, brand, aside, children }: { view: RendererView; head?: string; title?: string; brand?: boolean
+  aside?: ReactNode; children?: ReactNode }) {
   const badge = view.count !== undefined
     ? <span className="capsule-count-badge" {...view.part('count_badge')}>{view.count}</span> : undefined
   if (view.form === 'icon') return <><Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />{badge}</>
@@ -129,7 +131,7 @@ function Surface({ view, head, title, brand, children }: { view: RendererView; h
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
     {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
-    {mark}{badge}
+    {mark}{badge}{aside}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
   </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{empty}{view.form === 'full' && status}</>
 }
@@ -178,9 +180,13 @@ function MenuRenderer(v: RendererView) {
   return <Surface view={v}><ul>{menu?.items?.filter(i => i.label_key).map((item, n) => <li key={n} {...v.part('item')}>{v.word(item.label_key!)}</li>)}</ul></Surface>
 }
 function KeymapRenderer(v: RendererView) { return <Surface view={v} /> }
-// An app_map draws the capsule tree, or with its view input types the capability matrix (goal 16).
+// An app_map draws the capsule tree, or with its view input types the capability matrix (goal 16). The tree's map has a
+// Structure | Canvas switch beside its title (IMP-0012, src/map-canvas.tsx); which one shows is not saved.
 function AppMapRenderer(v: RendererView) {
-  return <Surface view={v} head="head" title="title">{v.inputs.view === 'types' ? <MapTypes view={v} /> : v.inputs.view === 'drives' ? <MapDrives view={v} /> : <AppMap view={v} />}</Surface>
+  const [mode, setMode] = useState<MapMode>('structure')
+  const tree = v.inputs.view !== 'types' && v.inputs.view !== 'drives'
+  return <Surface view={v} head="head" title="title" aside={tree && v.world ? <MapModes view={v} mode={mode} choose={setMode} /> : undefined}>
+    {v.inputs.view === 'types' ? <MapTypes view={v} /> : v.inputs.view === 'drives' ? <MapDrives view={v} /> : <AppMap view={v} mode={mode} />}</Surface>
 }
 // The store's saved change sets, newest first (src/history.tsx).
 function HistoryRenderer(v: RendererView) { return <Surface view={v} head="head" title="title"><History view={v} /></Surface> }

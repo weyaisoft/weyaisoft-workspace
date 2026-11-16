@@ -53,7 +53,7 @@ async function open(width) {
 // What has focus: a tree row, the search field, a row's Zoom in, a breadcrumb (all for Map), or else its tag.
 const focused = page => page.evaluate(() => {
   const element = document.activeElement
-  return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer'
+  return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer' : element?.dataset.mapMode !== undefined ? `mode:${element.dataset.mapMode}`
     : element?.classList.contains('app-map-locate') ? `locate:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.classList.contains('app-map-zoom') ? `zoom:${element.closest('[data-map-row]').dataset.mapRow}`
     : element?.hasAttribute('data-map-stub-go') ? `stub:${element.closest('[data-map-node]').dataset.mapNode}`
@@ -87,7 +87,11 @@ for (const width of [1440]) {
     const { page, errors } = await open(width)
     try {
       await page.locator(`[data-capsule-id="${TREE}"]`).focus()
-      // Goal 23: the Layer choice is the stop before the search.
+      // IMP-0012: the Structure | Canvas switch comes first; then (goal 23) the Layer choice is the stop before the search.
+      for (const mode of ['structure', 'canvas']) {
+        await page.keyboard.press('Tab')
+        expect(await focused(page)).toBe(`mode:${mode}`)
+      }
       await page.keyboard.press('Tab')
       expect(await focused(page)).toBe('layer')
       await page.keyboard.press('Tab')

@@ -1,0 +1,5 @@
+cas.pages.tea.brew_script {'placement.map_position': {'x': 660, 'y': 364}}
+tea.plan {'placement.map_position': {'x': 300, 'y': 420}}
+tea.plan.link1 {'structure.link_from': 'tea.plan.form', 'structure.link_relation': 'part_of', 'structure.link_to': 'tea.plan.online'}
+tea.plan.link2 {'structure.link_from': 'tea.plan.form', 'structure.link_relation': 'depends_on', 'structure.link_to': 'tea.plan.slots'}
+World: cas (capsuleer-dev at http://127.0.0.1:3299)

@@ -1,0 +1,225 @@
+// trace: REQ-0008 ARC-0005 IMP-0012 BRN-0124
+// IMP-0012: on CAS's Map page the map's Structure | Canvas switch shows the zoom as boxes at their placement.map_position,
+// or where the zoom diagram's columns put them, with ports, thin value wires, thick running order and links as labelled
+// curves. Open, a double-click or Enter goes inside a box and the breadcrumb comes back out. Dragging a box saves its
+// position as the person (set_setting); the toolbar's Undo runs the person's undo and History shows the History page.
+// The operations themselves are proved against a real store in app/convex/agent-tool.test.ts; here the store's side of
+// runOperation is the boundary, so what the canvas sends is checked.
+import '@testing-library/jest-dom/vitest'
+import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import type { AppImage } from './image'
+import { live } from './fixtures/live-connection'
+import { autoPlaces, canvasLevel, lastOwnChange, SIZE } from './map-canvas'
+import { word, type Fills } from './words'
+import cas from '../cas-image.json'
+
+const run = vi.hoisted(() => vi.fn())
+vi.mock('./map-operations', () => ({ runOperation: run }))
+vi.mock('./store-watch', async () => ({ watchRevision: (await import('./fixtures/live-connection')).watchRevision }))
+vi.mock('./bar-runtime', async () => {
+  const machines = (await import('./fixtures/machines')).machineStub()
+  return { useBarRuntime: () => ({ ready: true, hasBindings: false,
+  has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
+})
+
+beforeEach(async () => {
+  live.reset()
+  run.mockReset()
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+  vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}] as unknown as DOMRectList)
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+const MAP = 'cas.pages.map', TEA = 'tea.app', SCRIPT = 'cas.pages.tea.brew_script', GUIDE = 'tea.pages.guide'
+const image = () => structuredClone(cas) as unknown as AppImage
+const say = (key: string, values?: Fills) => word(cas as unknown as AppImage, 'en-GB', key, values)
+const tree = () => document.querySelector<HTMLElement>('[data-capsule-id="cas.pages.map.tree"]')!
+const box = (id: string) => tree().querySelector<HTMLElement>(`[data-map-canvas-box="${CSS.escape(id)}"]`)!
+// A capsule's own value of a setting, as capc compiles a declaration's values (its own layer); capc lists a setting on a
+// capsule only where some layer gives it a value.
+const own = (drawn: AppImage, id: string, setting: string, value: unknown) => {
+  const entry = drawn.capsules[id].settings[setting] ??= { policy: 'on', layers: {} }
+  entry.layers = { ...entry.layers, own: { value } }
+}
+// A store the canvas saves through; its address names the person.
+const store = { address: { store: 'http://store.test', db: 'dev', profile: 'person.one' }, revision: 14, rows: [], values: [],
+  refresh: vi.fn(async () => undefined) }
+const canvas = (drawn = image(), withStore = false) => {
+  const view = render(<ImageView image={drawn} pageId={MAP} {...withStore && { store }} />)
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.views.canvas') }))
+  return view
+}
+// jsdom has no PointerEvent, so a pointer event is a mouse event carrying its pointerId, as the browser's does.
+const pointer = (type: string, pointerId: number, clientX: number, clientY: number) =>
+  Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY }), { pointerId })
+const press = (id: string, pointerId: number, x: number, y: number) => fireEvent(box(id), pointer('pointerdown', pointerId, x, y))
+const follow = (type: string, pointerId: number, x: number, y: number) => act(async () => { window.dispatchEvent(pointer(type, pointerId, x, y)) })
+const open = (id: string) => { fireEvent.focus(box(id)); fireEvent.keyDown(box(id), { key: 'Enter' }) }
+
+test('the switch sits in the map\'s heading; Canvas draws the store\'s apps as boxes and Structure the tree again', () => {
+  render(<ImageView image={image()} pageId={MAP} />)
+  const switcher = within(tree()).getByRole('group', { name: say('cas.map.view') })
+  expect(switcher.closest('.capsule-heading')).not.toBeNull()
+  expect(within(switcher).getByRole('button', { name: say('cas.map.views.structure') })).toHaveAttribute('aria-pressed', 'true')
+  fireEvent.click(within(switcher).getByRole('button', { name: say('cas.map.views.canvas') }))
+  expect(tree().querySelector('[role="tree"]')).toBeNull()
+  const apps = [...tree().querySelectorAll('[data-map-canvas-box]')].map(each => each.getAttribute('data-map-canvas-box')!)
+  expect(apps).toContain(TEA)
+  expect(apps).toContain('cas.app')
+  expect(apps.every(id => (cas as unknown as AppImage).capsules[id].renderer === 'app')).toBe(true)
+  expect(box(TEA)).toHaveTextContent(say('cas.map.canvas.inside.many', { count: 4 }))
+  fireEvent.click(within(switcher).getByRole('button', { name: say('cas.map.views.structure') }))
+  expect(tree().querySelector('[role="tree"]')).not.toBeNull()
+})
+
+test('a box with a map position is drawn there; one without is placed by the diagram\'s columns', () => {
+  const drawn = image()
+  own(drawn, SCRIPT, 'placement.map_position', { x: 640, y: 300 })
+  canvas(drawn)
+  open(TEA)
+  expect(box(SCRIPT)).toHaveStyle({ left: '640px', top: '300px' })
+  const places = autoPlaces(canvasLevel(drawn, TEA, 'en-GB', say))
+  expect(box(GUIDE)).toHaveStyle({ left: `${places.get(GUIDE)!.x}px`, top: `${places.get(GUIDE)!.y}px` })
+  expect(places.get(GUIDE)!.x).toBe(SIZE.left)
+})
+
+test('Enter, a double-click or Open goes inside a box; the breadcrumb and Escape come back out', () => {
+  canvas()
+  open(TEA)
+  expect(tree().querySelector(`[data-map-crumb="${TEA}"]`)).toHaveAttribute('aria-current', 'location')
+  fireEvent.doubleClick(box(SCRIPT))
+  expect(tree().querySelector(`[data-map-crumb="${SCRIPT}"]`)).toHaveAttribute('aria-current', 'location')
+  fireEvent.keyDown(tree().querySelector<HTMLElement>('[data-map-canvas-box]')!, { key: 'Escape' })
+  expect(tree().querySelector(`[data-map-crumb="${TEA}"]`)).toHaveAttribute('aria-current', 'location')
+  press(SCRIPT, 1, 0, 0)
+  const actions = within(tree()).getByRole('toolbar', { name: say('cas.map.canvas.actions', { title: box(SCRIPT).getAttribute('aria-label')! }) })
+  fireEvent.click(within(actions).getByRole('button', { name: say('cas.map.canvas.open') }))
+  expect(tree().querySelector(`[data-map-crumb="${SCRIPT}"]`)).toHaveAttribute('aria-current', 'location')
+  fireEvent.click(within(tree()).getByRole('button', { name: say('cas.map.all') }))
+  expect(box(TEA)).toBeInTheDocument()
+})
+
+test('a script\'s canvas draws thin value wires, thick running order from each exit, and its ports; no handles anywhere', () => {
+  canvas()
+  open(TEA)
+  open(SCRIPT)
+  const wires = [...tree().querySelectorAll<SVGPathElement>('[data-map-canvas-wire]')]
+  expect(wires.some(each => each.dataset.mapCanvasWire === 'value' && each.classList.contains('map-canvas-value'))).toBe(true)
+  expect(wires.some(each => each.dataset.mapCanvasWire === 'order' && each.classList.contains('map-canvas-order'))).toBe(true)
+  const level = canvasLevel(cas as unknown as AppImage, SCRIPT, 'en-GB', say)
+  const step = level.boxes.find(each => each.exits.length > 0)!
+  for (const exit of step.exits) expect(box(step.id).querySelector(`[data-map-canvas-port="exit:${exit}"]`)).toHaveTextContent(exit)
+  const ported = level.boxes.find(each => each.outs.length > 0)!
+  expect(box(ported.id).querySelector(`[data-map-canvas-port="out:${ported.outs[0].name}"]`)).not.toBeNull()
+  expect(tree().querySelector('[data-map-canvas] :is([data-docked-grip], [class*="handle"], [class*="grip"])')).toBeNull()
+})
+
+test('a link is a curve labelled with its relation between the boxes it joins, not a box', () => {
+  const drawn = image()
+  const idea = (id: string) => {
+    drawn.capsules[id] = structuredClone(drawn.capsules[GUIDE])
+    Object.assign(drawn.capsules[id], { declaration: { ...drawn.capsules[id].declaration, id, type: { id: 'text', version: 1 } },
+      home: { capsule: TEA, revision: 1, host: 'contents' }, renderer: 'text', ports: [] })
+  }
+  for (const id of ['plan.form', 'plan.slots', 'plan.link']) idea(id)
+  own(drawn, 'plan.link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.link', 'structure.link_to', 'plan.slots')
+  own(drawn, 'plan.link', 'structure.link_relation', 'part_of')
+  canvas(drawn)
+  open(TEA)
+  expect(box('plan.link')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.link"]')).toHaveClass('map-canvas-part_of')
+  expect(tree().querySelector('[data-map-canvas-chip="plan.link"]')).toHaveTextContent(say('cas.map.canvas.relation.part_of'))
+  // The layout puts the link's two ends in columns one after the other.
+  expect(Number.parseInt(box('plan.slots').style.left)).toBeGreaterThan(Number.parseInt(box('plan.form').style.left))
+})
+
+test('a link or binding whose end is in a hidden capsule, or is another link, draws no line, and the canvas still draws', () => {
+  const drawn = image()
+  const idea = (id: string) => {
+    drawn.capsules[id] = structuredClone(drawn.capsules[GUIDE])
+    Object.assign(drawn.capsules[id], { declaration: { ...drawn.capsules[id].declaration, id, type: { id: 'text', version: 1 } },
+      home: { capsule: TEA, revision: 1, host: 'contents' }, renderer: 'text', ports: [] })
+  }
+  for (const id of ['plan.form', 'plan.gone', 'plan.link', 'plan.meta', 'plan.hidden_link']) idea(id)
+  // A transient capsule the person hid (src/shown.ts): gone for them, so the map draws no box for it.
+  for (const [name, value] of [['lifecycle.transient', true], ['placement.shown', false], ['lifecycle.removable', true], ['lifecycle.protected', false]] as const)
+    drawn.capsules['plan.gone'].settings[name] = { policy: 'on', layers: { own: { value } } } as never
+  own(drawn, 'plan.hidden_link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.hidden_link', 'structure.link_to', 'plan.gone')
+  own(drawn, 'plan.link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.link', 'structure.link_to', GUIDE)
+  own(drawn, 'plan.meta', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.meta', 'structure.link_to', 'plan.link')
+  ;(drawn.capsules[GUIDE].declaration as Record<string, unknown>).bindings = [{ port: 'x', source: { kind: 'variable', ref: 'plan.gone' } }]
+  canvas(drawn)
+  open(TEA)
+  expect(box('plan.form')).toBeInTheDocument()
+  expect(box('plan.gone')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.link"]')).not.toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.hidden_link"]')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.meta"]')).toBeNull()
+})
+
+test('dragging a box by its body saves where it was dropped as the person\'s set_setting, and a refusal puts it back', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  open(TEA)
+  const start = { x: Number.parseInt(box(SCRIPT).style.left), y: Number.parseInt(box(SCRIPT).style.top) }
+  press(SCRIPT, 7, 100, 100)
+  await follow('pointermove', 7, 230, 160)
+  expect(box(SCRIPT)).toHaveStyle({ left: `${start.x + 130}px`, top: `${start.y + 60}px` })
+  await follow('pointerup', 7, 240, 170)
+  const at = { x: start.x + 140, y: start.y + 70 }
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: SCRIPT, setting: 'placement.map_position', value: at },
+    expect.anything(), 'en-GB')
+  await waitFor(() => expect(store.refresh).toHaveBeenCalled())
+  expect(box(SCRIPT)).toHaveStyle({ left: `${at.x}px`, top: `${at.y}px` })
+  // A press that doesn't move is a selection, not a move.
+  run.mockClear()
+  press(GUIDE, 8, 10, 10)
+  await follow('pointerup', 8, 11, 11)
+  expect(run).not.toHaveBeenCalled()
+  expect(box(GUIDE)).toHaveAttribute('data-selected')
+  // Refused: the box goes back and the reason shows on the canvas.
+  run.mockResolvedValue({ content: [{ type: 'text', text: 'Nothing was written.' }], isError: true })
+  const guide = { left: box(GUIDE).style.left, top: box(GUIDE).style.top }
+  press(GUIDE, 9, 0, 0)
+  await follow('pointermove', 9, 50, 50)
+  await follow('pointerup', 9, 50, 50)
+  await waitFor(() => expect(within(tree()).getByRole('alert')).toHaveTextContent('Nothing was written.'))
+  expect(box(GUIDE)).toHaveStyle(guide)
+})
+
+test('a box dragged past the canvas top left saves 0, 0, the least placement.map_position takes', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  open(TEA)
+  press(SCRIPT, 3, 500, 500)
+  await follow('pointermove', 3, -900, -900)
+  await follow('pointerup', 3, -900, -900)
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: SCRIPT, setting: 'placement.map_position', value: { x: 0, y: 0 } },
+    expect.anything(), 'en-GB')
+})
+
+test('the toolbar\'s Undo runs the person\'s undo, and History shows the History page', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  const bar = within(tree()).getByRole('toolbar', { name: say('cas.map.canvas.toolbar') })
+  expect(bar).toHaveTextContent(say('cas.map.canvas.revision', { revision: 14 }))
+  fireEvent.click(within(bar).getByRole('button', { name: say('cas.map.canvas.undo') }))
+  await waitFor(() => expect(run).toHaveBeenCalledWith(store.address, 'undo', {}, expect.anything(), 'en-GB'))
+  fireEvent.click(within(bar).getByRole('button', { name: say('cas.map.canvas.history') }))
+  await waitFor(() => expect(document.querySelector('[data-capsule-id="cas.pages.revisions.list"]')).not.toBeNull())
+})
+
+test('the last own change is the person\'s newest that no undo of theirs has undone', () => {
+  const entry = (revision: number, name: string, id = 'p') => ({ revision, name, made_by: { kind: 'person', id }, saved_ms: 0, intent: name,
+    counts: {} as never })
+  expect(lastOwnChange([entry(5, 'undo.4'), entry(4, 'set'), entry(3, 'set', 'q'), entry(2, 'move')], 'p')?.revision).toBe(2)
+  expect(lastOwnChange([entry(1, 'undo.1')], 'p')).toBeUndefined()
+})

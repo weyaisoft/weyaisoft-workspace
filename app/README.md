@@ -582,6 +582,15 @@ The headless Chromium capture of the committed CAS image's default view, drawn i
 `CAPSULEER_CAPTURE=1 npm test -- --bail 1 frame-browser.test.mjs -t 'capture the committed CAS image'` on Linux;
 on PowerShell set `$env:CAPSULEER_CAPTURE='1'` before the same npm command.
 
+The Map page's capsule map has a Structure | Canvas switch beside its title (`src/map-canvas.tsx`, IMP-0012). Canvas
+draws the zoomed capsule's children as boxes at their `placement.map_position`, or in the zoom diagram's columns while
+they have none, with their ports, thin value wires, thick running order and links (text capsules with
+`structure.link_from` and `structure.link_to`) as curves labelled with their relation. With nothing zoomed it draws
+the store's apps. Open on a selected box, a double-click or Enter goes inside it; the breadcrumb or Escape comes back
+out. Dragging a box by its body saves where it is dropped as the person's `set_setting` (`src/map-operations.ts`), so
+History lists it as theirs; the toolbar's Undo runs the person's `undo` and History shows the History page. Which view
+shows is not saved.
+
 The Map page's Scripts as text (`cas.pages.map.scripts`, folded) shows any script in the store as text and saves an
 edit as the script's capsules (`src/script-text-view.tsx`, `src/script-text.ts`; capsuleer-schemas/README.md "Scripts
 as text"). A refusal names its line, marked beside the text; Ctrl+S saves.
@@ -933,7 +942,7 @@ Each visit opens a fresh window at its `page` and size and waits for `ready` (a 
 default; `null` to skip). A visit's `clock` (a date and time such as `"2026-12-03T10:00:00Z"`) fixes the time the page
 reads, so it shows as it would on that day; its timers still run. Steps are `click` (a selector; `"button": "right"` right-clicks, to open a capsule's menu), `hover` and `waitFor` (selectors), `press` (a key such as `Tab` or
 `Control+K`), `fill` (a selector, with `text`), `select` (a selector for a drop-down, with the `value` to choose), `wait` (milliseconds), `resize` (a new window size such as
-`1100x900`, keeping the page, so a shot can show what a resize changed), `drag` (a selector, with `by`: `[across, down]` pixels; presses the mouse at the middle of the first match, moves and lets go, as a bar's grip is dragged), `shot` (a name) and `boxes` (a name), which
+`1100x900`, keeping the page, so a shot can show what a resize changed), `drag` (a selector, with `by`: `[across, down]` pixels; presses the mouse at the middle of the first match, moves and lets go, as a bar's grip is dragged), `scroll` (a selector; scrolls the window so the top of its first match is at the top), `shot` (a name) and `boxes` (a name), which
 saves the page's box map (`window.capsuleBoxes`: each drawn capsule's box, centre and corners in page pixels, in
 document order, and `parent`, the drawn capsule it is drawn in or null) with the window's size and the page's address as `<name>.boxes.json` beside the shots. A visit
 writes `<name>.png` at the end unless its last step is a shot; `"fullPage": true` captures the whole page. Shot names

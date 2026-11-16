@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 70,
+  "revision": 86,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -499,8 +499,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         }
       ],
       "history": [
@@ -561,8 +561,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0009",
@@ -629,8 +629,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -676,11 +676,11 @@
     },
     {
       "id": "IMP-0012",
-      "revision": 3,
+      "revision": 5,
       "kind": "task",
       "title": "The canvas view: boxes at their positions, opened and arranged",
       "description": "The app_map renderer (app/src/app-map.tsx) gains the Structure | Canvas switch beside the map's title. Canvas draws the zoomed capsule's children (mapZoom) as boxes at placement.map_position, or where the zoom diagram's layout puts them when they have none, with their ports, thin value wires, thick running-order lines and links as curves labelled with their relation. Open, or a double-click on a box, zooms into it, and the breadcrumb zooms out. Dragging a box saves its position with set_setting as the person. The toolbar's Undo undoes the person's last change and History opens the History page. No move handles or corner handles. Every word comes from the text catalogue.\nDone when: on a CAS run on the server host, dragging a box in an app's canvas and reloading leaves it where it was dropped; History lists the move as the person's; the toolbar's Undo puts it back; the agent's tree shows the box's placement.map_position; app/shots.mjs captures of the canvas match the approved mockup's first screen.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -697,8 +697,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0009",
@@ -731,13 +731,27 @@
         {
           "revision": 3,
           "summary": "IMP-0016 must land before the canvas runs the operations for a person"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0012's done check run live"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0012"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0012/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0012-canvas-view e0f1f102, app/shots.mjs at 1440x900): Tea's script dragged on the canvas to 660, 364 and drawn there after a fresh load; History revision 11 lists the move as owner; the toolbar's Undo of a later move of Bakery orders made revision 13 and a fresh load drew it back at 300, 420; the cas server's tree gives both positions; captures beside the mockup's first screen. vitest run --bail 1 src/map-canvas.test.tsx (8 passed), the map unit tests and no-english (124 passed after merging main), map-browser, map-zoom-browser, hide-restore-browser (6, 7, 5 passed). Found: app and page positions refused by core.json's placement lock (FAIL-0109, open); the store can't undo a capsule written before its log began",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0013",
-      "revision": 3,
+      "revision": 4,
       "kind": "task",
       "title": "Building on the canvas: create, select, move and delete",
       "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing. The names and descriptions an operation gives by itself to what it makes for a person (add_script's trigger and steps, add_step's step, the hidden shown variable: scripts/agent-tool/logic.ts) also come from text catalogue templates, so no box on the canvas carries a name that is English held in code (BRN-0124; found by IMP-0016). Done also when: a script and a step a person adds show catalogue-worded names on the canvas, and the agent's own names for the same operations are unchanged.",
@@ -758,8 +772,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -770,8 +784,14 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: the canvas (app/src/map-canvas.tsx) with selection, the Open bar and drag; IMP-0013 adds Move, Delete and the side card to that bar. A page or app it makes at a clicked point can't keep placement.map_position until FAIL-0109 (core.json's placement lock on app and page) is fixed"
+        },
+        {
+          "id": "IMP-0017",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "A page made on the canvas must keep its position."
         }
       ],
       "history": [
@@ -786,6 +806,10 @@
         {
           "revision": 3,
           "summary": "IMP-0016 found that add_script and add_step name the capsules they make in English from code, which a person would see as box names"
+        },
+        {
+          "revision": 4,
+          "summary": "Creating pages on the canvas depends on apps and pages keeping a position"
         }
       ],
       "evidence": []
@@ -813,8 +837,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0011",
@@ -825,8 +849,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: existing value wires, bindings and running-order lines are drawn from their ports and exits; IMP-0014 adds dragging them"
         }
       ],
       "history": [
@@ -868,8 +892,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -880,8 +904,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: links are drawn as labelled curves between the boxes holding their ends, spread along a shared side; IMP-0015 adds making them and their side card"
         }
       ],
       "history": [
@@ -961,8 +985,8 @@
         {
           "id": "ARC-0005",
           "relation": "implements",
-          "reviewed_revision": 3,
-          "review_note": "The words half of point 3."
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
         },
         {
           "id": "IMP-0010",
@@ -1001,6 +1025,47 @@
           "result": "pass"
         }
       ]
+    },
+    {
+      "id": "IMP-0017",
+      "revision": 1,
+      "kind": "task",
+      "title": "Apps and pages keep a map position (core 31)",
+      "description": "Core 31 turns placement.map_position on in the app and page type policies (capsuleer-schemas/catalogue/core.json), which lock the whole placement group today (a page turns only placement.order back on), so the store refuses a position on either with A_SETTING_POLICY from the canvas and from the agent's set_setting (FAIL-0109, found by IMP-0012 live). Released the way core 30 was (PR 887), with a valid example of an app and a page holding a position; every other placement setting stays locked for both types. Closes FAIL-0109 in packages/cas/failures.yaml. Done when: a compiler test accepts placement.map_position on an app and on a page and still refuses placement.order on an app; and on a CAS run on the server host a page dragged on an app's canvas stays where it was dropped after a reload, with History listing the move.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0112",
+        "BRN-0117",
+        "BRN-0153",
+        "BRN-0154"
+      ],
+      "links": [
+        {
+          "id": "REQ-0008",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "A box of any type stays where it is put."
+        },
+        {
+          "id": "ARC-0005",
+          "relation": "implements",
+          "reviewed_revision": 4,
+          "review_note": "The target gained a correction or a new dependency; this item's contract is unchanged."
+        },
+        {
+          "id": "IMP-0012",
+          "relation": "depends_on",
+          "reviewed_revision": 5,
+          "review_note": "The canvas that shows the refusal."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "IMP-0012's live check found that apps and pages cannot keep a position, which ARC-0005 point 1 had wrong (it named only layout)"
+        }
+      ],
+      "evidence": []
     }
   ]
 }

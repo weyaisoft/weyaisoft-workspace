@@ -141,10 +141,15 @@ for (const width of [1440]) {
       await expect.poll(() => shown(page)).toEqual([MAP])
       const focused = () => page.evaluate(() => {
         const element = document.activeElement
-        return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer' : element?.dataset.capsuleId ?? element?.tagName
+        return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer' : element?.dataset.mapMode !== undefined ? `mode:${element.dataset.mapMode}` : element?.dataset.capsuleId ?? element?.tagName
       })
       await page.locator(`[data-capsule-id="${TREE}"]`).focus()
-      // Goal 23: the Layer choice is the stop before the search.
+      // IMP-0012: the Structure | Canvas switch beside the map's title comes first, then (goal 23) the Layer choice is the
+      // stop before the search.
+      await page.keyboard.press('Tab')
+      expect(await focused()).toBe('mode:structure')
+      await page.keyboard.press('Tab')
+      expect(await focused()).toBe('mode:canvas')
       await page.keyboard.press('Tab')
       expect(await focused()).toBe('layer')
       await page.keyboard.press('Tab')
