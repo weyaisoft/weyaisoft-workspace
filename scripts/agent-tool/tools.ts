@@ -6,10 +6,11 @@
 // test (app/convex/agent-tool.test.ts) run the same operations against a real store.
 //
 // Change operations are here. Sight operations (IMP-0004: the tree, positions, screenshots, in sight.ts) and logic
-// operations (IMP-0005: presses, wires, opening pages) join TOOLS the same way: a definition with its input schema and
-// a handler.
-import { SIGHT_TOOLS } from './sight.ts'
-import { LOGIC_TOOLS } from './logic.ts'
+// operations (IMP-0005: presses, wires, opening pages) join OPERATIONS the same way. Since REQ-0007 the agent doesn't
+// call them by name: it calls the tool scripts in its Agent's Tools group, and the change handler (capsules.ts) carries
+// out each script's effect with the operation of the same name here.
+import { SIGHT_OPERATIONS } from './sight.ts'
+import { LOGIC_OPERATIONS } from './logic.ts'
 
 /** The store's functions, as app/convex/store.ts declares them; the access key is the transport's business. */
 export interface Store {
@@ -24,7 +25,11 @@ export class StoreError extends Error {
 /** A request the tool turns down before anything reaches the store, with why in plain words. */
 export class Refused extends Error {}
 
-export interface Options { agent: string; now?: () => number }
+export interface Options {
+  agent: string; now?: () => number
+  // The world's compiled image (app_image), when the caller has read it already: a tool call reads it once (capsules.ts).
+  image?: unknown
+}
 const LOCALE = 'en-GB'
 
 export type Json = Record<string, any>
@@ -333,59 +338,24 @@ async function listTypes(store: Store, _options: Options, a: Json) {
   }
 }
 
-const id = { type: 'string', description: 'A capsule id, such as blank.first.' }
-/** The tools the server offers, each with its MCP input schema and handler. */
-export const TOOLS: { name: string; description: string; inputSchema: Json; run: (store: Store, options: Options, args: Json) => Promise<unknown> }[] = [
-  { name: 'create', run: create,
-    description: 'Create a capsule of a drawable type inside a parent capsule, with a name, in one checked change made by the agent. Returns the new capsule\'s id. Capsules beside each other are drawn in placement.order, lowest first, then by id. A page is shown one at a time: of all the pages in an app, the first in that order shows until a script\'s open step opens another, while the capsules beside the pages (a banner, say) stay on screen; to have a content area swap for pages, make it a page too (set_setting type page) and order it first. History is a capsule too (type history): it lists every change, newest first, with who made it.',
-    inputSchema: { type: 'object', required: ['type', 'parent', 'name', 'intent', 'description'], properties: {
-      type: { type: 'string', description: 'A drawable type id (list_types names them), such as panel, group, bar, text or control.' },
-      parent: id, name: { type: 'string', description: 'Its title, as people see it.' },
-      intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
-      description: { type: 'string', description: '20 to 1000 characters: what it does and how it behaves.' },
-      host: { type: 'string', description: 'Which of the parent\'s hosts holds it (default: the first that accepts its type).' },
-      settings: { type: 'object', description: 'Catalogue settings it starts with, by id, such as {"layout.weight": 2}.' },
-      stands_for: { type: 'string', description: 'A page it stands for, making it a navigation entry of its parent (a tab in a bar, say): pressing it shows that page, and it is drawn as chosen while the page shows.' },
-      id: { type: 'string', description: 'Its id (default: made from the parent\'s first segment and the name).' } } } },
-  { name: 'rename', run: rename, description: 'Rename a capsule: change its title text.',
-    inputSchema: { type: 'object', required: ['capsule', 'name'], properties: { capsule: id, name: { type: 'string' } } } },
-  { name: 'move', run: move, description: 'Move a capsule into another capsule (its home becomes that capsule\'s host).',
-    inputSchema: { type: 'object', required: ['capsule', 'into'], properties: { capsule: id, into: id,
-      host: { type: 'string', description: 'Which host of the target holds it (default: the first that accepts its type).' } } } },
-  { name: 'set_setting', run: setSetting,
-    description: 'Set one setting on a capsule as a world change: any catalogue setting (layout.width, layout.height, layout.weight, layout.columns, layout.place_contents, layout.edge, placement.shown, design.parts, appearance.*, ...), text.title, text.help or text.purpose, text.intent or text.description (why it exists and what it does, in the words of its maker), content.props.<name>, or type (a drawable type id, to make it, say, a panel that holds capsules). placement.order says where a capsule sits among the ones beside it, lowest first. list_types with a type says what each setting does. A value of null goes back to the default.',
-    inputSchema: { type: 'object', required: ['capsule', 'setting', 'value'], properties: { capsule: id,
-      setting: { type: 'string' }, value: { description: 'The new value, of the setting\'s value type; null for its default.' } } } },
-  { name: 'delete', run: remove, description: 'Delete a capsule and every capsule inside it.',
-    inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id } } },
-  { name: 'undo', run: (store, options) => undo(store, options),
-    description: 'Undo the agent\'s last change that is not yet undone, as a new change in History. Repeat to step further back.',
-    inputSchema: { type: 'object', properties: {} } },
-  { name: 'list_types', run: listTypes,
-    description: 'The drawable types this world offers, with their hosts and parts; with a type, the settings it takes, each with its label and help (what it does), value type, default and whether it is locked.',
-    inputSchema: { type: 'object', properties: { type: { type: 'string' } } } },
-  { name: 'set_text', run: setText,
-    description: 'Add or change a text entry of a capsule\'s own, <capsule>.<name>, and return its key: for content props that name text by key, such as a table\'s or chart\'s label_keys ({"note": "<key>"}) or a format rule\'s template.',
-    inputSchema: { type: 'object', required: ['capsule', 'name', 'value'], properties: { capsule: id,
-      name: { type: 'string', description: 'Lower-case words joined by _ or ., such as label.note.' }, value: { type: 'string', description: 'The text people see.' } } } },
-  { name: 'add_theme', run: addTheme,
-    description: 'Add a theme of your own, or change one you added (it is saved at its next version): its tokens are the colours, sizes, fonts, shadow, shape, density and wallpaper every capsule\'s design parts refer to. It needs every token the light theme has (surface, surface_2, text, text_2, line_2, accent, warning, gain, loss, radius, pad, body_font, title_size, panel_shadow, attention), of the same kinds, unless based_on names a theme to take the rest from; wallpaper, density and shape are optional. The compiler checks contrast. Then set_setting appearance.theme on the app to its id.',
-    inputSchema: { type: 'object', required: ['id', 'label', 'tokens'], properties: {
-      id: { type: 'string', description: 'Its id: lower case, not one CAS ships (light, dark, market, steeped).' },
-      label: { type: 'string', description: 'Its name, as people see it in Settings.' },
-      colour_scheme: { enum: ['light', 'dark'] },
-      based_on: { type: 'string', description: 'A held theme that gives it each token it doesn\'t declare.' },
-      tokens: { type: 'object', description: 'Token name to {"kind", "value"}: colour "#rrggbb", px 0-400, font inter|system|serif|mono, font_size 8-72, shadow none|standard|deep|glow, animation, wallpaper none|dots|grid|wash, density compact|comfortable|spacious, shape rounded|square|squircle|bevel|notch|scoop.' } } } },
-  ...SIGHT_TOOLS,
-  ...LOGIC_TOOLS,
-]
+/** What an operation does with the store, the agent's options and its arguments, giving back what it did. */
+export type Operation = (store: Store, options: Options, args: Json) => Promise<unknown>
+/**
+ * The change handler's operations (core 29, BRN-0152), by the effect action each carries out: a tool script's effect step
+ * names one, and capsules.ts runs it here with the step's inputs as its arguments. What each tool is called, says and
+ * takes comes from its script in the Agent's Tools group, not from here.
+ */
+export const OPERATIONS: Record<string, Operation> = {
+  create, rename, move, set_setting: setSetting, delete: remove, undo: (store, options) => undo(store, options), list_types: listTypes,
+  set_text: setText, add_theme: addTheme, ...SIGHT_OPERATIONS, ...LOGIC_OPERATIONS,
+}
 
-/** Runs one tool: its result as JSON text, or the reason it was refused (isError). */
-export async function callTool(store: Store, options: Options, name: string, args: Json = {}) {
-  const tool = TOOLS.find(t => t.name === name)
+/** Runs one operation straight from its arguments, as the change handler runs it for a tool script's effect: its result as
+ * JSON text, or the reason it was refused (isError). */
+export async function callOperation(store: Store, options: Options, action: string, args: Json = {}) {
   try {
-    if (!tool) throw new Refused(`There is no tool ${name}; the tools are ${TOOLS.map(t => t.name).join(', ')}.`)
-    return { content: [{ type: 'text', text: JSON.stringify(await tool.run(store, options, args ?? {}), null, 1) }] }
+    if (!Object.hasOwn(OPERATIONS, action)) throw new Refused(`There is no operation ${action}; the operations are ${Object.keys(OPERATIONS).join(', ')}.`)
+    return { content: [{ type: 'text', text: JSON.stringify(await OPERATIONS[action](store, options, args ?? {}), null, 1) }] }
   } catch (error) {
     if (error instanceof Refused) return { content: [{ type: 'text', text: error.message }], isError: true }
     throw error

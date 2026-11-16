@@ -161,8 +161,11 @@ export interface RuntimeSession {
 }
 export interface Runtime { open(image: unknown, locale?: string, kept?: Kept[]): RuntimeSession }
 
+// The code is a field set in the constructor, not a parameter property, so Node's type stripping loads this module too
+// (the agent tool's server runs the runtime in Node, scripts/agent-tool/capsules.ts).
 export class RuntimeRefusal extends Error {
-  constructor(public readonly code: string, reason: string) { super(`${code}: ${reason}`); this.name = 'RuntimeRefusal' }
+  readonly code: string
+  constructor(code: string, reason: string) { super(`${code}: ${reason}`); this.code = code; this.name = 'RuntimeRefusal' }
 }
 interface RuntimeExports {
   memory: WebAssembly.Memory

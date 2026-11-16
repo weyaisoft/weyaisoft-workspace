@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 4,
+  "revision": 5,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -392,6 +392,40 @@
         {
           "revision": 1,
           "summary": "Brief for the agent package unit, 16 Nov."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "IMP-0008",
+      "revision": 1,
+      "kind": "task",
+      "title": "The agent tool run and described from the agent's capsules",
+      "description": "scripts/agent-tool offers and runs the tools of the world's own Agent: the MCP tool list (names, descriptions, input schemas) comes from the scripts of agent.claude's Tools group (each script's title, intent, description and interface in ports with their value types) and the server's instructions from its Skills group's text. A tool call reads the world's compiled image once, opens a runtime session over it (the runtime's wasm module loaded in Node through app/src/runtime.ts) and runs the tool script from its call trigger with the call's arguments; each change effect the run hands over is carried out by the change handler with the existing operation code of tools.ts, logic.ts and sight.ts, and result effects are answered with their catalogued result event so the run goes on to its return. Only scripts in the Tools group run, one call at a time (issues 849, 850). A tool script with no operation behind it, and an operation with no tool script, are left out with their reason. The server sends notifications/tools/list_changed when the world's tools change. Third of four units for REQ-0007.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Its third unit: the agent tool runs its tool scripts and reads its tool list and instructions from its capsules."
+        },
+        {
+          "id": "ARC-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "The change handler carrying out the Tools group's effects, and the Skills group as the server's instructions."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Brief for the agent tool from capsules unit, 16 Nov."
         }
       ],
       "evidence": []

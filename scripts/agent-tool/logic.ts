@@ -514,81 +514,19 @@ async function addOutput(store: Store, options: Options, a: Json) {
   return { ...done, program: program.id, output: `${program.id}/${name}` }
 }
 
-const id = { type: 'string', description: 'A capsule id, such as blank.app-1.' }
-const END = { type: 'object', required: ['capsule', 'port'], description: 'A port of a capsule.', properties: { capsule: { type: 'string' }, port: { type: 'string' } } }
-const STEP = { type: 'object', required: ['do', 'capsule'], description: 'What one step does when the script runs.', properties: {
-  do: { enum: ['open', 'set', 'show', 'hide'], description: 'open: open the capsule (a page is shown, anything else focused); set: give it a value; show or hide: make it shown or hidden.' },
-  capsule: { type: 'string', description: 'The capsule acted on: the page to open, the capsule (or variable) whose value is set, or the one shown or hidden.' },
-  value: { description: 'set only: the value, of the variable\'s value type.' },
-  part: { enum: ['value', 'shown'], description: 'set only: value (default) sets the variable itself, or the one bound to the capsule\'s value port; shown sets whether it is shown.' },
-  from: { ...END, description: 'set only, in place of value: the port of a rule or trigger in the same script whose output is set, such as {"capsule": "blank.journal.added", "port": "out"}.' } } }
-const FROM = { type: 'string', description: 'The capsule the press or event comes from.' }
-const EVENT = { type: 'string', description: `A catalogued event the capsule raises (default ${PRESS}: a click, tap or Enter on it), such as input.text.` }
-const BEFORE = { type: 'string', description: 'The step it goes before (default: last).' }
-const AS_OF = { type: 'object', required: ['date', 'zone'], description: 'The day the starting value was written for, such as {"date": "2026-11-15", "zone": "Europe/London"}: until something sets the variable, every date and timestamp in it moves by the days from that day to today, so seeded data stays as recent as when it was written.',
-  properties: { date: { type: 'string' }, zone: { type: 'string' } } }
-
-/** The logic operations, joined to the server's TOOLS in tools.ts. */
-export const LOGIC_TOOLS: { name: string; description: string; inputSchema: Json; run: (store: Store, options: Options, args: Json) => Promise<unknown> }[] = [
-  { name: 'add_script', run: addScript,
-    description: 'Add a script: steps that run in order when something happens, such as a press on a capsule opening a page. It sits in the logic of the app holding attach_to (default: when.from). With no when it starts only when another script calls it. Returns its id and its trigger\'s and steps\' ids.',
-    inputSchema: { type: 'object', required: ['name', 'intent', 'description', 'steps'], properties: {
-      name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
-      description: { type: 'string', description: '20 to 1000 characters: what it does.' },
-      steps: { type: 'array', items: STEP, description: 'Its steps in order; [] to add them after its rules (add_rule, then add_step with from).' },
-      when: { type: 'object', required: ['from'], description: 'What starts it.', properties: { from: FROM, event: EVENT } }, attach_to: id } } },
-  { name: 'add_trigger', run: addTriggerTool,
-    description: `Start a script on a press on a capsule (event ${PRESS}, the default) or another catalogued event the capsule raises. A script can have several triggers; each runs its steps from the first.`,
-    inputSchema: { type: 'object', required: ['script', 'from'], properties: { script: id, from: FROM, event: EVENT } } },
-  { name: 'add_step', run: (store, options, a) => stepInto(store, options, a, stepOf(a.step), 'add_step'),
-    description: 'Add a step to a script, last or before one of its steps: open a capsule, set a value, show or hide a capsule.',
-    inputSchema: { type: 'object', required: ['script', 'step'], properties: { script: id, step: STEP, before: BEFORE } } },
-  { name: 'set_value', run: (store, options, a) => stepInto(store, options, a, stepOf({ do: 'set', capsule: a.capsule, part: a.part,
-      ...('value' in a ? { value: a.value } : {}), ...(a.from !== undefined ? { from: a.from } : {}) }), 'set_value'),
-    description: 'Add a step to a script that sets a value when it runs: a variable, the variable a capsule\'s value port is bound to, or (part shown) whether a capsule is shown; to a fixed value, or from the output of a rule or trigger in the script.',
-    inputSchema: { type: 'object', required: ['script', 'capsule'], properties: { script: id, capsule: id, value: STEP.properties.value, from: STEP.properties.from, part: STEP.properties.part, before: BEFORE } } },
-  { name: 'change_logic', run: changeLogic,
-    description: 'Change one of a script\'s steps (give step, as add_step takes it) or triggers (give from, event or both).',
-    inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id, step: STEP, from: FROM, event: EVENT } } },
-  { name: 'remove_logic', run: removeLogic,
-    description: 'Remove a script with all its steps or a program with all its rules, or one step, trigger or rule from its script or program (the steps around it are joined up, and wires to a rule go with it).',
-    inputSchema: { type: 'object', required: ['capsule'], properties: { capsule: id } } },
-  { name: 'add_variable', run: addVariable,
-    description: 'Add a variable to the logic of the app holding attach_to: a named, typed value with a starting value, such as a list of records a table shows. bind reads it into a capsule\'s port; set steps change it. lifetime person (default) keeps what is set in the store for the person, across reloads and devices; device keeps it on this device; session until the page closes.',
-    inputSchema: { type: 'object', required: ['attach_to', 'name', 'intent', 'description', 'value_type', 'value'], properties: { attach_to: id,
-      name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
-      description: { type: 'string', description: '20 to 1000 characters: what it holds.' },
-      value_type: { type: 'object', description: 'Its value type, such as {"kind": "bool"}, {"kind": "decimal", "unit": "none"} or {"kind": "list", "item": {"kind": "object", "fields": {...}, "required": [...]}, "max_items": 200}.' },
-      value: { description: 'Its starting value, of its value type.' },
-      lifetime: { enum: ['person', 'device', 'session'], description: 'How long a value set lasts (default person).' },
-      audience: { enum: ['shared', 'local'], description: 'shared (default): every capsule reading it sees one value.' },
-      as_of: AS_OF } } },
-  { name: 'change_variable', run: changeVariable,
-    description: 'Change an existing variable\'s starting value (value, of its value type), its as_of, or both. Values a person has set stay theirs.',
-    inputSchema: { type: 'object', required: ['variable'], properties: { variable: id, value: { description: 'Its new starting value, of its value type.' },
-      as_of: { ...AS_OF, type: ['object', 'null'], description: `${AS_OF.description} null takes it away.` } } } },
-  { name: 'bind', run: bind,
-    description: 'Bind a capsule\'s port to a variable, so it reads that value: a table\'s or chart\'s rows, a control\'s or input\'s value, shown (whether it is drawn), or a rule\'s input. Or, with output, bind a drawn capsule\'s port (a text\'s {placeholder}, a table\'s or chart\'s rows) to a program\'s output, worked out live from what the program reads. A drawn capsule gets the port, of the variable\'s or output\'s value type. variable null unbinds it.',
-    inputSchema: { type: 'object', required: ['capsule', 'port'], properties: { capsule: id, port: { type: 'string', description: 'Such as rows, value, shown, or a text\'s placeholder name.' },
-      variable: { type: ['string', 'null'], description: 'The variable\'s id, or null to unbind.' },
-      output: { type: 'string', description: 'In place of variable: a program\'s output as <program>/<port>, such as blank.words/greeting.' } } } },
-  { name: 'add_rule', run: addRule,
-    description: 'Add a rule to a script or a program: one op of the logic engine, such as clock (now), math, compare, select, time_parts, date_add, record_make (a record from its field inputs), records_put (a list with a record put by its key) or format. Its inputs read variables (bind) or the outputs of rules and triggers in the same script or program (inputs); a set step\'s from, another rule or a program\'s output (add_output) reads its output (port out). The compiler checks every port.',
-    inputSchema: { type: 'object', required: ['name', 'intent', 'description', 'op'], properties: { script: { ...id, description: 'The script it goes in.' },
-      program: { ...id, description: 'In place of script: the program it goes in (create with type program in an app\'s logic host makes one).' },
-      name: { type: 'string' }, intent: { type: 'string', description: 'One line, 10 to 160 characters: why it exists.' },
-      description: { type: 'string', description: '20 to 1000 characters: what it works out.' },
-      op: { type: 'object', description: 'The op with its params, such as {"name": "records_put", "value_type": {...}, "key": "id"}.' },
-      ports: { type: 'array', description: 'For an op whose ports take a type variable (select, math, compare, not...): each port with its value type, such as [{"name": "when", "direction": "in", "value_type": {"kind": "bool"}}, {"name": "then", "direction": "in", "value_type": {"kind": "int"}}, ...].' },
-      bind: { type: 'object', description: 'Input ports bound to variables, such as {"items": "blank.journal"}.' },
-      inputs: { type: 'object', description: 'Input ports wired from ports in the script or program, such as {"note": {"capsule": "blank.save.on-blank-note", "port": "value"}}.' } } } },
-  { name: 'wire', run: wire,
-    description: 'Wire a port of a rule or trigger into a port of a rule or step in the same script, or between rules of the same program; a port takes one wire, so this replaces any wire already into it.',
-    inputSchema: { type: 'object', required: ['from', 'to'], properties: { script: id, program: { ...id, description: 'In place of script: the program.' }, from: END, to: END } } },
-  { name: 'add_output', run: addOutput,
-    description: 'Give a program an output: a port of the program, of a value type, fed by a port of one of its rules. bind with output then shows it in a drawn capsule, such as a text\'s {placeholder}, worked out again whenever a variable the program reads changes, and every second while it reads the clock. Giving an output name it already has changes it.',
-    inputSchema: { type: 'object', required: ['program', 'name', 'value_type', 'from'], properties: { program: id,
-      name: { type: 'string', description: 'The output\'s port name: lower-case letters, digits and _, such as greeting.' },
-      value_type: { type: 'object', description: 'Its value type, the same as the rule port feeding it, such as {"kind": "text", "max_bytes": 80, "format": "plain"} or {"kind": "date"}.' },
-      from: { ...END, description: 'The rule port that feeds it, such as {"capsule": "blank.words.greeting", "port": "out"}.' } } } },
-]
+/** The logic operations, joined to OPERATIONS in tools.ts by the change handler's effect actions. */
+export const LOGIC_OPERATIONS: Record<string, (store: Store, options: Options, args: Json) => Promise<unknown>> = {
+  add_script: addScript,
+  add_trigger: addTriggerTool,
+  add_step: (store, options, a) => stepInto(store, options, a, stepOf(a.step), 'add_step'),
+  set_value: (store, options, a) => stepInto(store, options, a, stepOf({ do: 'set', capsule: a.capsule, part: a.part,
+    ...('value' in a ? { value: a.value } : {}), ...(a.from !== undefined ? { from: a.from } : {}) }), 'set_value'),
+  change_logic: changeLogic,
+  remove_logic: removeLogic,
+  add_variable: addVariable,
+  change_variable: changeVariable,
+  bind,
+  add_rule: addRule,
+  wire,
+  add_output: addOutput,
+}

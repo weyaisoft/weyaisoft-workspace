@@ -8,6 +8,8 @@
 //   app/src/relation.ts's measure.
 // - tree: what is inside what, from the store's image (app_image), with each capsule's id, type, name and own settings.
 //
+// Each is an operation of the change handler (core 29): a tool script's effect step of the same name runs it (capsules.ts).
+//
 // Load it through tools.ts (which imports it for TOOLS) before importing it directly, as the two import each other.
 // Like tools.ts this holds no Node code: the camera (taking a shot and reading its box map) is the server's
 // (server.ts), handed in as options.camera, so a test runs the same operations with a recorded box map.
@@ -22,8 +24,9 @@ export interface CapsuleBox { id: string; box: Rect; centre: { x: number; y: num
   parent: string | null }
 /** The page's box map as shots.mjs's boxes step saves it. */
 export interface BoxMap { page: string; screen: { width: number; height: number }; boxes: CapsuleBox[] }
-/** What the camera took: the PNG's path, and the box map and where it was saved when asked for. */
-export interface Taken { png: string; boxMap?: { path: string; map: BoxMap }; pageErrors: string[] }
+/** What the camera took: the PNG's path, its size in bytes and SHA-256 (hex), which the change handler hands back as the
+ * result event's picture (core 29), and the box map and where it was saved when asked for. */
+export interface Taken { png: string; picture?: { size: number; hash: string }; boxMap?: { path: string; map: BoxMap }; pageErrors: string[] }
 /** Takes a shot of the running world at a size, with its box map when asked. */
 export interface Camera { take(request: { name: string; width: number; height: number; boxes: boolean }): Promise<Taken> }
 export interface SightOptions extends Options { camera?: Camera }
@@ -84,7 +87,9 @@ export function positions(map: BoxMap, image: Image = { capsules: {}, text: {} }
 }
 
 export interface Image { capsules: Record<string, Json>; text: Record<string, Record<string, { text?: string }>> }
-async function readImage(store: Store): Promise<Image> {
+// The image the call read already (capsules.ts reads it once per tool call), else the store's.
+async function readImage(store: Store, options?: Options): Promise<Image> {
+  if (options?.image) return options.image as Image
   const row = await store.query('app_image', {}) as { image?: string } | null
   if (!row?.image) throw new Refused('The store has no image of this world yet; try again once it has compiled.')
   return JSON.parse(row.image)
@@ -141,30 +146,19 @@ async function positionsTool(store: Store, options: Options, a: Json) {
   if (a.capsules !== undefined && !(Array.isArray(a.capsules) && a.capsules.every((c: unknown) => typeof c === 'string'))) {
     throw new Refused('capsules must be a list of capsule ids.')
   }
-  const image = await readImage(store)
+  const image = await readImage(store, options)
   const taken = await camera(options).take({ name: shotName(a, 'positions'), width, height, boxes: true })
   if (!taken.boxMap) throw new Refused('The screenshot tool saved no box map for this page.')
   return { screenshot: taken.png, box_map: taken.boxMap.path, ...positions(taken.boxMap.map, image, a.capsules),
     ...(taken.pageErrors.length ? { page_errors: taken.pageErrors } : {}) }
 }
 
-async function treeTool(store: Store, _options: Options, a: Json) {
+async function treeTool(store: Store, options: Options, a: Json) {
   if (a.root !== undefined && typeof a.root !== 'string') throw new Refused('root must be a capsule id.')
-  return tree(await readImage(store), a.root)
+  return tree(await readImage(store, options), a.root)
 }
 
-const sizeArg = { type: 'string', description: 'The window\'s WIDTHxHEIGHT in px (default 1440x900).' }
-const nameArg = { type: 'string', description: 'A short name for the files (letters, digits, - or _).' }
-/** The sight operations, joined to the server's TOOLS in tools.ts. */
-export const SIGHT_TOOLS: { name: string; description: string; inputSchema: Json; run: (store: Store, options: Options, args: Json) => Promise<unknown> }[] = [
-  { name: 'screenshot', run: screenshot,
-    description: 'A screenshot of the running world at a given window size, as CAS draws it now. Returns the PNG\'s path; read it to see it.',
-    inputSchema: { type: 'object', properties: { size: sizeArg, name: nameArg } } },
-  { name: 'positions', run: positionsTool,
-    description: 'Where each drawn capsule is, from CAS\'s own box map at a given window size: its box, centre and corners in px from the page\'s top left, the capsule it is inside, and which capsules inside the same one it is left of, above and overlapping, with its distance in px from each (0 when they touch or overlap). Also takes a screenshot of the same moment.',
-    inputSchema: { type: 'object', properties: { size: sizeArg, name: nameArg,
-      capsules: { type: 'array', items: { type: 'string' }, description: 'Only these capsules\' entries (default: every drawn capsule).' } } } },
-  { name: 'tree', run: treeTool,
-    description: 'What is inside what in this world, from the store\'s image: each capsule\'s id, type, name, host, own settings and the capsules inside it.',
-    inputSchema: { type: 'object', properties: { root: { type: 'string', description: 'Start from this capsule (default: every capsule with no home).' } } } },
-]
+/** The sight operations, joined to OPERATIONS in tools.ts by the change handler's effect actions. */
+export const SIGHT_OPERATIONS: Record<string, (store: Store, options: Options, args: Json) => Promise<unknown>> = {
+  screenshot, positions: positionsTool, tree: treeTool,
+}
