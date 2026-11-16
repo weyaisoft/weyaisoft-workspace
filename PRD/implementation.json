@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 134,
+  "revision": 135,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -45855,11 +45855,11 @@
     },
     {
       "id": "IMP-0118",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Review 17 section 11 step 2: autofill: the hook on the sign-in card's email field, the options route's { conditional: true } rule, both examples, and the guides",
       "description": "Builds ARC-0131 and the { conditional: true } rule of ARC-0128 for REQ-0195 (review 17 section 7 and section 12 points 5, 6 and 16). Built so: the hook and its rules for starting, refreshing every 110 seconds only while the tab is visible and the field has no focus, restarting (visible again, focus past about 90 seconds, quietly after a refusal) and aborting (the button, any other way to sign in, unmounting), with its clock and timers injectable (ARC-0131); the email field's autocomplete attribute \"email webauthn\", only where the email field exists; POST /passkeys/signin/options taking {} or { conditional: true }, answering ordinary options and leaving a pending second-step cookie alone for { conditional: true }, and, without it, answering second-step options only while the pending cookie's row is live and otherwise clearing it and answering ordinary options (ARC-0128); both examples running it (they use SignIn, so no change beyond what their tests need); and the guides (docs/passkeys.md and docs/react.md say what autofill is, that it has no setting and follows publicConfig's passkeys, that the chooser page has none, and that the browser must offer it; docs/security-model.md says how the options route answers beside a pending second step). Its first check, before the tests are chosen: whether Playwright 1.65's credentials API answers PublicKeyCredential.isConditionalMediationAvailable and a conditional navigator.credentials.get against its virtual authenticator, in each of the three engines, and the answer is written in the hand-over. The answer is recorded (review 17 section 15): it does, in all three engines, so autofill is proved in the three-browser run in the VM on both examples (TST-0207), the hook by unit tests against a stubbed navigator.credentials with an injected clock (TST-0205), the stale-pending-cookie case in packages/core/test/handler/second-step.test.ts (TST-0206), and the owner's by-hand check in a real browser with Windows Hello (TST-0209) is asked for in either case. Build order (review 17 section 11, REQ-0199): the second of two steps, after IMP-0117. Depends on: IMP-0117. Paths it may change: packages/core/src/passkeys/**, packages/core/src/selfservice/**, packages/core/src/second-factor/**, packages/core/test/passkeys/**, packages/core/test/selfservice/**, packages/core/test/handler/**, packages/core/test/second-factor/**, packages/react/src/passkeys/**, packages/react/src/components/**, packages/react/test/**, tests/acceptance/**, examples/tanstack-convex/**, examples/tanstack-server/**, docs/passkeys.md, docs/react.md, docs/security-model.md, docs/reference/**, tests/acceptance/exports/phase-1-exports.json, tests/acceptance/exports/check-exports.mjs. Done when, each with --bail 1: pnpm test:core test/passkeys test/selfservice test/handler test/second-factor; pnpm test:react test/components/signIn.test.tsx test/components/emailSignIn.test.tsx test/components/passkeys.test.tsx test/hooks; and its own three-browser spec files (tests/acceptance/app/passkey-autofill.spec.ts and tests/acceptance/app/server-passkey-autofill.spec.ts) pass in all three engines (pnpm exec playwright test <its spec files>), run in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; the screenshots of TST-0208 are taken and shown to the owner; after pnpm build, node tests/acceptance/exports/check-exports.mjs passes; pnpm check:docs passes. No storage operation changes, so the storage contract does not run. Checks are the tests that cover what it changes and the export check, never the whole workspace's tests and never the whole browser suite or the full suite (pnpm check:repo), since impact picks the tests (DEC-0011, the owner's testing rule). Role: frontend. Review: security. Section 12's closing paragraph moves this step from a normal review to a security review, because point 5 changes how the options route answers beside a pending second step: the stricter review, up to 5 rounds, by an Opus role (decision in agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case. Tests it writes: TST-0205, TST-0206, TST-0207. Tests it feeds: TST-0208, TST-0209. Review 17 section 15 (records pass 39), the rulings this task builds. Step 2's first check, answered (review 17 section 15): with the repository's Playwright and its virtual authenticator installed, isConditionalMediationAvailable() answers true and a conditional get completes in Chromium, Firefox and WebKit; the authenticator answers at once with no list and no person picking, ignores the abort signal, and with no passkey held rejects at once with NotAllowedError. So the browser cases prove the requests the card sends and what follows a pick (TST-0207); the hook's start, refresh, restart and abort rules are proved by unit tests against a stubbed navigator.credentials with an injected clock (TST-0205); the browser's own list and an abort closing it are the owner's check (TST-0209), the only proof of autofill in a real browser. The options route, as ruled (section 15 points 1 to 3). With { conditional: true } it never clears a pending second-step cookie, stale or not; without it a stale cookie is cleared beside the ordinary options, so section 9's \"ignores it and clears it\" applies only without { conditional: true }. The body of POST /passkeys/signin/options: no body, an empty body and {} are the same request; { conditional: true } is autofill's; anything else ({ conditional: false }, another member, a repeated key, a non-object, more than 256 bytes) gets the generic 400 invalid_request with nothing read or cleared. \"The pending cookie's row is live\" means the storage read readSignInChallenge finds the row: a live row at its set-up step, or one that offers no passkey, keeps its cookie and gets ordinary options; a cookie that does not open, a row that is gone or expired, a row whose user is refused and a row bound to another browser are stale. The hook's rules, as ruled (section 15 points 4 to 8). A browser error from the conditional request is quiet, and the hook asks again only at the next start rule (the field gains focus, the tab becomes visible again, the 110-second timer). After a refusal from verify autofill starts again at once; after two refusals in a row it waits for the next start rule, so an authenticator that answers without a person cannot loop verify requests. Focus on the field starts a request whenever none is running, whatever its age; the 90-second rule still restarts a running one. A skipped timed refresh is checked again 110 seconds later; the timer, focus and tab visibility never interrupt a verify in flight, and another way to sign in drops that verify's result. \"Create an account\" also stops autofill before it acts. A pick from autofill and the passkey button pressed within autofill's verify round trip: the button drops autofill's result and its own sign-in replaces the session, so the person ends up signed in; left for this version as triage, unless the review finds autofill's session left alive with nothing in the browser holding it, in which case the button's sign-in revokes the session autofill created (point 11). autocomplete=\"email webauthn\" is on the email field whenever the field exists, with passkeys on or off (point 9). The browser suite's shared fixtures turn autofill off in every context unless a case asks for it, because Playwright's authenticator would otherwise sign in every context holding a passkey the moment the sign-in card loads; this holds only if the review's run of the existing passkey-holding spec files comes back clean (point 10). Review 17 section 14, closing paragraph (records pass 39): step 2 gains one test, a person who signed up with a passkey, whose handle is not their _id, signs in by autofill, because autofill's verify relies on the handle comparison step 1 built (passkeyUserHandle ?? _id, ARC-0127) and only a passkey made at sign-up exercises it. Nothing else changes what step 2 builds.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45978,7 +45978,28 @@
           "review_note": "Read IMP-0117 r3 (records pass 39): states what is built: SQLite changes no table at version 8; completePasskeySignUp checks the account before the row; the card retries once after any passkey_failed; a malformed verify body is never counted; ceremony_failed; getSelf carries passkeyUserHandle. This item is changed in the same pass and was read against it."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/src/passkeys/autofill.ts",
+          "check": "the builder's done-when list on 85eba039 after install and build: core test/passkeys test/selfservice test/handler test/second-factor, 31 files and 643 tests passed; react signIn, emailSignIn, passkeys and test/hooks, 12 files and 331 passed; check-exports and check:docs passed (the builder's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/passkey-autofill.spec.ts",
+          "check": "reviewer B on d5fda063, in a VM on the Ubuntu server, Chromium, Firefox and WebKit: passkeys.spec.ts 5 of 5, hub-passkeys.spec.ts 2 of 2, second-factor.spec.ts 3 of 3, passkey-autofill.spec.ts 2 of 2 and server-passkey-autofill.spec.ts 2 of 2 in each engine; 43 passed with the setup, 6 screenshot cases skipped, 0 failed (reviewer B's hand-over; not rerun by the lead)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/core/test/handler/second-step.test.ts",
+          "check": "pnpm test:core test/handler/second-step.test.ts --bail 1 on the merged tree, 16 November 2026, run by the lead: 1 file, 23 tests passed; reviewer B's two new tests fail on the old code and pass with the fixes (reviewer B's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "packages/react/test/hooks/autofill.test.tsx",
+          "check": "pnpm test:react test/hooks/autofill.test.tsx test/components/passkeys.test.tsx --bail 1 on the merged tree, 16 November 2026, run by the lead: 2 files, 79 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -45987,6 +46008,10 @@
         {
           "revision": 2,
           "summary": "Records pass 39 (review 17 section 15, the spec author's rulings of 16 November 2026 on the build of autofill, DEC-0001): the first check is answered, so the three-browser run is written; the options route's rules, the hook's rules, the autocomplete token, the fixtures turning autofill off and the corrected test path are stated; and, from review 18 (the spec author's design of 16 November 2026 and its rulings in section 12), step 2 gains one test, a sign-in by autofill with a passkey made at sign-up, whose handle is not the user's _id (section 14, closing paragraph)"
+        },
+        {
+          "revision": 3,
+          "summary": "Built on branch t3/passkey-autofill (six commits to 85eba039, then the reviewers' 8309ad3a, 412520da and d5fda063) and merged into main on 16 November 2026 (merge commit a82ef36a), reviewed at security size in two rounds: reviewer A read the whole diff from 8cd4ea85, found no security finding, fixed one bug of the branch's own and ran the existing passkey-holding browser spec files because the shared fixtures changed; reviewer B re-checked A's fix, found nothing new and built the two rulings of review 17 section 16; the lead read B's two source changes before the merge. Built: POST /passkeys/signin/options taking no body, {} or { conditional: true } and refusing any other body with the generic 400; with { conditional: true } it always gives the ordinary options and never clears a pending second-step cookie; without it, second-step options only while the pending cookie's row is live, and a stale cookie cleared; the hook usePasskeyAutofill (packages/react/src/passkeys/autofill.ts) with its start, refresh, restart and abort rules and an injectable clock; the sign-in card's email field with autocomplete \"email webauthn\" and the passkey button, a provider's button, Continue and Create an account each stopping autofill first; both examples run it through SignIn; the guides. Step 2's first check, answered: Playwright's virtual authenticator answers isConditionalMediationAvailable true and completes a conditional get in Chromium, Firefox and WebKit, but at once, with no list and no person picking, and it ignores the abort signal; so the browser cases prove the requests the card sends and what follows a pick, the unit tests prove the hook's rules, and the browser's own list is the owner's check (TST-0209). No cookie name was added. Choices ruled as built in review 17 section 15 (eleven points), among them: the shared browser fixtures turn autofill off in every context unless a case calls allowPasskeyAutofill. Review ledger: L1, Continue with a malformed address stopped autofill and nothing started it again: fixed in 8309ad3a with a test that fails without it. L2, a fault already on main since the two-step screens merged (3a658581): the sign-in card calls POST /signin/second-factor/cancel before every passkey sign-in, the route answered the generic 404 with no pending step, the browser logged it, and the suite's console check failed passkeys.spec.ts (5 cases) and hub-passkeys.spec.ts:131 in Chromium and WebKit; nobody had run those files since that merge; ruled in section 16 point 1 and fixed in 412520da: cancel answers 200 { done: true } and clears the cookie whether or not a step is pending, with no storage call unless a cookie opens; the trap is the fifth entry in pitfalls.json. L3, signin/options took a storage answer it does not name for a stale cookie: ruled in section 16 point 2 and fixed in d5fda063, it throws as the other readers do. T1, triage (section 15 point 11, confirmed in section 16): a passkey picked from autofill and the passkey button pressed inside autofill's verify round trip leaves a session with nothing holding it only if the person completes the button's own verified prompt inside that one round trip; no revoke added. Also done by this branch's builder: REQ-0190's B7 images in Chromium light and Firefox light, which had caught the dialog loading, retaken with the screenshot spec's new wait and now show the dialog's list. Open: reviewer B's scoped core run stopped twice on 5-second timeouts in three tests this branch does not touch (ban.test.ts, second-factor.test.ts, selfservice.test.ts), each passing alone and the set passing on the third run; the cause was not established. Not checked: the browser's own autofill list on the field and whether an abort closes it (TST-0209, the owner's check in a real browser with Windows Hello); the hub's own React sign-in page with autofill in a browser; passkey-sign-up.spec.ts on the final commit (reviewer A ran it on 85eba039)."
         }
       ]
     },
@@ -46760,11 +46785,11 @@
     },
     {
       "id": "TST-0205",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "The autofill hook: its start conditions, the 110-second refresh while visible and unfocused, each abort and each restart, and the picked passkey, against a stubbed navigator.credentials and an injected clock",
       "description": "Review 17 section 7 and section 12 points 5, 6 and 16 (ARC-0131, REQ-0195). With navigator.credentials stubbed and the hook's clock and timers injected: it starts only when publicConfig's passkeys is true, isConditionalMediationAvailable() resolves true, the card is not showing a second step and the email field exists, and then posts signin options with { conditional: true } and calls get with mediation \"conditional\"; it aborts and restarts every 110 seconds only while the tab is visible and only while the field has no focus; it restarts when the tab becomes visible again; when the field gains focus it starts a request whenever none is running, whatever its age, and restarts a running one older than about 90 seconds; a browser error from the conditional request is quiet and it asks again only at the next start rule; after a refusal from verify it starts again at once and after two refusals in a row waits for the next start rule; a skipped timed refresh is checked again 110 seconds later; the timer, focus and tab visibility never interrupt a verify in flight and another way to sign in drops that verify's result; \"Create an account\" also stops it; there is one request at a time, and the \"Sign in with a passkey\" button, starting another way to sign in and unmounting each abort it first without an error shown; a picked passkey is posted to signin verify and a refusal shows the existing passkeySignInFailed line and restarts autofill; the email field's autocomplete is \"email webauthn\" whenever the field exists, with passkeys on or off. Written by IMP-0118 in packages/react/test/components and packages/react/test/hooks; run with the files IMP-0118's done-when line names, with --bail 1. This test is the proof of the hook whether or not Playwright can do conditional mediation.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46855,11 +46880,17 @@
         {
           "id": "IMP-0118",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0118 r2 (records pass 39): the first check is answered and the three-browser run is written; the options route's rules, the hook's rules, the autocomplete token, the fixtures turning autofill off and the corrected test path are stated; and a sign-in by autofill with a passkey made at sign-up is one more test (review 17 sections 14 and 15). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0118 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/react/test/hooks/autofill.test.tsx",
+          "check": "pnpm test:react test/hooks/autofill.test.tsx test/components/passkeys.test.tsx --bail 1 on the merged tree, 16 November 2026, run by the lead: 2 files, 79 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -46868,16 +46899,20 @@
         {
           "revision": 2,
           "summary": "Records pass 39 (review 17 section 15, the spec author's rulings of 16 November 2026 on the build of autofill, DEC-0001): the restart rules, the quiet error, the stop after two refusals, the skipped refresh, \"Create an account\" and the autocomplete token (points 4 to 9)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0118: packages/react/test/hooks/autofill.test.tsx, 20 cases against a stubbed navigator.credentials with an injected clock (one of them a passkey made at sign-up, whose user handle is not a user id), and 8 cases at card level in packages/react/test/components/passkeys.test.tsx; reviewer A added the malformed-address case. The builder broke the hook on purpose twice (the refresh ignoring focus; a late answer not dropped) and each break failed exactly the matching test. Passed in the builder's done-when run and in the lead's run on the merged tree."
         }
       ]
     },
     {
       "id": "TST-0206",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "signin/options with { conditional: true }: ordinary options beside a live and beside a stale pending second-step cookie, and without it second-step options only while the row is live",
       "description": "Review 17 section 4, section 11 step 2 and section 12 point 5 (ARC-0128, REQ-0195, REQ-0197). POST /passkeys/signin/options with { conditional: true } and a live pending cookie answers ordinary sign-in options (an empty allowCredentials) and leaves the pending cookie and its row untouched, so a second step in another tab is not cancelled; with a stale pending cookie, one whose row is gone or expired, it also answers ordinary options and leaves the cookie alone; with no body or {} and a live pending cookie it answers second-step options for the challenge's user; with {} and a stale pending cookie it clears that cookie and answers ordinary options; no body, an empty body and {} are the same request, and anything else ({ conditional: false }, another member, a repeated key, a non-object, more than 256 bytes) gets the generic 400 invalid_request with nothing read or cleared (review 17 section 15 point 2); live means readSignInChallenge finds the row, so a live row at its set-up step, or one that offers no passkey, keeps its cookie and gets ordinary options, and a cookie that does not open, a row that is gone or expired, a row whose user is refused and a row bound to another browser are stale (point 3); with { conditional: true } a stale cookie is never cleared (point 1). Written by IMP-0118 in packages/core/test/handler/second-step.test.ts, with the pending-step helpers (review 17 section 15, which corrects the earlier folders); run with the folders IMP-0118's done-when line names, with --bail 1.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -46974,11 +47009,17 @@
         {
           "id": "IMP-0118",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0118 r2 (records pass 39): the first check is answered and the three-browser run is written; the options route's rules, the hook's rules, the autocomplete token, the fixtures turning autofill off and the corrected test path are stated; and a sign-in by autofill with a passkey made at sign-up is one more test (review 17 sections 14 and 15). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0118 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "packages/core/test/handler/second-step.test.ts",
+          "check": "pnpm test:core test/handler/second-step.test.ts --bail 1 on the merged tree, 16 November 2026, run by the lead: 23 tests passed",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -46987,16 +47028,20 @@
         {
           "revision": 2,
           "summary": "Records pass 39 (review 17 section 15, the spec author's rulings of 16 November 2026 on the build of autofill, DEC-0001): the body rule, what live means and the corrected test path (points 1 to 3)."
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0118 in packages/core/test/handler/second-step.test.ts, 5 cases: signin/options with { conditional: true } beside a live and beside a stale pending cookie, and without it; reviewer B added the cancel route's no-cookie and unopenable-cookie case and the unnamed-outcome case (review 17 section 16). Passed in the lead's run on the merged tree."
         }
       ]
     },
     {
       "id": "TST-0207",
-      "revision": 2,
+      "revision": 3,
       "kind": "automated_test",
       "title": "Autofill in three browsers on both examples: the email field's conditional request is made, the saved passkey is picked through the virtual authenticator and the person is signed in",
       "description": "Review 17 section 11 step 2 (ARC-0133, REQ-0195). Written and run: IMP-0118's first check found that Playwright's credentials API answers isConditionalMediationAvailable and a conditional get in all three engines (review 17 section 15), though its virtual authenticator answers at once with no list and no person picking and ignores the abort signal. So this test proves the requests the card sends and what follows a pick; the hook's start, refresh, restart and abort rules are proved by TST-0205, and the browser's own list and an abort closing it by the owner's check TST-0209. The browser suite's shared fixtures turn autofill off in every context unless a case asks for it, because Playwright's authenticator would otherwise sign in every context holding a passkey the moment the sign-in card loads; this holds only if the review's run of the existing passkey-holding spec files comes back clean (point 10). On both example stacks, in Chromium, Firefox and WebKit, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC: a person who has a passkey opens the sign-in card, the conditional request is started, the passkey is picked through the virtual authenticator and the person is signed in; the \"Sign in with a passkey\" button still works; a pending second step in another tab is not cancelled by the autofill request. Written by IMP-0118 as tests/acceptance/app/passkey-autofill.spec.ts and tests/acceptance/app/server-passkey-autofill.spec.ts, run as pnpm exec playwright test with those two files and never the whole browser suite. Review 17 section 14, closing paragraph (records pass 39): step 2 gains one test, a person who signed up with a passkey, whose handle is not their _id, signs in by autofill, because autofill's verify relies on the handle comparison step 1 built (passkeyUserHandle ?? _id, ARC-0127) and only a passkey made at sign-up exercises it. Nothing else changes what step 2 builds.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -47087,11 +47132,22 @@
         {
           "id": "IMP-0118",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0118 r2 (records pass 39): the first check is answered and the three-browser run is written; the options route's rules, the hook's rules, the autocomplete token, the fixtures turning autofill off and the corrected test path are stated; and a sign-in by autofill with a passkey made at sign-up is one more test (review 17 sections 14 and 15). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0118 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/passkey-autofill.spec.ts",
+          "check": "Convex stack: Chromium, Firefox and WebKit, 2 passed each, on d5fda063 (reviewer B's hand-over)",
+          "result": "pass"
+        },
+        {
+          "path": "tests/acceptance/app/server-passkey-autofill.spec.ts",
+          "check": "server stack: Chromium, Firefox and WebKit, 2 passed each, on d5fda063 (reviewer B's hand-over)",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -47100,16 +47156,20 @@
         {
           "revision": 2,
           "summary": "Records pass 39 (review 17 section 15, the spec author's rulings of 16 November 2026 on the build of autofill, DEC-0001): the first check is answered, so this test is written and run; it proves the requests the card sends and what follows a pick; the shared fixtures turn autofill off unless a case asks; and, from review 18 (the spec author's design of 16 November 2026 and its rulings in section 12), step 2 gains one test, a sign-in by autofill with a passkey made at sign-up, whose handle is not the user's _id (section 14, closing paragraph)"
+        },
+        {
+          "revision": 3,
+          "summary": "Written by IMP-0118: two cases per engine and stack. A passkey made at sign-up signs in by autofill when the sign-in page opens, with no click, and in a second browser with nothing to offer autofill asks once and waits, after which Sign in with a passkey signs in; with a second step pending in one tab, autofill's request in another gets the ordinary options, sets no sign-in cookie, and the first tab finishes its second step. Passed in three engines on both stacks in the builder's VM run on 85eba039 and again in reviewer B's on d5fda063; not rerun by the lead. Playwright's authenticator shows no list and ignores an abort, so the list itself is TST-0209."
         }
       ]
     },
     {
       "id": "TST-0208",
-      "revision": 2,
+      "revision": 3,
       "kind": "user_check",
       "title": "Screenshots of the sign-in card with autofill running, in the approved look, are shown to the owner",
       "description": "Review 17 section 7: autofill adds no new string and no new screen; the sign-in card's email field is the screen it works on, in the look the owner has already approved, so the built card is shown to him as screenshots, with no mockup step (the owner's ruling of 15 November 2026, AGENTS.md; REQ-0195). The screenshots are taken from both examples in the three engines, in a VM on the Ubuntu server, and looked at; the browser's own dropdown is not part of the page and is shown only if the engine's screenshot includes it. It is not part of the automated suite.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -47200,11 +47260,17 @@
         {
           "id": "IMP-0118",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0118 r2 (records pass 39): the first check is answered and the three-browser run is written; the options route's rules, the hook's rules, the autocomplete token, the fixtures turning autofill off and the corrected test path are stated; and a sign-in by autofill with a passkey made at sign-up is one more test (review 17 sections 14 and 15). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0118 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "tests/acceptance/app/passkey-autofill-cases.ts",
+          "check": "the screenshot cases passed in three engines with EVO_AUTH_PASSKEY_AUTOFILL_SHOTS set (the builder's hand-over); the lead looked at two of the twelve images",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
@@ -47213,6 +47279,10 @@
         {
           "revision": 2,
           "summary": "Records pass 39 (review 17 section 15, the spec author's rulings of 16 November 2026 on the build of autofill, DEC-0001): the screenshots are taken from both examples in the three engines (the tests paragraph of section 15)."
+        },
+        {
+          "revision": 3,
+          "summary": "The lead showed the owner two screenshots of the sign-in card with autofill running in the chat on 16 November 2026 (the Convex example light, the server example dark). The set is in temp/passkey-autofill/shots (12 files: both examples, three engines, light and dark, at 1440 by 900; not committed). The card looks as it did before: autofill adds no control of ours, and none of the images shows the browser's own list, which a headless screenshot cannot hold. The owner has not commented on them."
         }
       ],
       "steps": [
@@ -47319,8 +47389,8 @@
         {
           "id": "IMP-0118",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0118 r2 (records pass 39): the first check is answered and the three-browser run is written; the options route's rules, the hook's rules, the autocomplete token, the fixtures turning autofill off and the corrected test path are stated; and a sign-in by autofill with a passkey made at sign-up is one more test (review 17 sections 14 and 15). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0118 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
@@ -47518,8 +47588,8 @@
         {
           "id": "IMP-0118",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Read IMP-0118 r2 (records pass 39, review 17 section 15): autofill, accepted and not yet merged; both tasks change the sign-in card's email field and point 8 says how the two autocomplete values meet."
+          "reviewed_revision": 3,
+          "review_note": "Read IMP-0118 r3: status moved to implemented with evidence, contract unchanged. No change needed here."
         }
       ],
       "evidence": [],
