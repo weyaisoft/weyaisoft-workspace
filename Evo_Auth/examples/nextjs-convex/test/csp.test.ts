@@ -1,49 +1,33 @@
 // SPDX-License-Identifier: MIT
-// lib/csp.ts: the example adds the Convex deployment's two origins to the connect-src of the policy @evo-auth/nextjs's
-// proxy makes, and changes nothing else in it; a policy with no connect-src 'self' is refused rather than passed on, and
-// so is an address that is not an origin on https or a loopback host. The policy below is the package's production
-// policy as packages/nextjs/src/server/csp.ts writes it; the browser cases (tests/acceptance/app/nextjs-session.spec.ts)
-// run the example's proxy against the package's real one, and the proxy throws when the wording stops matching.
+// lib/csp.ts (TST-0237, review 19 section 18 V5): convexOrigins gives the deployment's http(s) origin and the matching
+// ws(s) origin, which lib/auth.ts passes to createEvoAuth's policy.connectSrc; an address that is not an origin on https
+// or a loopback host is refused, naming the variable.
 
+import { pagePolicy } from "@evo-auth/core";
 import { describe, expect, it } from "vitest";
 
-import { allowConvex } from "../lib/csp";
+import { convexOrigins } from "../lib/csp";
 
-const LOCAL = "http://127.0.0.1:3210";
-
-const PACKAGE_POLICY = [
-  "default-src 'self'",
-  "script-src 'self' 'nonce-AAAAAAAAAAAAAAAAAAAAAA=='",
-  "style-src 'self'",
-  "img-src 'self' https: data:",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-].join("; ");
-
-describe("allowConvex", () => {
-  it("adds the deployment's http and ws origins to connect-src and changes no other directive", () => {
-    const after = allowConvex(PACKAGE_POLICY, LOCAL);
-    expect(after).toContain("connect-src 'self' http://127.0.0.1:3210 ws://127.0.0.1:3210; object-src 'none'");
-    expect(after.replace(" http://127.0.0.1:3210 ws://127.0.0.1:3210", "")).toBe(PACKAGE_POLICY);
+describe("convexOrigins", () => {
+  it("gives ws for an http deployment on a loopback host", () => {
+    expect(convexOrigins("http://127.0.0.1:3210")).toEqual(["http://127.0.0.1:3210", "ws://127.0.0.1:3210"]);
+    expect(convexOrigins("http://localhost:3210")).toEqual(["http://localhost:3210", "ws://localhost:3210"]);
   });
 
-  it("uses wss for an https deployment, and extends a connect-src that ends the policy", () => {
-    expect(allowConvex("default-src 'self'; connect-src 'self'", "https://happy-animal-123.convex.cloud")).toBe(
-      "default-src 'self'; connect-src 'self' https://happy-animal-123.convex.cloud wss://happy-animal-123.convex.cloud",
-    );
+  it("gives wss for an https deployment", () => {
+    expect(convexOrigins("https://happy-animal-123.convex.cloud")).toEqual(["https://happy-animal-123.convex.cloud", "wss://happy-animal-123.convex.cloud"]);
   });
 
-  it("refuses a policy with no connect-src 'self' to extend", () => {
-    expect(() => allowConvex("default-src 'self'", LOCAL)).toThrow("no connect-src 'self'");
-    expect(() => allowConvex("connect-src https://elsewhere.example", LOCAL)).toThrow("no connect-src 'self'");
+  it("gives origins core's page policy accepts", () => {
+    for (const url of ["http://127.0.0.1:3210", "https://happy-animal-123.convex.cloud"]) {
+      const sources = convexOrigins(url);
+      expect(pagePolicy("AAAAAAAAAAAAAAAAAAAAAA==", { connectSrc: sources })).toContain(`connect-src 'self' ${sources.join(" ")};`);
+    }
   });
 
   it("refuses an address that is not an origin on https or a loopback host, naming the variable", () => {
-    for (const bad of [undefined, "", "not a url", "http://deployment.example", "https://x.convex.cloud/path"]) {
-      expect(() => allowConvex("connect-src 'self'", bad)).toThrow("NEXT_PUBLIC_CONVEX_URL");
+    for (const bad of [undefined, "", "not a url", "http://deployment.example", "https://x.convex.cloud/path", "https://X.convex.cloud", "ftp://x.convex.cloud"]) {
+      expect(() => convexOrigins(bad)).toThrow("NEXT_PUBLIC_CONVEX_URL");
     }
   });
 });

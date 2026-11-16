@@ -9,7 +9,8 @@ no Convex account and no login. The app is one process:
 - the app, on `http://localhost:3010`, served by a short custom server (`server.mjs`). The browser talks to the app for
   pages, for `/auth` (its route `app/auth/[...path]/route.ts` relays everything under `/auth` to the deployment's HTTP
   actions) and for server actions, and to the Convex deployment itself for the data its queries read, over its own
-  address and a WebSocket. The Content-Security-Policy names that address (`lib/csp.ts`).
+  address and a WebSocket. `lib/auth.ts` passes that address's two origins (`lib/csp.ts`) to `createEvoAuth`'s
+  `policy.connectSrc`, so the page policy allows them.
 
 The custom server is there for the client address the auth endpoints rate-limit by: bare `next start` keeps an
 `X-Forwarded-For` header a client sent, so the custom server replaces it with the connection's address before Next.js
