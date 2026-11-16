@@ -46,7 +46,7 @@ the counts come from comparing them pixel for pixel.
 | 20 | Items shown in the list are marked seen | Pass (unit) | `test_at_most_25_listed_urgent_first_and_seen_once_shown` |
 | 21 | Detail: meta and Back, title, body, where the answer goes, media | Pass | 16, 22, 26 |
 | 22 | Images | Pass after a fix | 20: the image was stretched and the panel cut off its comment box and buttons (sized before the image loaded); fixed in `7fb186fa`, 22 |
-| 23 | HTML mocks | **Fail: unstyled** | 46: the mock is shown sandboxed and its script did not run, but its own styles are blocked (default font, no colours), because the frame inherits the HUD page's style-src 'self'. Needs the owner's choice (see below) |
+| 23 | HTML mocks | **Fail: unstyled** | 46: the mock is shown sandboxed and its script did not run, but its own styles are blocked (default font, no colours), because the frame inherits the HUD page's style-src 'self'. Waiting on the owner's choice: see "HTML mocks and the page's policy" below |
 | 24 | notify: Dismiss | Pass after a fix | 25: Dismiss's icon and word stacked and were cut off; fixed in `dcd1d256`, 26, 27 |
 | 25 | review: "Comment (needed to reject)", Approve / Reject; Reject without a comment says why | Pass | 22, 23 (`refused Say why in the comment box to reject.`), 24 |
 | 26 | ask: optional comment (when allowed) and its own choices | Pass | 16, 17 (typed with hardware keys), 18 |
@@ -101,6 +101,18 @@ the counts come from comparing them pixel for pixel.
 - The 25-item cap's last line (no scroll-wheel input; unit tested).
 - The chime's sound (no audio device in the VM; the page reported each tone played).
 - Bell timers (unit tested; their defaults are off).
+
+## HTML mocks and the page's policy
+
+Probe in a second fork (`synhud-bell2`, `tests/vm_host/cspprobe.py`): a WebView2 page with the HUD page's exact
+policy frames one mock four ways; each mock styles itself and tries a script (and, in 51, a remote image).
+
+- 50, the HUD page's policy unchanged: the `srcdoc` frame loads but its styles and script are blocked (it inherits the
+  page's policy); the `data:`, `blob:` and loopback-page frames are all refused (`default-src 'none'` covers frames).
+  So no mock page with its own policy can be framed while the page's policy stays exactly as it is.
+- 51, the same policy plus only `frame-src http://127.0.0.1:8899`: the loopback page, sent with its own policy
+  header (`default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'`) and
+  framed sandboxed, shows its styles; its script does not run and the remote image is blocked: the overlay's outcome.
 
 ## Found and logged, not fixed here
 
