@@ -55,8 +55,11 @@ async function answerOnce(page: Page, path: string, status: number, body: unknow
 
 const reason = (value: string): { error: string; reason: string } => ({ error: "invalid_request", reason: value });
 
-/** The page's data writes a boolean as true or false, or as !0 or !1: emailAuth with its password turned off. */
-const PASSWORD_OFF = (html: string): string => html.replace(/(emailAuth["']?\s*:\s*\{\s*["']?password["']?\s*:\s*)(?:true|!0)/g, "$1!1");
+/**
+ * The page's data writes a boolean as true or false, or as !0 or !1: emailAuth with its password turned off. emailAuth is
+ * the only object whose password member is followed by code.
+ */
+const PASSWORD_OFF = (html: string): string => html.replace(/(["']?password["']?\s*:\s*)(?:true|!0)(\s*,\s*["']?code["']?\s*:)/g, "$1!1$2");
 
 /** Opens `path` with its server-rendered page changed by `edit`; false when the edit found nothing to change. */
 async function openConfigured(page: Page, path: string, edit: (html: string) => string): Promise<boolean> {
@@ -100,7 +103,11 @@ const create = (page: Page) => page.getByRole("button", { name: "Create passkey"
 
 test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", async ({ page, context, newContext, browserName, guards }) => {
   test.setTimeout(1_800_000);
-  for (const guard of guards) guard.allowed.push(/status of 4\d\d\b/, /Hydration failed/, /ERR_FAILED|Failed to fetch|NetworkError|Load failed|cancelled/i);
+  // The page served with its config rewritten cannot reach the development server's socket, and hydrates again.
+  for (const guard of guards) {
+    guard.allowed.push(/status of 4\d\d\b/, /Hydration failed/, /ERR_FAILED|Failed to fetch|NetworkError|Load failed|cancelled/i);
+    guard.allowed.push(/@vite\/client|ws:\/\/(localhost|127\.0\.0\.1):3000\/\?token=/, /ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS/);
+  }
   await context.credentials.install();
 
   // ---- S1 ----
@@ -121,7 +128,7 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   await field.fill(a);
   await answerOnce(page, "/passkeys/sign-up/start", 429, { error: "rate_limited" }, { "Retry-After": "150" });
   await page.getByRole("button", { name: "Continue with a passkey" }).click();
-  await expect(page.getByRole("alert")).toContainText("Wait 3 minutes");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("Wait 3 minutes");
   await shot(page, "S1-rate-limited");
 
   // ---- S2 ----
@@ -139,19 +146,19 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   await shot(page, "S2-wrong-code");
   await answerOnce(page, "/passkeys/sign-up/start", 429, { error: "rate_limited" }, { "Retry-After": "150" });
   await resend.click();
-  await expect(page.getByRole("alert")).toContainText("Wait 3 minutes");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("Wait 3 minutes");
   await shot(page, "S2-rate-limited");
   await answerOnce(page, "/passkeys/sign-up/options", 400, reason("too_many_attempts"));
   await code.fill("000000");
   await proceed.click();
-  await expect(page.getByRole("alert")).toContainText("Too many wrong codes");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("Too many wrong codes");
   await shot(page, "S2-too-many-attempts");
   await resend.click();
   await expect(page.getByText("New code sent")).toBeVisible({ timeout: 30_000 });
   await answerOnce(page, "/passkeys/sign-up/options", 400, reason("challenge_expired"));
   await code.fill("000000");
   await proceed.click();
-  await expect(page.getByRole("alert")).toContainText("expired");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("expired");
   await shot(page, "S2-expired");
   await resend.click();
   await expect(page.getByText("New code sent")).toBeVisible({ timeout: 30_000 });
@@ -163,7 +170,7 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   const offered = await nameField(page).inputValue();
   await nameField(page).fill("");
   await create(page).click();
-  await expect(page.getByRole("alert")).toContainText("Give the passkey a name");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("Give the passkey a name");
   await shot(page, "S3-name-refused");
   await nameField(page).fill(offered);
   const cancel = await holdPrompt(page);
@@ -174,18 +181,18 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   await expect(create(page)).toBeVisible({ timeout: 30_000 });
   await answerOnce(page, "/passkeys/sign-up/verify", 400, reason("passkey_exists"));
   await create(page).click();
-  await expect(page.getByRole("alert")).toContainText("Couldn't create your passkey. Try again.");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("Couldn't create your passkey. Try again.");
   await shot(page, "S3-refused");
   await answerOnce(page, "/passkeys/sign-up/verify", 400, reason("address_taken"));
   await create(page).click();
-  await expect(page.getByRole("alert")).toContainText("This address already has an account.");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("This address already has an account.");
   await shot(page, "S3-address-taken");
   await page.getByRole("button", { name: "Use a different address" }).click();
   await startPasskeySignUp(page, a);
   await proveWithCode(page, (await readMailbox(context, a, 4)).code as string);
   await answerOnce(page, "/passkeys/sign-up/options", 400, reason("challenge_expired"));
   await create(page).click();
-  await expect(page.getByRole("alert")).toContainText("This sign-up has expired.");
+  await expect(page.locator("[data-evo-refusal]")).toContainText("This sign-up has expired.");
   await shot(page, "S3-expired");
 
   // ---- the link's landing ----
