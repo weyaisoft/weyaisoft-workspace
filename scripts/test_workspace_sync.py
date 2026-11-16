@@ -85,6 +85,49 @@ class WorkspaceSync(unittest.TestCase):
         self.assertEqual(sh('git', 'branch', '--format=%(refname:short)', cwd=self.proj).splitlines(),
                          ['agent', 'main'])
 
+    def python_split(self, rev):
+        """The Python split's own answer: _Split.run raises where subtree_split would run git subtree split."""
+        split = self.ws._Split(self.proj)
+        try:
+            return split.run(rev, self.ws.split_onto())
+        finally:
+            split.close()
+
+    def git_split(self, rev):
+        onto = self.ws.split_onto()
+        return sh('git', 'subtree', 'split', f'--prefix={self.ws.PREFIX}', *([f'--onto={onto}'] if onto else []), rev,
+                  cwd=self.proj)
+
+    def test_land_gives_git_subtree_splits_commit_when_branches_cross(self):
+        self.send_feature_then_back_to_master()
+        self.ws.merge('feat')
+        heads = {}
+        for name in ('two', 'three', 'four'):  # three branches from the same main
+            sh('git', 'checkout', '--quiet', '-b', name, 'main', cwd=self.proj)
+            self.commit(name.upper())
+            heads[name] = sh('git', 'rev-parse', 'HEAD', cwd=self.proj)
+            if name != 'four':
+                self.ws.send(None, 'T', name)
+        sh('git', 'checkout', '--quiet', 'main', cwd=self.proj)
+        self.other_project_commit()
+        self.ws.merge('two')
+        self.ws.merge('three')  # sent before two merged: split copies GitHub's merge commit
+        self.assertEqual(sh('git', 'log', '-1', '--format=%s %P', 'main', cwd=self.proj),
+                         f'Merge {heads["two"]} {heads["three"]}')
+        self.ws.send('four', 'T', 'four')
+        self.ws.merge('four')  # sent after: the sync commit holds two and three as well, so split copies it
+        self.assertEqual(sh('git', 'log', '-1', '--format=%s', 'main', cwd=self.proj),
+                         f'Sync four into {self.ws.PREFIX}/')
+        revs = [rev for rev in sh('git', 'rev-list', '--first-parent', 'origin/main', cwd=self.proj).split()
+                if subprocess.run(['git', 'cat-file', '-e', f'{rev}:{self.ws.PREFIX}'], cwd=self.proj,
+                                  creationflags=HIDDEN).returncode == 0]
+        self.assertEqual(len(revs), 5)  # merges of feat, two, three and four, and the other project's commit
+        for rev in revs:
+            want = self.git_split(rev)
+            self.assertEqual(self.python_split(rev), want, rev)
+            if rev == revs[0]:
+                self.assertEqual(sh('git', 'rev-parse', 'main', cwd=self.proj), want)
+
     def deep_history_ending_in_a_merge(self, depth):
         """Branch feat: `depth` commits on main, then a merge of two commits that branch from the last of them.
         Written with fast-import, so the deep history costs no working-tree commits. Returns feat's head."""
@@ -118,6 +161,9 @@ class WorkspaceSync(unittest.TestCase):
         self.ws.send('feat', 'T', 'B')
         self.ws.merge('feat')
         self.assertEqual(sh('git', 'rev-parse', 'main', cwd=self.proj), head)
+        self.assertTrue(self.ws.split_onto())  # the --onto case, in Python and in git subtree split itself
+        self.assertEqual(self.python_split('origin/main'), head)
+        self.assertEqual(self.git_split('origin/main'), head)
 
 
 if __name__ == '__main__':
