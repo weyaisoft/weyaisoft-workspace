@@ -298,3 +298,23 @@ Step 1 (IMP-0117, passkey sign-up end to end) was handed over on 16 November 202
 12. **The other-browser message is one string for sign-in and sign-up,** and its end changes: "This link only works in the browser where the email address was entered. Open the email there, or type the code from the email on the page where you entered it." Confidence: 85%.
 
 **Step 2 (IMP-0118, autofill)** gains one test: sign in by autofill with a passkey made at sign-up, whose handle is not the user's `_id`. Autofill's verify relies on the handle comparison step 1 built, and only a passkey made at sign-up exercises it. Nothing else changes what step 2 builds.
+
+## 15. Rulings on the build of step 2
+
+Step 2 (IMP-0118, autofill) was handed over on 16 November 2026 on branch `t3/passkey-autofill` with five places where this review and the records disagree and ten choices of its builder's. The lead put eleven points to the author the same day, each with a default; the author kept every default. Where a ruling here differs from sections 1 to 14 or from the records, this section wins.
+
+**Step 2's first check, answered:** with the repository's Playwright and its virtual authenticator installed, `isConditionalMediationAvailable()` answers true and a conditional `get` completes in Chromium, Firefox and WebKit. The authenticator answers at once with no list and no person picking, ignores the abort signal, and with no passkey held rejects at once with `NotAllowedError`. So the browser cases prove the requests the card sends and what follows a pick (TST-0207); the hook's start, refresh, restart and abort rules are proved by unit tests against a stubbed `navigator.credentials` with an injected clock (TST-0205); the browser's own list and an abort closing it are the owner's check (TST-0209), the only proof of autofill in a real browser.
+
+1. **With `{ conditional: true }` the options route never clears a pending second-step cookie, stale or not;** without it a stale cookie is cleared beside the ordinary options. Section 9's "ignores it and clears it" applies only without `{ conditional: true }`. Never clearing is the safe reading: autofill cannot end a second step open in another tab.
+2. **The body of `POST /passkeys/signin/options`:** no body, an empty body and `{}` are the same request; `{ conditional: true }` is autofill's; anything else (`{ conditional: false }`, another member, a repeated key, a non-object, more than 256 bytes) gets the generic 400 `invalid_request` with nothing read or cleared.
+3. **"The pending cookie's row is live"** means the storage read `readSignInChallenge` finds the row. A live row at its set-up step, or one that offers no passkey, keeps its cookie and gets ordinary options. A cookie that does not open, a row that is gone or expired, a row whose user is refused and a row bound to another browser are stale.
+4. **A browser error from the conditional request is quiet,** and the hook asks again only at the next start rule (the field gains focus, the tab becomes visible again, the 110-second timer).
+5. **After a refusal from verify autofill starts again at once; after two refusals in a row it waits for the next start rule,** so an authenticator that answers without a person cannot loop verify requests.
+6. **Focus on the field starts a request whenever none is running,** whatever its age; the 90-second rule of section 12 point 6 still restarts a running one.
+7. **A skipped timed refresh is checked again 110 seconds later;** the timer, focus and tab visibility never interrupt a verify in flight; another way to sign in drops that verify's result.
+8. **"Create an account" also stops autofill** before it acts.
+9. **`autocomplete="email webauthn"` is on the email field whenever the field exists,** with passkeys on or off.
+10. **The browser suite's shared fixtures turn autofill off in every context unless a case asks for it,** because Playwright's authenticator would otherwise sign in every context holding a passkey the moment the sign-in card loads. This holds only if the review's run of the existing passkey-holding spec files comes back clean.
+11. **A pick from autofill and the passkey button pressed within autofill's verify round trip:** the button drops autofill's result and its own sign-in replaces the session; the person ends up signed in. Left for this version as triage, unless the review finds autofill's session left alive with nothing in the browser holding it; then it is fixed in the review: the button's sign-in revokes the session autofill created.
+
+**Tests:** TST-0206 lives in `packages/core/test/handler/second-step.test.ts`, with the pending-step helpers; the record's path is corrected to match. TST-0208 is taken in three engines on both examples.
