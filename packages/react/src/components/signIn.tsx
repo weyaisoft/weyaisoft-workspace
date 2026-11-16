@@ -34,11 +34,20 @@
 // takes evo_email_link out of the address bar; with emailAuth.link on it shows the link's page, whose button is the
 // only thing that sends the token.
 //
+// Passkey autofill (ARC-0131, REQ-0195): the field's autocomplete is "email webauthn" ("username webauthn" while
+// usernames are on), and while the card shows that field with passkeys on, nothing else under way and a browser that
+// can, usePasskeyAutofill keeps a conditional passkey request open on it, so the browser offers the person's saved
+// passkeys in the field's own list. Picking one
+// lands where the passkey button does; a refusal shows the passkey button's refusal line. The button, a provider, the
+// address's Continue and "Create an account" each stop the request before they do anything, and a step that replaces
+// the field (the second step among them) unmounts it. Autofill adds nothing visible: the browser draws the list.
+//
 // Usernames (review 18 section 7 and section 12 point 8): while publicConfig.usernames is true (with passwords on), the
 // field is "Email or username", type="text", autocomplete="username webauthn". Continue trims what was typed; a value
 // with "@" gets the address check, and one without has its ASCII capitals lower-cased and gets the username rule. A name
 // that fails the rule is refused under the field with the sign-in refusal string and nothing is sent; one that passes
-// goes to the password step, which signs in by name. While usernames are off the field is as before.
+// goes to the password step, which signs in by name. While usernames are off the field is "Email address",
+// type="email", autocomplete="email webauthn". Autofill stays on the field either way.
 
 import { type FormEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -51,6 +60,7 @@ import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/addre
 import { requestEmailSignIn } from "../email/api.js";
 import { isUsername, normalizeUsername } from "../email/username.js";
 import { reverifyWithPasskey, signInWithPasskey } from "../passkeys/api.js";
+import { usePasskeyAutofill } from "../passkeys/autofill.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
 import { searchWithoutMarker } from "../provider/browser.js";
 import { useAuthContext } from "../provider/index.js";
@@ -279,6 +289,23 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   const refusal =
     state === "refused" ? text.passkeySignInFailed : emailRefusal !== null ? emailRefusal : returnedFailed && !triedPasskey && !cameBack ? text.signInFailed : null;
 
+  // Passkey autofill on the email field (ARC-0131): only while the field is shown and nothing else is under way. Every
+  // other way to sign in calls autofill.stop() before it sends anything, and holding the card turns it off.
+  const autofill = usePasskeyAutofill({
+    basePath: publicConfig.basePath,
+    enabled: offerPasskey && emailOn && step === null && !held,
+    field: emailInputRef,
+    onSignedIn: () => {
+      if (mounted.current) navigation.assign(back ?? currentRedirect() ?? "/");
+    },
+    onRefused: () => {
+      if (!mounted.current) return;
+      setTriedPasskey(true);
+      setEmailRefusal(null);
+      setState("refused");
+    },
+  });
+
   // Back from a step, the address field has the focus again, with the address kept for correcting.
   useEffect(() => {
     if (step === null && cameBack) emailInputRef.current?.focus();
@@ -286,6 +313,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
 
   const startPasskey = (): void => {
     if (held) return;
+    autofill.stop();
     setTriedPasskey(true);
     setEmailRefusal(null);
     setState("waiting");
@@ -307,6 +335,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
   // A provider's sign-in is held while the browser shows the passkey prompt or the email request is out.
   const holdWhileWaiting = (event: MouseEvent<HTMLButtonElement>): void => {
     if (held) event.preventDefault();
+    else autofill.stop();
   };
 
   const sendEmail = async (event: FormEvent): Promise<void> => {
@@ -314,6 +343,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
     if (held) return;
     const typed = address.trim();
     // A value without "@" is a username while usernames are on: checked here, and nothing is sent until the password.
+    // A name the rule refuses starts no sign-in, so autofill keeps running, as for a malformed address below.
     if (usernamesOn && !typed.includes("@")) {
       const name = normalizeUsername(typed);
       if (!isUsername(name)) {
@@ -321,17 +351,21 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
         emailInputRef.current?.focus();
         return;
       }
+      autofill.stop();
       setAddressError(false);
       setEmailRefusal(null);
       setState("idle");
       setStep({ kind: "password", address: name, username: true });
       return;
     }
+    // A malformed address starts no sign-in, so autofill keeps running: the field usually has the focus already, and no
+    // focus event would start it again.
     if (!looksLikeAddress(typed)) {
       setAddressError(true);
       emailInputRef.current?.focus();
       return;
     }
+    autofill.stop();
     setAddressError(false);
     setEmailRefusal(null);
     setState("idle");
@@ -375,6 +409,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
 
   const toSignUp = (): void => {
     if (held) return;
+    autofill.stop();
     if (signUpUrl !== undefined) navigation.assign(signUpUrl);
     else setStep({ kind: "signup" });
   };
@@ -476,7 +511,7 @@ function SignInCard({ redirect, back, offerPasskey, returnedFailed, signUpUrl, l
                   className={part("input")}
                   type={usernamesOn ? "text" : "email"}
                   name={usernamesOn ? "username" : "email"}
-                  autoComplete={usernamesOn ? "username webauthn" : "email"}
+                  autoComplete={usernamesOn ? "username webauthn" : "email webauthn"}
                   inputMode={usernamesOn ? undefined : "email"}
                   autoCapitalize={usernamesOn ? "none" : undefined}
                   spellCheck={false}

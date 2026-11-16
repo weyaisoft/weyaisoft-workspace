@@ -76,8 +76,10 @@ async function rewriteJson(page: Page, path: string, edit: (body: Record<string,
     const response = await route.fetch();
     await route.fulfill({ response, json: edit((await response.json()) as Record<string, unknown>) });
   };
-  await page.route(atAuth(path), handler);
-  return () => page.unroute(atAuth(path), handler);
+  // unroute removes a route only when given the matcher it was added with, by identity, so the one matcher is kept.
+  const matcher = atAuth(path);
+  await page.route(matcher, handler);
+  return () => page.unroute(matcher, handler);
 }
 
 /** Opens `path` with its server-rendered public config changed by `edit`; false when the edit found nothing to change. */

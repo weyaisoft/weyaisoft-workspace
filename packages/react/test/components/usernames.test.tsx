@@ -66,7 +66,7 @@ describe("SignIn's field while usernames are on", () => {
     const off = await usernameCard(OFF);
     expect(text(q(off.container, `label[for="${field(off.container).id}"]`))).toBe(en.emailLabel);
     expect(field(off.container).type).toBe("email");
-    expect(field(off.container).getAttribute("autocomplete")).toMatch(/^email\b/);
+    expect(field(off.container).getAttribute("autocomplete")).toBe("email webauthn");
   });
 
   it("trims what was typed, lower-cases its capitals and goes to the password step with nothing sent", async () => {

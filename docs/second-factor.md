@@ -92,7 +92,7 @@ How a page learns that a step is pending:
 | `429 rate_limited` | | A limit is full. `Retry-After` says for how long. See [The limits](#the-limits). |
 | `404 not_found` | | No pending cookie, or another browser's. |
 
-`POST {basePath}/signin/second-factor/cancel` deletes the pending sign-in and clears the cookie. While a pending cookie that offers a passkey is present, `POST {basePath}/passkeys/signin/options` answers the second step's options, so a client that starts a different first factor should call cancel first.
+`POST {basePath}/signin/second-factor/cancel` deletes the pending sign-in and clears the cookie. It answers `200 { done: true }` whether or not this browser has a pending sign-in, so a client can call it without checking first. While a pending cookie that offers a passkey is present, `POST {basePath}/passkeys/signin/options` answers the second step's options, so a client that starts a different first factor should call cancel first.
 
 ## The methods
 
