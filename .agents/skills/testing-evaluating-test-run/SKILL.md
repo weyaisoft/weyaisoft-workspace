@@ -14,6 +14,10 @@ Parent: testing-evaluating.
 2. **If the scoped set still comes to most of the suite,** say so and ask before running it.
 3. **Fail fast.** Stop at the first failure, fix it, rerun only that test, then the scoped set.
 4. **Full runs only when asked** or when the change is wide (shared core, build, dependencies, test infrastructure).
+   Where the project's rules allow wide or full runs only when the owner asks, the wide-change exception does not
+   apply: ask first. While the project's testing mode is scoped (the owner's `/testing --scoped`, or
+   `FLEET_TESTS_BY_NAME=on` in its `.env`), the hook refuses any unittest or pytest run that does not name each
+   test; only the owner's `/testing --full` lets a wider run through. Never set the mode yourself.
 5. **Report** the command, its result line, and what did not run.
 
 ## Correct and incorrect
