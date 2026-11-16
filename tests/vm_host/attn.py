@@ -2,7 +2,7 @@
 principal's token from C:/hud/tokens/<who>.txt, as agent.py does, with fixed items so choice lists need no quoting.
 Runs only inside the throwaway VM.
 
-    python attn.py WHO post notify|ask|urgent|review   post that item
+    python attn.py WHO post notify|ask|urgent|review|mock   post that item
     python attn.py WHO get ID [WAIT_S]                 the item's state (and the owner's answer)
     python attn.py WHO list [STATUS]                   the caller's items
     python attn.py WHO withdraw ID
@@ -39,6 +39,13 @@ ITEMS = {
     "review": {"kind": "review", "urgency": "needs_you", "title": "New header colour",
                "body": "Approve the header colour, or reject it with a reason.",
                "media": [{"type": "image/png", "data": base64.b64encode(png(160, 60, (40, 110, 200))).decode()}]},
+    "mock": {"kind": "review", "urgency": "needs_you", "title": "Sign-in page mock",
+             "body": "Approve the layout, or reject it with a reason.",
+             "media": [{"type": "text/html", "data": base64.b64encode(
+                 b"<style>body{margin:0;font:16px sans-serif;background:#f4efe6}"
+                 b"h1{color:#b3261e;margin:12px}</style><h1>Sign in</h1>"
+                 b"<p style=\"margin:12px;padding:8px;background:#1e5bb3;color:#fff\">Inline style</p>"
+                 b"<script>document.body.append('SCRIPT RAN')</script>").decode()}]},
 }
 
 who, verb = sys.argv[1], sys.argv[2]

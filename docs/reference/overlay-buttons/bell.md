@@ -148,3 +148,6 @@ Not built:
 - The attention-monitor and panel-width settings: the panel sits under the Notifications dock at the width its style
   gives (as the Services panel).
 - grant_for on an item: permission asks go through the HUD's trusted ask surface instead.
+- An HTML mock's own styles: the mock is shown sandboxed with no scripts, but its frame inherits the HUD page's
+  style-src 'self', so its styles are blocked (docs/evidence/bell-mute, shot 46). Showing them needs a change to
+  that policy or to how mocks are shown: the owner's choice.
