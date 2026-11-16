@@ -268,5 +268,59 @@ class SettingsHost(unittest.TestCase):
         self.assertEqual(self.store.get("store.settings")["revision"], before)
 
 
+
+class SettingsPage(unittest.TestCase):
+    """hud.js under Node with a stand-in DOM (tests/test_host.py's harness): what the page says to the host."""
+
+    def _page(self, body):
+        from tests.test_host import AsksAndEdit
+        return AsksAndEdit._page(self, body)
+
+    def test_a_settings_slider_says_its_value_once_on_release_and_its_click_says_nothing(self):
+        """VM run 1: a drag on Dock opacity sent the value on release and then a second setting message, with no
+        value, from the click that follows the release (the range carries data-sop)."""
+        out = self._page("""
+const view = {dataset: {node: "hud.settings.view"}};
+const range = {dataset: {sslider: "1", sop: "set", setting: "setting.dock_opacity"}, value: "25",
+  matches: (s) => s === "input[type=range]", parentNode: {querySelector: () => null},
+  closest: (s) => s === "[data-node]" ? view : s.indexOf("[data-sop]") >= 0 ? range : null};
+docHandlers.pointerup({isTrusted: true, pointerType: "mouse", clientX: 40, clientY: 60, timeStamp: 1000});
+handlers.change({target: range, isTrusted: true, timeStamp: 1010});
+handlers.click({target: range, isTrusted: true, detail: 1, clientX: 40, clientY: 60});
+console.log(JSON.stringify(posts.filter((p) => p.type === "setting")));
+""")
+        self.assertEqual(out, [{"type": "setting", "node": "hud.settings.view", "setting": "setting.dock_opacity",
+                                "op": "set", "value": 25, "pointer": True, "x": 40, "y": 60}])
+
+    def test_a_tooltip_goes_when_the_pointer_leaves_its_key_for_the_tooltip(self):
+        """VM run 1: the Settings key's tooltip lay over the settings window's x and stayed while the pointer was on
+        it (it went only when the pointer left the whole dock), so a click there missed the x."""
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = ROOT / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const handlers = {}, timers = new Map(), tips = []; let ids = 0;
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}};
+globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
+globalThis.clearTimeout = (id) => timers.delete(id);
+globalThis.SynapseDraw = {draw: (c, m) => { tips.push(m.view.tooltip || null); return {root: el()}; }, motionMs: () => 0};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
+window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
+handlers.pointerover({target: {closest: (s) => s === ".key" ? {dataset: {node: "hud.control.settings"}} : null}}); run();
+handlers.pointerover({target: {closest: () => null}}); run();  // Onto the tooltip itself.
+console.log(JSON.stringify(tips));
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.stdout.strip(), '[null,"hud.control.settings",null]', out.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

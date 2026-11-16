@@ -105,6 +105,9 @@
     // and replace the key under every click (seen in the VM: real clicks lost while the pointer rested on a button).
     if (k && k.dataset.node === local.tooltip) return;
     clearTimeout(hoverTimer);
+    // Off its key (onto the tooltip itself, or the dock between keys) the tooltip goes, so it never covers what is
+    // under it: the cog's tooltip lay over the settings window's x (seen in the VM).
+    if (!k && local.tooltip) { local.tooltip = null; redraw(); }
     if (!k || local.menu) return;
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
     hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
@@ -160,6 +163,7 @@
     }
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
     var s = e.target.closest(SETTINGS);
+    if (s && s.dataset.sslider !== undefined) return;  // A slider says its value on release (change), not on click.
     if (s) { settingsClick(e, s); return; }
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }

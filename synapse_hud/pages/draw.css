@@ -256,7 +256,7 @@
 .dock.swin-dock > .row { flex: 1 1 auto; min-height: 0; padding: 0; display: flex; }
 .dock.swin-dock > .row > [data-kind=settings_view] { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
 .swin { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; font-size: var(--s-body); line-height: 1.45; }
-.swin.wide { display: grid; grid-template-columns: minmax(var(--s-nav-min), var(--s-nav-max)) minmax(0, 1fr); }
+.swin.wide { display: grid; grid-template-columns: clamp(var(--s-nav-min), 22%, var(--s-nav-max)) minmax(0, 1fr); }
 .sw-nav { display: flex; flex-direction: column; min-height: 0; padding: var(--s-sp2); border-right: var(--d-hair) solid var(--s-rule); }
 .sw-list { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
 .sw-g { display: flex; align-items: center; gap: var(--s-sp2); width: 100%; margin: 0 0 var(--d-hair); padding: var(--s-sp1) var(--s-sp2);
