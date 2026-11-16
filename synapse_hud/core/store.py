@@ -478,9 +478,6 @@ class Store:
             if rec.get("id") in records:
                 raise RecordInvalid([f"{f.relative_to(seed).as_posix()}: id {rec.get('id')!r} shipped twice"])
             records[rec.get("id")] = rec
-        errors = seed_errors(records.values())
-        if errors:
-            raise RecordInvalid(errors)
         report = {"added": [], "updated": [], "merged": [], "kept": [], "unchanged": [], "removed": [], "copies": [],
                   "kept_whole": {}}
         with self.lock:
@@ -488,7 +485,12 @@ class Store:
                 self._fill_seed_bodies(db, records)
                 known = db.execute("SELECT value FROM meta WHERE key = 'seed_digest'").fetchone()
                 if known and known["value"] == digest.hexdigest():
+                    # The same shipped set as the last load, which passed every check below before its digest was
+                    # kept: it is not validated again (that took about 6 s of every start, audit item 6).
                     return report
+                errors = seed_errors(records.values())  # A changed set is checked whole before any of it is loaded;
+                if errors:                              # refused, nothing of this load is kept (the tx rolls back).
+                    raise RecordInvalid(errors)
                 removed = {r["id"] for r in db.execute("SELECT id FROM seed_removed")}
                 now, was = time.time(), {}  # was: each updated record as it stood before (copies follow it).
                 after = dict(records)  # Each record as it now stands where a merge kept the owner's keys.

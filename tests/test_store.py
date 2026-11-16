@@ -50,6 +50,24 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual({k["id"][5:] for k in self.store.nodes("kind")}, SHIPPED_KINDS)
         self.assertEqual(self.store.load_seed()["added"], [])  # Same shipped set: nothing loaded again.
 
+    def test_an_unchanged_seed_is_not_validated_again_and_a_changed_one_is(self):
+        """Audit item 6 (docs/evidence/overlay-better): every start re-validated all shipped records (about 6 s) before
+        it saw the shipped set was the one already loaded. The same set now skips the check; a changed set is still
+        checked whole and, refused, nothing of it is loaded."""
+        from unittest import mock
+
+        from synapse_hud.core import store as store_module
+        with mock.patch.object(store_module, "seed_errors", side_effect=AssertionError("validated again")):
+            self.assertFalse(any(self.store.load_seed().values()))  # Nothing loaded, nothing refused.
+
+        def renamed(rec):
+            return {**rec, "label": "Renamed"} if rec.get("id") == "hud.control" else None
+        seed = self._seed_copy("renamed", renamed)
+        with mock.patch.object(store_module, "seed_errors", return_value=["hud.control: refused"]):
+            with self.assertRaises(RecordInvalid):
+                self.store.load_seed(seed)
+        self.assertNotEqual(self.store.get("hud.control")["label"], "Renamed")
+
     def test_record_breaking_its_kind_is_refused(self):
         self.store.create(DOCK)
         bad = {
