@@ -1,0 +1,38 @@
+{
+  "id": "template.camera_window.view",
+  "parent_id": "template.camera_window",
+  "kind": "camera_view",
+  "label": "{name}",
+  "description": "{name}'s picture while its window is on, else why not.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "camera": "{camera}",
+    "words": {
+      "stopped": "Stopped.",
+      "disconnected": "This camera is disconnected.",
+      "live": "Live",
+      "error": "Error: {reason}",
+      "connecting": "Connecting"
+    },
+    "acts": [
+      {
+        "id": "start",
+        "label": "Start",
+        "tip": "Start the camera",
+        "icon": "icon.start",
+        "behaviour": "template.camera_window.view.start"
+      },
+      {
+        "id": "stop",
+        "label": "Stop",
+        "tip": "Stop the camera",
+        "icon": "icon.stop",
+        "behaviour": "template.camera_window.view.stop"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

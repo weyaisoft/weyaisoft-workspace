@@ -84,7 +84,8 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(set(records), {"describe", "find", "act", "create", "move", "delete", "matrix", "answer",
                                         "render", "render_save", "render_label", "render_comment",  # IMP-0011.
                                         "hide",  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
-                                        "settings_open"})  # Settings opened at a group (REQ-0031).
+                                        "settings_open",  # Settings opened at a group (REQ-0031).
+                                        "cameras_list", "camera_window"})  # The Cameras key's agent tools.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

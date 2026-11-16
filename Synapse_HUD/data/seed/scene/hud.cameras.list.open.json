@@ -1,0 +1,21 @@
+{
+  "id": "hud.cameras.list.open",
+  "parent_id": "hud.cameras.list",
+  "kind": "behaviour",
+  "label": "Open",
+  "description": "Opens the camera picked in its own window, with the camera on.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "camera.window",
+    "inputs": {
+      "camera": {
+        "$choice": "id"
+      },
+      "act": "open"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

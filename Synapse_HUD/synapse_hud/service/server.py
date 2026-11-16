@@ -6,6 +6,8 @@
                        /tools/<name>, auth api_key "Bearer ${SYNAPSE_HUD_TOKEN}" in the Authorization header. The same
                        shape as Synapse_Overlay's manual, so the stock utcp-http client and @utcp/mcp-bridge read it.
   POST /tools/<name>   one tool (tools.py); the JSON body is its args, the reply JSON.
+  GET  /camera/stream  a camera window's picture (synapse_hud/core/cameras/stream.py), named by a key only this run's
+                       window host knows, so it needs no token; its own Host and Origin checks.
 
 An agent connected through the bridge (bridge/start.mjs) sends X-Synapse-Identity on GET /utcp (providers.py checks
 it, 400 bad_identity otherwise); the manual then gives every tool's call template that checked identity as a header,
@@ -105,6 +107,7 @@ class ToolServer:
         self.port = self.server.server_address[1]
         self.base_url = f"http://{HOST}:{self.port}"
         self.thread = None
+        self.pages = None  # GET /camera/...: a camera window's picture (cameras/stream.py CameraPages), set by build().
 
     def start(self):
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True, name="hud-tool-server")
@@ -217,6 +220,9 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _serve(self):
         service = self.server.service
+        if service.pages is not None and service.pages.owns(self.path):  # A camera window's picture (cameras/stream.py).
+            service.pages.serve(self, self.timeout)
+            return
         status, reply, caller = service.handle(self.command, self.path, self.headers, self.rfile.read)
         self.connection.settimeout(self.timeout)  # The reply gets the whole timeout, whatever the deadline left.
         service.emit({"path": self.path.split("?", 1)[0][:80], "caller": caller, "status": status,
