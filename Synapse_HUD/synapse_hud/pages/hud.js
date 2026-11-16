@@ -91,7 +91,7 @@
     var scrolled = scrolls();
     redrawing = true;
     var out;
-    try { out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})); } finally { redrawing = false; }
+    try { out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view}), typing); } finally { redrawing = false; }
     var dock = out.root;
     if (keep) {
       var again = hud.querySelector('[data-fid="' + CSS.escape(keep.fid) + '"]');
@@ -137,7 +137,38 @@
     var msg = {type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
                dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio};
     if (tb) { msg.bar = bar; msg.row_width = rowWidth; }
+    // Drawn by the page itself straight after the owner pressed on it (a right-click menu, a confirm line): how long from
+    // that press, for the host's log. A draw the host asked for is timed by the host from his raw press.
+    if (downAt !== null && !hostDrawing) { msg.local_ms = Math.round(performance.now() - downAt); downAt = null; }
     post(msg);
+  }
+  // When the owner last pressed on the page (its event time), until that press's click or right-click has been handled:
+  // only a drawing the page makes for that press is timed from it. hostDrawing: the host is drawing.
+  var downAt = null, hostDrawing = false;
+  ["click", "contextmenu"].forEach(function (t) { document.addEventListener(t, function () { downAt = null; }); });
+  // A change the host sends is the parts of the model that differ from the one the page holds (host.py payload):
+  // laid over a copy of it. Sent against a model the page does not hold, it asks for the whole model (resync).
+  function applied(p) {
+    if (!p || (p.full === undefined && p.base === undefined)) return p;  // A whole model as it is (tests, renders).
+    if (p.full !== undefined) return p.full;
+    if (!model || p.base !== seq) { post({type: "resync"}); return null; }
+    var m = Object.assign({}, model), copied = {};
+    function own(k) {
+      if (!copied[k]) {
+        var v = m[k];
+        m[k] = v && typeof v === "object" && !Array.isArray(v) ? Object.assign({}, v) : {};
+        copied[k] = true;
+      }
+      return m[k];
+    }
+    (p.del || []).forEach(function (path) {
+      if (path.length === 1) delete m[path[0]]; else if (m[path[0]]) delete own(path[0])[path[1]];
+    });
+    (p.set || []).forEach(function (e) {
+      var path = e[0];
+      if (path.length === 1) { m[path[0]] = e[1]; copied[path[0]] = true; } else own(path[0])[path[1]] = e[1];
+    });
+    return m;
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
   // A picker entry of a node's menu that carries a list to pick from (Move to dock's docks), or null.
@@ -416,6 +447,7 @@
   // any time for a dock whose frame.moves_any_time says so (the settings window, as Synapse_Overlay's).
   document.addEventListener("pointerdown", function (e) {
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
+    downAt = e.timeStamp;
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
     var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
@@ -461,8 +493,23 @@
   }
 
   window.synapseHud = {
-    draw: function (m, n) {
+    draw: function (p, n) {
+      var m = applied(p);
+      if (!m) return false;
       model = m; seq = n || 0;
+      downAt = null;  // The host times this one from the owner's raw press.
+      hostDrawing = true;
+      try { return drawModel(m); } finally { hostDrawing = false; }
+    },
+    // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
+    leave: function (ms) {
+      clearTimeout(motionTimer);
+      local.motion = "leave"; redraw();
+      motionTimer = setTimeout(function () { local.motion = null; }, ms + 50);
+      return true;
+    }
+  };
+  function drawModel(m) {
       // The keys drawn changed (Show everything brought the bell and Mute back): a still pointer now rests on another
       // key, so the tooltip it showed goes until the pointer moves, as the overlay's Windows tooltip does. It read
       // Hide everything over the bell (seen in the VM, 16 November 2026).
@@ -505,14 +552,6 @@
       }
       if (again) closeMenu(); else redraw();  // closeMenu draws too, with the menu's leave motion.
       return true;
-    },
-    // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
-    leave: function (ms) {
-      clearTimeout(motionTimer);
-      local.motion = "leave"; redraw();
-      motionTimer = setTimeout(function () { local.motion = null; }, ms + 50);
-      return true;
-    }
-  };
+  }
   post({type: "ready"});  // Directly, never from an animation frame: a hidden page gets none.
 })();

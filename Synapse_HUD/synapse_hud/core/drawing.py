@@ -57,7 +57,7 @@ def model(store, root_id, view=None, theme=None):
     forced looks per node, edit mode, the open menu and tooltip, still (no animation, for renders) and omit (node ids
     left out with what they hold). theme: a theme
     record's id to draw in instead of the theme in use (the render tool's themes); nothing is written."""
-    tree = Tree(store)
+    tree = Tree(store, memo=True)  # One build reads each node's cascade once (its menus' pickers read many).
     root = store.get(root_id)
     if root is None:
         raise NotFound(f"no node {root_id!r}")
@@ -181,6 +181,49 @@ def model(store, root_id, view=None, theme=None):
             if drawable is not None:
                 out["assets"][icon_id] = drawable
     return out
+
+
+READS = ("omit", "states", "edit", "notice", "monitor", "displays", "row_extras")  # The view parts model() builds
+# from; the rest of the view (frame, open, close, values, focus, ...) it only hands on to the page.
+BUILT_ONLY = ("monitor", "displays", "row_extras")  # Read by the build, never handed to the page as they are.
+
+
+class Models:
+    """Each dock's model kept while nothing it is built from changed (Synapse_Overlay draws a part again only when its
+    content changed; docs/reference/overlay-buttons/update-path.md): the store (its generation counts every committed
+    write), epoch (what the caller changed outside the store, such as a secret) and the view parts model() reads
+    (READS). The rest of the view is laid over the kept model as it is now. built counts the models built, by root."""
+
+    def __init__(self, store):
+        self.store, self.kept, self.built, self.registry = store, {}, {}, None
+
+    def model(self, root_id, view, epoch=0):
+        view = dict(view or {})
+        generation = self.store.generation  # Read before building: a write during the build makes the next one new.
+        parts = {k: view.get(k) for k in READS}
+        if parts["row_extras"]:  # Each list row's status read now, not the callables that read it.
+            parts["row_extras"] = self._said(parts["row_extras"])
+        key = json.dumps([generation, epoch, parts], sort_keys=True, separators=(",", ":"), default=str)
+        kept = self.kept.get(root_id)
+        if kept is None or kept[0] != key:
+            kept = (key, model(self.store, root_id, {k: view[k] for k in READS if k in view}))
+            self.kept[root_id] = kept
+            self.built[root_id] = self.built.get(root_id, 0) + 1
+        out = dict(kept[1])
+        out["view"] = {**json.loads(json.dumps(VIEW)), **{k: v for k, v in view.items() if k not in BUILT_ONLY}}
+        return out
+
+    def _said(self, extras):
+        """What each list setting's row extras say for its rows now (a run service's status, a linked host's link and
+        Set up): state outside the store, so a change to it builds the settings window again."""
+        if self.registry is None:
+            self.registry = Registry(self.store)
+        out = {}
+        for setting_id in sorted(extras):
+            setting = self.store.get(setting_id)
+            rows = self.registry.value(setting) if setting and self.registry.problem(setting) is None else None
+            out[setting_id] = [extras[setting_id](r) for r in rows or []]
+        return out
 
 
 def shown_docks(store):
