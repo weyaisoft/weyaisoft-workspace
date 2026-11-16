@@ -46,7 +46,6 @@ OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": 
        "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"},
        "run": {"row", "label", "act"}}  # cog.py:55-59
 GROUP_STATUS_MAX = 40
-SECRET_OWNERS = ("owner", "synapse")  # A records list's secret is sealed only for these owners' records.
 
 
 class SettingsError(ValueError):
@@ -589,8 +588,12 @@ class Registry:
         """Add, Edit or Remove on a records list (Synapse_Overlay settings.py row_add, row_edit, row_remove): the
         record is created (owned by the owner), updated or deleted through the store, which checks it by its kind's
         schema; the setting's row check (row_checks) first; then its sealed fields as a list row's."""
+        from .services import SECRET_OWNERS  # Who may hold a secret: fixed principals (decision service-secrets).
         f, title, label = node["fields"], node["fields"]["title"], node["fields"]["row_label"]
-        words = f.get("fields") or {}
+        words, say = f.get("fields") or {}, f["words"]
+
+        def refuse(key, **values):
+            raise SettingsError(_fill(say[key], title=title, **values))
         records = self._records(f)
         if op in ("edit", "remove"):
             self._row_at(node, message)  # The index and label still name the row drawn there.
@@ -603,36 +606,38 @@ class Registry:
             try:
                 self.store.delete(old["id"], old["revision"])
             except StaleRevision:
-                raise SettingsError(f"{title}: it changed meanwhile; nothing changed") from None
+                refuse("stale")
             except StoreError as e:
-                raise SettingsError(f"{title}: {str(e)[:300]}") from None
+                raise SettingsError(f"{title}: {e}") from None
             self._row_secrets(node, op, old["fields"].get(label), None, {})
             return
         fields = message.get("fields")
         props = (schema.get("items") or {}).get("properties") or {}
         secret_names = self.secret_fields(f)
         if not isinstance(fields, dict):
-            raise SettingsError(f"{title}: a row is an object of its fields")
+            refuse("not_object")
         unknown = sorted(k for k in fields if (k not in props and k not in secret_names)
                          or (words.get(k) or {}).get("hidden"))
         if unknown:
-            raise SettingsError(f"{title}: no field {str(unknown[0])[:48]}")
+            refuse("no_field", field=shown_label(unknown[0]))
         fixed = sorted(k for k in fields if (words.get(k) or {}).get("read_only"))
         if fixed:  # settings.py:2561-2564.
-            raise SettingsError(f"{title}: {(words.get(fixed[0]) or {}).get('title') or fixed[0]} is changed only by "
-                                f"its own controls")
+            refuse("read_only", field=(words.get(fixed[0]) or {}).get("title") or fixed[0])
         new, secrets = dict(old["fields"]) if old else {}, {}
         for k, v in fields.items():
             if k in secret_names:  # A secret left empty keeps what it holds.
                 if v not in ("", None):
                     why = secret_problem(v)
                     if why:
-                        raise SettingsError(f"{title}: {(words.get(k) or {}).get('title') or k}: {why}")
+                        refuse("refused", field=(words.get(k) or {}).get("title") or k, reason=why)
                     secrets[k] = v
             elif v in ("", None):
                 new.pop(k, None)  # Emptied: cleared, not kept.
             elif (words.get(k) or {}).get("args") and isinstance(v, str):
-                new[k] = split_args(v)
+                try:
+                    new[k] = split_args(v)
+                except (OSError, ValueError):
+                    refuse("args", field=(words.get(k) or {}).get("title") or k)
                 if not new[k]:
                     new.pop(k)
             else:
@@ -643,11 +648,10 @@ class Registry:
                 new[k] = None
         name = new.get(label)
         if any(r["fields"].get(label) == name for r in records if old is None or r["id"] != old["id"]):
-            raise SettingsError(f"{title}: two rows are named {str(name)[:LABEL_MAX]}")
+            refuse("two_rows", name=shown_label(name))
         owner = old["owner"] if old else OWNER
         if secrets and owner not in SECRET_OWNERS:
-            raise SettingsError(f"{title}: {shown_label(name)} was set up by {owner[:60]}, so no secret is kept "
-                                f"for it")
+            refuse("no_secret", name=shown_label(name), owner=shown_label(owner))
         was = old["fields"].get(label) if old else None
         for k in secret_names:  # Where each sealed field will be, once the row is written, or null.
             key_field = (words.get(k) or {}).get("key_field")
@@ -663,6 +667,7 @@ class Registry:
     def _record_write(self, node, old, fields):
         """A records list's row written: a new record (the owner's) or old updated, checked by the store."""
         f, title = node["fields"], node["fields"]["title"]
+        say = f["words"]
         src, name = f["records"], str(fields.get(f["row_label"]))
         try:
             if old is None:
@@ -671,15 +676,16 @@ class Registry:
                     rid, n = f"{src['kind']}.{name}.{n}", n + 1
                 last = max([r["order"] for r in self._records(f)] or [-1])  # Added at the end, as a list row is.
                 self.store.create({"id": rid, "parent_id": src["under"], "kind": src["kind"], "label": name,
-                                   "description": f"Added in Settings, {title}.", "owner": OWNER, "lifetime": None,
+                                   "description": _fill(say["added"], title=title), "owner": OWNER, "lifetime": None,
                                    "order": last + 1,
                                    "fields": fields, "settings": {}, "permissions": []})
             else:
                 self.store.update(old["id"], {"fields": fields, "label": name}, old["revision"])
         except RecordInvalid as e:
-            raise SettingsError(f"{title}: {_record_reason(e.errors, f)}") from None
+            where, why = _record_reason(e.errors, f)
+            raise SettingsError(_fill(say["refused"], title=title, field=where, reason=why)) from None
         except StaleRevision:
-            raise SettingsError(f"{title}: it changed meanwhile; nothing changed") from None
+            raise SettingsError(_fill(say["stale"], title=title)) from None
 
     def _row_secrets(self, node, op, was, now, secrets):
         """The row's sealed fields after its row was written (settings.py row_add, row_edit, row_remove): typed ones
@@ -746,15 +752,20 @@ def _nullable(schema):
     return schema.get("type") == "null" or any(b.get("type") == "null" for b in schema.get("anyOf") or [])
 
 
+def _fill(text, **values):
+    for k, v in values.items():
+        text = text.replace("{" + k + "}", str(v))
+    return text
+
+
 def _record_reason(errors, f):
-    """The store's refusal of a records list's row, its field named as the window names it."""
+    """(where, why) of the store's first refusal of a records list's row, its field named as the window names it."""
     words = f.get("fields") or {}
-    e = errors[0] if errors else "it was refused"
-    where, _, why = e.partition(": ")
+    where, _, why = errors[0].partition(": ")
     if where.startswith("fields/"):
         name = where[len("fields/"):].split("/")[0]
-        return f"{(words.get(name) or {}).get('title') or name}: {why[:300]}"
-    return e[:300]
+        return (words.get(name) or {}).get("title") or name, why
+    return where, why
 
 
 def split_args(line):
@@ -768,7 +779,7 @@ def split_args(line):
     count = ctypes.c_int()
     argv = shell32.CommandLineToArgvW("x " + line, ctypes.byref(count))  # x: the program, split by its own rule.
     if not argv:
-        raise SettingsError("the arguments could not be read")
+        raise OSError("CommandLineToArgvW failed")
     try:
         return [argv[i] for i in range(1, count.value)]
     finally:

@@ -364,13 +364,15 @@ def synapse_services(ctx, options):
         records = [r for r in ctx.store.children("store.services") if r["kind"] == "service"]
     except Exception as e:  # noqa: BLE001 - a reader never raises.
         return None, f"the services could not be read ({type(e).__name__})"
-    statuses = ctx.runner.statuses(options.get("status_wait_s", 4)) if ctx.runner is not None else {}
+    statuses = ctx.runner.statuses() if ctx.runner is not None else {}
+    # The Services panel's words and limits, which these rows speak in too (none: read() says it could not be read).
+    sl = sorted(ctx.store.nodes("service_list"), key=lambda n: (n["order"], n["id"]))[0]["fields"]
     for rec in sorted(records, key=lambda r: (r.get("order", 0), r["fields"].get("name", ""))):
         name = rec["fields"].get("name") or rec["id"]
         base = {"id": rec["id"], "restart": bool(rec["fields"].get("restart_tool")),
                 "unload": bool(rec["fields"].get("unload_tool"))}
         before = len(items)
-        _service_item(ctx, rec, name, statuses, items)
+        _service_item(ctx, rec, name, statuses, items, sl)
         if len(items) > before:
             items[-1] = {**base, **items[-1]}
     return {"items": items, "n": len(items), "up": sum(r["up"] for r in items),
@@ -385,53 +387,54 @@ def _port(rec):
         return None, None
 
 
-def _service_item(ctx, rec, name, statuses, items):
-    """One service's monitor row (synapse_services)."""
-    from .services_run import status_text
+def _service_item(ctx, rec, name, statuses, items, sl):
+    """One service's monitor row (synapse_services), in the service list's words sl["words"] (the mon_ ones). The
+    state values (ok, degraded, down, unknown, answers) are the monitor card's to match (its ok field), not words."""
+    from .services_run import fill, status_text
+    w, most = sl["words"], sl["reason_max"]
     runs = ctx.runner is not None and rec["fields"].get("run_exe")
+    host, port = _port(rec)
     if rec["id"] in statuses:
         status, why = statuses[rec["id"]]
         words = []
         if runs:
-            words.append(f"Run by Synapse: {ctx.runner.health(rec['id'])['shown']}")
+            words.append(fill(w["mon_run_by"], state=ctx.runner.health(rec["id"])["shown"]))
         if status is not None:
-            words = [w for w in [status_text(status)] if w] + words
-            words += [one_line(f"{m['model']} on {m['gpu']}", 200) for m in (status.get("loaded") or [])[:3]
-                      if m.get("gpu")]
-            items.append({"name": name, "state": status["state"], "detail": " · ".join(words),
+            words = [t for t in [status_text(status, sl)] if t] + words
+            words += [one_line(fill(w["mon_loaded"], model=m["model"], gpu=m["gpu"]), most)
+                      for m in (status.get("loaded") or [])[:sl["loaded_max"]] if m.get("gpu")]
+            items.append({"name": name, "state": status["state"], "detail": w["mon_join"].join(words),
                           "up": status["state"] != "down"})
-            return
-        host, port = _port(rec)
-        if host in LOOPBACK and ctx.connect(host, port):
-            items.append({"name": name, "state": "unknown", "detail": " · ".join([one_line(why or "", 300)] + words),
-                          "up": False})
+        elif host in LOOPBACK and ctx.connect(host, port):
+            items.append({"name": name, "state": "unknown",
+                          "detail": w["mon_join"].join([one_line(why or "", most)] + words), "up": False})
         else:
-            items.append({"name": name, "state": "down", "detail": " · ".join([f"not answering on port {port}"]
-                                                                                + words), "up": False})
-        return
-    if runs:
-        _run_item(ctx, rec, name, items)
-        return
-    host, port = _port(rec)
-    if host not in LOOPBACK:
-        items.append({"name": name, "state": "unknown", "detail": "its manual URL is not on this PC", "up": False})
+            items.append({"name": name, "state": "down",
+                          "detail": w["mon_join"].join([fill(w["mon_down"], port=port)] + words), "up": False})
+    elif runs:
+        _run_item(ctx, rec, name, items, sl)
+    elif host not in LOOPBACK:
+        items.append({"name": name, "state": "unknown", "detail": w["mon_not_local"], "up": False})
     elif ctx.connect(host, port):
-        items.append({"name": name, "state": "answers", "detail": "it reports no status", "up": True})
+        items.append({"name": name, "state": "answers", "detail": w["mon_no_status"], "up": True})
     else:
-        items.append({"name": name, "state": "down", "detail": f"not answering on port {port}", "up": False})
+        items.append({"name": name, "state": "down", "detail": fill(w["mon_down"], port=port), "up": False})
 
 
-def _run_item(ctx, rec, name, items):
+def _run_item(ctx, rec, name, items, sl):
     """A service Synapse runs with no status source: the runner's state, as the Services panel shows it."""
+    from .services_run import fill
+    w = sl["words"]
     h = ctx.runner.health(rec["id"])
-    words = ["enabled" if rec["fields"].get("enabled") is True else "disabled"]
-    words += [f"pid {h['pid']}"] if h["pid"] is not None else []
-    words += [one_line(h["reason"], 200)] if h["reason"] else []
+    words = [w["mon_enabled"] if rec["fields"].get("enabled") is True else w["mon_disabled"]]
+    words += [fill(w["mon_pid"], pid=h["pid"])] if h["pid"] is not None else []
+    words += [one_line(h["reason"], sl["reason_max"])] if h["reason"] else []
     if h["shown"] == "elsewhere":
         items.append({"name": name, "state": "answers", "up": True,
-                      "detail": ", ".join(words + ["not started by Synapse"])})
+                      "detail": w["mon_parts"].join(words + [w["mon_elsewhere"]])})
     else:
-        items.append({"name": name, "state": h["shown"], "detail": ", ".join(words), "up": h["shown"] == "running"})
+        items.append({"name": name, "state": h["shown"], "detail": w["mon_parts"].join(words),
+                      "up": h["shown"] == "running"})
 
 
 def _say(template, fields):

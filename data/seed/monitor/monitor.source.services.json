@@ -10,8 +10,7 @@
   "fields": {
     "reader": "synapse.services",
     "options": {
-      "self": "Synapse",
-      "status_wait_s": 4
+      "self": "Synapse"
     }
   },
   "settings": {},

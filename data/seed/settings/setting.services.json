@@ -101,6 +101,17 @@
         "hidden": true,
         "order": 99
       }
+    },
+    "words": {
+      "not_object": "{title}: a row is an object of its fields",
+      "no_field": "{title}: no field {field}",
+      "read_only": "{title}: {field} is changed only by its own controls",
+      "two_rows": "{title}: two rows are named {name}",
+      "no_secret": "{title}: {name} was set up by {owner}, so no secret is kept for it",
+      "stale": "{title}: it changed meanwhile; nothing changed",
+      "added": "Added in Settings, {title}.",
+      "args": "{title}: {field}: it could not be read as a command line",
+      "refused": "{title}: {field}: {reason}"
     }
   },
   "settings": {},

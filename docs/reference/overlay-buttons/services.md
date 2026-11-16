@@ -179,9 +179,11 @@ record for it).
 ```
 token: Services(store, secret=Secrets(runtime/secrets).get); read only for a record owned by owner or synapse
 status: Runner.statuses(): per service record with status_tool or status_path, one check thread each (one in flight),
-  waited up to the source's refresh; status_tool through Services.call (its owner's rights), status_path a GET on the
-  manual URL's loopback host and port with its token; checked against data/schemas/host-status.v2 (overlay-status.v2
-  unchanged); readers.synapse_services words the health as the overlay does
+  waited up to its service_run.status_wait_s (a setting the service kind declares); status_tool through Services.call
+  (its owner's rights), status_path a GET on the manual URL's loopback host and port with its token (timeout
+  service_run.status_s); checked against data/schemas/host-status.v2 (overlay-status.v2 unchanged);
+  readers.synapse_services words the health as the overlay does, every word and limit a field of the service list
+  record (words status_*, mon_*; reason_max, loaded_max)
 monitor Restart / Unload: the monitor card's rows name acts (id, label, icon, when: the item field that offers it,
   behaviour); the behaviour runs capability service.tool {service, act}; the stack monitor panel's permission rules
   ask the owner (as the Services panel's do for Disable and Restart); asks() gives the overlay's words

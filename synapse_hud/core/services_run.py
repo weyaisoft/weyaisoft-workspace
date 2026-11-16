@@ -63,23 +63,23 @@ from .store import StaleRevision
 from .tree import Tree
 
 ACTS = ("enable", "disable", "restart")
-TOOL_ACTS = ("restart", "unload")  # The owner's own tools the monitor and agents may call (restart_tool, unload_tool).
+TOOL_ACTS = ("restart", "unload")  # Input pattern: the record fields <act>_tool a call may name (restart_tool, unload_tool).
 RUN_FIELDS = ("name", "run_exe", "run_args", "run_cwd", "stop_tool")  # What an ask names; Approve covers them.
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service"], "properties": {"service": NODE_ID}}
 TOOL_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service", "act"],
                "properties": {"service": NODE_ID, "act": {"enum": list(TOOL_ACTS)}}}
 WATCH_S = 0.25
-STATUS_BODY_MAX = 1 << 20
+STATUS_BODY_MAX = 1 << 20  # Security cap: a status reply past 1 MiB is refused unread (as the linked hosts' BODY_MAX).
 STATUS = Draft202012Validator(json.loads((Path(__file__).resolve().parents[2] / "data" / "schemas" /
                                           "host-status.v2.schema.json").read_text(encoding="utf-8")))
 
 
-def get_status(url, token, timeout):
+def get_status(url, token, timeout, w):
     """(JSON, None) or (None, why) from a GET on a loopback URL with its token as a bearer; no redirect is followed and
-    nothing the reply says is quoted in why."""
+    nothing the reply says is quoted in why, which is worded by the service list's words w."""
     from .services import loopback
     if not loopback(url):
-        return None, "its status path is not on this machine"
+        return None, w["status_not_local"]
     parts = urlsplit(url)
     conn = (http.client.HTTPSConnection if parts.scheme == "https" else http.client.HTTPConnection)(
         parts.hostname, parts.port, timeout=timeout)
@@ -89,44 +89,40 @@ def get_status(url, token, timeout):
         reply = conn.getresponse()
         body = reply.read(STATUS_BODY_MAX + 1)
     except (OSError, http.client.HTTPException) as e:
-        return None, f"its status path did not answer ({type(e).__name__})"
+        return None, fill(w["status_silent"], kind=type(e).__name__)
     finally:
         conn.close()
     if reply.status != 200:
-        return None, f"its status path answered HTTP {int(reply.status)}"
+        return None, fill(w["status_http"], status=int(reply.status))
     if len(body) > STATUS_BODY_MAX:
-        return None, "its status is too big"
+        return None, w["status_big"]
     try:
         return json.loads(body.decode("utf-8")), None
     except (UnicodeDecodeError, ValueError):
-        return None, "its status is not JSON"
+        return None, w["status_not_json"]
 
 
-def status_problem(reply):
+def status_problem(reply, w):
     """None when reply fits host-status.v2, else the first rule it breaks, by where and which rule (not its text)."""
     errors = sorted(STATUS.iter_errors(reply), key=lambda e: list(map(str, e.absolute_path)))
     if not errors:
         return None
-    where = "/".join(map(str, errors[0].absolute_path)) or "its status"
-    return f"its status does not fit host-status.v2 ({where}: {errors[0].validator})"
+    where = "/".join(map(str, errors[0].absolute_path)) or w["status_whole"]
+    return fill(w["status_unfit"], where=where, rule=errors[0].validator)
 
 
-def duration(seconds):
-    from .readers import duration as say
-    return say(seconds)
-
-
-def status_text(status):
-    """A status's words after its state: version, up <duration>, detail (Synapse_Overlay monitor.py _status_text)."""
-    from .readers import one_line
-    words = []
+def status_text(status, f):
+    """A status's words after its state: version, up <duration>, detail (Synapse_Overlay monitor.py _status_text), in
+    the service list's fields f."""
+    from .readers import duration, one_line
+    w, words = f["words"], []
     if status.get("version"):
         words.append(status["version"])
     if status.get("uptime_s") is not None:
-        words.append(f"up {duration(status['uptime_s'])}")
+        words.append(fill(w["mon_up"], duration=duration(status["uptime_s"])))
     if status.get("detail"):
-        words.append(one_line(status["detail"], 200))
-    return " · ".join(words)
+        words.append(one_line(status["detail"], f["reason_max"]))
+    return w["mon_join"].join(words)
 
 
 def answers(url, timeout):
@@ -275,18 +271,17 @@ class Runner:
         """Why a Services row may not be written: renaming or removing one Synapse holds a process for, or a program
         that cannot start (Synapse_Overlay services_run._row_check); else None."""
         from .programs import problem
-        node = self.service_list()
-        w = node["fields"]["words"] if node else {}
+        w = self.service_list()["fields"]["words"]
         with self.lock:
             busy = old is not None and old["id"] in self.held
         if busy and (new is None or new.get("name") != old["fields"].get("name")):
-            return fill(w.get("busy", "Synapse is running {name}: disable it first"), name=old["fields"].get("name"))
+            return fill(w["busy"], name=old["fields"].get("name"))
         if new is not None and new.get("run_exe"):
             exe = new["run_exe"]
             why = problem({"program": exe, "args": list(new.get("run_args") or []),
                            "folder": new.get("run_cwd") or os.path.dirname(exe)})
             if why:
-                return why.replace("inputs.program", "its program").replace("inputs.folder", "its folder")
+                return why.replace("inputs.program", w["its_program"]).replace("inputs.folder", w["its_folder"])
         return None
 
     # A service's own status (Synapse_Overlay monitor/sources.service_status, monitor.py _services).
@@ -295,18 +290,19 @@ class Runner:
         """(status, None), (None, why) or (None, None) for a service naming no status source: from its status tool
         (Services.call with its owner's rights, no inputs), else a GET on its status path with its token."""
         from .services import _scrub
-        f = rec["fields"]
+        f, sl = rec["fields"], self.service_list()["fields"]
+        w, most = sl["words"], sl["reason_max"]
         token = None
         try:
             if f.get("status_tool"):
                 if self.services is None:
-                    raise CapabilityError("there is no services connection")
+                    raise CapabilityError(w["no_connection"])
                 reply = self.services.call(f["name"], f["status_tool"], {}, owner=rec["owner"])
                 if isinstance(reply, str):
                     try:
                         reply = json.loads(reply)
                     except ValueError:
-                        return None, "its status tool's answer is not JSON"
+                        return None, w["status_tool_not_json"]
             elif f.get("status_path"):
                 parts = urlsplit(f["manual_url"])
                 host = f"[{parts.hostname}]" if ":" in (parts.hostname or "") else parts.hostname
@@ -314,33 +310,35 @@ class Runner:
                        f"{f['status_path']}")
                 if self.services is not None:
                     token = self.services.setup(f["name"], rec["owner"])[2]
-                reply, why = get_status(url, token, self.waits(rec["id"])["status_s"])
+                reply, why = get_status(url, token, self.waits(rec["id"])["status_s"], w)
                 if why:
                     return None, why
             else:
                 return None, None
         except CapabilityError as e:
-            return None, (f"its status tool failed: {clip(str(e), 200)}" if f.get("status_tool") else
-                          clip(str(e), 200))
+            return None, (fill(w["status_tool_failed"], reason=clip(str(e), most)) if f.get("status_tool") else
+                          clip(str(e), most))
         except Exception as e:  # noqa: BLE001 - any failure is the row's reason, never raised.
-            return None, f"its status could not be read ({type(e).__name__})"
+            return None, fill(w["status_unread"], kind=type(e).__name__)
         reply = _scrub(reply, token)
-        why = status_problem(reply)
+        why = status_problem(reply, w)
         return (None, why) if why else (reply, None)
 
-    def statuses(self, wait):
+    def statuses(self):
         """{record id: (status, why)} for every service naming a status source, read together, one check in flight
-        per service, each waited for up to wait seconds ("no answer within <wait> s")."""
-        started, out = {}, {}
+        per service, each waited for up to its service_run.status_wait_s (status_late)."""
+        w = self.service_list()["fields"]["words"]
+        started, out, waits = {}, {}, {}
         for rec in self.records():
             f = rec["fields"]
             if not (f.get("status_tool") or f.get("status_path")):
                 continue
             rid = rec["id"]
+            waits[rid] = self.waits(rid)["status_wait_s"]
             with self.lock:
                 busy = rid in self.checking and self.checking[rid].is_alive()
             if busy:
-                out[rid] = (None, f"no answer within {wait:g} s")
+                out[rid] = (None, fill(w["status_late"], wait=f"{waits[rid]:g}"))
                 continue
             box = {}
 
@@ -351,10 +349,10 @@ class Runner:
                 self.checking[rid] = thread
             started[rid] = (thread, box)
             thread.start()
-        end = time.monotonic() + wait
+        begun = time.monotonic()
         for rid, (thread, box) in started.items():
-            thread.join(max(0.0, end - time.monotonic()))
-            out[rid] = box.get("result") or (None, f"no answer within {wait:g} s")
+            thread.join(max(0.0, begun + waits[rid] - time.monotonic()))
+            out[rid] = box.get("result") or (None, fill(w["status_late"], wait=f"{waits[rid]:g}"))
             status = out[rid][0]
             with self.lock:
                 self.loaded[rid] = list((status or {}).get("loaded") or [])
@@ -366,7 +364,7 @@ class Runner:
         w = (self.service_list() or {"fields": {"words": {}}})["fields"]["words"]
         rec = self.record(inputs.get("service"))
         if rec is None:
-            return [fill(w["no_service"], id=str(inputs.get("service"))[:60])]
+            return [fill(w["no_service"], id=str(inputs.get("service")))]
         if not rec["fields"].get(f"{inputs.get('act')}_tool"):
             return [fill(w["no_tool"], name=rec["fields"]["name"], act=inputs.get("act"))]
         return []
@@ -377,12 +375,15 @@ class Runner:
         node = self.service_list()
         if rec is None or node is None:
             return None
-        w, f, act = node["fields"]["words"], rec["fields"], inputs.get("act")
+        sl, f, act = node["fields"], rec["fields"], inputs.get("act")
+        w = sl["words"]
         with self.lock:
-            loaded = [f"{m['model']} on {m['gpu']}" for m in self.loaded.get(rec["id"], []) if m.get("gpu")]
+            loaded = [fill(w["mon_loaded"], model=m["model"], gpu=m["gpu"]) for m in self.loaded.get(rec["id"], [])
+                      if m.get("gpu")]
         return {"what": w["ask_title"],
                 "where": fill(w[f"ask_{act}_tool"], name=f["name"], tool=f.get(f"{act}_tool") or "",
-                              loaded=fill(w["loaded"], models=clip(", ".join(loaded), 300)) if loaded else "")}
+                              loaded=fill(w["loaded"], models=clip(w["mon_parts"].join(loaded), sl["reason_max"]))
+                              if loaded else "")}
 
     def tool_binds(self, inputs):
         rec = self.record(inputs.get("service"))
@@ -393,19 +394,20 @@ class Runner:
         """Call the service's own restart or unload tool on a thread of its own, with no inputs; how it went is kept
         (requested, said) and said to the listeners. Ends no process."""
         rec = self.record(rid)
-        w = self.service_list()["fields"]["words"]
-        f = rec["fields"]
+        sl = self.service_list()["fields"]
+        w, f = sl["words"], rec["fields"]
         name, tool, label = f["name"], f[f"{act}_tool"], w[f"{act}_tool_label"]
         self.tell(rid, fill(w["calling"], Act=label, name=name, tool=tool))
 
         def call():
             try:
                 if self.services is None:
-                    raise CapabilityError("there is no services connection")
+                    raise CapabilityError(w["no_connection"])
                 self.services.call(name, tool, {}, owner=rec["owner"])
                 said = fill(w["called"], Act=label, name=name)
             except Exception as e:  # noqa: BLE001 - how it went is said, never raised on this thread.
-                said = fill(w["call_failed"], Act=label, name=name, reason=clip(str(e) or type(e).__name__, 300))
+                said = fill(w["call_failed"], Act=label, name=name,
+                            reason=clip(str(e) or type(e).__name__, sl["reason_max"]))
             self.tell(rid, said)
         self.spawn(call)
 
@@ -450,7 +452,7 @@ class Runner:
         w = node["fields"]["words"]
         rec = self.named(name)
         if rec is None:
-            raise CapabilityError(fill(w["no_service"], id=str(name)[:40]))
+            raise CapabilityError(fill(w["no_service"], id=str(name)))
         f, rid = rec["fields"], rec["id"]
         with self.lock:
             doing = rid in self.doing
@@ -469,7 +471,7 @@ class Runner:
     def offered_or_refuse(self, rec, act, w):
         offers = self.offers(rec)
         if act not in offers:
-            raise CapabilityError(fill(w["offers_now"], name=rec["fields"]["name"], act=str(act)[:20],
+            raise CapabilityError(fill(w["offers_now"], name=rec["fields"]["name"], act=str(act),
                                        offers=", ".join(offers) or w["nothing"]))
 
     def apply(self, rid, act):
@@ -478,7 +480,7 @@ class Runner:
         w = self.service_list()["fields"]["words"]
         rec = self.record(rid)
         if rec is None:
-            raise CapabilityError(fill(w["no_service"], id=str(rid)[:60]))
+            raise CapabilityError(fill(w["no_service"], id=str(rid)))
         self.offered_or_refuse(rec, act, w)
         if act in self.offered(rec):
             self.do(act, rid)

@@ -17,7 +17,9 @@
         "not_run",
         "words",
         "acts",
-        "status_max"
+        "status_max",
+        "reason_max",
+        "loaded_max"
       ],
       "properties": {
         "heading": {
@@ -82,7 +84,34 @@
             "unload_tool_label",
             "calling",
             "called",
-            "call_failed"
+            "call_failed",
+            "no_connection",
+            "status_not_local",
+            "status_silent",
+            "status_http",
+            "status_big",
+            "status_not_json",
+            "status_unfit",
+            "status_whole",
+            "status_tool_failed",
+            "status_tool_not_json",
+            "status_unread",
+            "status_late",
+            "mon_up",
+            "mon_join",
+            "mon_run_by",
+            "mon_loaded",
+            "mon_not_local",
+            "mon_no_status",
+            "mon_down",
+            "mon_enabled",
+            "mon_disabled",
+            "mon_pid",
+            "mon_elsewhere",
+            "mon_parts",
+            "unavailable",
+            "its_program",
+            "its_folder"
           ],
           "properties": {
             "enabled": {
@@ -264,9 +293,144 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 300
+            },
+            "no_connection": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_not_local": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_silent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_http": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_big": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_not_json": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_unfit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_whole": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_tool_failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_tool_not_json": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_unread": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "status_late": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_up": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_join": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_run_by": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_loaded": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_not_local": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_no_status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_down": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_enabled": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_disabled": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_pid": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_elsewhere": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "mon_parts": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "unavailable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "its_program": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "its_folder": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
             }
           },
-          "description": "The status line's words ({pid}, {reason}), a refused click's ({reason}, {name}, {act}, {doing}, {id}), the ask's ({name}, {how}, {tool}, {pid}, {program}, {loaded}, {models}), an agent's request's ({offers}) and an owner's tool call's ({Act}, {name}, {tool}, {reason}); busy: a Settings row Synapse runs, renamed or removed."
+          "description": "The status line's words ({pid}, {reason}), a refused click's ({reason}, {name}, {act}, {doing}, {id}), the ask's ({name}, {how}, {tool}, {pid}, {program}, {loaded}, {models}), an agent's request's ({offers}) and an owner's tool call's ({Act}, {name}, {tool}, {reason}); busy: a Settings row Synapse runs, renamed or removed. The status_ words are a service's own status read ({kind}, {status}, {where}, {rule}, {reason}, {wait}); the mon_ words the stack monitor's Services rows ({duration}, {state}, {model}, {gpu}, {port}, {pid}; mon_join and mon_parts join their parts)."
         },
         "acts": {
           "type": "array",
@@ -302,6 +466,18 @@
             }
           },
           "description": "Each control a line may offer: its label (the tooltip says '<label> <name>'), icon and the behaviour it runs, with the service picked as {\"$choice\": \"id\"}."
+        },
+        "reason_max": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 1000,
+          "description": "A reason, status detail or loaded model is cut to this many characters."
+        },
+        "loaded_max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16,
+          "description": "At most this many loaded models are named on a stack monitor row."
         }
       }
     },

@@ -220,6 +220,69 @@
             }
           },
           "description": "A list whose rows are the records of this kind under this node, in place of a target and path: Add makes one (the owner's), Edit changes it, Remove deletes it, each checked by the kind's schema, which is the row's."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not_object",
+            "no_field",
+            "read_only",
+            "two_rows",
+            "no_secret",
+            "stale",
+            "added",
+            "args",
+            "refused"
+          ],
+          "properties": {
+            "not_object": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "no_field": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "read_only": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "two_rows": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "no_secret": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "stale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "added": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "args": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "refused": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "description": "A records list's refusals and words: {title}, {field}, {name}, {owner} where they apply; added is a new record's description."
         }
       },
       "oneOf": [
@@ -237,7 +300,8 @@
         {
           "required": [
             "records",
-            "row_label"
+            "row_label",
+            "words"
           ],
           "not": {
             "anyOf": [

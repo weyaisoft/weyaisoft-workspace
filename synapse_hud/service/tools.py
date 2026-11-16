@@ -630,7 +630,8 @@ class Tools:
         build runs no services."""
         node = self.runner.service_list() if self.runner is not None else None
         if node is None:
-            raise Refused(501, "no_capability", "services are not run in this service")
+            spoken = next(iter(self.store.nodes("service_list")), None)
+            raise Refused(501, "no_capability", spoken["fields"]["words"]["unavailable"] if spoken else "")
         return self.runner, node
 
     def services_list(self, call):
@@ -656,6 +657,7 @@ class Tools:
             return {"answer": "allow", "status": "unchanged", "service": name, "act": act}
         words, rid = asked
         rec = self.store.get(rid)
+        # Security: the grant covers the service as the owner read it (what it runs and which of its tools are called).
         bound = {**call.inputs, "service": [rid, *(rec["fields"].get(k) for k in (
             "run_exe", "run_args", "run_cwd", "stop_tool", "restart_tool", "unload_tool"))]}
         asked = self.permit(call, [node["id"]], [call.permission, "action:service_request"], inputs=bound,

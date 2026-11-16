@@ -164,6 +164,12 @@
             "minimum": 0.1,
             "maximum": 30,
             "description": "How long a GET on its status path waits for an answer."
+          },
+          "status_wait_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 60,
+            "description": "How long the stack monitor waits for its own status each refresh before it shows unknown (Synapse_Overlay waits up to its refresh interval)."
           }
         }
       }
@@ -174,7 +180,8 @@
         "stop_wait_s": 10,
         "poll_s": 5,
         "connect_s": 0.5,
-        "status_s": 2
+        "status_s": 2,
+        "status_wait_s": 4
       }
     },
     "sits_under": [
