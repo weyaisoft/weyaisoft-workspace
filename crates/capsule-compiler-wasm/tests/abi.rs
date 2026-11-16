@@ -21,6 +21,8 @@ fn request(root: &Path, inputs: &[PathBuf]) -> Vec<u8> {
     let mut baseline: Vec<PathBuf> = ["settings", "setting-ledger", "text.en-GB", "core"].iter().map(|n| root.join(format!("catalogue/{n}.json"))).collect();
     baseline.extend(capsule_compiler::setting_migrations(root));
     baseline.extend(json_files(&root.join("themes")));
+    // The platform's own capsules, which capc's baseline reads after the themes since PR 755.
+    baseline.extend(json_files(&root.join("platform")));
     baseline.extend(json_files(&root.join("examples/valid")));
     serde_json::to_vec(&json!({
         "schemas": schemas,
