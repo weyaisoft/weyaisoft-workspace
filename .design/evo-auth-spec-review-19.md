@@ -279,3 +279,71 @@ The guide prints the matcher as a literal.
 What the reviewer could not check: the v16.4.6 tag itself for the `x-forwarded-for` line and the stripping of the Flight headers; what Next's client does with a server `redirect()` to a route handler during an RSC navigation; Turbopack with `export *` in a `"use client"` package; error masking for server actions specifically; whether common hosts overwrite `X-Forwarded-For`; whether vercel/next.js issue 75904 is fixed in 16.
 
 Complexity: High · Confidence: 74%. What holds it down: first checks 1 and 4 test Next.js behaviour nobody has measured yet, and points 3 and 5 rest on them.
+
+## 13. The spike's results, and the rulings on them (2026-11-16)
+
+Section 12's five first checks were run as a spike before any records or build: a scratch Next.js 16.4.6 App Router app in a VM on the Ubuntu server, with `@evo-auth/core`, `@evo-auth/react` and `@evo-auth/server` built from `ed5d1bd0`, driven by Playwright 1.65.0 (Chromium 158, Firefox 159, WebKit 27.2, headless; Node 26.3.0; react 19.3.1). The write-up, with the steps and what was seen, is `docs/spikes/nextjs.md`. **All five hold on 16.4.6.** The author read the write-up whole and checked S1 to S4 against the provider, handshake and session code on main `37b8e275` before ruling. Where this section and sections 1 to 12 disagree, this section wins.
+
+### What was measured
+
+1. **The handshake during a client-side navigation holds, but not as a full navigation.** `requireAuth`'s `redirect()` to the handshake travels inside the RSC payload. Next's client fetches the handshake route as an RSC request and follows its 307 back; the browser applies the new cookies from that 307; no document is loaded. In production each engine sent exactly one handshake request, so one rotation; the page rendered signed in and a later `POST /auth/token` answered 200. Under `next dev` the handshake request went out twice within a tenth of a second; the auth side recorded the second as `refresh_grace_reuse` and did not revoke the session.
+2. **The client address holds.** The installed 16.4.6 line is `node_modules/next/dist/server/base-server.js:604`, `req.headers['x-forwarded-for'] ??= …socket.remoteAddress`, as on canary: bare `next start` accepted a forged address as the client's. The custom server gave route handlers `127.0.0.1` whatever the client sent, in production and in dev, with the App Router, the proxy file and route handlers.
+3. **The client entry holds** in six setups: `next dev` and `next dev --webpack`; `next build` then `next start` under both bundlers; the custom server in production and in dev.
+4. **Back after a sign-out in another tab holds** in all three engines: no signed-in page was shown, sampled every 15 ms, and no Back was served from the back-forward cache. The hidden tab was simulated by overriding `document.visibilityState`, because headless browsers keep a background tab visible.
+5. **`server-only` in the proxy's import chain holds** under both bundlers.
+
+Side notes, as measured: the proxy sees `rsc`, `next-router-prefetch`, `next-router-state-tree` and the `_rsc` query as absent (only `next-url` is visible), and the matcher's `missing` clause still kept every prefetch out of the proxy; a nonce set in the proxy reached all 20 of Next's script tags in the Turbopack build, with no `unsafe-inline` or `unsafe-eval` and no CSP report; `runtime = "nodejs"` and `dynamic = "force-dynamic"` were accepted on the auth route handler.
+
+### The rulings
+
+**S1. `AuthRefresh` ignores a sign-out this tab started. The provider has to expose that, because today it doesn't.** In WebKit, in the tab that clicked Sign out, `AuthRefresh`'s `router.refresh()` raced `signOut`'s `location.assign`: the refresh's fetches failed, Next loaded `/protected` as a document, and the tab landed on `/sign-in?redirect=%2Fprotected` instead of `afterSignOutUrl`. Chromium and Firefox landed on `/`.
+
+- **What the provider exposes today:** `AuthSnapshot` (`packages/react/src/provider/manager.ts:61-75`) holds `isLoaded`, `isSignedIn`, `userId`, `sessionId`, `user`, `identityChanged`, `organization` and `verifiedAt`. A sign-out from this tab, a broadcast from another tab and a 401 all reach the same `#signOutLocally` and publish the same snapshot.
+- **What the builder builds:** a new member, `signingOut: boolean`, added to `AuthSnapshot` and to what `useAuth()` returns, without removing anything.
+  - `signOut()` sets it to true after `/signout` answers 200 and before `#signOutLocally` publishes. That way the snapshot that first shows signed out already carries it.
+  - It stays true until the page unloads.
+  - It's false for a broadcast, a 401, an identity change and a failed `signOut`.
+- **`AuthRefresh`:** while `signingOut` is true it does nothing, because the provider's own `location.assign(afterSignOutUrl)` handles that tab; otherwise it does what section 12 point 5 says.
+- **Tests:** React unit cases (`signingOut` is true only after this tab's own successful sign-out; false after a broadcast, a 401 and a refused sign-out). Step 1's first browser case: click Sign out in WebKit and land on `afterSignOutUrl`; run in Chromium and Firefox too.
+
+85%.
+
+**S2. `AuthRefresh` strips the marker when it shows up after landing.** After a client-side handshake the address stays at `/protected?evo_hs=1`.
+
+- **Why it's left there:** the provider strips the marker only when it mounts (`manager.ts:226-231`). After a client-side handshake the layout stays mounted, so the marker remains.
+- **What the builder builds:** `AuthRefresh` watches `useSearchParams()`. When the address carries `publicConfig`'s `loopGuardParam` with value `1`, it calls `window.history.replaceState` with the same path, the other parameters and the fragment, and without the marker: the same text `#removeFromAddress` produces. It doesn't navigate or refetch; Next 16 keeps its router in step with native `replaceState`.
+- **A reload that still carries the marker, with an expired token** (a URL copied before the strip ran):
+  - `getAuth` sees the marker, and `queryWithoutMarker` returns null. The page reads signed out with no handshake and no `handshakeLocation`, so the guard holds and nothing loops.
+  - `requireAuth` sends the person to `signInUrl?redirect=<path>`, with the marker removed from the `redirect=` value. The builder adds that removal to section 12 point 10's `redirect=` construction.
+  - On the sign-in page, the provider's start-up refresh signs them back in if the refresh token is still good. `SignIn` renders nothing while signed in (`signIn.tsx:173`).
+  - So what they see is the sign-in page, empty or signing them in: the same as a TanStack page reloaded with the marker.
+- **Tests:** a package unit case for the strip; and in step 1's client-side handshake browser case, the address after landing is checked to have no marker.
+
+80%.
+
+**S3. The doubled handshake under `next dev` is accepted, and the guide's development notes say so. No deduplication is added.**
+
+- **The duplicate is a grace match, not a refusal:** `exchangeRefresh` (`session.ts:195-210`) appends the second request's nonce to `currentNonceHashes`. Both answers' refresh cookies are therefore current, and whichever answer's `Set-Cookie` the browser applies last works.
+- **The loop guard doesn't depend on there being one request:** each 307 puts the marker on the same target, and the guard works per URL.
+- **What would break it:** a second request arriving after the grace window ends would be a reuse and would end the session. Under `next dev` they were less than a tenth of a second apart, and production never sent the second request.
+- **The guide note says:** `next dev` may send the handshake twice. The second is recorded as `refresh_grace_reuse` and is harmless. A production build sends it once.
+
+85%.
+
+**S4. The handshake ignores `_rsc` and `rsc: 1`.** `markedRedirect` reads only the `redirect` parameter (`handshake/index.ts:214-236`), so `_rsc`, a separate parameter on the handshake's own URL, never reaches the `Location`; the spike measured `location=/protected?evo_hs=1`. The `redirect=` value comes from `x-evo-url`, which carried no `_rsc`. No code change. 90%.
+
+**S5. Section 12 point 1 stands,** now stated in the guide as measured on 16.4.6 with the file and line above: bare `next start` accepts a single forged address as the client's; the example runs the custom server. 95%.
+
+**S6. Where each thing the spike did not show goes.**
+
+- **(a) A real background tab, and Firefox's and WebKit's back-forward cache.** The VM lane first tries these in headed browsers inside the VM's own desktop, where a background tab can really be hidden (never on the owner's PC). They go to the owner's real-browser check for Next.js only if the VM can't produce a real hidden tab, and the guide then says the suite doesn't prove them. The back-forward cache is unlikely to matter: every page carries `no-store`, which Firefox and WebKit don't keep in that cache, and Chromium was measured with its cache on and restored nothing. Only the headed run confirms it.
+- **(b) A click racing the provider's own refresh:** a package unit case for `requireAuth`, plus one browser case in step 1, without pausing the clock.
+- **(c) The client-side handshake under `next dev` and on the custom server, in Firefox and WebKit:** one browser case each in step 1.
+- **(d) Server actions:** step 2's first check, as section 12 orders.
+- **(e) `export *` and TypeScript in the client entry:** the package is TypeScript with named re-exports only, so the package's own build and the example cover it.
+
+85%.
+
+**S7. No change to the two steps, their order or their review sizes.** Step 1 (still at security review) gains: S1's `signingOut` member in `@evo-auth/react` with its unit cases; S2's strip, with the marker removed from `redirect=`; S3's guide note; and the browser cases from S1, S6(b) and S6(c). 90%.
+
+Complexity: Medium · Confidence: 85%. Every behaviour step 1 rests on is now measured on 16.4.6, and the rest are cases inside step 1's own tests.
