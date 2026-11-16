@@ -1,10 +1,14 @@
 """Start, stop and check the HUD service (ARC-0002, IMP-0004).
 
-  start    launch .venv's pythonw -m synapse_hud detached and hidden (DETACHED_PROCESS | CREATE_NO_WINDOW) and wait for
-           it to write runtime/service.json, which it does once the tool server's port answers; the window host
-           (every dock its own window, never taking focus) starts with it
-  stop     set its stop event and wait for it to exit
-  status   running or not, with its pid and port (read from runtime/service.json)
+  start    launch .venv's pythonw -m synapse_hud.supervisor (the watcher) detached and hidden (DETACHED_PROCESS |
+           CREATE_NO_WINDOW), which starts pythonw -m synapse_hud the same way, and wait for the HUD to write
+           runtime/service.json, which it does once the tool server's port answers; the window host (every dock its
+           own window, never taking focus) starts with it. The watcher starts the HUD again when it stops unexpectedly
+           (killed, a crash), as the config record's restart_* values say, and gives up after too many
+           (synapse_hud/supervisor.py; each restart is a line in runtime/service.log)
+  stop     set its stop event and wait for the HUD and its watcher to exit; it stays stopped
+  status   running or not, with its pid and port (read from runtime/service.json); while the watcher is waiting to
+           start the HUD again: not running, starting again
 
 Exit 0 when the command did what it says (start and stop also when already so; status when running), 1 otherwise.
 --runtime DIR acts on a copy run on another runtime folder and --port N starts it on another port (0: any free one;
@@ -32,7 +36,8 @@ WAIT_S = 30
 
 def service_command(runtime=lifecycle.RUNTIME, port=None, windows=True):
     runtime = Path(runtime).resolve()
-    return [str(PYTHONW), "-m", "synapse_hud", *(["--runtime", str(runtime)] if runtime != lifecycle.RUNTIME else []),
+    return [str(PYTHONW), "-m", "synapse_hud.supervisor",
+            *(["--runtime", str(runtime)] if runtime != lifecycle.RUNTIME else []),
             *(["--port", str(port)] if port is not None else []), *([] if windows else ["--no-windows"])]
 
 
@@ -48,6 +53,9 @@ def start(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print, port=None, window
         state = lifecycle.read_state(runtime) or {}
         out(f"already running: pid {state.get('pid', 'unknown')}")
         return 0
+    if lifecycle.watched(runtime):  # Its watcher is starting it again: wait for that, rather than start another.
+        _wait(lambda: lifecycle.read_state(runtime) is not None or not lifecycle.watched(runtime), wait_s)
+        return status(runtime, out)
     lifecycle.clear_state(runtime)  # A record left by a copy that died without clearing it.
     proc = subprocess.Popen(service_command(runtime, port, windows), cwd=str(lifecycle.ROOT),
                             creationflags=DETACHED_PROCESS | CREATE_NO_WINDOW,
@@ -68,7 +76,7 @@ def stop(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print):
     if not lifecycle.request_stop(runtime):
         out("not running")
         return 0
-    if _wait(lambda: not lifecycle.running(runtime), wait_s):
+    if _wait(lambda: not lifecycle.running(runtime) and not lifecycle.watched(runtime), wait_s):
         out("stopped")
         return 0
     out(f"still running {wait_s} s after the stop event")
@@ -77,7 +85,7 @@ def stop(runtime=lifecycle.RUNTIME, wait_s=WAIT_S, out=print):
 
 def status(runtime=lifecycle.RUNTIME, out=print):
     if not lifecycle.running(runtime):
-        out("not running")
+        out("not running, starting again after an unexpected stop" if lifecycle.watched(runtime) else "not running")
         return 1
     state = lifecycle.read_state(runtime) or {}
     out(f"running: pid {state.get('pid', 'unknown')}, port {state.get('port')}")
