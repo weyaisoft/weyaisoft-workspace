@@ -10,7 +10,6 @@
 import { type AuthConfig, isValidatedConfig } from "./config/index.js";
 import { createCookies } from "./cookies/index.js";
 import {
-  deriveBackupCodeKey,
   deriveClientAddressKey,
   deriveEmailChallengeKey,
   deriveSignInChallengeKey,
@@ -140,16 +139,19 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
     if (derived !== undefined) return derived;
     const pending = (async (): Promise<DerivedKeys> => {
       const master = secrets.masterSecret();
-      // The second factor's two keys come from EVO_AUTH_SECOND_FACTOR_KEY, never from the master secret (ARC-0111).
+      // The second factor's key comes from EVO_AUTH_SECOND_FACTOR_KEY, never from the master secret (ARC-0111), and, while
+      // the key is rotated, a second one from EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS (ARC-0144); neither is read while
+      // secondFactor.enabled is off.
       const factor = config.secondFactor.enabled ? secrets.secondFactorKey() : null;
+      const previous = config.secondFactor.enabled ? secrets.secondFactorPreviousKey() : null;
       try {
-        const [macKey, flowKey, addressKey, emailKey, secondFactorSecretKey, backupCodeKey, signInKey] = await Promise.all([
+        const [macKey, flowKey, addressKey, emailKey, secondFactorSecretKey, secondFactorPreviousKey, signInKey] = await Promise.all([
           deriveRefreshMacKey(master),
           deriveOAuthFlowKey(master),
           deriveClientAddressKey(master),
           emailRoutes ? deriveEmailChallengeKey(master) : undefined,
           factor === null ? undefined : deriveSecondFactorSecretKey(factor),
-          factor === null ? undefined : deriveBackupCodeKey(factor),
+          factor === null || previous === null ? undefined : deriveSecondFactorSecretKey(previous),
           // The pending sign-in cookie's key, from the master secret (review 16 section 13 point 10).
           config.secondFactor.enabled ? deriveSignInChallengeKey(master) : undefined,
         ]);
@@ -158,12 +160,14 @@ export function createAuth(config: AuthConfig, secrets: AuthSecrets, extras?: Au
           flowKey,
           addressKey,
           ...(emailKey === undefined ? {} : { emailKey }),
-          ...(secondFactorSecretKey === undefined || backupCodeKey === undefined ? {} : { secondFactorSecretKey, backupCodeKey }),
+          ...(secondFactorSecretKey === undefined ? {} : { secondFactorSecretKey }),
+          ...(secondFactorPreviousKey === undefined ? {} : { secondFactorPreviousKey }),
           ...(signInKey === undefined ? {} : { signInKey }),
         });
       } finally {
         master.fill(0);
         factor?.fill(0);
+        previous?.fill(0);
       }
     })();
     derived = pending;

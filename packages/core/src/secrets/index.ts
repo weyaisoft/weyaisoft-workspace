@@ -58,6 +58,7 @@ const MASTER_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_SECRET", ["auth"]);
 const PROXY_SECRET = bindVariable(ENV_VARIABLES, "EVO_AUTH_PROXY_SECRET", ["proxy", "auth"]);
 const PASSWORD_PEPPER = bindVariable(ENV_VARIABLES, "EVO_AUTH_PASSWORD_PEPPER", ["auth"]);
 const SECOND_FACTOR_KEY = bindVariable(ENV_VARIABLES, "EVO_AUTH_SECOND_FACTOR_KEY", ["auth"]);
+const SECOND_FACTOR_PREVIOUS_KEY = bindVariable(ENV_VARIABLES, "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS", ["auth"]);
 const SIGNING_KEY = bindVariable(ENV_VARIABLES, "EVO_AUTH_SIGNING_KEY", ["auth"]);
 const PUBLIC_KEYS = bindVariable(ENV_VARIABLES, "EVO_AUTH_PUBLIC_KEYS", ["render", "auth"]);
 bindProviderPattern(ENV_VARIABLES);
@@ -238,6 +239,8 @@ interface AuthValues {
   readonly passwordPepper: Bytes | null;
   /** The decoded second-factor key (ARC-0111), or null when EVO_AUTH_SECOND_FACTOR_KEY is not set. */
   readonly secondFactorKey: Bytes | null;
+  /** The decoded previous second-factor key (REQ-0210), or null when EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is not set. */
+  readonly secondFactorPreviousKey: Bytes | null;
   /** The environment fromEnv was given, read again only for provider credentials, by property read. */
   readonly env: object;
 }
@@ -347,6 +350,15 @@ class AuthSecrets {
    */
   secondFactorKey(): Bytes | null {
     const key = this.#values.secondFactorKey;
+    return key === null ? null : new Uint8Array(key);
+  }
+  /**
+   * The decoded previous second-factor key (REQ-0210, ARC-0111), a fresh copy on each call, or null when
+   * EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is not set. createAuth asks for it only while secondFactor.enabled is true;
+   * resealSecondFactors asks for it whatever the setting and refuses to run while it is null. Consumers never log it.
+   */
+  secondFactorPreviousKey(): Bytes | null {
+    const key = this.#values.secondFactorPreviousKey;
     return key === null ? null : new Uint8Array(key);
   }
 
@@ -635,7 +647,7 @@ export function providerCredentialIssues(
  * secret when it is set (proxy mode), the password pepper when it is set (createAuth requires it with passwords on) and the
  * second-factor key when it is set (createAuth requires it with secondFactor.enabled on). fromEnv has no config, so it does not know the provider ids: role auth keeps env
  * and reads a provider's two variables when providerCredentials(id) is first asked for that id (ARC-0043). Role auth refuses a proxy
- * secret, a pepper or a second-factor key that decodes to the same bytes as the master secret, a second-factor key equal to the pepper, and a signing key whose public part is not in the
+ * secret, a pepper or a second-factor key or a previous second-factor key that decodes to the same bytes as the master secret, either of them equal to the pepper, and a signing key whose public part is not in the
  * public set. Throws one SecretsError naming every faulty variable and never a value. The result is frozen; its
  * keys are imported on first use.
  */
@@ -664,6 +676,7 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
       const proxySecret = reader.secret(PROXY_SECRET);
       const passwordPepper = reader.secret(PASSWORD_PEPPER);
       const secondFactorKey = reader.secret(SECOND_FACTOR_KEY);
+      const secondFactorPreviousKey = reader.secret(SECOND_FACTOR_PREVIOUS_KEY);
       const signingJwk = reader.signingKey();
       const publicJwks = reader.publicSet();
       if (masterSecret && proxySecret && fixedTimeEqual(masterSecret, proxySecret)) {
@@ -676,6 +689,13 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
         reader.refuse(SECOND_FACTOR_KEY.name, `decodes to the same bytes as ${MASTER_SECRET.name}; they must differ`);
       } else if (passwordPepper && secondFactorKey && fixedTimeEqual(passwordPepper, secondFactorKey)) {
         reader.refuse(SECOND_FACTOR_KEY.name, `decodes to the same bytes as ${PASSWORD_PEPPER.name}; they must differ`);
+      }
+      // The previous key has the key's rules (REQ-0210). Equal to the current key is accepted: the operator sets it first,
+      // while the key still holds the same value, and the checks warn about it.
+      if (masterSecret && secondFactorPreviousKey && fixedTimeEqual(masterSecret, secondFactorPreviousKey)) {
+        reader.refuse(SECOND_FACTOR_PREVIOUS_KEY.name, `decodes to the same bytes as ${MASTER_SECRET.name}; they must differ`);
+      } else if (passwordPepper && secondFactorPreviousKey && fixedTimeEqual(passwordPepper, secondFactorPreviousKey)) {
+        reader.refuse(SECOND_FACTOR_PREVIOUS_KEY.name, `decodes to the same bytes as ${PASSWORD_PEPPER.name}; they must differ`);
       }
       if (signingJwk && publicJwks && !publicJwks.some((k) => k.x === signingJwk.x && k.y === signingJwk.y)) {
         reader.refuse(SIGNING_KEY.name, `its public key is not in ${PUBLIC_KEYS.name}`);
@@ -690,6 +710,7 @@ export function fromEnv(env: SecretsEnv, role: EnvRole): RenderSecrets | ProxySe
           proxySecret: proxySecret ?? null,
           passwordPepper: passwordPepper ?? null,
           secondFactorKey: secondFactorKey ?? null,
+          secondFactorPreviousKey: secondFactorPreviousKey ?? null,
           env,
         }),
       );

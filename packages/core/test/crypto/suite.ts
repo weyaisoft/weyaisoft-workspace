@@ -38,10 +38,8 @@ import {
   verifyRefresh,
 } from "../../src/crypto/index.js";
 import {
-  BACKUP_CODE_LABEL,
   EMAIL_CHALLENGE_LABEL,
   SECOND_FACTOR_SECRET_LABEL,
-  deriveBackupCodeKey,
   deriveSecondFactorSecretKey,
   hkdfSha256,
 } from "../../src/crypto/keys.js";
@@ -67,7 +65,6 @@ const FAKE_DERIVED = {
   refreshMac: "4a7777cfb1ce1fdc6ea9914d4ba1e139cda0b8dbbd1bf23f48a9ffa2d6382ec7",
   // FAKE_MASTER standing in for EVO_AUTH_SECOND_FACTOR_KEY (review 16 sections 3 and 4).
   secondFactorSecret: "9b6a44b586e4835f11994fb7e9bec299add2ef51fcee75fa2d35c6da2434a43f",
-  backupCode: "bd39d2e82002fbf13d323ba0be4527bc5db2d79b2318f1e9a9a1ff6ac30db46d",
 };
 
 // The refresh MAC vector: sid = base64url("session-id-12345"), gen 7, nonce = base64url of a 32-byte ASCII
@@ -263,12 +260,11 @@ export function defineCryptoSuite(runtime: "node" | "edge-runtime"): void {
         await expect(deriveRefreshMacKey(randomBytes(31))).rejects.toThrow(TypeError);
       });
 
-      it("derives the second factor's two keys under their own labels, as an independent implementation does", async () => {
+      it("derives the second factor's key under its own label, as an independent implementation does; the backup-code label is retired", async () => {
         expect(SECOND_FACTOR_SECRET_LABEL).toBe("evo-auth/v1/second-factor-secret");
-        expect(BACKUP_CODE_LABEL).toBe("evo-auth/v1/backup-code");
         const others = [...Object.values(HKDF_LABELS), EMAIL_CHALLENGE_LABEL];
         expect(others).not.toContain(SECOND_FACTOR_SECRET_LABEL);
-        expect(others).not.toContain(BACKUP_CODE_LABEL);
+        expect(Object.keys(await import("../../src/crypto/keys.js"))).not.toContain("deriveBackupCodeKey");
         // The sealing key opens what a key imported from the reference bytes sealed, and the reverse.
         const sealKey = await deriveSecondFactorSecretKey(FAKE_MASTER);
         expect(sealKey.extractable).toBe(false);
@@ -276,16 +272,7 @@ export function defineCryptoSuite(runtime: "node" | "edge-runtime"): void {
         const reference = await crypto.subtle.importKey("raw", fromHex(FAKE_DERIVED.secondFactorSecret), "AES-GCM", false, ["encrypt", "decrypt"]);
         expect(await open(reference, "n", await seal(sealKey, "n", "payload"))).toBe("payload");
         expect(await open(sealKey, "n", await seal(reference, "n", "payload"))).toBe("payload");
-        // The backup-code key signs as a key imported from the reference bytes does.
-        const backupKey = await deriveBackupCodeKey(FAKE_MASTER);
-        expect(backupKey.extractable).toBe(false);
-        expect(backupKey.algorithm).toMatchObject({ name: "HMAC", hash: { name: "SHA-256" } });
-        const message = "same input for every key";
-        const backup = hex(await hmacSha256(backupKey, message));
-        expect(backup).toBe(hex(await hmacSha256(await importHmacKey(fromHex(FAKE_DERIVED.backupCode)), message)));
-        expect(backup).not.toBe(hex(await hmacSha256(await deriveRefreshMacKey(FAKE_MASTER), message)));
         await expect(deriveSecondFactorSecretKey(randomBytes(31))).rejects.toThrow(TypeError);
-        await expect(deriveBackupCodeKey(randomBytes(31))).rejects.toThrow(TypeError);
       });
     });
 

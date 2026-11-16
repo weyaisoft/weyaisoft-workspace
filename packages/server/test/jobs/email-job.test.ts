@@ -121,7 +121,8 @@ describe("the second factor's notices through the server's job (TST-0198, review
     const auth = createAuth(setup.config, setup.secrets, { clock: () => clock.now() });
     const runner = createJobRunner({ storage: adapter, context: context(), logger: () => undefined, emailJob: (challengeId) => auth.sendEmailChallenge(challengeId, { storage }) });
     closeAfter({ close: () => runner.stop() });
-    const hash = (fill: number) => Buffer.alloc(32, fill).toString("base64url");
+    // A sealed backup code is 71 bytes, 95 base64url characters (review 20 section 2).
+    const hash = (fill: number) => Buffer.alloc(71, fill).toString("base64url");
     const userId = await adapter.transact(context(), async (tx) => {
       const now = tx.now();
       const id = await tx.insert("users", { displayName: "Ada", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {} });
@@ -130,7 +131,7 @@ describe("the second factor's notices through the server's job (TST-0198, review
       return id;
     });
 
-    expect(await storage.consumeBackupCode(userId, hash(2), true)).toEqual({ outcome: "used", remaining: 2 });
+    expect(await storage.consumeBackupCode(userId, hash(2), true, null)).toEqual({ outcome: "used", remaining: 2 });
     // The factor goes before the job runs; the notice still goes, with the count of when the code was used.
     expect(await storage.removeSecondFactor({ userId, actorUserId: null }, false)).toEqual({ outcome: "removed" });
     expect(emailJobs(path)).toHaveLength(1);

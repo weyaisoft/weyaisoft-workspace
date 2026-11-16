@@ -272,6 +272,8 @@ describe("component boundary", () => {
         "consumeBackupCode",
         "regenerateBackupCodes",
         "removeSecondFactor",
+        // The reseal's compare-and-set (review 20, ARC-0145).
+        "resealSecondFactor",
         "completeSignInChallenge",
         "cancelSignInChallenge",
       ].map((name) => [name, "public mutation" as const]),
@@ -299,6 +301,8 @@ describe("component boundary", () => {
         "previewInvitation",
         "readPassword",
         "readSecondFactor",
+        // The reseal's page read (review 20, ARC-0145).
+        "readSecondFactorPage",
         "readSignInChallenge",
         "readPasskeySignUp",
         "readUsernameSignIn",
@@ -460,8 +464,8 @@ describe("committed _generated files", () => {
         (expected[name] ??= {})[exportName] = [`${value.isMutation ? "mutation" : "query"} internal`, normal(typeOf(JSON.parse(value.exportArgs())))];
       }
     }
-    expect(Object.keys(expected.mutations ?? {}).length).toBe(62);
-    expect(Object.keys(expected.queries ?? {}).length).toBe(24);
+    expect(Object.keys(expected.mutations ?? {}).length).toBe(63);
+    expect(Object.keys(expected.queries ?? {}).length).toBe(25);
     expect(generatedFunctions()).toEqual(expected);
   });
 });

@@ -120,6 +120,7 @@ const EXPECTED_ENV = [
   "EVO_AUTH_PROXY_SECRET",
   "EVO_AUTH_PASSWORD_PEPPER",
   "EVO_AUTH_SECOND_FACTOR_KEY",
+  "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS",
   "EVO_AUTH_SIGNING_KEY",
   "EVO_AUTH_STAGED_SIGNING_KEY",
   "EVO_AUTH_PUBLIC_KEYS",
@@ -186,7 +187,14 @@ describe("configuration definition", () => {
     expect(by.get("secondFactor.required")).toMatchObject({ type: "boolean", required: false, default: false });
     const key = ENV_VARIABLES.find((v) => v.name === "EVO_AUTH_SECOND_FACTOR_KEY");
     expect([key?.roles, key?.requiredIn, key?.secret]).toEqual([["auth"], [], true]);
-    expect(key?.purpose).toMatch(/every user then sets up their authenticator again/);
+    expect(key?.purpose).toMatch(/EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS/);
+    expect(key?.purpose).not.toMatch(/sets up their authenticator again/);
+  });
+
+  it("lists EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: read by role auth only, required nowhere, a secret with the key's format (TST-0226)", () => {
+    const previous = ENV_VARIABLES.find((v) => v.name === "EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS");
+    expect([previous?.roles, previous?.requiredIn, previous?.secret, previous?.ownedBy]).toEqual([["auth"], [], true, undefined]);
+    expect(previous?.strength).toMatch(/decodes to at least 32 bytes/);
   });
 
   it("names the twenty-one rate-limit buckets with their defaults and limits", () => {

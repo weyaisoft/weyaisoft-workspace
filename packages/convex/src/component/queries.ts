@@ -139,6 +139,13 @@ export const readSecondFactor = query({
   handler: (ctx, { userId }) => flows.readSecondFactor(queryTransaction(ctx), userId),
 });
 
+// The reseal's page read (ARC-0145): a page of secondFactors rows with their sealed texts, for the app's
+// createSecondFactorReseal action, which alone holds the keys and opens them. Nothing here opens or seals.
+export const readSecondFactorPage = query({
+  args: { after: v.union(v.string(), v.null()), limit: v.number() },
+  handler: (ctx, { after, limit }) => flows.readSecondFactorPage(queryTransaction(ctx), after, limit),
+});
+
 // The pending sign-in challenge a cookie names (ARC-0116), read only. It needs the storage settings: the methods it shows
 // depend on passkeys.enabled, and the decision's settings are refused when they are missing.
 // Passkey sign-up's row, read by verify before it checks the registration (ARC-0126).

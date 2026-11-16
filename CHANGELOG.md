@@ -15,6 +15,7 @@ The first release has four packages, all at 0.1.0 and all under the MIT licence.
 - `@evo-auth/server`: Evo Auth without Convex, on one Node process (`>=26.3 <27`) and one SQLite file. It is a storage adapter that passes core's contract suite, schema versions with `migrate` and a copy beside the file before a migration, stored jobs with a lease so that one server runs per file, `createServer` (its `handler`, `start()`, `listen()` and `close()`), and the `evo-auth-server` command (`start`, `migrate`, `backup`, `check`, `users ban|unban|delete`, `webhooks failed|redeliver`). `evo-auth init --server` writes its options file. The guide is [docs/server.md](docs/server.md).
 - Signed webhooks for an app whose database is elsewhere: `user.created`, `user.updated` and `user.deleted` in the Standard Webhooks format, delivered at least once with retries and written in the same transaction as the change. `verifyWebhook` and `WebhookError` in `@evo-auth/core` check a delivery in any backend.
 - A second example app, `examples/tanstack-server`: TanStack Start on the server, with its own users table fed by webhooks.
+- Replacing `EVO_AUTH_SECOND_FACTOR_KEY` without anyone setting two-step sign-in up again: `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS` holds the old key while authenticator and backup codes open under either key, each step a person passes moves them to the new key, and a reseal moves everyone else: `evo-auth-server second-factor reseal` on the standalone server, and the app's own action from `createSecondFactorReseal` on Convex (`resealSecondFactors` in core). `evo-auth check` and `evo-auth-server check` warn while the previous key is set. Backup codes are now stored as seals of each code's SHA-256 under the second-factor key, so they move with it. See [Rotating secrets](docs/rotating-secrets.md#replacing-evo_auth_second_factor_key).
 
 ### Changed
 
@@ -22,6 +23,8 @@ The first release has four packages, all at 0.1.0 and all under the MIT licence.
 - `getToken({ force: true })` in `@evo-auth/react` while signed out: it refreshes only when `uat` names a session other than the one it named when the tab became signed out, the rule a broadcast token is adopted by, such as a sign-in finished on this page without a page load (state U1 after sign-up). Otherwise it is null with no request, as before, and never after an identity discard.
 
 ### Upgrade notes
+
+Backup codes made before the second-factor key could be replaced were stored as keyed hashes, which the new code does not read. A person with such codes can still sign in with their authenticator; a backup code of theirs answers `503 unavailable`, and `second-factor reseal` lists them on their own line, as backup codes in the old format (the Convex action, in `oldFormat`). They make new backup codes from their profile, or their factor is removed and set up again. No schema changes: the SQLite file stays at version 9 and the component's tables are unchanged.
 
 A deployment that holds session rows written before the session sweep existed must add two fields to its session rows before it runs this version. `purgeAt` and `eventsUntil` are new on the component's `sessions` table. Until a release has been cut, nothing runs these steps for you.
 

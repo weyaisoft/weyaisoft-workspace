@@ -355,3 +355,15 @@ A VM agent ran the new rotation spec and the two second-factor spec files in Chr
 - **M4. Two reseal actions at once are checked once in the VM before the task is marked built:** two calls started together reach a final 0 and 0, with no row counted twice within one call. It is what an operator does after an error. Convex cloud is recorded as not proven, because no account is created; the guide says the figures are from the local backend and that the budget's margin is set against the command's cutoff. The Node runtime needs no check: the budget answers to the command's 300 s, not to a runtime's action limit. 85%.
 
 Confidence: 85% (the author's).
+
+## 15. Rulings after the first security review (2026-11-16)
+
+Reviewer A reviewed `t3/key-rotation` and left it at `9bc62297` with main `8776b90e` joined in. It made two readings nothing settled, and the lead put them to the author.
+
+- **S1. Exit 1 with old-format rows stands as built.** An old-format row is skipped whole, so its TOTP secret stays under the previous key. "Nothing is left" and exit 0 have to mean the operator can remove the previous key safely, and with old-format rows present they cannot. 90%.
+- **S2. An old-format row's secret is not resealed on its own.** Nothing has been released with backup codes in the old format (section 12 B7), so such rows exist only in databases from this repository's own development. Resealing only the secret would mean the reseal's `next` accepts 43-character entries carried through unchanged, which loosens `requireSealedCodes`, the check every reseal and every code write passes through. If a released database ever turns out to hold old-format rows, that is the evidence to revisit this. 85%.
+- **S3. One wording fix in the guide.** `docs/rotating-secrets.md` says "run it again until it exits 0". With old-format or neither-key rows present, a rerun alone never gets there. The sentence sends the operator to the old-format and neither-key paragraphs below it, not to a bare rerun. The old-format paragraph already says the right thing: each listed person makes new backup codes from their profile, or the operator removes the factor, and the reseal then runs again.
+- **S4. `oldFormat` stays a list of user ids,** in the Convex result as in `neither`: the operator acts on each person. The server command prints the count as well. 90%.
+- **S5. Two calls at once need nothing new.** Reviewer A's VM run of two reseal chains at once on 10,000 rows ended with every row under the current key and none counted twice within a call; a call took up to 254 s against 228 s alone. That three or more at once, or a slower deployment, could pass the command's 300 s is covered by the guide's line on the failed-run message.
+
+Confidence: 90% (the author's).

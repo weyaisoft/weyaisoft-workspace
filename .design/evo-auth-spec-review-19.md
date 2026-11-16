@@ -416,3 +416,35 @@ Confidence: 85% (the author's).
 
 - **R17. The existing delete cases to rerun are two:** `server-account.spec.ts` and the deletion case in `passkeys.spec.ts`. Both press `UserProfile`'s `confirmDelete`, which R3 changed.
 - **C1. Corrected.** Section 15 A5 named `packages/react/test/controls`, a folder that does not exist. The case is in `packages/react/test/hooks/controls.test.tsx`, and the records name only that file.
+
+## 17. The admin page, ruled after the last review round of step 1 (2026-11-16)
+
+The fifth review round joined main (`39fbef10`) and found that main's `99666640` had given `examples/tanstack-server` an admin page while `examples/nextjs-server` has none (ledger L22). Section 8 lists admin among the pages both Next examples carry, and N3 repeats it. The lead put four questions to the author, who ruled:
+
+- **P1. The Next.js server example gets the admin page before IMP-0123 merges.** Merging without it would ship the task short of its own design, so it is not a follow-up task. The five-round loop is not reopened: the page is agreed scope that was never built, not a fix to a finding. A new builder writes it, and one reviewer reviews only that addition, with its own round limit.
+- **P2. A new entry, `@evo-auth/nextjs/admin`.** `packages/nextjs/src/admin.ts` is a `"use client"` module with one named re-export, `export { AdminPanel, type AdminPanelProps } from "@evo-auth/react/admin";`. The package's exports and the API check gain the entry.
+  - It is needed because `@evo-auth/react/admin` has no `"use client"` line and uses hooks, so a server page cannot import it directly.
+  - The example does not write its own `"use client"` boundary file: the package exists so a Next app does not have to, which is why `./client` exists.
+  - As a separate entry it keeps the admin code out of other pages' bundles, as the TanStack route does.
+- **P3. The page.** `app/admin/page.tsx` is a server component that renders `<AdminPanel />` from the new entry.
+  - No `evo.requireAuth`: the TanStack page has none. The server checks every `/admin` call, and the panel shows "Not available" to anyone not listed. A redirect here would make the two examples behave differently under the same cases.
+  - No header link, as on TanStack.
+- **P4. What proves it.**
+  - A new `tests/acceptance/app/nextjs-usernames-admin.spec.ts` runs `usernameAdminCases(test, "nextjs")` through an `AdminStack` built from the Next fixtures: `signIn` uses `signInWithGithub`, `answerAs` uses the fake GitHub as `server-fixtures` does, and `NextStack` gains `listAdmins`, which rewrites the copy's config file and restarts `evo-auth-server` the way `server-stack.ts` does.
+  - It runs both cases in three engines on the default setup, plus Chromium on `next-start-webpack`: section 12 point 9's failure was specific to webpack, and the new entry is that kind of `"use client"` re-export.
+  - `nextjs-shots.spec.ts` gains `/admin`, signed in as an administrator, and the captured view is looked at.
+  - The example: `shared/auth-config.ts` gets `admins: { userIds: [] }` with the TanStack comment; the README gets the matching `/admin` paragraph, naming `app/admin/page.tsx`; the stylesheet gets the same two rules (the wider column and the h1 exclusion) on the Next example's own content wrapper.
+  - `docs/nextjs.md` gets a short admin section: the import from `@evo-auth/nextjs/admin`, and one sentence on why the page needs no `requireAuth`.
+  - The TanStack admin specs are not rerun for it: the reviewer ran both on the joined branch.
+- **P5. The same holds for IMP-0124.** `examples/tanstack-convex` has `src/routes/admin.tsx` on main, so the Convex Next example carries the admin page from the start: the same page, config, CSS and README paragraph, and a Next-on-Convex spec that runs `usernameAdminCases` with the Convex stack's `listAdmins`.
+
+Confidence: 85% (the author's).
+
+### After the build of the admin page (2026-11-16)
+
+The builder left `t3/nextjs-step-1` at `1516bb77`. The build departs from P4 in four places; the lead put them to the author, who ruled.
+
+- **Q1. The setup stands as built.** The shared file holds one case, not two ("both cases" was the author's error). It signs a person up by email and reads the code from the development mailbox, which a production build answers with 404, so the spec runs on `custom-dev` in three engines. 90%.
+- **Q2. The webpack runs stand as built.** The whole case runs in Chromium on `next-dev-webpack`; on `next-start-webpack` the spec checks that `/admin` signed out renders "Not available". Section 12 point 9 fails on whether webpack's production build resolves the client reference to a `"use client"` re-export; the admin code has no lazy or dynamic imports, so "Not available" rendering there means the entry resolved and its whole module was evaluated. Signing in as an administrator on the production build would test the panel again, not the entry. 85%.
+- **Q3. The warm-up failure is a triage note, not a merge blocker.** With `/admin` in `warmUp`, `nextjs-signin.spec.ts`'s password case failed; that line is not committed, and the committed state is clean. It can only happen under `next dev`, which compiles routes when first requested. The author's guess, not checked: compiling the new client entry triggers a development rebuild that reloads the waiting sign-up page, the mechanism of ledger L16. The check that would decide it: warm `/admin`, wait until the development server's build hash stops changing, then run the password case. Nobody adds `/admin` to `warmUp` until this is settled. 80%.
+- **Q4. One line changes in the shared helper,** committed before the review (`30a0c73c`): `refusedWith` in `usernames-cases.ts` finds `getByRole("alert")` narrowed by `[data-evo-refusal]`, because a Next.js app's route announcer is a second alert. The other bare `getByRole("alert")` locators in shared case files (`password-cases.ts:117` and `:154`, `email-cases.ts:92`, `second-factor-cases.ts:185` and `:236`) have no Next caller and are fixed in the change that first reuses them from a Next spec. `refusedWith` is called only from `usernames-admin-cases.ts`, so the two TanStack admin specs are rerun in Chromium. 85%.
