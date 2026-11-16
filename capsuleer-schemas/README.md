@@ -335,6 +335,7 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [page-order.json](examples/valid/page-order.json) | A page ordered after the panel beside it by its placement.order, which a page takes from core 20 (#688) |
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
 | [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |
+| [several-apps.json](examples/valid/several-apps.json) | Jot and its home page each keep a place on the Map page's canvas (placement.map_position), which apps and pages take from core 31 while the rest of their placement stays locked (IMP-0017) |
 | [variable-as-of-zone.json](examples/invalid/variable-as-of-zone.json) | A variable's as_of (core 21, #742) names a zone the pinned tzdata release doesn't have |
 | [folders.json](examples/valid/folders.json) | A script that grants a folder to a group capsule, lists it, reads a file in it and saves into it, through the folder effects of core 22 (BRN-0141) |
 | [folders-not-group.json](examples/invalid/folders-not-group.json) | A folder effect's folder names a variable: a granted folder is a group capsule |

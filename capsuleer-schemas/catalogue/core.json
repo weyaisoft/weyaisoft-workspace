@@ -1,7 +1,7 @@
 {
  "schema": "capsuleer/core@1",
  "log_levels": ["debug", "info", "warning", "error"],
- "version": 30,
+ "version": 31,
  "frame_pairs": [
   {
    "foreground": "text",
@@ -818,6 +818,7 @@
     "content.menu.opens": "off",
     "logic.bypassed": "off",
     "group:placement": "locked",
+    "placement.map_position": "on",
     "lifecycle.protected": "locked",
     "behaviour.foldable": "off",
     "behaviour.pop_out": "off",
@@ -1051,6 +1052,7 @@
     "logic.bypassed": "off",
     "group:placement": "locked",
     "placement.order": "on",
+    "placement.map_position": "on",
     "lifecycle.protected": "locked",
     "behaviour.foldable": "off",
     "behaviour.pop_out": "off",

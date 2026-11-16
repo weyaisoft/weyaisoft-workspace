@@ -140,6 +140,8 @@ class ShippedCatalogueTests(unittest.TestCase):
 # positions.read and screenshot.taken events they raise.
 # Version 30 adds the order effect (REQ-0008, IMP-0011): one exit of a step joined to another step of the same script
 # in its running order, replacing the line already leaving that exit.
+# Version 31 turns placement.map_position on for the app and page types (REQ-0008, IMP-0017), whose policies lock the
+# rest of the placement group, so an app or a page keeps its place on the Map page's canvas.
 CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f",
                  3: "038758027e5724442eb4c3e18519ffdc255ae65f5ba58b89e1e2edf4723461c0",
                  4: "fa763ace8577c6d49223d9baf7ea2df559b1f52abb8a46598b260747b51d1c33",
@@ -168,7 +170,8 @@ CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab
                  27: "df4f170713ffeb771429b80e24afd35ed94117d6c6aec0a4b27ad03228764abe",
                  28: "9abc0a3e84475c54c9e94694bbdb1998650c4df3af182a885585ae3b7e52b83e",
                  29: "2b5234000c4f7ce7853a4b5ee48d9c63735c18e1d31558f3ce8d56571ed6bf70",
-                 30: "649a35d2b37c0a8bc8e8e6e92066b1be7a799ce13e5520f94ab2ae57a884d727"}
+                 30: "649a35d2b37c0a8bc8e8e6e92066b1be7a799ce13e5520f94ab2ae57a884d727",
+                 31: "e77f140c749c3af2d876c40986b54237d145d12bae4d5eb4b9412f61c43adc3c"}
 
 
 class ShippedCoreTests(unittest.TestCase):

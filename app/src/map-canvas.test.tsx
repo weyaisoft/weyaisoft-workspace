@@ -12,10 +12,11 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import type { AppImage } from './image'
 import { live } from './fixtures/live-connection'
-import { autoPlaces, canvasLevel, lastOwnChange, SIZE } from './map-canvas'
+import { autoPlaces, boxHeight, canvasLevel, lastOwnChange, SIZE } from './map-canvas'
 import { StoreRefused } from './store'
 import { word, type Fills } from './words'
 import cas from '../cas-image.json'
+import demo from '../demo-image.json'
 
 const run = vi.hoisted(() => vi.fn())
 const storeCall = vi.hoisted(() => vi.fn())
@@ -90,6 +91,19 @@ test('a box with a map position is drawn there; one without is placed by the dia
   const places = autoPlaces(canvasLevel(drawn, TEA, 'en-GB', say))
   expect(box(GUIDE)).toHaveStyle({ left: `${places.get(GUIDE)!.x}px`, top: `${places.get(GUIDE)!.y}px` })
   expect(places.get(GUIDE)!.x).toBe(SIZE.left)
+})
+
+test('a map position shipped in the CAS or demo world draws its box clear of every other box (IMP-0017 review)', () => {
+  // Jot's example position once sat on CAS's own app box (and the climate app's in the demo world) on the top level.
+  for (const shipped of [cas, demo] as unknown as AppImage[]) {
+    for (const at of [undefined, 'pair.jot.app']) {
+      const level = canvasLevel(shipped, at, 'en-GB', say), auto = autoPlaces(level)
+      const drawn = level.boxes.map(each => ({ id: each.id, saved: each.saved !== undefined, h: boxHeight(each), ...each.saved ?? auto.get(each.id)! }))
+      expect(drawn.some(each => each.saved)).toBe(true)
+      for (const a of drawn.filter(each => each.saved)) for (const b of drawn) if (a.id !== b.id)
+        expect(a.x < b.x + SIZE.width && b.x < a.x + SIZE.width && a.y < b.y + b.h && b.y < a.y + a.h, `${a.id} over ${b.id}`).toBe(false)
+    }
+  }
 })
 
 test('Enter, a double-click or Open goes inside a box; the breadcrumb and Escape come back out', () => {
