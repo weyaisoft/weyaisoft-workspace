@@ -43,14 +43,15 @@
   padding: 0; border: var(--d-hair) solid var(--k-edge); border-radius: calc(var(--t-radius) * var(--b-radius-scale));
   background: linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill);
   color: var(--k-icon); box-shadow: inset 0 0 0 var(--b-ring) var(--k-ring);
-  font: var(--b-letter-weight) var(--d-icon)/1 var(--t-font); cursor: pointer;
+  font: var(--b-letter-weight) calc(var(--d-key) * var(--d-icon-scale))/1 var(--t-font); cursor: pointer;
   transition: transform var(--b-motion) var(--b-ease), border-color var(--b-motion), background var(--b-motion); }
 .key[data-show=icons] { width: var(--d-key); }
 .key[data-show=labels], .key[data-show=both] { display: inline-flex; gap: var(--b-label-gap); padding: 0 var(--b-label-pad);
   font: var(--b-label-weight) var(--b-label-size)/1 var(--t-font); }
-.key .ic { font-size: var(--d-icon); line-height: 1; }
-.key .letter { font-size: calc(var(--d-icon) * var(--b-letter-scale)); line-height: 1; }
-.key .lb { white-space: nowrap; }
+/* The icon is a share of the key (Synapse_Overlay: calc(var(--cog) * .6)), in the look's icon colour; a label stays ink. */
+.key .ic { font-size: calc(var(--d-key) * var(--d-icon-scale)); line-height: 1; }
+.key .letter { font-size: calc(var(--d-key) * var(--d-icon-scale) * var(--b-letter-scale)); line-height: 1; }
+.key .lb { white-space: nowrap; color: var(--b-label-ink); }
 /* The theme's key style (controls.button): ghost, soft and outline are the fill and edge tokens; bevel and neu draw
    here, before hover and pressed so those still show. */
 [data-t-key=bevel] .key { border-width: var(--t-bevel-key-edge);

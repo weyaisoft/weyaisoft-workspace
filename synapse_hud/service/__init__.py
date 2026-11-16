@@ -10,9 +10,9 @@ from pathlib import Path
 def build(runtime, port=None, emit=lambda line: None):
     """The running parts on a runtime folder: (store, services, server, parts), parts holding the permissions,
     behaviours and answers the window host shares with the tool server, the providers (answer-back), whose worker
-    the caller starts, and the runner of the services Synapse runs (services_run.py), which the caller starts and
-    closes. The seed is loaded first, then the asset files no record names are deleted (unsaved renders live
-    only in the service's memory, so theirs end with it)."""
+    the caller starts, the runner of the services Synapse runs (services_run.py), which the caller starts and
+    closes, and the seed load's report (seed). The seed is loaded first, then the asset files no record names are
+    deleted (unsaved renders live only in the service's memory, so theirs end with it)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours
     from synapse_hud.core.capabilities import framework_registry
@@ -29,7 +29,7 @@ def build(runtime, port=None, emit=lambda line: None):
     runtime = Path(runtime)
     store = Store(runtime / "hud.db", assets=runtime / "assets")
     try:
-        store.load_seed()
+        seed = store.load_seed()
         store.drop_unused_files()
         permissions = Permissions(store)
         services = Services(store)
@@ -44,4 +44,4 @@ def build(runtime, port=None, emit=lambda line: None):
         store.close()
         raise
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
-                                    "providers": providers, "runner": runner}
+                                    "providers": providers, "runner": runner, "seed": seed}

@@ -42,6 +42,10 @@ def main(argv=None):
                 log.write(f"start-up failed: {type(e).__name__}: {str(e)[:2000]}\n")
                 traceback.print_exc(limit=0, file=log)
             return 2
+        for node_id, why in parts["seed"]["kept_whole"].items():  # A shipped change his record could not take.
+            with open(args.runtime / "host.log", "a", encoding="utf-8") as log:
+                log.write(time.strftime("%H:%M:%S ") + f"seed upgrade: {node_id} kept as the owner had it; the shipped "
+                          f"change merged into it breaks its kind: {'; '.join(why)[:2000]}\n")
         providers, runner = parts["providers"], parts["runner"]
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
         try:
