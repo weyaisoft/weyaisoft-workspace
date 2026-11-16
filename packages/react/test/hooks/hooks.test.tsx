@@ -286,11 +286,22 @@ describe("useUser", () => {
     ["publicMetadata that is missing", { user: meBodyUser({ publicMetadata: undefined }), accounts: [] }],
     ["a createdAt that is text", { user: meBodyUser({ createdAt: "now" }), accounts: [] }],
     ["another user's id", { user: meBodyUser({ id: "user_b" }), accounts: [] }],
+    ["a username that is a number (ARC-0138)", { user: meBodyUser({ username: 7 }), accounts: [] }],
   ])("a malformed answer (%s) leaves the fields unloaded", async (_name, body) => {
     server.current.reply(ok(body));
     const tab = await mountHook(makeContext().value, useUser);
     expect(tab.last().isLoaded).toBe(false);
     expect(tab.last().user).toMatchObject({ id: "user_a", publicMetadata: undefined, accounts: undefined, createdAt: undefined });
+  });
+
+  it("reads the username as text or null, and as undefined from an older server that sends none (ARC-0138)", async () => {
+    for (const [sent, read] of [["ada.l", "ada.l"], [null, null], [undefined, undefined]] as const) {
+      server.current.reply(ok({ user: meBodyUser({ username: sent }), accounts: [] }));
+      const tab = await mountHook(makeContext().value, useUser);
+      expect(tab.last().isLoaded).toBe(true);
+      expect(tab.last().user?.username).toBe(read);
+      await tab.unmount();
+    }
   });
 
   it("an answer that is not JSON leaves the fields unloaded", async () => {

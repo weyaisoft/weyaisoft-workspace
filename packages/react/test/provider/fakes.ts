@@ -21,6 +21,7 @@ export const CONFIG: PublicConfig = Object.freeze({
   emailDelivery: false,
   appName: null,
   passkeySignUp: false,
+  usernames: false,
 });
 
 export const START = new Date("2026-11-12T12:00:00.000Z").getTime();
