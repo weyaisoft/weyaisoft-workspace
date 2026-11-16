@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 287,
+  "revision": 288,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54675,8 +54675,8 @@
         {
           "id": "IMP-0128",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The docs site the pages join."
+          "reviewed_revision": 3,
+          "review_note": "IMP-0128 marked built; no change needed."
         },
         {
           "id": "IMP-0131",
