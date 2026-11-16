@@ -186,6 +186,13 @@ class CamerasTests(CameraBase):
         rows = self.store.get(LIST)["settings"]["cameras"]  # Kept on the list node.
         self.assertEqual([r["name"] for r in rows], ["HD Webcam C270", "PS3 Eye"])
 
+    def test_a_camera_named_apart_from_its_device_says_its_device(self):
+        node = self.store.get(LIST)
+        rows = [dict(r) for r in node["settings"]["cameras"]]
+        rows[0]["name"] = "Desk"
+        self.store.update(LIST, {"settings": {**node["settings"], "cameras": rows}}, node["revision"])
+        self.assertEqual(self.lines()["items"][1]["text"], "Webcam, HD Webcam C270")
+
     def test_no_cameras_says_so(self):
         self.found = []
         self.store.update(LIST, {"settings": {}}, self.store.get(LIST)["revision"])
@@ -314,6 +321,10 @@ class CamerasTests(CameraBase):
         self.assertEqual(done["window"], "closed")
         with self.assertRaises(Refused):
             tools.call(AGENT, "camera_window", {"camera_id": "nope", "act": "open"})
+        self.found = self.found[1:]
+        self.cams.refresh()  # The webcam is unplugged: an agent's open is refused before any ask.
+        with self.assertRaisesRegex(Refused, "HD Webcam C270 is disconnected"):
+            tools.call(AGENT, "camera_window", {"camera_id": WEBCAM, "act": "open"})
         names = {r["fields"]["name"] for r in self.store.nodes("tool")}
         self.assertFalse(any("pick" in n for n in names))  # No tool sets the pick.
 
