@@ -1328,17 +1328,19 @@ class Host:
         work = place.work(settings.get("placement") or {}, monitors)
         px, py = win32.cursor()  # Moved on by his own movement only; the screen under it bounds the move.
         dx = dy = 0
+        top = work[1]  # The top of the work area it was let go on.
         nw, nh = d0[2], d0[3]
         lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
 
         def follow():
-            nonlocal dx, dy, nw, nh
+            nonlocal dx, dy, nw, nh, top
             cx, cy = self.clicks.moved()
             cx, cy = round(cx - sx), round(cy - sy)
             if what == "move":  # Never past the edge of the screen it is dragged on (Synapse_Overlay host.py drag).
                 under = place.monitor_at(px + cx, py + cy, monitors)
+                top = (under["work"] if under else work)[1]
                 nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], under["work"] if under else work)
                 dx, dy = nx - r0[0], ny - r0[1]
                 win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
@@ -1358,6 +1360,10 @@ class Host:
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
             placement = settings.get("placement") or {}
+            if row[1] > d0[1] and d0[1] + dy <= top:
+                # Let go with its title bar against the top of the screen: the bar has no room above, so its row is
+                # kept at the top and sits there once edit mode is off; in edit mode the bar pushes it down again.
+                row = [row[0], d0[1], row[2], row[3]]
             # Moved from its own place by the drag plus the row's drawn shift, so a beside dock's offsets carry it too.
             moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
                                   settings["keep"]["edge_parts"])

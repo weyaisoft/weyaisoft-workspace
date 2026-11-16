@@ -203,6 +203,16 @@ class Drawing(unittest.TestCase):
         css = (PAGES / "draw.css").read_text(encoding="utf-8")
         self.assertIn(".key .ic { font-size: calc(var(--d-key) * var(--d-icon-scale));", css)
 
+    def test_a_docks_own_opacity_replaces_the_skins_so_full_is_solid(self):
+        """Synapse_Overlay hub.py look: a dock's backing takes the owner's dock opacity setting instead of the skin's
+        opacity for the part. The HUD multiplied the two, so at 100% a frost dock was still 92% (the owner, 16 November
+        2026: every element slightly see-through at 100%)."""
+        from synapse_hud.pages import PAGES
+        css = re.sub(r"/\*.*?\*/", "", (PAGES / "draw.css").read_text(encoding="utf-8"), flags=re.S)
+        backing = re.search(r"\.dock \{[^}]*?background: ([^;]+);", css).group(1)
+        self.assertEqual(backing, "color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * "
+                                  "var(--d-frame, var(--t-part-opacity)) * 100%), transparent)")
+
     def test_keys_are_spaced_as_the_overlays_from_the_grid_setting(self):
         """key-spacing: Synapse_Overlay's control dock is its layout region's width (span 10 cells of cog-size plus
         frame, gap apart: 512 page px) with its keys spread over it (.bare .dock justify-content:space-between), and

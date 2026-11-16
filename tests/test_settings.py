@@ -431,13 +431,20 @@ globalThis.SynapseDraw = {draw: (c, m) => { tips.push(m.view.tooltip || null); r
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
 window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
-handlers.pointerover({target: {closest: (s) => s === ".key" ? {dataset: {node: "hud.control.settings"}} : null}}); run();
-handlers.pointerover({target: {closest: () => null}}); run();  // Onto the tooltip itself.
-console.log(JSON.stringify(tips));
+const key = {closest: (s) => s === ".key" ? {dataset: {node: "hud.control.settings"}} : null};
+handlers.pointerover({target: key, screenX: 100, screenY: 20}); run();
+// The tooltip grew the window, which moved the dock under the still pointer: events at the same screen point are not
+// the pointer moving, so the tooltip stays (the owner, 16 November 2026: tooltips went and came back over and over).
+handlers.pointerover({target: {closest: () => null}, screenX: 100, screenY: 20}); run();
+handlers.pointerleave({screenX: 100, screenY: 20}); run();
+const still = tips.slice();
+handlers.pointerover({target: {closest: () => null}, screenX: 100, screenY: 40}); run();  // Onto the tooltip itself.
+console.log(JSON.stringify([still, tips]));
 """
         out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.assertEqual(out.stdout.strip(), '[null,"hud.control.settings",null]', out.stderr)
+        self.assertEqual(out.stdout.strip(), '[[null,"hud.control.settings"],[null,"hud.control.settings",null]]',
+                         out.stderr)
 
 
 if __name__ == "__main__":

@@ -125,7 +125,19 @@
   // The entry of a node's menu whose confirmation is a warning (Close's), or null.
   function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
 
+  // Where the pointer last was on the screen. Showing a tooltip grows the window and redraws the dock, so for a moment
+  // the dock sits elsewhere under a pointer that has not moved; the page then gets pointerover and pointerleave events
+  // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
+  // back over and over while the pointer rested on a key (the owner, 16 November 2026).
+  var pointerAt = null;
+  function stillPointer(e) {
+    var same = pointerAt !== null && pointerAt.x === e.screenX && pointerAt.y === e.screenY;
+    pointerAt = {x: e.screenX, y: e.screenY};
+    return same;
+  }
+  hud.addEventListener("pointermove", function (e) { pointerAt = {x: e.screenX, y: e.screenY}; });
   hud.addEventListener("pointerover", function (e) {
+    if (stillPointer(e)) return;
     var k = e.target.closest(".key");
     // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop
     // and replace the key under every click (seen in the VM: real clicks lost while the pointer rested on a button).
@@ -138,7 +150,8 @@
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
     hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
   });
-  hud.addEventListener("pointerleave", function () {
+  hud.addEventListener("pointerleave", function (e) {
+    if (stillPointer(e)) return;
     clearTimeout(hoverTimer);
     if (local.tooltip) { local.tooltip = null; redraw(); }
   });
