@@ -92,6 +92,7 @@ from synapse_hud.core.cameras.cameras import window_key
 from synapse_hud.core.monitor import Sampler
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
+from synapse_hud.core.programs import is_script
 from synapse_hud.core.services_run import fill
 from synapse_hud.core.settings import Registry, SettingsError
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
@@ -1092,6 +1093,35 @@ class Host:
                 if dock in self.windows:
                     self.windows[dock].menu_open = True
 
+    def _running_script(self, button_id):
+        """Whether the button starts a script (no window to bring forward) that the HUD started and still runs."""
+        if self.program_states.get(button_id) != "open":
+            return False
+        try:
+            element, behaviour = self.behaviours.target(button_id)
+            inputs, _, _ = self.behaviours.bind(element, behaviour["fields"].get("inputs"))
+        except (NotFound, CapabilityError, StoreError, KeyError):
+            return False
+        return is_script(inputs or {})
+
+    def warn_close(self, node):
+        """Open the button's menu at its Close warning (the entry offered now whose confirm is a warning), as
+        Synapse_Overlay's left click on a running script shows the close warning (docks.py slot start)."""
+        menu = drawing.menu(self.store, self.tree, node["id"], self.current_view()) or {"sections": []}
+        entry = next((e["id"] for s in menu["sections"] for e in s["entries"] if isinstance(e.get("confirm"), dict)),
+                     None)
+        if entry is None:
+            self.log(f"{node['id']}: its script runs and its menu offers no Close")
+            return
+        dock = self.tree.path(node["id"])[0]["id"]
+        with self.lock:
+            self.open_count += 1
+            self.opens[dock] = {"node": node["id"], "n": self.open_count, "confirm": entry}
+            if dock in self.windows:
+                self.windows[dock].menu_open = True
+        self.dirty.set()
+        self.log(f"{node['id']}: its script runs; its close warning shown")
+
     def _state_buttons(self, capabilities):
         """{button id: capability} for each button whose behaviour runs one of capabilities (the view flags that set
         a button's on or off state: Edit, Hide everything); the state's label, icon and look are the button's own
@@ -1359,6 +1389,8 @@ class Host:
                         self.camera_window_act(window, node, message)
                     elif node and node["kind"] == "screen_list" and self.screens is not None:
                         self.screen_act(window, node, message)
+                    elif node and node["kind"] == "button" and self._running_script(node["id"]):
+                        self.warn_close(node)  # As the overlay's slot start: a running script's key asks to close.
                     elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
@@ -1404,6 +1436,14 @@ class Host:
             self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, not offered now (its program's "
                      "state or edit mode changed since it was drawn)")
             return
+        if "options" in drawn:  # A line acts as its words said (the Docks list's Open or Close), as the overlay's
+            # line sends the act it names: one drawn before its dock opened or closed does nothing.
+            now = next((e for s in offered["sections"] for e in s["entries"] if e["id"] == entry_id), {})
+            was = next(o for o in drawn["options"] if o["id"] == option)
+            if was not in now.get("options", []):
+                self.log(f"{window.node_id}: chose {entry_id} ({option}) for {node['id']}: refused, the line said "
+                         f"{was.get('state') or was.get('label')!r} and is not that now")
+                return
         if f.get("setting") and f.get("entry_type") == "slider":
             value = on_step(message.get("value"), f)
             if value is None:
