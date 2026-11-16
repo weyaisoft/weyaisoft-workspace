@@ -265,6 +265,20 @@ class Drawing(unittest.TestCase):
         changed = models.model("hud.control", {**view, "edit": True}, epoch=1)
         self.assertEqual((models.built["hud.control"], changed["nodes"]["hud.control.theme"]["label"]), (4, "Themes"))
 
+    def test_edit_mode_or_a_buttons_state_builds_only_the_menus_over_the_kept_base(self):
+        """Edit trailed Synapse_Overlay (181.5 ms against 76.5) and the program key too (209 against 63.5): in a VM
+        every dock's whole model was built again for either, one dock after another (10 to 38 ms each), where only
+        its menus read edit mode and the buttons' states. The rest is kept and the model is the same as one built
+        whole."""
+        import json
+        models = drawing.Models(self.store)
+        for view in ({"edit": False, "states": {}}, {"edit": True, "states": {}},
+                     {"edit": True, "states": {"hud.programs.t3code": "open"}}, {"edit": False, "states": {}}):
+            got = models.model("hud.programs", view)
+            whole = drawing.model(self.store, "hud.programs", view)
+            self.assertEqual(json.dumps({**got, "view": None}), json.dumps({**whole, "view": None}))
+        self.assertEqual((models.built["hud.programs"], models.based["hud.programs"]), (4, 1))
+
     def test_a_settings_rows_status_from_outside_the_store_builds_the_window_again_when_it_changes(self):
         """The update path merged with main's Settings Services and Linked hosts rows: their status comes from the
         runner or the link (row_extras), not the store, so the kept model must follow what those rows say now, and
