@@ -1149,6 +1149,20 @@ describe("TST-0231: signingOut", () => {
     expect(tab.renders.every((render) => !render.signingOut)).toBe(true);
   });
 
+  it("markSigningOut (UserProfile's delete, review 19 section 16 R3) sets it while signed in, and the 401 that then signs the tab out keeps it", async () => {
+    setUat(UAT_A);
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    expect(tab.value()).toMatchObject({ isSignedIn: true, signingOut: false });
+    await inAct(async () => tab.value().markSigningOut());
+    expect(tab.value()).toMatchObject({ isSignedIn: true, signingOut: true });
+    server.reply({ status: 401, body: { error: "invalid_refresh" } });
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(tab.value()).toMatchObject({ isSignedIn: false, signingOut: true });
+    const signedOutRenders = tab.renders.filter((render) => !render.isSignedIn);
+    expect(signedOutRenders.length).toBeGreaterThan(0);
+    expect(signedOutRenders.every((render) => render.signingOut)).toBe(true);
+  });
+
   it("stays false after another tab's sign-out broadcast", async () => {
     const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
     otherTab().postMessage({ type: "signed-out", sessionId: SID_A });

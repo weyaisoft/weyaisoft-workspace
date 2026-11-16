@@ -72,8 +72,8 @@ export interface AuthSnapshot {
   /** The held token's vat claim in seconds; null when signed out or when it carries none. */
   readonly verifiedAt: number | null;
   /**
-   * True once this tab's own signOut() has had its 200 and is about to navigate to afterSignOutUrl; it stays true until
-   * the page unloads. False on every other way into signed out: a broadcast from another tab, a 401, an identity
+   * True once this tab's own signOut() has had its 200, or its account deletion has, and is about to navigate to
+   * afterSignOutUrl; it stays true until the page unloads. False on every other way into signed out: a broadcast from another tab, a 401, an identity
    * change, a sign-out that failed and "Sign out everywhere", which settles in place.
    */
   readonly signingOut: boolean;
@@ -182,8 +182,9 @@ export class TokenManager {
   // since minting is unknown. A token's deadline is computed once, when it arrives, and never recomputed.
   #offset = 0;
   #identityChanged = false;
-  // Set only by signOut(), after its 200 and before the signed-out snapshot is published; never cleared, because the
-  // call ends in a navigation to afterSignOutUrl.
+  // Set on each path where this tab itself navigates to afterSignOutUrl: signOut(), after its 200 and before the
+  // signed-out snapshot is published, and markSigningOut() (UserProfile's account deletion). Never cleared, because
+  // each path ends in that navigation (review 19 section 16 R3).
   #signingOut = false;
 
   #running = false;
@@ -325,6 +326,17 @@ export class TokenManager {
     this.#signingOut = true;
     this.#signOutLocally(sessionId, true);
     window.location.assign(this.config.afterSignOutUrl);
+  };
+
+  /**
+   * Sets signingOut and publishes, for a screen of this package that is about to sign this tab out and navigate to
+   * afterSignOutUrl itself: UserProfile calls it after a delete's 200 and before the forced refresh that signs the tab
+   * out, so the signed-out snapshot already carries the flag (review 19 section 16 R3).
+   */
+  markSigningOut = (): void => {
+    if (this.#signingOut) return;
+    this.#signingOut = true;
+    this.#publish();
   };
 
   /**

@@ -54,6 +54,7 @@ export function AuthProvider({ initialState, publicConfig, appearance, localizat
       setActiveOrganization: manager.setActiveOrganization,
       getToken: manager.getToken,
       signOut: manager.signOut,
+      markSigningOut: manager.markSigningOut,
       publicConfig: manager.config,
       appearance,
       localization,

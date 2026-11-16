@@ -200,8 +200,8 @@ export interface AuthContextValue {
    */
   readonly identityChanged: boolean;
   /**
-   * True once this tab's own signOut() has had its 200 and is navigating to afterSignOutUrl, until the page unloads.
-   * False for every other way into signed out: another tab's sign-out, a 401, an identity change, a failed sign-out
+   * True once this tab's own signOut() has had its 200, or UserProfile's account deletion has, and the tab is navigating
+   * to afterSignOutUrl, until the page unloads. False for every other way into signed out: another tab's sign-out, a 401, an identity change, a failed sign-out
    * and "Sign out everywhere". A component that reacts to sign-out leaves this tab's own navigation alone while it is
    * true (ARC-0151).
    */
@@ -220,6 +220,11 @@ export interface AuthContextValue {
   getToken(options?: GetTokenOptions): Promise<string | null>;
   /** POST {basePath}/signout, then navigate to afterSignOutUrl. Rejects, changing nothing, if the server did not answer 200. */
   signOut(): Promise<void>;
+  /**
+   * @internal For this package's own screens, not on useAuth: sets signingOut before a screen signs this tab out and
+   * navigates to afterSignOutUrl itself (UserProfile's account deletion, review 19 section 16 R3).
+   */
+  markSigningOut(): void;
   readonly publicConfig: PublicConfig;
   readonly appearance: Appearance | undefined;
   readonly localization: Localization | undefined;

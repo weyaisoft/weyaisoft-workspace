@@ -135,6 +135,14 @@ describe("AuthRefresh", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  it("does nothing on a deleted account's sequence: signingOut set while signed in, then signed out (review 19 section 16 R3)", async () => {
+    await render(signedIn());
+    await render(signedIn({ signingOut: true }));
+    await render(signedOut({ signingOut: true }));
+    expect(refresh).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it("strips the marker once for an address, keeping the path, the other parameters and the fragment, with no navigation", async () => {
     const replace = vi.spyOn(history, "replaceState");
     history.pushState({ kept: 1 }, "", "/protected?a=1&evo_hs=1&b=x+y#part");

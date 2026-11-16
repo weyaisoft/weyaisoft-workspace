@@ -21,7 +21,8 @@ export interface UseAuthResult {
    */
   readonly identityChanged: boolean;
   /**
-   * True once this tab's own signOut() has had its 200 and is navigating to afterSignOutUrl, until the page unloads;
+   * True once this tab's own signOut() or account deletion has had its 200 and is navigating to afterSignOutUrl, until
+   * the page unloads;
    * false for every other way into signed out (another tab, a 401, an identity change, "Sign out everywhere"). A
    * component that refreshes the page on sign-out does nothing while it is true, so this tab's navigation wins.
    */
