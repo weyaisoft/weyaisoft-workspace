@@ -1376,6 +1376,11 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                                   "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
         self.assertIn("hud.programs", host.wanted(), logged)
         self.assertIn("hud.programs", restarted().wanted())
+        self._click(host, now, 125.0, control)  # The same line, still drawn as Open: does what it said (nothing).
+        host.on_message(control, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
+                                  "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
+        self.assertIn("hud.programs", host.wanted(), logged)
+        self.assertIn("refused, the line said 'Open'", logged[-1])
 
     def test_a_locked_dock_offers_and_allows_only_what_the_overlays_lock_allows(self):
         """fix/dock-controls item 5: locking a dock left every menu entry working. Synapse_Overlay's lock
