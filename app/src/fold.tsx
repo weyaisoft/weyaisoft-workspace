@@ -38,8 +38,10 @@ export const FoldContext = createContext<Folds>({ folded: () => false, toggle: (
 // the profile's person-state rows, read at load and again after each live update (src/live-store.ts). refresh reads
 // them again, at least as new as the store's revision when it is called (ticket 1741). values are the stored setting
 // values read with them, with their revisions, which a moved floating capsule's save replaces (ticket 1901). lasting
-// are the world's and the profile's person- and world-lifetime variable values (decision variable_lifetimes).
-export interface FoldStore { address: StoreAddress; revision: number; rows: StoredState[]; values?: StoredValue[]
+// are the world's and the profile's person- and world-lifetime variable values (decision variable_lifetimes). image is
+// the world revision of the store's image drawn with them, which stays behind revision until the store has emitted a
+// commit's image (a capsule's own values, such as a set_setting's, are in the image, not the stored values).
+export interface FoldStore { address: StoreAddress; revision: number; image?: number; rows: StoredState[]; values?: StoredValue[]
   lasting?: StoredLasting[]; refresh?: () => Promise<FoldStore | undefined> }
 
 // Which capsules are folded. Device folds use localStorage; unavailable storage leaves them in the session. Otherwise

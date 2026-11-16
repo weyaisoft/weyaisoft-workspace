@@ -247,7 +247,8 @@ class Live {
       if (kept) { this.started = kept.started; this.waiting = kept.waiting }
       this.failed = undefined
       const world = Number(max(this.applied.world, loaded))
-      const store: FoldStore = { address: this.address, revision: world, rows, values, lasting, refresh: this.refresh }
+      const store: FoldStore = { address: this.address, revision: world, image: Number(this.applied.image), rows, values, lasting,
+        refresh: this.refresh }
       this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined,
         waiting: this.waiting.length ? this.waiting : undefined })
       this.release(store, this.applied)
