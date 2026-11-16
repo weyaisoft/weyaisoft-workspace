@@ -24,15 +24,20 @@ interface WorkerFixtures {
   next: NextStack;
 }
 
-/** Loads each page once, twice over, so a development server has compiled them before a case is timed. */
+/**
+ * Loads each page once, twice over, so a development server has compiled them before a case is timed. Each load gets a
+ * tab of its own, closed after it: under a development server the page left open can be reloaded by Fast Refresh when
+ * the next page compiles, and that reload would cut into the next load in the same tab.
+ */
 export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
   const context = await browser.newContext();
   try {
-    const page = await context.newPage();
     const development = next.current().includes("dev");
     for (let pass = 0; pass < 2; pass++) {
       for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", ...(development ? ["/mailbox"] : [])]) {
+        const page = await context.newPage();
         await page.goto(`${next.origin}${path}`, { waitUntil: "networkidle", timeout: 180_000 });
+        await page.close();
       }
     }
   } finally {
