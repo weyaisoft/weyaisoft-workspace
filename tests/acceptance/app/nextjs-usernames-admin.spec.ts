@@ -18,7 +18,9 @@ const test = base.extend<{ admins: AdminStack }>({
   },
 });
 
-test.use({ actionTimeout: 60_000, navigationTimeout: 90_000 });
+// The cases sign a person up by email and read the code from the development mailbox (/mailbox), which a production
+// build does not serve, so the default setup is the example's custom server in development, as nextjs-signin.spec.ts runs.
+test.use({ nextSetup: "custom-dev", actionTimeout: 60_000, navigationTimeout: 90_000 });
 
 usernameAdminCases(test, "nextjs");
 
