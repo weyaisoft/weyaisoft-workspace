@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 63,
+  "revision": 64,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -6693,10 +6693,10 @@
     },
     {
       "id": "REQ-0084",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Docs on rotating the master secret and the proxy secret",
-      "description": "The docs give the steps for replacing EVO_AUTH_SECRET and EVO_AUTH_PROXY_SECRET. Replacing the master secret changes every key derived from it: sealed sign-in cookies stop opening, so sign-ins in flight fail with the generic refusal and the user starts again; client-address hashes change, so rate-limit rows start counting afresh; the refresh MAC key changes, so every refresh token fails its MAC and is junk, and everyone is signed out and signs in again (review 6 ruling 1, review 7 detail 7); signed access tokens are unaffected until they expire, because the signing keys are separate. Replacing the proxy secret needs the same value set on the auth deployment and the app's proxy; the steps set it on both, and requests between the two changes are refused. Check: a test replaces the master secret and shows that an earlier sealed cookie is refused, an existing session's refresh token is treated as junk with no storage read and no revocation, so that session no longer refreshes, and the limiter counts from zero.",
+      "description": "The docs give the steps for replacing EVO_AUTH_SECRET and EVO_AUTH_PROXY_SECRET. Replacing the master secret changes every key derived from it: sealed sign-in cookies stop opening, so sign-ins in flight fail with the generic refusal and the user starts again; client-address hashes change, so rate-limit rows start counting afresh; the refresh MAC key changes, so every refresh token fails its MAC and is junk, and everyone is signed out and signs in again (review 6 ruling 1, review 7 detail 7); signed access tokens are unaffected until they expire, because the signing keys are separate. Replacing the proxy secret needs the same value set on the auth deployment and the app's proxy; the steps set it on both, and requests between the two changes are refused. Check: a test replaces the master secret and shows that an earlier sealed cookie is refused, an existing session's refresh token is treated as junk with no storage read and no revocation, so that session no longer refreshes, and the limiter counts from zero. The loose ends (records pass 40, merged at d64b85c4) and review 20: docs/rotating-secrets.md also covers EVO_AUTH_SECOND_FACTOR_KEY, the key of two-step sign-in, as built. Until IMP-0122 (REQ-0210) is built the guide says the key cannot be rotated: the auth endpoints read one second-factor key and have no place for a previous one, so replacing it makes an authenticator code answer 503 unavailable and a backup code refused as wrong until the person's factor is removed (by an admin, evo-auth-server users second-factor remove, or the server API's removeSecondFactor), and it says to replace the key only if it leaked. Once IMP-0122 is built the guide gives the four steps and the advice after a leak of REQ-0210 in place of that text. Check: the guide's second-factor section says what the code does today and, once IMP-0122 is built, says what REQ-0210 gives.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -6765,6 +6765,10 @@
         {
           "revision": 3,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 40 (the loose ends merged at d64b85c4, and review 20, DEC-0001): docs/rotating-secrets.md also covers EVO_AUTH_SECOND_FACTOR_KEY, and until IMP-0122 is built it says the key cannot be rotated (the loose ends merged at d64b85c4); after IMP-0122 it gives REQ-0210's steps."
         }
       ],
       "evidence": []
@@ -15255,10 +15259,10 @@
     },
     {
       "id": "REQ-0176",
-      "revision": 4,
+      "revision": 5,
       "kind": "constraint",
       "title": "The order of stage 1: the spike, email sending, email and password, with the providers alongside",
-      "description": "Stage 1 of the gap list is built in this order (review 15 section 4). (1) A spike on PBKDF2 and Pwned Passwords on Convex, which gap 1 depends on (IMP-0100). (2) Gap 2, sending, codes and links, before gap 1, which needs the sender for verification and reset. (3) Gap 1, email and password, which reuses gap 2's email account and challenges. (4) Gap 5, the providers: the machinery and the presets touch provider files only, so they can run alongside 2 and 3. Then three gaps that are not yet designed and have no requirement, task or test: (5) gap 3, the second factor: authenticator codes and backup codes, with the secret sealed under its own HKDF label; a passkey as second factor; and a step-up an app can demand for its own actions by exposing requireRecentVerification, after gap 1 because a second factor mostly protects passwords, and it lets apps lower the minimum to 8; (6) gap 4, passkey sign-up and autofill, after gap 2 so that sign-up by passkey can verify an address first and autofill lives on the new email field; (7) gap 6, username sign-in, after gap 1, as a second identifier for the same password account. The author designs each of those before it is built. Review 16 (BRN-0105) has since designed gap 3: its requirements are REQ-0179 to REQ-0192, its order is REQ-0192 and its tasks are IMP-0109 to IMP-0116. Review 17 (BRN-0106) has since designed gap 4 (6): its requirements are REQ-0193 to REQ-0199, its order is REQ-0199 and its tasks are IMP-0117 and IMP-0118. Review 18 (BRN-0107) has since designed gap 6 (7): its requirements are REQ-0200 to REQ-0208, its order is REQ-0209 and its tasks are IMP-0119 to IMP-0121; no gap of stage 1 is left undesigned.",
+      "description": "Stage 1 of the gap list is built in this order (review 15 section 4). (1) A spike on PBKDF2 and Pwned Passwords on Convex, which gap 1 depends on (IMP-0100). (2) Gap 2, sending, codes and links, before gap 1, which needs the sender for verification and reset. (3) Gap 1, email and password, which reuses gap 2's email account and challenges. (4) Gap 5, the providers: the machinery and the presets touch provider files only, so they can run alongside 2 and 3. Then three gaps that are not yet designed and have no requirement, task or test: (5) gap 3, the second factor: authenticator codes and backup codes, with the secret sealed under its own HKDF label; a passkey as second factor; and a step-up an app can demand for its own actions by exposing requireRecentVerification, after gap 1 because a second factor mostly protects passwords, and it lets apps lower the minimum to 8; (6) gap 4, passkey sign-up and autofill, after gap 2 so that sign-up by passkey can verify an address first and autofill lives on the new email field; (7) gap 6, username sign-in, after gap 1, as a second identifier for the same password account. The author designs each of those before it is built. Review 16 (BRN-0105) has since designed gap 3: its requirements are REQ-0179 to REQ-0192, its order is REQ-0192 and its tasks are IMP-0109 to IMP-0116. Review 17 (BRN-0106) has since designed gap 4 (6): its requirements are REQ-0193 to REQ-0199, its order is REQ-0199 and its tasks are IMP-0117 and IMP-0118. Review 18 (BRN-0107) has since designed gap 6 (7): its requirements are REQ-0200 to REQ-0208, its order is REQ-0209 and its tasks are IMP-0119 to IMP-0121; no gap of stage 1 is left undesigned. Review 20 (BRN-0108) has since designed the rotation of the second-factor key, which two-step sign-in needs before it is called finished: its requirements are REQ-0210 to REQ-0214, its order is REQ-0215 and its task is IMP-0122. It is not a gap of this list.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15315,6 +15319,10 @@
         {
           "revision": 4,
           "summary": "Records pass 39 (review 18, the spec author's design of 16 November 2026 and its rulings in section 12, DEC-0001): gap 6 is now designed by review 18 (BRN-0107)."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): review 20 (BRN-0108) has designed the rotation of the second-factor key: REQ-0210 to REQ-0215 and IMP-0122; it is not a gap of the list."
         }
       ]
     },
@@ -15504,10 +15512,10 @@
     },
     {
       "id": "REQ-0179",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Second factor: the secondFactor settings, its own key, and the password minimum",
-      "description": "Review 16 section 1 (gap 3, the author's confidence 80%). A setting secondFactor: { enabled, required } sits in the config, both members booleans and false by default, opt-in as organisations and passkeys are. enabled: users may turn on two-step sign-in for themselves. required: every user must have a second factor, and a user who has none is taken through set-up during sign-in, before they get a session (REQ-0180). Under required a user may remove their own second factor; their next sign-in takes them through set-up again, unless they have a passkey, which satisfies required (REQ-0183; review 16 section 13 point 18). validateConfig refuses required without enabled, naming secondFactor.required, and refuses any other member of secondFactor, naming it. The second factor has its own secret, EVO_AUTH_SECOND_FACTOR_KEY, read through fromEnv like the other secrets (ARC-0031). evo-auth init, with or without --server, generates it into the env file it writes, evo-auth check reports it missing while enabled is on, and createAuth refuses to start without it while enabled is on, naming the variable. The key has the format of EVO_AUTH_SECRET, base64url text that decodes to at least 32 bytes, and is a different value from it and from the pepper; init writes each of them separately (section 13 point 8). evo-auth-server check, when secondFactor.enabled is off while users still have a second factor, prints a WARNING: line with the count that says those factors are not being enforced, and exits 0: it is a warning and not a problem line, because turning the setting off can be deliberate and failing the check would block a deploy with no way to acknowledge it except deleting users' factors (section 13 point 12, section 15 point 6). It is not derived from EVO_AUTH_SECRET, for the same reason as the password pepper (REQ-0166): replacing that secret would make every authenticator secret unreadable and lock everyone out of their second factor. The guides say that replacing this key means every user sets up their authenticator again. The password minimum does not drop by itself: password.minLength already goes down to 8 (REQ-0167), and the guides say that NIST's 8 applies only when a second factor is required, and that the app chooses. Check: with no secondFactor setting, both members are false and no key is needed; { enabled: true, required: true } is accepted; { required: true } alone is refused naming secondFactor.required; a member other than enabled and required is refused naming it; createAuth with enabled on and no EVO_AUTH_SECOND_FACTOR_KEY refuses naming the variable, and starts with it; with enabled off the variable is neither required nor read; evo-auth init, with or without --server, writes the variable, and evo-auth check reports it missing while enabled is on; with secondFactor on and password.minLength unset the minimum is still 15; the guides say what replacing the key does. Added by section 13: a key that is not base64url or decodes to fewer than 32 bytes is refused by name; under required a user who removes their own second factor is taken through set-up at the next sign-in, and one who has a passkey is not; with enabled off and a user who still has a second factor, evo-auth-server check prints a WARNING: line with the count and exits 0, and with none left behind it prints nothing.",
+      "description": "Review 16 section 1 (gap 3, the author's confidence 80%). A setting secondFactor: { enabled, required } sits in the config, both members booleans and false by default, opt-in as organisations and passkeys are. enabled: users may turn on two-step sign-in for themselves. required: every user must have a second factor, and a user who has none is taken through set-up during sign-in, before they get a session (REQ-0180). Under required a user may remove their own second factor; their next sign-in takes them through set-up again, unless they have a passkey, which satisfies required (REQ-0183; review 16 section 13 point 18). validateConfig refuses required without enabled, naming secondFactor.required, and refuses any other member of secondFactor, naming it. The second factor has its own secret, EVO_AUTH_SECOND_FACTOR_KEY, read through fromEnv like the other secrets (ARC-0031). evo-auth init, with or without --server, generates it into the env file it writes, evo-auth check reports it missing while enabled is on, and createAuth refuses to start without it while enabled is on, naming the variable. The key has the format of EVO_AUTH_SECRET, base64url text that decodes to at least 32 bytes, and is a different value from it and from the pepper; init writes each of them separately (section 13 point 8). evo-auth-server check, when secondFactor.enabled is off while users still have a second factor, prints a WARNING: line with the count that says those factors are not being enforced, and exits 0: it is a warning and not a problem line, because turning the setting off can be deliberate and failing the check would block a deploy with no way to acknowledge it except deleting users' factors (section 13 point 12, section 15 point 6). It is not derived from EVO_AUTH_SECRET, for the same reason as the password pepper (REQ-0166): replacing that secret would make every authenticator secret unreadable and lock everyone out of their second factor. Replacing this key does not make every user set up their authenticator again: an optional EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS lets the auth endpoints open what was sealed under the old key and seal it again under the new one, and the operator's steps, the reseal and the advice after a leak are REQ-0210 to REQ-0212 (review 20, which replaces this sentence). The password minimum does not drop by itself: password.minLength already goes down to 8 (REQ-0167), and the guides say that NIST's 8 applies only when a second factor is required, and that the app chooses. Check: with no secondFactor setting, both members are false and no key is needed; { enabled: true, required: true } is accepted; { required: true } alone is refused naming secondFactor.required; a member other than enabled and required is refused naming it; createAuth with enabled on and no EVO_AUTH_SECOND_FACTOR_KEY refuses naming the variable, and starts with it; with enabled off the variable is neither required nor read; evo-auth init, with or without --server, writes the variable, and evo-auth check reports it missing while enabled is on; with secondFactor on and password.minLength unset the minimum is still 15; the guides say what replacing the key does. Added by section 13: a key that is not base64url or decodes to fewer than 32 bytes is refused by name; under required a user who removes their own second factor is taken through set-up at the next sign-in, and one who has a passkey is not; with enabled off and a user who still has a second factor, evo-auth-server check prints a WARNING: line with the count and exits 0, and with none left behind it prints nothing. Review 20 (records pass 40): the previous key has the key's format rule and its refusals (REQ-0210, ARC-0111); the check above that the guides say what replacing the key does is met by the steps of REQ-0210.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15597,15 +15605,19 @@
         {
           "revision": 3,
           "summary": "Records pass 36 (review 16 section 15, the spec author's rulings of 15 November 2026, DEC-0001): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line (section 15 point 6)."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): the key can be replaced without a lock-out: the guides no longer say everyone sets up again; REQ-0210 gives the optional previous key."
         }
       ]
     },
     {
       "id": "REQ-0180",
-      "revision": 6,
+      "revision": 7,
       "kind": "requirement",
       "title": "Second step: it follows every first factor except a passkey, as a pending challenge that gives no session",
-      "description": "Review 16 section 2 (75%). A second step follows every first factor except a passkey: a password, an email code or link, and a provider. A passkey sign-in with user verification is already two factors (REQ-0129). Providers are included on purpose: a taken-over GitHub account is exactly what a second factor on this app should stop. A signed-in person who links a provider account, adds an address or adds a passkey is asked for no second step; they confirm identity as REQ-0186 says (review 16 section 13 point 25). An app that signs in through the hub with evoHub() applies its own secondFactor setting, and the hub applies its own to the sign-ins made at the hub; the guides say that a client that relies on the hub's second step should leave its own off. The hub's own second step runs before the hub hands the person to the client, with nothing for the client to do; that is the whole rule (section 13 point 26). Who is asked is REQ-0183's rule: with enabled only, a user who has set up an authenticator; under required, every user. The step between the two factors is a pending challenge, not a half session. A signInChallenges row holds the user, which first factor passed and the provider account when there was one, the redirect the first factor was heading to (the second step lands there; section 13 point 7), the binding, the attempt count and the expiry. It lasts 10 minutes and allows 5 wrong attempts. It is bound to the browser that passed the first factor by a sealed cookie, __Host-evo_signin, carrying the challenge's id and the binding. It can do nothing except complete, cancel, be read by the GET below and, under required, set up a factor: it gives no token, writes no session row and opens nothing that needs a session. Under required, the two set-up routes accept the pending cookie in place of a session, and a correct code at confirm signs the person in: the session is made at confirm and its answer carries the ten backup codes, which the page shows with copy and download before it goes on to the redirect. A person who reloads or closes the tab before continuing is signed in and does not see the codes again; they make new ones from the profile, where their authenticator confirms identity (section 14 point 10). Set-up during sign-in offers the authenticator only, not a passkey instead (point 11). A completed second step creates the session exactly as the first factor would have, with the replaced session revoked as it is then (REQ-0007). A JSON first factor's answer (password sign-in, an email code, the end of a reset) carries secondFactor: { step, methods, expiresAt, account }, the whole shape of the GET below, built by the same function as the GET, so the two cannot drift apart and no second request is needed (review 16 section 15 point 3), and a first factor that ends in a redirect sends the browser to signInUrl with one marker, ?evo_step=second_factor, and never method names (section 13 point 4). After a redirect SignIn asks GET {basePath}/signin/second-factor, which is what the page asks whenever it has no answer in hand. With the pending cookie the answer is { step, methods, expiresAt, account }: step is verify or set_up; for verify, methods lists those open to this user, from authenticator, backup_code and passkey, and for set_up it is [\"authenticator\"]; expiresAt is the challenge's expiry; account says whom the step is for, the user's email address masked as its first character, then â€¢â€¢â€¢, then the @ and the domain, or the display name when the user has no email address (section 14 points 4 and 5). Without the pending cookie, or with one that is expired or belongs to another browser, the answer is the generic 404 and the page shows the normal sign-in, so the server stays the one source of truth and a crafted link cannot fake a step. The answer is given only after a correct first factor, so it tells an attacker nothing they did not already have, and the masked address is the only part of the account it shows. POST {basePath}/signin/second-factor/verify answers a wrong code with 400 invalid_request and the reason wrong_code, an expired challenge with 400 and the reason challenge_expired, a challenge whose attempts are used up with 400 and the reason too_many_attempts, and a rate-limited request with 429 rate_limited and Retry-After (section 14 point 6; REQ-0184). The 5th wrong attempt itself answers too_many_attempts; a cookie that opens but whose row is gone or past its 10 minutes answers challenge_expired; a missing, unopenable or other-browser cookie answers the generic 404; and a refused passkey response at this step answers wrong_code and counts as an attempt (section 15 point 2). A password reset while a second factor is on no longer signs the person in at the end: it leads to the second step, and the browser that completed the reset is signed in only when the second step is passed (REQ-0169). The new password is saved and the other sessions are ended at the reset itself, and the step opens with \"Password saved. One more step to sign in.\" (section 14 point 12). Check: with secondFactor.enabled on and a user who has an authenticator, a correct password, a correct email code, a followed email link and a provider callback each give no session cookie, no refresh cookie, no access token and no session row, only the pending cookie and, for the JSON ones, secondFactor: { step, methods, expiresAt, account } in the answer, equal to what the GET then answers, and for the redirecting ones the marker; a first factor that ends in a redirect lands on signInUrl with ?evo_step=second_factor and no method name; GET /signin/second-factor with that cookie answers { step, methods, expiresAt, account } with the masked address, and without it, with an expired one or from another browser answers the generic 404; a wrong first factor gives the usual refusal and no marker; a passkey sign-in gives a session at once; the pending cookie from one browser is refused from another; the challenge is refused after 10 minutes and after the 5th wrong attempt; a pending challenge cannot reach /me, /sessions or an admin route; a completed second step gives the session, the sign_in event and the replaced session revoked, as at a first-factor sign-in; a password reset saves the new password, ends the other sessions and leads to the second step, and signs nobody in before it; a wrong code at verify answers 400 wrong_code, an expired challenge 400 challenge_expired, the 5th wrong attempt itself 400 too_many_attempts, a refused passkey response 400 wrong_code that counts as an attempt, a missing, unopenable or other-browser cookie the generic 404 and a full bucket 429 with Retry-After; under required a correct code at set-up signs the person in and its answer carries the ten backup codes, and a person who reloads before continuing is signed in and does not see them again; a signed-in person who links an account or adds an address or a passkey is asked for no second step; with a hub and a client that each have it on, the person is asked at the hub and the client's own setting applies on its own. Review 16 section 17 (records pass 37). Point 1: every operation that ends a user's sessions for a credential or access reason also deletes that user's signInChallenges rows in the same operation: a password reset and a password change; a second factor removed (by the person, an admin or the command line) or replaced; a ban; revoke-all, by the person, an admin or the server API's revokeAllSessions; user deletion; and unlinking an account, removing a passkey and an address change, which end only the user's other sessions but still cancel, because a pending sign-in belongs to no session and could be an intruder's. A reset that completes under a pending second step deletes the old rows first, then keeps the challenge it has just made. A later verify on a deleted challenge answers challenge_expired. Without this, someone who typed the old password just before a reset would keep a live pending sign-in and, under required, a user with no factor yet could finish it with their own authenticator. Point 4: the user row is created or updated at the first factor, so profile writes, onUserCreated, onUserUpdated and the user-updated webhook slot run there; only the session, the sign_in event and the onSignIn hook wait for the second step. Point 3: the server stays as built, so while a pending cookie that offers a passkey is present, /passkeys/signin/options answers the second step's options; the sign-in screen cancels a pending step before a passkey sign-in, on \"Back to sign in\" and on \"Start again\", and not before a password, emailed-code or provider sign-in: only the passkey options route reads the pending cookie, and a new first factor that reaches a second step replaces the pending row and cookie (review 16 section 18 point 1, which replaces section 17 point 3's \"or any other first factor\") (REQ-0189). Point 12: an app that signs in through the hub gets a two-step user's \"sign in again\" as a fresh sign-in at the hub with the hub's own second step (REQ-0112). Check: after each operation of point 1 the user's pending challenge is gone and a verify on it answers challenge_expired; a reset under a pending step leaves one challenge, the new one; a first factor for a user with an authenticator runs onUserCreated or onUserUpdated and the user-updated webhook slot while no session, sign_in event or onSignIn call exists yet. Review 18 (records pass 39, REQ-0201): POST /username/sign-in is a first factor like /email/sign-in/password: a user with a second factor, or any user under secondFactor.required, gets the pending step after it, and the cancel rule above is unchanged.",
+      "description": "Review 16 section 2 (75%). A second step follows every first factor except a passkey: a password, an email code or link, and a provider. A passkey sign-in with user verification is already two factors (REQ-0129). Providers are included on purpose: a taken-over GitHub account is exactly what a second factor on this app should stop. A signed-in person who links a provider account, adds an address or adds a passkey is asked for no second step; they confirm identity as REQ-0186 says (review 16 section 13 point 25). An app that signs in through the hub with evoHub() applies its own secondFactor setting, and the hub applies its own to the sign-ins made at the hub; the guides say that a client that relies on the hub's second step should leave its own off. The hub's own second step runs before the hub hands the person to the client, with nothing for the client to do; that is the whole rule (section 13 point 26). Who is asked is REQ-0183's rule: with enabled only, a user who has set up an authenticator; under required, every user. The step between the two factors is a pending challenge, not a half session. A signInChallenges row holds the user, which first factor passed and the provider account when there was one, the redirect the first factor was heading to (the second step lands there; section 13 point 7), the binding, the attempt count and the expiry. It lasts 10 minutes and allows 5 wrong attempts. It is bound to the browser that passed the first factor by a sealed cookie, __Host-evo_signin, carrying the challenge's id and the binding. It can do nothing except complete, cancel, be read by the GET below and, under required, set up a factor: it gives no token, writes no session row and opens nothing that needs a session. Under required, the two set-up routes accept the pending cookie in place of a session, and a correct code at confirm signs the person in: the session is made at confirm and its answer carries the ten backup codes, which the page shows with copy and download before it goes on to the redirect. A person who reloads or closes the tab before continuing is signed in and does not see the codes again; they make new ones from the profile, where their authenticator confirms identity (section 14 point 10). Set-up during sign-in offers the authenticator only, not a passkey instead (point 11). A completed second step creates the session exactly as the first factor would have, with the replaced session revoked as it is then (REQ-0007). A JSON first factor's answer (password sign-in, an email code, the end of a reset) carries secondFactor: { step, methods, expiresAt, account }, the whole shape of the GET below, built by the same function as the GET, so the two cannot drift apart and no second request is needed (review 16 section 15 point 3), and a first factor that ends in a redirect sends the browser to signInUrl with one marker, ?evo_step=second_factor, and never method names (section 13 point 4). After a redirect SignIn asks GET {basePath}/signin/second-factor, which is what the page asks whenever it has no answer in hand. With the pending cookie the answer is { step, methods, expiresAt, account }: step is verify or set_up; for verify, methods lists those open to this user, from authenticator, backup_code and passkey, and for set_up it is [\"authenticator\"]; expiresAt is the challenge's expiry; account says whom the step is for, the user's email address masked as its first character, then â€¢â€¢â€¢, then the @ and the domain, or the display name when the user has no email address (section 14 points 4 and 5). Without the pending cookie, or with one that is expired or belongs to another browser, the answer is the generic 404 and the page shows the normal sign-in, so the server stays the one source of truth and a crafted link cannot fake a step. The answer is given only after a correct first factor, so it tells an attacker nothing they did not already have, and the masked address is the only part of the account it shows. POST {basePath}/signin/second-factor/verify answers a wrong code with 400 invalid_request and the reason wrong_code, an expired challenge with 400 and the reason challenge_expired, a challenge whose attempts are used up with 400 and the reason too_many_attempts, and a rate-limited request with 429 rate_limited and Retry-After (section 14 point 6; REQ-0184). The 5th wrong attempt itself answers too_many_attempts; a cookie that opens but whose row is gone or past its 10 minutes answers challenge_expired; a missing, unopenable or other-browser cookie answers the generic 404; and a refused passkey response at this step answers wrong_code and counts as an attempt (section 15 point 2). A password reset while a second factor is on no longer signs the person in at the end: it leads to the second step, and the browser that completed the reset is signed in only when the second step is passed (REQ-0169). The new password is saved and the other sessions are ended at the reset itself, and the step opens with \"Password saved. One more step to sign in.\" (section 14 point 12). Check: with secondFactor.enabled on and a user who has an authenticator, a correct password, a correct email code, a followed email link and a provider callback each give no session cookie, no refresh cookie, no access token and no session row, only the pending cookie and, for the JSON ones, secondFactor: { step, methods, expiresAt, account } in the answer, equal to what the GET then answers, and for the redirecting ones the marker; a first factor that ends in a redirect lands on signInUrl with ?evo_step=second_factor and no method name; GET /signin/second-factor with that cookie answers { step, methods, expiresAt, account } with the masked address, and without it, with an expired one or from another browser answers the generic 404; a wrong first factor gives the usual refusal and no marker; a passkey sign-in gives a session at once; the pending cookie from one browser is refused from another; the challenge is refused after 10 minutes and after the 5th wrong attempt; a pending challenge cannot reach /me, /sessions or an admin route; a completed second step gives the session, the sign_in event and the replaced session revoked, as at a first-factor sign-in; a password reset saves the new password, ends the other sessions and leads to the second step, and signs nobody in before it; a wrong code at verify answers 400 wrong_code, an expired challenge 400 challenge_expired, the 5th wrong attempt itself 400 too_many_attempts, a refused passkey response 400 wrong_code that counts as an attempt, a missing, unopenable or other-browser cookie the generic 404 and a full bucket 429 with Retry-After; under required a correct code at set-up signs the person in and its answer carries the ten backup codes, and a person who reloads before continuing is signed in and does not see them again; a signed-in person who links an account or adds an address or a passkey is asked for no second step; with a hub and a client that each have it on, the person is asked at the hub and the client's own setting applies on its own. Review 16 section 17 (records pass 37). Point 1: every operation that ends a user's sessions for a credential or access reason also deletes that user's signInChallenges rows in the same operation: a password reset and a password change; a second factor removed (by the person, an admin or the command line) or replaced; a ban; revoke-all, by the person, an admin or the server API's revokeAllSessions; user deletion; and unlinking an account, removing a passkey and an address change, which end only the user's other sessions but still cancel, because a pending sign-in belongs to no session and could be an intruder's. A reset that completes under a pending second step deletes the old rows first, then keeps the challenge it has just made. A later verify on a deleted challenge answers challenge_expired. Without this, someone who typed the old password just before a reset would keep a live pending sign-in and, under required, a user with no factor yet could finish it with their own authenticator. Point 4: the user row is created or updated at the first factor, so profile writes, onUserCreated, onUserUpdated and the user-updated webhook slot run there; only the session, the sign_in event and the onSignIn hook wait for the second step. Point 3: the server stays as built, so while a pending cookie that offers a passkey is present, /passkeys/signin/options answers the second step's options; the sign-in screen cancels a pending step before a passkey sign-in, on \"Back to sign in\" and on \"Start again\", and not before a password, emailed-code or provider sign-in: only the passkey options route reads the pending cookie, and a new first factor that reaches a second step replaces the pending row and cookie (review 16 section 18 point 1, which replaces section 17 point 3's \"or any other first factor\") (REQ-0189). Point 12: an app that signs in through the hub gets a two-step user's \"sign in again\" as a fresh sign-in at the hub with the hub's own second step (REQ-0112). Check: after each operation of point 1 the user's pending challenge is gone and a verify on it answers challenge_expired; a reset under a pending step leaves one challenge, the new one; a first factor for a user with an authenticator runs onUserCreated or onUserUpdated and the user-updated webhook slot while no session, sign_in event or onSignIn call exists yet. Review 18 (records pass 39, REQ-0201): POST /username/sign-in is a first factor like /email/sign-in/password: a user with a second factor, or any user under secondFactor.required, gets the pending step after it, and the cancel rule above is unchanged. Review 17 section 16 point 1 (records pass 40), as built (412520da, merged in a82ef36a): POST {basePath}/signin/second-factor/cancel answers 200 { done: true } and clears the sign-in cookie whether or not this browser holds a pending step, a cookie that does not open included; before, it answered the generic 404 without one. The storage call, cancelSignInChallenge, still happens only when a cookie opens and matches, so the answer gives away nothing and the cookie is the browser's own. The reason is that the sign-in card calls cancel before every passkey sign-in while secondFactor is on and cannot know whether a pending cookie exists, so each press of \"Sign in with a passkey\" logged a 404 in the browser's console, and the browser suite fails a case on any request the page logs as failed (Chromium and WebKit log every 4xx), which failed the existing passkey cases on main. A route a screen calls before it knows there is anything to do answers 2xx when there is nothing to do. Check: cancel with no cookie, and with a cookie that does not open, answers 200 { done: true }, clears the cookie and calls no storage. Review 20 (REQ-0211): the verify route opens every value of the row with the current key and then the previous one first, answers 503 only for the value it checks against, and retries once on changed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15678,8 +15690,8 @@
         {
           "id": "REQ-0179",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0179 r4 (records pass 40): the key can be replaced without a lock-out through EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS (REQ-0210); the guides no longer say everyone sets up again. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0129",
@@ -15713,15 +15725,19 @@
         {
           "revision": 6,
           "summary": "Records pass 39 (review 16 section 18, the spec author's rulings of 16 November 2026 on the review of step 7, DEC-0001): the screen cancels a pending step before a passkey sign-in, on \"Back to sign in\" and on \"Start again\" only (point 1, which rewords section 17 point 3); and, from review 18 (the spec author's design of 16 November 2026 and its rulings in section 12), POST /username/sign-in is a first factor that reaches the second step as address plus password does (REQ-0201)."
+        },
+        {
+          "revision": 7,
+          "summary": "Records pass 40 (review 17 section 16, the spec author's rulings of 16 November 2026, and review 20, DEC-0001): POST /signin/second-factor/cancel answers 200 { done: true } with or without a pending step (review 17 section 16 point 1, built in 412520da and merged in a82ef36a); review 20 changes how the verify route opens and checks a value (REQ-0211)."
         }
       ]
     },
     {
       "id": "REQ-0181",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Authenticator codes: TOTP with HMAC-SHA1, replay refused in one operation, a sealed secret, three-step enrolment and a QR code from core",
-      "description": "Review 16 section 3 (80%). An authenticator app is one way to pass the second step. Scheme: TOTP of RFC 6238 with HMAC-SHA1, 6 digits and a 30-second step, which every common authenticator app supports; several ignore other values. The scheme is subject to the result of the spike IMP-0109, as the password hashing was subject to IMP-0100's: HMAC-SHA1 through WebCrypto in a Convex HTTP action and on Node 26, with the RFC 6238 test vectors; if Convex cannot do it, the lead tells the spec's author before IMP-0110 is built. Window: the current step and one either side. Replay: the last accepted step is stored, and a code for that step or an earlier one is refused; the check and the update are one storage operation, so two requests carrying the same code cannot both pass. Secret: 20 random bytes, as RFC 4226 recommends, sealed with AES-GCM under a key that HKDF derives from EVO_AUTH_SECOND_FACTOR_KEY with a label of its own in the style of core's labels; only the sealed form is stored. Enrolment is three steps: (1) start makes the secret, stores it sealed and unconfirmed, and returns the secret as base32 text, the otpauth:// URI and a QR code; (2) confirm takes a code, and only a correct one marks the factor confirmed and issues the backup codes (REQ-0182); (3) an unconfirmed secret is removed by the next start, or by a sweep after an hour. While an authenticator exists, start is allowed and replaces it only when the new one is confirmed: the old one keeps working until then, a wrong code at the replacement's confirm leaves it in place, the replacement needs confirmation of identity and uses it up, the backup codes are kept and enabledAt is not reset, so \"On since\" means two-step sign-in has been on since then (review 16 section 13 point 6, section 14 point 17). The new secret waits on the same row in two optional fields, pendingSecretSealed and pendingCreatedAt; a second start overwrites them, confirm refuses a pending secret more than an hour old and nothing sweeps it, one row per user stays, and a confirmed replacement writes the audit event second_factor_replaced (section 15 point 1, the author's ruling; ARC-0115). The otpauth URI is otpauth://totp/{issuer}:{label}?secret=...&issuer={issuer}&algorithm=SHA1&digits=6&period=30; the issuer is appName (REQ-0178), falling back to the hostname, and the label is the user's email address when they have one, otherwise their display name, otherwise the login of their provider account, otherwise the fixed word \"account\" (review 16 section 16 point 1); it is never the user id, which means nothing to a person reading their authenticator app, and never empty. The builder cuts the label and the issuer to 64 UTF-8 bytes each, on a code-point boundary, and keeps the issuer prefix, because several authenticator apps show it; even fully percent-encoded that keeps the URI under about 700 characters, far inside version 40 at level M. Set-up always offers the secret as text (\"Can't scan?\"), so it never depends on the QR code (section 14 point 1). The QR code is an SVG made by a small QR encoder in core (byte mode, error-correction level M), so core keeps no runtime dependency; its tests decode the output with a decoder used in tests only. Storage is a secondFactors table: userId, kind (totp), secretSealed, lastUsedStep, confirmedAt?, backupCodeHashes, createdAt and the optional pendingSecretSealed and pendingCreatedAt (section 15 point 1), unique by (userId, kind), kept in step on all three adapters by the contract suite, with SQLite on the next schema version (ARC-0115); the backup codes share the row (REQ-0182). Check: the RFC 6238 test vectors pass for HMAC-SHA1; a code is accepted at the current step and one either side and refused two steps away; a code for the last accepted step or an earlier one is refused, and of two simultaneous requests with the same code exactly one passes; a wrong code at confirm leaves the factor unconfirmed and issues no backup code; a second start removes the first unconfirmed secret; an unconfirmed secret older than an hour is removed by the sweep; after start has returned the secret, no read, log line or event holds it or its sealed form; the URI is as above for a user with an email address and for one with a display name only; the QR code decodes, in the tests' decoder, back to the URI, for the longest label and issuer the cut allows; replacing the key makes a stored secret unreadable, and the user sets up again. Added by sections 13 and 14: a label or issuer of more than 64 UTF-8 bytes is cut to 64 on a code-point boundary and never through a character, the issuer prefix stays in the path, and the URI for the longest allowed label, issuer and secret is under 700 characters and its QR code decodes; a start while an authenticator exists leaves the old secret working, a right code for the new one replaces it and a wrong one leaves the old one in place; the replacement uses the confirmation of identity up, keeps the backup codes and leaves enabledAt as it was; a second start overwrites the waiting secret so only the latest can be confirmed, a pending secret more than an hour old is refused at confirm, and a confirmed replacement writes second_factor_replaced. Review 16 section 16 point 1 (records pass 37): a person with no email account and an empty display name, such as one from a generic OpenID provider that sent neither a name nor a login, could not set up an authenticator and under required could never sign in; that is why the label never comes out empty. The set-up route builds the URI before the storage call, so a refusal does not use up the confirmation of identity. Check: a user with no address, name or login sets up an authenticator under required and the label reads \"account\"; a refused set-up leaves the confirmation of identity unused.",
+      "description": "Review 16 section 3 (80%). An authenticator app is one way to pass the second step. Scheme: TOTP of RFC 6238 with HMAC-SHA1, 6 digits and a 30-second step, which every common authenticator app supports; several ignore other values. The scheme is subject to the result of the spike IMP-0109, as the password hashing was subject to IMP-0100's: HMAC-SHA1 through WebCrypto in a Convex HTTP action and on Node 26, with the RFC 6238 test vectors; if Convex cannot do it, the lead tells the spec's author before IMP-0110 is built. Window: the current step and one either side. Replay: the last accepted step is stored, and a code for that step or an earlier one is refused; the check and the update are one storage operation, so two requests carrying the same code cannot both pass. Secret: 20 random bytes, as RFC 4226 recommends, sealed with AES-GCM under a key that HKDF derives from EVO_AUTH_SECOND_FACTOR_KEY with a label of its own in the style of core's labels; only the sealed form is stored. Enrolment is three steps: (1) start makes the secret, stores it sealed and unconfirmed, and returns the secret as base32 text, the otpauth:// URI and a QR code; (2) confirm takes a code, and only a correct one marks the factor confirmed and issues the backup codes (REQ-0182); (3) an unconfirmed secret is removed by the next start, or by a sweep after an hour. While an authenticator exists, start is allowed and replaces it only when the new one is confirmed: the old one keeps working until then, a wrong code at the replacement's confirm leaves it in place, the replacement needs confirmation of identity and uses it up, the backup codes are kept and enabledAt is not reset, so \"On since\" means two-step sign-in has been on since then (review 16 section 13 point 6, section 14 point 17). The new secret waits on the same row in two optional fields, pendingSecretSealed and pendingCreatedAt; a second start overwrites them, confirm refuses a pending secret more than an hour old and nothing sweeps it, one row per user stays, and a confirmed replacement writes the audit event second_factor_replaced (section 15 point 1, the author's ruling; ARC-0115). The otpauth URI is otpauth://totp/{issuer}:{label}?secret=...&issuer={issuer}&algorithm=SHA1&digits=6&period=30; the issuer is appName (REQ-0178), falling back to the hostname, and the label is the user's email address when they have one, otherwise their display name, otherwise the login of their provider account, otherwise the fixed word \"account\" (review 16 section 16 point 1); it is never the user id, which means nothing to a person reading their authenticator app, and never empty. The builder cuts the label and the issuer to 64 UTF-8 bytes each, on a code-point boundary, and keeps the issuer prefix, because several authenticator apps show it; even fully percent-encoded that keeps the URI under about 700 characters, far inside version 40 at level M. Set-up always offers the secret as text (\"Can't scan?\"), so it never depends on the QR code (section 14 point 1). The QR code is an SVG made by a small QR encoder in core (byte mode, error-correction level M), so core keeps no runtime dependency; its tests decode the output with a decoder used in tests only. Storage is a secondFactors table: userId, kind (totp), secretSealed, lastUsedStep, confirmedAt?, backupCodeHashes, createdAt and the optional pendingSecretSealed and pendingCreatedAt (section 15 point 1), unique by (userId, kind), kept in step on all three adapters by the contract suite, with SQLite on the next schema version (ARC-0115); the backup codes share the row (REQ-0182). Check: the RFC 6238 test vectors pass for HMAC-SHA1; a code is accepted at the current step and one either side and refused two steps away; a code for the last accepted step or an earlier one is refused, and of two simultaneous requests with the same code exactly one passes; a wrong code at confirm leaves the factor unconfirmed and issues no backup code; a second start removes the first unconfirmed secret; an unconfirmed secret older than an hour is removed by the sweep; after start has returned the secret, no read, log line or event holds it or its sealed form; the URI is as above for a user with an email address and for one with a display name only; the QR code decodes, in the tests' decoder, back to the URI, for the longest label and issuer the cut allows; a stored secret sealed under the previous key opens and is sealed again under the current key on a successful use or by the reseal, and one that opens under neither key answers 503 unavailable and counts no attempt (review 20, which replaces the earlier check that replacing the key makes a stored secret unreadable and the user sets up again; REQ-0211). Added by sections 13 and 14: a label or issuer of more than 64 UTF-8 bytes is cut to 64 on a code-point boundary and never through a character, the issuer prefix stays in the path, and the URI for the longest allowed label, issuer and secret is under 700 characters and its QR code decodes; a start while an authenticator exists leaves the old secret working, a right code for the new one replaces it and a wrong one leaves the old one in place; the replacement uses the confirmation of identity up, keeps the backup codes and leaves enabledAt as it was; a second start overwrites the waiting secret so only the latest can be confirmed, a pending secret more than an hour old is refused at confirm, and a confirmed replacement writes second_factor_replaced. Review 16 section 16 point 1 (records pass 37): a person with no email account and an empty display name, such as one from a generic OpenID provider that sent neither a name nor a login, could not set up an authenticator and under required could never sign in; that is why the label never comes out empty. The set-up route builds the URI before the storage call, so a refusal does not use up the confirmation of identity. Check: a user with no address, name or login sets up an authenticator under required and the label reads \"account\"; a refused set-up leaves the confirmation of identity unused.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15794,8 +15810,8 @@
         {
           "id": "REQ-0179",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0179 r4 (records pass 40): the key can be replaced without a lock-out through EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS (REQ-0210); the guides no longer say everyone sets up again. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0166",
@@ -15821,15 +15837,19 @@
         {
           "revision": 4,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001): the otpauth label falls back from the email address to the display name, the provider account's login and the word \"account\", and the set-up route builds the URI before the storage call (section 16 point 1)."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): a secret sealed under the previous key opens too; one that opens under neither key answers 503 (REQ-0211)."
         }
       ]
     },
     {
       "id": "REQ-0182",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
-      "title": "Backup codes: ten single-use codes, hashed under their own label, shown at enrolment and at regeneration only",
-      "description": "Review 16 section 4 (85%). Backup codes are the way in when the authenticator is lost. Ten codes are made when the authenticator is confirmed, each 10 characters of Crockford base32 (no confusable letters) and shown as xxxxx-xxxxx, which is 50 bits each. They are stored as HMAC-SHA256 hashes keyed under their own HKDF label and kept on the factor's row (backupCodeHashes); a used code's hash is removed in the same operation that accepts it, so a code works once. A code a person types is read as Crockford base32 reads it: before hashing it is upper-cased, hyphens and spaces are removed, O is read as 0 and I and L as 1, and anything that is not printable ASCII is refused (review 16 section 13 point 9, section 14 point 3). They are shown twice only, once at enrolment and once at regeneration, with copy and \"download as .txt\", and never again. Regeneration replaces all ten; it needs confirmation of identity and uses it up, because it replaces a way in (REQ-0186). The profile shows how many remain, and warns when two or fewer are left. Using one records backup_code_used and sends the backup_code_used notice, at the second step and when confirming identity alike, and making new codes sends second_factor_changed (REQ-0188, REQ-0159; section 13 points 3 and 21, section 14 points 13 and 17). Check: confirming the authenticator issues ten codes, each 10 characters of Crockford base32, shown as xxxxx-xxxxx; storage holds only keyed hashes and no read, log line or event holds a code; each code is accepted once and refused the second time, and of two simultaneous requests with one code exactly one passes; regenerating makes ten new codes and the old ones are refused; regenerating without a recent confirmation of identity is refused and changes nothing; after regeneration the confirmation is used up; GET /me carries the number remaining and the profile warns at two or fewer; using one writes backup_code_used and sends its notice; a code typed in lower case, without the hyphen, with spaces, or with O for 0 or I or L for 1 is accepted, and one with a character that is not printable ASCII is refused; regenerating sends second_factor_changed.",
+      "title": "Backup codes: ten single-use codes, each stored as a seal of its SHA-256, shown at enrolment and at regeneration only",
+      "description": "Review 16 section 4 (85%). Backup codes are the way in when the authenticator is lost. Ten codes are made when the authenticator is confirmed, each 10 characters of Crockford base32 (no confusable letters) and shown as xxxxx-xxxxx, which is 50 bits each. They are stored as seals and kept on the factor's row (backupCodeHashes, a list of strings whose field and type do not change): each entry is the AES-GCM seal, under the same key as the authenticator secret and with the seal name \"evo-auth backup code\", of the base64url SHA-256 of the normalised code, exactly 95 base64url characters, checked by one shared pattern. A database leak without the key reveals nothing, and a leak with the key needs the same offline guessing as an HMAC would (review 20 ruling 2 and section 10 Q4, which replace review 16 section 13 point 9's keyed hashing; the normalising stays). Checking a code opens every entry and compares the SHA-256 of the code given against all of them (REQ-0211). A used code's entry is removed in the same operation that accepts it, so a code works once. A code a person types is read as Crockford base32 reads it: before hashing it is upper-cased, hyphens and spaces are removed, O is read as 0 and I and L as 1, and anything that is not printable ASCII is refused (review 16 section 13 point 9, section 14 point 3). They are shown twice only, once at enrolment and once at regeneration, with copy and \"download as .txt\", and never again. Regeneration replaces all ten; it needs confirmation of identity and uses it up, because it replaces a way in (REQ-0186). The profile shows how many remain, and warns when two or fewer are left. Using one records backup_code_used and sends the backup_code_used notice, at the second step and when confirming identity alike, and making new codes sends second_factor_changed (REQ-0188, REQ-0159; section 13 points 3 and 21, section 14 points 13 and 17). Check: confirming the authenticator issues ten codes, each 10 characters of Crockford base32, shown as xxxxx-xxxxx; storage holds only seals, each 95 base64url characters, and no read, log line or event holds a code, a seal or a hash; each code is accepted once and refused the second time, and of two simultaneous requests with one code exactly one passes; regenerating makes ten new codes and the old ones are refused; regenerating without a recent confirmation of identity is refused and changes nothing; after regeneration the confirmation is used up; GET /me carries the number remaining and the profile warns at two or fewer; using one writes backup_code_used and sends its notice; a code typed in lower case, without the hyphen, with spaces, or with O for 0 or I or L for 1 is accepted, and one with a character that is not printable ASCII is refused; regenerating sends second_factor_changed.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -15902,8 +15922,8 @@
         {
           "id": "REQ-0181",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0181 r4 (records pass 37, review 16 sections 16 and 17): the otpauth label falls back from the email address to the display name, the provider account's login and the word \"account\", and the set-up route builds the URI before the storage call (section 16 point 1). No change was made in this item for it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0181 r5 (records pass 40): a secret sealed under the previous key opens too and a secret that opens under neither key answers 503; replacing the key no longer makes the user set up again. This item is changed in the same pass and was read against it."
         }
       ],
       "evidence": [],
@@ -15915,6 +15935,10 @@
         {
           "revision": 2,
           "summary": "Records pass 35 (review 16 sections 13 and 14, the spec author's rulings of 15 November 2026, DEC-0001): the Crockford reading of a typed code (section 13 point 9, section 14 point 3) and the notices for a used code and for new codes (section 13 point 3 and 21, section 14 points 13 and 17)."
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): a backup code is stored as an AES-GCM seal of the SHA-256 of the normalised code under the second-factor key, not an HMAC hash under its own label (section 2, Q4); review 16 section 13 point 9's keyed hashing is replaced, its normalising stays."
         }
       ]
     },
@@ -15996,8 +16020,8 @@
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0180 r6 (records pass 39): the cancel rule is narrowed to a passkey sign-in, \"Back to sign in\" and \"Start again\" (review 16 section 18 point 1), and POST /username/sign-in is one more first factor that reaches the second step as address plus password does (review 18, REQ-0201). This item's own text is unaffected."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0180 r7 (records pass 40): POST /signin/second-factor/cancel answers 200 { done: true } with or without a pending step, and the verify route follows REQ-0211's opening and 503 rules. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0129",
@@ -16024,10 +16048,10 @@
     },
     {
       "id": "REQ-0184",
-      "revision": 3,
+      "revision": 4,
       "kind": "requirement",
       "title": "Second-step limits: 5 per challenge, 10 per user and 30 per address in 15 minutes, and no turn-off",
-      "description": "Review 16 section 6 (80%). Three limits apply to the second step. Per challenge: 5 attempts (REQ-0180). second_factor_user: 10 failures per 15 minutes per user, across challenges. second_factor_address: 30 failures per 15 minutes per client address. Backup codes go through the same counters as authenticator codes, and so do the wrong codes at confirming identity for a user with a second factor (review 16 section 13 point 15). While the user's bucket is full, \"Use a passkey\" is refused too: the request for the passkey options for the step answers 429 with Retry-After, and the card shows the wait from Retry-After rounded up to whole minutes (section 14 point 8). There is no turn-off after 100 failures, as there is for a password (REQ-0168): an attacker who already has the password could use it to push the victim into recovery, and at 10 tries per 15 minutes, guessing a code that has 3 valid values in a million takes years. Failures here do not count toward the password's 100, because the password was right. Both buckets are settings, rateLimits.second_factor_user and rateLimits.second_factor_address, with the limit and window above as their defaults (ARC-0118). Check: 5 wrong codes on one challenge void it; 10 wrong codes for one user across several challenges inside 15 minutes refuse the 11th with 429 and Retry-After, and a correct code is refused while the bucket is full; 30 wrong codes from one address inside 15 minutes refuse the 31st; a wrong backup code and a wrong authenticator code count alike, and so does a wrong code at confirming identity; while the user's bucket is full the passkey options request for the step answers 429 with Retry-After; no number of second-step failures turns the second factor off or changes the password's failure count; a correct password after second-step failures leaves the password's count where it was. Review 16 section 17 point 2 (records pass 37): start and confirm of set-up under a pending sign-in cookie each count one hit of the existing self_service limit, keyed on the challenge's user, so the storage writes are bounded; the count is made after the cookie has opened and matched. Wrong codes at that confirm stay uncounted in every bucket, because the holder generated the secret and there is nothing to guess. No new bucket. Check: start and confirm under a pending cookie each count the self_service limit keyed on the challenge's user; a wrong code at the set-up confirm counts nothing more.",
+      "description": "Review 16 section 6 (80%). Three limits apply to the second step. Per challenge: 5 attempts (REQ-0180). second_factor_user: 10 failures per 15 minutes per user, across challenges. second_factor_address: 30 failures per 15 minutes per client address. Backup codes go through the same counters as authenticator codes, and so do the wrong codes at confirming identity for a user with a second factor (review 16 section 13 point 15). While the user's bucket is full, \"Use a passkey\" is refused too: the request for the passkey options for the step answers 429 with Retry-After, and the card shows the wait from Retry-After rounded up to whole minutes (section 14 point 8). There is no turn-off after 100 failures, as there is for a password (REQ-0168): an attacker who already has the password could use it to push the victim into recovery, and at 10 tries per 15 minutes, guessing a code that has 3 valid values in a million takes years. Failures here do not count toward the password's 100, because the password was right. Both buckets are settings, rateLimits.second_factor_user and rateLimits.second_factor_address, with the limit and window above as their defaults (ARC-0118). Check: 5 wrong codes on one challenge void it; 10 wrong codes for one user across several challenges inside 15 minutes refuse the 11th with 429 and Retry-After, and a correct code is refused while the bucket is full; 30 wrong codes from one address inside 15 minutes refuse the 31st; a wrong backup code and a wrong authenticator code count alike, and so does a wrong code at confirming identity; while the user's bucket is full the passkey options request for the step answers 429 with Retry-After; no number of second-step failures turns the second factor off or changes the password's failure count; a correct password after second-step failures leaves the password's count where it was. Review 16 section 17 point 2 (records pass 37): start and confirm of set-up under a pending sign-in cookie each count one hit of the existing self_service limit, keyed on the challenge's user, so the storage writes are bounded; the count is made after the cookie has opened and matched. Wrong codes at that confirm stay uncounted in every bucket, because the holder generated the secret and there is nothing to guess. No new bucket. Check: start and confirm under a pending cookie each count the self_service limit keyed on the challenge's user; a wrong code at the set-up confirm counts nothing more. Review 20 (records pass 40; REQ-0211): a 503 unavailable for a value that opens under neither key, and a changed answer that the route retries once, count as no attempt of the five, in neither bucket and not in the password's 100.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16100,8 +16124,8 @@
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0180 r6 (records pass 39): the cancel rule is narrowed to a passkey sign-in, \"Back to sign in\" and \"Start again\" (review 16 section 18 point 1), and POST /username/sign-in is one more first factor that reaches the second step as address plus password does (review 18, REQ-0201). This item's own text is unaffected."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0180 r7 (records pass 40): POST /signin/second-factor/cancel answers 200 { done: true } with or without a pending step, and the verify route follows REQ-0211's opening and 503 rules. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0168",
@@ -16123,6 +16147,10 @@
         {
           "revision": 3,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001): set-up during sign-in counts the self_service limit keyed on the challenge's user, and wrong codes at its confirm stay uncounted (section 17 point 2)."
+        },
+        {
+          "revision": 4,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): a 503 for a value that opens under neither key, and a changed answer the route retries, count in no bucket (REQ-0211)."
         }
       ]
     },
@@ -16204,8 +16232,8 @@
         {
           "id": "REQ-0181",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0181 r4 (records pass 37, review 16 sections 16 and 17): the otpauth label falls back from the email address to the display name, the provider account's login and the word \"account\", and the set-up route builds the URI before the storage call (section 16 point 1). No change was made in this item for it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0181 r5 (records pass 40): a secret sealed under the previous key opens too and a secret that opens under neither key answers 503; replacing the key no longer makes the user set up again. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0099",
@@ -16238,10 +16266,10 @@
     },
     {
       "id": "REQ-0186",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Confirming identity for a user with a second factor: a passkey, an authenticator code or a backup code",
-      "description": "Review 16 section 8 (70%; what holds it down is whether dropping password confirmation for these users surprises anyone). For a user who has a second factor, confirming identity needs a passkey, an authenticator code or a backup code. A password, a provider and an email code alone are not offered, since they would be weaker than signing in. The dialog's order is passkey, authenticator code, backup code. A user has a second factor when they have a confirmed authenticator; a user with only a passkey confirms identity as before (REQ-0136): under enabled only, a person with a passkey but no authenticator has no second factor and keeps gap 1's four methods, passkey, password, provider and emailed code (review 16 section 13 point 20). Enrolment, replacing the authenticator and regeneration use the reverification up, under the principle that adding or replacing a way in uses it up (review 15 section 5, ARC-0037). Removal keeps the recent window, and ends the user's other sessions with credential_removed, as removing any other way in does (REQ-0157). The admin's own confirmation for the admin route (REQ-0185) is the same confirmation and keeps the window, as the admin's ban, unban and delete do. Check: for a user with a confirmed authenticator, confirming by password, by a provider and by an emailed code are each refused and stamp nothing, and the dialog offers only passkey, authenticator code and backup code in that order; each of the three stamps the verification when it is right; for a user with only a passkey the dialog is as before; starting an authenticator's set-up, starting its replacement or regenerating the backup codes uses the confirmation up, so a second change needs a new one; removing the second factor keeps the window and ends the user's other sessions with credential_removed; a backup code used to confirm identity is used up. Review 16 section 17 points 7 to 9 (records pass 37). Point 7: the passkey, password, emailed-code and second-factor reverify routes check the caller's own refresh cookie before any work and answer 401 invalid_refresh without it; they answer { done, accessToken, expiresAt } through a token refresh, so the new token carries the new vat. Point 8: POST {basePath}/second-factor/reverify answers 404 not_found for a person with no confirmed authenticator, and counts only the two second-step buckets, not self_service. Point 9: a request for a new emailed reverify code from a person who has an authenticator answers the existing no_email_account refusal and sends nothing; there is no new error code, and the dialog for such a person never offers the emailed code. Check: each of the four JSON reverify routes without the caller's refresh cookie answers 401 invalid_refresh and changes nothing, and with it answers { done, accessToken, expiresAt } with a token whose vat is current; the second-factor route for a person with no authenticator answers 404 not_found and counts nothing in self_service; the emailed-code route for a person with an authenticator answers no_email_account and the sender is not called. Review 16 section 17 point 13 (records pass 38; built and merged as a9cb6b45): with secondFactor.enabled off, a leftover confirmed authenticator restricts nothing. The three weaker ways of confirming identity, a password, a provider and an emailed code, apply the two-step restriction only while secondFactor.enabled is on; with the setting off a password alone signs a person in, so a password alone confirming identity is no weaker, and the product reports this state only as a warning. The factor rows stay, so a person's factor is back in force when the setting is turned on again. POST {basePath}/second-factor/reverify and the other second-factor routes stay unmounted while the setting is off, and so does the admin removal route; the command line (evo-auth-server users second-factor remove) and the server API's removeSecondFactor cover removal, docs/second-factor.md says so beside the WARNING: line of evo-auth-server check, and that line stays. Check: with the setting off and a confirmed authenticator present, confirming identity succeeds by password, by provider and by emailed code (one test each); with the setting turned back on, all three are refused again.",
+      "description": "Review 16 section 8 (70%; what holds it down is whether dropping password confirmation for these users surprises anyone). For a user who has a second factor, confirming identity needs a passkey, an authenticator code or a backup code. A password, a provider and an email code alone are not offered, since they would be weaker than signing in. The dialog's order is passkey, authenticator code, backup code. A user has a second factor when they have a confirmed authenticator; a user with only a passkey confirms identity as before (REQ-0136): under enabled only, a person with a passkey but no authenticator has no second factor and keeps gap 1's four methods, passkey, password, provider and emailed code (review 16 section 13 point 20). Enrolment, replacing the authenticator and regeneration use the reverification up, under the principle that adding or replacing a way in uses it up (review 15 section 5, ARC-0037). Removal keeps the recent window, and ends the user's other sessions with credential_removed, as removing any other way in does (REQ-0157). The admin's own confirmation for the admin route (REQ-0185) is the same confirmation and keeps the window, as the admin's ban, unban and delete do. Check: for a user with a confirmed authenticator, confirming by password, by a provider and by an emailed code are each refused and stamp nothing, and the dialog offers only passkey, authenticator code and backup code in that order; each of the three stamps the verification when it is right; for a user with only a passkey the dialog is as before; starting an authenticator's set-up, starting its replacement or regenerating the backup codes uses the confirmation up, so a second change needs a new one; removing the second factor keeps the window and ends the user's other sessions with credential_removed; a backup code used to confirm identity is used up. Review 16 section 17 points 7 to 9 (records pass 37). Point 7: the passkey, password, emailed-code and second-factor reverify routes check the caller's own refresh cookie before any work and answer 401 invalid_refresh without it; they answer { done, accessToken, expiresAt } through a token refresh, so the new token carries the new vat. Point 8: POST {basePath}/second-factor/reverify answers 404 not_found for a person with no confirmed authenticator, and counts only the two second-step buckets, not self_service. Point 9: a request for a new emailed reverify code from a person who has an authenticator answers the existing no_email_account refusal and sends nothing; there is no new error code, and the dialog for such a person never offers the emailed code. Check: each of the four JSON reverify routes without the caller's refresh cookie answers 401 invalid_refresh and changes nothing, and with it answers { done, accessToken, expiresAt } with a token whose vat is current; the second-factor route for a person with no authenticator answers 404 not_found and counts nothing in self_service; the emailed-code route for a person with an authenticator answers no_email_account and the sender is not called. Review 16 section 17 point 13 (records pass 38; built and merged as a9cb6b45): with secondFactor.enabled off, a leftover confirmed authenticator restricts nothing. The three weaker ways of confirming identity, a password, a provider and an emailed code, apply the two-step restriction only while secondFactor.enabled is on; with the setting off a password alone signs a person in, so a password alone confirming identity is no weaker, and the product reports this state only as a warning. The factor rows stay, so a person's factor is back in force when the setting is turned on again. POST {basePath}/second-factor/reverify and the other second-factor routes stay unmounted while the setting is off, and so does the admin removal route; the command line (evo-auth-server users second-factor remove) and the server API's removeSecondFactor cover removal, docs/second-factor.md says so beside the WARNING: line of evo-auth-server check, and that line stays. Check: with the setting off and a confirmed authenticator present, confirming identity succeeds by password, by provider and by emailed code (one test each); with the setting turned back on, all three are refused again. Review 20 (records pass 40; REQ-0211, ARC-0144, ARC-0120): POST {basePath}/second-factor/reverify opens every value of the row with the current key and then the previous one before it compares anything, answers 503 unavailable, logging second_factor.key_unusable, only when the value it checks against opens under neither key, passes a reseal with the operation that accepts the step or consumes the backup code, and on a changed answer reads again and retries once and then answers 503; none of these counts a wrong attempt.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16319,8 +16347,8 @@
         {
           "id": "REQ-0181",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0181 r4 (records pass 37, review 16 sections 16 and 17): the otpauth label falls back from the email address to the display name, the provider account's login and the word \"account\", and the set-up route builds the URI before the storage call (section 16 point 1). This item was revised in the same pass with that in view."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0181 r5 (records pass 40): a secret sealed under the previous key opens too and a secret that opens under neither key answers 503; replacing the key no longer makes the user set up again. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0136",
@@ -16352,6 +16380,10 @@
         {
           "revision": 4,
           "summary": "Records pass 38 (review 16 section 17, the lead's correction of gap 3 for the spec author's ruling there, DEC-0001): with secondFactor.enabled off a leftover factor restricts nothing: confirming identity by password, provider and emailed code works, and turned back on all three are refused again (review 16 section 17 point 13, built and merged as a9cb6b45)"
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): the second-factor reverify route opens every value with both keys first and retries once on changed (REQ-0211)."
         }
       ]
     },
@@ -16450,8 +16482,8 @@
         {
           "id": "REQ-0186",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0186 r4 (records pass 38, review 16 section 17): with secondFactor.enabled off a leftover factor restricts nothing: confirming identity by password, provider and emailed code works, and turned back on all three are refused again (review 16 section 17 point 13, built and merged as a9cb6b45). No change was made in this item for it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0186 r5 (records pass 40): the reverify route opens every value of the row with both keys first, answers 503 only for the value it checks, and retries once on changed. This item's own text is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -16472,10 +16504,10 @@
     },
     {
       "id": "REQ-0188",
-      "revision": 4,
+      "revision": 5,
       "kind": "requirement",
       "title": "Second factor routes, audit events, what the reads carry, and publicConfig's secondFactor member",
-      "description": "Review 16 section 10 (80%), apart from the React pieces (REQ-0189, REQ-0190). Routes, all POST with fixed paths under {basePath} except one GET, /signin/second-factor (REQ-0180), which SignIn asks for the pending step: /second-factor/totp/start and /second-factor/totp/confirm; /second-factor/backup-codes/regenerate; /second-factor/remove; /signin/second-factor/verify, which takes the method and the code, or a passkey response through the existing passkey options with that purpose; /signin/second-factor/cancel; and /admin/user/second-factor/remove (REQ-0185). Confirming identity with an authenticator or backup code is POST {basePath}/second-factor/reverify, which takes { method, code }, method being authenticator or backup_code (review 16 section 13 point 2; REQ-0186, ARC-0120). The routes are mounted while secondFactor.enabled is on, and otherwise answer the generic 404 as the other opt-in routes do (section 13 point 12). They follow the self-service rules: the Origin check for every POST, a Bearer token and checkSession for those that need a session, and the admin rules for the admin route. Audit events: second_factor_enabled, second_factor_removed (with the actor when an admin does it), backup_codes_regenerated, backup_code_used and second_factor_replaced, the last written when a replacement authenticator is confirmed (review 16 section 15 point 1). There are no webhook events, because the factor is not in the user payload. Notices (section 13 point 3, section 14 points 13 to 17): four built-in emails go to the address of the user's email account through the email job (REQ-0158). second_factor_enabled is sent when the authenticator is first confirmed, whether in the profile or in set-up during sign-in. second_factor_removed is sent on every removal, the person's own, an administrator's and the command line's, in two wordings. backup_code_used is sent when a backup code is used, at the second step and when confirming identity alike, with the count fixed at the use and even if the factor has been removed by the time the job runs (review 16 section 15 point 5). second_factor_changed is sent when the authenticator is replaced and when new backup codes are made, with a line for each. None carries a code or an expiresAt; second_factor_removed, backup_code_used and second_factor_changed link to the sign-in page and second_factor_enabled carries no link (section 15 point 4); nothing is sent when the user has no email account or the app has no email.sender, and the action still happens. Their words are REQ-0159's. What the reads carry: GET {basePath}/me carries secondFactor: { authenticator: boolean, backupCodesRemaining: number, enabledAt }, whether or not secondFactor.enabled is on, enabledAt being the time the authenticator was first confirmed and present only when there is one (section 13 points 13 and 22; section 15 point 7 rules the leaving out without an authenticator); the admin user read carries the same. publicConfig carries secondFactor: { enabled, required }, sent only while enabled is on; an older React ignores it (REQ-0125). Never carried by any read, event, log line or payload: the secret, its sealed form, a backup code or its hash. Check: each route answers as its section says and answers the generic 404 while enabled is off; each listed action writes its event with the actor on an admin's removal, and a confirmed replacement writes second_factor_replaced; no webhook endpoint receives an event for the second factor and the user payload has no second factor member; GET /me carries the member for a user with and without an authenticator, with the number of backup codes left and, for one with an authenticator, enabledAt, and carries it while secondFactor.enabled is off; the admin user read carries it with enabledAt; publicConfig carries the member while enabled is on and leaves it out otherwise; a scan of every read, event, log line and webhook payload finds no secret, sealed secret, backup code or hash. Added by sections 13 and 14: GET /signin/second-factor is answered while enabled is on and is the generic 404 while it is off; /second-factor/reverify takes the methods authenticator and backup_code and refuses another; confirming the authenticator the first time, removing the factor in each of its three ways, using a backup code at the second step and at confirming identity, replacing the authenticator and making new backup codes each send the notice that names them, and a replacement does not send second_factor_enabled (and writes second_factor_replaced, not second_factor_enabled); with no email account or no sender none is sent and the action still happens. Review 16 section 16 points 2 and 3 (records pass 37). Point 2: a removal notice queued while both email sign-in and two-step sign-in are off (for a factor that remained from when two-step sign-in was on) is not sent and is left as it is: the email job has no key in that state, and on Convex no email job is registered in it. The case is rare. The guides say the removal notice needs email sign-in or two-step sign-in to be on (IMP-0116). Point 3: the four second-factor notice rows carry no code and no one-time link, so they expire after 7 days and the existing sweep removes them, where a row with a code or a link keeps its 10 minutes (REQ-0160; ARC-0096).",
+      "description": "Review 16 section 10 (80%), apart from the React pieces (REQ-0189, REQ-0190). Routes, all POST with fixed paths under {basePath} except one GET, /signin/second-factor (REQ-0180), which SignIn asks for the pending step: /second-factor/totp/start and /second-factor/totp/confirm; /second-factor/backup-codes/regenerate; /second-factor/remove; /signin/second-factor/verify, which takes the method and the code, or a passkey response through the existing passkey options with that purpose; /signin/second-factor/cancel; and /admin/user/second-factor/remove (REQ-0185). Confirming identity with an authenticator or backup code is POST {basePath}/second-factor/reverify, which takes { method, code }, method being authenticator or backup_code (review 16 section 13 point 2; REQ-0186, ARC-0120). The routes are mounted while secondFactor.enabled is on, and otherwise answer the generic 404 as the other opt-in routes do (section 13 point 12). They follow the self-service rules: the Origin check for every POST, a Bearer token and checkSession for those that need a session, and the admin rules for the admin route. Audit events: second_factor_enabled, second_factor_removed (with the actor when an admin does it), backup_codes_regenerated, backup_code_used and second_factor_replaced, the last written when a replacement authenticator is confirmed (review 16 section 15 point 1). There are no webhook events, because the factor is not in the user payload. Notices (section 13 point 3, section 14 points 13 to 17): four built-in emails go to the address of the user's email account through the email job (REQ-0158). second_factor_enabled is sent when the authenticator is first confirmed, whether in the profile or in set-up during sign-in. second_factor_removed is sent on every removal, the person's own, an administrator's and the command line's, in two wordings. backup_code_used is sent when a backup code is used, at the second step and when confirming identity alike, with the count fixed at the use and even if the factor has been removed by the time the job runs (review 16 section 15 point 5). second_factor_changed is sent when the authenticator is replaced and when new backup codes are made, with a line for each. None carries a code or an expiresAt; second_factor_removed, backup_code_used and second_factor_changed link to the sign-in page and second_factor_enabled carries no link (section 15 point 4); nothing is sent when the user has no email account or the app has no email.sender, and the action still happens. Their words are REQ-0159's. What the reads carry: GET {basePath}/me carries secondFactor: { authenticator: boolean, backupCodesRemaining: number, enabledAt }, whether or not secondFactor.enabled is on, enabledAt being the time the authenticator was first confirmed and present only when there is one (section 13 points 13 and 22; section 15 point 7 rules the leaving out without an authenticator); the admin user read carries the same. publicConfig carries secondFactor: { enabled, required }, sent only while enabled is on; an older React ignores it (REQ-0125). Never carried by any read, event, log line or payload: the secret, its sealed form, a backup code or its seal. Check: each route answers as its section says and answers the generic 404 while enabled is off; each listed action writes its event with the actor on an admin's removal, and a confirmed replacement writes second_factor_replaced; no webhook endpoint receives an event for the second factor and the user payload has no second factor member; GET /me carries the member for a user with and without an authenticator, with the number of backup codes left and, for one with an authenticator, enabledAt, and carries it while secondFactor.enabled is off; the admin user read carries it with enabledAt; publicConfig carries the member while enabled is on and leaves it out otherwise; a scan of every read, event, log line and webhook payload finds no secret, sealed secret, backup code, sealed backup code or hash. Added by sections 13 and 14: GET /signin/second-factor is answered while enabled is on and is the generic 404 while it is off; /second-factor/reverify takes the methods authenticator and backup_code and refuses another; confirming the authenticator the first time, removing the factor in each of its three ways, using a backup code at the second step and at confirming identity, replacing the authenticator and making new backup codes each send the notice that names them, and a replacement does not send second_factor_enabled (and writes second_factor_replaced, not second_factor_enabled); with no email account or no sender none is sent and the action still happens. Review 16 section 16 points 2 and 3 (records pass 37). Point 2: a removal notice queued while both email sign-in and two-step sign-in are off (for a factor that remained from when two-step sign-in was on) is not sent and is left as it is: the email job has no key in that state, and on Convex no email job is registered in it. The case is rare. The guides say the removal notice needs email sign-in or two-step sign-in to be on (IMP-0116). Point 3: the four second-factor notice rows carry no code and no one-time link, so they expire after 7 days and the existing sweep removes them, where a row with a code or a link keeps its 10 minutes (REQ-0160; ARC-0096). Review 20 (records pass 40; Q5): the one log line the rotation adds is second_factor.key_unusable with the reason unavailable, no user id and no value (the logger takes only an event name and a reason code), written when a route answers 503 for a value that opens under neither key; there is no new audit event type, and the reseal command's K line names the user ids (REQ-0211, REQ-0212).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16548,8 +16580,8 @@
         {
           "id": "REQ-0179",
           "relation": "derives_from",
-          "reviewed_revision": 3,
-          "review_note": "Read REQ-0179 r3 (records pass 36, review 16 section 15): evo-auth-server check with enabled off and factors left behind prints a WARNING: line with the count and exits 0, not a problem line. This item was revised in the same pass with that in view."
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0179 r4 (records pass 40): the key can be replaced without a lock-out through EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS (REQ-0210); the guides no longer say everyone sets up again. This item is changed in the same pass and was read against it."
         },
         {
           "id": "REQ-0044",
@@ -16581,6 +16613,10 @@
         {
           "revision": 4,
           "summary": "Records pass 37 (review 16 sections 16 and 17, the spec author's rulings of 15 November 2026, DEC-0001): a removal notice queued while email sign-in and two-step sign-in are both off is left unsent (section 16 point 2); notice rows last 7 days (point 3)."
+        },
+        {
+          "revision": 5,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): the one log line the rotation adds, second_factor.key_unusable, has no user id and no audit event; a backup code is stored as a seal (Q5, REQ-0211)."
         }
       ]
     },
@@ -16667,8 +16703,8 @@
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0180 r6 (records pass 39): the cancel rule is narrowed to a passkey sign-in, \"Back to sign in\" and \"Start again\" (review 16 section 18 point 1), and POST /username/sign-in is one more first factor that reaches the second step as address plus password does (review 18, REQ-0201). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0180 r7 (records pass 40): POST /signin/second-factor/cancel answers 200 { done: true } with or without a pending step, and the verify route follows REQ-0211's opening and 503 rules. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0170",
@@ -16792,14 +16828,14 @@
         {
           "id": "REQ-0181",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0181 r4 (records pass 37, review 16 sections 16 and 17): the otpauth label falls back from the email address to the display name, the provider account's login and the word \"account\", and the set-up route builds the URI before the storage call (section 16 point 1). This item was revised in the same pass with that in view."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0181 r5 (records pass 40): a secret sealed under the previous key opens too and a secret that opens under neither key answers 503; replacing the key no longer makes the user set up again. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0186",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0186 r4 (records pass 38, review 16 section 17): with secondFactor.enabled off a leftover factor restricts nothing: confirming identity by password, provider and emailed code works, and turned back on all three are refused again (review 16 section 17 point 13, built and merged as a9cb6b45). No change was made in this item for it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0186 r5 (records pass 40): the reverify route opens every value of the row with both keys first, answers 503 only for the value it checks, and retries once on changed. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0171",
@@ -16842,10 +16878,10 @@
     },
     {
       "id": "REQ-0191",
-      "revision": 1,
+      "revision": 2,
       "kind": "constraint",
       "title": "What the second factor leaves out, each with its reason and gap number",
-      "description": "Review 16 section 11 (85%). The second factor does not include: SMS codes (gap 21: a cost per message, and SIM swapping); push approval (it needs an app of our own); hardware HOTP tokens (rare, and security keys are already covered as passkeys); \"remember this device\" (it weakens the second factor and needs a device-cookie design of its own); email as a second factor (NIST forbids it); a per-organisation requirement (gap 16); and notices of failed second steps (gap 20 covers notices). Also out, by the sections above: a turn-off after repeated failures (REQ-0184), a webhook event for the factor (REQ-0188) and email as a way back (REQ-0185). The earlier exclusion of MFA (REQ-0070) is lifted only for authenticator codes, backup codes and a passkey as a second step; every other exclusion in it stands. Check: no setting, route, message, event or screen exists for any of the exclusions above, and the guides list them with their reasons.",
+      "description": "Review 16 section 11 (85%). The second factor does not include: SMS codes (gap 21: a cost per message, and SIM swapping); push approval (it needs an app of our own); hardware HOTP tokens (rare, and security keys are already covered as passkeys); \"remember this device\" (it weakens the second factor and needs a device-cookie design of its own); email as a second factor (NIST forbids it); a per-organisation requirement (gap 16); and notices of failed second steps (gap 20 covers notices). Also out, by the sections above: a turn-off after repeated failures (REQ-0184), a webhook event for the factor (REQ-0188) and email as a way back (REQ-0185). The earlier exclusion of MFA (REQ-0070) is lifted only for authenticator codes, backup codes and a passkey as a second step; every other exclusion in it stands. Check: no setting, route, message, event or screen exists for any of the exclusions above, and the guides list them with their reasons. Review 20 (records pass 40) adds what rotating the second-factor key leaves out: REQ-0214.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -16896,6 +16932,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 11 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 40 (review 20, the spec author's design of 16 November 2026 and its rulings in section 10, DEC-0001): what rotating the key leaves out is REQ-0214."
         }
       ]
     },
@@ -16947,8 +16987,8 @@
         {
           "id": "REQ-0176",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0176 r4 (records pass 39): gap 6 is now designed by review 18 (BRN-0107). This item's own text is unaffected."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0176 r5 (records pass 40): the gap order now also names review 20's rotation of the second-factor key, REQ-0210 to REQ-0215 and IMP-0122. This item's own text is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -17059,8 +17099,8 @@
         {
           "id": "REQ-0176",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0176 r4 (records pass 39): gap 6 is now designed by review 18 (BRN-0107). This item's own text is unaffected."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0176 r5 (records pass 40): the gap order now also names review 20's rotation of the second-factor key, REQ-0210 to REQ-0215 and IMP-0122. This item's own text is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -17184,10 +17224,10 @@
     },
     {
       "id": "REQ-0195",
-      "revision": 2,
+      "revision": 3,
       "kind": "requirement",
       "title": "Autofill: the browser offers the person's saved passkeys in the sign-in card's email field",
-      "description": "Review 17 section 7 (75%) and section 12 points 5, 6 and 16 (the by-hand parts, 70%). On the sign-in card's email field the browser offers the person's saved passkeys in its own autocomplete dropdown (WebAuthn's conditional mediation), and picking one signs them in. The existing \"Sign in with a passkey\" button stays (REQ-0135). Autofill has no setting: it runs whenever publicConfig's passkeys is true and the browser supports it. The email field's autocomplete attribute is \"email webauthn\" whenever the field exists, with passkeys on or off (review 17 section 15 point 9). It starts when the email field mounts, if publicConfig's passkeys is true, PublicKeyCredential.isConditionalMediationAvailable() resolves true and the card is not showing a second step; it then posts /passkeys/signin/options with { conditional: true } (point 5: for that request the options route always answers ordinary sign-in options and leaves a pending second-step cookie alone, ARC-0128) and calls navigator.credentials.get({ mediation: \"conditional\" }). Point 16: autofill runs only where the email field already exists, which is while an email sign-in method is on; no field is added for it. Refreshing: the challenge cookie lasts 120 seconds, so the hook aborts and restarts the request every 110 seconds, only while the tab is visible, and the timed refresh is skipped while the field has focus, so it does not close an open prompt. Point 6, when autofill restarts: when the tab becomes visible again; when the field gains focus, starting a request whenever none is running, whatever its age, and restarting a running one older than about 90 seconds (section 15 point 6); a browser error from the conditional request is quiet and autofill asks again only at the next start rule (point 4); and after a refusal from verify it starts again at once, but after two refusals in a row it waits for the next start rule (point 5). Options writes nothing and counts no bucket, so a refresh costs only a request. One request at a time: the \"Sign in with a passkey\" button, starting any other way to sign in, and unmounting the card each abort the request first. Picking a passkey posts to the existing signin verify, with the same limits and refusals (the passkey_signin bucket, ARC-0078); after a refusal autofill restarts as above (section 15 point 5). A failure shows the existing \"Couldn't sign you in with a passkey. Try again, or use another way to sign in.\" (passkeySignInFailed); there is no new string. Where it is not: the shared sign-in server's chooser page, which has no script (ARC-0079); the hub's own React sign-in page gets it; the sign-up card has nothing to fill. What the reviewer could not check, and the build must: that browsers offer passkeys on a field with autocomplete=\"email webauthn\" (the WebAuthn specification says only that the token goes on a form field); that an abort closes an open prompt in each browser (point 6's by-hand check, TST-0209); and, answered since, whether Playwright's credentials API answers conditional mediation: it does (review 17 section 15; IMP-0118's first check). Check: the hook's start conditions, its refresh at 110 seconds only while visible and not while focused, its abort by the button, by any other way to sign in and by unmounting, its restart on visibility, on focus past about 90 seconds and after a refusal (TST-0205); the options route with { conditional: true } beside a pending cookie (TST-0206); autofill in three browsers (TST-0207) and the by-hand check in a real browser (TST-0209). Review 17 section 15 (records pass 39). Step 2's first check, answered (review 17 section 15): with the repository's Playwright and its virtual authenticator installed, isConditionalMediationAvailable() answers true and a conditional get completes in Chromium, Firefox and WebKit; the authenticator answers at once with no list and no person picking, ignores the abort signal, and with no passkey held rejects at once with NotAllowedError. So the browser cases prove the requests the card sends and what follows a pick (TST-0207); the hook's start, refresh, restart and abort rules are proved by unit tests against a stubbed navigator.credentials with an injected clock (TST-0205); the browser's own list and an abort closing it are the owner's check (TST-0209), the only proof of autofill in a real browser. The hook's rules, as ruled (section 15 points 4 to 8). A browser error from the conditional request is quiet, and the hook asks again only at the next start rule (the field gains focus, the tab becomes visible again, the 110-second timer). After a refusal from verify autofill starts again at once; after two refusals in a row it waits for the next start rule, so an authenticator that answers without a person cannot loop verify requests. Focus on the field starts a request whenever none is running, whatever its age; the 90-second rule still restarts a running one. A skipped timed refresh is checked again 110 seconds later; the timer, focus and tab visibility never interrupt a verify in flight, and another way to sign in drops that verify's result. \"Create an account\" also stops autofill before it acts. A pick from autofill and the passkey button pressed within autofill's verify round trip: the button drops autofill's result and its own sign-in replaces the session, so the person ends up signed in; left for this version as triage, unless the review finds autofill's session left alive with nothing in the browser holding it, in which case the button's sign-in revokes the session autofill created (point 11). The options route, as ruled (section 15 points 1 to 3). With { conditional: true } it never clears a pending second-step cookie, stale or not; without it a stale cookie is cleared beside the ordinary options, so section 9's \"ignores it and clears it\" applies only without { conditional: true }. The body of POST /passkeys/signin/options: no body, an empty body and {} are the same request; { conditional: true } is autofill's; anything else ({ conditional: false }, another member, a repeated key, a non-object, more than 256 bytes) gets the generic 400 invalid_request with nothing read or cleared. \"The pending cookie's row is live\" means the storage read readSignInChallenge finds the row: a live row at its set-up step, or one that offers no passkey, keeps its cookie and gets ordinary options; a cookie that does not open, a row that is gone or expired, a row whose user is refused and a row bound to another browser are stale. Review 17 section 14, closing paragraph (records pass 39): step 2 gains one test, a person who signed up with a passkey, whose handle is not their _id, signs in by autofill, because autofill's verify relies on the handle comparison step 1 built (passkeyUserHandle ?? _id, ARC-0127) and only a passkey made at sign-up exercises it. Nothing else changes what step 2 builds.",
+      "description": "Review 17 section 7 (75%) and section 12 points 5, 6 and 16 (the by-hand parts, 70%). On the sign-in card's email field the browser offers the person's saved passkeys in its own autocomplete dropdown (WebAuthn's conditional mediation), and picking one signs them in. The existing \"Sign in with a passkey\" button stays (REQ-0135). Autofill has no setting: it runs whenever publicConfig's passkeys is true and the browser supports it. The email field's autocomplete attribute is \"email webauthn\" whenever the field exists, with passkeys on or off (review 17 section 15 point 9). It starts when the email field mounts, if publicConfig's passkeys is true, PublicKeyCredential.isConditionalMediationAvailable() resolves true and the card is not showing a second step; it then posts /passkeys/signin/options with { conditional: true } (point 5: for that request the options route always answers ordinary sign-in options and leaves a pending second-step cookie alone, ARC-0128) and calls navigator.credentials.get({ mediation: \"conditional\" }). Point 16: autofill runs only where the email field already exists, which is while an email sign-in method is on; no field is added for it. Refreshing: the challenge cookie lasts 120 seconds, so the hook aborts and restarts the request every 110 seconds, only while the tab is visible, and the timed refresh is skipped while the field has focus, so it does not close an open prompt. Point 6, when autofill restarts: when the tab becomes visible again; when the field gains focus, starting a request whenever none is running, whatever its age, and restarting a running one older than about 90 seconds (section 15 point 6); a browser error from the conditional request is quiet and autofill asks again only at the next start rule (point 4); and after a refusal from verify it starts again at once, but after two refusals in a row it waits for the next start rule (point 5). Options writes nothing and counts no bucket, so a refresh costs only a request. One request at a time: the \"Sign in with a passkey\" button, starting any other way to sign in, and unmounting the card each abort the request first. Picking a passkey posts to the existing signin verify, with the same limits and refusals (the passkey_signin bucket, ARC-0078); after a refusal autofill restarts as above (section 15 point 5). A failure shows the existing \"Couldn't sign you in with a passkey. Try again, or use another way to sign in.\" (passkeySignInFailed); there is no new string. Where it is not: the shared sign-in server's chooser page, which has no script (ARC-0079); the hub's own React sign-in page gets it; the sign-up card has nothing to fill. What the reviewer could not check, and the build must: that browsers offer passkeys on a field with autocomplete=\"email webauthn\" (the WebAuthn specification says only that the token goes on a form field); that an abort closes an open prompt in each browser (point 6's by-hand check, TST-0209); and, answered since, whether Playwright's credentials API answers conditional mediation: it does (review 17 section 15; IMP-0118's first check). Check: the hook's start conditions, its refresh at 110 seconds only while visible and not while focused, its abort by the button, by any other way to sign in and by unmounting, its restart on visibility, on focus past about 90 seconds and after a refusal (TST-0205); the options route with { conditional: true } beside a pending cookie (TST-0206); autofill in three browsers (TST-0207) and the by-hand check in a real browser (TST-0209). Review 17 section 15 (records pass 39). Step 2's first check, answered (review 17 section 15): with the repository's Playwright and its virtual authenticator installed, isConditionalMediationAvailable() answers true and a conditional get completes in Chromium, Firefox and WebKit; the authenticator answers at once with no list and no person picking, ignores the abort signal, and with no passkey held rejects at once with NotAllowedError. So the browser cases prove the requests the card sends and what follows a pick (TST-0207); the hook's start, refresh, restart and abort rules are proved by unit tests against a stubbed navigator.credentials with an injected clock (TST-0205); the browser's own list and an abort closing it are the owner's check (TST-0209), the only proof of autofill in a real browser. The hook's rules, as ruled (section 15 points 4 to 8). A browser error from the conditional request is quiet, and the hook asks again only at the next start rule (the field gains focus, the tab becomes visible again, the 110-second timer). After a refusal from verify autofill starts again at once; after two refusals in a row it waits for the next start rule, so an authenticator that answers without a person cannot loop verify requests. Focus on the field starts a request whenever none is running, whatever its age; the 90-second rule still restarts a running one. A skipped timed refresh is checked again 110 seconds later; the timer, focus and tab visibility never interrupt a verify in flight, and another way to sign in drops that verify's result. \"Create an account\" also stops autofill before it acts. A pick from autofill and the passkey button pressed within autofill's verify round trip: the button drops autofill's result and its own sign-in replaces the session, so the person ends up signed in; confirmed as triage by review 17 section 16 (records pass 40): by the reviewer's reading of the code and a probe, autofill's verify is never cancelled, so its answer always reaches the browser; if the button's options answer arrives before it, the button's verify is refused and the browser holds autofill's session; if after, the button's verify carries that session's cookies and it is revoked as replaced. A session is left alive with nothing holding it only when the person completes the button's own verified prompt inside autofill's single verify round trip; it is the person's own session, shows in their sessions list and ends at its lifetime. No revoke is added (point 11). The options route, as ruled (section 15 points 1 to 3). With { conditional: true } it never clears a pending second-step cookie, stale or not; without it a stale cookie is cleared beside the ordinary options, so section 9's \"ignores it and clears it\" applies only without { conditional: true }. The body of POST /passkeys/signin/options: no body, an empty body and {} are the same request; { conditional: true } is autofill's; anything else ({ conditional: false }, another member, a repeated key, a non-object, more than 256 bytes) gets the generic 400 invalid_request with nothing read or cleared. \"The pending cookie's row is live\" means the storage read readSignInChallenge finds the row: a live row at its set-up step, or one that offers no passkey, keeps its cookie and gets ordinary options; a cookie that does not open, a row that is gone or expired, a row whose user is refused and a row bound to another browser are stale. An answer of that read that the route does not name is a fault, not a stale cookie: the route throws, the answer is 503 unavailable, and the cookie and its row are kept, as the other readers of that storage operation do, since reading an adapter fault as no pending step would quietly drop a live second step (review 17 section 16 point 2, merged in a82ef36a). Review 17 section 14, closing paragraph (records pass 39): step 2 gains one test, a person who signed up with a passkey, whose handle is not their _id, signs in by autofill, because autofill's verify relies on the handle comparison step 1 built (passkeyUserHandle ?? _id, ARC-0127) and only a passkey made at sign-up exercises it. Nothing else changes what step 2 builds.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -17283,6 +17323,10 @@
         {
           "revision": 2,
           "summary": "Records pass 39 (review 17 section 15, the spec author's rulings of 16 November 2026 on the build of autofill, DEC-0001): the options route's rules (points 1 to 3), the hook's rules (points 4 to 8), the autocomplete token on the field whenever it exists (point 9) and the first check's answer; and, from review 18 (the spec author's design of 16 November 2026 and its rulings in section 12), step 2 gains one test, a sign-in by autofill with a passkey made at sign-up, whose handle is not the user's _id (section 14, closing paragraph)"
+        },
+        {
+          "revision": 3,
+          "summary": "Records pass 40 (review 17 section 16, the spec author's rulings of 16 November 2026 on the security review of step 2, DEC-0001): the pick-and-button point is confirmed as triage, and an unnamed answer of the pending-row read is a fault (503) that keeps the cookie."
         }
       ]
     },
@@ -17477,8 +17521,8 @@
         {
           "id": "REQ-0195",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0195 r2 (records pass 39): the options route's rules, the hook's rules, the autocomplete token on the field whenever it exists and the first check's answer (review 17 section 15), and a sign-in by autofill with a passkey made at sign-up is one more check (section 14). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0195 r3 (records pass 40): the pick-and-button point is confirmed as triage with no revoke added, and an unnamed answer of the pending-row read is a fault answered 503 that keeps the cookie. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0134",
@@ -17675,8 +17719,8 @@
         {
           "id": "REQ-0176",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0176 r4 (records pass 39): gap 6 is now designed by review 18 (BRN-0107). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0176 r5 (records pass 40): the gap order now also names review 20's rotation of the second-factor key, REQ-0210 to REQ-0215 and IMP-0122. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0193",
@@ -17687,8 +17731,8 @@
         {
           "id": "REQ-0195",
           "relation": "derives_from",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0195 r2 (records pass 39): the options route's rules, the hook's rules, the autocomplete token on the field whenever it exists and the first check's answer (review 17 section 15), and a sign-in by autofill with a passkey made at sign-up is one more check (section 14). This item is changed in the same pass and was read against it."
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0195 r3 (records pass 40): the pick-and-button point is confirmed as triage with no revoke added, and an unnamed answer of the pending-row read is a fault answered 503 that keeps the cookie. This item's own text is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -17781,8 +17825,8 @@
         {
           "id": "REQ-0176",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0176 r4 (records pass 39, review 18): gap 6 is now designed by review 18: REQ-0200 to REQ-0209, order REQ-0209, tasks IMP-0119 to IMP-0121."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0176 r5 (records pass 40): the gap order now also names review 20's rotation of the second-factor key, REQ-0210 to REQ-0215 and IMP-0122. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0164",
@@ -17902,8 +17946,8 @@
         {
           "id": "REQ-0180",
           "relation": "derives_from",
-          "reviewed_revision": 6,
-          "review_note": "Read REQ-0180 r6 (records pass 39, review 16 section 18): the second step follows every first factor except a passkey, so a username sign-in reaches it as address plus password does."
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0180 r7 (records pass 40): POST /signin/second-factor/cancel answers 200 { done: true } with or without a pending step, and the verify route follows REQ-0211's opening and 503 rules. This item's own text is not affected; no change needed here."
         }
       ],
       "evidence": [],
@@ -18771,8 +18815,8 @@
         {
           "id": "REQ-0176",
           "relation": "derives_from",
-          "reviewed_revision": 4,
-          "review_note": "Read REQ-0176 r4 (records pass 39, review 18): gap 6 is the last of stage 1 and is now designed; its order is this item."
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0176 r5 (records pass 40): the gap order now also names review 20's rotation of the second-factor key, REQ-0210 to REQ-0215 and IMP-0122. This item's own text is not affected; no change needed here."
         },
         {
           "id": "REQ-0200",
@@ -18804,6 +18848,646 @@
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md section 11 and section 12's build order (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0210",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Rotating the second-factor key: EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, the operator's four steps, the advice after a leak and the guides' lines",
+      "description": "Review 20 sections 1 and 5 and section 10 (ruling 1, 90%; Q1 95%, Q6 90%, Q10 90%, Q11 90%), the spec author's rotation of EVO_AUTH_SECOND_FACTOR_KEY (BRN-0108). Why it is needed: replacing the key used to make every stored authenticator secret unreadable, so an authenticator code answered 503 and a backup code was refused until an admin removed the person's factor (docs/rotating-secrets.md), and a person without a passkey was locked out of sign-in. After a changed password pepper a person recovers alone with \"Forgot password?\"; here nobody can. An operator who suspects a leak had no good move, so two-step sign-in is not finished until the key can be replaced without that lock-out (REQ-0215). EVO_AUTH_SECRET and the pepper have no rotation either; that is logged and not changed (REQ-0214). The setting (section 1 as Q10 replaces it): EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS is optional and has its own ENV_VARIABLES entry, which is commented out in the env template; only the role auth reads it. It has the key's format rule: base64url text without padding that decodes to at least 32 bytes. fromEnv refuses it, by name and never by value, when it is malformed or equals EVO_AUTH_SECRET or EVO_AUTH_PASSWORD_PEPPER, as it refuses the key. When it equals the current key it is accepted and warned about: the operator sets the previous key first while the current key still holds the same value, and refusing that would make every request fail on Convex between the two env set calls. createAuth reads it only while secondFactor.enabled is on; resealSecondFactors (REQ-0212) reads both keys whatever the setting. Both evo-auth check (the local env file) and evo-auth-server check (the process environment and the database) warn while it is set, naming the variable and never a value; neither can count the rows still under the old key, which the reseal command does (ARC-0111). What an operator does (section 5, with step 4 and the closing paragraph as Q1 and Q6 replace them). The guide gives these steps in these words: (1) Set EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS to the current value. (2) Set EVO_AUTH_SECOND_FACTOR_KEY to a new value. Restart a host that builds createAuth once; restart all instances of a multi-instance server together. (3) Run the reseal until it reports 0 and 0. (4) Remove EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS: on Convex, from the deployment (npx convex env remove EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS) and from .env.local; on the standalone server, from its environment, then restart it. Then run evo-auth check, or evo-auth-server check. The proof is the reseal command reporting 0 and 0 before the removal; the checks only confirm the variable is gone from what they read. After a suspected leak, if the database may also have been copied, step 3 is followed by asking each two-step user to replace their authenticator and to make new backup codes. Whoever holds an old copy and the old key can open the secrets and search the backup codes offline. A replacement alone keeps the old backup codes. (Q1, the one security hole of the design attack: a replacement keeps the backup codes by review 16 section 15 point 1, so asking for new backup codes is a step of its own, and the guide says both and why.) The guides' lines (section 7 and Q11, checked by pnpm check:docs and pnpm check:snippets; the line numbers are those of main d64b85c4, and the builder finds each by its content): docs/rotating-secrets.md: the section \"Replacing EVO_AUTH_SECOND_FACTOR_KEY\" is rewritten with the four steps and the paragraph above, and its \"cannot be rotated\" text is replaced; until the task IMP-0122 is built the guide says the key cannot be rotated (REQ-0084). docs/security-model.md line 130, the line that says only sealed secrets and keyed hashes are stored: a backup code is stored as a seal of the SHA-256 of the code under the same key, not an HMAC under another key, and the line gains: \"the app-exported reseal action holds the key, as the HTTP actions do.\"; line 247, which says replacing the key makes every user set up again, points to the steps instead. docs/second-factor.md line 37 (the key seals every authenticator secret and every backup code, and the previous key), line 41 (the bold paragraph that replacing the key means everyone sets up again: replaced by the rotation and a link to the steps), line 101 (backup codes: only seals of the code's SHA-256 are stored, no longer keyed hashes) and line 194 (the one log line second_factor.key_unusable, and still no code, secret, sealed value or hash in any log line or event). docs/command-line.md line 59 (a key already in the env file is kept, never replaced by init; replacing it is by the steps, not by making everyone set up again), a new row for evo-auth-server second-factor reseal (REQ-0212) and, at line 208, the check row's warning while the previous key is set. Check: the guide's section has the four steps and the leak paragraph in the words above and no longer says the key cannot be rotated; docs/security-model.md, docs/second-factor.md and docs/command-line.md say what each line above says; EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS has an ENV_VARIABLES entry, commented out in the template; fromEnv refuses it malformed and equal to EVO_AUTH_SECRET or the pepper, by name and never by value, and accepts it equal to the current key; createAuth reads it only while secondFactor.enabled is on; evo-auth check and evo-auth-server check each warn while it is set and name the variable and never a value; pnpm check:docs and pnpm check:snippets pass.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0105",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0108 r1: the author's design of the rotation, the lead's acceptance and the rulings on the design attack."
+        },
+        {
+          "id": "REQ-0179",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0179 r4: the secondFactor settings and the key's own variable and format; this item adds the optional previous key and replaces the sentence that replacing the key means everyone sets up again."
+        },
+        {
+          "id": "REQ-0084",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0084 r4: the docs on rotating secrets; this item gives the second-factor key's section its steps."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md sections 1, 5 and 7 and section 10 (ruling 1, Q1, Q6, Q10 and Q11) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0211",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Routes with a value sealed under either key: everything opened first, 503 only for the value checked, a reseal on use, and a changed answer retried once",
+      "description": "Review 20 section 3 as section 10 replaces it, with Q2, Q5, Q7, Q8 and Q9 and ruling 3 (BRN-0108; the author's confidence 80% for section 3, 85% for ruling 3 and for Q2, Q7, Q8 and Q9, 90% for Q5). Opening always tries the current key and then the previous one; GCM's check says which key worked. Open everything first (Q7): every second-step and reverification route opens all of the row's values (the secret, the pending secret and each backup code) with the current key and then the previous one, before any comparison or storage call, so whether it answers 503 never depends on the code given. These routes are the sign-in second step (POST {basePath}/signin/second-factor/verify), confirming identity (POST {basePath}/second-factor/reverify) and the confirm route of set-up and replacement (POST {basePath}/second-factor/totp/confirm, with the pending cookie under secondFactor.required as well), which opens the secret it checks against. When it answers 503 (ruling 3 as Q5 and Q7 correct it): only when the value it checks against opens under neither key. That is the working secret for an authenticator code, any one of the row's backup codes for a backup code, and the secret waiting to be confirmed for a confirm. The answer is 503 unavailable, and the wrong-code refusal is no longer used for it. The route logs second_factor.key_unusable with the reason unavailable (the logger takes only an event name and a reason code, so the line has no user id; the reseal command's K line names the user ids), writes no audit event, and counts no attempt: a 503 never counts as one of the five wrong attempts or in any bucket (REQ-0184). A value of the row that opens under neither key while the value being checked does open does not change the answer: it only stops the reseal, and the command counts the row in K (REQ-0212). Backup codes: every code of the row is opened, and the SHA-256 of the normalised code given is compared against every one of them, so the work is the same whatever matches (a backup code is stored as a seal of that SHA-256, REQ-0182). A matching code is consumed through consumeBackupCode, which removes the matched entry as it does today. A code that matches none of the opened codes is a wrong code, counted as today. The reseal on use (section 3 and Q8): when everything opens and some values are under the previous key, the route builds a reseal. Its expected is the stored texts the route read (secretSealed, pendingSecretSealed and backupCodeHashes) and its next is every one of those values sealed under the current key. The route passes the reseal with the operation that accepts the step or consumes the code. Storage accepts the step on today's condition and writes next only if all three fields still equal expected; otherwise it drops the reseal silently, the step still passes, and the next use or the reseal command does it (ARC-0115). When one of the row's values opens under neither key, the step passes, the reseal is skipped and the row shows in K. A write between the route's read and its write (Q2): storage identifies a value by its exact sealed text, and the route only sends storage a stored value it has just read and matched the code against, so if that exact text is no longer stored, another write changed the row in between, and storage does not need to know which write it was. acceptTotpStep, consumeBackupCode and confirmSecondFactor then answer changed with nothing written, and completeSignInChallenge and reverifyWithSecondFactor pass changed back without counting an attempt or hitting a bucket. The route reads the row again, opens the values again, matches the code again and retries once; a second changed answers 503 unavailable and counts nothing. The retry is also right when the other write was not a reseal: a replacement confirmed in between makes the old authenticator's code fail the new match, so it counts as a wrong attempt; a backup code used in another tab is no longer in the list, so the code is wrong and counted. Set-up and replacement (Q9): set-up, replace and regenerate always seal under the current key. Confirming a first set-up begun before the key change, and confirming a replacement sealed under the previous key, both open the value with either key and write secretSealed under the current key. Unchanged: the passkey second step (it uses no sealed value), remove and admin remove. Check (section 7 and Q2, Q7, Q8): the open order is current, then previous, then neither; each route has its three cases (opens under the current key: as today; opens under the previous key: the code is checked as today and, on success, the row is resealed; opens under neither: 503, the log line and no attempt counted); a 503 depends only on the value checked against, so a backup code answers 503 when any of the row's codes opens under neither key and an authenticator code does not; the log line carries no value and no user id and no audit event is written; a reseal dropped because the three fields changed does not block the step; changed is answered without counting, the route retries once and a second changed answers 503; a replacement confirmed in between still refuses the old authenticator's code on the retry; each backup code is sealed separately and every one is compared whatever matches; a first set-up begun before the key change confirms under the current key (TST-0224, TST-0225).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0105",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0108 r1: the author's design, ruling 3 and the rulings Q2, Q5, Q7, Q8 and Q9."
+        },
+        {
+          "id": "REQ-0210",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0210 r1: the previous key and the operator's steps that this item's routes serve."
+        },
+        {
+          "id": "REQ-0180",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "Read REQ-0180 r7: the second step as a pending challenge; this item changes how its verify route opens and checks a value."
+        },
+        {
+          "id": "REQ-0181",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0181 r5: authenticator codes and the sealed secret; this item opens it under either key."
+        },
+        {
+          "id": "REQ-0182",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0182 r3: backup codes; this item compares the opened codes."
+        },
+        {
+          "id": "REQ-0184",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "Read REQ-0184 r4: second-step limits: a 503 counts in no bucket."
+        },
+        {
+          "id": "REQ-0186",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "Read REQ-0186 r5: confirming identity by an authenticator code or a backup code, the other route this item changes."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md section 3 as replaced and section 10 (ruling 3, Q2, Q5, Q7, Q8 and Q9) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0212",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The reseal: core's resealSecondFactors, the standalone server's second-factor reseal command and the Convex createSecondFactorReseal action, with their counts, exit code and refusal",
+      "description": "Review 20 section 4 as section 10 replaces it, with Q3 and Q6 (BRN-0108; the author's confidence 70% for section 4, 80% for Q3, 90% for Q6; what holds it down is that the Convex action's wiring has to follow the component's existing admin pattern, which the author had not confirmed, and that its time budget has not been measured). What it does: it pages through every secondFactors row, opens every value of a row, and when all of them open and some are under the previous key it seals them under the current key by compare-and-set, so no one has to do anything for it. It never has a laptop pull sealed values down and open them locally: the key lives where the auth endpoints run, and the reseal runs there. Core's entry point is resealSecondFactors(config, secrets, io, { after }), exported from core (ARC-0145). It works through pages from after (the cursor of the previous run's next, none for the first run). For each row it opens every value; when all of them open and some are under the previous key, it calls io.reseal and retries once when that answers changed. It returns { resealed, stillPrevious, neither, next }: resealed counts the rows it resealed, stillPrevious the rows still under the previous key after a lost race, neither lists the user ids of rows with a value that opens under neither key, and next is the cursor of the next page or null once the last page was read. io is { readPage(after), reseal(userId, kind, expected, next) }: readPage is a page read over secondFactors rows and reseal is the storage operation resealSecondFactor (ARC-0115). It reads both keys whatever secondFactor.enabled says, and refuses to run without the previous key, naming EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS. Standalone server: evo-auth-server second-factor reseal runs in-process, with the server's own environment and database, passes its storage operations as io, and loops until next is null. It prints three lines, \"Resealed: N\", \"Still under the previous key: M\" and \"Open under neither key: K\", and then the user ids counted in K. It exits non-zero while M or K is above 0. When K is above 0 it says those rows were sealed under a third, older key and must be removed with users second-factor remove (REQ-0185); it names user ids only. It refuses to run without the previous key, naming the variable. Convex: the app exports createSecondFactorReseal(component, options), from @evo-auth/convex, as an internal action, as it exports createEmailJob (ARC-0094), and runs it with npx convex run. A component cannot read the app's secrets and the guide promises that no component function or scheduled function sees one (docs/security-model.md), so the action, which runs inside the deployment where the key lives, holds the key as the HTTP actions do. It calls a new component query for each page and the reseal mutation; sealing happens only in the action, never in a mutation (Q3: a mutation is the wrong place to seal, and createAuth keeps its derived keys private, so a Convex function could not be built any other way). It works through pages until it finishes or nears its time budget and returns the same counts with next; the operator reruns it with next until that is null. The guide: step 3 of the operator's steps (REQ-0210) is this run, the guide shows the app's export and the npx convex run call, and the command-line page has a row for the standalone command. Check (section 7, Q3): the counts and the cursor of core's entry point over pages, including a row that opens under both keys and one under neither; the command's counts and exit codes for M = 0 and K = 0 (exit 0), M above 0 and K above 0, and its refusal without the previous key, naming the variable; the K line naming user ids only; the Convex action's counts and next paging, and its sealing happening only in the action; the example run until it reports 0 and 0 (TST-0227, TST-0228).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0105",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0108 r1: the author's design, section 4 as replaced, Q3 and Q6."
+        },
+        {
+          "id": "REQ-0210",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0210 r1: the previous key, the operator's steps and the leak advice that this reseal serves."
+        },
+        {
+          "id": "REQ-0185",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "Read REQ-0185 r3: recovery by an admin or the command line removing a second factor, which is what a row that opens under neither key needs."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md section 4 as replaced and section 10 (Q3 and Q6) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0213",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Rotation at every change of state: the window, a key removed too early, a reseal racing a use or a replacement, the setting turned off, and a row with one value that will not open",
+      "description": "Review 20 section 6 and section 10's three added states (BRN-0108; the author's confidence 80%). The state-change walk, each state with what happens (the rules are REQ-0210 to REQ-0212): During the window, with the previous key set: sign-in, reverification and backup codes work for every user; each successful step moves that user's row to the new key; new set-ups and regenerated codes go straight to the new key. The previous key removed too early: the remaining rows answer 503 and log second_factor.key_unusable, nothing is lost, and putting the previous key back restores them. A reseal running at the same moment as a backup code being used: the compare-and-set makes the reseal lose. The used code stays used, and the next pass reseals the row. A reseal running at the same moment as a replacement being confirmed: the reseal loses in the same way. The confirmed secret wins and is already under the current key. The second factor turned off: nothing reads the keys, and the reseal command still works if both keys are set. The pending sign-in challenge and its cookie: they hold no sealed second-factor value and use EVO_AUTH_SECRET's keys, so they are unaffected. Sessions and passkeys are unaffected. Added by section 10: a reseal that lands between a route's read and its write makes the operation answer changed, nothing is counted, and the route retries once against the new text; a second changed answers 503 (REQ-0211). A first set-up started before the key change is confirmed under the current key (Q9). One of a row's values opens under neither key while the value being checked does open: the step passes, the reseal is skipped and the row shows in K. Check: each state above is run in the unit and contract tests of TST-0224 to TST-0227 (the open order, the three-field condition, the retry, the dropped reseal, the setting off with both keys set); the browser case of TST-0228 runs the window, the removal after the reseal and a sign-in afterwards.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0105",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0108 r1: the author's design, section 6 and the three states section 10 adds."
+        },
+        {
+          "id": "REQ-0211",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0211 r1: the route rules this walk applies to every state."
+        },
+        {
+          "id": "REQ-0212",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0212 r1: the reseal this walk races against."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md section 6 and section 10 (the added states, Q2 and Q9) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0214",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "What rotating the second-factor key leaves out: a staged third slot for rolling restarts, automatic resealing at start-up, and rotating the pepper",
+      "description": "Review 20 section 8 (BRN-0108). Three things are out: (1) a staged third slot, a key between the previous one and the current one, for rolling restarts across server instances: restarting all instances together is documented instead (REQ-0210), and only a multi-instance standalone server meets this, where it is a brief 503, not data loss; (2) automatic resealing at start-up: the reseal command makes the work visible and gives a count (REQ-0212); (3) rotating the password pepper: its recovery is self-service (\"Forgot password?\"), so it is logged and not changed. Check: no setting, route or start-up step exists for any of them, and docs/rotating-secrets.md says that all instances of a multi-instance server are restarted together.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0105",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0108 r1: the author's design, section 8."
+        },
+        {
+          "id": "REQ-0210",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0210 r1: the rotation these three things are left out of."
+        },
+        {
+          "id": "REQ-0191",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0191 r2: what the second factor leaves out, the list this one sits beside."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md section 8 (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-0215",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "The order of the rotation: one task at security review, built beside username steps 2 and 3 once step 1 has merged, before 0.1.0 is published",
+      "description": "Review 20 ruling 4, section 9 as section 10 replaces it, and A and B (BRN-0108; overall confidence 78%; what holds it down is that the signature changes run through every second-step proof and the Convex validators, and that the Convex reseal action's time budget has not been measured). The rotation is one task, IMP-0122, at security review, covering sections 1 to 7 as corrected (REQ-0210 to REQ-0214). It is built as one because, built in halves, the halves would leave stored values in a form the second half then has to migrate, and nothing has been released yet (A, 80%). It lands before 0.1.0 is published: core is at 0.1.0 with no tags, so nothing has been released and no stored row needs a migration, and it changes how backup codes are stored (ruling 4, 85%). It depends on IMP-0119 (username step 1, which takes SQLite's schema to version 9; this task changes no table) and is built beside IMP-0120 and IMP-0121 (B, 85%). Point 7 of username step 2 sends the username flag through the second-step handoff, which this task also changes: that is a file overlap, not a dependency, and whichever merges second reruns the second-step tests on the merged result. Done criterion, to check when built: the browser spec of TST-0228 run in a VM in three engines with no failures, and the reseal run in the example until it reports 0 and 0. The checks are scoped and named in the task, never the whole workspace's tests, the whole browser suite or the full suite (DEC-0011). Check: IMP-0122 meets its done-when line.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0021",
+        "BRN-0022",
+        "BRN-0025",
+        "BRN-0026",
+        "BRN-0033",
+        "BRN-0034",
+        "BRN-0035",
+        "BRN-0038",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0055",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0078",
+        "BRN-0079",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0096",
+        "BRN-0097",
+        "BRN-0098",
+        "BRN-0099",
+        "BRN-0101",
+        "BRN-0103",
+        "BRN-0104",
+        "BRN-0105",
+        "BRN-0107",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0108",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read BRN-0108 r1: the author's design, ruling 4, section 9 and rulings A and B."
+        },
+        {
+          "id": "REQ-0210",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0210 r1: the setting, steps and guides this one task builds."
+        },
+        {
+          "id": "REQ-0211",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0211 r1: the route rules this one task builds."
+        },
+        {
+          "id": "REQ-0212",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0212 r1: the reseal this one task builds."
+        },
+        {
+          "id": "REQ-0192",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read REQ-0192 r2: the order of the second factor that this task follows."
+        },
+        {
+          "id": "REQ-0209",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Read REQ-0209 r1: the order of username sign-in, whose steps 2 and 3 are built beside this task."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md ruling 4, section 9 as replaced and section 10 (A and B) (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
         }
       ]
     }
