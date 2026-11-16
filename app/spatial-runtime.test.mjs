@@ -77,10 +77,16 @@ function whereBox(image, box, id = WHERE, kept) {
 }
 // A Gallery entry is drawn only where its home puts it: an order with no home places nothing (the signals showcase, UI
 // check of goal 15d).
+// A Gallery entry is one step below the Gallery and sits in its main host; a capsule inside an entry's panel (the
+// Alerts buttons, PR 738) sits in that panel's children host.
 test('every Gallery entry has its place in the Gallery', () => {
-  const entries = Object.entries(cas.capsules).filter(([id, c]) => id.startsWith('cas.pages.showcase.') && c.declaration.values?.['placement.order'] !== undefined)
-  expect(entries.map(([id]) => id)).toEqual(expect.arrayContaining(['cas.pages.showcase.where', 'cas.pages.showcase.signals']))
+  const placed = Object.entries(cas.capsules).filter(([id, c]) => id.startsWith('cas.pages.showcase.') && c.declaration.values?.['placement.order'] !== undefined)
+  const entries = placed.filter(([id]) => !id.slice('cas.pages.showcase.'.length).includes('.'))
+  expect(entries.map(([id]) => id)).toEqual(expect.arrayContaining(['cas.pages.showcase.where', 'cas.pages.showcase.signals', 'cas.pages.showcase.alerts']))
   for (const [id, c] of entries) expect(c.declaration.home, id).toEqual({ capsule: 'cas.pages.showcase', host: 'main' })
+  for (const [id, c] of placed.filter(entry => !entries.includes(entry))) {
+    expect(c.declaration.home, id).toEqual({ capsule: id.slice(0, id.lastIndexOf('.')), host: 'children' })
+  }
 })
 // BRN-0133: and its box as fractions of the window, rounded to two places, and where Kept between visits, the capsule it
 // names, sits against it.
