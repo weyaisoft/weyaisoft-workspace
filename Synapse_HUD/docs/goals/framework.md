@@ -3,9 +3,8 @@
 Build Synapse_HUD's framework (the core) until it is fully working and tested. Do nothing else in Synapse_HUD until it
 is done. The owner asked for this on 2026-11-14.
 
-Repo: `D:\Projects\Synapse_HUD`, local branch `main`. On GitHub it is the `Synapse_HUD/` folder of
-`weyaisoft/weyaisoft-workspace`. Push, pull requests, merges and pulls go only through `scripts/workspace_sync.py`
-(the workspace-sync skill), never plain git push.
+Repo: the `Synapse_HUD/` folder of `weyaisoft/weyaisoft-workspace`, cloned at `D:\Projects\weyaisoft-workspace`,
+branch `main`. Push, pull requests, merges and pulls are plain git and gh, as the synapse-hud-rules skill says.
 
 ## Read first, in this order
 
@@ -13,7 +12,7 @@ Repo: `D:\Projects\Synapse_HUD`, local branch `main`. On GitHub it is the `Synap
 2. Project memory: `C:/Users/owner/.fleet/python/Scripts/python.exe C:/Users/owner/.fleet/memory/memory.py context --task "build the framework"`.
 3. `PRD/README.md`, then the spec: `python scripts/spec.py render`.
 4. `docs/reference/synapse-overlay.md` and `docs/reference/synapse-overlay-features.md`.
-5. These skills, each before the work it covers: workflow, testing, debugging, prd-spec, workspace-sync, fleet-memory,
+5. These skills, each before the work it covers: workflow, testing, debugging, prd-spec, synapse-hud-rules, fleet-memory,
    fleet-vm, fleet-server, owner-agents, owner-machine, owner-testing, owner-ui, fleet-ui, frontend-design, impeccable,
    wwud. Name the skills each sub-agent needs in its brief and tell it to read them first.
 
@@ -90,8 +89,9 @@ for his yes and record it. Everything after this runs on its own.
   the HUD means adding a kind.
 - Visual work: render it with the framework's own render tool (asset sheets with IDs, bounds, problem highlights, and
   before and after). Inspect it and fix it before anything reaches the owner. Run Impeccable's detector on changed UI files.
-- Commit each finished unit on a feature branch. Send it, merge it (merge commit only) and land it with
-  `scripts/workspace_sync.py`. After each merge, clean up worktrees, branches, VMs and scratch.
+- Commit each finished unit on a feature branch (`hud/<what>`). Push it, open its pull request, merge it (merge commit
+  only) and pull main, as the synapse-hud-rules skill says. After each merge, clean up worktrees, branches, VMs and
+  scratch.
 - After each merge, record decisions, failed attempts and a hand-off in project memory.
 
 ## Done means (all must hold, shown with fresh evidence on the owner's PC, the instance he uses)
