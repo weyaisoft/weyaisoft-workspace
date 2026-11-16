@@ -1359,6 +1359,153 @@ console.log(JSON.stringify([first, second, third]));
 """)
         self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
 
+    def test_a_dock_with_nothing_changed_is_not_built_again_or_sent(self):
+        """the owner: the HUD redrew every shown dock on any change; on his store Control and Programs each took about
+        100 ms to build, one after another, and every page rebuilt its whole drawing. As Synapse_Overlay sends only
+        the key that changed (docs/reference/overlay-buttons/update-path.md), a program starting changes Programs
+        alone: Control is neither built again nor handed anything, and Programs' page is sent only the parts that
+        changed, against the model it holds."""
+        import json
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [500, 300, 386, 120])
+        windows = {d: host_module.Window(host, d) for d in ("hud.control", "hud.programs")}
+        for w in windows.values():
+            self.addCleanup(w.close)
+
+        def sync():
+            now = host.current_view()
+            return {d: w.draw(host.model_for(w, now)) for d, w in windows.items()}
+
+        self.assertEqual(sync(), {"hud.control": True, "hud.programs": True})
+        self.assertEqual({d: set(json.loads(w.payload(w.model, w.seq))) for d, w in windows.items()},
+                         {"hud.control": {"full"}, "hud.programs": {"full"}})  # The page holds nothing yet.
+        built = dict(host.models.built)
+        self.assertEqual(sync(), {"hud.control": False, "hud.programs": False})  # Nothing changed: nothing built.
+        host.program_states = {"hud.programs.t3code": "open"}
+        self.assertEqual(sync(), {"hud.control": False, "hud.programs": True})
+        self.assertEqual(host.models.built, {**built, "hud.programs": built["hud.programs"] + 1})
+        programs = windows["hud.programs"]
+        sent = json.loads(programs.payload(programs.model, programs.seq))
+        self.assertEqual((sent["base"], sent["del"]), (1, []))
+        self.assertEqual(sorted(tuple(k) for k, _ in sent["set"]),  # Its state, its open menu and that menu's icons.
+                         [("assets", "icon.open"), ("assets", "icon.sync"), ("menus", "hud.programs.t3code"),
+                          ("view", "states")])
+
+    def test_each_dock_drawn_for_a_press_logs_press_to_drawn(self):
+        """So speed can be read on the owner's PC: each dock drawn again for his press logs how long from his raw press
+        to its page having drawn, once; a page's own drawing straight after a press on it (a right-click menu) says
+        the page's own figure."""
+        from synapse_hud.host import host as host_module
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        window = host_module.Window(host, "hud.control")
+        self.addCleanup(window.close)
+        window.hwnd = 1
+        window.draw(host.model_for(window))  # Drawn before his click: not timed.
+        self._click(host, now, 105.0, window)  # His press at 105.0, its click at 105.2.
+        host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
+        window.draw(host.model_for(window))  # Edit mode on: drawn again for his click.
+        window.hwnd = 0  # No window to place: only the drawn message's own work.
+        drawn = {"type": "drawn", "x": 0, "y": 0, "width": 1, "height": 1, "dock_width": 1, "dock_height": 1}
+        now[0] = 105.25
+        host.on_message(window, {**drawn, "seq": window.seq})
+        host.on_message(window, {**drawn, "seq": window.seq})  # Drawn again: logged once.
+        host.on_message(window, {**drawn, "seq": window.seq, "local_ms": 12})
+        self.assertEqual([line for line in logged if " drawn " in line],
+                         ["hud.control: drawn 250 ms after the owner's press on hud.control",
+                          "hud.control: drawn 12 ms after its own press (the page's own drawing)"])
+
+    def test_the_page_keeps_every_element_that_did_not_change(self):
+        """Every redraw replaced the page's whole drawing (container.replaceChildren), where Synapse_Overlay changes
+        only the key a change is for. draw.js lays the new drawing over the one shown: unchanged elements stay the
+        same elements (so scroll, focus and hover stay), a key that moved is moved, a changed attribute or text is
+        changed in place, a new key comes in, a gone one goes, the field typed in keeps what it holds while another
+        field takes the drawing's value, and an image showing another address is put in afresh. Inline style goes
+        through the element's style object: set as an attribute in the VM, WebView2 kept the old declaration and the
+        Settings window drew 1100 px wide in an 853 px frame (the stand-in keeps style apart from attributes, so)."""
+        import json
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "draw.js"
+        script = r"""
+class N {
+  constructor(type, name) { Object.assign(this, {nodeType: type, nodeName: name, childNodes: [], parentNode: null,
+    attrs: new Map(), nodeValue: null, value: "", checked: false, style: {cssText: ""}}); }
+  get attributes() { return [...this.attrs].map(([name, value]) => ({name, value})); }
+  getAttribute(n) { return this.attrs.has(n) ? this.attrs.get(n) : null; }
+  setAttribute(n, v) { this.attrs.set(n, String(v)); }
+  removeAttribute(n) { this.attrs.delete(n); }
+  hasAttribute(n) { return this.attrs.has(n); }
+  get firstChild() { return this.childNodes[0] || null; }
+  get nextSibling() { const p = this.parentNode; return p ? p.childNodes[p.childNodes.indexOf(this) + 1] || null : null; }
+  insertBefore(n, ref) {
+    if (n.parentNode) n.parentNode.removeChild(n);
+    this.childNodes.splice(ref ? this.childNodes.indexOf(ref) : this.childNodes.length, 0, n); n.parentNode = this;
+    return n;
+  }
+  appendChild(n) { return this.insertBefore(n, null); }
+  removeChild(n) { this.childNodes.splice(this.childNodes.indexOf(n), 1); n.parentNode = null; return n; }
+}
+const T = (t) => { const n = new N(3, "#text"); n.nodeValue = t; return n; };
+const E = (name, attrs, kids, value) => {
+  const e = new N(1, name);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (k === "style") e.style.cssText = v; else e.setAttribute(k, v); });
+  (kids || []).forEach((k) => e.appendChild(typeof k === "string" ? T(k) : k));
+  if (value !== undefined) e.value = value;
+  return e;
+};
+globalThis.window = {}; globalThis.document = {};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const key = (id, state, label) => E("BUTTON", {class: "key", "data-node": id, "data-state": state}, [label]);
+const draw = (a, b, c, field, other, src) => E("SECTION", {class: "dock", "data-node": "dock", style: "width: " + (c ? 829 : 1100) + "px;"}, [
+  E("DIV", {class: "row"}, [a, b, c].filter(Boolean)),
+  E("INPUT", {"data-fid": "find"}, [], field), E("INPUT", {"data-fid": "name"}, [], other), E("IMG", {src: src})]);
+const host = E("DIV", {id: "hud"});
+window.SynapseDraw.morph(host, [draw(key("a", "idle", "A"), key("b", "idle", "B"), null, "", "", "x.png")]);
+const was = host.firstChild, row = was.firstChild, [a, b] = row.childNodes, [find, name, img] = was.childNodes.slice(1);
+find.value = "typ"; name.value = "old";  // the owner types in find; name holds what it was drawn with.
+window.SynapseDraw.morph(host, [draw(key("c", "idle", "C"), key("a", "open", "A2"), key("b", "idle", "B"),
+                                     "server", "new", "y.png")], find);
+const now = host.firstChild, kids = now.firstChild.childNodes;
+console.log(JSON.stringify({
+  dock: now === was, width: now.style.cssText, row: now.firstChild === row, order: kids.map((k) => k.getAttribute("data-node")),
+  a: kids[1] === a, b: kids[2] === b, aState: a.getAttribute("data-state"), aText: a.firstChild.nodeValue,
+  find: [now.childNodes[1] === find, find.value], name: [now.childNodes[2] === name, name.value],
+  img: [now.childNodes[3] === img, now.childNodes[3].getAttribute("src")]}));
+window.SynapseDraw.morph(host, [draw(key("a", "open", "A2"), null, null, "", "", "y.png")]);
+console.log(JSON.stringify({gone: host.firstChild.firstChild.childNodes.map((k) => k.getAttribute("data-node")),
+                            kept: host.firstChild.firstChild.firstChild === a}));
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        first, last = (json.loads(line) for line in out.stdout.strip().splitlines()[-2:])
+        self.assertEqual(first, {"dock": True, "width": "width: 829px;", "row": True, "order": ["c", "a", "b"], "a": True, "b": True,
+                                 "aState": "open", "aText": "A2", "find": [True, "typ"], "name": [True, "new"],
+                                 "img": [False, "y.png"]})
+        self.assertEqual(last, {"gone": ["a"], "kept": True})
+
+    def test_a_page_sent_a_change_applies_it_to_the_model_it_holds_or_asks_for_it_whole(self):
+        """The host sends a change as the parts of the model that differ (host.py payload); the page lays them over
+        the model it holds and draws that. A change made against a model the page does not hold (it loaded afresh)
+        is not drawn: the page asks for the model whole."""
+        out = self._page("""
+const base = {root: "d", nodes: {d: {kind: "dock"}, k: {kind: "button"}}, view: {edit: false, states: {}},
+              styles: {}, menus: {}};
+window.synapseHud.draw({full: base}, 5);
+window.synapseHud.draw({base: 5, set: [[["view", "states"], {k: "open"}], [["nodes", "k2"], {kind: "button"}]],
+                        del: [["nodes", "k"]]}, 6);
+const after = draws[draws.length - 1];
+const n = draws.length;
+window.synapseHud.draw({base: 4, set: [[["view", "edit"], true]], del: []}, 7);
+console.log(JSON.stringify([after.states, after.edit, draws.length === n, posts.filter((p) => p.type === "resync").length]));
+""")
+        self.assertEqual(out, [{"k": "open"}, False, True, 1])
+
     def test_a_tooltip_goes_when_the_keys_drawn_change_under_a_still_pointer(self):
         """Lane 1's bell VM run, 16 November 2026: after Show everything the tooltip read Hide everything while the
         pointer rested on the bell, since the keys moved under a pointer that had not. As the overlay's Windows

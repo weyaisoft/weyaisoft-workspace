@@ -200,6 +200,19 @@ def real_release(events, number, rect, now, at, scale):
     return (after[0][0],) if after and after[0][1] == "up" and _real(after[0], rect, now, at, scale) else None
 
 
+def parts(model):
+    """A model as {part: JSON text}: each top-level value, and each entry of a top-level object on its own (a node, a
+    menu, an asset, a view part), so a change is sent as the parts that changed (Window.payload)."""
+    out = {}
+    for k, v in model.items():
+        if isinstance(v, dict) and v:
+            for sub, w in v.items():
+                out[(k, sub)] = json.dumps(w, ensure_ascii=False, separators=(",", ":"))
+        else:
+            out[(k,)] = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    return out
+
+
 class Turn:
     """A window's page messages handled in the order the page sent them (pywebview runs each on a thread of its own,
     so a later one can overtake): order is the number the host gave the message on the window's UI thread as it came
@@ -247,6 +260,9 @@ class Window:
         self.want = False
         self.sent = None  # The model JSON last handed to the page.
         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
+        self.paged = None  # What the page holds: (seq, parts()) as last sent; None until it has a model.
+        self.cause = None  # (cause, seq): the first model handed after the host's last cause (a press), until drawn.
+        self.cause_done = None  # The last cause whose drawing was logged for this dock.
         self.model = None  # The model last handed to the page.
         self.changed = None  # What that model changed from the one before (note_drawn).
         self.draws, self.redraw_logged = [], -REDRAW_LOG_S  # The page's recent draws (monotonic s, seq) and last log.
@@ -294,11 +310,29 @@ class Window:
                 if self.closed or not self.ready.wait(60):
                     continue
                 if job[0] == "draw":
-                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({job[1]}, {job[2]})")
+                    self.pw.run_js(f"window.synapseHud && window.synapseHud.draw({self.payload(job[1], job[2])}, "
+                                   f"{job[2]})")
                 elif job[0] == "js":
                     self.pw.run_js(job[1])
             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
+                with self.lock:
+                    self.paged = None  # Not known to have reached the page: the next model goes whole.
                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
+
+    def payload(self, model, seq):
+        """What the page is sent for model, as Synapse_Overlay sends a part only what changed (a key's state, the part
+        it opens): the model whole while the page holds none, else only the parts that differ from what it holds
+        (parts()) and the parts gone, with the seq of the model they change. The page draws it and changes only the
+        elements that differ (draw.js morph)."""
+        now = parts(model)
+        with self.lock:
+            paged, self.paged = self.paged, (seq, now)
+        if paged is None:
+            return json.dumps({"full": model}, ensure_ascii=False, separators=(",", ":"))
+        base, was = paged
+        put = ",".join(f"[{json.dumps(list(k), ensure_ascii=False)},{t}]" for k, t in now.items() if was.get(k) != t)
+        gone = json.dumps([list(k) for k in was if k not in now], ensure_ascii=False, separators=(",", ":"))
+        return f'{{"base":{base},"set":[{put}],"del":{gone}}}'
 
     def note_drawn(self, seq, now=time.monotonic):
         """The page drew. A dock drawn more than REDRAW_MANY times in REDRAW_S is logged (at most once per REDRAW_LOG_S):
@@ -327,8 +361,28 @@ class Window:
             self.sent, self.model = text, model
             self.seq += 1
             seq = self.seq
-        self.jobs.put(("draw", text, seq))
+            cause = getattr(self.host, "cause", None)
+            if cause is not None and cause != self.cause_done and (self.cause is None or self.cause[0] != cause):
+                self.cause = (cause, seq)  # The first model that cause brought (press_drawn logs it).
+        self.jobs.put(("draw", model, seq))
         return True
+
+    def press_drawn(self, drawn, now):
+        """The page drew. If it drew the first model handed after the host's last cause (the owner's press, a program
+        starting), how long from that cause to drawn is logged, once per dock; a page's own drawing straight after
+        its own press (a right-click menu, a confirm line) is logged from the page's own figure (local_ms)."""
+        seq, local = drawn.get("seq"), drawn.get("local_ms")
+        with self.lock:
+            pending = self.cause
+            if pending is not None and isinstance(seq, int) and not isinstance(seq, bool) and seq >= pending[1]:
+                self.cause, self.cause_done = None, pending[0]
+            else:
+                pending = None
+        if pending is not None:
+            _n, at, what = pending[0]
+            self.host.log(f"{self.node_id}: drawn {round((now - at) * 1000)} ms after {what}")
+        elif isinstance(local, (int, float)) and not isinstance(local, bool):
+            self.host.log(f"{self.node_id}: drawn {round(local)} ms after its own press (the page's own drawing)")
 
     # The window.
 
@@ -492,6 +546,11 @@ class Host:
         self.clicks_on = None
         self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
         self.view = behaviours.view
+        self.models = drawing.Models(store)  # Each dock's model, built again only when what it is built from changed.
+        self.epoch = 0  # Counts changes the models read that are not in the store (a secret saved in Settings).
+        self.cause = None  # (n, when, what): the owner's last press, or a program scan's change; each dock drawn for it
+        self.causes, self.cause_open = 0, False  # logs how long that took (Window.press_drawn).
+        self.dock_ids = {}  # dock id -> (store generation, the ids of the nodes in it)
         self.tree = Tree(store)
         self.registry = Registry(store)
         self.notices = {}  # dock id -> the settings window's last refused change, shown until the next change or open
@@ -676,6 +735,10 @@ class Host:
                 states = {**before, **change}
             changed, self.program_states = states != before, states
         if changed:
+            moved = [b for b, st in states.items() if st != before.get(b)]
+            if before:  # Not the first look, at start.
+                self.note_cause(self.clock(), "the program scan found " + ", ".join(f"{b} {states[b]}" for b in moved),
+                                done=True)
             # Only the docks holding a button whose state changed are drawn again (a dock draws only its own buttons'
             # states), as Synapse_Overlay changes only that key (docks.py:932): the others are not rebuilt first.
             docks = set()
@@ -755,6 +818,18 @@ class Host:
         window.press = got[0] if got else None
         window.mark = got[0][7] if got else self.clicks.ticks()
 
+    def note_cause(self, at, what, done=False):
+        """the owner's click (timed from his raw press) or a program scan's change at `at` (the host clock): each dock
+        drawn again for it logs how long that took (Window.press_drawn), so speed can be read on the owner's PC. It is the
+        cause of the models handed while what it runs runs and in the first sync after (done_cause), never later."""
+        with self.lock:
+            self.causes += 1
+            self.cause, self.cause_open = (self.causes, at, what), not done
+
+    def done_cause(self):
+        with self.lock:
+            self.cause_open = False
+
     def by_owner(self, window, message, armed_at=float("-inf"), press=False):
         """Whether the page's message came from the owner's own mouse click on this window: the real press bound to its
         mouse-down (bind_press), pressed no earlier than armed_at, and the real release right after it where the page
@@ -768,8 +843,13 @@ class Host:
         if press:
             return not any(e[0] > bound[0] and e[1] == "up" for e in self.clicks.seen())
         rect, scale = win32.rect(window.hwnd), win32.scale(window.hwnd)
-        return bool(self.clicks.take(lambda events: real_release(events, bound[0], rect, self.clock(), at, scale),
-                                     CATCH_UP_S))
+        began, there = self.clock(), real_release(self.clicks.seen(), bound[0], rect, self.clock(), at, scale)
+        got = bool(self.clicks.take(lambda events: real_release(events, bound[0], rect, self.clock(), at, scale),
+                                    CATCH_UP_S))
+        if not there:  # Its raw input came after the page's message, so the click waited for it (CATCH_UP_S).
+            self.log(f"{window.node_id}: the click waited {round((self.clock() - began) * 1000)} ms for its raw input"
+                     + ("" if got else ", and none came"))
+        return got
 
     def _prepare(self, browser):
         window = self.by_title.get(browser.pywebview_window.title)
@@ -1053,11 +1133,32 @@ class Host:
         except (NotFound, StoreError):
             return False
 
-    def model_for(self, window):
+    def ids_in(self, dock_id):
+        """The ids of the nodes in a dock, read again only after the store changed."""
+        generation = self.store.generation
+        got = self.dock_ids.get(dock_id)
+        if got is None or got[0] != generation:
+            try:
+                got = (generation, {n["id"] for n in self.tree.subtree(dock_id)})
+            except (NotFound, StoreError):
+                got = (generation, set())
+            self.dock_ids[dock_id] = got
+        return got[1]
+
+    def model_for(self, window, now=None):
+        """The dock's model from the view now (now: current_view(), made once per sync for every dock). The view's
+        per-node parts are cut to the dock's own nodes, so a change to another dock's key changes nothing here: the
+        dock is not built again (drawing.Models) nor sent anything."""
         if window.ask:
             pending = self.permissions.pending().get(self.ask_shown) if self.ask_shown else None
             return self.ask_model(self.ask_shown, pending, window) if pending else window.model
-        view = self.current_view()
+        view = dict(self.current_view() if now is None else now)
+        ids = self.ids_in(window.node_id)
+        for part in ("states", "values", "force"):
+            if isinstance(view.get(part), dict):
+                view[part] = {k: v for k, v in view[part].items() if k in ids}
+        if view.get("chime") and view["chime"]["node"] not in ids:
+            del view["chime"]  # Only the bell's own window plays it.
         omit = self.hidden_keys(window.node_id)
         if omit:
             view["omit"] = omit
@@ -1079,9 +1180,9 @@ class Host:
             focus = self.view.focus_of(window.node_id)
             if focus:
                 view["focus"] = focus  # The group settings_open asked for, shown once (cog.open_at).
-        model = drawing.model(self.store, window.node_id, view)
+        model = self.models.model(window.node_id, view, self.epoch)
         if model["view"].get("chime") and model["view"]["chime"]["node"] not in model["nodes"]:
-            del model["view"]["chime"]  # Only the bell's own window plays it (not one Hide everything left it out of).
+            model["view"] = {k: v for k, v in model["view"].items() if k != "chime"}  # Hide everything left it out.
         return model
 
     def leave_ms(self):
@@ -1238,6 +1339,8 @@ class Host:
     def sync(self, only=None):
         """Windows for the docks wanted now; each drawn from its records and the view (only: just these docks drawn
         again, the rest as they are: Dirty.set(docks))."""
+        with self.lock:
+            closing = None if self.cause_open else self.cause  # This sync draws what it did; later ones are not its.
         self.sync_opened()
         self.update_bell()
         wanted = self.wanted()
@@ -1258,6 +1361,7 @@ class Host:
             except (NotFound, StoreError):
                 pass
             self.notices.pop(list_id, None)  # Its panel shut (or the list went): it starts with no refusal line.
+        now = self.current_view()  # Once for every dock; each takes its own nodes' parts (model_for).
         for dock_id, window in windows:
             was, window.want = window.want, dock_id in wanted
             window.set_click_through(self.wants_click_through(window))
@@ -1269,8 +1373,9 @@ class Host:
                     for n in self.store.nodes("attention_list"):  # And the attention panel opens on its list
                         if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared).
                             self.attn_ui[n["id"]] = {"selected": None, "notice": None}
+                            now = self.current_view()  # Its list as it opens, not the item chosen before it shut.
                 if only is None or not was or dock_id in only:
-                    self.present(window, self.model_for(window))
+                    self.present(window, self.model_for(window, now))
             elif window.visible and window.hwnd:
                 if self._opened_dock(dock_id) and window.leaving is None:
                     ms = self.leave_ms()
@@ -1288,6 +1393,10 @@ class Host:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
                 self.raise_(window)  # An agent's raise (a show or open of the dock).
+        if closing is not None:
+            with self.lock:
+                if self.cause is closing:
+                    self.cause = None
 
     def _opened_dock(self, dock_id):
         try:
@@ -1437,7 +1546,7 @@ class Host:
         try:
             if kind == "ready":
                 with window.lock:
-                    window.sent = None
+                    window.sent = window.paged = None  # A page loaded afresh holds no model.
                 window.ready.set()
                 self.dirty.set()
             elif kind == "drawn":
@@ -1445,11 +1554,16 @@ class Host:
                                                                         "dock_width", "dock_height")):
                     window.drawn = message
                     window.note_drawn(message.get("seq"))
+                    window.press_drawn(message, self.clock())
                     self.fit(window, message)
                     if window.ask:
                         self.ask_seen(window, message)
                     else:
                         self.attention_seen(window, message)
+            elif kind == "resync":  # The page did not hold the model a change was made against: sent whole.
+                with window.lock:
+                    window.sent = window.paged = None
+                self.dirty.set()
             elif kind == "chimed":  # The page played the bell's chime (or could not: its audio was not allowed).
                 self.log(f"{window.node_id}: chime {message.get('n')} played {message.get('ok') is True}")
             elif kind == "down":
@@ -1468,8 +1582,11 @@ class Host:
                 if kind == "press":
                     self.answer(window, message, turn.late)
             elif kind in CLICKS:
+                pressed = window.press[2] if window.press else None  # When Raw Input saw the press.
                 real = not turn.late and self.by_owner(window, message, press=kind == "drag")
                 turn.done()  # Matched or not: what it runs need not hold up the page's next message.
+                if real and pressed is not None:
+                    self.note_cause(pressed, f"the owner's {kind} on {window.node_id}")
                 if not real:
                     self.log(f"{window.node_id}: {kind} ignored: not the owner's own mouse click on this dock")
                 elif kind == "press":
@@ -1505,6 +1622,8 @@ class Host:
                     self.layout_act(window, message)
                 elif message.get("what") in ("move", "resize"):
                     threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
+                if real:
+                    self.done_cause()
         except Exception:  # noqa: BLE001 - logged; the page carries on.
             self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
 
@@ -1756,6 +1875,7 @@ class Host:
             self.dirty.set()
             return
         self.notices.pop(window.node_id, None)
+        self.epoch += 1  # A secret is saved outside the store, and the models read whether one is set.
         self.log(f"{window.node_id}: {target} {change.get('op')}: saved")
         self.dirty.set()
 

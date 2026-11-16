@@ -1,24 +1,25 @@
 """Finding screens, ported from Synapse_Overlay's screens/discovery.py: every Android device adb can reach, without
 the owner naming it.
 
-step(), called about once a second, runs what is due:
-- every 3 s, `adb devices -l`: each device that has allowed this PC is grouped by its own serial (ro.serialno), so a
-  phone on USB and Wi-Fi is one screen. Each transport's android_id is read with its serial (a read that gives nothing
-  is tried again next pass). The screen's android_id is kept (ids: the screens service's known list) from its first
-  sight, a USB transport's first; a network transport giving the serial with another android_id is another device
-  claiming it, and is refused (said once), even while the screen is away. A USB transport with another android_id
-  replaces the kept one (the owner plugged it in: a phone reset since, say). tunnel(serial), called by the screens
-  service for a screen that shows something, gives each of its transports `adb reverse` for the service's port, so its
-  pages reach only this PC's loopback; a screen that has shown nothing gets no tunnel. A new screen's kind (features,
-  then smallest width), name (device_name, or the Bluetooth name when device_name is only the model code), cameras
-  (back and front, from its features) and whether it has a touch screen are read once. A device listed as
+step(), called about once a second, runs what is due (every interval below is the screen list's screens_timing, read
+at each step; the shipped values are given):
+- every 3 s (devices_s), `adb devices -l`: each device that has allowed this PC is grouped by its own serial
+  (ro.serialno), so a phone on USB and Wi-Fi is one screen. Each transport's android_id is read with its serial (a read
+  that gives nothing is tried again next pass). The screen's android_id is kept (ids: the screens service's known list)
+  from its first sight, a USB transport's first; a network transport giving the serial with another android_id is
+  another device claiming it, and is refused (said once), even while the screen is away. A USB transport with another
+  android_id replaces the kept one (the owner plugged it in: a phone reset since, say). tunnel(serial), called by the
+  screens service for a screen that shows something, gives each of its transports `adb reverse` for the service's port,
+  so its pages reach only this PC's loopback; a screen that has shown nothing gets no tunnel. A new screen's kind
+  (features, then smallest width), name (device_name, or the Bluetooth name when device_name is only the model code),
+  cameras (back and front, from its features) and whether it has a touch screen are read once. A device listed as
   unauthorized is waiting, with the time it was first seen.
-- every 5 s, wireless debugging: services adb has seen announced (adb mdns services) are connected, and a wireless
-  transport offline on two passes in a row is disconnected (the phone's port changed, or it left).
-- a waiting device is asked again 60 s after it was last asked (a network one: disconnect, then connect; a USB one:
-  reconnect), until it allows this PC or goes away.
-- every 60 s, this PC's own /24 is checked for adb on port 5555; a range that is not private is refused and nothing is
-  checked. A host that answers but does not connect is not asked again for CONNECT_BACKOFF_S.
+- every 5 s (wireless_s), wireless debugging: services adb has seen announced (adb mdns services) are connected, and a
+  wireless transport offline on two passes in a row is disconnected (the phone's port changed, or it left).
+- a waiting device is asked again 60 s (ask_again_s) after it was last asked (a network one: disconnect, then connect;
+  a USB one: reconnect), until it allows this PC or goes away.
+- every 60 s (slow_s), this PC's own /24 is checked for adb on port 5555; a range that is not private is refused and
+  nothing is checked. A host that answers but does not connect is not asked again for 600 s (connect_backoff_s).
 shutdown() removes the reverse tunnels it made. Every adb call goes through adb.Adb (hidden).
 """
 from __future__ import annotations
@@ -30,8 +31,6 @@ import time
 
 from . import adb as adbm
 
-DEVICES_S, WIRELESS_S, SLOW_S, ASK_AGAIN_S = 3, 5, 60, 60
-CONNECT_BACKOFF_S = 600  # A network host on 5555 that did not connect is left alone this long.
 NAME = re.compile(r"[\x00-\x1f\x7f]")
 SERIAL = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
@@ -60,11 +59,12 @@ class KeptIds:
 class Discovery:
     """adb: an adb.Adb (or stand-in). port: the tool server's loopback port. clock: seconds. local_ips and probe: the
     network check's address finder and port test (stand-ins in tests). ids: where each screen's android_id is kept
-    (get(serial), set(serial, android_id)); KeptIds when None."""
+    (get(serial), set(serial, android_id)); KeptIds when None. timing() -> screens_timing as the screen list has it."""
 
     def __init__(self, adb, port, clock=time.time, local_ips=adbm.own_ips, probe=adbm.port_open, emit=print,
-                 ids=None):
+                 ids=None, *, timing):
         self.adb, self.port, self.clock, self.local_ips, self.probe, self.emit = adb, port, clock, local_ips, probe, emit
+        self.timing = timing
         self.kept = ids or KeptIds()
         self.devices = {}  # serial -> {serial, transport, transports, model, kind, name, cameras, touch}
         self.waiting = {}  # transport -> {transport, since, asked}
@@ -80,15 +80,15 @@ class Discovery:
 
     def step(self):
         """Run what is due. Returns True when the screens or waiting devices changed."""
-        now, changed = self.clock(), False
+        now, changed, t = self.clock(), False, self.timing()
         if now >= self.due["devices"]:
-            self.due["devices"] = now + DEVICES_S
+            self.due["devices"] = now + t["devices_s"]
             changed = self.devices_pass()
         if now >= self.due["wireless"]:
-            self.due["wireless"] = now + WIRELESS_S
+            self.due["wireless"] = now + t["wireless_s"]
             self.wireless_pass()
         if now >= self.due["slow"]:
-            self.due["slow"] = now + SLOW_S
+            self.due["slow"] = now + t["slow_s"]
             self.scan()
         return changed
 
@@ -173,8 +173,9 @@ class Discovery:
                 self.tunnelled.add(transport)
 
     def _ask_again(self, now):
+        wait = self.timing()["ask_again_s"]
         for transport, w in self.waiting.items():  # A TV that was asleep, say, shows the prompt now.
-            if now - w["asked"] < ASK_AGAIN_S:
+            if now - w["asked"] < wait:
                 continue
             if adbm.wireless(transport):
                 self.adb("disconnect", transport)
@@ -239,7 +240,7 @@ class Discovery:
             if "connected to" in self.adb("connect", hostport, timeout=12):  # Also "already connected to".
                 self.backoff.pop(hostport, None)
             else:  # Not adb, or adb that would not connect: not waited on again for a while.
-                self.backoff[hostport] = self.clock() + CONNECT_BACKOFF_S
+                self.backoff[hostport] = self.clock() + self.timing()["connect_backoff_s"]
         return hosts
 
     def shutdown(self):

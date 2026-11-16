@@ -247,6 +247,7 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
         self.listeners = []  # Called with no arguments after each committed write (the window host redraws).
+        self.generation = 0  # Counts committed writes: a model built at one generation holds while it is unchanged.
         try:
             self.db.execute("PRAGMA journal_mode=WAL")
             self.db.execute("PRAGMA foreign_keys=ON")
@@ -286,6 +287,7 @@ class Store:
             except sqlite3.IntegrityError as exc:  # A deferred foreign key: a parent that is missing or still held.
                 self.db.execute("ROLLBACK")
                 raise StoreError(f"refused: {exc}") from exc
+            self.generation += 1
             for listener in list(self.listeners):
                 listener()
 

@@ -3,12 +3,13 @@ Cameras menu of its control.py (_cameras, _camera_lines, _camera_act): the camer
 the Cameras panel's lines.
 
 The list (the cameras setting on the camera list node, kind camera_list, as the overlay's cameras setting; written only
-by this module): every FIND_S seconds the finders (finders.py) list this PC's USB cameras and each phone's or tablet's
-back and front cameras as the screens' adb discovery read them (core/screens), then each linked host's cameras as the
-linked hosts' worker last read them (core/linked.py: "PS3 Eye on linux-host"), read through that host's SSH tunnel. A camera already listed
-keeps its name and its place and is marked here now; one not found is kept, marked gone; a new one is added named
-after its device and position, told apart from a name in use by a number. At CAMERAS_MAX rows gone ones are dropped
-first, oldest first; more cameras than that are not listed. The setting is written only when it changes.
+by this module): every find_s seconds (its camera_timing) the finders (finders.py) list this PC's USB cameras and each
+phone's or tablet's back and front cameras as the screens' adb discovery read them (core/screens), then each linked
+host's cameras as the linked hosts' worker last read them (core/linked.py: "PS3 Eye on linux-host"), read through that
+host's SSH tunnel. A camera already listed keeps its name and its place and is marked here now; one not found is kept,
+marked gone; a new one is added named after its device and position (the camera list's names: "{device} back"), told
+apart from a name in use by a number. At CAMERAS_MAX rows gone ones are dropped first, oldest first; more cameras than
+that are not listed. The setting is written only when it changes.
 
 The pick (the camera_pick setting, "auto" or a camera id; only the Cameras panel's Automatic and Show on your screens
 set it, no tool does): the owner's camera while it is here; else a phone's back camera, one on the cable first, then a
@@ -54,9 +55,7 @@ from .readers import ReaderError, WebcamReader
 CAMERAS_MAX = 8  # The cameras setting's maxItems.
 NAME_MOST = 60  # The row's name maxLength: a device's name (at most 40), its position and a number fit whole.
 OLD_NAME_MOST = 24  # What names were cut to before: a name cut so from its device's name is made whole (merge).
-FIND_S = 5
 AUTO = "auto"
-LABELS = {"back": " back", "front": " front", "usb": ""}
 FIELDS = ("name", "id", "device", "position", "kind", "available")
 TEMPLATE = "template.camera_window"
 TV_PANEL = ("camera", "/camera/panel")  # The TV panel's name and page; its size is the screen list's tv_panel.
@@ -86,28 +85,29 @@ def unique_name(base, taken):
     return name
 
 
-def default_name(row):
-    """A camera's name before it is told apart from another: its device's name and position ("Galaxy S22+ back")."""
-    return row["device"] + LABELS[row["position"]]
+def default_name(row, names):
+    """A camera's name before it is told apart from another: its position's name with its device's filled in ("Galaxy
+    S22+ back"). names: the camera list's names field ({position: "{device} back"})."""
+    return names[row["position"]].replace("{device}", row["device"])
 
 
-def merge(rows, found):
-    """The cameras setting after a finding (see the module's words). rows: the setting's rows; found: the finder's
-    rows (all fields but name). A TV's row goes, as a TV has no camera, and a name cut to OLD_NAME_MOST from its
-    device's name is made whole."""
+def merge(rows, found, names):
+    """The cameras setting after a finding (see the module's words). rows: the setting's rows; found: the finder's rows
+    (all fields but name); names: the camera list's names field. A TV's row goes, as a TV has no camera, and a name cut
+    to OLD_NAME_MOST from its device's name is made whole."""
     rows = [r for r in rows if r["kind"] != "tv"]
     by_id = {f["id"]: f for f in found}
     out = [{"name": r["name"], **by_id[r["id"]]} if r["id"] in by_id else {**r, "available": False} for r in rows]
     known, taken = {r["id"] for r in rows}, {r["name"].casefold() for r in rows}
     for r in out:
-        whole = default_name(r)
+        whole = default_name(r, names)
         if len(r["name"]) == OLD_NAME_MOST < len(whole) and whole.startswith(r["name"]):
             taken.discard(r["name"].casefold())
             r["name"] = unique_name(whole, taken)
             taken.add(r["name"].casefold())
     for f in found:
         if f["id"] not in known:
-            name = unique_name(default_name(f), taken)
+            name = unique_name(default_name(f, names), taken)
             taken.add(name.casefold())
             known.add(f["id"])
             out.append({"name": name, **f})
@@ -175,7 +175,7 @@ class Cameras:
         self.left_out = 0  # Cameras found but not listed: the list is full of cameras here now.
         self.port = None  # The tool server's port, where a window's picture is served (stream.py).
         self.listeners = []  # Called when the list, the pick, a window or a running camera changes.
-        self.feeds = Feeds(self._open_reader, allowed, clock=clock, emit=emit)
+        self.feeds = Feeds(self._open_reader, allowed, self.timing, clock=clock, emit=emit)
         self.stopping = threading.Event()
         self.thread = None
         view.listeners.append(self._view_changed)
@@ -195,6 +195,13 @@ class Cameras:
             return [], AUTO
         values = self.tree.settings(node["id"])["values"]
         return list(values.get("cameras") or []), values.get("camera_pick") or AUTO
+
+    def timing(self):
+        """camera_timing as the camera list has it, else as its kind ships it."""
+        node = self.holder()
+        if node is not None:
+            return self.tree.settings(node["id"])["values"]["camera_timing"]
+        return self.store.kinds.by_name["camera_list"]["fields"]["default_settings"]["camera_timing"]
 
     def _set(self, key, value):
         """One of the holder's own settings (cameras or camera_pick), checked by the camera_list kind's schema."""
@@ -229,7 +236,8 @@ class Cameras:
             if found is not None:
                 self.found = {f["row"]["id"]: f["open"] for f in found}
                 rows, _ = self.values()
-                new = merge(rows, [f["row"] for f in found])
+                node = self.holder()  # None: no list to keep (nothing is listed).
+                new = rows if node is None else merge(rows, [f["row"] for f in found], node["fields"]["names"])
                 if new != rows:
                     try:
                         changed = self._set("cameras", new)
@@ -594,7 +602,7 @@ class Cameras:
             except Exception as e:  # noqa: BLE001 - logged; the next tick tries again.
                 self.emit(f"cameras: tick failed: {type(e).__name__}: {e}"[:400])
             if self.clock() >= due:
-                due = self.clock() + FIND_S
+                due = self.clock() + self.timing()["find_s"]
             self.stopping.wait(1.0)
 
     def tick(self, find_due=0.0):

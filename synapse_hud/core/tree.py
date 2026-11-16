@@ -27,13 +27,24 @@ def _copy(value):
 
 
 class Tree:
-    def __init__(self, store):
+    def __init__(self, store, memo=False):
+        """memo: remember each node's path and settings for this Tree's life. Only for a read that writes nothing and
+        is done before the store can change under it (drawing.model builds one dock's model with one), so a dock's
+        model reads each cascade once rather than once per menu that offers it (hud.control read 284 cascades)."""
         self.store = store
+        self._paths, self._settings = ({}, {}) if memo else (None, None)
 
     # Reading.
 
     def path(self, node_id):
         """The node and its parents, from the top down."""
+        if self._paths is not None:
+            if node_id not in self._paths:
+                self._paths[node_id] = self._path(node_id)
+            return list(self._paths[node_id])
+        return self._path(node_id)
+
+    def _path(self, node_id):
         out, seen, up = [], set(), node_id
         while up is not None:
             node = self.store.get(up)
@@ -61,16 +72,19 @@ class Tree:
     def settings(self, node_id):
         """Every declared setting for the node: {"values": {setting: value}, "sources": {"setting[.key...]": from}}.
         from is the id of the node that set the value, or 'kind.<name>' for the declaring kind's default."""
-        kinds = self.store.kinds
-        flat = {}
-        for setting, kind in kinds.settings.items():
-            defaults = kinds.by_name[kind]["fields"].get("default_settings") or {}
-            if setting in defaults:
-                _layer(flat, setting, defaults[setting], KIND_PREFIX + kind)
+        if self._settings is not None:
+            if node_id not in self._settings:
+                self._settings[node_id] = self._cascade(node_id)
+            return self._settings[node_id]
+        return self._cascade(node_id)
+
+    def _cascade(self, node_id):
+        flat = {k: dict(v) for k, v in _defaults(self.store.kinds).items()}  # setting -> {path: (leaf, source)}
         for node in self.path(node_id):
             for setting, value in node["settings"].items():
-                _layer(flat, setting, value, node["id"])
-        return {"values": _unflatten(flat), "sources": {".".join(k): src for k, (_, src) in sorted(flat.items())}}
+                _layer(flat.setdefault(setting, {}), setting, value, node["id"])
+        merged = {path: got for paths in flat.values() for path, got in paths.items()}
+        return {"values": _unflatten(merged), "sources": {".".join(k): src for k, (_, src) in sorted(merged.items())}}
 
     def locked(self, node_id):
         """Whether the node is a locked dock or sits in one (frame.locked as the cascade gives it there). A locked dock
@@ -149,12 +163,26 @@ def _leaves(value, path=()):
         yield path, value
 
 
+def _defaults(kinds):
+    """The declaring kinds' defaults as the cascade's first layer, worked out once per kind set (a kind record's
+    change makes a new one)."""
+    got = getattr(kinds, "_cascade_defaults", None)
+    if got is None:
+        got = {}
+        for setting, kind in kinds.settings.items():
+            defaults = kinds.by_name[kind]["fields"].get("default_settings") or {}
+            if setting in defaults:
+                _layer(got.setdefault(setting, {}), setting, defaults[setting], KIND_PREFIX + kind)
+        kinds._cascade_defaults = got
+    return got
+
+
 def _layer(flat, setting, value, source):
-    """Lay one level of the cascade over the flat {path: (leaf, source)} map."""
+    """Lay one level of the cascade over one setting's flat {path: (leaf, source)} map."""
     for path, leaf in _leaves(value, (setting,)):
         for known in [k for k in flat if k[:len(path)] == path or path[:len(k)] == k]:
             del flat[known]  # Replaces what was set at this path, below it, or as a whole above it.
-        flat[path] = (_copy(leaf), source)
+        flat[path] = (leaf, source)
 
 
 def _unflatten(flat):
@@ -163,5 +191,5 @@ def _unflatten(flat):
         here = values
         for key in path[:-1]:
             here = here.setdefault(key, {})
-        here[path[-1]] = leaf
+        here[path[-1]] = leaf if isinstance(leaf, (str, int, float, bool, type(None))) else _copy(leaf)
     return values
