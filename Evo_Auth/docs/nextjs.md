@@ -2,6 +2,8 @@
 
 This page is for a developer adding Evo Auth to a Next.js App Router app that signs people in on the standalone server, `@evo-auth/server`. The working reference is `examples/nextjs-server/`: its files are the ones on this page, with more pages around them, and its browser tests are what back the claims here.
 
+A Next.js app on Convex is [its own section](#nextjs-with-convex), with the reference `examples/nextjs-convex/`.
+
 You need Next.js 16.4 or later with the App Router, the Node runtime, and the server package set up as in the [server guide](server.md). `@evo-auth/nextjs` asks for `next ^16.4.0`, `react ^19.0.0`, `@evo-auth/core` and `@evo-auth/react`; it was built and measured on Next.js 16.4.6.
 
 ## The pieces
@@ -255,6 +257,80 @@ export default { config, database: { path: "data/evo-auth.sqlite" }, listen };
 
 Node runs the TypeScript itself, but the app's imports have no extension, as Next.js writes them: copy `server/resolve-ts.mjs` from the example, a resolve hook that retries such an import as `.ts`. The server's secrets go in its own environment; the [server guide](server.md) lists them, and `examples/nextjs-server/README.md` shows the commands that make them. The app's environment needs `EVO_AUTH_PUBLIC_KEYS` and `EVO_AUTH_PROXY_SECRET`, the same values as the server's.
 
+## Next.js with Convex
+
+This section is for an app whose auth side is Convex, set up as in the [Convex guide](convex.md), in place of the standalone server. The working reference is `examples/nextjs-convex/`, which runs against the local Convex backend on `127.0.0.1`, with no Convex account. Every file above is the same except the ones named here: there is no Evo Auth server and no `server/settings.ts`, and the example has a `convex/` folder, the app of the Convex guide, whose HTTP actions are the auth endpoints.
+
+**Two addresses, two variables.** A Convex deployment has an API address, which the browser's Convex client uses, and an HTTP actions address, which serves the auth endpoints. The app's `/auth` route relays to the second. `NEXT_PUBLIC_CONVEX_URL` is the first and `CONVEX_SITE_URL` the second; each is an origin, https or http on a loopback host. Never derive the relay target from `publicUrl`. Next.js writes `NEXT_PUBLIC_CONVEX_URL` into the build, so a build needs it. `CONVEX_SITE_URL` is read when `lib/auth.ts` loads, which `next build` does when it collects page data, so a build needs that too; neither is a secret. `EVO_AUTH_PUBLIC_KEYS` and `EVO_AUTH_PROXY_SECRET` are read on first use as before.
+
+```ts
+// lib/auth.ts for Convex: the target is the deployment's HTTP actions origin.
+import "server-only";
+
+import { createEvoAuth } from "@evo-auth/nextjs";
+
+import { authConfig } from "../shared/auth-config";
+import { clientAddress } from "./client-address";
+import { checkedOrigin } from "./env";
+
+export const evo = createEvoAuth(authConfig, { target: checkedOrigin("CONVEX_SITE_URL", process.env.CONVEX_SITE_URL), clientAddress });
+```
+
+`checkedOrigin` (`lib/env.ts` in the example) refuses a value that is not an origin on https or on a loopback host, naming the variable and never its value. The config is one module, imported by the app and by the functions in `convex/`, and it must not read an environment variable: Convex evaluates it when it accepts a push. Both bundlers resolve the modules' relative imports without an extension, which is how the example writes them.
+
+**The provider.** `ConvexProviderWithEvoAuth` and the Convex client are browser code, so they live in a client component that the server layout renders inside `AuthProvider`:
+
+```tsx
+// components/convex-provider.tsx
+"use client";
+
+import { ConvexProviderWithEvoAuth } from "@evo-auth/react/convex";
+import { ConvexReactClient } from "convex/react";
+import type { ReactNode } from "react";
+
+import { checkedOrigin } from "../lib/env";
+
+// The variable is named in full so that Next.js can write its value into the build.
+const convex = new ConvexReactClient(checkedOrigin("NEXT_PUBLIC_CONVEX_URL", process.env.NEXT_PUBLIC_CONVEX_URL));
+
+export function ConvexClientProvider({ children }: { readonly children: ReactNode }): ReactNode {
+  return <ConvexProviderWithEvoAuth client={convex}>{children}</ConvexProviderWithEvoAuth>;
+}
+```
+
+```tsx
+// app/layout.tsx: the layout above, with the provider inside AuthProvider.
+<AuthProvider initialState={auth} publicConfig={browserConfig}>
+  <ConvexClientProvider>
+    <AuthRefresh publicConfig={browserConfig} />
+    {children}
+  </ConvexClientProvider>
+</AuthProvider>
+```
+
+A client component then reads Convex with `useQuery`, skipped until `useConvexAuth()` says Convex has accepted the token. The example's protected page does it with `whoami`, a query that answers `getEvoIdentity(ctx, authConfig)`: the page shows who the app server says you are, from `requireAuth()`, and below it who Convex says you are, from the same token.
+
+**The Content-Security-Policy.** The policy the proxy makes allows `connect-src 'self'` only: the app's own origin, where `/auth` and the server actions are. The Convex client also sends requests and opens a WebSocket to the deployment, which that policy refuses. The example's `proxy.ts` calls `evo.proxy` and adds the deployment's http(s) origin and its ws(s) origin to the `connect-src` of the response's policy, and changes nothing else in it. It changes only the response: Next.js reads the nonce from the policy on the request, which stays as the package made it. `allowConvex` (`lib/csp.ts`) throws when the policy it is given has no `connect-src 'self'` to extend, so a change in the package's wording fails loudly and does not leave the page unable to reach Convex.
+
+```ts
+// proxy.ts for Convex: the matcher is the literal above, unchanged.
+import type { NextRequest } from "next/server";
+
+import { evo } from "./lib/auth";
+import { allowConvex } from "./lib/csp";
+
+export async function proxy(request: NextRequest): Promise<Response> {
+  const response = await evo.proxy(request);
+  const policy = response.headers.get("content-security-policy");
+  if (policy !== null) response.headers.set("content-security-policy", allowConvex(policy, process.env.NEXT_PUBLIC_CONVEX_URL));
+  return response;
+}
+```
+
+**Server actions.** A server action is not a Convex function: it reads the session with `requireAuthForAction()` and is called through `useFreshSession`, exactly as [above](#a-server-action-and-its-caller), on Convex too. A Convex query or mutation checks the identity of the token the browser's client sends, with `getEvoIdentity` and `requireMembership`, as the [Convex guide](convex.md) shows; the app's two checks of one token are independent, so a function that needs the person must make its own.
+
+**The development mailbox.** The example's sender (`convex/devMailbox.ts`) keeps each message in a table of the deployment and the `/mailbox` page reads it live. It works only on a local backend, in the development cookie mode, and the page answers not found in a production build. An app that sends real email gives `email.sender` its own action.
+
 ## The client address
 
 The auth endpoints rate-limit sign-in, email codes and resets by the client's address, so `clientAddress` must return an address a client cannot choose. No recipe here reads a forwarded-for header a client can set, and none takes the leftmost `X-Forwarded-For` entry: that entry is whatever the client sent, and a new forged value per request would put every request in a fresh rate-limit bucket.
@@ -323,13 +399,14 @@ The proxy gives every response a fresh nonce and a Content-Security-Policy that 
 
 ## What the tests prove, and what they do not
 
-The example's browser cases (`tests/acceptance/app/nextjs-signin.spec.ts` and `nextjs-session.spec.ts`) are written for Chromium, Firefox and WebKit: Sign out landing on `afterSignOutUrl`, sign-in by password, passkey, provider and with the second step, reverification, an expired token on a full load and during a client-side navigation, a server action after expiry, sign-out in another tab with Back, a click racing the provider's own refresh, the handshake under the development server, a forged `X-Forwarded-For`, a prefetch kept out of the proxy, and the client entry in each of six ways of running the app (`next dev` and `next dev --webpack`, `next start` on each bundler's build, and the custom server in production and in development). A hidden tab in those cases is simulated; a really hidden tab is checked by hand, in a browser on a VM's desktop, because Playwright leaves a background tab visible in every engine.
+The browser cases of `nextjs-signin.spec.ts`, `nextjs-session.spec.ts` and `nextjs-actions.spec.ts` run against both examples, the standalone server's and the Convex one (`examples/nextjs-convex`, on the local Convex backend); the server-action cases show that an action called after the token expired answers `unauthenticated` as data, that `useFreshSession` refreshes once and calls once more and never loops, and what Next.js sends the client for that answer in a production build. The example's browser cases (`tests/acceptance/app/nextjs-signin.spec.ts` and `nextjs-session.spec.ts`) are written for Chromium, Firefox and WebKit: Sign out landing on `afterSignOutUrl`, sign-in by password, passkey, provider and with the second step, reverification, an expired token on a full load and during a client-side navigation, a server action after expiry, sign-out in another tab with Back, a click racing the provider's own refresh, the handshake under the development server, a forged `X-Forwarded-For`, a prefetch kept out of the proxy, and the client entry in each of six ways of running the app (`next dev` and `next dev --webpack`, `next start` on each bundler's build, and the custom server in production and in development). A hidden tab in those cases is simulated; a really hidden tab is checked by hand, in a browser on a VM's desktop, because Playwright leaves a background tab visible in every engine.
 
 Not measured: a real reverse proxy and hosted platforms (the first client-address recipe), whether common hosts overwrite `X-Forwarded-For`, Partial Prerendering, the Edge runtime, how Turbopack treats `export *` in a client entry (the package names every export instead), and whether vercel/next.js issue 75904 is fixed in 16.
 
 ## See also
 
 - [Server guide](server.md): running `@evo-auth/server`.
+- [Convex guide](convex.md): the component, the functions and the deployment's variables.
 - [The proxy and the client address](proxy-and-client-address.md): what the proxy sends and keeps.
 - [React components](react.md): the components and hooks `@evo-auth/nextjs/client` re-exports.
 - [Supported versions](supported-versions.md).
