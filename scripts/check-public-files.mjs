@@ -291,7 +291,8 @@ function inPackageSource(path) {
 }
 
 function isGenerated(path) {
-  return path.split("/").includes("_generated") || /\.gen\.tsx?$/.test(path);
+  // next-env.d.ts is the file Next.js writes on every build and development start.
+  return path.split("/").includes("_generated") || /\.gen\.tsx?$/.test(path) || /(?:^|\/)next-env\.d\.ts$/.test(path);
 }
 
 // Build output is read only by the bundle scan.
