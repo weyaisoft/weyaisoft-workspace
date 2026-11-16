@@ -73,6 +73,7 @@
     var frame = s.frame || {}, edit = !!ctx.view.edit;
     d.dataset.orientation = s.orientation || "row";
     if (frame.locked) d.classList.add("locked");
+    if (!edit) d.classList.add("fixed");  // Out of edit mode a title bar shown always (Settings) does not move the dock.
     d.setAttribute("aria-label", String(o.aria_label || "{label}").split("{label}").join(n.fields.title || n.label));
     if (typeof frame.opacity === "number") d.style.setProperty("--d-frame", String(frame.opacity));
     look(ctx, d, "dock", edit ? "edit" : "normal");
