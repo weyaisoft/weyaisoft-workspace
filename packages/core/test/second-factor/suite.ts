@@ -5,18 +5,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { base64urlDecode, base64urlEncode, deriveOAuthFlowKey, randomBytes, seal, sha256 } from "../../src/crypto/index.js";
-import { deriveBackupCodeKey, deriveSecondFactorSecretKey } from "../../src/crypto/keys.js";
+import { deriveSecondFactorSecretKey } from "../../src/crypto/keys.js";
 import {
   BACKUP_CODE_ALPHABET,
+  BACKUP_CODE_SEAL_NAME,
+  backupCodeDigest,
   computeTotp,
   formatBackupCode,
   generateBackupCodes,
   generateSecret,
-  hashBackupCode,
   matchTotp,
   normaliseBackupCode,
+  openBackupCode,
   openSecret,
   otpauthUri,
+  sealBackupCode,
   sealSecret,
   stepAt,
   toBase32,
@@ -38,8 +41,8 @@ const RFC_VECTORS: ReadonlyArray<readonly [seconds: number, step: number, code: 
 
 // An obviously fake second-factor key: the bytes 0 to 31.
 const FAKE_KEY = new Uint8Array(Array.from({ length: 32 }, (_, i) => i));
-// base64url(HMAC-SHA-256) of "0123456789" under HKDF(FAKE_KEY, "evo-auth", "evo-auth/v1/backup-code"), from Python.
-const FAKE_BACKUP_HASH = "R-RKCRmqHeXDiCu3UQtr6hG8yhxbE9C4GqE4pnvyWuA";
+// base64url(SHA-256) of "0123456789", from Python's hashlib.
+const FAKE_BACKUP_DIGEST = "hNiYd_DUBB77a_kaFvAkjy_Vc-avBcGflr7bn4gveII";
 
 export function defineSecondFactorSuite(runtime: string): void {
   describe(`second factor primitives (${runtime})`, () => {
@@ -251,20 +254,29 @@ export function defineSecondFactorSuite(runtime: string): void {
         expect(() => formatBackupCode("0123456789A")).toThrow(TypeError);
       });
 
-      it("hashes with HMAC-SHA-256 under the backup-code key: one key one hash, another key another, spellings alike", async () => {
-        const key = await deriveBackupCodeKey(FAKE_KEY);
-        const hash = await hashBackupCode(key, "0123456789");
-        expect(hash).toBe(FAKE_BACKUP_HASH);
-        for (const spelling of ["01234-56789", "oi234 56789", "0l234-56789"]) expect(await hashBackupCode(key, spelling)).toBe(hash);
-        expect(await hashBackupCode(await deriveBackupCodeKey(randomBytes(32)), "0123456789")).not.toBe(hash);
-        expect(await hashBackupCode(key, "0123456788")).not.toBe(hash);
-        const plain = await sha256("0123456789");
-        expect(hash).not.toBe(base64urlEncode(plain));
-        expect(hash).not.toBe(Array.from(plain, (b) => b.toString(16).padStart(2, "0")).join(""));
-        // A code that does not normalise has no hash, so it matches nothing.
-        expect(await hashBackupCode(key, "U123456789")).toBeNull();
-        // Only the backup-code key is taken.
-        await expect(hashBackupCode(await deriveSecondFactorSecretKey(FAKE_KEY), "0123456789")).rejects.toThrow(TypeError);
+      it("seals the SHA-256 of the normalised code under the second-factor key (TST-0180 as review 20 changes it)", async () => {
+        // The same code gives the same SHA-256 text, every spelling alike, and a code that does not normalise gives none.
+        expect(await backupCodeDigest("0123456789")).toBe(FAKE_BACKUP_DIGEST);
+        for (const spelling of ["01234-56789", "oi234 56789", "0l234-56789"]) expect(await backupCodeDigest(spelling)).toBe(FAKE_BACKUP_DIGEST);
+        expect(await backupCodeDigest("0123456788")).not.toBe(FAKE_BACKUP_DIGEST);
+        expect(await backupCodeDigest("U123456789")).toBeNull();
+        // Each seal differs, is 95 base64url characters and opens only under its own key and seal name.
+        const key = await deriveSecondFactorSecretKey(FAKE_KEY);
+        const first = await sealBackupCode(key, "0123456789");
+        const second = await sealBackupCode(key, "01234-56789");
+        expect(first).toMatch(/^[A-Za-z0-9_-]{95}$/);
+        expect(second).toMatch(/^[A-Za-z0-9_-]{95}$/);
+        expect(first).not.toBe(second);
+        expect(await openBackupCode(key, first)).toBe(FAKE_BACKUP_DIGEST);
+        expect(await openBackupCode(key, second)).toBe(FAKE_BACKUP_DIGEST);
+        expect(await openBackupCode(await deriveSecondFactorSecretKey(randomBytes(32)), first)).toBeNull();
+        expect(await openSecret(key, first)).toBeNull();
+        expect(await openBackupCode(key, await sealSecret(key, generateSecret()))).toBeNull();
+        expect(await openBackupCode(key, await seal(key, BACKUP_CODE_SEAL_NAME, "not a digest"))).toBeNull();
+        expect(BACKUP_CODE_SEAL_NAME).toBe("evo-auth backup code");
+        // Nothing of the code or its digest is readable in the sealed text.
+        expect(first).not.toContain(FAKE_BACKUP_DIGEST.slice(0, 12));
+        await expect(sealBackupCode(key, "U123456789")).rejects.toThrow(TypeError);
       });
     });
   });

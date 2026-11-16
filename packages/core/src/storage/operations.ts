@@ -838,16 +838,21 @@ export type StartAddEmailOutcome = StartEmailChallengeOutcome | { readonly outco
 export type StartReverifyCodeOutcome = StartEmailChallengeOutcome | { readonly outcome: "not_live" } | { readonly outcome: "no_email_account" };
 
 /**
- * What POST /second-factor/reverify proves (ARC-0120), as the route handler, which alone holds the keys, made it: the
- * authenticator's step that matched a code against `secretSealed`, the secret it opened, or the keyed hash of a backup
- * code. No code, secret or key crosses into storage.
+ * What POST /second-factor/reverify proves (ARC-0120, ARC-0144), as the route handler, which alone holds the keys, made
+ * it: the authenticator's step that matched a code against `matchedSealed`, the stored secret it opened, or the stored
+ * sealed backup code the code matched; with the reseal when some of the row's values are under the previous key. No
+ * code, secret or key crosses into storage.
  */
 export type SecondFactorProof =
-  | { readonly method: "authenticator"; readonly secretSealed: string; readonly step: number }
-  | { readonly method: "backup_code"; readonly hash: string };
+  | { readonly method: "authenticator"; readonly matchedSealed: string; readonly step: number; readonly reseal: SecondFactorReseal | null }
+  | { readonly method: "backup_code"; readonly matchedSealedCode: string; readonly reseal: SecondFactorReseal | null };
 
-/** reverifyWithSecondFactor's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
-export type ReverifyWithSecondFactorOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
+/**
+ * reverifyWithSecondFactor's answer: `reverified` when lastVerifiedAt was stamped; `changed` when the stored text the
+ * route matched is no longer stored (another write in between: the route reads again and retries once), with nothing
+ * written or counted; `refused` otherwise.
+ */
+export type ReverifyWithSecondFactorOutcome = { readonly outcome: "reverified" } | { readonly outcome: "changed" } | { readonly outcome: "refused" };
 
 /** reverifyWithPassword's and reverifyWithCode's answer: `reverified` when lastVerifiedAt was stamped, `refused` otherwise. */
 export type ReverifyByEmailOutcome = { readonly outcome: "reverified" } | { readonly outcome: "refused" };
@@ -1077,6 +1082,8 @@ export interface SecondFactorRow {
   readonly confirmed: boolean;
   readonly lastUsedStep: number | null;
   readonly backupCodesRemaining: number;
+  /** The sealed backup codes (ARC-0114), for the handler to open and match; no view or event carries them. */
+  readonly backupCodeHashes: readonly string[];
   readonly createdAt: number;
   readonly confirmedAt?: number;
   readonly pendingSecretSealed?: string;
@@ -1103,16 +1110,65 @@ export type StartSecondFactorOutcome =
 
 /**
  * confirmSecondFactor's answer. `enabled`: the first authenticator is confirmed with its backup codes; `replaced`: the
- * pending replacement became the working secret; `refused`: no such row, a secret that is not the one waiting (replaced
- * by a later start), one more than an hour old, or a user who is banned or deleted.
+ * pending replacement became the working secret; `changed`: the text the route matched is no longer the one waiting (a
+ * later start, a confirm or a reseal in between), nothing written; `refused`: no such row, one more than an hour old, a
+ * user who is banned or deleted, or backup codes given for a replacement or missing for a first confirmation.
  */
-export type ConfirmSecondFactorOutcome = { readonly outcome: "enabled" } | { readonly outcome: "replaced" } | { readonly outcome: "refused" };
+export type ConfirmSecondFactorOutcome =
+  | { readonly outcome: "enabled" }
+  | { readonly outcome: "replaced" }
+  | { readonly outcome: "changed" }
+  | { readonly outcome: "refused" };
 
-/** acceptTotpStep's answer: `accepted` with the step written, or `refused` for a replayed or earlier step or no factor. */
-export type AcceptTotpStepOutcome = { readonly outcome: "accepted" } | { readonly outcome: "refused" };
+/**
+ * acceptTotpStep's answer: `accepted` with the step written; `changed` when the working secret is no longer the text the
+ * route matched, nothing written; `refused` for a replayed or earlier step or no confirmed factor.
+ */
+export type AcceptTotpStepOutcome = { readonly outcome: "accepted" } | { readonly outcome: "changed" } | { readonly outcome: "refused" };
 
-/** consumeBackupCode's answer: `used` with the codes left, or `refused` for a hash that is not among them or no factor. */
-export type ConsumeBackupCodeOutcome = { readonly outcome: "used"; readonly remaining: number } | { readonly outcome: "refused" };
+/**
+ * consumeBackupCode's answer: `used` with the codes left; `changed` when the sealed code the route matched is no longer
+ * stored (used in another tab, or resealed), nothing written; `refused` for a banned or deleted user or no confirmed factor.
+ */
+export type ConsumeBackupCodeOutcome =
+  | { readonly outcome: "used"; readonly remaining: number }
+  | { readonly outcome: "changed" }
+  | { readonly outcome: "refused" };
+
+/**
+ * A row's three sealed fields as the route or the reseal read them (ARC-0115): the working secret, the pending secret
+ * or null, and the sealed backup codes in their stored order.
+ */
+export interface SecondFactorSealedTexts {
+  readonly secretSealed: string;
+  readonly pendingSecretSealed: string | null;
+  readonly backupCodeHashes: readonly string[];
+}
+
+/**
+ * A reseal (review 20 Q8, ARC-0144): `expected` is the texts read; `next` every one of them sealed under the current key,
+ * code for code in the same order. Storage writes `next` only while all three fields still equal `expected`, and
+ * otherwise drops it; it never opens either.
+ */
+export interface SecondFactorReseal {
+  readonly expected: SecondFactorSealedTexts;
+  readonly next: SecondFactorSealedTexts;
+}
+
+/** resealSecondFactor's answer: `resealed` with `next` written, or `changed` with nothing written. */
+export type ResealSecondFactorOutcome = { readonly outcome: "resealed" } | { readonly outcome: "changed" };
+
+/** One row of the reseal's page read (ARC-0145): the user and the row's sealed texts, never a view of a person. */
+export interface SecondFactorPageRow extends SecondFactorSealedTexts {
+  readonly userId: string;
+  readonly kind: string;
+}
+
+/** readSecondFactorPage's answer: the rows after the cursor, and the cursor of the next page or null after the last. */
+export interface SecondFactorPage {
+  readonly rows: readonly SecondFactorPageRow[];
+  readonly next: string | null;
+}
 
 /**
  * regenerateBackupCodes' answer: `regenerated`; `not_live` for a session that is not live; `not_found` for a user with no
@@ -1159,19 +1215,21 @@ export type ReadSignInChallengeOutcome =
 
 /**
  * What passes the second step, as the route handler checked it outside storage (ARC-0117): an authenticator code's
- * matched step against the confirmed secret it opened, or null for a code that matched none; a backup code's keyed hash,
- * or null for text that is not a backup code at all; a passkey assertion verified against the stored key, or null for a
- * response the route refused (a wrong ceremony, a failed signature). `set_up` is set-up under secondFactor.required: the
- * secret waiting to be confirmed, the step the code matched and the ten backup codes' hashes. `notify` is true while
- * email.sender is set.
+ * matched step against the stored secret it opened (`matchedSealed`), or null for a code that matched none; the stored
+ * sealed backup code the code matched, or null for a code that matched none; a passkey assertion verified against the
+ * stored key, or null for a response the route refused (a wrong ceremony, a failed signature). An authenticator code or
+ * a backup code carries the reseal when some of the row's values are under the previous key (ARC-0144). `set_up` is
+ * set-up under secondFactor.required: the stored text of the secret waiting to be confirmed, that secret sealed under the
+ * current key, the step the code matched and the ten sealed backup codes. `notify` is true while email.sender is set.
  */
 export type SecondStepProof =
-  | { readonly method: "authenticator"; readonly secretSealed: string; readonly step: number | null }
-  | { readonly method: "backup_code"; readonly hash: string | null; readonly notify: boolean }
+  | { readonly method: "authenticator"; readonly matchedSealed: string; readonly step: number | null; readonly reseal: SecondFactorReseal | null }
+  | { readonly method: "backup_code"; readonly matchedSealedCode: string | null; readonly notify: boolean; readonly reseal: SecondFactorReseal | null }
   | { readonly method: "passkey"; readonly assertion: PasskeyAssertion | null }
   | {
       readonly method: "set_up";
-      readonly secretSealed: string;
+      readonly matchedSealed: string;
+      readonly currentSealed: string;
       readonly step: number;
       readonly backupCodeHashes: readonly string[];
       readonly notify: boolean;
@@ -1184,7 +1242,8 @@ export type SecondStepProof =
  * deleted the row. `expired`: no live row by that id; `mismatch`: another browser's binding; `wrong_step`: a proof of
  * the other kind of step (a set-up for a row that asks to verify, or the reverse); `setup_refused`: the secret waiting
  * was replaced or is more than an hour old; `user_refused`: a banned or deleted user; `session_exists`: the new session
- * id is taken. Only `signed_in`, `wrong_code` and `too_many_attempts` write.
+ * id is taken; `changed`: the stored text the route matched is no longer stored (review 20 Q2), nothing counted, and the
+ * route reads again and retries once. Only `signed_in`, `wrong_code` and `too_many_attempts` write.
  */
 export type CompleteSignInChallengeOutcome =
   | ({ readonly outcome: "signed_in"; readonly redirect: string | null } & IssuedSession<0>)
@@ -1195,7 +1254,8 @@ export type CompleteSignInChallengeOutcome =
   | { readonly outcome: "wrong_step" }
   | { readonly outcome: "setup_refused" }
   | { readonly outcome: "user_refused" }
-  | { readonly outcome: "session_exists" };
+  | { readonly outcome: "session_exists" }
+  | { readonly outcome: "changed" };
 
 /** cancelSignInChallenge's answer: `cancelled` with the row deleted, or `not_found` for no row or another browser's. */
 export type CancelSignInChallengeOutcome = { readonly outcome: "cancelled" } | { readonly outcome: "not_found" };
@@ -1601,21 +1661,42 @@ export interface Operations {
    */
   startSecondFactor(tx: Transaction, starter: SecondFactorStarter, secretSealed: string): Promise<StartSecondFactorOutcome>;
   /**
-   * Confirms the waiting secret `secretSealed` at the step its code matched: the first authenticator with its backup
-   * codes' hashes, or a replacement with null. `notify` is true while email.sender is set: the notice is started.
+   * Confirms the waiting secret the route matched (`matchedSealed`, its stored text) at the step its code matched, and
+   * stores `currentSealed`, that secret sealed under the current key (review 20 Q9): the first authenticator with its
+   * sealed backup codes, or a replacement with null. `notify` is true while email.sender is set: the notice is started.
    */
   confirmSecondFactor(
     tx: Transaction,
     userId: string,
-    secretSealed: string,
+    matchedSealed: string,
+    currentSealed: string,
     step: number,
-    backupCodeHashes: readonly string[] | null,
+    backupCodes: readonly string[] | null,
     notify: boolean,
   ): Promise<ConfirmSecondFactorOutcome>;
-  /** Accepts a code's step for the confirmed secret `secretSealed` once, refusing it or an earlier one ever after. */
-  acceptTotpStep(tx: Transaction, userId: string, secretSealed: string, step: number): Promise<AcceptTotpStepOutcome>;
-  /** Uses up one backup code by its keyed hash, records backup_code_used and starts its notice. */
-  consumeBackupCode(tx: Transaction, userId: string, hash: string, notify: boolean): Promise<ConsumeBackupCodeOutcome>;
+  /**
+   * Accepts a code's step for the confirmed secret whose stored text is `matchedSealed` once, refusing it or an earlier
+   * one ever after; writes the reseal in the same operation while the row still equals its `expected`, dropping it otherwise.
+   */
+  acceptTotpStep(tx: Transaction, userId: string, matchedSealed: string, step: number, reseal: SecondFactorReseal | null): Promise<AcceptTotpStepOutcome>;
+  /**
+   * Uses up the backup code whose stored sealed text is `matchedSealedCode`, records backup_code_used and starts its
+   * notice; writes the reseal, less that code, under the same condition as acceptTotpStep.
+   */
+  consumeBackupCode(tx: Transaction, userId: string, matchedSealedCode: string, notify: boolean, reseal: SecondFactorReseal | null): Promise<ConsumeBackupCodeOutcome>;
+  /**
+   * The reseal's compare-and-set (ARC-0115, ARC-0145): writes `next` only while the row's secretSealed,
+   * pendingSecretSealed and backupCodeHashes all still equal `expected`.
+   */
+  resealSecondFactor(
+    tx: Transaction,
+    userId: string,
+    kind: string,
+    expected: SecondFactorSealedTexts,
+    next: SecondFactorSealedTexts,
+  ): Promise<ResealSecondFactorOutcome>;
+  /** The reseal's page read over secondFactors rows (ARC-0145): at most `limit` rows after the cursor `after`. */
+  readSecondFactorPage(tx: Transaction, after: string | null, limit: number): Promise<SecondFactorPage>;
   /** Replaces the backup codes' hashes, using the session's recent verification up. */
   regenerateBackupCodes(
     tx: Transaction,
@@ -1751,6 +1832,8 @@ export const OPERATION_NAMES = Object.freeze([
   "regenerateBackupCodes",
   "removeSecondFactor",
   "sweepSecondFactors",
+  "resealSecondFactor",
+  "readSecondFactorPage",
   "readSignInChallenge",
   "completeSignInChallenge",
   "cancelSignInChallenge",

@@ -4551,8 +4551,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             >;
           };
           proof:
-            | { method: "authenticator"; secretSealed: string; step: number }
-            | { hash: string; method: "backup_code" };
+            | { matchedSealed: string; method: "authenticator"; reseal: { expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string }; next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string } } | null; step: number }
+            | { matchedSealedCode: string; method: "backup_code"; reseal: { expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string }; next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string } } | null };
           sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;
@@ -5299,7 +5299,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
-          backupCodeHashes: Array<string> | null;
+          backupCodes: Array<string> | null;
+          currentSealed: string;
           emailJob: string | null;
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
@@ -5396,7 +5397,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
-          secretSealed: string;
+          matchedSealed: string;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -5638,8 +5639,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           newNonceHash: string;
           newSessionId: string;
           proof:
-            | { method: "authenticator"; secretSealed: string; step: number | null }
-            | { hash: string | null; method: "backup_code"; notify: boolean }
+            | { matchedSealed: string; method: "authenticator"; reseal: { expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string }; next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string } } | null; step: number | null }
+            | { matchedSealedCode: string | null; method: "backup_code"; notify: boolean; reseal: { expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string }; next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string } } | null }
             | {
                 assertion: {
                   backedUp: boolean;
@@ -5652,9 +5653,10 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               }
             | {
                 backupCodeHashes: Array<string>;
+                currentSealed: string;
+                matchedSealed: string;
                 method: "set_up";
                 notify: boolean;
-                secretSealed: string;
                 step: number;
               };
           replaced: {
@@ -5777,7 +5779,8 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
-          secretSealed: string;
+          matchedSealed: string;
+          reseal: { expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string }; next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string } } | null;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -5796,12 +5799,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         any,
         Name
       >;
-      consumeBackupCode: FunctionReference<
+      resealSecondFactor: FunctionReference<
         "mutation",
         "internal",
         {
-          emailJob: string | null;
-          hash: string;
+          expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string };
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -5897,6 +5899,127 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
+          kind: string;
+          next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userId: string;
+        },
+        any,
+        Name
+      >;
+      consumeBackupCode: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          emailJob: string | null;
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+          };
+          matchedSealedCode: string;
+          reseal: { expected: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string }; next: { backupCodeHashes: Array<string>; pendingSecretSealed: string | null; secretSealed: string } } | null;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -7946,6 +8069,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         { userId: string },
+        any,
+        Name
+      >;
+      readSecondFactorPage: FunctionReference<
+        "query",
+        "internal",
+        { after: string | null; limit: number },
         any,
         Name
       >;

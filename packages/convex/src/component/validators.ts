@@ -331,10 +331,26 @@ export const passkeyAssertion = v.object({
 /** Who starts an authenticator: a signed-in session with the reverification window, or a user mid-sign-in (ARC-0115). */
 export const secondFactorStarter = v.union(v.object({ sessionId: v.string(), maxAgeSeconds: v.number() }), v.object({ userId: v.string() }));
 
-/** What POST /second-factor/reverify proves (ARC-0120): an authenticator's matched step, or a backup code's keyed hash. */
+/**
+ * A row's three sealed fields as a route or the reseal read them (ARC-0115, review 20 section 2): sealed text only, which
+ * no component function opens.
+ */
+export const secondFactorSealedTexts = v.object({
+  secretSealed: v.string(),
+  pendingSecretSealed: v.union(v.string(), v.null()),
+  backupCodeHashes: v.array(v.string()),
+});
+
+/** A reseal (review 20 Q8): the texts read and every one of them sealed again under the current key, by the HTTP action. */
+export const secondFactorReseal = v.object({ expected: secondFactorSealedTexts, next: secondFactorSealedTexts });
+
+/**
+ * What POST /second-factor/reverify proves (ARC-0120, ARC-0144): an authenticator's matched step with the stored secret
+ * it matched, or the stored sealed backup code a code matched; each with the reseal or null.
+ */
 export const secondFactorProof = v.union(
-  v.object({ method: v.literal("authenticator"), secretSealed: v.string(), step: v.number() }),
-  v.object({ method: v.literal("backup_code"), hash: v.string() }),
+  v.object({ method: v.literal("authenticator"), matchedSealed: v.string(), step: v.number(), reseal: v.union(secondFactorReseal, v.null()) }),
+  v.object({ method: v.literal("backup_code"), matchedSealedCode: v.string(), reseal: v.union(secondFactorReseal, v.null()) }),
 );
 
 /** Who removes a second factor: the person's session, or an admin (actorUserId) or the command line (null) by user. */
@@ -396,15 +412,23 @@ export const organizationChanges = v.object({
 export const pendingSlot = v.object({ challengeId: v.string(), bindingHash: v.string(), redirect: v.union(v.string(), v.null()) });
 
 /**
- * What passes the second step (ARC-0117), as the HTTP action checked it: an authenticator code's matched step against the
- * sealed secret, a backup code's keyed hash, a verified passkey assertion, or set-up's sealed secret, step and backup
- * codes' hashes. Never a code, a secret in the clear or a backup code.
+ * What passes the second step (ARC-0117, ARC-0144), as the HTTP action checked it: an authenticator code's matched step
+ * with the stored secret it matched, the stored sealed backup code a code matched (or null for none), each with the
+ * reseal or null; a verified passkey assertion; or set-up's matched secret, that secret sealed under the current key,
+ * the step and the ten sealed backup codes. Never a code, a secret in the clear or a backup code.
  */
 export const secondStepProof = v.union(
-  v.object({ method: v.literal("authenticator"), secretSealed: v.string(), step: v.union(v.number(), v.null()) }),
-  v.object({ method: v.literal("backup_code"), hash: v.union(v.string(), v.null()), notify: v.boolean() }),
+  v.object({ method: v.literal("authenticator"), matchedSealed: v.string(), step: v.union(v.number(), v.null()), reseal: v.union(secondFactorReseal, v.null()) }),
+  v.object({ method: v.literal("backup_code"), matchedSealedCode: v.union(v.string(), v.null()), notify: v.boolean(), reseal: v.union(secondFactorReseal, v.null()) }),
   v.object({ method: v.literal("passkey"), assertion: v.union(passkeyAssertion, v.null()) }),
-  v.object({ method: v.literal("set_up"), secretSealed: v.string(), step: v.number(), backupCodeHashes: v.array(v.string()), notify: v.boolean() }),
+  v.object({
+    method: v.literal("set_up"),
+    matchedSealed: v.string(),
+    currentSealed: v.string(),
+    step: v.number(),
+    backupCodeHashes: v.array(v.string()),
+    notify: v.boolean(),
+  }),
 );
 
 /** The failure buckets the second step counts a wrong attempt in: each key, limit and window. */

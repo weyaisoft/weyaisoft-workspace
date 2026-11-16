@@ -38,6 +38,8 @@ import {
   revokeReason,
   secondFactorRemover,
   secondFactorProof,
+  secondFactorReseal,
+  secondFactorSealedTexts,
   secondFactorStarter,
   secondStepProof,
   signInProfile,
@@ -526,28 +528,40 @@ export const startSecondFactor = mutation({
   handler: (ctx, { settings, hooks, starter, secretSealed }) => flows.startSecondFactor(mutationTransaction(ctx, settings, hooks), starter, secretSealed),
 });
 
+// confirmSecondFactor, acceptTotpStep and consumeBackupCode take the stored text the HTTP action matched, and answer
+// changed when it is no longer stored (review 20 Q2); the reseal beside a step or a code is sealed text the action made,
+// written by the flow's compare-and-set in this same mutation (Q8). No mutation opens or seals anything.
 export const confirmSecondFactor = mutation({
   args: {
     ...operationContext,
     userId: v.string(),
-    secretSealed: v.string(),
+    matchedSealed: v.string(),
+    currentSealed: v.string(),
     step: v.number(),
-    backupCodeHashes: v.union(v.array(v.string()), v.null()),
+    backupCodes: v.union(v.array(v.string()), v.null()),
     emailJob: v.union(v.string(), v.null()),
   },
-  handler: (ctx, { settings, hooks, userId, secretSealed, step, backupCodeHashes, emailJob }) =>
-    flows.confirmSecondFactor(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), userId, secretSealed, step, backupCodeHashes, emailJob !== null),
+  handler: (ctx, { settings, hooks, userId, matchedSealed, currentSealed, step, backupCodes, emailJob }) =>
+    flows.confirmSecondFactor(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), userId, matchedSealed, currentSealed, step, backupCodes, emailJob !== null),
 });
 
 export const acceptTotpStep = mutation({
-  args: { ...operationContext, userId: v.string(), secretSealed: v.string(), step: v.number() },
-  handler: (ctx, { settings, hooks, userId, secretSealed, step }) => flows.acceptTotpStep(mutationTransaction(ctx, settings, hooks), userId, secretSealed, step),
+  args: { ...operationContext, userId: v.string(), matchedSealed: v.string(), step: v.number(), reseal: v.union(secondFactorReseal, v.null()) },
+  handler: (ctx, { settings, hooks, userId, matchedSealed, step, reseal }) =>
+    flows.acceptTotpStep(mutationTransaction(ctx, settings, hooks), userId, matchedSealed, step, reseal),
 });
 
 export const consumeBackupCode = mutation({
-  args: { ...operationContext, userId: v.string(), hash: v.string(), emailJob: v.union(v.string(), v.null()) },
-  handler: (ctx, { settings, hooks, userId, hash, emailJob }) =>
-    flows.consumeBackupCode(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), userId, hash, emailJob !== null),
+  args: { ...operationContext, userId: v.string(), matchedSealedCode: v.string(), emailJob: v.union(v.string(), v.null()), reseal: v.union(secondFactorReseal, v.null()) },
+  handler: (ctx, { settings, hooks, userId, matchedSealedCode, emailJob, reseal }) =>
+    flows.consumeBackupCode(mutationTransaction(ctx, settings, hooks, notifyExtras(emailJob)), userId, matchedSealedCode, emailJob !== null, reseal),
+});
+
+// The reseal's compare-and-set (ARC-0145): createSecondFactorReseal's action opens and seals in the app's deployment and
+// passes sealed text only; this writes `next` while the row's three sealed fields still equal `expected`.
+export const resealSecondFactor = mutation({
+  args: { ...operationContext, userId: v.string(), kind: v.string(), expected: secondFactorSealedTexts, next: secondFactorSealedTexts },
+  handler: (ctx, { settings, hooks, userId, kind, expected, next }) => flows.resealSecondFactor(mutationTransaction(ctx, settings, hooks), userId, kind, expected, next),
 });
 
 export const regenerateBackupCodes = mutation({

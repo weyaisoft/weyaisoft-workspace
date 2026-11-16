@@ -30,7 +30,7 @@
 // actorUserId, which the server API's operations (component.ts) never send, and its four admin reads run the
 // component's admin queries.
 
-import type { EmailCodeProof, PasskeySignUpProof, PendingSlot, ReplacedSession, RevokeReason, SecondStepProof, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
+import type { EmailCodeProof, PasskeySignUpProof, PendingSlot, ReplacedSession, RevokeReason, SecondFactorReseal, SecondFactorSealedTexts, SecondStepProof, Storage, VerifiedCandidate } from "@evo-auth/core/storage";
 
 /** A verified passkey assertion, as passkeySignIn and reverifyWithPasskey take it. */
 type PasskeyAssertion = Parameters<Storage["passkeySignIn"]>[0];
@@ -80,19 +80,46 @@ function plainPending(pending: PendingSlot | null | undefined): { challengeId: s
 }
 
 /** A second-step proof as the component's validator takes it: plain, writable lists. */
-type PlainProof = Exclude<SecondStepProof, { readonly method: "set_up" }> | (Omit<Extract<SecondStepProof, { readonly method: "set_up" }>, "backupCodeHashes"> & { backupCodeHashes: string[] });
+interface PlainTexts {
+  secretSealed: string;
+  pendingSecretSealed: string | null;
+  backupCodeHashes: string[];
+}
+
+/** A row's three sealed fields copied member by member (review 20 section 2). */
+function plainTexts(texts: SecondFactorSealedTexts): PlainTexts {
+  return { secretSealed: texts.secretSealed, pendingSecretSealed: texts.pendingSecretSealed, backupCodeHashes: [...texts.backupCodeHashes] };
+}
+
+/** A reseal copied member by member, or null (review 20 Q8). */
+function plainReseal(reseal: SecondFactorReseal | null): { expected: PlainTexts; next: PlainTexts } | null {
+  return reseal === null ? null : { expected: plainTexts(reseal.expected), next: plainTexts(reseal.next) };
+}
+
+type PlainProof =
+  | { method: "authenticator"; matchedSealed: string; step: number | null; reseal: { expected: PlainTexts; next: PlainTexts } | null }
+  | { method: "backup_code"; matchedSealedCode: string | null; notify: boolean; reseal: { expected: PlainTexts; next: PlainTexts } | null }
+  | Extract<SecondStepProof, { readonly method: "passkey" }>
+  | { method: "set_up"; matchedSealed: string; currentSealed: string; step: number; backupCodeHashes: string[]; notify: boolean };
 
 /** A second-step proof copied member by member, so nothing else rides along. */
 function plainProof(proof: SecondStepProof): PlainProof {
   switch (proof.method) {
     case "authenticator":
-      return { method: "authenticator", secretSealed: proof.secretSealed, step: proof.step };
+      return { method: "authenticator", matchedSealed: proof.matchedSealed, step: proof.step, reseal: plainReseal(proof.reseal) };
     case "backup_code":
-      return { method: "backup_code", hash: proof.hash, notify: proof.notify };
+      return { method: "backup_code", matchedSealedCode: proof.matchedSealedCode, notify: proof.notify, reseal: plainReseal(proof.reseal) };
     case "passkey":
       return { method: "passkey", assertion: proof.assertion === null ? null : plainAssertion(proof.assertion) };
     case "set_up":
-      return { method: "set_up", secretSealed: proof.secretSealed, step: proof.step, backupCodeHashes: [...proof.backupCodeHashes], notify: proof.notify };
+      return {
+        method: "set_up",
+        matchedSealed: proof.matchedSealed,
+        currentSealed: proof.currentSealed,
+        step: proof.step,
+        backupCodeHashes: [...proof.backupCodeHashes],
+        notify: proof.notify,
+      };
   }
 }
 
@@ -358,24 +385,34 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         starter: "sessionId" in starter ? { sessionId: starter.sessionId, maxAgeSeconds: starter.maxAgeSeconds } : { userId: starter.userId },
         secretSealed,
       }),
-    confirmSecondFactor: async (userId, secretSealed, step, backupCodeHashes, notify) =>
+    confirmSecondFactor: async (userId, matchedSealed, currentSealed, step, backupCodes, notify) =>
       binding.mutate("confirmSecondFactor", mutations.confirmSecondFactor, {
         userId,
-        secretSealed,
+        matchedSealed,
+        currentSealed,
         step,
-        backupCodeHashes: backupCodeHashes === null ? null : [...backupCodeHashes],
+        backupCodes: backupCodes === null ? null : [...backupCodes],
         emailJob: await noticeJob("confirmSecondFactor", notify),
       }),
-    acceptTotpStep: (userId, secretSealed, step) => binding.mutate("acceptTotpStep", mutations.acceptTotpStep, { userId, secretSealed, step }),
-    consumeBackupCode: async (userId, hash, notify) =>
-      binding.mutate("consumeBackupCode", mutations.consumeBackupCode, { userId, hash, emailJob: await noticeJob("consumeBackupCode", notify) }),
+    acceptTotpStep: (userId, matchedSealed, step, reseal) =>
+      binding.mutate("acceptTotpStep", mutations.acceptTotpStep, { userId, matchedSealed, step, reseal: plainReseal(reseal) }),
+    consumeBackupCode: async (userId, matchedSealedCode, notify, reseal) =>
+      binding.mutate("consumeBackupCode", mutations.consumeBackupCode, {
+        userId,
+        matchedSealedCode,
+        emailJob: await noticeJob("consumeBackupCode", notify),
+        reseal: plainReseal(reseal),
+      }),
+    resealSecondFactor: (userId, kind, expected, next) =>
+      binding.mutate("resealSecondFactor", mutations.resealSecondFactor, { userId, kind, expected: plainTexts(expected), next: plainTexts(next) }),
+    readSecondFactorPage: (after, limit) => binding.query(queries.readSecondFactorPage, { after, limit }),
     reverifyWithSecondFactor: async (sessionId, proof, notify) =>
       binding.mutate("reverifyWithSecondFactor", mutations.reverifyWithSecondFactor, {
         sessionId,
         proof:
           proof.method === "authenticator"
-            ? { method: "authenticator", secretSealed: proof.secretSealed, step: proof.step }
-            : { method: "backup_code", hash: proof.hash },
+            ? { method: "authenticator", matchedSealed: proof.matchedSealed, step: proof.step, reseal: plainReseal(proof.reseal) }
+            : { method: "backup_code", matchedSealedCode: proof.matchedSealedCode, reseal: plainReseal(proof.reseal) },
         emailJob: await noticeJob("reverifyWithSecondFactor", notify),
       }),
     regenerateBackupCodes: async (sessionId, hashes, maxAgeSeconds, notify) =>

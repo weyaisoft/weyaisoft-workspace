@@ -14,8 +14,9 @@
 //   `signin_challenges_sweep`.
 //
 // A flow never makes a random value, hashes or seals: the route gives the challenge id and the binding's SHA-256, the
-// sealed authenticator secret and the step its code matched, a backup code's keyed hash and a verified passkey
-// assertion. A binding mismatch is refused before anything is counted, so a stolen id alone can neither use a row nor
+// stored text of the authenticator secret and the step its code matched, the stored sealed backup code a code matched,
+// the reseal when some of the row is under the previous key (review 20) and a verified passkey assertion. When the
+// matched text is no longer stored the answer is `changed`, with nothing written or counted. A binding mismatch is refused before anything is counted, so a stolen id alone can neither use a row nor
 // use up its owner's attempts. No failure here changes the factor, the password or its failure count: there is no
 // turn-off (ARC-0118). Every time is tx.now(). Nothing logs, and no error quotes a value.
 
@@ -29,6 +30,7 @@ import type {
   ReadSignInChallengeOutcome,
   ReplacedSession,
   SecondFactorMethod,
+  SecondFactorReseal,
   SecondStepProof,
   SignInProfile,
   SweepOutcome,
@@ -38,7 +40,7 @@ import type { SecondFactorPolicy, Transaction } from "../transaction.js";
 import { EMAIL_PROVIDER } from "./email.js";
 import { counterRegressed, expectedHandle, passkeyUse, readAssertion } from "./passkey.js";
 import { hitRateLimit } from "./ratelimit.js";
-import { SECOND_FACTOR_KIND, acceptTotpStep, confirmSecondFactor, consumeBackupCode, policyOf } from "./second-factor.js";
+import { SECOND_FACTOR_KIND, acceptTotpStep, confirmSecondFactor, consumeBackupCode, policyOf, requireSealedCode, requireSealedCodes } from "./second-factor.js";
 import { readReplaced, startSignedInSession } from "./signin.js";
 
 /** How long a pending challenge lives: ten minutes (ARC-0116). */
@@ -54,13 +56,14 @@ const USER_ACCOUNTS_LIMIT = 100;
 
 /** A challenge id: 16 random bytes as 22 base64url characters, as a session id. */
 const CHALLENGE_ID = /^[A-Za-z0-9_-]{22}$/;
-/** A binding's SHA-256, or a keyed hash: 32 bytes as 43 base64url characters. */
+/** A binding's SHA-256: 32 bytes as 43 base64url characters. A backup code is a sealed code (SEALED_BACKUP_CODE). */
 const HASH_43 = /^[A-Za-z0-9_-]{43}$/;
 
 const EXPIRED = Object.freeze({ outcome: "expired" } as const);
 const MISMATCH = Object.freeze({ outcome: "mismatch" } as const);
 const WRONG_STEP = Object.freeze({ outcome: "wrong_step" } as const);
 const NOT_FOUND = Object.freeze({ outcome: "not_found" } as const);
+const CHANGED = Object.freeze({ outcome: "changed" } as const);
 
 // A wrong argument is a fault in the calling code, never request input, so it throws before anything is read and the
 // operation is discarded. The message names the argument and never quotes a value.
@@ -228,26 +231,37 @@ function readProof(proof: unknown, caller: string): SecondStepProof {
     if (typeof value !== "boolean") throw fault(caller, "proof.notify", "true or false");
     return value;
   };
+  // The reseal is checked by the operation it is passed to; here it is only taken as null or an object.
+  const reseal = (value: unknown): SecondFactorReseal | null => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== "object") throw fault(caller, "proof.reseal", "null or { expected, next }");
+    return value as SecondFactorReseal;
+  };
   if (method === "authenticator") {
-    return { method, secretSealed: sealed(source.secretSealed, "proof.secretSealed"), step: source.step === null ? null : step(source.step, "proof.step") };
+    return {
+      method,
+      matchedSealed: sealed(source.matchedSealed, "proof.matchedSealed"),
+      step: source.step === null ? null : step(source.step, "proof.step"),
+      reseal: reseal(source.reseal),
+    };
   }
   if (method === "backup_code") {
-    const hash = source.hash;
-    if (hash !== null && (typeof hash !== "string" || !HASH_43.test(hash))) throw fault(caller, "proof.hash", "a keyed hash in base64url or null");
-    return { method, hash, notify: notify(source.notify) };
+    const code = source.matchedSealedCode;
+    if (code !== null) requireSealedCode(code, caller, "proof.matchedSealedCode");
+    return { method, matchedSealedCode: code as string | null, notify: notify(source.notify), reseal: reseal(source.reseal) };
   }
   if (method === "passkey") {
     const assertion: PasskeyAssertion | null = source.assertion === null ? null : readAssertion(source.assertion, caller);
     return { method, assertion };
   }
   if (method === "set_up") {
-    const hashes = source.backupCodeHashes;
-    if (!Array.isArray(hashes)) throw fault(caller, "proof.backupCodeHashes", "a list of keyed hashes");
     return {
       method,
-      secretSealed: sealed(source.secretSealed, "proof.secretSealed"),
+      matchedSealed: sealed(source.matchedSealed, "proof.matchedSealed"),
+      currentSealed: sealed(source.currentSealed, "proof.currentSealed"),
       step: step(source.step, "proof.step"),
-      backupCodeHashes: [...(hashes as string[])],
+      // Ten sealed codes of 95 characters each, by the one shared pattern (review 20 section 2).
+      backupCodeHashes: requireSealedCodes(source.backupCodeHashes, caller, "proof.backupCodeHashes"),
       notify: notify(source.notify),
     };
   }
@@ -323,19 +337,29 @@ export async function completeSignInChallenge(
   if (!usable(user)) return { outcome: "user_refused" };
   if ((given.method === "set_up") !== row.setupOnly) return WRONG_STEP;
 
+  // `changed` (review 20 Q2): the stored text the route matched is no longer stored, so another write came in between;
+  // it is passed back with nothing written and nothing counted, and the route reads again and retries once.
   let passed: boolean;
   switch (given.method) {
-    case "authenticator":
-      passed = given.step !== null && (await acceptTotpStep(tx, user._id, given.secretSealed, given.step)).outcome === "accepted";
+    case "authenticator": {
+      const accepted = given.step === null ? null : await acceptTotpStep(tx, user._id, given.matchedSealed, given.step, given.reseal);
+      if (accepted?.outcome === "changed") return CHANGED;
+      passed = accepted?.outcome === "accepted";
       break;
-    case "backup_code":
-      passed = given.hash !== null && (await consumeBackupCode(tx, user._id, given.hash, given.notify)).outcome === "used";
+    }
+    case "backup_code": {
+      // A code that matched none of the opened codes is a wrong attempt, counted as a wrong authenticator code is (R2).
+      const used = given.matchedSealedCode === null ? null : await consumeBackupCode(tx, user._id, given.matchedSealedCode, given.notify, given.reseal);
+      if (used?.outcome === "changed") return CHANGED;
+      passed = used?.outcome === "used";
       break;
+    }
     case "passkey":
       passed = given.assertion !== null && (await passkeyPasses(tx, user, given.assertion));
       break;
     case "set_up": {
-      const confirmed = await confirmSecondFactor(tx, user._id, given.secretSealed, given.step, given.backupCodeHashes, given.notify);
+      const confirmed = await confirmSecondFactor(tx, user._id, given.matchedSealed, given.currentSealed, given.step, given.backupCodeHashes, given.notify);
+      if (confirmed.outcome === "changed") return CHANGED;
       if (confirmed.outcome !== "enabled") return { outcome: "setup_refused" };
       passed = true;
       break;
