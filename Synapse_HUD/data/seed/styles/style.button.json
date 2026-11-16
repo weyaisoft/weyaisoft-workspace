@@ -49,6 +49,9 @@
       "b-label-size": {
         "px": 12.5
       },
+      "b-label-ink": {
+        "token": "ink"
+      },
       "b-pip-inset": {
         "px": 3
       },
@@ -105,7 +108,7 @@
           "token": "key_fill"
         },
         "icon": {
-          "token": "ink"
+          "token": "accent"
         }
       },
       "on": {
@@ -135,7 +138,7 @@
           "token": "key_fill"
         },
         "icon": {
-          "token": "ink"
+          "token": "accent"
         }
       },
       "open": {
@@ -149,7 +152,7 @@
           ]
         },
         "icon": {
-          "token": "ink"
+          "token": "accent"
         },
         "ring": {
           "token": "accent"
@@ -166,7 +169,7 @@
           ]
         },
         "icon": {
-          "token": "ink"
+          "token": "accent"
         },
         "pip": {
           "token": "accent"
@@ -178,7 +181,7 @@
           "token": "key_fill"
         },
         "icon": {
-          "token": "ink"
+          "token": "accent"
         },
         "pip": {
           "token": "ok"
@@ -209,7 +212,7 @@
           "token": "key_fill"
         },
         "icon": {
-          "token": "ink"
+          "token": "accent"
         },
         "badge": true,
         "ring-once": true
