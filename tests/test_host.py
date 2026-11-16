@@ -1142,6 +1142,40 @@ console.log(draws);
             self.assertEqual(closes, [])
             self.assertIn("not offered now", logged[-1])
 
+    def test_a_program_key_shows_open_as_its_program_starts_and_idle_as_it_ends_with_no_scan(self):
+        """Audit item 5 (docs/evidence/overlay-better): a program's key stayed open up to program.scan_s (2 s) after
+        the program closed, where Synapse_Overlay marks it the moment the process it started ends (proc.wait(),
+        docs/reference/overlay-buttons/program-slot.md). The press shows it open at once and its end shows it idle at
+        once, with no look at the processes in between."""
+        import threading
+        from types import SimpleNamespace
+        from unittest import mock
+        now = [100.0]
+        host = self._host(now, [500, 300, 386, 120])
+        t3 = "hud.programs.t3code"
+        system = self.hud.registry.get("program.start").states.__self__.system
+        ended = threading.Event()
+        proc = SimpleNamespace(pid=4243, wait=lambda: 0 if ended.wait(5) else None)
+        with mock.patch.object(system, "processes", lambda: []), mock.patch.object(system, "windows", lambda: []), \
+                mock.patch.object(system, "popen", lambda *a, **k: proc), \
+                mock.patch.object(system, "front", lambda *a: True):
+            host.scan_programs()
+            self.assertEqual(host.program_states[t3], "idle")
+            window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+            window.model = host.model_for(window)
+            with mock.patch.object(host, "scan_programs", side_effect=AssertionError("looked at the processes")):
+                host.dirty.clear()
+                self._click(host, now, 105.0, window)
+                host.on_message(window, {"type": "press", "node": t3, "pointer": True, "x": 100, "y": 50})
+                self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("open", True))
+                host.dirty.clear()
+                ended.set()  # Its own close box: the process it started ends.
+                for _ in range(100):
+                    if host.program_states[t3] == "idle":
+                        break
+                    threading.Event().wait(0.01)
+                self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("idle", True))
+
     def test_a_running_scripts_key_opens_its_close_warning_as_the_overlays(self):
         """Comparison report: a left click on a script the HUD started and still runs failed ('already starting or
         running') where Synapse_Overlay's slot start shows the close warning. The press starts nothing and opens the

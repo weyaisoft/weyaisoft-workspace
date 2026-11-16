@@ -92,6 +92,7 @@ import traceback
 
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core.attention import panel_order
+from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
 from synapse_hud.core.lighting import lights as lights_mod
 from synapse_hud.core.monitor import Sampler
@@ -480,6 +481,8 @@ class Host:
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
         self.program_states = {}  # button id -> its program's state, open or idle (scan_programs)
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
+        self.program_said = 0  # Counts the states a run said (program_run), so a look begun before one never undoes it.
+        behaviours.events.listeners.append(self.program_run)
         self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
         self.foreground = None  # foreground.ForegroundWatch while the host runs.
         # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
@@ -616,13 +619,31 @@ class Host:
             top = self.tree.path(n["id"])[0]
             if top["parent_id"] is None and top["kind"] == "dock":
                 buttons.append(n["id"])
+        with self.lock:
+            said = self.program_said
         try:
             states = self.behaviours.states(buttons)
         except Exception:  # noqa: BLE001 - logged; the next look tries again.
             self.log(f"program states: {traceback.format_exc(limit=4)}")
             states = self.program_states
+        self.program_states_now(states, said)
+        waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
+        default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
+        return min([w for w in waits if isinstance(w, (int, float))] or [default])
+
+    def program_states_now(self, states=None, said=None, change=None):
+        """The program buttons' states are now states (a whole look), or as they were with change ({button: state}, a
+        run's report) for buttons already known: the docks are drawn again when one changed, and a program that started
+        or ended switches its layout (layout_for). said: program_said when a look at the processes began; a run said a
+        state since, so that older look is dropped and the look the run asked for (programs_now) decides."""
         with self.lock:
+            if said is not None and said != self.program_said:
+                return
             before = self.program_states
+            if change is not None:
+                change = {b: s for b, s in change.items() if b in before}
+                self.program_said += bool(change)
+                states = {**before, **change}
             changed, self.program_states = states != before, states
         if changed:
             self.dirty.set()
@@ -633,9 +654,19 @@ class Host:
                         self.layout_switch.program(button, state == "open")
                     except Exception:  # noqa: BLE001 - logged; the scan goes on.
                         self.log(f"layout for {button}: {traceback.format_exc(limit=3)}")
-        waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
-        default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
-        return min([w for w in waits if isinstance(w, (int, float))] or [default])
+
+    def program_run(self, owner, event):
+        """A run's report (Behaviours' events, on the thread that reported it): a program a button started began
+        (running, with its pid) or ended (with its exit code: program.start's watch reports it as the process it waits
+        on exits). That button shows it now, as Synapse_Overlay marks its key the moment the program starts and the
+        moment proc.wait() returns (docks.py:900, 906-910), not at the next program.scan_s look; a look at the processes
+        follows at once (another copy with a window shows it open again, as the overlay's next scan does)."""
+        state = event.get("state")
+        started, ended = state == "running" and "pid" in event, state in TERMINAL and "exit_code" in event
+        if event.get("type") != "run" or not (started or ended):
+            return  # Only a button whose capability says a state is in program_states, so only its runs change one.
+        self.program_states_now(change={event.get("element"): "open" if started else "idle"})
+        self.programs_now.set()
 
     def on_front(self, pid, exe):
         """A program's window came to the front (the foreground watch's thread): the program button whose program it
