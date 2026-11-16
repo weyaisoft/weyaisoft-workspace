@@ -467,6 +467,18 @@ describe("TST-0206: signin/options with { conditional: true }, {} and no body be
     expect(challenges(t.world)).toBe(1);
   });
 
+  it("{} when the pending row's read gives an outcome storage does not name: 503, and the cookie and its row are kept", async () => {
+    const t = await stepWorld();
+    const { browser } = await pendingWithPasskey(t);
+    const pendingCookie = browser.jar.get(t.world.cookies.names.signin);
+    Object.assign(t.world.storage, { readSignInChallenge: async () => ({ outcome: "unknown" }) });
+    const response = await options(browser, "{}");
+    expect(response.status).toBe(503);
+    expect(cookieLine(response, t.world.cookies.names.signin)).toBeUndefined();
+    expect(browser.jar.get(t.world.cookies.names.signin)).toBe(pendingCookie);
+    expect(challenges(t.world)).toBe(1);
+  });
+
   it("{} beside a stale pending cookie (its row gone, or expired): the cookie cleared and the ordinary options", async () => {
     const t = await stepWorld();
     const { browser, rowId } = await pendingWithPasskey(t);

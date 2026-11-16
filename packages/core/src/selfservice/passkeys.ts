@@ -537,7 +537,8 @@ async function readSignInOptionsBody(request: Request): Promise<{ readonly condi
  * is no way round the limit (review 16 section 14 point 8). A live challenge that offers no passkey, or is at its
  * set-up step, gives the ordinary options and keeps its cookie. A pending cookie whose row is not live (it does not
  * open, or its row is gone, expired, its user's sign-in refused, or bound to another browser) is cleared beside the
- * ordinary options (review 17 section 4 and section 13 point 4).
+ * ordinary options (review 17 section 4 and section 13 point 4). A read whose outcome the storage interface does not
+ * name throws, as the other readers of that operation do, so an adapter fault is never taken for "no pending step".
  */
 async function signInOptions(run: PasskeyRun, request: Request): Promise<Response> {
   const body = await readSignInOptionsBody(request);
@@ -557,6 +558,7 @@ async function signInOptions(run: PasskeyRun, request: Request): Promise<Respons
         );
       }
     } else {
+      if (opened !== null && found?.outcome !== "mismatch" && found?.outcome !== "expired") throw new Error("readSignInChallenge gave an outcome the storage interface does not name");
       stale = true;
     }
   }
