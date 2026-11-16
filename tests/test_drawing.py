@@ -212,6 +212,10 @@ class Drawing(unittest.TestCase):
         backing = re.search(r"\.dock \{[^}]*?background: ([^;]+);", css).group(1)
         self.assertEqual(backing, "color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * "
                                   "var(--d-frame, var(--t-part-opacity)) * 100%), transparent)")
+        # Menus and tooltips are solid too, as Synapse_Overlay's (#menu background var(--soft)); they were 95% and 96%.
+        m = drawing.model(self.store, "hud.control")
+        solid = "color-mix(in srgb, var(--t-paper) 100%, transparent)"
+        self.assertEqual((m["vars"]["--m-fill"], m["vars"]["--b-tip-fill"]), (solid, solid))
 
     def test_keys_are_spaced_as_the_overlays_from_the_grid_setting(self):
         """key-spacing: Synapse_Overlay's control dock is its layout region's width (span 10 cells of cog-size plus
