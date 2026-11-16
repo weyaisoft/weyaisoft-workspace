@@ -4,7 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { base64urlDecode, base64urlEncode, deriveOAuthFlowKey, randomBytes, seal, sha256 } from "../../src/crypto/index.js";
+import { base64urlDecode, base64urlEncode, deriveOAuthFlowKey, randomBytes, seal } from "../../src/crypto/index.js";
 import { deriveSecondFactorSecretKey } from "../../src/crypto/keys.js";
 import {
   BACKUP_CODE_ALPHABET,

@@ -290,7 +290,8 @@ describe("TST-0224: the sign-in second step under two keys", () => {
     expect(await bodyOf(await verify(browser, "backup_code", "ZZZZZ-ZZZZZ"))).toEqual({ error: "invalid_request", reason: "wrong_code" });
     expect([attempts(t.world), bucketRows(t.world), factorOf(t.world).backupCodeHashes.length]).toEqual([1, 2, 10]);
     const committed = t.world.calls.filter((call) => call.operation === "completeSignInChallenge").at(-1);
-    expect((committed?.args[2] as { matchedSealedCode: unknown }).matchedSealedCode).toBeNull();
+    expect((committed?.args[2] as { matchedSealedCode: unknown } | undefined)?.matchedSealedCode).toBeNull();
+    expect(committed).toBeDefined();
     expect(await bodyOf(await verify(browser, "authenticator", await wrongCode(t.world, secret)))).toEqual({ error: "invalid_request", reason: "wrong_code" });
     expect(attempts(t.world)).toBe(2);
     expect(t.world.adapter.dump("rateLimits").filter((row) => row.key.startsWith("second_factor")).map((row) => row.count)).toEqual([2, 2]);

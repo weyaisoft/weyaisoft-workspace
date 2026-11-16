@@ -483,7 +483,7 @@ export async function consumeBackupCode(tx: Transaction, userId: string, matched
   if (found < 0) return CHANGED;
   const resealed = again !== null && stillAsRead(row, again.expected) ? resealPatch(again.next) : null;
   const left = (resealed?.backupCodeHashes ?? row.backupCodeHashes).filter((_, index) => index !== found);
-  await tx.patch("secondFactors", row._id, { ...(resealed ?? {}), backupCodeHashes: left });
+  await tx.patch("secondFactors", row._id, { ...resealed, backupCodeHashes: left });
   await recordEvent(tx, { type: "backup_code_used", userId: user._id });
   if (sends) await startNotice(tx, user._id, "backup_code_used", left.length);
   return { outcome: "used", remaining: left.length };
