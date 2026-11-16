@@ -215,5 +215,27 @@ adds an entry to the failure log, `packages/cas/failures.yaml`; the workflow ski
 and the pre-push hook (`.githooks/pre-push`, `scripts/failure_log.py`; Git runs it once
 `git config core.hooksPath .githooks` is set) refuses the push without one.
 
+The same hook also runs three checks that no test run covers, each only when the pushed commits change files under the
+path it checks, and stops at the first failure (`scripts/push_checks.py`; every child starts hidden): `npx tsc -b` in
+`app/` for `app/` (vitest does not type-check), the planning check `scripts/validate_planning.py` for `PRD/`, and
+`node --test frame-examples.test.mjs` in `capsuleer-schemas/` for `capsuleer-schemas/` (no vitest project runs it). A
+check reads the working tree, so push the checked-out branch; the hook says when it skips another ref.
+
+Before a PR, list the tests that read the files you changed. Each PR otherwise runs only the tests of the files it
+touched, and a change to shared data (`app/cas-image.json`, `packages/cas/frame/*.json`, a schema example, the icon
+list in `app/src/forms.tsx`) breaks tests that read it without touching them:
+
+```powershell
+temp/traceability-venv/Scripts/python.exe -B scripts/tests_reading.py --since origin/main   # every file the branch changes
+temp/traceability-venv/Scripts/python.exe -B scripts/tests_reading.py --why app/cas-image.json   # named files, and how each test reads them
+```
+
+It prints one test file per line: vitest, node, Rust and Python tests that import, name or glob the file, or a folder
+holding it, directly or through the local modules they import. A frame file also lists the tests that read
+`app/cas-image.json`, which it is built into. A source file lists direct importers only (`vitest --findRelatedTests`
+follows source further). It does not see a path built at run time, so a test that joins pieces to read a file is
+missed. Run the tests it lists, fail-fast (`npx vitest run --configLoader runner --bail 1 <file>`, one browser file
+at a time), not the whole suite. `scripts/tests/test_tests_reading.py` tests it.
+
 To prove something on screen, take screenshots with `app/shots.mjs` (see [Screenshots](app/README.md#screenshots)),
 not a script of your own: it builds and serves the app, or uses a running CAS, and cleans up after itself.
