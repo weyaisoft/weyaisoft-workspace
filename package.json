@@ -18,7 +18,7 @@
     "local-backend:fetch": "pnpm --filter @evo-auth/convex local-backend:fetch",
     "test:browser": "playwright test --project=acceptance-chromium --project=acceptance-firefox --project=acceptance-webkit",
     "check:deps": "node scripts/check-dependencies.mjs",
-    "check:packed": "node -e \"for (const p of ['core', 'convex', 'react', 'server']) for (const f of ['dist', 'tsconfig.tsbuildinfo']) require('node:fs').rmSync('packages/' + p + '/' + f, { recursive: true, force: true })\" && pnpm run build && node scripts/check-packed-manifest.mjs",
+    "check:packed": "node -e \"for (const p of ['core', 'convex', 'react', 'server', 'nextjs']) for (const f of ['dist', 'tsconfig.tsbuildinfo']) require('node:fs').rmSync('packages/' + p + '/' + f, { recursive: true, force: true })\" && pnpm run build && node scripts/check-packed-manifest.mjs",
     "check:lint": "node scripts/check-lint-boundary.mjs",
     "check:public": "node scripts/check-public-files.mjs",
     "check:docs": "node scripts/check-docs-drift.mjs",
