@@ -9,7 +9,8 @@
 //   the server   evo-auth-server start in the copy's folder on 127.0.0.1:3011, reading the example's own options file.
 //
 // The ports are the server stack's, which never runs at the same time: one Playwright worker, and each stack's fixtures
-// are its own. The copy is made under the example's git-ignored .evo-test folder, so Node and Next.js find the packages
+// are its own. When either port is taken the stack refuses at once with a message naming it (review 19 section 15 A1);
+// it never waits for the port. The copy is made under the example's git-ignored .evo-test folder, so Node and Next.js find the packages
 // in the example's node_modules, and is removed at the stop. The server's database and the app's users table are written
 // inside the copy's data folder.
 //
@@ -26,7 +27,7 @@ import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/h
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
 import { type ManagedServer, REPO_ROOT, type StartOptions, startServer } from "../setup/processes.js";
-import { AVATAR_URL, INHERITED, NO_BREACH_CHECK, newPepper, newSecondFactorKey, refuses, startWhenPortFree } from "./stack.js";
+import { AVATAR_URL, INHERITED, NO_BREACH_CHECK, newPepper, newSecondFactorKey, refuses, startWhenPortFree, waitForPortFree } from "./stack.js";
 
 export const NEXT_EXAMPLE_DIR = join(REPO_ROOT, "examples", "nextjs-server");
 export const NEXT_APP_PORT = 3010;
@@ -180,7 +181,22 @@ function appCommand(setup: NextSetup): { args: string[]; ready: RegExp } {
 }
 
 /** Starts the stack. On any failure it stops what it started before it throws, naming the part that failed. */
+/** Throws at once, naming the port, when something on a loopback address accepts a connection on it. */
+async function refuseIfTaken(port: number): Promise<void> {
+  try {
+    await waitForPortFree(port, { limitMs: 0, log: () => undefined });
+  } catch (error) {
+    throw new Error(
+      `the Next.js stack needs port ${port}, and it is taken (${error instanceof Error ? error.message : String(error)}). ` +
+        `The stack shares ports ${NEXT_APP_PORT} and ${NEXT_AUTH_PORT} with the TanStack server stack (server-stack.ts): ` +
+        "run the nextjs-*.spec.ts files in a run of their own, without the server-*.spec.ts files, and stop whatever else holds the port.",
+    );
+  }
+}
+
 export async function startNextStack(): Promise<NextStack> {
+  await refuseIfTaken(NEXT_APP_PORT);
+  await refuseIfTaken(NEXT_AUTH_PORT);
   const timings: Record<string, number> = {};
   const github = createFakeGithub({ profile: { id: 4242, login: "ada", name: "Ada Lovelace", avatar_url: AVATAR_URL } });
   const secrets: string[] = [];
@@ -324,7 +340,7 @@ export async function startNextStack(): Promise<NextStack> {
             });
             appReady = true;
           },
-          { port: NEXT_APP_PORT },
+          { port: NEXT_APP_PORT, limitMs: 0 },
         ),
       );
       currentSetup = setup;
@@ -336,7 +352,7 @@ export async function startNextStack(): Promise<NextStack> {
           auth = await startServer(authOptions);
           authReady = true;
         },
-        { port: NEXT_AUTH_PORT },
+        { port: NEXT_AUTH_PORT, limitMs: 0 },
       ),
     );
     await runIn("custom");
