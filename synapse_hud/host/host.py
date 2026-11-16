@@ -1284,6 +1284,7 @@ class Host:
                     for n in self.store.nodes("attention_list"):  # And the attention panel opens on its list
                         if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared).
                             self.attn_ui[n["id"]] = {"selected": None, "notice": None}
+                            now = self.current_view()  # Its list as it opens, not the item chosen before it shut.
                 self.present(window, self.model_for(window, now))
             elif window.visible and window.hwnd:
                 if self._opened_dock(dock_id) and window.leaving is None:
