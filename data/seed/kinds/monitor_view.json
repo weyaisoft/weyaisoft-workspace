@@ -39,7 +39,9 @@
       "dock"
     ],
     "top_level": false,
-    "holds": [],
+    "holds": [
+      "behaviour"
+    ],
     "default_menu": null,
     "actions": [],
     "inputs": [],
@@ -48,7 +50,9 @@
       "describe",
       "find"
     ],
-    "capabilities": [],
+    "capabilities": [
+      "service.tool"
+    ],
     "render": "monitor"
   },
   "settings": {},

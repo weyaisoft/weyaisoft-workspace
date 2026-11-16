@@ -1132,14 +1132,22 @@
     });
     return g;
   }
-  function monitorRows(rows) {
+  function monitorRows(ctx, card, rows) {
     var box = el("div", "mo-rows");
-    rows.forEach(function (r) {
+    rows.forEach(function (r, i) {
       var row = el("div", "mo-rw" + (r.tone ? " t-" + r.tone : "")), tx = el("div", "tx");
       tx.appendChild(el("div", "nm", r.label));
       if (r.sub) tx.appendChild(el("div", "sb", r.sub));
       row.appendChild(tx);
       if (r.state) row.appendChild(el("span", "chip" + (r.tone ? " t-" + r.tone : ""), r.state));
+      (r.acts || []).forEach(function (a) {  // Its own controls (a service's Restart, Unload), compact icons.
+        var tip = a.label + " " + r.label;
+        var b = el("button", "ib"); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
+        b.dataset.mact = a.id; b.dataset.mcard = card; b.dataset.mrow = i; b.dataset.mlabel = r.label;
+        var ic = icon(ctx, a.icon);
+        if (ic) b.appendChild(ic); else b.appendChild(el("span", "sl-word", a.label));
+        row.appendChild(b);
+      });
       box.appendChild(row);
     });
     return box;
@@ -1154,8 +1162,9 @@
     if (fr && fr.height) h = Math.min(h, Math.max(200, fr.height - (fr.y || 0) - inset));
     if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }
     if (ctx.dock) { ctx.dock.classList.add("mo-dock"); ctx.dock.style.setProperty("width", w + "px"); ctx.dock.style.setProperty("height", h + "px"); }
-    var root = el("div", "mo");
+    var root = el("div", "mo"), said = (ctx.view.values[n.id] || {}).notice;
     root.appendChild(el("div", "mo-sub", page.updated || ""));
+    if (said) { var nt = el("p", "mo-note t-hint", said); nt.setAttribute("role", "status"); root.appendChild(nt); }
     if (!page.tabs.length) { root.appendChild(el("div", "mo-note t-hint", page.all_off || "")); return root; }
     var chosen = page.tabs.filter(function (t) { return t.id === ui.tab; })[0] || page.tabs[0];
     var bar = el("div", "mo-tabs");
@@ -1175,7 +1184,7 @@
       head.appendChild(el("span", "t", c.title)); card.appendChild(head); card.dataset.card = c.id;
       c.blocks.forEach(function (b) {
         if (b.tiles) card.appendChild(monitorTiles(ctx, b.tiles));
-        else if (b.rows) card.appendChild(monitorRows(b.rows));
+        else if (b.rows) card.appendChild(monitorRows(ctx, c.id, b.rows));
         else card.appendChild(el("div", "mo-note" + (b.tone ? " t-" + b.tone : ""), b.text));
       });
       body.appendChild(card);

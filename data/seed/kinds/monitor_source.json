@@ -110,6 +110,12 @@
                 }
               },
               "description": "linked.hosts: a host's line, each part as Python's str.format over its fields."
+            },
+            "status_wait_s": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 60,
+              "description": "synapse.services: how long each refresh waits for the services' own status (Synapse_Overlay waits up to its refresh interval)."
             }
           }
         }

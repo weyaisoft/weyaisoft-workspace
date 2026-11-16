@@ -365,6 +365,42 @@
                 }
               },
               "description": "Shown as healthy while this field is one of in, else as a warning."
+            },
+            "acts": {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label",
+                  "when",
+                  "behaviour"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "icon": {
+                    "$ref": "urn:synapse-hud:node#/$defs/asset_ref"
+                  },
+                  "when": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                  },
+                  "behaviour": {
+                    "$ref": "urn:synapse-hud:node#/$defs/id"
+                  }
+                }
+              },
+              "description": "Controls on each row whose item's when field is true (the tooltip says '<label> <row label>'): the behaviour (under the monitor view) runs with the item's id as {\"$choice\": \"id\"}."
             }
           }
         },

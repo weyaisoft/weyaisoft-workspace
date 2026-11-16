@@ -69,7 +69,20 @@
             "ask_restart",
             "no_service",
             "no_run",
-            "already"
+            "already",
+            "busy",
+            "ask_enable",
+            "ask_restart_tool",
+            "ask_unload_tool",
+            "loaded",
+            "no_tool",
+            "offers_now",
+            "nothing",
+            "restart_tool_label",
+            "unload_tool_label",
+            "calling",
+            "called",
+            "call_failed"
           ],
           "properties": {
             "enabled": {
@@ -186,9 +199,74 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 300
+            },
+            "busy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_enable": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_restart_tool": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "ask_unload_tool": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "loaded": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "no_tool": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "offers_now": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "nothing": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "restart_tool_label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "unload_tool_label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "calling": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "called": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "call_failed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
             }
           },
-          "description": "The status line's words ({pid}, {reason}), a refused click's ({reason}, {name}, {act}, {doing}, {id}), and the ask's ({name}, {how}, {tool}, {pid}, {program})."
+          "description": "The status line's words ({pid}, {reason}), a refused click's ({reason}, {name}, {act}, {doing}, {id}), the ask's ({name}, {how}, {tool}, {pid}, {program}, {loaded}, {models}), an agent's request's ({offers}) and an owner's tool call's ({Act}, {name}, {tool}, {reason}); busy: a Settings row Synapse runs, renamed or removed."
         },
         "acts": {
           "type": "array",

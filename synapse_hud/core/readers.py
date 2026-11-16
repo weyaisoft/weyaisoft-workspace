@@ -344,12 +344,18 @@ def connects(host, port, timeout=CONNECT_S):
 
 
 def synapse_services(ctx, options):
-    """Synapse's own row (the option's self name, up since Synapse started), then each service record. One Synapse
-    runs (run_exe, with the runner in the context) takes the runner's state, as the Services panel does: running,
-    starting, stopping, stopped or failed, with enabled or disabled, its pid and its reason as the detail; one that
-    answers while Synapse holds no process for it answers. Any other answers when its manual URL's loopback port
-    takes a connection, else down (sources.py: a row with no status source shows whether it answers). up counts the
-    rows that answer or run."""
+    """Synapse's own row (the option's self name, up since Synapse started), then each service record, with its id
+    and whether its owner offers a restart or unload tool (restart, unload: the monitor's controls).
+
+    A service naming a status tool or status path (with the runner in the context) has its own status, read for each
+    refresh and waited for up to the option's status_wait_s (Synapse_Overlay monitor.py _services): its state (ok,
+    degraded, down) and as the detail its version, uptime and detail, what it has loaded and, when Synapse runs it,
+    "Run by Synapse: <state>"; a status that is late, silent or malformed is unknown with the reason while its port
+    answers, else down. Any other service Synapse runs (run_exe) takes the runner's state, as the Services panel
+    does: running, starting, stopping, stopped or failed, with enabled or disabled, its pid and its reason as the
+    detail; one that answers while Synapse holds no process for it answers. Any other answers when its manual URL's
+    loopback port takes a connection, else down (a row with no status source shows whether it answers). up counts
+    the rows that answer, run or report themselves not down."""
     items = []
     own = options.get("self")
     if own:
@@ -358,34 +364,74 @@ def synapse_services(ctx, options):
         records = [r for r in ctx.store.children("store.services") if r["kind"] == "service"]
     except Exception as e:  # noqa: BLE001 - a reader never raises.
         return None, f"the services could not be read ({type(e).__name__})"
+    statuses = ctx.runner.statuses(options.get("status_wait_s", 4)) if ctx.runner is not None else {}
     for rec in sorted(records, key=lambda r: (r.get("order", 0), r["fields"].get("name", ""))):
         name = rec["fields"].get("name") or rec["id"]
-        if ctx.runner is not None and rec["fields"].get("run_exe"):
-            h = ctx.runner.health(rec["id"])
-            words = ["enabled" if rec["fields"].get("enabled") is True else "disabled"]
-            words += [f"pid {h['pid']}"] if h["pid"] is not None else []
-            words += [one_line(h["reason"], 200)] if h["reason"] else []
-            if h["shown"] == "elsewhere":
-                items.append({"name": name, "state": "answers", "up": True,
-                              "detail": ", ".join(words + ["not started by Synapse"])})
-            else:
-                items.append({"name": name, "state": h["shown"], "detail": ", ".join(words),
-                              "up": h["shown"] == "running"})
-            continue
-        try:
-            parts = urlsplit(rec["fields"].get("manual_url") or "")
-            port = parts.port or (443 if parts.scheme == "https" else 80)
-            host = parts.hostname
-        except ValueError:
-            host, port = None, None
-        if host not in LOOPBACK:
-            items.append({"name": name, "state": "unknown", "detail": "its manual URL is not on this PC", "up": False})
-        elif ctx.connect(host, port):
-            items.append({"name": name, "state": "answers", "detail": "it reports no status", "up": True})
-        else:
-            items.append({"name": name, "state": "down", "detail": f"not answering on port {port}", "up": False})
+        base = {"id": rec["id"], "restart": bool(rec["fields"].get("restart_tool")),
+                "unload": bool(rec["fields"].get("unload_tool"))}
+        before = len(items)
+        _service_item(ctx, rec, name, statuses, items)
+        if len(items) > before:
+            items[-1] = {**base, **items[-1]}
     return {"items": items, "n": len(items), "up": sum(r["up"] for r in items),
             "down": sum(not r["up"] for r in items)}, None
+
+
+def _port(rec):
+    try:
+        parts = urlsplit(rec["fields"].get("manual_url") or "")
+        return parts.hostname, parts.port or (443 if parts.scheme == "https" else 80)
+    except ValueError:
+        return None, None
+
+
+def _service_item(ctx, rec, name, statuses, items):
+    """One service's monitor row (synapse_services)."""
+    from .services_run import status_text
+    runs = ctx.runner is not None and rec["fields"].get("run_exe")
+    if rec["id"] in statuses:
+        status, why = statuses[rec["id"]]
+        words = []
+        if runs:
+            words.append(f"Run by Synapse: {ctx.runner.health(rec['id'])['shown']}")
+        if status is not None:
+            words = [w for w in [status_text(status)] if w] + words
+            words += [one_line(f"{m['model']} on {m['gpu']}", 200) for m in (status.get("loaded") or [])[:3]
+                      if m.get("gpu")]
+            items.append({"name": name, "state": status["state"], "detail": " · ".join(words),
+                          "up": status["state"] != "down"})
+            return
+        host, port = _port(rec)
+        if host in LOOPBACK and ctx.connect(host, port):
+            items.append({"name": name, "state": "unknown", "detail": " · ".join([one_line(why or "", 300)] + words),
+                          "up": False})
+        else:
+            items.append({"name": name, "state": "down", "detail": " · ".join([f"not answering on port {port}"]
+                                                                                + words), "up": False})
+        return
+    if runs:
+        _run_item(ctx, rec, name, items)
+        return
+    host, port = _port(rec)
+    if host not in LOOPBACK:
+        items.append({"name": name, "state": "unknown", "detail": "its manual URL is not on this PC", "up": False})
+    elif ctx.connect(host, port):
+        items.append({"name": name, "state": "answers", "detail": "it reports no status", "up": True})
+    else:
+        items.append({"name": name, "state": "down", "detail": f"not answering on port {port}", "up": False})
+
+
+def _run_item(ctx, rec, name, items):
+    """A service Synapse runs with no status source: the runner's state, as the Services panel shows it."""
+    h = ctx.runner.health(rec["id"])
+    words = ["enabled" if rec["fields"].get("enabled") is True else "disabled"]
+    words += [f"pid {h['pid']}"] if h["pid"] is not None else []
+    words += [one_line(h["reason"], 200)] if h["reason"] else []
+    if h["shown"] == "elsewhere":
+        items.append({"name": name, "state": "answers", "up": True,
+                      "detail": ", ".join(words + ["not started by Synapse"])})
+    else:
+        items.append({"name": name, "state": h["shown"], "detail": ", ".join(words), "up": h["shown"] == "running"})
 
 
 def _say(template, fields):

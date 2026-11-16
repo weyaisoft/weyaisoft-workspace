@@ -3,7 +3,7 @@
   "parent_id": "monitor.tab.services",
   "kind": "monitor_card",
   "label": "Services",
-  "description": "Synapse and each service: its state and why.",
+  "description": "Synapse and each service: its state and why, and Restart or Unload where its owner offers them.",
   "order": 4,
   "owner": "synapse",
   "lifetime": null,
@@ -19,10 +19,27 @@
         "field": "state",
         "in": [
           "ok",
+          "degraded",
           "answers",
           "running"
         ]
-      }
+      },
+      "acts": [
+        {
+          "id": "restart",
+          "label": "Restart",
+          "icon": "icon.restart",
+          "when": "restart",
+          "behaviour": "hud.monitor.view.restart"
+        },
+        {
+          "id": "unload",
+          "label": "Unload",
+          "icon": "icon.unload",
+          "when": "unload",
+          "behaviour": "hud.monitor.view.unload"
+        }
+      ]
     },
     "empty": "No services yet."
   },

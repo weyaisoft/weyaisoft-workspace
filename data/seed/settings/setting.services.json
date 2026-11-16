@@ -1,0 +1,108 @@
+{
+  "id": "setting.services",
+  "parent_id": "settings.services",
+  "kind": "setting",
+  "label": "Services",
+  "description": "Settings, Services: each service record, added, changed and removed here (Synapse_Overlay's services setting), its token sealed and the state of one Synapse runs.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "records": {
+      "under": "store.services",
+      "kind": "service"
+    },
+    "title": "Services",
+    "help": "Enable, disable and restart them from the Services menu.",
+    "row_label": "name",
+    "fields": {
+      "name": {
+        "title": "Name",
+        "help": "The name buttons use.",
+        "order": 1
+      },
+      "manual_url": {
+        "title": "Manual URL",
+        "help": "Its UTCP manual, on this PC only.",
+        "order": 2
+      },
+      "token_variable": {
+        "title": "Token variable",
+        "help": "The name in its manual's \"Bearer ${...}\"; only the token is supplied under it.",
+        "order": 3
+      },
+      "token": {
+        "title": "Token",
+        "secret": true,
+        "key_field": "token_secret",
+        "order": 4
+      },
+      "run_exe": {
+        "title": "Program",
+        "help": "Empty: Synapse doesn't run it.",
+        "placeholder": "C:\\path\\to\\service.exe",
+        "order": 5
+      },
+      "run_args": {
+        "title": "Arguments",
+        "help": "As typed on a command line.",
+        "args": true,
+        "order": 6
+      },
+      "run_cwd": {
+        "title": "Starts in",
+        "help": "Empty: the program's own folder.",
+        "order": 7
+      },
+      "enabled": {
+        "title": "Enabled",
+        "help": "Starts with Synapse. Change it from the Services menu.",
+        "read_only": true,
+        "order": 8
+      },
+      "stop_tool": {
+        "title": "Stop tool",
+        "help": "Empty: Synapse ends its processes.",
+        "order": 9
+      },
+      "status_tool": {
+        "title": "Status tool",
+        "help": "Reports its status to the stack monitor.",
+        "order": 10
+      },
+      "status_path": {
+        "title": "Status path",
+        "help": "Or a status path on its manual's host and port.",
+        "placeholder": "/status",
+        "order": 11
+      },
+      "log_file": {
+        "title": "Log file",
+        "help": "Shown in the monitor's Logs tab.",
+        "order": 12
+      },
+      "restart_tool": {
+        "title": "Restart tool",
+        "help": "Empty: no Restart in the monitor.",
+        "order": 13
+      },
+      "unload_tool": {
+        "title": "Unload tool",
+        "help": "Empty: no Unload in the monitor.",
+        "order": 14
+      },
+      "kept": {
+        "title": "Keeps items",
+        "help": "It keeps captures while the override is on; they show in Kept items.",
+        "order": 15
+      },
+      "token_secret": {
+        "title": "Token sealed as",
+        "hidden": true,
+        "order": 99
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

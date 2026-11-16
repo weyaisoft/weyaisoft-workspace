@@ -35,7 +35,20 @@
       "ask_restart": "Restart {name}: Synapse stops it ({how}), waits for it to end, then starts {program} again.",
       "no_service": "there is no service {id}",
       "no_run": "{name} no longer says how to run it",
-      "already": "{name} is already {doing}"
+      "already": "{name} is already {doing}",
+      "busy": "Synapse is running {name}: disable it first",
+      "ask_enable": "Enable {name}: Synapse starts it now and again whenever Synapse starts.",
+      "ask_restart_tool": "Restart {name}: Synapse calls its own restart tool {tool}. {name} restarts itself, and anything it is doing now stops.",
+      "ask_unload_tool": "Unload {name}: Synapse calls its own unload tool {tool}, which unloads what it has loaded{loaded}.",
+      "loaded": " ({models})",
+      "no_tool": "{name} offers no {act}",
+      "offers_now": "{name}: {act} is not offered now (offers: {offers})",
+      "nothing": "nothing",
+      "restart_tool_label": "Restart",
+      "unload_tool_label": "Unload",
+      "calling": "{Act} {name}: calling {tool}.",
+      "called": "{Act} {name}: done.",
+      "call_failed": "{Act} {name} failed: {reason}"
     },
     "acts": [
       {

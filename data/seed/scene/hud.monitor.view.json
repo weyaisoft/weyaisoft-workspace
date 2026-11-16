@@ -16,7 +16,11 @@
       "unknown": "{title}: unknown ({why})",
       "all_off": "All tabs are off (Settings, Monitor).",
       "tabs": "Stack monitor tabs",
-      "more": "{n} more not shown."
+      "more": "{n} more not shown.",
+      "refused": "Not done: {reason}",
+      "changed": "the list changed; try again",
+      "not_offered": "{name}: {act} is not offered now",
+      "asked": "Waiting for your approval: {act} {name}."
     }
   },
   "settings": {},

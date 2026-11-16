@@ -48,7 +48,7 @@ def build(runtime, port=None, emit=lambda line: None):
         seed = store.load_seed()
         store.drop_unused_files()
         permissions = Permissions(store)
-        services = Services(store)
+        services = Services(store, secret=Secrets(runtime / "secrets").get)  # Tokens sealed in Settings (DPAPI).
         runner = Runner(store, services)  # Started by the caller (start_enabled), closed before the store.
         view = View()
         screens = Screens(store, permissions, runtime / "tools", Secrets(runtime / "secrets"), emit=emit)
@@ -70,7 +70,7 @@ def build(runtime, port=None, emit=lambda line: None):
         attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
                                          lights=lights, attention=attention, providers=providers,
-                                         linked=linked),
+                                         linked=linked, runner=runner),
                             port=port, emit=emit, providers=providers)
         cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
