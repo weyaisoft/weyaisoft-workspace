@@ -79,3 +79,17 @@ fn a_map_position_past_10000_is_refused() {
         assert!(refusal.message.contains("10001 is outside 0..10000"), "{}", refusal.message);
     }
 }
+
+#[test]
+fn malformed_map_values_are_refused_and_empty_ones_accepted() {
+    let docs = world(&["text-note", "text.en-GB"]);
+    for values in [json!({"placement.map_position":{"x":-1,"y":0}}), json!({"placement.map_position":{"x":1.5,"y":0}}),
+        json!({"placement.map_position":{"x":0}}), json!({"placement.map_position":{"x":0,"y":0,"z":0}}),
+        json!({"structure.link_from":"tx.missing","structure.link_to":"tx.note"}), json!({"structure.link_relation":"blocks"})] {
+        let report = check(&docs, &[change(vec![text_capsule("tx.idea", values.clone())], vec![])]);
+        assert!(!report.accepted(), "{values} was accepted");
+    }
+    let empty = json!({"placement.map_position":null,"structure.link_from":null,"structure.link_to":null});
+    let report = check(&docs, &[change(vec![text_capsule("tx.idea", empty)], vec![])]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+}
