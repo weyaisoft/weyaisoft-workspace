@@ -210,6 +210,14 @@
       "files": [
         "AGENTS.md"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "A brief to a sub-agent never contradicts the current tool APIs, rules, skills, hooks or a newer project memory. An old brief is never rerun as it stands: before any reuse it is checked against all of those, and one that bypasses any of them is discarded and written fresh. Where those systems clash with each other and it causes a problem, the lead feeds it back to the Fleet thread and reports it to the owner. The lead's reading of 'lineage': the sub-agents this session starts through T3. The lead's reading of 'API's': the tools' own current interfaces, such as T3's delegate tool.",
+      "why": "The owner, 16 November 2026: 'new project rule. Your briefs to lineage must not contradict current API's Rules, Skills, Hooks and newer Project memories. rerunning old briefs that bypass any of the above is strictly forbidden and rerunning briefs need to be checked against the above and disgarded. If the new systems clash anywhere causing issues you feed that back to the Fleet thread and report it to me'.",
+      "files": [
+        "AGENTS.md"
+      ]
     }
   ]
 }

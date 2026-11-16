@@ -371,6 +371,13 @@ export interface Stack {
   requireSecondFactor(required: boolean): Promise<void>;
   /** Bans a user with the example's internal mutation admin:ban, run with the Convex command line as an operator would. */
   ban(userId: string): Promise<void>;
+  /**
+   * Test-only: empties the component's rateLimits table with the Convex command line, so the next case starts with no
+   * request counted against any bucket, as it would alone on a new stack. Every case reaches the app from 127.0.0.1,
+   * so without it each bucket counted per client address (email_sign_up allows 10 sign-ups an hour) is shared by all
+   * of a worker's cases.
+   */
+  clearRateLimits(): Promise<void>;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
   stop(): Promise<void>;
 }
@@ -649,6 +656,19 @@ async function startStackOnce(): Promise<Stack> {
           env: cliEnvironment(activeRun),
         });
         if (result.code !== 0) throw activeRun.scrubbed(`convex run admin:ban failed with exit code ${result.code}:\n${result.stderr.split("\n").slice(-6).join("\n")}`);
+      },
+      async clearRateLimits() {
+        // An empty file imported with --replace leaves the table empty. It is written outside the copy, which the dev
+        // server watches.
+        mkdirSync(activeRun.home, { recursive: true });
+        const empty = join(activeRun.home, "no-rate-limits.jsonl");
+        writeFileSync(empty, "");
+        const result = await activeRun.runChild(
+          process.execPath,
+          [CLI_MAIN, "import", "--component", "evoauth", "--table", "rateLimits", "--replace", "--format", "jsonLines", "-y", empty],
+          { cwd: activeCopy.path, env: cliEnvironment(activeRun) },
+        );
+        if (result.code !== 0) throw activeRun.scrubbed(`convex import of an empty rateLimits failed with exit code ${result.code}:\n${result.stderr.split("\n").slice(-6).join("\n")}`);
       },
       async stop() {
         try {

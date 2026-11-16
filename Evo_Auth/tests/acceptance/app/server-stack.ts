@@ -28,6 +28,7 @@ import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/harness/bind-check.js";
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
@@ -188,6 +189,13 @@ export interface ServerStack {
    * the copy's folder as an operator would; the example has no admin page. Rejects with the command's output, scrubbed.
    */
   removeSecondFactor(userId: string): Promise<string>;
+  /**
+   * Test-only: deletes every row of the app's evo-auth-server rateLimits table, so the next case starts with no request
+   * counted against any bucket, as it would alone on a new stack. Every case reaches the app from 127.0.0.1, so without
+   * it each bucket counted per client address (email_sign_up allows 10 sign-ups an hour) is shared by all of a worker's
+   * cases.
+   */
+  clearRateLimits(): void;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
   stop(): Promise<void>;
 }
@@ -425,6 +433,16 @@ export async function startServerStack(): Promise<ServerStack> {
         });
       },
       restartAuthServer: () => restart(),
+      clearRateLimits() {
+        // The server's own database file (evo-auth.server.mjs: data/evo-auth.sqlite); SQLite lets a second connection
+        // write while the server holds the file open, waiting out a lock for up to the timeout.
+        const database = new DatabaseSync(join(variables.copy, "data", "evo-auth.sqlite"), { timeout: 10_000 });
+        try {
+          database.exec('DELETE FROM "rateLimits"');
+        } finally {
+          database.close();
+        }
+      },
       async stop() {
         try {
           await stop();

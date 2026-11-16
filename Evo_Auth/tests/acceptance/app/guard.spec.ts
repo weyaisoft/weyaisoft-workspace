@@ -191,7 +191,8 @@ const SAME_WORDS: Record<string, Partial<Record<string, RegExp>>> = {
   "websocket reset": { firefox: /^console error: .*The connection to ws:\/\/127\.0\.0\.1:\d+\/ws-reset was interrupted while the page was loading\./ },
   "close answered by a reset": { firefox: /^console error: .*The connection to ws:\/\/127\.0\.0\.1:\d+\/ws-reset-on-close was interrupted while the page was loading\./ },
   "cross-origin fetch": { webkit: /^console error: Origin http:\/\/127\.0\.0\.1:\d+ is not allowed by Access-Control-Allow-Origin\./ },
-  "sync reset": { webkit: /^console error: WebSocket connection to 'ws:\/\/127\.0\.0\.1:\d+\/api\/1\.49\.0\/sync\?then=reset' failed: WebSocket network error: error code 56/ },
+  // WebKit's words for the reset depend on its network layer: curl's receive error (56) on Windows, libsoup's on Linux.
+  "sync reset": { webkit: /^console error: WebSocket connection to 'ws:\/\/127\.0\.0\.1:\d+\/api\/1\.49\.0\/sync\?then=reset' failed: (WebSocket network error: error code 56|Error receiving data: Connection reset by peer)/ },
   "sync elsewhere": { firefox: /^console error: .*The connection to ws:\/\/127\.0\.0\.2:\d+\/api\/1\.49\.0\/sync\?then=reset was interrupted while the page was loading\./ },
   "outside fetch": { webkit: /^page error: Fetch API cannot load http:\/\/guard\.evo-auth\.invalid\/data due to access control checks\.$/ },
 };

@@ -5,9 +5,9 @@
 import { expect, fakeUser, fetchAccessToken, signIn, test } from "./fixtures.js";
 import { AVATAR_URL } from "./stack.js";
 
-function claimsOf(token: string): { sub: string; sid: string; name: string; picture: string } {
+function claimsOf(token: string): { sub: string; sid: string; name: string; picture: string; vat?: number } {
   const payload = token.split(".")[1] ?? "";
-  return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { sub: string; sid: string; name: string; picture: string };
+  return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { sub: string; sid: string; name: string; picture: string; vat?: number };
 }
 
 test("signing in shows the fake profile picture and Convex reads the identity", async ({ page, stack }) => {
@@ -27,16 +27,18 @@ test("signing in shows the fake profile picture and Convex reads the identity", 
   expect(authorize?.redirectUri).toBe(`${stack.origin}/auth/github/callback`);
 
   // Convex, asked as the holder of the token, answers with the token's own user id, name and picture, and no
-  // organisation: a new user has none active (ARC-0088 added the field).
+  // organisation: a new user has none active (ARC-0088 added the field). verifiedAt is the token's vat in milliseconds,
+  // null when the token has none (IMP-0113, review 16 section 9 and point 5 of its rulings on the build).
   const token = await fetchAccessToken(page);
   const claims = claimsOf(token);
-  const identity = (await stack.query(token, "whoami:whoami")) as { userId: string; sessionId: string; name: string; picture: string; organization: unknown };
+  const identity = (await stack.query(token, "whoami:whoami")) as { userId: string; sessionId: string; name: string; picture: string; organization: unknown; verifiedAt: unknown };
   expect(identity.userId).toBe(claims.sub);
   expect(identity.sessionId).toBe(claims.sid);
   expect(identity.name).toBe(user.name);
   expect(identity.picture).toBe(AVATAR_URL);
   expect(identity.organization).toBeNull();
-  expect(Object.keys(identity).sort()).toEqual(["name", "organization", "picture", "sessionId", "userId"]);
+  expect(identity.verifiedAt).toBe(claims.vat === undefined ? null : claims.vat * 1000);
+  expect(Object.keys(identity).sort()).toEqual(["name", "organization", "picture", "sessionId", "userId", "verifiedAt"]);
 
   // The same query through the page's own Convex client, over its WebSocket.
   await page.goto("/protected");
