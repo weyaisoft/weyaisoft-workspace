@@ -1,0 +1,2 @@
+# Shell hooks must keep LF line endings on every PC: a CRLF checkout breaks sh.
+/.githooks/* text eol=lf
