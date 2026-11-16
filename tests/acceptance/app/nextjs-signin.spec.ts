@@ -7,7 +7,7 @@
 // breach check is off, so nothing is sent to Have I Been Pwned.
 
 import type { Page } from "@playwright/test";
-import { accountMenuOf, emailOf, hasSession, nameOf, readMailbox } from "./email-fixtures.js";
+import { accountMenuOf, emailOf, hasSession, nameOf, readMailbox, signInField } from "./email-fixtures.js";
 import { clickWhenHydrated, fakeUser, settle } from "./fixtures.js";
 import { expect, signInWithGithub, test } from "./nextjs-fixtures.js";
 import { createPasskey, proveWithCode, startPasskeySignUp } from "./passkey-sign-up-cases.js";
@@ -30,7 +30,7 @@ async function fromProtected(page: Page): Promise<void> {
 
 /** On the sign-in page: the address, Continue, the password, Sign in. */
 async function passwordStep(page: Page, address: string, password: string): Promise<void> {
-  const field = page.getByLabel("Email address");
+  const field = signInField(page);
   await clickWhenHydrated(field);
   await field.fill(address);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
