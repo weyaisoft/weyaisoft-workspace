@@ -34,6 +34,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | principal | - | - | - | describe, find | - |
 | provider | - | - | - | describe, find, act, create, move, delete | - |
 | render | - | - | - | describe, find, act, create, move, delete, render, render_label, render_comment | - |
+| screen_list | - | - | - | describe, find | screen.show |
 | service | - | - | - | describe, find, create, delete | - |
 | service_list | - | - | - | describe, find, act | service.disable, service.enable, service.restart |
 | setting | - | - | - | describe, find | - |
@@ -68,4 +69,6 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | render_comment | tool:render_comment | render.comment | render | Comments on a saved render, optionally pinned to a spot in the image ({x, y} in its pixels) or to an element drawn in it ({node}, plus tile when the element is in more than one tile). |
 | render_label | tool:render_label | render.label | render | Adds labels to a saved render (short tags such as before or dock v2), or removes them (only the render's owner or the owner removes a label). |
 | render_save | tool:render_save | render.save | store | Saves a render you made with render as a render record (in store.renders unless store names another store of renders): what was rendered, when, by whom, the image as an asset, where each tile and element sits, the problems found, and labels. |
+| screen_show_request | tool:act | screens.show | - | Asks the owner to show (on true) or stop showing (on false) one part on one of his screens (Synapse_Overlay's screen_show_request): field deck, capture, theme, approvals, feed or camera; screen by its name as screens_list gives it. It asks him first ("Show <Field> on <screen>?"): call again with the same inputs and the grant his Approve gives. unchanged when already so. No tool sets a screen's Full screen. |
+| screens_list | tool:describe | screens.list | - | the owner's screens (Synapse_Overlay's screens_list): each phone, tablet or TV in his screens list, its name and serial, connected (found by adb now; null when screens are not run here), its text size and tilt, and show: which of its six parts it shows (deck, capture, theme, approvals, feed, camera). Checked as describe on the Screens panel's list. |
 | settings_open | tool:act | view.settings_open | - | Opens Settings with one group shown, as the control dock's Settings key opens it (Synapse_Overlay's settings_open). Checked as opening the settings window. Nothing is stored and no setting changes; the owner closes it. |

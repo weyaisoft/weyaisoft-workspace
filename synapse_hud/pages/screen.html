@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- A screen's page (Synapse_Overlay screens/page/screen.html): served by the tool server at /screen through adb
+     reverse, so it reaches only the PC's loopback. Everything is drawn by screen.js from /screen/state with
+     textContent; the server's headers allow only this origin's own script, style and requests. -->
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Synapse</title>
+<link rel="stylesheet" href="/screen/screen.css">
+</head><body><div id="root" data-narrow="0"></div><script src="/screen/screen.js"></script></body></html>

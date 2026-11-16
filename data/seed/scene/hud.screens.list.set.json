@@ -1,0 +1,16 @@
+{
+  "id": "hud.screens.list.set",
+  "parent_id": "hud.screens.list",
+  "kind": "behaviour",
+  "label": "Set",
+  "description": "Turns one of a screen's switches on or off (the screen, the switch and its value come with the click).",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "screen.show",
+    "inputs": {}
+  },
+  "settings": {},
+  "permissions": []
+}

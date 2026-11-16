@@ -201,10 +201,13 @@
     }
     var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
     if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
-    // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which.
+    // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which. A
+    // screen's switch on the Screens panel says the same of its card, and the value it turns to.
     var act = e.target.closest("[data-act]");
     if (act) {
-      post(how(e, {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act}));
+      var pm = {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act};
+      if (act.dataset.value !== undefined) pm.value = JSON.parse(act.dataset.value);
+      post(how(e, pm));
       return;
     }
     var s = e.target.closest(SETTINGS);

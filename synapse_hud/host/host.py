@@ -50,6 +50,12 @@ and a refusal shows at the top of the panel ("Not done: ..."). A camera window (
 per camera) shows its camera's picture from the tool server's port and its Start or Stop in its title bar; its x ends
 it, as Close does.
 
+The Screens panel (a screen list) is drawn from the screens' lines (core/screens/screens.py, as Synapse_Overlay's
+control.py _screens): one card per screen with its switches. A click on a switch names the card it was drawn on (its
+place and the screen's name) and the switch; it runs only if that card is still there with that name (else "the list
+changed; try again") and drew that switch (else "<field> is not set here"), with the value the switch showed turned
+over; a refusal shows at the top of the panel ("Not done: ...").
+
 A run of the owner's own that a rule asks him about first (Disable and Restart on the Services panel) waits on the ask;
 his Approve makes it go on with the grant (Behaviours.resume) and his Refuse cancels it. An ask that carries its own
 words (the capability's: what Synapse will do) shows them in place of the surface's own lines.
@@ -390,10 +396,11 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None):
+                 runner=None, cameras=None, screens=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
+        self.screens = screens  # the owner's screens (screens.Screens): the screen lists' cards.
         self.notices = {}  # service list id -> its refusal line, until the owner's next click in it
         self.clock = clock
         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
@@ -426,6 +433,8 @@ class Host:
         self.view.listeners.append(self._view_changed)
         if cameras is not None:
             cameras.listeners.append(self.dirty.set)  # The list, the pick, a window or a running camera changed.
+        if screens is not None:
+            screens.listeners.append(self.dirty.set)  # A screen came or went, or the screens list changed.
         if runner is not None:
             runner.listeners.append(self.dirty.set)
             # A service's state changed: the Services tab reads it again now, as the Services panel redraws now.
@@ -732,6 +741,9 @@ class Host:
             for n in self.store.nodes("camera_view"):
                 if n["parent_id"] == window_key(n["fields"]["camera"]):  # A camera's window (not the template's).
                     values[n["id"]] = self.cameras.window_view(n)
+        if self.screens is not None:
+            for n in self.store.nodes("screen_list"):
+                values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
         return {"edit": self.view.edit, "states": states, "values": values}
 
     def outside_press(self, hit):
@@ -1019,6 +1031,8 @@ class Host:
                         self.camera_act(window, node, message)
                     elif node and node["kind"] == "camera_view":
                         self.camera_window_act(window, node, message)
+                    elif node and node["kind"] == "screen_list" and self.screens is not None:
+                        self.screen_act(window, node, message)
                     elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
@@ -1155,6 +1169,35 @@ class Host:
             return
         run = self.behaviours.run(OWNER, spec["behaviour"])
         self.log(f"{window.node_id}: {act}: {run.get('state')} {run.get('error') or ''}".rstrip())
+        self.dirty.set()
+
+    def screen_act(self, window, node, message):
+        """the owner's click on a switch of a Screens panel card (Synapse_Overlay control.py click, op set on screen.<n>):
+        the card must still be the one drawn at that place with that screen's name, and must have drawn that switch;
+        then the list's behaviour sets it for that screen. A refusal, now or from the run, is the panel's notice."""
+        words = node["fields"]["words"]
+        self.notices.pop(node["id"], None)  # Each click in the panel clears its last refusal.
+        drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"]) or {}
+        cards = (drawn.get("lines") or {}).get("cards") or []
+        row, label, field, value = message.get("row"), message.get("label"), message.get("act"), message.get("value")
+        reason, run = None, None
+        if not (isinstance(row, int) and not isinstance(row, bool) and 0 <= row < len(cards)) \
+                or cards[row]["name"] != label:
+            reason = words["changed"]
+        elif field not in [s["field"] for s in cards[row]["switches"]]:
+            reason = fill(words["not_here"], field=str(field)[:48])
+        elif type(value) is not bool:
+            reason = words["not_bool"]
+        else:
+            run = self.behaviours.run(OWNER, node["fields"]["behaviour"],
+                                      given={"screen": label, "field": field, "on": value})
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+        if reason is not None:
+            self.notices[node["id"]] = fill(words["refused"], reason=reason)
+        done = (run or {}).get("result") or {}
+        self.log(f"{window.node_id}: {field} {label}: " + (f"refused: {reason}" if reason is not None else
+                                                            str(done.get("status") or run.get("state"))))
         self.dirty.set()
 
     def notice_run(self, run):
