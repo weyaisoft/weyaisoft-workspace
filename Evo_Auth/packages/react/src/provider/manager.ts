@@ -15,7 +15,8 @@
 // - A tab holding a token adopts the token from its own POST {basePath}/token only when the sub is the same; the sid
 //   may differ. A different sub is discarded and the tab goes signed out locally, without broadcasting, retrying or
 //   changing cookies, and identityChanged becomes true for the life of the provider. From then on the tab never
-//   adopts a token for any sub but the one it held, so it never changes user without a page load.
+//   adopts a token for any sub but the one it held, so it never changes user without a page load. A token of the
+//   held session with an earlier exp than the held one is not adopted: a route answered a later one meanwhile.
 // - Each token gets one deadline on this tab's clock, from its exp moved by the tab's learnt clock offset and capped at
 //   one token life from receipt (token.ts). A clock that disagrees with the server's cannot make every token look due,
 //   and a broadcast delivered late is not live past its real expiry. Which of two tokens is fresher is decided by exp
@@ -120,6 +121,14 @@ function retryAfterSeconds(header: string | null): number {
   if (header === null || !/^[0-9]+$/.test(header)) return 0;
   const seconds = Number(header);
   return seconds >= 1 && seconds <= MAX_RETRY_AFTER ? seconds : 0;
+}
+
+/**
+ * Reads a body the tab has no use for to its end. A browser counts a fetch whose body nobody reads as still loading,
+ * so a refused refresh would otherwise stay open for the page (the relayed 401 on the Convex stack).
+ */
+function discardBody(response: Response): void {
+  void response.arrayBuffer().catch(() => undefined);
 }
 
 function clampDelay(ms: number): number {
@@ -297,6 +306,7 @@ export class TokenManager {
     } catch {
       throw new Error("signOut: the request did not reach the server, so nothing was signed out");
     }
+    discardBody(response);
     if (response.status !== 200) throw new Error(`signOut: the server answered ${response.status}, so nothing was signed out`);
     // The address an email sign-in kept for the link's page does not outlive the session on a shared computer.
     forgetAddress();
@@ -477,12 +487,19 @@ export class TokenManager {
     }
     // The token is timed from here: when this tab received the response.
     const receivedAt = Date.now();
-    if (epoch !== this.#epoch) return null;
+    if (epoch !== this.#epoch) {
+      discardBody(response);
+      return null;
+    }
     if (response.status === 401) {
+      discardBody(response);
       this.#signOutLocally(sessionId, true);
       return null;
     }
-    if (response.status !== 200) return { retryAfter: retryAfterSeconds(response.headers.get("retry-after")) };
+    if (response.status !== 200) {
+      discardBody(response);
+      return { retryAfter: retryAfterSeconds(response.headers.get("retry-after")) };
+    }
     let body: unknown;
     try {
       body = await response.json();
@@ -504,6 +521,9 @@ export class TokenManager {
       this.#discardOtherUser(keep);
       return null;
     }
+    // A route answered a later token for this session while the refresh was out (acceptAnswered): it is kept, so an
+    // answer that arrives last but was minted first cannot take back the confirmation the later one carries.
+    if (held !== null && token.sid === held.sid && token.exp < held.exp) return null;
     this.#adopt(token);
     this.#broadcast({ type: "token", accessToken: token.value });
     return null;

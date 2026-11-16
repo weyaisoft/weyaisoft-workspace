@@ -2,11 +2,12 @@
 // Fakes and helpers for TST-0017: a fake Web Locks manager, a fake BroadcastChannel, a scripted fake server behind
 // fetch, unsigned access tokens with the real claim shape, and a scan of every place a script could read a token later.
 
-import { act, createElement } from "react";
+import { act, createElement, useContext } from "react";
 import { type Root, createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
 import { AuthProvider, type AuthContextValue, type AuthProviderProps, type PublicConfig, useAuthContext } from "../../src/provider/index.js";
+import { type AcceptAnsweredToken, TokenAnswerContext } from "../../src/provider/tokenAnswer.js";
 
 export const CONFIG: PublicConfig = Object.freeze({
   basePath: "/api/auth",
@@ -269,6 +270,8 @@ export interface Mounted {
   value(): AuthContextValue;
   /** Every context value rendered, first to last. */
   readonly renders: AuthContextValue[];
+  /** Hands the provider a token a route answered, as its own screens do (TokenAnswerContext). */
+  accept(accessToken: unknown): boolean;
   unmount(): Promise<void>;
 }
 
@@ -279,8 +282,10 @@ export async function mount(props: Partial<AuthProviderProps> = {}): Promise<Mou
   document.body.append(container);
   const root: Root = createRoot(container);
   const renders: AuthContextValue[] = [];
+  let accept: AcceptAnsweredToken | null = null;
   function Probe(): null {
     renders.push(useAuthContext());
+    accept = useContext(TokenAnswerContext);
     return null;
   }
   await act(async () => {
@@ -296,7 +301,20 @@ export async function mount(props: Partial<AuthProviderProps> = {}): Promise<Mou
     container.remove();
   };
   mounted.add(unmount);
-  return { value: () => renders[renders.length - 1] as AuthContextValue, renders, unmount };
+  return {
+    value: () => renders[renders.length - 1] as AuthContextValue,
+    renders,
+    accept: (accessToken) => {
+      const take = accept;
+      if (take === null) throw new Error("the provider gave no TokenAnswerContext");
+      let taken = false;
+      act(() => {
+        taken = take(accessToken);
+      });
+      return taken;
+    },
+    unmount,
+  };
 }
 
 export async function unmountAll(): Promise<void> {
