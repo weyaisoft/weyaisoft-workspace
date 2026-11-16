@@ -1525,6 +1525,32 @@ console.log(JSON.stringify([shown, same, draws[draws.length - 1].tooltip || null
 """)
         self.assertEqual(out, ["n.hide", "n.hide", None])
 
+    def test_a_press_puts_off_the_tooltip_still_to_come(self):
+        """the owner clicked a key just before its tooltip showed and nothing happened. In the VM the tooltip showed while
+        the button was down: it grew the window to the left, the page shifted the dock at once and the host moved the
+        window 14 ms later, so the release landed on the next key and no click fired. A press puts off the pending
+        tooltip and none starts while a button is held; pointed at again with the button up, a key's tooltip shows."""
+        out = self._page("""
+const timers = new Map(); let ids = 0;
+globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
+globalThis.clearTimeout = (id) => timers.delete(id);
+const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
+window.synapseHud.draw({view: {}, nodes: {}, styles: {}, menus: {}}, 2);
+const onKey = (id, x, buttons) => ({target: {closest: (s) => s === ".key" ? {dataset: {node: id}} : null},
+                                    screenX: x, screenY: 5, buttons});
+const tip = () => draws[draws.length - 1].tooltip || null;
+handlers.pointerover(onKey("k.edit", 5, 0));
+docHandlers.pointerdown({button: 0, isTrusted: true, pointerType: "mouse", clientX: 5, clientY: 5, timeStamp: 1,
+                         target: {closest: () => null}});
+run();
+const pressed = tip();
+handlers.pointerover(onKey("k.docks", 9, 1)); run();
+const held = tip();
+handlers.pointerover(onKey("k.theme", 12, 0)); run();
+console.log(JSON.stringify([pressed, held, tip()]));
+""")
+        self.assertEqual(out, [None, None, "k.theme"])
+
     def test_an_opening_at_a_warning_shows_that_warning(self):
         """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
         Synapse_Overlay's left click on a running script shows the close warning."""

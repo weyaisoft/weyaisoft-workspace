@@ -213,7 +213,7 @@
     // Off its key (onto the tooltip itself, or the dock between keys) the tooltip goes, so it never covers what is
     // under it: the cog's tooltip lay over the settings window's x (seen in the VM).
     if (!k && local.tooltip) { local.tooltip = null; redraw(); }
-    if (!k || local.menu) return;
+    if (!k || local.menu || e.buttons) return;  // No tooltip starts while a button is held (see pointerdown).
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
     hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
   });
@@ -448,6 +448,11 @@
   document.addEventListener("pointerdown", function (e) {
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
     downAt = e.timeStamp;
+    // A press puts off the tooltip still to come. A tooltip wider than the room beside its key, or opening above a
+    // dock at the bottom, grows the window left or up: the page shifts the dock at once and the host moves the window
+    // after (14 ms in the VM), so a release in between landed on the next key and no click fired (clicks pressed
+    // just before the tooltip showed were lost, docs/evidence/click-under-tooltip).
+    clearTimeout(hoverTimer);
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
     var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
