@@ -327,7 +327,7 @@ const limits: Limit[] = [
   { setting: "authEvents.retentionSeconds", min: 86_400, max: 34_560_000 },
   // The password's minimum length: 15 by default, never below 8 (ARC-0098), and never above the maximum of 128.
   { setting: "password.minLength", min: 8, max: 128 },
-  // Each of the twenty buckets by name.
+  // Each of the twenty-one buckets by name.
   ...[
     "redirect_fallback_site",
     "redirect_fallback",
@@ -348,6 +348,7 @@ const limits: Limit[] = [
     "password_sign_in_address",
     "email_sign_up",
     "second_factor_user",
+    "username_change",
     "second_factor_address",
   ].flatMap((bucket): Limit[] => [
     { setting: `rateLimits.${bucket}.limit`, min: 1, max: 1_000_000 },
@@ -460,6 +461,7 @@ describe("TST-0057 configuration validator", () => {
         password_sign_in_address: { limit: 30, windowSeconds: 900 },
         email_sign_up: { limit: 10, windowSeconds: 3_600 },
         second_factor_user: { limit: 10, windowSeconds: 900 },
+        username_change: { limit: 10, windowSeconds: 86_400 },
         second_factor_address: { limit: 30, windowSeconds: 900 },
       },
       authEvents: { retentionSeconds: 7_776_000 },
@@ -482,6 +484,7 @@ describe("TST-0057 configuration validator", () => {
       email: { sender: null, templates: null },
       emailAuth: { code: false, link: false, signUp: false, password: false },
       password: { minLength: 15, breachCheck: true },
+      usernames: { enabled: false, reserved: [] },
       secondFactor: { enabled: false, required: false },
       providers: [expect.objectContaining({ id: "github", kind: "oauth2" })],
     });

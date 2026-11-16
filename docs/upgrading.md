@@ -28,6 +28,8 @@ Passkey sign-up adds no table. `emailChallenges` gains the purpose `sign_up_pass
 
 Two-step sign-in adds two more, `secondFactors` (each user's authenticator secret, sealed, and the hashes of their backup codes) and `signInChallenges` (the pending sign-ins between a first factor and a second step). They are new tables too, so Convex needs no migration for them. Setting `EVO_AUTH_SECOND_FACTOR_KEY` is a step of its own, and only while `secondFactor.enabled` is on: see [Two-step sign-in](second-factor.md#the-key).
 
+Usernames add no table. `users` gains the optional `username` and the index `by_username`, and the auth event's type gains the member `username_changed`. Those are backward compatible, so Convex needs no migration; once a row holds one of them, rolling back to an earlier version needs that row changed first. `publicConfig` gains `usernames`, which an older `@evo-auth/react` ignores, and `GET /me` gains `user.username`, which an older one ignores too.
+
 ## The standalone server's SQLite file
 
 The file of [the standalone server](server.md) holds its schema version, and each release reads one. `evo-auth-server migrate`, or the first `start` of a newer release, copies an older file to `<file>.pre-v<N>-<timestamp>.bak` and runs every step after its version in one transaction (see [Upgrading the server](server.md#8-upgrading)). A file a newer release wrote is refused and left unchanged.
@@ -42,8 +44,9 @@ The file of [the standalone server](server.md) holds its schema version, and eac
 | 6 | The `secondFactors` table and its indexes: each user's authenticator secret, sealed, and the hashes of their backup codes. |
 | 7 | The `signInChallenges` table and its indexes: the pending sign-ins between a first factor and a second step. |
 | 8 | No table change: passkey sign-up's fields are kept in the rows' data. The version moves so that an earlier release, which cannot read those rows, refuses the file. |
+| 9 | The `username` column of `users`, filled from the rows' data, and its unique index `by_username`. |
 
-A migration runs every step after the file's version. A file already at version 4 gets the steps for 5 to 8, and a file from before version 4 gets all of 4 to 8. This release reads version 8. A release that reads an earlier version refuses a migrated file, so to roll the server back, restore the `.bak` copy made before the migration.
+A migration runs every step after the file's version. A file already at version 4 gets the steps for 5 to 9, and a file from before version 4 gets all of 4 to 9. This release reads version 9. A release that reads an earlier version refuses a migrated file, so to roll the server back, restore the `.bak` copy made before the migration.
 
 ## What `pnpm check:schema` enforces
 

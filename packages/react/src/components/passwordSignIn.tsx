@@ -13,6 +13,12 @@
 //
 // Passwords: held in this screen's own state only while it is shown, cleared once it succeeds, never logged, stored or
 // put in an address. The address field keeps autocomplete="username" so a password manager files the pair.
+//
+// Usernames (review 18 sections 7 and 12 point 8): the card's field leads here with a name as well as an address. The
+// step then signs in by POST /username/sign-in, shows the name in the who-row, hides "Email me a code" and hands a
+// password manager the name. While usernames are on, the refusal is "That username, email address or password isn't
+// right." for a name and an address alike, with "Forgot password?" still beside the field. "Forgot password?" from a
+// name opens the reset with the field empty, under "Enter the email address for your account."
 
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
@@ -20,7 +26,7 @@ import { usePartClass } from "../appearance/index.js";
 import { navigation } from "../controls/navigate.js";
 import { currentRedirect } from "../controls/redirect.js";
 import { EMAIL_LIFETIME_MS, looksLikeAddress } from "../email/address.js";
-import { type PasswordRefusal, completePasswordReset, requestPasswordReset, signInWithPassword } from "../email/password.js";
+import { type PasswordRefusal, completePasswordReset, requestPasswordReset, signInWithPassword, signInWithUsername } from "../email/password.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
 import type { PendingStep } from "../secondFactor/api.js";
 import { EmailIcon } from "./emailIcons.js";
@@ -29,12 +35,12 @@ import { Icon } from "./icons.js";
 import { useSecondStepHandoff } from "./stepHandoff.js";
 import { PasswordError, PasswordInput, PasswordRules, lengthOf, localRefusal, usePasswordPolicy } from "./passwordField.js";
 
-/** The address the step is for: the landing's who-row, at the top of the card. */
-function WhoRow({ address }: { readonly address: string }): ReactNode {
+/** The address or username the step is for: the landing's who-row, at the top of the card. */
+function WhoRow({ address, username = false }: { readonly address: string; readonly username?: boolean }): ReactNode {
   return (
     <div data-evo-who="">
       <span data-evo-who-mark="" aria-hidden="true">
-        <EmailIcon name="mail" size={14} />
+        {username ? <Icon name="user" size={14} /> : <EmailIcon name="mail" size={14} />}
       </span>
       <b>{address}</b>
     </div>
@@ -43,7 +49,12 @@ function WhoRow({ address }: { readonly address: string }): ReactNode {
 
 export interface PasswordStepProps {
   readonly basePath: string;
+  /** The address typed on the card, or the username when `username` is true. */
   readonly address: string;
+  /** The card's field held a username: the step signs in by name (ARC-0136). */
+  readonly username?: boolean;
+  /** Usernames are on: the refusal names a username as well as an address. */
+  readonly usernames?: boolean;
   /** Where a finished sign-in goes, or null for the page the user is on. */
   readonly back: string | null;
   /** The footer's second control: "Email me a code" with codes on, "Email me a link" with only links on, or none. */
@@ -58,7 +69,7 @@ export interface PasswordStepProps {
 type StepRefusal = "refused" | "limited" | "failed" | "other";
 
 /** The password step: one generic refusal for every cause, and the way to a reset beside the field and in the refusal. */
-export function PasswordStep({ basePath, address, back, other, mounted, onBack, onForgot, onEmailMe }: PasswordStepProps): ReactNode {
+export function PasswordStep({ basePath, address, username = false, usernames = false, back, other, mounted, onBack, onForgot, onEmailMe }: PasswordStepProps): ReactNode {
   const part = usePartClass();
   const text = useLocalization();
   const titleId = useId();
@@ -86,7 +97,7 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
     setChecking(true);
     setRefusal(null);
     setOtherRefusal(null);
-    const result = await signInWithPassword(basePath, address, password);
+    const result = username ? await signInWithUsername(basePath, address, password) : await signInWithPassword(basePath, address, password);
     if (!mounted.current) return;
     if (result.ok) {
       setPassword("");
@@ -120,6 +131,8 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
   const refusalLine =
     otherRefusal !== null ? (
       <Refusal text={otherRefusal} />
+    ) : refusal === "refused" && usernames ? (
+      <Refusal text={text.usernameSignInRefused} />
     ) : refusal === "refused" ? (
       <p role="alert" className={part("message")} data-evo-refusal="">
         <Icon name="alertCircle" />
@@ -142,10 +155,14 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
           {text.passwordStepTitle}
         </h2>
       </div>
-      <WhoRow address={address} />
+      <WhoRow address={address} username={username} />
       {refusalLine}
       <form data-evo-password-form="" noValidate onSubmit={(event) => void submit(event)}>
-        <input type="email" name="email" autoComplete="username" value={address} readOnly hidden />
+        {username ? (
+          <input type="text" name="username" autoComplete="username" value={address} readOnly hidden />
+        ) : (
+          <input type="email" name="email" autoComplete="username" value={address} readOnly hidden />
+        )}
         <div className={part("field")}>
           <div data-evo-label-row="">
             <label className={part("fieldLabel")} htmlFor={fieldId}>
@@ -163,7 +180,7 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
         </button>
       </form>
       <StepFoot
-        backText={text.emailDifferentAddress}
+        backText={usernames ? text.usernameDifferentEntry : text.emailDifferentAddress}
         onBack={onBack}
         right={
           other === null ? null : (
@@ -180,8 +197,10 @@ export function PasswordStep({ basePath, address, back, other, mounted, onBack, 
 
 export interface PasswordResetProps {
   readonly basePath: string;
-  /** The address the person typed on the card, offered again in the field. */
+  /** The address the person typed on the card, offered again in the field; empty after a username. */
   readonly address: string;
+  /** The password step was reached with a username: the first step asks for the account's address. */
+  readonly fromUsername?: boolean;
   /** Where "Continue" goes once the password is saved, or null for the page the user is on. */
   readonly back: string | null;
   readonly appName: string | null;
@@ -194,7 +213,7 @@ type ResetPhase = "ask" | "code" | "done";
 type CodeState = "typing" | "saving" | "wrong" | "void" | "expired";
 
 /** The reset: ask for the address, then the code and the new password, then the saved state. */
-export function PasswordReset({ basePath, address: initial, back, appName, mounted, onLeave }: PasswordResetProps): ReactNode {
+export function PasswordReset({ basePath, address: initial, fromUsername = false, back, appName, mounted, onLeave }: PasswordResetProps): ReactNode {
   const [phase, setPhase] = useState<ResetPhase>("ask");
   const [address, setAddress] = useState(initial);
   const handoff = useSecondStepHandoff();
@@ -206,6 +225,7 @@ export function PasswordReset({ basePath, address: initial, back, appName, mount
     <ResetAsk
       basePath={basePath}
       initial={address}
+      fromUsername={fromUsername}
       mounted={mounted}
       onLeave={onLeave}
       onSent={(typed) => {
@@ -219,12 +239,14 @@ export function PasswordReset({ basePath, address: initial, back, appName, mount
 function ResetAsk({
   basePath,
   initial,
+  fromUsername,
   mounted,
   onLeave,
   onSent,
 }: {
   readonly basePath: string;
   readonly initial: string;
+  readonly fromUsername: boolean;
   readonly mounted: { readonly current: boolean };
   readonly onLeave: () => void;
   readonly onSent: (address: string) => void;
@@ -275,7 +297,7 @@ function ResetAsk({
           {text.resetTitle}
         </h2>
       </div>
-      <p data-evo-lede="">{text.resetLede}</p>
+      <p data-evo-lede="">{fromUsername ? text.resetLedeUsername : text.resetLede}</p>
       <Refusal text={refusal} />
       <form data-evo-password-form="" noValidate onSubmit={(event) => void submit(event)}>
         <div className={part("field")}>

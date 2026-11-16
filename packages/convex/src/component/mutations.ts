@@ -506,6 +506,14 @@ export const setDisplayName = mutation({
   handler: (ctx, { settings, hooks, userId, displayName }) => flows.setDisplayName(mutationTransaction(ctx, settings, hooks), userId, displayName),
 });
 
+// POST /account/username's change (ARC-0138): checks the name is free and writes it, or removes it, in this one mutation,
+// so Convex's serializable transactions decide a race for one name.
+export const changeUsername = mutation({
+  args: { ...operationContext, sessionId: v.string(), username: v.union(v.string(), v.null()), maxAgeSeconds: v.number() },
+  handler: (ctx, { settings, hooks, sessionId, username, maxAgeSeconds }) =>
+    flows.changeUsername(mutationTransaction(ctx, settings, hooks), sessionId, username, maxAgeSeconds),
+});
+
 // Two-step sign-in (ARC-0115 to ARC-0119, review 16 sections 13 to 15). The route handler opens the sealed secret and
 // matches the code; a mutation receives the sealed secret, the matched step and the backup codes' keyed hashes, never
 // a secret or a code in the clear. The four that may start a notice take `emailJob`, the handle of the app's email job

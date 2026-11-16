@@ -6,7 +6,8 @@
 // invitations tables (ARC-0081); version 4 the emailChallenges table (ARC-0096); version 5 the passwords table
 // (ARC-0100) and the emailChallenges index by userId; version 6 the secondFactors table (ARC-0115); version 7 the
 // signInChallenges table (ARC-0116); version 8 passkey sign-up's fields (ARC-0126), which live in the JSON and change no
-// table. Each core table is STRICT with
+// table; version 9 the users column and unique index by username (review 18 section 4, ARC-0135). Each core table is
+// STRICT with
 //   seq INTEGER PRIMARY KEY AUTOINCREMENT   the insertion order, the last tie-break; it never leaves the adapter
 //   _id TEXT UNIQUE, _creationTime INTEGER  the document id and the insertion time in milliseconds
 //   doc TEXT                                the row's fields as JSON
@@ -26,7 +27,7 @@
 import { INDEXES, TABLE_NAMES, UNIQUE_INDEXES, type TableFields, type TableName } from "@evo-auth/core/storage";
 
 /** The schema version this package writes and reads, kept in PRAGMA user_version. */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 export const JOBS_TABLE = "jobs";
 export const LEASE_TABLE = "runner_lease";
@@ -47,7 +48,7 @@ type IndexedColumnTypes = {
 
 /** The column type of every indexed field. */
 export const INDEXED_COLUMN_TYPES = Object.freeze({
-  users: { bannedAt: "INTEGER" },
+  users: { bannedAt: "INTEGER", username: "TEXT" },
   accounts: { provider: "TEXT", providerUserId: "TEXT", userId: "TEXT", loginLower: "TEXT", emailLower: "TEXT" },
   sessions: { sessionId: "TEXT", userId: "TEXT", purgeAt: "INTEGER" },
   rateLimits: { key: "TEXT", expiresAt: "INTEGER" },

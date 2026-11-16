@@ -125,6 +125,13 @@ export const readPassword = query({
   handler: (ctx, { emailLower }) => flows.readPassword(queryTransaction(ctx), emailLower),
 });
 
+// A username sign-in's read (ARC-0136): the stored hash of the email account of the user holding the name, which the
+// HTTP action verifies. Only the app's server code can call it, as for every component function.
+export const readUsernameSignIn = query({
+  args: { username: v.string() },
+  handler: (ctx, { username }) => flows.readUsernameSignIn(queryTransaction(ctx), username),
+});
+
 // The user's authenticator row for the route handler, sealed secrets included (ARC-0115): only the app's server code
 // can call a component function, and the handler opens the secret in its own memory.
 export const readSecondFactor = query({

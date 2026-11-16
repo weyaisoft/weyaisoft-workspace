@@ -80,6 +80,31 @@ With [`passkeys.signUp`](passkeys.md#signing-up-with-a-passkey) on as well, `Sig
 
 `POST {basePath}/email/sign-in/password` takes `{ "email", "password" }`. A right password signs in, and the answer is the one `POST {basePath}/token` gives. For a user who has a second factor, or under `secondFactor.required`, a right password signs nobody in yet: the answer is `200 { "secondFactor": { … } }` and a pending sign-in cookie, and the session comes after the second step (see [Two-step sign-in](second-factor.md#the-step-in-between)). Everything else is the same `400 invalid_request` with the reason `invalid_credentials`: an unknown address, a wrong password, an address with no password and a password that has been turned off. Every refused sign-in does the same work for every address: the password is checked against a dummy hash when there is none to check, and one storage operation records the failure.
 
+## Usernames
+
+With `usernames.enabled` on, a person can choose a username in the profile and then sign in with it and their password instead of their address. A username is another way to name the email account's password: it needs `emailAuth.password` on (`validateConfig` refuses it otherwise), and a user chooses one only while they have an email account.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `usernames.enabled` | `false` | Adds `POST {basePath}/username/sign-in` and `POST {basePath}/account/username`, `publicConfig.usernames` and the card's "Email or username" field. |
+| `usernames.reserved` | `[]` | Up to 200 more names nobody may choose, each following the rule below. |
+
+**The rule.** 3 to 30 characters of `a` to `z`, `0` to `9`, `.`, `_` and `-`, starting and ending with a letter or a digit, with no two of `.`, `_` and `-` side by side, and not all digits. So a username never holds `@`, and a value with `@` is always an address. ASCII capitals are read as lower case and nothing else is changed: the server trims nothing, and `SignIn` trims what was typed before it checks. A name is reserved when, lower-cased and with its dots, dashes and underscores removed, it matches a built-in name (`admin`, `support`, `login`, `settings` and others) or one in `usernames.reserved` treated the same way.
+
+**Signing in.** `POST {basePath}/username/sign-in` takes `{ "username", "password" }`. A name that fails the rule is answered `400 invalid_request` with the reason `invalid_credentials` at once, with no hash and no storage call: the rule is public, so the quick answer gives nothing away. Otherwise the route is the address's: an unknown name, a wrong password, a name whose user has no password and a turned-off password all get that same answer after the same work, and a right password signs in to the email account's session, or answers with the second step (see [Signing in](#signing-in)).
+
+**Choosing, changing and removing one.** `POST {basePath}/account/username`, with the access token, takes `{ "username": "<name>" }` or `{ "username": null }`, and answers `200 { "username" }` with the name now held, or `null`.
+
+- The first name needs no confirmation of identity. Changing or removing a held name needs a recent one (`reverification.maxAgeSeconds`), and answers `403 reverification_required` without it. It does not use the confirmation up.
+- A name another user holds is refused with the reason `username_taken`, a name that fails the rule with `username_invalid`, and a reserved one with `username_reserved`, each on `400 invalid_request`. One storage operation checks that a name is free and writes it, so two people asking for one name together cannot both get it.
+- A user with no email account gets `no_email_account` for a name, but can still remove one they hold.
+- Setting the name already held, or removing when none is held, changes nothing and records no event. Every other change records the `username_changed` auth event.
+- Every request with a well-formed body counts in the `username_change` bucket: 10 for each user a day.
+
+`GET {basePath}/me` carries `user.username`, the name or `null`. Deleting a user frees their name at once, in the same write that starts the deletion.
+
+**What a username does not hide.** Usernames are public: anyone willing to make an account can learn which names are taken, so nothing may rely on a name being hard to find out. And anyone who knows a username can switch that person's password off by failing it 100 times (see [Throttling](#throttling-and-turning-a-password-off)), at most 10 tries every 15 minutes, until the person resets it by email. They can no longer hold up sign-in by the address while doing it, since the address and the name each have their own account bucket.
+
 ## Resetting a password
 
 `POST {basePath}/email/reset/request` takes `{ "email" }` and answers `200 { "sent": true }` for every address. The `reset_password` message, with a code, goes only to an address that has an email account whose user may sign in. `POST {basePath}/email/reset/complete` takes `{ "code", "password" }` in the browser that asked. A right code and an acceptable password set the password, clear any failed count and any turned-off state, end every other session of the user with the reason `credential_changed` and sign this browser in. A wrong code, a used or expired one, or a missing cookie is the generic `400 invalid_request`, and the password rules and the hash are not run. A reset also gives a first password to a person who had only signed in by code. When a second step applies to the user, the reset still saves the new password and ends the other sessions, but it does not sign this browser in: the answer is `200 { "secondFactor": { … } }`, and the person signs in after the second step.
@@ -108,13 +133,13 @@ Only failed passwords count. A success never does. Three buckets apply, each a `
 
 | Bucket | Default | Counts |
 | --- | --- | --- |
-| `password_sign_in_account` | 10 in 15 minutes | Failed passwords for one address, whichever client tries. |
+| `password_sign_in_account` | 10 in 15 minutes | Failed passwords for one address, or with [usernames](#usernames) on for one username, whichever client tries. An address and a username each have their own. |
 | `password_sign_in_address` | 30 in 15 minutes | Failed passwords from one client address, across every address tried. |
 | `email_sign_up` | 10 an hour | Sign-ups from one client address, counted before anything is written or sent. |
 
 A full bucket answers `429 rate_limited` with `Retry-After`. The `email_send` and `email_recipient` buckets of [Email](email.md#limits) apply to every message these routes send.
 
-The 100th failed password in a row for one account turns that password off, and Evo Auth emails the person a `password_disabled` notice. A right password resets the count. While a password is off, sign-in with it is refused with the same generic `invalid_credentials` as any other failure, so nobody learns that it is off. Only a reset by email, or a password change by a signed-in person who has just confirmed their identity, turns it back on. No admin can: the admin page shows whether a user has a password and whether it is turned off, and nothing there sets, clears or turns one on.
+The 100th failed password in a row for one account turns that password off, counting the tries by address and by username together, and Evo Auth emails the person a `password_disabled` notice. A right password resets the count. While a password is off, sign-in with it is refused with the same generic `invalid_credentials` as any other failure, so nobody learns that it is off. Only a reset by email, or a password change by a signed-in person who has just confirmed their identity, turns it back on. No admin can: the admin page shows whether a user has a password and whether it is turned off, and nothing there sets, clears or turns one on.
 
 ## The routes
 
@@ -125,6 +150,8 @@ All are `POST` under `{basePath}/email`, with everything in the JSON body.
 | `/sign-in/password`, `/reset/request`, `/reset/complete`, `/password/change`, `/reverify/password` | `emailAuth.password` is on |
 | `/sign-up` | `emailAuth.password` and `emailAuth.signUp` are both on |
 | `/add`, `/add/verify`, `/reverify/code`, `/reverify/verify` | any of `emailAuth.code`, `emailAuth.link` or `emailAuth.password` is on |
+
+With `usernames.enabled` on, `POST {basePath}/username/sign-in` and `POST {basePath}/account/username` are mounted too (see [Usernames](#usernames)).
 
 `/add` and its three neighbours hash nothing, so they run without the pepper while only a code or a link is on. The code, link and `/verify` routes are in [Email](email.md#signing-in-by-code-or-link).
 

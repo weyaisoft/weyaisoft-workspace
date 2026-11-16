@@ -314,6 +314,7 @@ export async function getSelf(tx: Transaction, sessionId: string): Promise<GetSe
       createdAt: user.createdAt,
       publicMetadata: user.publicMetadata,
       ...(user.passkeyUserHandle === undefined ? {} : { passkeyUserHandle: user.passkeyUserHandle }),
+      ...(user.username === undefined ? {} : { username: user.username }),
     },
     accounts: accounts.map((account, index) => {
       const password = passwords[index];

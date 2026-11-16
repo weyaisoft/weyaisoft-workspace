@@ -40,6 +40,10 @@
 // "Two-step sign-in" section (twoStepSection.tsx) after Passkeys. For a person with an authenticator, every
 // confirmation of identity in the profile offers a passkey, the authenticator code and a backup code, and nothing else
 // (review 16 section 8).
+//
+// Usernames (ARC-0138, review 18 section 7): while publicConfig.usernames is true and GET /me sends the username, the
+// "Username" section (accountSections.tsx) follows Password. Its change and removal come back from the provider's
+// confirmation as username-change and username-remove, as the email actions do.
 
 import { type ReactNode, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 
@@ -50,7 +54,7 @@ import { authedRequest, isRecord } from "../hooks/request.js";
 import { type ResolvedLocalization, formatMessage, useLocalization } from "../localization/index.js";
 import { passkeysSupported } from "../passkeys/webauthn.js";
 import { useAuthContext } from "../provider/index.js";
-import { EmailSection, NameSection, PasswordSection, type SectionShared } from "./accountSections.js";
+import { EmailSection, NameSection, PasswordSection, type SectionShared, UsernameSection } from "./accountSections.js";
 import { Avatar } from "./avatar.js";
 import { Dialog } from "./dialog.js";
 import { confirmsInPlace, identityMethods, useIdentityConfirm } from "./identityConfirm.js";
@@ -225,6 +229,9 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
   const [passwordReturn, setPasswordReturn] = useState(false);
   const clearEmailReturn = useCallback(() => setEmailReturn(null), []);
   const clearPasswordReturn = useCallback(() => setPasswordReturn(false), []);
+  // A username action the profile came back to from the provider: the Username section opens it.
+  const [usernameReturn, setUsernameReturn] = useState<"username-change" | "username-remove" | null>(null);
+  const clearUsernameReturn = useCallback(() => setUsernameReturn(null), []);
   // Two-step set-up the profile came back to from the provider: its section opens it.
   const [twoStepReturn, setTwoStepReturn] = useState(false);
   const clearTwoStepReturn = useCallback(() => setTwoStepReturn(false), []);
@@ -271,6 +278,8 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
       setPasswordReturn(true);
     } else if (back?.kind === "two-step-setup") {
       setTwoStepReturn(true);
+    } else if (back?.kind === "username-change" || back?.kind === "username-remove") {
+      setUsernameReturn(back.kind);
     } else if (back !== null) setAwaiting(back);
   }, [mayReturn, inMenu, hostReturned, userId]);
 
@@ -640,6 +649,9 @@ function ProfileBody({ userId, mayReturn }: { readonly userId: string; readonly 
         />
       ) : null}
       {accounts !== undefined && emailAuth.password ? <PasswordSection shared={shared} account={emailAccount} returned={passwordReturn} onReturnSeen={clearPasswordReturn} /> : null}
+      {accounts !== undefined && publicConfig.usernames && user.username !== undefined ? (
+        <UsernameSection shared={shared} username={user.username} account={emailAccount} returned={usernameReturn} onReturnSeen={clearUsernameReturn} />
+      ) : null}
 
       <div className={part("section")}>
         <h3 id={accountsId} className={part("sectionTitle")}>

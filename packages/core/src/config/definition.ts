@@ -21,7 +21,8 @@ export type SettingFormat =
   | "hubClient"
   | "rpId"
   | "roleKey"
-  | "organizationCreation";
+  | "organizationCreation"
+  | "username";
 
 /**
  * basePath, and therefore the path of publicUrl: one or more segments of unreserved URL characters (RFC 3986), no
@@ -76,7 +77,7 @@ export interface SettingDefinition {
 }
 
 /**
- * The twenty rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097, ARC-0101, ARC-0118). Each name is the setting
+ * The twenty-one rate-limit buckets and their defaults (ARC-0011, REQ-0019, ARC-0051, ARC-0078, ARC-0082, ARC-0097, ARC-0101, ARC-0118). Each name is the setting
  * rateLimits.<name>.{limit, windowSeconds} and the prefix of the bucket's storage keys.
  */
 export interface RateLimitBucketDefinition {
@@ -181,7 +182,7 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     bucket: "password_sign_in_account",
     limit: 10,
     windowSeconds: 900,
-    doc: "Failed password sign-ins (`POST {basePath}/email/sign-in/password`) per address (kept only as a hash), whichever client tries; only failures count, so signing in never does. Only while `emailAuth.password` is true.",
+    doc: "Failed password sign-ins per identifier typed, whichever client tries: per address at `POST {basePath}/email/sign-in/password`, and per username at `POST {basePath}/username/sign-in` while `usernames.enabled` is true, each kept only as a hash, so a full bucket for a username never changes the answers for the account's address, or the reverse; the 100 failures in a row that turn a password off are counted on the password whichever way in. Only failures count, so signing in never does. Only while `emailAuth.password` is true.",
   }),
   Object.freeze({
     bucket: "password_sign_in_address",
@@ -200,6 +201,12 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     limit: 10,
     windowSeconds: 900,
     doc: "Wrong second-step codes per user, across sign-in steps: authenticator codes, backup codes and refused passkey responses at the second step, and wrong codes that confirm identity for a user with a second factor. Only failures count; while it is full a right code is refused too. Only while `secondFactor.enabled` is true.",
+  }),
+  Object.freeze({
+    bucket: "username_change",
+    limit: 10,
+    windowSeconds: 86_400,
+    doc: "Username changes per user (`POST {basePath}/account/username`): every attempt counts, refused ones included, so a signed-in person can try at most 10 names a day. Only while `usernames.enabled` is true.",
   }),
   Object.freeze({
     bucket: "second_factor_address",
@@ -678,6 +685,27 @@ const SETTING_LIST: readonly SettingDefinition[] = [
     limitsText: "true or false",
     doc: "Refuses a new password that appears in Have I Been Pwned's Pwned Passwords list. Only the first 5 hex characters of the password's SHA-1 leave the server, with padding asked for, and the service needs no account. When it cannot be reached the check is skipped and `password.breach_check_unavailable` is logged. Applies only while `emailAuth.password` is true.",
     sources: ["ARC-0098", "ARC-0101", "REQ-0167"],
+  },
+  {
+    name: "usernames.enabled",
+    type: "boolean",
+    required: false,
+    default: false,
+    defaultText: "false",
+    limitsText: "true or false; true needs emailAuth.password",
+    doc: "Sign-in by username: a person with an email account may choose a username on their account page and sign in with it and their password where they would type their address. A username is a second name for the email account's password, not a new secret: 3 to 30 letters, digits, dots, dashes or underscores, lower-cased, starting and ending with a letter or digit, never all digits and never holding `@`, so one sign-in field takes either an address or a username. Adds `POST {basePath}/username/sign-in` and `POST {basePath}/account/username`, and `GET {basePath}/me` carries the name. Usernames are public: anyone willing to make accounts can learn which names are taken, and anyone who sees a username can use up that person's password to its 100-failure ceiling, which a reset by email clears. Off: both routes answer the generic 404, and names already chosen stay stored and come back into force when it is turned on again. Needs `emailAuth.password`.",
+    sources: ["ARC-0134", "ARC-0136", "ARC-0138", "REQ-0200"],
+  },
+  {
+    name: "usernames.reserved",
+    type: "string[]",
+    format: "username",
+    required: false,
+    derivedDefault: "emptyList",
+    defaultText: "[] (the built-in list only)",
+    limitsText: "a list of at most 200 names, each passing the username rule",
+    doc: "Names no one may choose, added to the built-in list: admin, administrator, root, system, support, help, security, staff, moderator, owner, api, auth, login, signin, signup, logout, settings, account, www, mail, null and undefined. Names are compared lower-cased with dots, dashes and underscores removed, so `ad.min` is reserved too. The list applies to new choices only: a name someone already holds stays theirs.",
+    sources: ["ARC-0134", "REQ-0200"],
   },
   {
     name: "secondFactor.enabled",
