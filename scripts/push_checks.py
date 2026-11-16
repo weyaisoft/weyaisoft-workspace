@@ -25,7 +25,8 @@ from validate_planning import RecordError
 HIDDEN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
 # What each check watches, what it runs and from where; node and npx are looked up when the check runs.
 CHECKS = (
-    ('app/', 'type check (npx tsc -b in app/)', ('npx', 'tsc', '-b'), 'app'),
+    # --no-install: npx never fetches a package; without app/node_modules it would run the unrelated `tsc` package.
+    ('app/', 'type check (npx tsc -b in app/)', ('npx', '--no-install', 'tsc', '-b'), 'app'),
     ('PRD/', 'planning check (scripts/validate_planning.py)',
      (sys.executable, '-B', 'scripts/validate_planning.py'), '.'),
     ('capsuleer-schemas/', 'schema examples (node --test frame-examples.test.mjs in capsuleer-schemas/)',
@@ -48,6 +49,9 @@ def program(root, name):
 def run(root, label, command, where):
     """Run one check hidden; it passes or raises RecordError with the command's own output."""
     command = list(command)
+    if command[0] == 'npx' and not Path(root, where, 'node_modules', '.bin').is_dir():
+        raise RecordError(f'{label} cannot run: {where}/node_modules is missing. Run npm ci --offline --cache '
+                          f'vendor/npm in {where}/ (README Setup), then push again.')
     if command[0] in ('npx', 'node'):
         command[0] = program(root, command[0])
     result = subprocess.run(command, cwd=Path(root, where), capture_output=True, text=True, encoding='utf-8',
