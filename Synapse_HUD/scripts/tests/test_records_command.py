@@ -19,6 +19,9 @@ import validate_planning
 import validate_records
 from git_test_support import isolate_git_environment
 
+# The kit's starter records, kept beside these tests so they run the same in any project: one whose own records
+# have grown, and one set up with --json, whose records are JSON files.
+FIXTURES = Path(__file__).resolve().parent / 'fixtures' / 'records'
 KIT_RECORDS = ['PRD/brainstorm.yaml', 'PRD/prd.yaml', 'PRD/architecture.yaml', 'PRD/implementation.yaml',
                'PRD/adoption.yaml', 'decisions.yaml', 'pitfalls.yaml']
 
@@ -32,7 +35,7 @@ class RecordsCase(unittest.TestCase):
         self.root = Path(work.name)
         for name in KIT_RECORDS:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, self.root / name)
+            shutil.copyfile(FIXTURES / name, self.root / name)
         shutil.copytree(ROOT / 'templates/schemas', self.root / 'templates/schemas')
         subprocess.run(['git', 'init', '-q', '-b', 'main', str(self.root)], check=True, capture_output=True,
                        creationflags=validate_planning.HIDDEN)

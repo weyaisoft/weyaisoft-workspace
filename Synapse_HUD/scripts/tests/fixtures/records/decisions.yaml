@@ -1,0 +1,4 @@
+# Decisions: write one when it is made, then leave it. Each entry has the date, the decision (text), why,
+# and the files it governs (paths or globs from the repository root). Pitfalls go in pitfalls.yaml.
+schema_version: 1
+decisions: []
