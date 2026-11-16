@@ -47,6 +47,7 @@ class Capability:
     states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
     asks: Callable | None = None  # (inputs, element) -> {"what", "where"}: an ask's own words (services_run.py)
     before_ask: Callable | None = None  # (inputs, element) -> problems, checked before any ask (and again in prepare)
+    binds: Callable | None = None  # (inputs, element) -> what an ask names beyond its inputs; changed by Approve: fails
     validator: Draft202012Validator = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):

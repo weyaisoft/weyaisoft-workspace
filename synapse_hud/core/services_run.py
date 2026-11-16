@@ -17,10 +17,13 @@ Approve the run goes on (Behaviours.resume) and is checked again here (prepare):
 restart stops it, waits for it to end, then starts it. Stopping calls the stop tool the record names (tool.run's
 Services, with no inputs), waiting up to service_run.stop_wait_s for the process Synapse holds to end or the service
 to stop answering; with no stop tool, or one that failed or left the process running, Synapse ends the process tree it
-started (taskkill /PID n /T, hidden), forced (/F) after stop_wait_s, or at once when taskkill without /F does not
-succeed. It never ends any other process: the pid is the one its own Popen holds an open handle to, and Windows does
-not reuse a pid while a handle to its process is open. A service running elsewhere is offered Disable and Restart only
-when it names a stop tool; with none, its line says to stop it where it runs.
+started (end_tree: taskkill naming each process by its pid, hidden), forced (/F) after stop_wait_s, or at once when
+taskkill without /F does not succeed. It never ends any other process: the tree is the process its own Popen holds a
+handle to and each process one of them started, a child counted only when it was created no earlier than its parent
+(a parent pid alone may be an older process's whose parent ended and whose pid was reused), and a handle is held on
+each from that check until taskkill ends, so Windows reuses none of their pids in between. A service running
+elsewhere is offered Disable and Restart only when it names a stop tool; with none, its line says to stop it where it
+runs.
 
 At start-up (start_enabled) every enabled service not already answering is started (the answer checks run together);
 at a clean stop (close) each service Synapse started is stopped. Process handles and states live in memory only.
@@ -41,6 +44,7 @@ from .store import StaleRevision
 from .tree import Tree
 
 ACTS = ("enable", "disable", "restart")
+RUN_FIELDS = ("name", "run_exe", "run_args", "run_cwd", "stop_tool")  # What an ask names; Approve covers them.
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["service"], "properties": {"service": NODE_ID}}
 WATCH_S = 0.25
 
@@ -58,17 +62,66 @@ def answers(url, timeout):
         return False
 
 
+def members(root, table):
+    """The root and each process it, or one of those, started, from table {pid: (parent pid, created)}. A process
+    counts as a member's child only when its parent pid is that member's and it was created no earlier than that
+    member: one created before is an older process whose parent ended and whose pid the member now has."""
+    if (table.get(root) or (None, None))[1] is None:
+        return [root] if root in table else []
+    kids = {}
+    for pid, (ppid, _) in table.items():
+        kids.setdefault(ppid, []).append(pid)
+    out, stack = [root], [root]
+    while stack:
+        parent = stack.pop()
+        for pid in kids.get(parent, ()):
+            created = table[pid][1]
+            if pid not in out and created is not None and created >= table[parent][1]:
+                out.append(pid)
+                stack.append(pid)
+    return out
+
+
 def end_tree(pid, force, wait_s):
-    """taskkill /PID pid /T (and /F when force), hidden, no shell; its exit code (0: every process in the tree was
-    ended or asked to close), or None when taskkill did not finish."""
+    """End the process Synapse started and the processes it started (members), each named to taskkill by its own pid
+    (/PID a /PID b ..., and /F when force; hidden, no shell; never /T, which follows parent pids alone). A handle is
+    held on each from the check to taskkill's end, so none of the pids it names can be reused in between. Returns
+    taskkill's exit code (0: each was ended or asked to close; 0 too when none is left), or None when it did not
+    finish."""
+    import ctypes
+    from ctypes import wintypes
+
+    import psutil
+
     from .programs import CREATE_NO_WINDOW, system_program
-    proc = subprocess.Popen([system_program("taskkill.exe"), "/PID", str(pid), "/T"] + (["/F"] if force else []),
-                            shell=False, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
+    table = {p.pid: (p.info["ppid"], p.info["create_time"]) for p in psutil.process_iter(["ppid", "create_time"])}
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.argtypes, k.OpenProcess.restype = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE
+    k.CloseHandle.argtypes, k.CloseHandle.restype = [wintypes.HANDLE], wintypes.BOOL
+    handles, pids = [], []
     try:
-        return proc.wait(timeout=wait_s + 5)
-    except subprocess.TimeoutExpired:
-        return None
+        for member in members(pid, table):
+            handle = k.OpenProcess(0x1000, False, member)  # PROCESS_QUERY_LIMITED_INFORMATION: holds the pid.
+            if not handle:
+                continue  # Ended since the look.
+            handles.append(handle)
+            try:  # The process the handle holds is the one checked (not a new one on a reused pid).
+                if psutil.Process(member).create_time() == table[member][1]:
+                    pids.append(member)
+            except psutil.Error:
+                pass
+        if not pids:
+            return 0
+        proc = subprocess.Popen([system_program("taskkill.exe"), *[a for p in pids for a in ("/PID", str(p))]]
+                                + (["/F"] if force else []), shell=False, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
+        try:
+            return proc.wait(timeout=wait_s + 5)
+        except subprocess.TimeoutExpired:
+            return None
+    finally:
+        for handle in handles:
+            k.CloseHandle(handle)
 
 
 def fill(text, **values):
@@ -182,6 +235,11 @@ class Runner:
             label = next((a["label"] for a in element["fields"]["acts"] if a["id"] == act), act)
             return [fill(w["not_offered"], name=name, act=label)]
         return []
+
+    def binds(self, inputs):
+        """What an ask on the service picked names: its id and how Synapse runs and stops it."""
+        rec = self.record(inputs.get("service"))
+        return None if rec is None else [rec["id"], *(rec["fields"].get(k) for k in RUN_FIELDS)]
 
     def asks(self, act, inputs, element):
         """The ask's words for Disable and Restart: what Synapse will do, and how it stops it."""
@@ -479,7 +537,7 @@ def capabilities(runner=None):
                           targets=lambda inputs, element: [inputs["service"]],
                           asks=(lambda inputs, element: runner.asks(act, inputs, element)) if runner else None,
                           before_ask=(lambda inputs, element: runner.problems(act, inputs, element)) if runner
-                          else None)
+                          else None, binds=lambda inputs, element: runner.binds(inputs) if runner else None)
     return [one("enable", "Enables a service Synapse runs (started whenever Synapse starts) and starts it unless it "
                           "already answers."),
             one("disable", "Stops a service Synapse runs (its stop tool, else the process tree Synapse started) and "

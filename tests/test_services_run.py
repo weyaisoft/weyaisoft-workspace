@@ -4,6 +4,7 @@ and go on only on his Approve (Refuse cancels); a program that ends by itself sh
 control not offered now is refused in the list's words; the Services button's open toggles the panel; the docks list
 leaves the panel out. Real child processes (this Python, hidden), real sockets and real taskkill; temp databases."""
 import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -16,7 +17,8 @@ from synapse_hud.core import drawing
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
-from synapse_hud.core.services_run import Runner
+from synapse_hud.core.programs import CREATE_NO_WINDOW
+from synapse_hud.core.services_run import Runner, end_tree, members
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
 
@@ -155,6 +157,45 @@ class RunnerTests(unittest.TestCase):
         self.behaviours.resume(run["ask_id"], self.permissions.approve(run["ask_id"], by=OWNER))
         self.assertEqual(self.until(rid, "stopped")["status"], "Disabled, stopped")
         self.assertEqual(calls, [("tooled", "stop", {}, "owner")])
+
+    def test_only_processes_the_service_started_are_ended(self):
+        # Review L6: pid 100 is the service; 300 is an older process of the owner's whose parent once had pid 100, and
+        # 500 is older than 200, the pid its parent had (taskkill /T and psutil's children() take both).
+        table = {100: (1, 50.0), 200: (100, 60.0), 210: (200, 61.0), 300: (100, 10.0), 500: (200, 55.0)}
+        self.assertEqual(sorted(members(100, table)), [100, 200, 210])
+        child = ("import subprocess,sys,time;subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'],"
+                 "creationflags=0x08000000);time.sleep(60)")
+        proc = subprocess.Popen([sys.executable, "-c", child], creationflags=CREATE_NO_WINDOW)
+        self.addCleanup(proc.kill)
+        def kids():  # A venv's python.exe starts the real one, so each level may be two processes.
+            out = psutil.Process(proc.pid).children(recursive=True)
+            return out if any(p.cmdline()[-1:] == ["import time;time.sleep(60)"] for p in out) else []
+        end = time.monotonic() + 20
+        while not kids() and time.monotonic() < end:
+            time.sleep(0.05)
+        kids = kids()
+        self.assertTrue(kids)
+        self.addCleanup(lambda: [p.kill() for p in kids if p.is_running()])
+        self.assertEqual(end_tree(proc.pid, True, 3), 0)  # A real tree: the service and what it started both end.
+        psutil.wait_procs(kids, timeout=5)
+        self.assertFalse(any(p.is_running() for p in kids))
+        self.assertIsNotNone(proc.wait(5))
+
+    def test_approve_does_not_cover_a_program_changed_since_the_ask(self):
+        rid, _ = self.service("swap", listener)  # Review L7: Restart starts only what its ask named.
+        self.act("enable", rid)
+        self.until(rid, "running")
+        pid = self.runner.held[rid]["proc"].pid
+        run = self.act("restart", rid)
+        rec = self.store.get(rid)
+        self.store.update(rid, {"fields": {**rec["fields"], "run_args": ["-c", "import time;time.sleep(60)"]}},
+                          rec["revision"])
+        grant = self.permissions.approve(run["ask_id"], by=OWNER)
+        done = self.behaviours.resume(run["ask_id"], grant)
+        self.assertEqual(done["state"], "failed")
+        self.assertEqual(done["error"], "what the ask named changed before Approve; nothing was done")
+        self.assertEqual(self.runner.held[rid]["proc"].pid, pid)  # Not stopped, nothing new started.
+        self.assertNotIn(rid, self.runner.doing)
 
 
 IDLE = {"id": "service.idle", "parent_id": "store.services", "kind": "service", "label": "idle",

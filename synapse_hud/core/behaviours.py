@@ -57,6 +57,9 @@ SHIPPED = "synapse"  # The owner of the records Synapse ships (the seed).
 EVENTS_NODE = "store.principals"  # Events belong to owners, who are principals: their settings resolve here.
 
 
+_UNBOUND = object()  # A run with no ask behind it: nothing named to compare.
+
+
 def _copy(value):
     return json.loads(json.dumps(value))
 
@@ -269,7 +272,8 @@ class Behaviours:
         self.spawn = spawn
         self.contexts = {}
         self.lock = threading.Lock()
-        self.waiting = {}  # ask id -> (run id, node id, subject, choice, given): the owner's runs waiting on his answer
+        # ask id -> (run id, node id, subject, choice, given, what the ask named): the owner's runs waiting on his answer
+        self.waiting = {}
 
     # Finding what runs.
 
@@ -418,22 +422,23 @@ class Behaviours:
 
     def resume(self, ask_id, grant):
         """the owner answered the ask his own run waits on (the trusted surface calls this, never an agent): with the
-        grant his Approve gave, the run goes on, every check made again on the records as they are now; with None
-        (Refuse) it is cancelled. Returns the run, or None when no run of his waits on that ask."""
+        grant his Approve gave, the run goes on, every check made again on the records as they are now, and fails
+        when what the ask named beyond its inputs (Capability.binds) has changed since; with None (Refuse) it is
+        cancelled. Returns the run, or None when no run of his waits on that ask."""
         with self.lock:
             waiting = self.waiting.pop(ask_id, None)
         if waiting is None:
             return None
-        run_id, node_id, subject, choice, given = waiting
+        run_id, node_id, subject, choice, given, bound = waiting
         if grant is None:
             return self.runs.report(run_id, "cancelled")
         try:
             element, behaviour = self.target(node_id)
         except Exception as e:  # noqa: BLE001 - gone since the ask: said as the run's failed state.
             return self.runs.report(run_id, "failed", error=str(e)[:2000])
-        return self._go(run_id, OWNER, node_id, element, behaviour, grant, subject, choice, given)
+        return self._go(run_id, OWNER, node_id, element, behaviour, grant, subject, choice, given, bound)
 
-    def _go(self, run_id, caller, node_id, element, behaviour, grant, subject, choice, given):
+    def _go(self, run_id, caller, node_id, element, behaviour, grant, subject, choice, given, bound=_UNBOUND):
         try:
             cap = self._capability(behaviour, element)
             inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"), subject, choice)
@@ -444,6 +449,10 @@ class Behaviours:
                 problems += list(cap.before_ask(inputs, element))
             if problems:
                 return self.runs.report(run_id, "failed", error="; ".join(problems))
+            binds = cap.binds(inputs, element) if cap.binds is not None else None
+            if bound is not _UNBOUND and binds != bound:  # Approve covers what the ask named, nothing since.
+                return self.runs.report(run_id, "failed", error="what the ask named changed before Approve; "
+                                                                "nothing was done")
             decision = self._permit(caller, cap, element, inputs, grant)
             if decision.answer == "deny":
                 return self.runs.report(run_id, "failed", error=f"{caller} may not run {cap.name} here "
@@ -453,7 +462,7 @@ class Behaviours:
                     pending = self.permissions.pending()
                     with self.lock:  # Asks that ran out are let go here.
                         self.waiting = {k: v for k, v in self.waiting.items() if k in pending}
-                        self.waiting[decision.ask_id] = (run_id, node_id, subject, choice, given)
+                        self.waiting[decision.ask_id] = (run_id, node_id, subject, choice, given, binds)
                 return self.runs.report(run_id, "waiting", ask_id=decision.ask_id)
             ctx = Context(self, run_id, caller, element, behaviour, cap, inputs)
             problems = list(cap.prepare(ctx))
