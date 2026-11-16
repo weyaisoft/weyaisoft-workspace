@@ -51,7 +51,6 @@
   .views { display: flex; padding: 2px; background: #15171b; border: 1px solid var(--line); border-radius: 7px; font-size: 13px; }
   .views span { display: flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 5px; color: var(--muted); }
   .views span.on { background: var(--card-hi); color: var(--fg); }
-  .main-h .move { margin-left: auto; color: var(--muted); }
 
   .state { display: none; flex: 1; min-height: 0; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: #16181c; overflow: hidden; }
   #s-a:checked ~ .body .state-a, #s-b:checked ~ .body .state-b, #s-c:checked ~ .body .state-c { display: flex; }
@@ -119,7 +118,6 @@
   .actions span:hover { background: #313643; }
   .actions .i { width: 14px; height: 14px; color: var(--muted); }
   .actions .del { color: #f3a39b; } .actions .del .i { color: #f07a70; }
-  .grip { position: absolute; width: 8px; height: 8px; background: var(--blue); border: 2px solid #16181c; border-radius: 2px; }
 
   .ghost { position: absolute; border: 1.5px dashed var(--blue); border-radius: 9px; background: rgba(79, 143, 247, .06); display: flex; align-items: center; justify-content: center; gap: 6px; color: #9ec0fb; font-size: 12.5px; }
   .pop { position: absolute; width: 268px; background: #23262e; border: 1px solid #3a404c; border-radius: 10px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); padding: 10px 12px 12px; }
@@ -221,37 +219,36 @@
 
 <nav class="tabs" aria-label="Pages">
   <span class="tab menu">Capsuleer <svg class="i"><use href="#down"/></svg></span>
-  <span class="tab pill">CAS <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Home <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Settings <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Help <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Gallery <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab on">Map <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">History <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Wholesale <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Door <svg class="i"><use href="#move"/></svg></span>
-  <span class="tab">Expenses <svg class="i"><use href="#move"/></svg></span>
+  <span class="tab pill">CAS</span>
+  <span class="tab">Home</span>
+  <span class="tab">Settings</span>
+  <span class="tab">Help</span>
+  <span class="tab">Gallery</span>
+  <span class="tab on">Map</span>
+  <span class="tab">History</span>
+  <span class="tab">Wholesale</span>
+  <span class="tab">Door</span>
+  <span class="tab">Expenses</span>
 </nav>
 
 <div class="body">
   <aside class="nav">
     <div class="nav-h">Navigation <svg class="i"><use href="#down"/></svg></div>
-    <div class="nav-i">Home <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">Settings <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">Help <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">Gallery <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i on">Map <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">History <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">Wholesale <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">Door <svg class="i"><use href="#move"/></svg></div>
-    <div class="nav-i">Expenses <svg class="i"><use href="#move"/></svg></div>
+    <div class="nav-i">Home</div>
+    <div class="nav-i">Settings</div>
+    <div class="nav-i">Help</div>
+    <div class="nav-i">Gallery</div>
+    <div class="nav-i on">Map</div>
+    <div class="nav-i">History</div>
+    <div class="nav-i">Wholesale</div>
+    <div class="nav-i">Door</div>
+    <div class="nav-i">Expenses</div>
   </aside>
 
   <main class="main">
     <div class="main-h">
       <h2>Map</h2>
       <div class="views" aria-label="Map view"><span>Structure</span><span class="on">Canvas</span></div>
-      <svg class="i move"><use href="#move"/></svg>
     </div>
 
     <!-- State a: an app's structure -->
@@ -290,8 +287,6 @@
             <div class="p out" data-p="ordertotal.total"><em>money</em>total<i class="dot on"></i></div>
             <div class="p in" data-p="ordertotal.discount"><i class="dot"></i>discount<em>%</em></div>
           </div>
-          <i class="grip" style="left:-5px;top:-5px"></i><i class="grip" style="right:-5px;top:-5px"></i>
-          <i class="grip" style="left:-5px;bottom:-5px"></i><i class="grip" style="right:-5px;bottom:-5px"></i>
         </div>
         <div class="actions" style="left:330px;top:106px">
           <span><svg class="i"><use href="#open"/></svg>Open</span>

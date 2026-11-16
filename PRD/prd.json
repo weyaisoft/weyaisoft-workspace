@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 7,
+  "revision": 9,
   "document": "product_requirements",
   "status": "draft",
   "title": "Product Requirements",
@@ -239,11 +239,11 @@
     },
     {
       "id": "REQ-0008",
-      "revision": 1,
+      "revision": 3,
       "kind": "requirement",
       "title": "A 2D map on the Map page where capsules are laid out and built",
       "description": "1. A new view on CAS's Map page shows the capsules inside one capsule (apps, groups, programs, scripts, text and the rest) as boxes on a flat canvas.\n2. A person drags boxes where they want them and they stay there; each box's position is kept as a setting on that capsule. No new capsule type is added (standing rule BRN-0151).\n3. A person builds on the canvas: creates a capsule inside the one being viewed; moves or deletes a box; drags a wire from one port to another (thin wires carry values in programs, thick lines carry running order in scripts); and links any two capsules with a link that says how they relate, such as depends on or part of. A link is itself a capsule of an existing type, with settings naming the two capsules it joins.\n4. Opening a box goes inside it; a breadcrumb goes back out.\n5. Every gesture is the same checked change the agent's tools make, so it is listed in History and can be undone; the agent reads the same positions and links.\n6. Not included: live values shown on wires, and the 3D view.",
-      "status": "draft",
+      "status": "accepted",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -268,13 +268,23 @@
         {
           "revision": 1,
           "summary": "Read back to the owner on 16 Nov; awaits his answer. Draft with a mockup for him to approve or correct."
+        },
+        {
+          "revision": 2,
+          "summary": "The owner approved the mockup with one correction, which is made"
+        },
+        {
+          "revision": 3,
+          "summary": "The owner accepted the read-back and mockup on 16 Nov (thats fine), with the move handles removed from the mockup"
         }
       ],
       "evidence": [],
       "mockup": {
         "path": "PRD/mockups/REQ-0008.html",
         "approval": {
-          "state": "pending"
+          "state": "approved",
+          "date": "2026-11-16",
+          "note": "owner: thats fine except on the mocks the little anchor points that are shown are fucking annoying. The move handles on the tabs, navigation and Map panel, and the selected box's corner handles, were removed before this approval was recorded."
         }
       }
     }
