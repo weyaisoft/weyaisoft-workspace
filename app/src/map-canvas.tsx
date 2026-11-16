@@ -155,7 +155,7 @@ export function canvasLevel(image: AppImage, id: string | undefined, locale: str
 
 // The box's measures, in canvas px: its width, its heading, its body's padding, one port row, and the gaps the automatic
 // layout leaves (wider where links run). A column of boxes with no saved position wraps once it would pass WRAP.
-export const SIZE = { width: 208, head: 38, pad: 7, row: 24, note: 36, text: 54, gapX: 112, gapY: 28, linkGapX: 180, linkGapY: 64, left: 40, top: 34, wrap: 620, margin: 80 }
+export const SIZE = { width: 208, head: 38, pad: 7, row: 24, note: 36, text: 54, gapX: 112, gapY: 44, linkGapX: 180, linkGapY: 64, left: 40, top: 34, wrap: 620, margin: 80 }
 const rows = (box: CanvasBox) => Math.max(box.ins.length, box.outs.length + box.exits.length)
 // A box's height as drawn: its heading, then its port rows or its note (a text capsule's words take two lines).
 export const boxHeight = (box: CanvasBox) => 2 + SIZE.head + (rows(box) > 0 ? 2 * SIZE.pad + 1 + rows(box) * SIZE.row
