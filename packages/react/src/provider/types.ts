@@ -194,6 +194,13 @@ export interface AuthContextValue {
    * never navigates or reloads because of it, so the app decides, for example by reloading.
    */
   readonly identityChanged: boolean;
+  /**
+   * True once this tab's own signOut() has had its 200 and is navigating to afterSignOutUrl, until the page unloads.
+   * False for every other way into signed out: another tab's sign-out, a 401, an identity change, a failed sign-out
+   * and "Sign out everywhere". A component that reacts to sign-out leaves this tab's own navigation alone while it is
+   * true (ARC-0151).
+   */
+  readonly signingOut: boolean;
   /** The active organisation from the held token's o claim; null when signed out or none is active (ARC-0090). */
   readonly organization: TokenOrganization | null;
   /**

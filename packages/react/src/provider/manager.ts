@@ -71,6 +71,12 @@ export interface AuthSnapshot {
   readonly organization: TokenOrganization | null;
   /** The held token's vat claim in seconds; null when signed out or when it carries none. */
   readonly verifiedAt: number | null;
+  /**
+   * True once this tab's own signOut() has had its 200 and is about to navigate to afterSignOutUrl; it stays true until
+   * the page unloads. False on every other way into signed out: a broadcast from another tab, a 401, an identity
+   * change, a sign-out that failed and "Sign out everywhere", which settles in place.
+   */
+  readonly signingOut: boolean;
 }
 
 
@@ -176,6 +182,9 @@ export class TokenManager {
   // since minting is unknown. A token's deadline is computed once, when it arrives, and never recomputed.
   #offset = 0;
   #identityChanged = false;
+  // Set only by signOut(), after its 200 and before the signed-out snapshot is published; never cleared, because the
+  // call ends in a navigation to afterSignOutUrl.
+  #signingOut = false;
 
   #running = false;
   // Bumped whenever refresh work is cancelled (unmount, sign-out, 401, expiry), so a late response changes nothing.
@@ -311,6 +320,9 @@ export class TokenManager {
     // The address an email sign-in kept for the link's page does not outlive the session on a shared computer.
     forgetAddress();
     if (!this.#running) return;
+    // Set before #signOutLocally publishes, so the first snapshot that shows signed out already says this tab is
+    // leaving for afterSignOutUrl and a framework's refresh component leaves the navigation alone (ARC-0151).
+    this.#signingOut = true;
     this.#signOutLocally(sessionId, true);
     window.location.assign(this.config.afterSignOutUrl);
   };
@@ -765,6 +777,7 @@ export class TokenManager {
         identityChanged: this.#identityChanged,
         organization: token.organization,
         verifiedAt: token.verifiedAt,
+        signingOut: this.#signingOut,
       });
     }
     return Object.freeze({
@@ -776,6 +789,7 @@ export class TokenManager {
       identityChanged: this.#identityChanged,
       organization: null,
       verifiedAt: null,
+      signingOut: this.#signingOut,
     });
   }
 
@@ -790,7 +804,8 @@ export class TokenManager {
       prev.identityChanged === next.identityChanged &&
       sameUser(prev.user, next.user) &&
       sameOrganization(prev.organization, next.organization) &&
-      prev.verifiedAt === next.verifiedAt
+      prev.verifiedAt === next.verifiedAt &&
+      prev.signingOut === next.signingOut
     ) {
       return;
     }

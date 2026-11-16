@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: MIT
-// trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0016 REQ-0027 REQ-0067 ARC-0017 ARC-0018 IMP-0043
 // useAuth (ARC-0018): the provider's state and its two operations, as one object.
 
 import { useMemo } from "react";
@@ -21,12 +20,18 @@ export interface UseAuthResult {
    * tab is then signed out and this stays true until the page loads again; the app decides what to do, for example reload.
    */
   readonly identityChanged: boolean;
+  /**
+   * True once this tab's own signOut() has had its 200 and is navigating to afterSignOutUrl, until the page unloads;
+   * false for every other way into signed out (another tab, a 401, an identity change, "Sign out everywhere"). A
+   * component that refreshes the page on sign-out does nothing while it is true, so this tab's navigation wins.
+   */
+  readonly signingOut: boolean;
 }
 
 export function useAuth(): UseAuthResult {
-  const { isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged } = useAuthContext();
+  const { isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged, signingOut } = useAuthContext();
   return useMemo(
-    () => ({ isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged }),
-    [isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged],
+    () => ({ isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged, signingOut }),
+    [isLoaded, isSignedIn, userId, sessionId, getToken, signOut, identityChanged, signingOut],
   );
 }

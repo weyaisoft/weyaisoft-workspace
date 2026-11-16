@@ -74,7 +74,14 @@ describe("useAuth", () => {
 
   it("returns exactly these members", async () => {
     const tab = await mountHook(makeContext().value, useAuth);
-    expect(Object.keys(tab.last()).sort()).toEqual(["getToken", "identityChanged", "isLoaded", "isSignedIn", "sessionId", "signOut", "userId"]);
+    expect(Object.keys(tab.last()).sort()).toEqual(["getToken", "identityChanged", "isLoaded", "isSignedIn", "sessionId", "signOut", "signingOut", "userId"]);
+  });
+
+  it("returns the context's signingOut, false by default and true while this tab's sign-out navigates (TST-0231)", async () => {
+    const tab = await mountHook(makeContext().value, useAuth);
+    expect(tab.last().signingOut).toBe(false);
+    await tab.setContext(signedOutContext({ signingOut: true }).value);
+    expect(tab.last()).toMatchObject({ isSignedIn: false, signingOut: true });
   });
 
   it("passes the context's getToken and signOut through, unwrapped", async () => {

@@ -1117,6 +1117,67 @@ describe("sign-out", () => {
   });
 });
 
+describe("TST-0231: signingOut", () => {
+  it("is true only after this tab's own sign-out has its 200, already in the first render that shows signed out, and stays true", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() });
+    expect(tab.value()).toMatchObject({ isSignedIn: true, signingOut: false });
+    const held = server.hold();
+    const pending = tab.value().signOut();
+    await settle();
+    // The request is out and not answered: nothing has changed yet.
+    expect(tab.value()).toMatchObject({ isSignedIn: true, signingOut: false });
+    held.resolve({ status: 200, body: {} });
+    await inAct(() => pending);
+    const signedOutRenders = tab.renders.filter((render) => !render.isSignedIn);
+    expect(signedOutRenders.length).toBeGreaterThan(0);
+    expect(signedOutRenders.every((render) => render.signingOut)).toBe(true);
+    expect(tab.renders.filter((render) => render.isSignedIn).every((render) => !render.signingOut)).toBe(true);
+    await advance(3_600_000);
+    expect(tab.value()).toMatchObject({ isSignedIn: false, signingOut: true });
+  });
+
+  it.each([
+    ["the server answers 500", { status: 500 } as const],
+    ["the request fails", "network-error" as const],
+  ])("stays false when the sign-out is refused because %s", async (_label, reply) => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() });
+    server.reply(reply);
+    await expect(inAct(() => tab.value().signOut())).rejects.toThrow();
+    expect(tab.value()).toMatchObject({ isSignedIn: true, signingOut: false });
+    expect(tab.renders.every((render) => !render.signingOut)).toBe(true);
+  });
+
+  it("stays false after another tab's sign-out broadcast", async () => {
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    otherTab().postMessage({ type: "signed-out", sessionId: SID_A });
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: false, signingOut: false });
+    expect(tab.renders.every((render) => !render.signingOut)).toBe(true);
+  });
+
+  it("stays false after a refresh is refused with a 401", async () => {
+    setUat(UAT_A);
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    server.reply({ status: 401, body: { error: "invalid_refresh" } });
+    await advance(270_000);
+    expect(tab.value()).toMatchObject({ isSignedIn: false, signingOut: false });
+    expect(tab.renders.every((render) => !render.signingOut)).toBe(true);
+  });
+
+  it("stays false after an identity change", async () => {
+    setUat(UAT_A);
+    const held = server.hold();
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 20 })) });
+    setUat(UAT_B);
+    held.resolve(tokenReply(makeToken({ sub: "user_b", sid: SID_B, ttl: 300 })));
+    await settle();
+    expect(tab.value()).toMatchObject({ isSignedIn: false, identityChanged: true, signingOut: false });
+    expect(tab.renders.every((render) => !render.signingOut)).toBe(true);
+  });
+});
+
 describe("the loop-guard marker", () => {
   it("is removed on mount with replaceState, keeping the path, the other parameters, the fragment and history.state", async () => {
     const state = { scroll: 120 };

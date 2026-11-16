@@ -102,6 +102,7 @@ export function makeContext(over: Partial<AuthContextValue> = {}): FakeContext {
     sessionId,
     user: signedOutState ? null : { id: "user_a", name: "Ada Lovelace", picture: null },
     identityChanged: false,
+    signingOut: false,
     organization: null,
     setActiveOrganization: async () => ({ ok: true }),
     getToken,
