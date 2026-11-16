@@ -80,8 +80,11 @@ const SEALED = /^[A-Za-z0-9_-]{16,512}$/;
  * taken is checked by (confirm, regenerate, a reseal's next and the set-up proof).
  */
 export const SEALED_BACKUP_CODE = /^[A-Za-z0-9_-]{95}$/;
-/** The most rows one page read of secondFactors returns (ARC-0145). */
-export const SECOND_FACTOR_PAGE_LIMIT = 10_000;
+/**
+ * The most rows one page read of secondFactors returns (ARC-0145; review 20 section 14 M3): under the 8,192 entries a
+ * Convex function may return in one array, so every adapter can give what the shared contract promises.
+ */
+export const SECOND_FACTOR_PAGE_LIMIT = 8_000;
 
 const REFUSED = Object.freeze({ outcome: "refused" } as const);
 const CHANGED = Object.freeze({ outcome: "changed" } as const);

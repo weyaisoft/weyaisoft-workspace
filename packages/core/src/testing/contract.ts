@@ -3771,7 +3771,8 @@ export function runStorageContract(
       const left = people.map((who) => who.userId).filter((id) => id !== gone && !first.rows.some((row) => row.userId === id));
       check(left.every((id) => rest.includes(id)), "a page after a cursor whose row was deleted skips no row");
       await refused(adapter.readSecondFactorPage(null, 0), "a limit of 0");
-      await refused(adapter.readSecondFactorPage(null, 10_001), "a limit over 10,000");
+      same((await adapter.readSecondFactorPage(null, 8_000)).rows.length, 4, "a limit of 8,000, the most a page takes");
+      await refused(adapter.readSecondFactorPage(null, 8_001), "a limit over 8,000");
       await refused(adapter.readSecondFactorPage("not a cursor", 2), "a cursor that is not one");
     });
 
