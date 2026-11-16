@@ -157,6 +157,8 @@ interface TestFixtures {
   /** A function that makes another instrumented context of this project's browser, closed at the end of the test. */
   newContext: (options?: BrowserContextOptions) => Promise<BrowserContext>;
   guards: Guard[];
+  /** Empties the stack's rate-limit buckets before each case (Stack.clearRateLimits). */
+  freshRateLimits: void;
 }
 
 interface WorkerFixtures {
@@ -197,6 +199,17 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   baseURL: async ({ stack }, use) => {
     await use(stack.origin);
   },
+
+  // Every case reaches the app from 127.0.0.1, so the buckets counted per client address are shared by a worker's cases:
+  // 10 sign-ups an hour (email_sign_up) are used up long before a run ends. Each case starts with them empty, as it would
+  // alone on a new stack; a case that meets a limit meets it within itself.
+  freshRateLimits: [
+    async ({ stack }, use) => {
+      await stack.clearRateLimits();
+      await use();
+    },
+    { auto: true },
+  ],
 
   guards: async ({ stack }, use, testInfo) => {
     const guards: Guard[] = [];

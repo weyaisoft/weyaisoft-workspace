@@ -319,3 +319,50 @@ Main was joined into the branch (head `a1637b55`) and a VM agent ran the browser
 - **P1. The password step's back link.** A new string, used only on the password step, whenever usernames are on, whatever was typed: key `usernameDifferentEntry`, "Use a different email or username". `emailDifferentAddress` ("Use a different address") is also used by the email-code step and by passkey sign-up, which only ever take an address, so it stays there; with usernames off the password step keeps it. One React unit case for each of the two settings. 90%.
 - **P2. The Username row with no email account** becomes a plain line like Password's: "Add an email address to choose a username.", with no icon and no shaded box. The shaded box with an icon stays for empty states that offer a button. 90%.
 - **P3. The card's refusal under the field keeps its string and its place.** The stylesheet gives the field-error text `text-wrap: balance`, for every field error, so the line breaks into two even lines. `U-card-invalid` is retaken in light and dark to show it. 85%.
+
+## 15. Rulings on the build of step 2 (2026-11-16)
+
+The builder's hand-over (`temp/username-step-2/handover.md`, branch `t3/username-step-2` at `970bc728`) listed two places where the design and the build may differ, fourteen choices of its own and one triage case. The spec's author read the hand-over and `usernameTaken.tsx` on that commit and ruled as below. Most stands as built; A1 and A3 change, and reviewer A builds them. The look of the field and of U1 is ruled after the browser run, as section 14's screens were.
+
+- **A1. The taken name may cross to the sign-in page in the tab's `sessionStorage`, with a time limit and a clear-on-mount.** A `SignUp` on its own page moves the browser to `signInUrl` for a second step, so the page that held the chosen name is gone; the built hand-off keeps it under `evo-auth:username-taken` and reads it once. It holds only the person's own typed name, in their own tab.
+  - The value is stored with the time it was kept. `takeTakenUsername()` ignores and removes a value older than 10 minutes, the pending sign-in's lifetime: past that, the step it belongs to is gone.
+  - Any `SignIn` mount without the step marker removes the key, so a person who never reaches the second step does not carry the name into a later sign-in.
+  - Unit cases: read once; expired; cleared by a mount without the marker.
+- **A2. U1 gets its own token from `POST /token`, on one condition:** the token is held only in U1's memory, never broadcast and never handed to the provider. If the provider adopted it, the page would turn signed in; `SignIn` renders nothing while signed in, so U1 would disappear in the middle of the step. The rotation is the ordinary one, and a later provider refresh reads the new cookie.
+- **A3. When the taken name cannot be recalled, U1 shows without naming it, and is not skipped.** A person who is not told will try to sign in with a name they do not hold. The server's answer still carries `usernameTaken`, so U1 knows a name was taken even when storage is blocked or the link was opened in another browser.
+  - New key `usernameTakenBodyUnnamed`: "The username you chose is already taken. Choose another, or skip. You can add one in your profile."
+  - The rest of U1 is unchanged. A unit case covers blocked storage and the link page opened in another browser.
+- **A4. A name that becomes reserved between the start and the completion stays triage.** A real person meets it only if an operator reserves that exact name inside the 10-minute window.
+- **B. The builder's fourteen choices are confirmed** (B4 is A2, B5 is A3 as changed, B6 is A1 with its additions, and B12 gains A3's fifth string).
+  - **B1.** A name set at sign-up records `username_changed`, the same event as a profile set.
+  - **B2.** The name is in the new user row before `onUserCreated` runs.
+  - **B7. As built, corrected the same day.** The sign-up card's address field keeps `autocomplete="username"` in every case, as it already does on main; the username field keeps `name="new-username"` and `autocomplete="off"`. A password manager reads `username` as the identifier to save, which is right for an address too: the address always signs in, while the name may be taken and dealt with in U1. The first ruling made the address field's value depend on the setting (`email` while usernames are off); the lead checked `signUp.tsx` on main, found `username` in both forms, and the author withdrew that half, since it would have changed every app with usernames off.
+  - **B9.** The browser cases leave out the reserved refusal; unit tests and the network-faked screenshot cover it, and the suite's rule against logged 4xx stays as it is.
+- **C.** `docs/email-password.md` now says a username change or removal uses the confirmation up, as section 14 C3 rules (main, `f8cabe03`).
+
+Confidence: 85% (the author's).
+
+### Rulings on the built screens of step 2, after the browser run (2026-11-16)
+
+The VM agent joined main into the branch, ran the listed spec files in Chromium, Firefox and WebKit and took the 36 images in `temp/username-step-2/shots/` (`temp/username-step-2/vm-run.md`). It found two faults in the screens; the author looked at `U-taken-light.png`, read `withName` and the example's sign-in and sign-up pages on `35654d09`, and ruled:
+
+- **P4. A username inside a sentence never breaks.** In U1's body the bold name split at its dash ("shots-" then "taken.chromium"). `withName` wraps the name in `<b data-evo-username="">`, and the stylesheet gives `[data-evo-username]` `white-space: nowrap`. The rule caps a name at 30 characters, which fits the 318 px column at that size. The same attribute goes on every place a username sits inside running text: U1's body and the profile's confirm dialog. The password step's chip is its own element and is untouched. Addresses do not get the rule: an address can run to 254 characters and must be allowed to wrap. `U-taken-*` is retaken in Chromium and WebKit.
+- **P5. The app's header stays as built while U1 is open, and U1 hands the session to the provider if the person leaves.**
+  - While U1 shows, the example's header still offers "Sign in", because the provider has not adopted the session (A2). Adopting it while U1 is open does not work: the example's `/sign-in` page wraps `SignIn` in `<SignedOut>`, and apps commonly do the same, so the card and U1 with it would unmount the moment the provider turned signed in. A2's condition stands while U1 is open.
+  - The defect to fix is what follows a press on a header link: the next page shows the person signed out until a full reload. So U1 calls the provider's `getToken({ force: true })` when it unmounts, unless Save or Skip has already sent the browser on a full page load. The provider refreshes from the session cookie, adopts the token and broadcasts it as usual, and the page the person moved to shows them signed in.
+  - The name is not set on that path; the person can add one in the profile.
+  - A unit case: an unmount without Save or Skip makes exactly one forced refresh, and Save or Skip makes none. A browser case: from U1, a press on the header's Profile link shows the profile signed in.
+- **Standing as built:** the field's refusal wraps narrower than the hint it replaces, which is section 14 P3 working as ruled. Triage, not findings against this branch: the committed `packages/convex/src/component/_generated/component.ts` differs from a fresh generation in member order and in the line wrapping of four members this branch did not touch (the two members it edited by hand are identical to the generated ones); and `postCode` and `postLink` in `tests/acceptance/app/email-fixtures.ts` leave a response body unread, the pattern that hung Chromium in `hasSession()`.
+
+Confidence: 85% (the author's).
+
+### P5 as built: a forced `getToken` while signed out (2026-11-16)
+
+P5 rested on a premise the author had not checked in the provider, and reviewer A found it false: a signed-out provider answered `getToken({ force: true })` with null and made no request, so U1's call on unmount did nothing. Reviewer A changed the public `getToken` (`t3/username-step-2`, commit `d094c640`), and the author read that commit and every forced `getToken` call site at `88959a9c` and confirmed it.
+
+- **The change stands, as a public change.** While signed out, a forced call starts a refresh only when the `uat` cookie names a session other than the one it named when the tab became signed out, and never after an identity discard. Every other signed-out call answers null with no request, as before. This is the rule the provider already uses to adopt a token another tab broadcasts, so it is not a special case for U1, and it also corrects a second real state: a signed-out tab that missed a broadcast now adopts on its next forced call. An internal method for U1 would have put the same rule in a second place. `CHANGELOG.md` lists it under "Changed".
+- **The guard is enough.** An app's own forced call while signed out makes one refresh request, and only when `uat` names a new session. A refused refresh cannot loop: every sign-out path records the current `uat` again, so the same value no longer counts as new. A transient failure (network, `rate_limited`) leaves the tab signed out with the recorded value unchanged, so each later forced call by the app makes one more request; the provider makes no forced call of its own while signed out, so that is bounded by the app's calls and the refresh bucket.
+- **Two more unit cases:** refused, then forced again, makes no second request; a transient failure, then two forced calls, makes exactly one request each and none without a call.
+- **Nothing in review 19 or review 22 changes behaviour.** `AuthRefresh` never calls `getToken`. `useFreshSession` and review 22's `useFreshRetry` call it after an action answered `unauthenticated`; a signed-out tab whose `uat` names a new session now adopts it and the retry succeeds, which is the right outcome. Every forced call inside the React package runs while signed in.
+
+Confidence: 87% (the author's).

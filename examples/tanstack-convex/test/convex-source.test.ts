@@ -2,8 +2,9 @@
 // trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0025 TST-0074
 // A scan of the example's own source: registerRoutes is called once, the hooks and admin.ban are internal functions,
 // the hooks declare their arguments with the package's validators, the invitation hook neither schedules, logs nor
-// stores the link, nothing is public except the identity query and the organisation settings functions, each of which
-// checks the settings permission with requireMembership before anything else, neither the shared config nor its
+// stores the link, nothing is public except the identity query, the organisation settings functions, each of which
+// checks the settings permission with requireMembership before anything else, and the export, which asks for a recent
+// confirmation of identity before anything else (review 16 section 18 point 6), neither the shared config nor its
 // provider module reads an environment variable (Convex refuses a push whose auth config reads one that is not set),
 // and no file imports the testing entry. The scan is by text because the generated api is a proxy at run time (TST-0074 checks the types).
 
@@ -99,7 +100,7 @@ describe("the example's Convex source", () => {
     expect(exportedFunctions("convex/admin.ts")).toEqual([{ name: "ban", constructor: "internalMutation" }]);
   });
 
-  it("makes the identity query, the organisation settings functions and the development mailbox's list the only public functions", () => {
+  it("makes the identity query, the organisation settings functions, the export and the development mailbox's list the only public functions", () => {
     const publicConstructors = new Set(["query", "mutation", "action", "httpAction"]);
     const exposed = convex.flatMap(([path]) =>
       exportedFunctions(path)
@@ -107,7 +108,15 @@ describe("the example's Convex source", () => {
         .map((fn) => `${path}:${fn.name}`),
     );
     // devMailbox:list returns nothing except on a local backend in the development cookie mode (the next case).
-    expect(exposed.sort()).toEqual(["convex/devMailbox.ts:list", "convex/settings.ts:get", "convex/settings.ts:save", "convex/whoami.ts:whoami"]);
+    // account:exportData is the protected page's Export my data, an app action that asks for a recent confirmation
+    // (review 16 section 18 point 6); it checks that first and returns only the caller's own name and id.
+    expect(exposed.sort()).toEqual(["convex/account.ts:exportData", "convex/devMailbox.ts:list", "convex/settings.ts:get", "convex/settings.ts:save", "convex/whoami.ts:whoami"]);
+  });
+
+  it("checks a recent confirmation first in the export", () => {
+    const account = code("convex/account.ts");
+    const firstLines = [...account.matchAll(/handler: async \(ctx(?:, [^)]*)?\) => \{\s*([^;]*;)/g)].map((match) => match[1]);
+    expect(firstLines).toEqual(["await requireRecentVerification(ctx, authConfig, { maxAgeSeconds: EXPORT_MAX_AGE_SECONDS });"]);
   });
 
   it("opens the development mailbox only on a local backend, checked first in send and list", () => {
@@ -152,7 +161,7 @@ describe("the example's Convex source", () => {
   });
 
   it("reads no environment variable in the shared config or its provider module", () => {
-    expect(shared.map(([path]) => path).sort()).toEqual(["shared/auth-config.ts", "shared/providers.ts", "shared/settings.ts"]);
+    expect(shared.map(([path]) => path).sort()).toEqual(["shared/auth-config.ts", "shared/export.ts", "shared/providers.ts", "shared/settings.ts"]);
     for (const [path, text] of shared) {
       expect(text, path).not.toMatch(/import\.meta\.env/);
       expect(text, path).not.toMatch(/\bprocess\b/);
