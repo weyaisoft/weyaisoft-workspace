@@ -1,0 +1,6 @@
+edit	604 50	500 597 780 632	-	click 604 98
+theme	760 50	740 150 1100 450	-	click 760 50
+dockmenu	678 670	660 400 1040 600	--right	click 1100 500
+hide	292 50	500 22 1255 80	-	click 448 50
+settings	1229 50	30 140 320 480	-	click 1229 50
+program	678 670	660 652 697 690	-	kill mspaint.exe
