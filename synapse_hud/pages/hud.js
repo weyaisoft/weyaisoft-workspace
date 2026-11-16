@@ -227,8 +227,8 @@
   }
 
   // Where the pointer last was on the screen. A tooltip drawn in the dock's own window grew the window and redrew the
-  // dock (a menu still does), so for a moment the dock sat elsewhere under a pointer that had not moved; the page then gets pointerover and pointerleave events
-  // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
+  // dock (a menu still does), so for a moment the dock sat elsewhere under a pointer that had not moved; the page then
+  // got pointerover and pointerleave events at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
   // back over and over while the pointer rested on a key (the owner, 16 November 2026).
   var pointerAt = null, keysDrawn = null;
   function stillPointer(e) {

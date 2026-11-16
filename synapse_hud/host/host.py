@@ -1732,11 +1732,12 @@ class Host:
         drawn_model = {"root": node, "nodes": {node: model["nodes"][node]}, "styles": model.get("styles") or {},
                        "vars": model.get("vars") or {}, "theme": model.get("theme") or {}, "look": model.get("look") or {},
                        "view": tip_view}
-        with self.lock:
+        with self.lock:  # Asked and handed over in one order, so the newest ask is the model drawn last.
             self.tip_on = (window, node, window.frame)
-        if window.hwnd:
-            tip.follow_scale(win32.scale(window.hwnd))
-        if not tip.draw(drawn_model) and tip.drawn:
+            if window.hwnd:
+                tip.follow_scale(win32.scale(window.hwnd))
+            again = not tip.draw(drawn_model) and tip.drawn
+        if again:
             self.show_tip(tip.drawn)  # Drawn already for this key where it is: shown again as it was.
 
     def _tip_message(self, window, message, kind):
