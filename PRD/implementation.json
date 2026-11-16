@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 64,
+  "revision": 65,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -714,10 +714,10 @@
     },
     {
       "id": "IMP-0013",
-      "revision": 2,
+      "revision": 3,
       "kind": "task",
       "title": "Building on the canvas: create, select, move and delete",
-      "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing.",
+      "description": "New capsule (the toolbar, N, or a double-click on empty space) offers the types the viewed capsule's hosts accept and makes one at that point with its position, by the operation that type takes (create; add_script, add_variable; add_rule or add_step inside a script or program), its intent and description from text catalogue templates with its name, as app/src/layouts.tsx makes a saved layout's. A selected box shows its Open, Move, Delete bar and its side card (type, position, ports, intent and description, the last two editable through set_setting). Move puts it into a capsule the person picks (move); Delete removes it, what is inside it and its links (delete). A refused change shows the compiler's reason on the canvas and nothing changes.\nDone when: on a CAS run on the server host, a group created at a clicked point appears there, moves into another capsule and is deleted, each one History entry; a create the compiler refuses shows its reason and adds nothing. The names and descriptions an operation gives by itself to what it makes for a person (add_script's trigger and steps, add_step's step, the hidden shown variable: scripts/agent-tool/logic.ts) also come from text catalogue templates, so no box on the canvas carries a name that is English held in code (BRN-0124; found by IMP-0016). Done also when: a script and a step a person adds show catalogue-worded names on the canvas, and the agent's own names for the same operations are unchanged.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0112",
@@ -759,6 +759,10 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0016 found that add_script and add_step name the capsules they make in English from code, which a person would see as box names"
         }
       ],
       "evidence": []
