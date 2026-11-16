@@ -364,6 +364,11 @@ describe("TST-0217: state U1 after sign-up", () => {
     expect(kept()).not.toContain(UN_HELD);
   });
 
+  it("U1's body names the taken username with the attribute that keeps it on one line (review 18 section 15 P4)", async () => {
+    const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN);
+    expect(text(q(tab.container, "[data-evo-lede] b[data-evo-username]"))).toBe(UN_HELD);
+  });
+
   it("Save posts POST /account/username with a token from POST /token and no confirmation, then follows the redirect", async () => {
     await takenSaved(NAMED, ` ${UN_NEW} `, ok({ username: UN_NEW }));
     expect(posts().slice(-2)).toEqual([

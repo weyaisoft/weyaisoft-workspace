@@ -1379,7 +1379,7 @@ export function UsernameSection({ shared, username, account, returned, onReturnS
           <div data-evo-passkey-card="">
             <OutlineTile name="user" />
             <div>
-              <b>{username}</b>
+              <b data-evo-username="">{username}</b>
             </div>
           </div>
           {removal.returned && !removal.choose && problem === null && shared.providerLabel !== null ? (

@@ -158,14 +158,14 @@ export function UsernameTakenStep({ basePath, username, mounted, onDone }: Usern
   );
 }
 
-/** The body with the chosen name in bold, as the code step sets an address. */
+/** The body with the chosen name in bold, as the code step sets an address, kept on one line (review 18 section 15 P4). */
 function withName(template: string, username: string): ReactNode {
   const at = template.indexOf("{username}");
   if (at < 0) return formatMessage(template, { username });
   return (
     <>
       {template.slice(0, at)}
-      <b>{username}</b>
+      <b data-evo-username="">{username}</b>
       {template.slice(at + "{username}".length)}
     </>
   );
