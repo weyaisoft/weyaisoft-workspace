@@ -34,9 +34,19 @@ function refusalsExpected(guards: Fixtures["guards"]): void {
   for (const guard of guards) guard.allowed.push(/status of 40[01]\b/);
 }
 
+/**
+ * On the sign-up card: its password state. Both examples have passkey sign-up on, so the card opens on the passkey's
+ * first screen; "Use a password instead" opens the password state, keeping the address.
+ */
+export async function choosePassword(page: Page): Promise<void> {
+  await clickWhenHydrated(page.getByRole("button", { name: "Use a password instead" }));
+  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
+}
+
 /** Opens /sign-up, makes the account with the emailed code and waits for the signed-in header. */
 export async function signUp(page: Page, context: BrowserContext, address: string, password: string): Promise<void> {
   await page.goto("/sign-up");
+  await choosePassword(page);
   const field = page.getByLabel("Email address");
   await clickWhenHydrated(field);
   await field.fill(address);

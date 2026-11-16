@@ -16,7 +16,7 @@ import type { BrowserContext, Page, Route } from "@playwright/test";
 
 import { clickWhenHydrated, expect, fakeUser, settle, signIn, test } from "./fixtures.js";
 import { askForEmail, emailOf, nameOf, otherCode, readMailbox, typeCode } from "./email-fixtures.js";
-import { passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
+import { choosePassword, passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
 
 const FOLDER = process.env["EVO_AUTH_PASSWORD_SHOTS"] ?? "";
 
@@ -190,6 +190,7 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
 
   // ---- REQ-0170: sign-up ----
   await page.goto("/sign-up");
+  await choosePassword(page);
   const signUpField = page.getByLabel("Email address");
   await clickWhenHydrated(signUpField);
   await shot(page, "0170-B1", true);
@@ -249,10 +250,14 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
     await shot(page, "0170-A2");
   }
   if (await openConfigured(page, "/sign-up", MIN_10)) {
+    await choosePassword(page);
     await page.getByLabel("Password", { exact: true }).fill("seven c");
     await shot(page, "0170-B8-min10", true);
   }
-  if (await openConfigured(page, "/sign-up", NO_BREACH)) await shot(page, "0170-B9");
+  if (await openConfigured(page, "/sign-up", NO_BREACH)) {
+    await choosePassword(page);
+    await shot(page, "0170-B9");
+  }
 
   // ---- REQ-0170: the reset ----
   await toPasswordStep(page, address);
@@ -489,6 +494,7 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
   const duplicate = await newContext();
   const duplicatePage = await duplicate.newPage();
   await duplicatePage.goto("/sign-up");
+  await choosePassword(duplicatePage);
   const duplicateField = duplicatePage.getByLabel("Email address");
   await clickWhenHydrated(duplicateField);
   await duplicateField.fill(codeOnly);
