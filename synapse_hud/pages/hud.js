@@ -85,7 +85,12 @@
     }
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
     if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
-    if (f && f.max) { dock.style.setProperty("max-width", f.max.width + "px"); dock.style.setProperty("max-height", f.max.height + "px"); }
+    // Never taller than the room its placement leaves it (frame.room): a panel holding more scrolls instead of being
+    // pushed up over the dock it sits under (the Screens panel with three screens covered Control's keys).
+    if (f && f.max) {
+      dock.style.setProperty("max-width", f.max.width + "px");
+      dock.style.setProperty("max-height", (f.room ? Math.min(f.max.height, f.room) : f.max.height) + "px");
+    }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
     var dpr = window.devicePixelRatio || 1;
     // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row

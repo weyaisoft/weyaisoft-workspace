@@ -98,6 +98,45 @@ console.log(JSON.stringify({x: d.x, y: d.y, width: d.width, height: d.height, tr
         self.assertIn(f"translate({-drawn['x']}px, {-drawn['y']}px)", drawn["transform"])
         self.assertEqual(place.from_page({**drawn, "frame": frame}, work, 1.5, dock)[:2], dock[:2])
 
+    def test_a_panel_is_never_taller_than_the_room_under_the_dock_it_sits_beside(self):
+        """VM final/screens at 150%: the Screens panel (max_height 640) with three screens grew to 640 page px, more than
+        the room under Control, so the window was pushed up over Control and its Services key could not be pressed. The
+        page caps the panel at the room its placement leaves it, so it scrolls instead."""
+        import json
+        import shutil
+        import subprocess
+        work, control = [0, 0, 1280, 740], [494, 18, 768, 66]
+        pl = {"anchor": "top_right", "beside": {"dock": "hud.control", "gap": 8, "direction": "column"},
+              "offset_x": -192, "offset_y": 192}
+        settings = {"sizing": {"resizable": True, "mode": "fit"}, "frame": {"min_width": 200, "max_height": 640}}
+        size = place.size(settings, [430, 900], 1.5)
+        natural = place.dock_rect(pl, work, size, 1.5, control, None, "top_right")
+        frame = place.frame(place.inside(natural, work), work, 1.5, settings["sizing"], size,
+                            place.limits(settings, True)[:2], None, place.limits(settings, True)[2:])
+        frame["room"] = place.room(natural, work, 1.5, pl, "top_right")
+        self.assertLess(frame["room"], 640)
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const sent = [], props = {};
+const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
+const f = JSON.parse(process.argv[2]);
+const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
+const dock = {style: {setProperty: (k, v) => { props[k] = v; }}, dataset: {}, getBoundingClientRect: box(f.x, f.y, 430, 300)};
+globalThis.SynapseDraw = {draw: () => ({root: dock, overlay: null})};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({view: {frame: f}, styles: {}, menus: {}}, 1);
+console.log(JSON.stringify(props));
+"""
+        out = subprocess.run([node, "-e", script, str(page), json.dumps(frame)], capture_output=True, text=True,
+                             timeout=60, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(json.loads(out.stdout)["max-height"], f"{frame['room']}px")
+
     def test_a_dock_beside_another_follows_it_as_it_grows(self):
         """IMP-0014 rehearsal (TST-0012): T3 Code moved into the Control dock made it grow left over the Notifications
         dock, which sat at a fixed offset. Placed beside Control, it moves along instead, gap apart."""
