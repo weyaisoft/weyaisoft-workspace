@@ -133,6 +133,24 @@ describe("TST-0227: resealSecondFactors", () => {
     expect((await under(t.adapter, stubborn)).every((each) => each === "previous")).toBe(true);
   });
 
+  it("counts and lists a row once when a page read gives it again after a deleted cursor row (review 20 section 12 B1)", async () => {
+    const t = await setup({ pageSize: 1 });
+    const raced = await rowUnder(t.adapter, PREVIOUS);
+    const lost = await rowUnder(t.adapter, PREVIOUS, THIRD);
+    // The second page starts at the first page's creation time, as a read after a deleted cursor row may, and gives the
+    // rows of the first page again.
+    const firstPage = await t.io.readPage(null);
+    const replaying = {
+      readPage: async (after: string | null) => {
+        const page = await t.io.readPage(after);
+        return after === null ? page : { rows: [...firstPage.rows, ...page.rows], next: page.next };
+      },
+      reseal: async () => ({ outcome: "changed" as const }),
+    };
+    expect(await resealSecondFactors(t.config, t.secrets, replaying)).toEqual({ resealed: 0, stillPrevious: 1, neither: [lost], next: null });
+    expect((await under(t.adapter, raced)).every((each) => each === "previous")).toBe(true);
+  });
+
   it("reads both keys whatever secondFactor.enabled says", async () => {
     const t = await setup({ enabled: false });
     const id = await rowUnder(t.adapter, PREVIOUS);

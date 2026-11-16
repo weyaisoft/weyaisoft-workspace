@@ -37,6 +37,7 @@ export interface ResealSecondFactorsOptions {
  * A run's counts: `resealed`, rows sealed again under the current key; `stillPrevious`, rows still under the previous key
  * after a lost race and the one retry; `neither`, the user ids of rows with a value that opens under neither key, which
  * were sealed under a third, older key; `next`, the cursor to run again from, or null once the last page was read.
+ * One run counts and lists each row once, by its user and kind, however often a page read gives it (section 12 B1).
  */
 export interface ResealSecondFactorsResult {
   readonly resealed: number;
@@ -114,10 +115,15 @@ export async function resealSecondFactors(
   let resealed = 0;
   let stillPrevious = 0;
   const neither: string[] = [];
+  // A page after a deleted cursor row may give rows of the same creation time again (section 12 B1): each counts once.
+  const seen = new Set<string>();
   let after: string | null = start;
   for (;;) {
     const page = await io.readPage(after);
     for (const row of page.rows) {
+      const id = `${row.kind}|${row.userId}`;
+      if (seen.has(id)) continue;
+      seen.add(id);
       let outcome = await resealRow(keys, io, row);
       if (outcome === "changed") {
         // Once more with the row's fresh texts, read from the same cursor (R5).
@@ -126,7 +132,7 @@ export async function resealSecondFactors(
         if (outcome === "changed") stillPrevious += 1;
       }
       if (outcome === "resealed") resealed += 1;
-      else if (outcome === "neither" && !neither.includes(row.userId)) neither.push(row.userId);
+      else if (outcome === "neither") neither.push(row.userId);
     }
     after = page.next;
     if (after === null || stop?.() === true) break;
