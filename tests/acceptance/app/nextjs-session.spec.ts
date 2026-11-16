@@ -190,6 +190,7 @@ test.describe("Next.js: the session, on the custom server", () => {
 
     for (const tab of [hidden, page]) {
       const headings = await backSampled(tab);
+      expect(headings.length, "the page sampled what Back showed").toBeGreaterThan(0);
       expect(headings, "Back never shows the protected page").not.toContain("Protected");
       await expect(tab.getByRole("button", { name: `Account menu for ${user.name}` })).toHaveCount(0);
     }
@@ -375,6 +376,7 @@ if (process.env["EVO_NEXT_HEADED"] === "1") {
       for (const tab of [background, page]) {
         await tab.bringToFront();
         const headings = await backSampled(tab);
+        expect(headings.length, "the page sampled what Back showed").toBeGreaterThan(0);
         expect(headings, "Back never shows the protected page").not.toContain("Protected");
         await expect(tab.getByRole("button", { name: `Account menu for ${user.name}` })).toHaveCount(0);
       }
