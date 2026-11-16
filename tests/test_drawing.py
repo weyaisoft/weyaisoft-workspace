@@ -28,6 +28,15 @@ class Drawing(unittest.TestCase):
     def labels(self, model, dock):
         return [model["nodes"][c]["label"] for c in model["nodes"][dock]["children"]]
 
+    def test_every_shipped_dock_and_a_camera_window_get_a_model(self):
+        """final/layout VM run: opening the Layout panel stopped the window host, since the model took every node's
+        acts for a service list's act records and the layout list's acts is a map of act ids to behaviours. Every
+        shipped dock, the panels included, and a camera window draw from their records without problems."""
+        Tree(self.store).create_from_template("template.camera_window", "hud.camera.0123456789ab", None, "synapse",
+                                              label="Camera")
+        for dock in [*drawing.shown_docks(self.store), self.store.get("hud.camera.0123456789ab")]:
+            self.assertEqual(drawing.model(self.store, dock["id"])["problems"], [], dock["id"])
+
     def test_shipped_scene_draws_from_records(self):
         self.assertEqual([d["id"] for d in drawing.shown_docks(self.store)],
                          ["hud.notifications", "hud.control", "hud.programs", "hud.settings", "hud.monitor",
