@@ -32,7 +32,7 @@ export interface Image {
   scripts?: Record<string, { steps?: { capsule: string }[]; wires?: { from: { capsule: string; port: string }; to: { capsule: string; port: string } }[] }>
   text?: Record<string, Record<string, { text?: string }>>
 }
-export interface HarnessOptions extends SightOptions { runtime?: Runtime }
+export interface HarnessOptions extends SightOptions { agent: string; runtime?: Runtime }
 
 // The change handler's arguments taken as JSON text (core 29): free-shaped ones, since no value type takes any value.
 // The agent gives any JSON value for them; the tool sends its text and the handler reads it back.

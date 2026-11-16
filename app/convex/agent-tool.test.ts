@@ -389,3 +389,80 @@ test('tool calls run one at a time, so two at once both change the world, each a
   expect([renamed.isError, set.isError], `${renamed.content[0].text}\n${set.content[0].text}`).toEqual([undefined, undefined])
   expect(await revision(t)).toBe(before + 2)
 })
+
+// IMP-0010: the same operations made by a person, as the Map page's canvas runs them (src/map-operations.ts): History
+// lists each as that person's, the person's own undo_change_set takes it back, and the agent's undo leaves it alone.
+const PERSON = { person: 'owner', now: () => NOW }
+async function asPerson(store: Store, name: string, args: Record<string, unknown> = {}) {
+  const result = await callOperation(store, PERSON, name, args)
+  expect(result.isError, result.content[0].text).toBeFalsy()
+  return JSON.parse(result.content[0].text)
+}
+type Entry = { revision: number; name: string; made_by: { kind: string; id: string }; intent: string }
+
+test("a person's operation is listed in History as theirs and undone by their own undo, not the agent's", async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const plan = await asPerson(store, 'create', { type: 'group', parent: 'blank.app', name: 'Plan', intent: 'The ideas for the next release.',
+    description: 'A group holding the plan of linked ideas.', settings: { 'placement.map_position': { x: 120, y: 80 } } })
+  await asPerson(store, 'set_setting', { capsule: plan.capsule, setting: 'placement.map_position', value: { x: 300, y: 40 } })
+  const count = await asPerson(store, 'add_variable', { name: 'Count', attach_to: 'blank.first', value_type: { kind: 'int', min: 0, max: 1000 }, value: 0,
+    intent: 'How many ideas the plan holds.', description: 'A number the plan page shows beside its title.' })
+  let held = await world(t)
+  const made = { kind: 'person', id: 'owner' }
+  expect(held.capsules.get(plan.capsule)).toMatchObject({ owner: made, origin: { made_by: made, created_ms: NOW }, values: { 'placement.map_position': { x: 300, y: 40 } } })
+  expect(held.capsules.get(count.variable)).toMatchObject({ owner: made, origin: { made_by: made } })
+  const history = await t.query(api.store.history, { key: KEY, limit: 3, person: null }) as Entry[]
+  expect(history.map(e => [e.name, e.made_by, e.intent])).toEqual([['person.add_variable', made, expect.stringContaining('Add variable "Count"')],
+    ['person.set_setting', made, 'Set placement.map_position of Plan to {"x":300,"y":40}'], ['person.create', made, 'Create group "Plan" in New world']])
+
+  // The agent has no change of its own here, so its undo takes none of the person's.
+  const agentUndo = await callOperation(store, OPTIONS, 'undo')
+  expect([agentUndo.isError, agentUndo.content[0].text]).toEqual([true, 'claude has no change of its own left to undo in this world.'])
+  // The person's undo, as History's Undo makes it (src/store.ts undoChangeSet): the position goes back.
+  await t.mutation(api.store.undo_change_set, { key: KEY, revision: history[1].revision, profile: 'owner' })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  held = await world(t)
+  expect(held.capsules.get(plan.capsule).values).toEqual({ 'placement.map_position': { x: 120, y: 80 } })
+  // And through the undo operation made by the person: their last change left, the variable.
+  expect(await asPerson(store, 'undo')).toEqual({ undid: history[0].revision, intent: history[0].intent })
+  expect((await world(t)).capsules.has(count.variable)).toBe(false)
+})
+
+test('a delete takes every link naming what it deletes in the same revision, and its intent counts them', async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const plan = (await asPerson(store, 'create', { type: 'group', parent: 'blank.app', name: 'Plan', intent: 'The ideas for the next release.',
+    description: 'A group holding the plan of linked ideas.' })).capsule
+  const idea = async (name: string) => (await asPerson(store, 'create', { type: 'text', parent: plan, name, intent: `An idea in the plan: ${name}.`,
+    description: 'One idea of the plan, drawn as a box on the canvas.' })).capsule
+  const [a, b, c] = [await idea('Idea A'), await idea('Idea B'), await idea('Idea C')]
+  const link = async (name: string, from: string, to: string, relation: string, parent = plan) => (await asPerson(store, 'create', { type: 'text', parent, name,
+    intent: `A link: ${name}.`, description: 'Joins two ideas of the plan, drawn as a labelled curve.',
+    settings: { 'structure.link_from': from, 'structure.link_to': to, 'structure.link_relation': relation } })).capsule
+  const ab = await link('A needs B', a, b, 'depends_on')
+  const ca = await link('C is part of A', c, a, 'part_of')
+  const bc = await link('B needs C', b, c, 'depends_on')
+
+  const before = await revision(t)
+  const deleted = await asPerson(store, 'delete', { capsule: a })
+  expect(await revision(t)).toBe(before + 1)
+  expect([...deleted.deleted].sort()).toEqual([a, ab, ca].sort())
+  expect(deleted.intent).toBe('Delete Idea A and the 2 links to it')
+  const held = await world(t)
+  expect([a, ab, ca].map(id => held.capsules.has(id))).toEqual([false, false, false])
+  expect([b, c, bc].map(id => held.capsules.has(id))).toEqual([true, true, true])
+  const [entry] = await t.query(api.store.history, { key: KEY, limit: 1, person: null }) as Entry[]
+  expect([entry.revision, entry.made_by, entry.intent]).toEqual([before + 1, { kind: 'person', id: 'owner' }, 'Delete Idea A and the 2 links to it'])
+  // The person's undo puts the idea and its links back together.
+  await t.mutation(api.store.undo_change_set, { key: KEY, revision: entry.revision, profile: 'owner' })
+  await t.finishAllScheduledFunctions(vi.runAllTimers)
+  const back = await world(t)
+  expect([a, ab, ca].map(id => back.capsules.has(id))).toEqual([true, true, true])
+
+  // Deleting the plan takes what it holds, links among them, and a link outside it naming one of them.
+  const outer = await link('Release needs B', 'blank.first', b, 'depends_on', 'blank.app')
+  const whole = await asPerson(store, 'delete', { capsule: plan })
+  expect(whole.intent).toBe('Delete Plan and the 6 capsules inside it, and the 1 link to them')
+  expect([...whole.deleted].sort()).toEqual([a, b, c, ab, ca, bc, plan, outer].sort())
+})
