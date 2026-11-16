@@ -215,6 +215,10 @@ WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank":
 AGENT = "packages/agent/"
 AGENT_ROOT = "agent.claude"
 APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
+# Who the store logs dev-store's own change sets (refresh, themes, catalogue steps, seeds) as made by: the system, not an
+# agent, since a person may undo any agent's change set from History (BRN-0147) and nobody may undo the system's, so
+# Undo can't take the platform's frame or a world's seed out (issue 862).
+MAKER = {"kind": "system", "id": "dev-store"}
 # Each world's default ports: its store's and (scripts/cas.py) its app's. The demo has its own, so it opens beside CAS's
 # world, which README Setup starts, with no options.
 WORLD_PORTS = {"cas": (3299, 5173), "blank": (3299, 5173), "demo": (3499, 5373)}
@@ -289,7 +293,7 @@ def refresh_cas(server, key, package=FRAME, seed=None, world=None):
         # them, so the revision it saves emits; with no step they, the catalogue text and the platform capsules the store
         # lacks are a set of their own (a step's set carries that text itself; the capsules wait for the last step).
         catalogue, proposed = step or (dict(
-            schema="capsuleer/change-set@1", id="cas.themes", made_by={"kind": "agent", "id": "dev-store"},
+            schema="capsuleer/change-set@1", id="cas.themes", made_by=MAKER,
             intent="Bring in the shipped themes, catalogue text and platform capsules without resetting saved values or "
                    "person state",
             base_world_revision=revision, check_only=False, put=capsules, delete=[], text=words), None)
@@ -449,7 +453,7 @@ def package_change(rows, package=FRAME, seed=None):
                f"text: put {text_put}, deleted 0, unchanged {len(text.keys() | owned_text) - text_put}")
     if not (put or delete or changed_text):
         return revision, None, summary, notes
-    change = dict(schema="capsuleer/change-set@1", id="cas.refresh", made_by={"kind": "agent", "id": "dev-store"},
+    change = dict(schema="capsuleer/change-set@1", id="cas.refresh", made_by=MAKER,
                   intent=f"Refresh {package.rstrip('/')} without resetting saved values or person state",
                   base_world_revision=revision, check_only=False, put=put, delete=delete, text=changed_text)
     return revision, change, summary, notes
@@ -526,7 +530,7 @@ def catalogue_step(rows, revision):
         raise Refused("CAS refresh could not read the setting catalogue or the owner tables; no store writes attempted") from None
     summary = (f"setting catalogue {held_version} to {version}: added {len(add)}, revised {len(revise)}, migration "
                f"{'carried' if 'migration' in entry else 'held'}; text: put {sum(len(e) for e in text.values())}")
-    change = dict(schema="capsuleer/change-set@1", id="cas.catalogue", made_by={"kind": "agent", "id": "dev-store"},
+    change = dict(schema="capsuleer/change-set@1", id="cas.catalogue", made_by=MAKER,
                   intent=f"Step the setting catalogue from {held_version} to {version} without resetting saved values "
                          "or person state",
                   base_world_revision=revision, check_only=False, catalogues=[entry], put=[], delete=[], text=text)
@@ -744,7 +748,7 @@ def seed_change(folder, root=ROOT, *, base=0, home=None):
             themes.append(doc)
         else:
             raise Refused(f"the seed {folder} holds {path.name}, which is neither a capsule, a text nor a theme document")
-    change = dict(schema="capsuleer/change-set@1", id="world.seed", made_by={"kind": "agent", "id": "dev-store"},
+    change = dict(schema="capsuleer/change-set@1", id="world.seed", made_by=MAKER,
                   intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=base, check_only=False, put=put,
                   delete=[], text=text)
     if themes:

@@ -383,7 +383,7 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual([e["capsule"]["id"] for e in change["put"]], ["blank.app", "blank.first"])
         text = json.loads((ROOT / "packages/blank/text.en-GB.json").read_text(encoding="utf-8"))["entries"]
         self.assertEqual(change["text"], {"en-GB": text})
-        self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "agent", "id": "dev-store"}))
+        self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "system", "id": "dev-store"}))
 
     def test_every_world_takes_the_agent_package_in_as_a_seed_set_of_its_own_with_the_agent_in_its_app_root(self):
         """REQ-0007: packages/agent comes into each world after its own contents, the Agent group in the contents host of
@@ -399,7 +399,7 @@ class DevStoreTests(unittest.TestCase):
             self.assertEqual(change["put"], [{"capsule": dict(c, **({"home": homes[c["id"]]} if c["id"] in homes else {})),
                                               "replaces_revision": None} for c in capsules], world)
             self.assertEqual((change["base_world_revision"], change["text"], change["made_by"]),
-                             (base, {"en-GB": text["entries"]}, {"kind": "agent", "id": "dev-store"}), world)
+                             (base, {"en-GB": text["entries"]}, {"kind": "system", "id": "dev-store"}), world)
         # The package's own files are left as they are: only the set gives the Agent its home.
         self.assertNotIn("home", json.loads((ROOT / dev_store.AGENT / "agent.claude.json").read_text(encoding="utf-8")))
 
