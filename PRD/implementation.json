@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 5,
+  "revision": 7,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -330,11 +330,11 @@
     },
     {
       "id": "TST-0003",
-      "revision": 1,
+      "revision": 3,
       "kind": "user_check",
       "title": "The agent's tools and skills, seen and changed",
       "description": "The owner sees the agent's tools and skill as capsules, changes one, and sees the agent use the change.",
-      "status": "accepted",
+      "status": "verified",
       "origin_ids": [
         "BRN-0121",
         "BRN-0151",
@@ -352,9 +352,23 @@
         {
           "revision": 1,
           "summary": "16 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "TST-0003 rerun after PR 861 passed live"
+        },
+        {
+          "revision": 3,
+          "summary": "Every step passed live on main 90e95f4e (evidence/TST-0003)"
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "evidence/TST-0003/README.md",
+          "check": "Live user check on the Ubuntu PC on main 90e95f4e: all four steps passed (screenshots and agent sessions beside the report); a History refresh entry was not exercised",
+          "result": "pass"
+        }
+      ],
       "steps": [
         "Start CAS and open the Agent capsule for claude: its Skills group holds the builder skill as text, and its Tools group holds one script per operation, each saying what it does and the inputs it takes.",
         "Change one tool's description in CAS: the agent's tool list in Claude Code shows the new wording.",
