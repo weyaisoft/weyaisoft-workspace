@@ -139,10 +139,11 @@
     if (tb) { msg.bar = bar; msg.row_width = rowWidth; }
     // Each key's place in the dock (page px from the dock's top left): the host keeps a key Hide everything leaves
     // on the screen pixels it had, so a second click on the same spot shows everything again (Host.fit).
-    var keys = {};
+    // Measured against the dock as it is now: the translate above moved both since d was read.
+    var keys = {}, dn = dock.getBoundingClientRect();
     (dock.querySelectorAll ? dock.querySelectorAll('[data-kind="button"][data-node]') : []).forEach(function (k) {
       var kr = k.getBoundingClientRect();
-      keys[k.dataset.node] = [kr.left - d.left, kr.top - d.top];
+      keys[k.dataset.node] = [kr.left - dn.left, kr.top - dn.top];
     });
     msg.keys = keys;
     // Drawn by the page itself straight after the owner pressed on it (a right-click menu, a confirm line): how long from
