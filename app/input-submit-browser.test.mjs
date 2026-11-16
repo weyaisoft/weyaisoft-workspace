@@ -56,4 +56,4 @@ test('a submit_key button sends what is typed as Enter does, and a filled input 
     expect(await capsule.locator('input').inputValue()).toBe('')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

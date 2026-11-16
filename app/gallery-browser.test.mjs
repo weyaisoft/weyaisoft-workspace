@@ -42,7 +42,9 @@ const resolved = (id, key) => {
 }
 // The Gallery's capsules: everything its page hosts.
 const gallery = () => Object.keys(cas.capsules).filter(id => cas.capsules[id].home?.capsule === GALLERY)
+// A capsule's children in the order they are drawn: by placement.order, then by id.
 const childrenOf = id => Object.keys(cas.capsules).filter(child => cas.capsules[child].home?.capsule === id)
+  .sort((a, b) => resolved(a, 'placement.order') - resolved(b, 'placement.order') || a.localeCompare(b, 'en'))
 
 // What a form draws (REQ-0029, capsuleer-schemas/README.md): whether it has a frame, its title or none, its content or
 // only its heading. frameless and plain draw no frame; control and toolbar are controls, frameless by their type.
@@ -71,6 +73,7 @@ const measure = (page, ids) => page.evaluate(ids => Object.fromEntries(ids.map(i
   if (!element) return [id, null]
   const visible = node => !!node && node.getClientRects().length > 0 && getComputedStyle(node).display !== 'none'
   const style = getComputedStyle(element)
+  const own = part => [...element.querySelectorAll(`[data-part="${part}"]`)].find(node => node.closest('[data-capsule-id]') === element)?.textContent ?? null
   const heading = element.querySelector(':scope > .capsule-heading')
   const name = heading?.querySelector('[data-part="title"], [data-part="label"]') ?? heading
   // Its parts in the flow; the move grip sits apart, absolutely placed.
@@ -82,9 +85,10 @@ const measure = (page, ids) => page.evaluate(ids => Object.fromEntries(ids.map(i
     frame: ['Top', 'Right', 'Bottom', 'Left'].every(side => style[`border${side}Width`] !== '0px'),
     title: visible(heading) ? name.textContent : null,
     icon: element.querySelector(':scope > [role="img"]')?.getAttribute('aria-label') ?? null,
-    content: [...element.querySelectorAll('[data-capsule-id]')].filter(visible).map(child => child.querySelector('.capsule-heading')?.textContent ?? ''),
-    status: element.querySelector(':scope [data-part="status_line"]')?.textContent ?? null,
-    badge: element.querySelector(':scope [data-part="count_badge"]')?.textContent ?? null,
+    // The capsules drawn directly in it, not those drawn inside them.
+    content: [...element.querySelectorAll('[data-capsule-id]')].filter(child => visible(child) && child.parentElement.closest('[data-capsule-id]') === element).map(child => child.querySelector('.capsule-heading')?.textContent ?? ''),
+    // Its own status line and badge, not those of the capsules drawn inside it.
+    status: own('status_line'), badge: own('count_badge'),
     row: style.display.endsWith('flex') && style.flexDirection === 'row' && new Set(parts.map(part => Math.round(part.top))).size === 1,
     lines: Math.round(line),
     display: style.display, flowed: !!element.closest('.capsule-flow'),
@@ -180,7 +184,8 @@ for (const width of [1440]) {
       // Goal 15's capsule that watches its own signals has a status line too: the waiting words or the signals line.
       const signals = `${GALLERY}.signals`
       expect(drawn[signals].status).toMatch(/^(No signal has flipped yet|Changed (true|false) · moved (true|false) · visible (true|false) · focused (true|false) · \w+)$/)
-      expect(ids.filter(id => ![by('compact'), running, `${GALLERY}.kept`, where, signals].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
+      // Only a compact capsule (its status line from its own outputs, its count badge) or one of those named has either.
+      expect(ids.filter(id => drawn[id].form !== 'compact' && ![running, `${GALLERY}.kept`, where, signals].includes(id) && (drawn[id].status !== null || drawn[id].badge !== null)))
         .toEqual([])
       // toolbar is a row; line is one line; inline flows in its host's text; control is a single control.
       expect(drawn[by('toolbar')].row).toBe(true)
@@ -250,7 +255,11 @@ for (const width of [1440]) {
       }, { GALLERY, icon })
       const atRest = await check()
       expect(atRest.found).toEqual([])
-      expect(atRest.hidden.toSorted()).toEqual(gallery().filter(id => ['icon', 'inline'].includes(resolved(id, 'placement.display'))).toSorted())
+      // The grip is hidden at rest on an icon or inline capsule, among the page's own capsules and those drawn inside them
+      // (the buttons of Alerts, Machine and Run behaviour are inline).
+      const rests = id => ['icon', 'inline'].includes(resolved(id, 'placement.display'))
+      expect(atRest.hidden.filter(id => !rests(id)).toSorted()).toEqual([])
+      expect(gallery().filter(id => rests(id) && !atRest.hidden.includes(id)).toSorted()).toEqual([])
       // A pointer over the capsule, or the keyboard on it, draws its grip, which is then the element at its own centre.
       for (const id of atRest.hidden) for (const reach of ['hover', 'focus']) {
         const capsule = page.locator(`[data-capsule-id="${id}"]`), grip = capsule.locator(':scope > .move-grip')

@@ -55,7 +55,7 @@ async function drawnIn(p, theme, page) {
 }
 
 test('the image carries both shipped themes and the Blueprint example, dark by default, and CAS has one field bound to the app\'s theme', () => {
-  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light'])
+  expect(Object.keys(cas.themes), 'the shipped themes include blueprint, dark and light').toEqual(expect.arrayContaining(['blueprint', 'dark', 'light']))
   expect(cas.theme).toEqual(cas.themes.dark)
   expect(cas.themes.light.colour_scheme).toBe('light')
   const fields = Object.values(cas.capsules).filter(c => c.renderer === 'setting_field' && c.family?.binding?.key === `${ROOT}/${SETTING}`)

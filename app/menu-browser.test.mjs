@@ -175,6 +175,8 @@ async function open(width, fixture = cas, values, runnerLike = false, prepare) {
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
   } else await page.goto(`${origin}/?image=/__menu__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  // The app's own web fonts (Inter) load after the first frame and move the text; a box map taken before that differs.
+  await page.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))) })
   const nav = page.locator('[data-capsule-id="cas.navigation"]')
   const heading = nav.locator(':scope > .capsule-heading')
   const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id') ??
@@ -419,11 +421,11 @@ for (const width of [1440]) test(`at ${width} px the keyboard opens the menu, mo
       expect(await menus.count()).toBe(0)
       expect(await focused()).toBe('cas.navigation')
     }
-    // Help opens the bar's own Help; closing it gives focus back to the bar.
+    // Help opens the bar's Help (the cas.help dialog capsule); closing it gives focus back to the bar.
     await page.keyboard.press('Shift+F10')
     await menus.first().getByRole('menuitem', { name: new RegExp(`^${names[4]}`) }).focus()
     await page.keyboard.press('Enter')
-    const dialog = page.getByRole('dialog', { name: word('cas.navigation.title') })
+    const dialog = page.getByRole('dialog', { name: word('cas.help.title') })
     await expect.poll(() => dialog.count()).toBe(1)
     expect(await menus.count()).toBe(0)
     await page.keyboard.press('Escape')

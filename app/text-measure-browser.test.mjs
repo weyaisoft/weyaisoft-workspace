@@ -62,4 +62,4 @@ test('a framed text fills its frame, bare prose keeps a reading measure, and nei
   expect(bare.body).toBeLessThan(bare.inner)
   expect(bare.body).toBeLessThanOrEqual(bare.font * 72)
   for (const wrap of bare.wrap) expect(wrap).toContain('pretty')
-}, 60000)
+})

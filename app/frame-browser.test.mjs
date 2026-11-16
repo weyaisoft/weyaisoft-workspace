@@ -246,7 +246,7 @@ for (const width of [1440]) test(`at ${width}px push consumes page width while f
 // width is checked again with the header's letters spaced a tenth of an em apart: a row that only just fits here must
 // still keep every control inside the bar there.
 for (const width of [1440]) for (const wide of [false, true]) test(`at ${width} px${wide ? ', with wider text,' : ''} CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
-  const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   try {
     await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
     await page.goto(`${origin}/?image=/__frame__.json`)
@@ -278,7 +278,7 @@ for (const width of [1440]) for (const wide of [false, true]) test(`at ${width} 
     expect(layout.lines).toBe(1)
     expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
     expect(layout.clipped).toBe(false)
-    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map', 'cas.header.history', 'cas.header.wholesale', 'cas.header.tally'])
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map', 'cas.header.history', 'cas.header.wholesale', 'cas.header.tally', 'cas.header.spending'])
     for (const control of layout.controls) {
       expect(control.width).toBeGreaterThanOrEqual(24)
       expect(control.height).toBeGreaterThanOrEqual(24)

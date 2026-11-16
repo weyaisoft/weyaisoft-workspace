@@ -57,4 +57,4 @@ test('a left bar stays in view, a window tall, while a page three windows long s
     expect(tab.y + tab.height).toBeLessThanOrEqual(900)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

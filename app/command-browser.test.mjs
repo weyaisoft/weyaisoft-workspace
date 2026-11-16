@@ -40,7 +40,7 @@ const word = key => cas.text['en-GB'][key].text
 // The command line's change sets: opening the bottom bar also saves its opening counts (goal 12d), which these tests don't count.
 const commands = fake => fake.changeSets().filter(change => !String(change.id).startsWith('lasting.'))
 async function withStore(width, run) {
-  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {

@@ -174,7 +174,7 @@ for (const width of [1440]) {
       // Escape zooms out one level, to climate.app, then to the tree on the row it left; on the tree it does nothing.
       await page.keyboard.press('Escape')
       await expect.poll(focused.bind(null, page)).toBe('crumb:climate.app')
-      expect((await drawn(page)).nodes.map(node => node.id)).toEqual(['climate.guard'])
+      expect((await drawn(page)).nodes.map(node => node.id)).toEqual(['climate.guard', 'sales.page'])
       await page.keyboard.press('Escape')
       await expect.poll(focused.bind(null, page)).toBe('row:climate.app')
       expect((await drawn(page)).rows).toBe(3)

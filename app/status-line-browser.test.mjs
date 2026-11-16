@@ -194,7 +194,8 @@ for (const form of [undefined, 'compact', 'line']) test(`D1: a long status text 
       expect(['hidden', 'clip']).toContain(css.overflow)
       expect(css.clipped, 'the long text overflows the part').toBe(true)
     } else {
-      expect(css.whiteSpace).toBe('normal')
+      // It wraps; pre-line also keeps the line break a text carries (BRN-0133), and collapses spaces as normal does.
+      expect(css.whiteSpace).toBe('pre-line')
       expect(css.clipped, 'none of the text is cut off').toBe(false)
       expect(css.tall, 'the text takes more than one line').toBe(true)
     }

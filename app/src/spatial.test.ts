@@ -66,16 +66,16 @@ test('the payload: box, centre and corners in px, fractions of the viewport, its
 })
 
 test('a resize changes the fractions; only payloads that changed are raised again, and a capsule that leaves is forgotten', () => {
-  const boxes = [drawn('a', rect(0, 0, 375, 100))]
+  const boxes = [drawn('a', rect(0, 0, 800, 100))]
   const sent = new Map<string, string>(), raised: string[] = []
   const take = (payload: { capsule: string }) => { raised.push(payload.capsule); return true }
   expect(deliver(sent, layoutBoxes(image, boxes, { width: 1440, height: 900 }), take)).toHaveLength(1)
   expect(deliver(sent, layoutBoxes(image, boxes, { width: 1440, height: 900 }), take)).toEqual([])
-  const [narrow] = deliver(sent, layoutBoxes(image, boxes, { width: 375, height: 667 }), take)
+  const [narrow] = deliver(sent, layoutBoxes(image, boxes, { width: 800, height: 600 }), take)
   expect(narrow.fraction.width).toBe('1')
-  expect(deliver(sent, layoutBoxes(image, [], { width: 375, height: 667 }), take)).toEqual([])
+  expect(deliver(sent, layoutBoxes(image, [], { width: 800, height: 600 }), take)).toEqual([])
   expect(sent.size).toBe(0)
-  expect(deliver(sent, layoutBoxes(image, boxes, { width: 375, height: 667 }), take)).toHaveLength(1)
+  expect(deliver(sent, layoutBoxes(image, boxes, { width: 800, height: 600 }), take)).toHaveLength(1)
   expect(raised).toEqual(['a', 'a', 'a'])
 })
 

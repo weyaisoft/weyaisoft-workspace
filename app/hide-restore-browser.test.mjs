@@ -359,8 +359,9 @@ for (const width of [1440]) test(`at ${width} px by keyboard the running capsule
     await page.keyboard.press('Tab')
     for (let n = 0; n < 20 && await row() !== target; n++) await page.keyboard.press('ArrowDown')
   }
+  const start = `${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`
   try {
-    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await page.goto(start)
     await capsule(NOTE).waitFor()
     await toGallery()
 
@@ -404,8 +405,8 @@ for (const width of [1440]) test(`at ${width} px by keyboard the running capsule
     expect(await page.getByText(word('cas.map.none')).count()).toBe(1)
     expect(await fits()).toBe(true)
 
-    // A reload keeps it gone.
-    await page.reload()
+    // A reload keeps it gone. The address keeps the page last opened, so it opens again from its start address, on Home.
+    await page.goto(start)
     await capsule(NOTE).waitFor()
     await toGallery()
     await capsule(RUNNING).waitFor()

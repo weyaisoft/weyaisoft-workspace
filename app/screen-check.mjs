@@ -261,6 +261,8 @@ try {
       if (!root) return 'no root app'
       for (const [id, capsule] of Object.entries(capsules)) {
         if (setting(capsule, 'placement.shown') === false) continue
+        // An app's logic host holds its scripts, programs, variables and machines, which it never draws (heldLogic, src/App.tsx).
+        if (capsule.home?.host === 'logic' && capsules[capsule.home.capsule]?.renderer === 'app') continue
         const where = placement(capsule)
         if (!where) continue
         if (!capsules[where.parent] || !hostsFor(capsules[where.parent]).includes(where.host)) return `${id}: invalid placement`
@@ -343,12 +345,13 @@ try {
           // for its frameless parent. Only a zero on the parent or its ancestors excuses the whole surface.
           for (let current = owner; current; current = current.parentElement)
             if (Number(getComputedStyle(current).opacity) === 0) return false
-          const before = scrollY
-          const floating = !!owner.closest('[data-floating="true"]')
+          const floating = !!owner.closest('[data-floating="true"]'), placed = owner.getBoundingClientRect()
           if (!floating) scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
           await paintedFrame()
-          // rect was measured before scrolling; retain its document coordinates.
-          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 - (scrollY - before))
+          // rect was measured before scrolling; follow the owner's own move, which is none for a bar that stays in view
+          // while a long page scrolls (sticky left and right bars).
+          const moved = owner.getBoundingClientRect()
+          const hit = document.elementFromPoint(rect.left + rect.width / 2 + (moved.left - placed.left), rect.top + rect.height / 2 + (moved.top - placed.top))
           return !!hit && (hit === owner || owner.contains(hit))
         }
         const svgPaint = async (owner, style) => {
@@ -755,7 +758,10 @@ try {
         await page.keyboard.press('Escape')
         if (await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 1000 }).then(() => false, () => true))
           fail(`dialog ${name}: Escape leaves it open`)
-        if (!await focusedIn(id)) fail(`dialog ${name}: focus doesn't return to ${id} after Escape`)
+        // A dialog about the app itself gives focus back to the app's brand (data-about-brand, src/dialog.tsx), drawn in its header.
+        if (!await focusedIn(id) && !await page.evaluate(id => { const active = document.activeElement
+          return !!active?.hasAttribute('data-about-brand') && !!document.querySelector(`[data-capsule-id="${id}"]`)?.contains(active) }, id))
+          fail(`dialog ${name}: focus doesn't return to ${id} after Escape`)
         report.push(`${label}: ${width}px dialog ${name} passed`)
       }
       await ready()
@@ -813,7 +819,8 @@ try {
       await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: servedImage }))
       await page.route(`${origin}/__screen_expected__.json`, route => route.fulfill({ contentType: 'application/json', body: expected }))
       if (snapshot) await page.route(`${origin}/__screen_values__.json`, route => route.fulfill({ json: snapshot.values }))
-      await page.goto(`${origin}/?image=/__screen_image__.json${snapshot ? `&values=/__screen_values__.json&profile=${encodeURIComponent(snapshot.profile)}` : ''}`)
+      const start = `${origin}/?image=/__screen_image__.json${snapshot ? `&values=/__screen_values__.json&profile=${encodeURIComponent(snapshot.profile)}` : ''}`
+      await page.goto(start)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (snapshot) {
         await page.waitForFunction(() => typeof window.capsuleImage === 'function')
@@ -849,7 +856,8 @@ try {
           report.push(`${width}px: page ${id}: caught unreachable control ${target}: ${reason}`)
         }
       }
-      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      // The address keeps the page last opened (?page=), so the checks below go back to the first page by its start address.
+      await page.goto(start); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (file === storeFile) {
         const shell = await live(width, height)
         report.push(...await overlays(shell.page, image, width, shell.errors, forward.order, `${file} (live store-backed shell)`))
@@ -857,7 +865,7 @@ try {
       } else {
         report.push(...await overlays(page, image, width, errors, forward.order, file))
         // The last menu item activated may have changed the page; the fault checks below start from a fresh one.
-        await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        await page.goto(start); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       }
       if (faults) {
         const floatBars = page.locator('[data-renderer="bar"][data-push="float"]')

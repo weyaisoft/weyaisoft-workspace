@@ -41,6 +41,8 @@ for (const width of [1440]) for (const [name, id, value, scope] of [
   await page.route(`${origin}/__opacity__.json`, route => route.fulfill({ json: image }))
   const ready = async () => {
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function' && window.capsuleMachines?.()['cas.bar.bottom']?.show === 'hidden')
+    // The app's own web fonts (Inter) load after the first frame and move the text; a box map taken before that differs.
+    await page.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))) })
     expect(await page.locator('[role="alert"]').count()).toBe(0)
   }
   try {
@@ -106,6 +108,8 @@ async function compositionPage(width, image) {
   await page.route(`${origin}/__composition__.json`, route => route.fulfill({ json: image }))
   await page.goto(`${origin}/?image=/__composition__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function' && window.capsuleMachines?.()['cas.bar.bottom']?.show === 'hidden')
+  // The app's own web fonts (Inter) load after the first frame and move the text; a box map taken before that differs.
+  await page.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))) })
   expect(await page.locator('[role="alert"]').count()).toBe(0)
   return page
 }

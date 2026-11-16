@@ -75,10 +75,10 @@ test('a resize that changes the fractions raises again; one that changes nothing
   resize(1440)
   flush()
   expect(raise).toHaveBeenCalledTimes(1)
-  resize(375)
+  resize(1200)
   flush()
   expect(raise).toHaveBeenCalledTimes(2)
-  expect(raise.mock.calls[1][1]).toMatchObject({ fraction: { width: '0.8' }, screen: { width: '375' } })
+  expect(raise.mock.calls[1][1]).toMatchObject({ fraction: { width: '0.25' }, screen: { width: '1200' } })
 })
 
 test("a window resize starts the pass's chains fresh; a change in the document's size or a commit does not", () => {

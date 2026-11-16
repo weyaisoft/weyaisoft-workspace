@@ -33,9 +33,12 @@ const said = (changed, moved, visible, focused) =>
 for (const width of [1440]) test(`at ${width} px each signal flips when its condition does`, async () => {
   const size = { width, height: 900 }
   const page = await browser.newPage({ viewport: size })
+  await page.route('**/*.woff2', route => route.abort())
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  // The app's web fonts (Inter) load after the first frame and shift the page, which the signals report as a move, so the
+  // run goes without them: their requests are refused and that refusal's console error is left out.
+  page.on('console', message => { if (message.type() === 'error' && !/\.woff2/.test(message.location().url)) errors.push(message.text()) })
   try {
     await page.goto(`${origin}/?page=cas.pages.showcase`)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')

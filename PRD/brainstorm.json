@@ -1694,8 +1694,8 @@
     {
      "id": "BRN-0135",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Reviewed against semantic commands, which need a typed request mapped to a capsule as the user types."
+     "reviewed_revision": 2,
+     "review_note": "Reviewed against revision 2, which adds evidence only (core 24's orders and the command line, seen on live CAS); semantic commands, which need a typed request mapped to a capsule as the user types, are unchanged."
     },
     {
      "id": "BRN-0121",
@@ -1760,8 +1760,8 @@
     {
      "id": "BRN-0135",
      "relation": "derives_from",
-     "reviewed_revision": 1,
-     "review_note": "Reviewed against semantic commands, whose preview-before-Enter path file writes use."
+     "reviewed_revision": 2,
+     "review_note": "Reviewed against revision 2, which adds evidence only (core 24's orders and the command line, seen on live CAS); semantic commands, whose preview-before-Enter path file writes use, are unchanged."
     }
    ],
    "history": [

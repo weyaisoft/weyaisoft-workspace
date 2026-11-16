@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { mkdir, readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
-import { enforcesTimingBudget } from './browser-test-setup.mjs'
+import { enforcesTimingBudget, SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 import { promisify } from 'node:util'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -44,9 +44,11 @@ test('D6 unit: the time budget is enforced everywhere except GitHub Actions, and
 // Issue 620: D6's budget is per page the screen check opens, so a new page doesn't break it while a slow page still does.
 // The check opens the first root's initial page and, when it has more than one, each of its pages, at 1440 px
 // (screen-check.mjs). Measured as D6 itself on PR 597 with its review fixes, windows-host, 1% and 7% CPU load before each
-// run: 149,580 ms and 150,368 ms for 22 pages (10 pages and the initial one, at 1440 px), so 6,799 ms a page,
-// best of two. The budget keeps the headroom ticket 2220 set (120 s against 107.5 s unloaded, about 12%): 7,600 ms a
-// page, 167.2 s for those 22. The child's process limit is twice the budget, as it was (240 s for 120 s).
+// run, when the check also ran at 375 px: 149,580 ms and 150,368 ms for 22 pages opened (10 pages and the initial one, at
+// each of the two widths), so 6,799 ms a page, best of two. Each width's run costs the same, so the figure stands with
+// one width. The budget keeps the headroom ticket 2220 set (120 s against 107.5 s unloaded, about 12%): 7,600 ms a
+// page, 167.2 s for those 22. The child's process limit is the shared SCREEN_PROCESS_TIMEOUT (240 s), which test-scheduling.test.mjs
+// requires of a process a browser file starts; the budget stays under half of it for up to 15 pages.
 const PAGE_BUDGET = 7600
 function pagesChecked(image) {
   const root = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()[0]
@@ -54,7 +56,7 @@ function pagesChecked(image) {
   return 1 + (pages > 1 ? pages : 0)
 }
 const D6_IMAGE = JSON.parse(await readFile('cas-image.json', 'utf8'))
-const D6_BUDGET = pagesChecked(D6_IMAGE) * PAGE_BUDGET, D6_PROCESS_TIMEOUT = 2 * D6_BUDGET
+const D6_BUDGET = pagesChecked(D6_IMAGE) * PAGE_BUDGET
 
 test('D6 a shipped float passes the screen check with faults within half the process limit', async () => {
   // Ticket 2220: run this same assertion unloaded and with ticket 2003's 32 BelowNormal Node burners.
@@ -71,7 +73,7 @@ test('D6 a shipped float passes the screen check with faults within half the pro
   expect(floatPaths[0], 'the per-page budget counts the pages of the image D6 checks').toBe('cas-image.json')
   const budget = D6_BUDGET, enforce = enforcesTimingBudget()
   const { stdout, stderr } = await promisify(execFile)(process.execPath,
-    ['screen-check.mjs', '--faults', floatPaths[0]], { windowsHide: true, timeout: D6_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
+    ['screen-check.mjs', '--faults', floatPaths[0]], { windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
     .finally(() => {
       const elapsed = performance.now() - started
       console.info(`D6 elapsed: ${elapsed.toFixed(0)} ms; half-limit budget: ${budget} ms (${pagesChecked(D6_IMAGE)} pages at ${PAGE_BUDGET} ms)${enforce ? '' : ' (reported, not asserted: GitHub Actions)'}`)
@@ -96,7 +98,7 @@ test('D6 a shipped float passes the screen check with faults within half the pro
       expect(run, `${checkedFloat} at ${width}px must catch ${fault}`).toContain(`${width}px: caught ${fault} injection`)
   }
   expect(stdout).toContain('CAS fixture world, 50 capsules, value updates through the live store path at 10 Hz')
-}, D6_PROCESS_TIMEOUT + 60000)
+})
 
 describe('floating placement in the browser', () => {
   const outDir = tempFolder('floating-browser')

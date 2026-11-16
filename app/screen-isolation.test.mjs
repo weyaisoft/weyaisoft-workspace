@@ -169,6 +169,9 @@ async function fakeApp() {
   // Issue 660: the CLI takes its temp folder from temp-runs.mjs, so it is part of the CLI's source.
   await cp(join(appSource, 'temp-runs.mjs'), join(app, 'temp-runs.mjs'))
   await cp(join(appSource, 'demo-image.json'), join(app, 'demo-image.json'))
+  // The CLI reads the dialog placement targets from src/image.ts (DIALOG_TARGETS).
+  await mkdir(join(app, 'src'))
+  await cp(join(appSource, 'src', 'image.ts'), join(app, 'src', 'image.ts'))
   const catalogue = join(root, 'capsuleer-schemas', 'catalogue')
   await mkdir(catalogue, { recursive: true })
   for (const file of ['settings.json', 'core.json']) await cp(resolve('../capsuleer-schemas/catalogue', file), join(catalogue, file))

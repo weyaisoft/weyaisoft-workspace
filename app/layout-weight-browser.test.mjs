@@ -86,7 +86,7 @@ function hostCss(kind, width) {
     : `width: 600px;`} }`
 }
 async function open(width, image, css = '', store) {
-  const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   await page.route('**/*', r => r.request().url().startsWith(`${origin}/`) ? r.continue() : r.abort())

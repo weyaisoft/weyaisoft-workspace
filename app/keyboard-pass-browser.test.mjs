@@ -68,6 +68,9 @@ afterAll(async () => {
 })
 
 const word = key => cas.text['en-GB'][key]?.text
+// The names the Theme field offers: the image's themes, by id order, each as the text of its label_key; extra adds a saved one.
+const themeNames = (extra = {}) => Object.entries({ ...Object.fromEntries(Object.entries(cas.themes).map(([id, theme]) => [id, cas.text['en-GB'][theme.label_key].text])), ...extra })
+  .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([, name]) => name)
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // The app against the fake store, as keyboard-reach-browser.test.mjs opens it. Every pointer press is counted, so the
@@ -311,7 +314,7 @@ for (const width of [1440]) describe(`at ${width} px, keyboard only`, () => {
     await expect.poll(() => refusal.textContent()).toContain('theme low-contrast frame pair text_2 on surface_2')
     expect(await refusal.textContent()).toContain('is 4.26:1; requires 4.5:1')
     expect(fake.changeSets().slice(before).map(change => change.check_only), 'only the check-only run').toEqual([true])
-    expect(await field.locator('option').allTextContents(), 'the refused theme is not offered').toEqual(['Blueprint', 'Dark', 'Light'])
+    expect(await field.locator('option').allTextContents(), 'the refused theme is not offered').toEqual(themeNames())
     expect(await onTry(), 'focus is back on Try a theme… after the file chooser').toBe(true)
     expect(await rootBackground(page), 'the shell keeps Light').toBe(colours.light.surface)
     await steady(session, 'Try a theme')

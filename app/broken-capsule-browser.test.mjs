@@ -58,7 +58,7 @@ const drawn = page => page.evaluate(() => [...document.querySelectorAll('[data-c
 // The app on Home at width, against a fake store emitting image; run(page, fake, store), then no page errors. store is
 // what the fake keeps: its values change as it accepts change sets.
 async function withStore(image, width, run) {
-  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const store = { image, values: [], at: origin }, fake = fakeStore(store), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
