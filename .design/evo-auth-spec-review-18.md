@@ -272,3 +272,42 @@ Records pass 39 wrote this review into the planning records (BRN-0107, REQ-0200 
 16. On passkey sign-up's link landing, a rate-limited Continue shows S2's existing "Too many requests. Wait {n} minutes, then try again." line (review 17's, written into the records in the same pass).
 
 **The lanes and the browser run.** The owner set work in three lanes on 16 November 2026, with VM work in its own lane, so a step's builder writes the browser spec files and a separate agent runs them in a VM after the hand-over. Nothing in this design depends on the builder seeing the browser run. Three conditions keep the split sound: the builder's hand-over says what each spec case proves, so a fault in a spec can be told from a fault in the product; the VM agent may fix selectors, waits and set-up in a spec file but never weakens or removes an assertion, which goes to the lane's reviewer as a possible product fault; and the VM agent takes the screenshots the design asks for, since those are the visual proof.
+
+## 14. Rulings on the build of step 1 (2026-11-16)
+
+Step 1 (IMP-0119) was built on branch `t3/username-step-1`, head `17bd4f86`. Its builder handed over seven places where the design, a ruling and the code said different things (D1 to D7) and thirteen choices no ruling settled (C1 to C13); the lead added one question about joining main in (M1). The author checked C2, C3 and M1 against the branch before ruling. Seventeen points stand as built; three change (D6, C3, C8). No browser case had run and nobody had seen the screens when these were ruled, so they rule behaviour and wording, not layout.
+
+**Changed**
+
+- **C3. A change or removal that needs the confirmation uses it up.** As built, `changeUsername` left the confirmation window as it was and documented that (`storage/flows/username.ts:81-82`). Every other change that needs a recent confirmation clears `lastVerifiedAt` in the same operation (`email.ts:282`, `link.ts:129`, `passkey.ts:282`, `password.ts:352`, `second-factor.ts:280` and `:412`), as review 15 section 5 rules. Built instead: on a replace or a removal that passed the check, the same operation sets `lastVerifiedAt: undefined`; setting a first name (no confirmation needed) and an `unchanged` answer leave it as it is; the doc comment is corrected; one contract case shows that a second change straight after the first asks for confirmation again. 90%.
+- **D6. The existing browser cases assert the new refusal wording exactly.** With usernames on in both examples the address route's refusal reads "That username, email address or password isn't right." too. As built, the existing password cases accepted either wording through a shared `PASSWORD_REFUSED` matcher in `tests/acceptance/app/email-fixtures.ts`. That matcher is removed, because it would let the wrong string through; the old wording is proved by the React unit tests with usernames off. 95%.
+- **C8. The sign-in card's placeholder is empty while usernames are on.** The mail icon stays. An address-only example under "Email or username" tells people a name won't work. With usernames off it stays `name@example.com`. 80%.
+
+**As built**
+
+- **D1.** The refusal sentence is shown alone while usernames are on, with "Forgot password?" beside the field; it has no reset link inside it. 90%.
+- **D2.** A name the rule refuses is refused under the field (`aria-invalid` on it), and the line is the one refusal string, not the rule. The field takes either form: someone who mistypes an address would otherwise be told what a username may hold, and one string matches what the server answers. 85%.
+- **D3.** Coming back from a provider to remove a name shows the new string `usernameRemoveReturned`: "You confirmed with {provider}. Confirm once more to remove this username." 85%.
+- **D4.** The profile's rate-limited line is `orgRefusedRateLimited`, the line the Name section uses. 90%.
+- **D5.** The remove dialog's button says "Remove". 85%.
+- **D7.** The hub's copies inherit usernames on from the example config, so the hub's sign-in page shows "Email or username" and takes a name by the same route. Step 3 adds `preferred_username`. 85%.
+- **C1.** The username bucket's subject is `accountSubject(USERNAME_SUBJECT, name)`, apart from the address's. 90%.
+- **C2.** `/account/username` checks the bearer and caller, then the body, then the `username_change` bucket, then the rule and the reserved list, then storage. A malformed body is not counted; a change to the name already held, or a removal with none held, is counted and records no event, as the other per-user buckets count before storage. 85%.
+- **C4.** `GET /me` always carries `user.username`, the name or null. 90%.
+- **C5.** The shape check lives in `packages/core/src/storage/username-rule.ts`, re-exported from `src/usernames/rule.ts`. 90%.
+- **C6.** The new string `usernameFailed`: "Couldn't save the username. Try again." 90%.
+- **C7.** The Change confirm dialog reuses `passkeyReverifyTitle` and `confirmIdentityNeeded`. 90%.
+- **C9.** The profile editor's field uses `autocomplete="off"` and `name="new-username"`. 85%.
+- **C10.** The Username section sits after Password; its no-password line is the row's second line. 85%.
+- **C11.** Focus after Save or Remove goes to the row's own control once `GET /me` shows the new state; after Cancel at once. 85%.
+- **C12.** Profile actions `username-change` and `username-remove` carry the provider round trip. 85%.
+- **C13.** The session subject is worked out only on a successful username sign-in, and the session is the email account's. 90%.
+
+**M1. The join with main: confirmed, and nothing in review 17 section 15 changes.**
+
+- While usernames are on the field is `type="text"`, `autocomplete="username webauthn"`, labelled "Email or username"; while off it is `autocomplete="email webauthn"` as main has it. `username webauthn` is the order the WebAuthn specification shows for a conditional-mediation field, with `webauthn` last.
+- The autofill hook is wired in both cases and starts the same way whatever the field is labelled.
+- A passkey picked from the autofill list signs in its own account, whatever was typed.
+- When Continue takes a name to the password step, the pending autofill request ends exactly as it does when Continue takes an address.
+
+85%.
