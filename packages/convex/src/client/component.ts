@@ -17,7 +17,7 @@ import {
   type FunctionReturnType,
 } from "convex/server";
 import type { AuthApiStorage, AuthConfig } from "@evo-auth/core";
-import type { Hooks, OrganizationActor, OrganizationPolicy, StorageSettings } from "@evo-auth/core/storage";
+import type { Hooks, OrganizationActor, OrganizationPolicy, StorageSettings, UsernameChanger } from "@evo-auth/core/storage";
 import type { ComponentApi } from "../component/_generated/component.js";
 import { requireValidatedConfig } from "./validated.js";
 
@@ -221,6 +221,11 @@ export function plainPolicy(policy: OrganizationPolicy): PlainPolicy {
  * action, which removeSecondFactor needs when it is to queue its notice (email.sender set); without it that call is
  * refused with a TypeError before anything is written.
  */
+/** A username changer as the component's validator takes it: its own members only, copied from what was given. */
+export function plainChanger(changer: UsernameChanger): UsernameChanger {
+  return "sessionId" in changer ? { sessionId: changer.sessionId, maxAgeSeconds: changer.maxAgeSeconds } : { userId: changer.userId, actorUserId: changer.actorUserId };
+}
+
 export function serverOperations(component: EvoAuthComponent, binding: Binding, emailJob?: () => Promise<string>): AuthApiStorage {
   const { mutations, queries } = component;
   const noticeJob = async (notify: boolean): Promise<string | null> => {
@@ -247,6 +252,7 @@ export function serverOperations(component: EvoAuthComponent, binding: Binding, 
         remover: "sessionId" in remover ? { sessionId: remover.sessionId, maxAgeSeconds: remover.maxAgeSeconds } : { userId: remover.userId, actorUserId: remover.actorUserId },
         emailJob: await noticeJob(notify),
       }),
+    changeUsername: (changer, username) => binding.mutate("changeUsername", mutations.changeUsername, { changer: plainChanger(changer), username }),
     createOrganization: (actor, createdBy, input, policy) =>
       binding.mutate("createOrganization", mutations.createOrganization, {
         actor: plainActor(actor),

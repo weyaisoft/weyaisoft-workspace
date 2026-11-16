@@ -88,7 +88,7 @@ Browsers keep cookies by host, not by port, so two apps on one host and differen
 The id_token tells the app:
 
 - `sub`, the hub's id for the person. It is the same in every app, so the app's account for the hub has that id as its `providerUserId`.
-- `name`, `preferred_username` (the login), `picture`, and `email` with `email_verified`, from the hub's user and the account they first signed in with.
+- `name`, `preferred_username`, `picture`, and `email` with `email_verified`, from the hub's user and the account they first signed in with. `preferred_username` is the person's [username](email-password.md#usernames) on the hub when they hold one and the hub has `usernames.enabled` on, and otherwise that account's login.
 
 The app stores these as it stores any provider's profile. They are for display: the app finds its user by the hub's id, never by email.
 

@@ -1,4 +1,3 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 TST-0001
 """Behaviour of scripts/housekeeping.py on throwaway folders and Git repositories under temp/."""
 from __future__ import annotations
 
@@ -11,9 +10,11 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # git_test_support, beside this file.
 import housekeeping as hk
 from git_test_support import isolate_git_environment
 
@@ -67,7 +68,7 @@ class HousekeepingTests(unittest.TestCase):
         self.make("tool-env", 60)
         self.make("evidence", 60)
         self.make("lapsed", 60)
-        (self.root / "changelog.yaml").write_text("evidence: temp/evidence/out.txt\n", encoding="utf-8")
+        (self.root / "pitfalls.yaml").write_text("evidence: temp/evidence/out.txt\n", encoding="utf-8")
         hk.claim(self.root, "temp/tool-env", always=True, reason="validation environment")
         hk.claim(self.root, "temp/lapsed", until="2020-01-01", reason="finished experiment")
         self.assertEqual(self.statuses(), {
@@ -77,7 +78,7 @@ class HousekeepingTests(unittest.TestCase):
 
     def test_a_reference_must_name_the_whole_entry(self):
         self.make("run", 30)
-        (self.root / "memory.yaml").write_text("see temp/runs-old and temp/run.bak\n", encoding="utf-8")
+        (self.root / "decisions.yaml").write_text("see temp/runs-old and temp/run.bak\n", encoding="utf-8")
         self.assertEqual(self.statuses()["temp/run"], "stale")
 
     def test_claim_refuses_bad_input(self):
@@ -190,6 +191,24 @@ class HousekeepingTests(unittest.TestCase):
         hk.apply(self.root, report, {"temp", "git"}, quarantine=self.quarantine)
         self.assertTrue((wt / "spike.txt").exists())
         self.assertIn("wt-branch", self.git("branch", "--format=%(refname:short)").split())
+
+    def test_tidy_measures_and_checks_only_worktrees_whose_work_is_merged(self):
+        kept = self.repo_with_worktree("spike", 30, merged=False)
+        done = self.temp / "done" / "wt"
+        done.parent.mkdir()
+        self.git("worktree", "add", "-q", "-b", "done-branch", str(done), "main")
+        age(self.temp / "done", 30)
+        for name in ("loose-1", "loose-2"):
+            self.make(name, 30)
+        measured, checked = [], []
+        newest_mtime, dirty = hk.newest_mtime, hk.dirty
+        with patch.object(hk, "newest_mtime", lambda path: measured.append(Path(path).name) or newest_mtime(path)), \
+                patch.object(hk, "dirty", lambda path: checked.append(Path(path).name) or dirty(path)), \
+                patch.object(hk, "size_of", side_effect=AssertionError("the tidy never needs sizes")):
+            removed = hk.tidy_git(self.root, quarantine=self.quarantine)
+        self.assertEqual((measured, checked), (["done"], ["wt"]))  # Not the unmerged spike, nor loose scratch.
+        self.assertEqual(removed, {"branches": ["done-branch"], "worktrees": ["wt"]})
+        self.assertTrue((kept / "spike.txt").is_file())
 
     def test_untracked_files_keep_a_worktree_whatever_the_status_setting(self):
         wt = self.repo_with_worktree("runs", 30)

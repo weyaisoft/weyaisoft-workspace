@@ -23,6 +23,13 @@
 // email account. It checks no reverification, because server code is trusted, and works whether or not
 // secondFactor.enabled is on, so a factor left behind after turning it off can still be removed.
 //
+// setUsername (ARC-0140, review 18 section 12 point 9) sets, changes or removes (null) a user's username for the app's
+// own screens: what it is given is lower-cased and must pass the username rule's characters, but not the reserved list,
+// since it is the app's own code. It uses the self-service route's check-and-write operation, so a name another user
+// holds is `taken` and the old name is free at once; it takes no bucket, asks for no reverification, and records
+// username_changed with no actor. A user with no email account cannot be given a name (`no_email_account`), since a
+// username is a second name for that account's password. It works whether or not usernames.enabled is on.
+//
 // The metadata types: AuthApiUser, which the server API returns, carries publicMetadata and privateMetadata; PublicUser,
 // the user type for the React package, carries publicMetadata only, so privateMetadata is not reachable from it
 // (REQ-0068). An app passes its two metadata shapes once, as the type arguments of createAuthApi.
@@ -30,6 +37,7 @@
 import { isValidatedConfig, type AuthConfig } from "../config/validate.js";
 import { organizationPolicy } from "../config/organizations.js";
 import { LIST_USERS_PAGE_LIMIT } from "../storage/flows/admin.js";
+import { isUsername, normalizeUsername } from "../storage/username-rule.js";
 import { DEFAULT_INVITATION_EXPIRY_SECONDS, ORGANIZATIONS_PAGE_LIMIT } from "../storage/flows/organizations.js";
 import type {
   AddMemberOutcome,
@@ -181,6 +189,19 @@ export type CreateInvitationResult =
   | { readonly outcome: "unknown_role" }
   | { readonly outcome: "user_not_found" };
 
+/**
+ * setUsername's answer. `set` (a first name), `changed`, `removed` or `unchanged` (nothing to do) carry the name the
+ * user now holds, or null. `invalid` is a name that fails the username rule's characters, `taken` one another user
+ * holds, `no_email_account` a set for a user with no email account, and `not_found` a missing or deleted user; none of
+ * these writes anything.
+ */
+export type SetUsernameResult =
+  | { readonly outcome: "set" | "changed" | "removed" | "unchanged"; readonly username: string | null }
+  | { readonly outcome: "invalid" }
+  | { readonly outcome: "taken" }
+  | { readonly outcome: "no_email_account" }
+  | { readonly outcome: "not_found" };
+
 /** listOrganizations' options, as listUsers': `limit` from 1 to 100. */
 export interface ListOrganizationsOptions {
   readonly cursor?: string | null;
@@ -214,6 +235,11 @@ export interface AuthApi<PublicMeta extends Metadata = Metadata, PrivateMeta ext
    * missing or deleted user, or one with no second factor, is `not_found` with nothing written.
    */
   removeSecondFactor(userId: string): Promise<Extract<RemoveSecondFactorOutcome, { readonly outcome: "removed" | "not_found" }>>;
+  /**
+   * Sets, changes or removes (null) the user's username, lower-casing it first: the username rule applies, the reserved
+   * list does not, and no reverification or bucket is involved. Records username_changed with no actor.
+   */
+  setUsername(userId: string, username: string | null): Promise<SetUsernameResult>;
   /**
    * Creates an organisation for any user, whatever organizations.creation says, with createdBy as its first member in
    * organizations.creatorRole. A slug already taken is `slug_taken`.
@@ -261,6 +287,7 @@ export type AuthApiStorage = Pick<
   | "setPrivateMetadata"
   | "deleteUserStart"
   | "removeSecondFactor"
+  | "changeUsername"
   | "createOrganization"
   | "getOrganization"
   | "listOrganizations"
@@ -287,6 +314,7 @@ const STORAGE_OPERATIONS = Object.freeze([
   "setPrivateMetadata",
   "deleteUserStart",
   "removeSecondFactor",
+  "changeUsername",
   "createOrganization",
   "getOrganization",
   "listOrganizations",
@@ -410,6 +438,26 @@ export function createAuthApi<PublicMeta extends Metadata = Metadata, PrivateMet
       const removed = await storage.removeSecondFactor({ userId, actorUserId: null }, config !== undefined && config.email.sender !== null);
       if (removed.outcome === "removed" || removed.outcome === "not_found") return removed;
       throw new Error("removeSecondFactor: the operation answered an outcome the server API never gets");
+    },
+    async setUsername(userId: string, username: string | null): Promise<SetUsernameResult> {
+      if (username !== null && typeof username !== "string") throw new TypeError("setUsername: username must be a string or null");
+      const wanted = username === null ? null : normalizeUsername(username);
+      // The rule's characters only: the reserved list is for people's own choices, and this is the app's code.
+      if (wanted !== null && !isUsername(wanted)) return { outcome: "invalid" };
+      const changed = await storage.changeUsername({ userId, actorUserId: null }, wanted);
+      switch (changed.outcome) {
+        case "set":
+        case "changed":
+        case "removed":
+        case "unchanged":
+          return { outcome: changed.outcome, username: changed.username };
+        case "taken":
+        case "no_email_account":
+        case "not_found":
+          return { outcome: changed.outcome };
+        default:
+          throw new Error("setUsername: the operation answered an outcome the server API never gets");
+      }
     },
     async createOrganization(input: CreateOrganizationInput): Promise<CreateOrganizationResult> {
       const rules = organizations("createOrganization");

@@ -411,3 +411,8 @@ Reviewer A built section 15's A5 and A1, fixed the example's nav so it marks the
 - **R4. The guide's first run uses the custom-server recipe,** because it is the one that works on a bare localhost. Section 12's "the guide's first recipe is a header the edge overwrites" applies to the deployment section, which keeps the edge header first. `docs/nextjs.md`'s local walk-through switches to the custom server and says the edge recipe is for deployment. The troubleshooting section gains one line: every `/auth` request refused with `proxy_refused` means the client address is empty, and the fix is to check which recipe is in use.
 
 Confidence: 85% (the author's).
+
+### After records pass 42 (2026-11-16)
+
+- **R17. The existing delete cases to rerun are two:** `server-account.spec.ts` and the deletion case in `passkeys.spec.ts`. Both press `UserProfile`'s `confirmDelete`, which R3 changed.
+- **C1. Corrected.** Section 15 A5 named `packages/react/test/controls`, a folder that does not exist. The case is in `packages/react/test/hooks/controls.test.tsx`, and the records name only that file.

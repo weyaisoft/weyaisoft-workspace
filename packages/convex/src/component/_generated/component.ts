@@ -644,6 +644,9 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "mutation",
         "internal",
         {
+          changer:
+            | { maxAgeSeconds: number; sessionId: string }
+            | { actorUserId: string | null; userId: string };
           hooks: {
             onSignIn?: import("convex/server").FunctionHandle_future<
               "mutation",
@@ -739,8 +742,6 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               any
             >;
           };
-          maxAgeSeconds: number;
-          sessionId: string;
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
@@ -7757,7 +7758,10 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         {
           banned: boolean;
           cursor: string | null;
-          search: { by: "id" | "login" | "email"; text: string } | null;
+          search: {
+            by: "id" | "login" | "email" | "username";
+            text: string;
+          } | null;
         },
         any,
         Name

@@ -26,6 +26,11 @@
 // another admin's. The confirmation says "They'll get an email." only when the user has an email address and
 // publicConfig's emailDelivery is true. An admin with an authenticator confirms with a passkey, the authenticator code
 // or a backup code (review 16 section 8).
+//
+// Usernames (ARC-0141, review 18 section 12 point 9): the details show a Username row whenever the user holds a name or
+// publicConfig's usernames is on: the name, or "No username". While usernames is on, a held name has Clear, which opens
+// the confirmation, "Clear the username {username}?" with the name kept on one line (review 18 section 16, S3), and needs the admin's recent confirmation of identity, as ban does.
+// The admin never sets a name for someone. There is no Clear on the admin's own account or another admin's.
 
 import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
 
@@ -97,7 +102,7 @@ export function readReturned(value: string, me: string): PendingAction | null {
   if (entry === null) return null;
   const { me: owner, action, userId } = entry;
   if (typeof owner !== "string" || !USER_ID.test(owner) || owner !== me) return null;
-  if (action !== "ban" && action !== "unban" && action !== "delete" && action !== "second-factor/remove") return null;
+  if (action !== "ban" && action !== "unban" && action !== "delete" && action !== "second-factor/remove" && action !== "username") return null;
   if (typeof userId !== "string" || !USER_ID.test(userId)) return null;
   return { action, userId };
 }
@@ -266,6 +271,15 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
       busy: text.removingTwoStep,
       returnedText: text.removeTwoStepReturned,
     },
+    username: {
+      icon: "x",
+      tone: "danger",
+      title: text.clearUsernameTitle,
+      body: text.clearUsernameBody,
+      ok: text.clearUsernameConfirm,
+      busy: text.clearingUsername,
+      returnedText: text.clearUsernameReturned,
+    },
   } as const;
   const factor = detail.secondFactor;
   const emailed = config.emailDelivery && detail.accounts.some((account) => account.provider === "email");
@@ -279,7 +293,7 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
           <AdminIcon name={c.icon} size={18} />
         </span>
       }
-      title={formatMessage(c.title, { name })}
+      title={action === "username" && typeof detail.username === "string" ? withUsername(c.title, detail.username) : formatMessage(c.title, { name })}
       onClose={close}
       returnFocus={returnFocus}
       initialFocus={cancelRef}
@@ -365,7 +379,11 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
       {returned && problem === null && !choosing ? (
         <div className={part("banner")} data-evo-tone="info" role="status">
           <AdminIcon name="shieldCheck" />
-          <div>{formatMessage(c.returnedText, { provider, name })}</div>
+          <div>
+            {action === "username" && typeof detail.username === "string"
+              ? withUsername(formatMessage(c.returnedText, { provider, name }), detail.username)
+              : formatMessage(c.returnedText, { provider, name })}
+          </div>
         </div>
       ) : null}
       {problem === "failed" || problem === "rate-limited" || problem === "unavailable" ? <ErrorLine reason={problem} /> : null}
@@ -917,7 +935,69 @@ function PasswordState({ account, name }: { readonly account: DetailAccount; rea
   );
 }
 
-function Overview({ detail, sessions, locked, onChanged, onTab, twoStepRemoved, onRemoveTwoStep }: { readonly detail: UserDetail; readonly sessions: SessionList; readonly locked: boolean; readonly onChanged: () => void; readonly onTab: (tab: UserTab) => void; readonly twoStepRemoved: boolean; readonly onRemoveTwoStep: (opener: HTMLButtonElement) => void }): ReactNode {
+/** The template with {username} as the name in data-evo-username, which never breaks at its dots or dashes. */
+function withUsername(template: string, username: string): ReactNode {
+  const [before, after] = template.split("{username}");
+  if (after === undefined) return template;
+  return (
+    <>
+      {before}
+      <span data-evo-username="">{username}</span>
+      {after}
+    </>
+  );
+}
+
+/**
+ * The details' Username row (ARC-0141): the name in plain text, or "No username", with Clear while usernames are on and
+ * the page offers writes on this user. Shown whenever a name is held, and while usernames are on.
+ */
+function UsernameRow({ detail, locked, onClear }: { readonly detail: UserDetail; readonly locked: boolean; readonly onClear: (opener: HTMLButtonElement) => void }): ReactNode {
+  const { part, text, config } = usePanel();
+  const held = detail.username;
+  if (held === undefined || (held === null && !config.usernames)) return null;
+  return (
+    <>
+      <dt>{text.username}</dt>
+      <dd data-evo-username-row="">
+        {held === null ? <span data-evo-none="">{text.usernameNone}</span> : <span data-evo-username="">{held}</span>}
+        {held !== null && config.usernames && !locked ? (
+          <button
+            type="button"
+            className={part("button")}
+            data-evo-variant="danger-quiet"
+            data-evo-size="sm"
+            aria-label={formatMessage(text.usernameClearLabel, { name: detail.displayName })}
+            onClick={(event) => onClear(event.currentTarget)}
+          >
+            <AdminIcon name="x" size={14} />
+            {text.usernameClear}
+          </button>
+        ) : null}
+      </dd>
+    </>
+  );
+}
+
+function Overview({
+  detail,
+  sessions,
+  locked,
+  onChanged,
+  onTab,
+  twoStepRemoved,
+  onRemoveTwoStep,
+  onClearUsername,
+}: {
+  readonly detail: UserDetail;
+  readonly sessions: SessionList;
+  readonly locked: boolean;
+  readonly onChanged: () => void;
+  readonly onTab: (tab: UserTab) => void;
+  readonly twoStepRemoved: boolean;
+  readonly onRemoveTwoStep: (opener: HTMLButtonElement) => void;
+  readonly onClearUsername: (opener: HTMLButtonElement) => void;
+}): ReactNode {
   const { part, text, base, config } = usePanel();
   const ids = { details: useId(), metadata: useId(), accounts: useId(), sessions: useId() };
   const primary = detail.accounts[0];
@@ -951,6 +1031,7 @@ function Overview({ detail, sessions, locked, onChanged, onTab, twoStepRemoved, 
               {primary !== undefined && primary.login !== "" ? loginText(primary.login) : <span data-evo-none="">{text.noLogin}</span>}
               {primary !== undefined ? <span data-evo-sub="">{formatMessage(text.loginFrom, { provider: accountLabelOf(config, primary.provider, text.emailAccount) })}</span> : null}
             </dd>
+            <UsernameRow detail={detail} locked={locked} onClear={onClearUsername} />
             {withEmail && primary !== undefined ? (
               <>
                 <dt>{text.primaryEmail}</dt>
@@ -1134,6 +1215,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
   const banRef = useRef<HTMLButtonElement>(null);
   const deleteRef = useRef<HTMLButtonElement>(null);
   const twoStepRef = useRef<HTMLButtonElement | null>(null);
+  const usernameRef = useRef<HTMLButtonElement | null>(null);
   const [twoStepRemoved, setTwoStepRemoved] = useState(false);
   const tabIds = { overview: useId(), sessions: useId(), events: useId() };
   const panelId = useId();
@@ -1170,6 +1252,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
     const banned = detail.bannedAt !== null;
     if ((pending.action === "ban" && banned) || (pending.action === "unban" && !banned)) return;
     if (pending.action === "second-factor/remove" && detail.secondFactor?.authenticator !== true) return;
+    if (pending.action === "username" && typeof detail.username !== "string") return;
     setDialog({ action: pending.action, returned: true });
   }, [pending, detail, locked, onPendingSeen]);
 
@@ -1180,6 +1263,11 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
     if (action === "second-factor/remove") {
       notify(text.toastTwoStepRemoved);
       setTwoStepRemoved(true);
+      reload();
+      return;
+    }
+    if (action === "username") {
+      notify(text.toastUsernameCleared);
       reload();
       return;
     }
@@ -1371,6 +1459,10 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
               setTwoStepRemoved(false);
               setDialog({ action: "second-factor/remove", returned: false });
             }}
+            onClearUsername={(opener) => {
+              usernameRef.current = opener;
+              setDialog({ action: "username", returned: false });
+            }}
           /> : null}
         {tab === "sessions" ? <SessionsCard detail={user} sessions={sessions} locked={locked} onChanged={reload} /> : null}
         {tab === "events" ? (
@@ -1387,7 +1479,7 @@ export function UserView({ userId, tab, onTab, onSection, pending, onPendingSeen
           returned={dialog.returned}
           myAccounts={myAccounts}
           passkeyConfirm={passkeyConfirm}
-          returnFocus={dialog.action === "delete" ? deleteRef : dialog.action === "second-factor/remove" ? twoStepRef : banRef}
+          returnFocus={dialog.action === "delete" ? deleteRef : dialog.action === "second-factor/remove" ? twoStepRef : dialog.action === "username" ? usernameRef : banRef}
           onClose={() => setDialog(null)}
           onDone={done}
         />

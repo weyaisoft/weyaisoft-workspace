@@ -92,6 +92,10 @@ opened at `localhost`. On a cloud dev deployment, or through a tunnel, it is swi
 To see a row go, delete your account on the profile page (`/profile`, Delete account; you confirm with GitHub first).
 The server sends `user.deleted` and the row leaves the users page; sign in again to come back as a new user.
 
+The admin page is `http://localhost:3010/admin`. It shows "Not available" until your user id is listed in
+`admins.userIds` in `shared/auth-config.ts`: open Profile, copy the id under your name, put it in that list as a
+string, and restart `evo-auth-server`.
+
 Stop each process with Ctrl+C. Everything the two processes keep is in `data/`; delete that folder to start again
 empty.
 

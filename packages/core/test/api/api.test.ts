@@ -86,6 +86,7 @@ describe("createAuthApi", () => {
       privateMetadata: { tier: "internal" },
       // The row has no email, so the server API answers null (ARC-0044).
       email: null,
+      username: null,
     };
     expect(await api.getUser("u1")).toEqual(expected);
     expect(await api.listUsers()).toEqual({ users: [expected], nextCursor: "next" });

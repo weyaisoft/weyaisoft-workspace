@@ -97,11 +97,11 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     expect(new Set(seen).size).toBe(USERS + 2);
   });
 
-  it("gives each listed user exactly {id, displayName, avatarUrl, createdAt, bannedAt, login, providers, isAdmin}", async () => {
+  it("gives each listed user exactly {id, displayName, avatarUrl, createdAt, bannedAt, login, providers, username, isAdmin}", async () => {
     const { world, admin, banned } = fixture;
     const page = await getJson(world, admin, "/admin/users");
     for (const user of page.users as Record<string, unknown>[]) {
-      expect(Object.keys(user).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "isAdmin", "login", "providers"]);
+      expect(Object.keys(user).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "isAdmin", "login", "providers", "username"]);
       expect(user.bannedAt === null).toBe(!banned.has(user.id as string));
     }
   });
@@ -163,7 +163,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     const { world, admin, target } = fixture;
     const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
     expect(Object.keys(detail).sort()).toEqual(["accounts", "isAdmin", "secondFactor", "user"]);
-    expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
+    expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata", "username"]);
     // The account gains emailVerified (false: this one has no email) beside the three fields it had.
     expect(detail.accounts).toEqual([{ provider: "github", login: target.login, emailVerified: false, linkedAt: expect.any(Number) }]);
     expect(detail.isAdmin).toBe(false);
@@ -182,7 +182,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
     }));
     try {
       const detail = await getJson(world, admin, `/admin/user?userId=${encodeURIComponent(target.userId)}`);
-      expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
+      expect(Object.keys(detail.user as object).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata", "username"]);
       expect(Object.keys((detail.accounts as object[])[0] as object).sort()).toEqual(["emailVerified", "linkedAt", "login", "provider"]);
       expect(detail.secondFactor).toEqual({ authenticator: true, backupCodesRemaining: 3, enabledAt: 5 });
       expect(JSON.stringify(detail)).not.toContain(PRIVATE_MARKER);
@@ -216,7 +216,7 @@ describe("TST-0088 admin reads: bounded, allow-listed data with the users map", 
   it("returns from adminGetUser the allow-listed fields only, never privateMetadata", async () => {
     const { world, target } = fixture;
     const view = await run(world, (tx) => adminGetUser(tx, target.userId));
-    expect(Object.keys(view?.user ?? {}).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata"]);
+    expect(Object.keys(view?.user ?? {}).sort()).toEqual(["avatarUrl", "bannedAt", "createdAt", "displayName", "id", "publicMetadata", "username"]);
     expect(JSON.stringify(view)).not.toContain(PRIVATE_MARKER);
   });
 
@@ -401,6 +401,7 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
       bannedAt,
       login: C.login,
       providers: ["github"],
+      username: null,
       isAdmin: false,
     };
     const plain = await getJson(world, A, "/admin/users");
@@ -513,7 +514,7 @@ describe("TST-0088 the admin user list's login, providers and isAdmin", () => {
       const text = await response.clone().text();
       const page = (await response.json()) as Record<string, unknown>;
       expect(page.users).toEqual([
-        { id: C.userId, displayName: "C name", avatarUrl: null, createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], isAdmin: false },
+        { id: C.userId, displayName: "C name", avatarUrl: null, createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], username: null, isAdmin: false },
       ]);
       expect(text).not.toContain(PRIVATE_MARKER);
       for (const name of Object.keys(extra)) expect(text).not.toContain(`"${name}"`);
