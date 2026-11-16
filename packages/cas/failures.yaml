@@ -790,6 +790,14 @@ failures:
   - id: FAIL-0098
     date: '2026-11-16'
     kind: platform_code
+    what_failed: 'Dragging a top or bottom bar''s resize grip at desktop width did nothing visible when the bar was drawn taller than its stored thickness (cas.header''s 10 tabs wrap to two rows: drawn 113 px, stored 72), because the drag started from the stored thickness and a 40 px drag set 112, below the drawn height (issue 811).'
+    concerns: {code: app/src/frame.tsx}
+    status: closed
+    fix: 'PR 823: the grip''s drag starts from the bar''s drawn height at every width, not only on a phone, so the bar follows the pointer and saves drawn plus drag'
+    test: {file: app/bar-size-browser.test.mjs, name: 'dragging a CAS bar''s grip saves its thickness for the person and a reload keeps it'}
+  - id: FAIL-0099
+    date: '2026-11-16'
+    kind: platform_code
     what_failed: 'A row of capsules sharing free space by layout.weight took each child''s width from the first layout, before the web font (Inter) had loaded, then fixed the children at those shares; when the font arrived no box resized, so the allocation was never redone and the shares stayed based on the fallback font''s text widths, off by up to about 1 px (issue 812).'
     concerns: {code: app/src/App.tsx}
     status: closed
