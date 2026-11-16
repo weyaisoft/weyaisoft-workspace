@@ -415,3 +415,13 @@ A VM agent ran the three admin spec files and the screenshot spec in Chromium, F
 Two faults the screenshots show in the server example need no ruling and go to the review as bugs: its `/admin` page is squeezed into a narrow column, because its stylesheet lacks the admin-width rule the Convex example has; and the admin's own row in its list shows no display name.
 
 After S1 to S3 are built, `A-list`, `A-search`, `A-clear` and `A-clearing` are taken again in light and dark.
+
+### After review round 1 of step 3 (2026-11-16)
+
+Reviewer A built A4 and S1 to S3 and fixed the server example's squeezed admin page (branch `t3/username-step-3` at `40cd57e4`). The screenshots were retaken. The author ruled on three further points.
+
+- **B5. Met by the existing case.** `packages/core/test/admin/username.test.ts` already aims a clear at the caller and at a listed admin, gets 400 `invalid_request` and finds nothing written. No new case is added.
+- **T1. Changed: the dialog's note names the username.** `clearUsernameReturned` becomes "You confirmed with {provider}. Confirm once more to clear the username {username}.", with the name in `data-evo-username` so it never breaks. That matches the title; the person card above still says whose name it is. 90%.
+- **T2. Left as built, with one addition.** The Username column cuts a long name with an ellipsis, as the Email column does, and the user page shows the full name. The cell carries the full username in a `title` attribute, so hovering shows it. Widening the column for a 30-character name would squeeze User and Email at 1440 px. 85%.
+
+After T1 and T2 are built, `A-clear-returned` and `A-list` are taken again.
