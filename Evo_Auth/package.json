@@ -14,6 +14,7 @@
     "test:react": "vitest run --project react --passWithNoTests",
     "test:server": "vitest run --project server --passWithNoTests",
     "test:nextjs": "vitest run --project nextjs --passWithNoTests",
+    "test:react-router": "vitest run --project react-router --passWithNoTests",
     "test:local-backend": "pnpm --filter @evo-auth/convex test:local-backend",
     "local-backend:fetch": "pnpm --filter @evo-auth/convex local-backend:fetch",
     "test:browser": "playwright test --project=acceptance-chromium --project=acceptance-firefox --project=acceptance-webkit",
