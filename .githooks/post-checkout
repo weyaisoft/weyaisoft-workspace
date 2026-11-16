@@ -8,13 +8,38 @@
 #   CLAUDE.md              go to the project's folder first, then the project's own CLAUDE.md
 # They are ignored by the root .gitignore, never committed, and written once: change the project's files, not these.
 # Every other checkout is left alone. Set once per clone: git config core.hooksPath .githooks
+#
+# Before that: the clone's own folder (its primary checkout) stays on the default branch (pre-commit, README.md). Git
+# has no hook that can refuse a checkout, so one that leaves that folder anywhere else gets a warning here.
 [ -n "${1:-}" ] || exit 0
+if [ "${3:-}" = 1 ]; then
+  own=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)
+  if [ -n "$own" ] && [ "$own" = "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" ]; then
+    default=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+    default=${default#origin/}
+    default=${default:-main}
+    now=$(git symbolic-ref --quiet --short HEAD 2>/dev/null)
+    if [ "$now" != "$default" ]; then
+      cat >&2 <<EOF
+WARNING: this is the clone's shared folder and it has just left $default (now on ${now:-a detached HEAD}).
+It stays on $default, because every project's lead works in it and live apps run from its files.
+Put it back now with \`git switch $default\`, and do the branch work in a worktree of its own:
+  git worktree add <project>/temp/wt-<what> -b <prefix>/<what> origin/$default
+A commit made here is refused. The steps are in README.md at the repository's root.
+EOF
+    fi
+  fi
+fi
 case $1 in *[!0]*) exit 0 ;; esac  # Only a new worktree: the previous HEAD is all zeros.
 [ "${3:-}" = 1 ] || exit 0
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 parent=${root%/*}
 project=${parent##*/}
 case $project in ''|.*|*[!A-Za-z0-9_-]*) exit 0 ;; esac
+# The project's declared worktree_setup steps (dependency install) start in the background; the launcher returns at
+# once, and fails open, so a project whose copies are not fixed yet neither fails nor holds git.
+[ -f "$root/$project/scripts/fleet_hook.sh" ] &&
+  sh "$root/$project/scripts/fleet_hook.sh" worktree-setup start "$@" </dev/null >/dev/null 2>&1 || :
 [ -f "$root/$project/.claude/settings.json" ] || exit 0
 if [ -e "$root/.claude" ] || [ -e "$root/CLAUDE.md" ]; then exit 0; fi  # Never over something already there.
 mkdir -p "$root/.claude" || exit 0
