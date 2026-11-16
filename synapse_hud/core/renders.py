@@ -25,6 +25,7 @@ import threading
 import time
 from datetime import datetime, timezone
 
+from ..host import place
 from . import drawing
 from .store import NotFound, StoreError
 from .themes import theme_in_use
@@ -234,9 +235,12 @@ class Renders:
         if item.get("scene"):
             frames = []
             for dock in drawing.shown_docks(self.store):
+                if (self.tree.settings(dock["id"])["values"].get("show") or {}).get("when") == "opened":
+                    continue  # The settings window: shown only while its button has it open, so not in the scene.
                 view = self._view(state, dock["id"], extra, o)
                 model = drawing.model(self.store, dock["id"], view, theme["id"])
-                frames.append({"model": model, "place": self.tree.settings(dock["id"])["values"].get("placement")})
+                values = self.tree.settings(dock["id"])["values"]  # On the layout grid: its anchor and offsets.
+                frames.append({"model": model, "place": place.on_grid(values.get("placement"), values.get("grid"))})
             return {"caption": caption, "light": light, "frames": frames, "root": "scene",
                     "monitor": {"width": monitor["width"], "height": monitor["height"]},
                     **self._layer_data(frames, layers)}
@@ -293,7 +297,7 @@ class Renders:
         model["nodes"][dock]["children"] = [asset_id]
         button = self.store.kinds.by_name["button"]["fields"]["render"]
         model["kinds"]["button"] = {"render": button}
-        styles = drawing._styles(self.store)
+        styles = drawing._styles(self.store, drawing.Registry(self.store).look())
         if "button" in styles:
             model["styles"]["button"] = {"looks": styles["button"]["looks"], "options": styles["button"]["options"]}
         drawable = drawing.asset(self.store, asset_id)

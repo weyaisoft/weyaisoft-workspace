@@ -136,8 +136,8 @@ def _change_setting(ctx):
 
 
 def _open(ctx):
-    """Open a menu or dock beside the element; mode toggle shuts a dock it finds open (Synapse_Overlay's control-dock
-    menus: a second press on the key shuts its panel)."""
+    """Open a menu or dock beside the element; mode toggle closes a dock that is open already (the Settings button
+    opens the settings window and closes it on its second click, as Synapse_Overlay's cog.py click does)."""
     target = ctx.store.get(ctx.inputs["target"])
     if target is None or target["kind"] not in ("menu", "dock"):
         raise CapabilityError(f"{ctx.inputs['target']} is not a menu or dock")
@@ -351,7 +351,7 @@ CHANGE_SETTING = Capability(
     _change_setting, targets=_setting_target)
 
 OPEN = Capability(
-    "open", "Opens a menu or a dock beside the element; mode toggle shuts a dock that is open.",
+    "open", "Opens a menu or a dock beside the element; with mode toggle, a dock open already is closed.",
     {"type": "object", "additionalProperties": False, "required": ["target"],
      "properties": {"target": NODE_ID, "mode": {"enum": ["open", "toggle"]}}},
     _open, targets=lambda inputs, element: [inputs["target"]])

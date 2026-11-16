@@ -18,14 +18,11 @@
       "kind": "dock",
       "top_level": true,
       "only": "show.closable",
+      "unless": "show.when=opened",
       "state": {
         "setting": "show.held_hidden",
         "on": "Open",
         "off": "Close"
-      },
-      "except": {
-        "setting": "show.when",
-        "is": "opened"
       }
     }
   },

@@ -1,0 +1,18 @@
+{
+  "id": "icon.pin",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Pin",
+  "description": "Pin icon: Synapse_Overlay's pin line drawing (panel.html ICONS), 24 units.",
+  "order": 62,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11zM10 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0z'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

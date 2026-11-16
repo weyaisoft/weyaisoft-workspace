@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Settings",
-  "description": "Opens Settings.",
+  "description": "Opens Settings, or closes it when it is open.",
   "order": 9,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.settings.press",
-    "does": "Not built yet: opens Settings."
+    "does": "Opens Settings, or closes it when it is open."
   },
   "settings": {},
   "permissions": []

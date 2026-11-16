@@ -13,11 +13,12 @@ from synapse_hud.core.store import (MIGRATIONS, SEED, NewerDatabase, RecordInval
 from synapse_hud.core.tree import Tree
 
 SHIPPED_KINDS = {  # ARC-0004's shipped kinds; theme and skin came with IMP-0008, service IMP-0007, style IMP-0009,
-    # config IMP-0012, service_list feat/services.
+    # config IMP-0012; setting_group, setting and settings_view with the settings window (REQ-0030, REQ-0031);
+    # service_list feat/services.
     "kind", "dock", "button", "menu", "menu_entry", "behaviour", "permission", "tool", "provider", "store", "asset",
     "principal", "render", "comment", "heading", "text", "list", "code", "status", "toggle", "choice", "text_input",
     "number_input", "mark_box", "mark_arrow", "mark_label", "mark_spot", "theme", "skin", "service", "style", "config",
-    "service_list"}
+    "setting_group", "setting", "settings_view", "service_list"}
 
 DOCK = {"id": "dock.programs", "kind": "dock", "label": "Programs", "description": "the owner's program dock.",
         "owner": "owner", "fields": {"title": "Programs"}, "settings": {"orientation": "row"}}
@@ -196,10 +197,12 @@ class StoreAndKinds(unittest.TestCase):
 
     def _moved_control(self, old_show, pre_fix=False):
         """A store loaded from a seed whose hud.control has show old_show, with Control moved by the owner (his offsets
-        and his held_hidden, as on his PC on 16 November). pre_fix: the row as a store from before seed_body has it."""
+        and his held_hidden, as on his PC on 16 November). pre_fix: the row as a store from before seed_body has it.
+        The old seed places Control as it shipped before the grid placement (top_right -16, 16), as his store has it."""
         def old(rec):
             if rec["id"] == "hud.control":
-                return {**rec, "settings": {**rec["settings"], "show": old_show}}
+                return {**rec, "settings": {**rec["settings"], "show": old_show,
+                                            "placement": {"anchor": "top_right", "offset_x": -16, "offset_y": 16}}}
         store = Store(self.tmp / "live.db", assets=self.tmp / "live-assets")
         self.addCleanup(store.close)
         store.load_seed(self._seed_copy("old", old))
@@ -222,6 +225,7 @@ class StoreAndKinds(unittest.TestCase):
         settings = store.get("hud.control")["settings"]
         self.assertEqual(settings["show"], {"closable": False, "held_hidden": False})
         self.assertEqual(settings["placement"], {"anchor": "top_right", "offset_x": -662, "offset_y": 0})
+        self.assertEqual(settings["sizing"], {"mode": "fit", "span": 10})  # Key spacing reaches his moved Control.
         self.assertEqual(store.check(), [])
         self.assertEqual(store.load_seed(self._seed_copy("same", lambda rec: None))["merged"], [])  # Nothing new.
 

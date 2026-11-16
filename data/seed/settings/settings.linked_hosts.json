@@ -1,0 +1,17 @@
+{
+  "id": "settings.linked_hosts",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Linked hosts",
+  "description": "The settings window's Linked hosts group.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Linked hosts",
+    "icon": "icon.link",
+    "description": "Other PCs running synapse-host, reached over SSH."
+  },
+  "settings": {},
+  "permissions": []
+}

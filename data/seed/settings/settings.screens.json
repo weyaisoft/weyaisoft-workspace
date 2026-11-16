@@ -1,0 +1,17 @@
+{
+  "id": "settings.screens",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Screens",
+  "description": "The settings window's Screens group.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Screens",
+    "icon": "icon.screen",
+    "description": "Your tablets, phones and TVs, and their battery alerts."
+  },
+  "settings": {},
+  "permissions": []
+}

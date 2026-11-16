@@ -1,0 +1,21 @@
+{
+  "id": "settings.vmtest",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Test",
+  "description": "VM proof only: a text, a list and a secret.",
+  "order": 99,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Test",
+    "icon": "icon.edit",
+    "description": "VM proof only: a text value, a list and a secret.",
+    "reset": {
+      "label": "Back to the defaults",
+      "tip": "Put every {group} setting back to its default"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

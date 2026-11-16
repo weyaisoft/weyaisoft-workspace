@@ -117,11 +117,45 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 200
+                  },
+                  "direction": {
+                    "enum": [
+                      "row",
+                      "column"
+                    ]
                   }
                 }
               }
             ],
-            "description": "The dock this one sits beside in a row, so it moves as that dock grows or shrinks: on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom, gap page pixels apart; the offsets then move it from there. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
+            "description": "The dock this one sits beside, so it moves as that dock moves, grows or shrinks, gap page pixels apart; the offsets then move it from there. direction row (the default): in a row, on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom. direction column: below that dock, or above it when that dock is anchored at the bottom of the screen, lined up with that dock's anchored edge (right, left or middle), as Synapse_Overlay places Settings under the control dock (cog.py: below the dock, above it in a bottom corner); moved by the owner, it leaves that dock and keeps his place. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
+          },
+          "grid": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "row"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20
+                  },
+                  "row": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20
+                  }
+                }
+              }
+            ],
+            "description": "The dock's cell on the layout grid (the grid setting), as Synapse_Overlay's layout places the control dock (settings-cog) and the bell: at cells along the edge and row cells in from grid.corner (ranges as overlay-layout.v1's group_slot). The dock sits in its region's corner, so its anchor is grid.corner and the region's insets its offsets; its own offsets then move it from there. How many cells wide it is, is sizing.span. A move in edit mode takes it off the grid (its place is then its own); Reset puts it back."
           },
           "pin": {
             "anyOf": [
@@ -166,6 +200,63 @@
                 ]
               }
             ]
+          }
+        }
+      },
+      "grid": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cell",
+          "frame",
+          "gap",
+          "corner",
+          "inset"
+        ],
+        "description": "The layout grid docks with placement.grid sit on, as Synapse_Overlay's layout (layouts/desk.json, layout.py region): a cell is cell plus frame page px square, cells gap apart, the first inset in from corner. Ranges as the overlay's: cell is its cog-size (24 to 48), inset its cog-offset (4 to 48), corner its cog-corner, frame and gap overlay-layout.v1's px (0 to 7680).",
+        "properties": {
+          "cell": {
+            "type": "integer",
+            "minimum": 24,
+            "maximum": 48
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7680
+          },
+          "gap": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7680
+          },
+          "corner": {
+            "enum": [
+              "top_right",
+              "top_left",
+              "bottom_right",
+              "bottom_left"
+            ]
+          },
+          "inset": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 48
+          }
+        }
+      },
+      "keep": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edge_parts"
+        ],
+        "description": "How a dock let go in edit mode is kept, as Synapse_Overlay's style.frame_region: on each axis from the edge whose outer 1/edge_parts of the work area holds its centre (its gap to that edge), else from the middle (its centre's offset). The overlay uses thirds (3).",
+        "properties": {
+          "edge_parts": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 10
           }
         }
       },
@@ -229,15 +320,15 @@
             "minimum": 1,
             "maximum": 20000
           },
+          "moves_any_time": {
+            "type": "boolean",
+            "description": "Whether the owner may move the dock by its title bar and resize it by its corner out of edit mode too, as Synapse_Overlay's windows (the settings window) move and resize any time."
+          },
           "bar_min_width": {
             "type": "integer",
             "minimum": 1,
             "maximum": 20000,
             "description": "While its title bar shows, the dock is never narrower than this (page px): the title, padlock, menu and close need it. Synapse_Overlay's WINDOW_MIN_W."
-          },
-          "move_any_time": {
-            "type": "boolean",
-            "description": "Moved by its title bar and resized by its corner without edit mode, as Synapse_Overlay's menu panels are."
           }
         }
       },
@@ -253,7 +344,7 @@
               "needs_owner",
               "opened"
             ],
-            "description": "opened: shown only while something opened it (a button's open capability; its x or a second press shuts it), as Synapse_Overlay's control-dock menus; live state, so a restart starts it shut."
+            "description": "always; hover; hotkey; needs_owner; opened: only while the button that opens it has it open (the settings window, as Synapse_Overlay's cog.open), never kept across a restart"
           },
           "hotkey": {
             "anyOf": [
@@ -330,6 +421,19 @@
                 ]
               }
             ]
+          },
+          "span": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 16
+              }
+            ],
+            "description": "A dock of buttons span cells of the layout grid wide (the grid setting: span cells and the gaps between them), its keys spread evenly across it, as Synapse_Overlay's control dock is its region's width (layouts/desk.json settings-cog span 10; panel.html .bare .dock justify-content:space-between). Its size, not its place: it stays span cells wide where the owner moves it. Null: as wide as its keys (the grid's pitch less the key apart, draw.css). Range as overlay-layout.v1's group_slot span."
           }
         },
         "required": [
@@ -345,7 +449,18 @@
         "offset_y": 0,
         "region": null,
         "beside": null,
+        "grid": null,
         "pin": null
+      },
+      "grid": {
+        "cell": 32,
+        "frame": 12,
+        "gap": 8,
+        "corner": "top_right",
+        "inset": 12
+      },
+      "keep": {
+        "edge_parts": 3
       },
       "orientation": "row",
       "item_style": "icons",
@@ -369,7 +484,8 @@
       "title_bar": "edit_mode",
       "sizing": {
         "resizable": false,
-        "mode": "fit"
+        "mode": "fit",
+        "span": null
       }
     },
     "sits_under": [

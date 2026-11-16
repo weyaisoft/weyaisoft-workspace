@@ -215,6 +215,12 @@ def rect(hwnd):
     return [r.left, r.top, r.right - r.left, r.bottom - r.top]
 
 
+def cursor():
+    """Where the cursor is (device px), (0, 0) if Windows cannot say."""
+    pt = wt.POINT()
+    return (pt.x, pt.y) if user32.GetCursorPos(ctypes.byref(pt)) else (0, 0)
+
+
 def root(hwnd):
     """The top-level window a window belongs to (a WebView2 page draws in child windows of its form), or 0."""
     return (user32.GetAncestor(H(hwnd), GA_ROOT) or 0) if hwnd else 0
@@ -234,6 +240,14 @@ def later(tick, mark):
 def primary_button_down():
     vk = VK_RBUTTON if user32.GetSystemMetrics(SM_SWAPBUTTON) else VK_LBUTTON
     return bool(user32.GetAsyncKeyState(vk) & 0x8000)
+
+
+def animations_on():
+    """Windows' "Animation effects" (SPI_GETCLIENTAREAANIMATION), which a page sees as prefers-reduced-motion."""
+    on = ctypes.c_int(1)
+    if not user32.SystemParametersInfoW(0x1042, 0, ctypes.byref(on), 0):
+        return True
+    return bool(on.value)
 
 
 def scale(hwnd):

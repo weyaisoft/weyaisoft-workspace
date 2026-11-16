@@ -1,0 +1,17 @@
+{
+  "id": "settings.spacing",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Spacing",
+  "description": "The settings window's Spacing group.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Spacing",
+    "icon": "icon.spacing",
+    "description": "Space around and between menus, panels and rows."
+  },
+  "settings": {},
+  "permissions": []
+}

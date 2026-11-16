@@ -3,13 +3,17 @@
    reports what the user does as messages: press, menu, choose (a slider's with its value), change, control (the
    title bar's ⋯ is the page's own: it opens the dock's menu), and drawn with the box it needs
    (the dock's size, and the box of the dock with its open menu or tooltip). For the window host: down (a mouse-down anywhere, which brings
-   the window to the front), drag (the title bar or the corner grip in edit mode), and field, focus and blur for text
+   the window to the front), drag (the title bar or the corner grip in edit mode, or any time where frame.moves_any_time), and field, focus and blur for text
    fields. Hover tooltips and the open menu are the page's own view of the model. Text-field focus is the host's to
    decide (IMP-0003): the page says what happened and never reads document.activeElement. */
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, confirm: null}, hoverTimer = 0, waiting = [], opened = 0, closed = 0;
+  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null}, hoverTimer = 0,
+      waiting = [], opened = 0, closed = 0, shown = null, focused = 0, menuTimer = 0, motionTimer = 0;
+  // The settings window's own page state (draw.js settings): the chosen group, Find's words, the cards open in the
+  // narrow window, the list form open, the button asked once (sure), and what is typed but not yet saved (drafts).
+  var sui = {group: null, q: "", open: {}, form: null, sure: null, drafts: {}};
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -53,14 +57,43 @@
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
-                                              pick: local.pick, confirm: local.confirm});
+                                              pick: local.pick, settings_ui: sui, menu_motion: local.menuMotion,
+                                              motion: local.motion, confirm: local.confirm});
     var f = model.view.frame || null;
     frame(f);
-    var out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})), dock = out.root;
+    // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
+    var keep = typing && typing.isConnected && typing.dataset.fid
+      ? {fid: typing.dataset.fid, a: typing.selectionStart, b: typing.selectionEnd} : null;
+    redrawing = true;
+    var out;
+    try { out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})); } finally { redrawing = false; }
+    var dock = out.root;
+    if (keep) {
+      var again = hud.querySelector('[data-fid="' + CSS.escape(keep.fid) + '"]');
+      typing = again;
+      if (again) {
+        redrawing = true;
+        try { again.focus({preventScroll: true}); again.setSelectionRange(keep.a, keep.b); } catch (x) { /* not a text box */ }
+        redrawing = false;
+      }
+    }
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
     if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
     if (f && f.max) { dock.style.setProperty("max-width", f.max.width + "px"); dock.style.setProperty("max-height", f.max.height + "px"); }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
+    var dpr = window.devicePixelRatio || 1;
+    // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
+    // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
+    // row keeps the side the host names (frame.side) when the bar makes the dock wider.
+    var bar = 0, rowWidth = null, tb = dock.classList && dock.classList.contains("tool") ? dock.querySelector(":scope > .tbar") : null;
+    if (tb) {
+      if (f && f.side === "right") dock.classList.add("at-right");
+      var th = tb.getBoundingClientRect().height, whole = Math.ceil(th * dpr - 1e-6) / dpr;
+      if (whole !== th) tb.style.setProperty("height", whole + "px");
+      bar = tb.getBoundingClientRect().height;
+      var cs = getComputedStyle(dock), row = dock.querySelector(":scope > .row").getBoundingClientRect();
+      rowWidth = Math.ceil(row.width + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth));
+    }
     var c = hud.getBoundingClientRect(), d = dock.getBoundingClientRect();
     var l = d.left, t = d.top, r = d.right, b = d.bottom;
     if (out.overlay) {
@@ -68,11 +101,12 @@
       l = Math.min(l, o.left); t = Math.min(t, o.top); r = Math.max(r, o.right); b = Math.max(b, o.bottom);
     }
     // Shifted by whole device pixels, so an image (an app icon) is not drawn across two of them and blurred.
-    var dpr = window.devicePixelRatio || 1;
     var x = Math.floor((l - c.left) * dpr + 1e-6) / dpr, y = Math.floor((t - c.top) * dpr + 1e-6) / dpr;
     if (f) hud.style.setProperty("transform", "translate(" + (-x) + "px, " + (-y) + "px)");
-    post({type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
-          dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio});
+    var msg = {type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
+               dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio};
+    if (tb) { msg.bar = bar; msg.row_width = rowWidth; }
+    post(msg);
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
   // A picker entry of a node's menu that carries a list to pick from (Move to dock's docks), or null.
@@ -91,6 +125,9 @@
     // and replace the key under every click (seen in the VM: real clicks lost while the pointer rested on a button).
     if (k && k.dataset.node === local.tooltip) return;
     clearTimeout(hoverTimer);
+    // Off its key (onto the tooltip itself, or the dock between keys) the tooltip goes, so it never covers what is
+    // under it: the cog's tooltip lay over the settings window's x (seen in the VM).
+    if (!k && local.tooltip) { local.tooltip = null; redraw(); }
     if (!k || local.menu) return;
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
     hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
@@ -99,9 +136,23 @@
     clearTimeout(hoverTimer);
     if (local.tooltip) { local.tooltip = null; redraw(); }
   });
+  // Menus open and close with the look's menu motion (Synapse_Overlay panel.html:997-1031): the enter plays once, and a
+  // closing menu plays its leave for 70% of the motion before it goes.
+  function menuMs() { return model ? SynapseDraw.motionMs((model.look || {}).motion_menus, model.look) : 0; }
   function openMenu(id) {
-    local.menu = id; local.pick = null; local.confirm = null; local.tooltip = null; redraw();
+    clearTimeout(menuTimer);
+    var ms = menuMs();
+    local.menu = id; local.pick = null; local.confirm = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
+    if (ms) menuTimer = setTimeout(function () { local.menuMotion = null; }, ms);  // Played: later draws do not replay it.
     post({type: "menu", node: id});
+  }
+  function closeMenu() {
+    if (!local.menu) return;
+    clearTimeout(menuTimer);
+    var ms = menuMs();
+    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); return; }
+    local.menuMotion = "leave"; redraw();
+    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
   }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -113,7 +164,7 @@
   // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   hud.addEventListener("click", function (e) {
-    if (e.target.closest("[data-cancel]")) { local.menu = null; local.confirm = null; redraw(); return; }  // Runs nothing.
+    if (e.target.closest("[data-cancel]")) { local.confirm = null; closeMenu(); return; }  // Runs nothing.
     var entry = e.target.closest("[data-entry]");
     if (entry && entry.dataset.type === "slider") return;  // Its range says what changed, on release (change).
     if (entry && !entry.dataset.confirmed && warningOf(local.menu, entry.dataset.entry)) {
@@ -125,13 +176,13 @@
     if (entry) {
       var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};
       if (entry.dataset.option !== undefined) chose.option = entry.dataset.option;
-      post(how(e, chose)); local.menu = null; local.pick = null; local.confirm = null; redraw(); return;
+      post(how(e, chose)); local.confirm = null; closeMenu(); return;
     }
     var control = e.target.closest("[data-control]");
     // The title bar's ⋯ opens the dock's menu, or shuts it, as a right-click does (Synapse_Overlay host.py's popup).
     if (control && control.dataset.control === "menu") {
       var id = nodeOf(e);
-      if (local.menu === id) { local.menu = null; local.pick = null; redraw(); } else if (id && model.menus[id]) openMenu(id);
+      if (local.menu === id) closeMenu(); else if (id && model.menus[id]) openMenu(id);
       return;
     }
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
@@ -141,10 +192,71 @@
       post(how(e, {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act}));
       return;
     }
+    var s = e.target.closest(SETTINGS);
+    if (s && s.dataset.sslider !== undefined) return;  // A slider says its value on release (change), not on click.
+    if (s) { settingsClick(e, s); return; }
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }
-    if (local.menu && !e.target.closest(".menu")) { local.menu = null; redraw(); }
+    if (sui.sure) { sui.sure = null; redraw(); }  // A click elsewhere: the question asked once is dropped.
+    if (local.menu && !e.target.closest(".menu")) closeMenu();
   });
+
+  // The settings window (draw.js settings): picking a group, folding a card, opening or shutting a list form and a
+  // form's own choices are the page's; a change (data-sop) is the owner's click the host checks (by_owner) and the
+  // registry saves. A button that asks first (data-sure: Reset, remove, clear) takes a second click.
+  var SETTINGS = "[data-sgroup], [data-sfold], [data-sform], [data-scancel], [data-sdraft], [data-sop]";
+  function settingsClick(e, b) {
+    var d = b.dataset;
+    if (d.sop === undefined) sui.sure = null;
+    if (d.sgroup !== undefined) {
+      sui.group = d.sgroup; sui.q = "";  // A group picked: Find is done with (panel.html swChoose).
+      redraw();
+      var m = hud.querySelector(".sw-main"); if (m) m.scrollTop = 0;
+      return;
+    }
+    if (d.sfold !== undefined) { sui.open[d.sfold] = !sui.open[d.sfold]; redraw(); return; }
+    if (d.sform !== undefined) { dropForm(); sui.form = {setting: d.sform, row: d.srow === "" ? null : Number(d.srow)}; redraw(); return; }
+    if (d.scancel !== undefined) { dropForm(); redraw(); return; }
+    if (d.sdraft !== undefined) { sui.drafts[d.sdraft] = JSON.parse(d.value); redraw(); return; }
+    if (d.sure !== undefined && sui.sure !== d.sure) { sui.sure = d.sure; redraw(); return; }
+    sui.sure = null;
+    var msg = {type: "setting", node: nodeOf(e), setting: d.setting, op: d.sop};
+    if (d.field !== undefined) msg.field = d.field;
+    if (d.value !== undefined) msg.value = JSON.parse(d.value);
+    if (d.srow !== undefined && d.srow !== "") msg.row = Number(d.srow);
+    if (d.slabel !== undefined) msg.label = d.slabel;
+    if (d.sread !== undefined) {  // A text or secret row: what its field holds now.
+      var f = hud.querySelector('[data-fid="' + CSS.escape(d.sread) + '"]');
+      msg.value = f ? f.value : "";
+    }
+    if (d.sformsave !== undefined) msg.fields = formFields(b.closest(".lf"));
+    post(how(e, msg));
+    if (d.sread !== undefined) delete sui.drafts[d.sread];
+    if (d.sformsave !== undefined) dropForm();
+    redraw();
+  }
+  function formFields(form) {  // A list form's values: what was typed or chosen, else what it shows.
+    var out = {};
+    (form ? form.querySelectorAll("[data-sfield]") : []).forEach(function (line) {
+      var id = line.dataset.sfid, v;
+      if (Object.prototype.hasOwnProperty.call(sui.drafts, id)) v = sui.drafts[id];
+      else {
+        var x = line.querySelector("input"), t = line.querySelector(".tg"), on = line.querySelector(".s-seg .on");
+        if (x) v = x.type === "range" ? Number(x.value) : x.value;
+        else if (t) v = t.classList.contains("on");
+        else if (on) v = JSON.parse(on.dataset.value);
+        else return;
+      }
+      out[line.dataset.sfield] = v;
+    });
+    return out;
+  }
+  function dropForm() {
+    if (!sui.form) return;
+    var pre = "f:" + sui.form.setting + ":";
+    Object.keys(sui.drafts).forEach(function (k) { if (k.indexOf(pre) === 0) delete sui.drafts[k]; });
+    sui.form = null;
+  }
   // A menu's slider (a dock's Opacity): the value shows as it moves; on release the page says the value, with where
   // the mouse button came up, so the host can match the owner's real press (bound to the mouse-down) and release.
   var up = null;
@@ -157,8 +269,11 @@
   }
   function sliderOf(e) { return e.target.matches("input[type=range]") ? e.target.closest("[data-entry]") : null; }
   hud.addEventListener("input", function (e) {
-    var r = e.target, out = sliderOf(e) && r.parentNode.querySelector("output");
-    if (out) out.textContent = Math.round(Number(r.value) * Number(r.dataset.scale || 1) * 100) / 100 + (r.dataset.unit || "");
+    var r = e.target, d = r.dataset || {}, range = !!(r.matches && r.matches("input[type=range]"));
+    var out = range && (sliderOf(e) || d.sslider || d.fid) && r.parentNode.querySelector("output");
+    if (out) out.textContent = Math.round(Number(r.value) * Number(d.scale || 1) * 100) / 100 + (d.unit || "");
+    if (d.find) { sui.q = r.value; sui.sure = null; redraw(); return; }  // Find narrows the rows as it is typed.
+    if (d.fid && !d.sslider) sui.drafts[d.fid] = range ? Number(r.value) : r.value;
   });
   hud.addEventListener("change", function (e) {
     var slider = sliderOf(e);
@@ -167,6 +282,14 @@
                          release(e)));
       return;
     }
+    var d = e.target.dataset || {};
+    if (d.sslider) {  // A settings slider, on release, with where the mouse button came up (as a menu's slider).
+      var msg = {type: "setting", node: nodeOf(e), setting: d.setting, op: "set", value: Number(e.target.value)};
+      if (d.field !== undefined) msg.field = d.field;
+      post(Object.assign(msg, release(e)));
+      return;
+    }
+    if (e.target.closest(".swin")) return;  // Its text is saved by its check icon, never by leaving the field.
     var id = nodeOf(e);
     if (id && e.target.matches("input, textarea")) {
       post({type: "change", node: id, value: e.target.type === "number" ? Number(e.target.value) : e.target.value});
@@ -176,28 +299,31 @@
     // A text field's keys, as Synapse_Overlay's panel.html hookField: Escape puts back the value it had when it took
     // focus, and Tab, or Enter outside a multi-line box, mean done; each blurs it, so the host gives focus back.
     if (e.target.matches && e.target.matches(FIELD)) {
-      if (e.key === "Escape") { e.target.value = before; e.preventDefault(); e.target.blur(); return; }
+      if (e.key === "Escape") {
+        e.target.value = before; e.preventDefault(); e.target.blur();
+        var d = e.target.dataset || {};
+        if (d.find) { sui.q = before; redraw(); } else if (d.fid) { delete sui.drafts[d.fid]; }
+        return;
+      }
       if (e.key === "Tab" || (e.key === "Enter" && e.target.tagName !== "TEXTAREA")) { e.preventDefault(); e.target.blur(); return; }
     }
-    if (e.key === "Escape" && local.menu) {
-      if (local.pick) local.pick = null; else { local.menu = null; local.confirm = null; }
-      redraw();
-    }
+    if (e.key === "Escape" && local.menu) { if (local.pick) { local.pick = null; redraw(); } else closeMenu(); }
   });
 
-  // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode.
+  // For the window host: a mouse-down brings the window forward; the title bar and the grip drag it in edit mode, or
+  // any time for a dock whose frame.moves_any_time says so (the settings window, as Synapse_Overlay's).
   document.addEventListener("pointerdown", function (e) {
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
-    // A panel that moves any time (Synapse_Overlay's menu panels) drags by its title bar and grip out of edit mode too.
-    var root = model && model.nodes[model.root], any = !!(root && (root.settings.frame || {}).move_any_time);
+    var root = model && model.nodes[model.root], any = !!(root && ((root.settings || {}).frame || {}).moves_any_time);
     if (e.button !== 0 || !model || !(model.view.edit || any)) return;
     if (e.target.closest(".grip")) { post(Object.assign({type: "drag", what: "resize"}, by)); return; }
-    if (e.target.closest(".tbar") && !e.target.closest("[data-control]")) post(Object.assign({type: "drag", what: "move"}, by));
+    if (e.target.closest(".tbar") && !e.target.closest("[data-control], input")) post(Object.assign({type: "drag", what: "move"}, by));
   }, true);
   // Text fields: the host makes the window able to take focus only while the pointer is over one, and decides
   // whether a page focus is real (its window must be the foreground).
   var FIELD = "input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea", hovered = null, before = "";
+  var typing = null, redrawing = false;  // The field typed in, kept across a draw (its focus moved by the page, not the owner).
   document.addEventListener("pointerover", function (e) {
     var f = e.target.closest(FIELD);
     if (f && f !== hovered) { hovered = f; post({type: "field", on: true}); }
@@ -206,9 +332,13 @@
     if (hovered && !(e.relatedTarget && hovered.contains(e.relatedTarget))) { hovered = null; post({type: "field", on: false}); }
   });
   document.addEventListener("focusin", function (e) {
-    if (e.target.matches(FIELD)) { before = e.target.value; post({type: "focus"}); }  // What Escape puts back.
+    if (!e.target.matches(FIELD) || redrawing) return;
+    typing = e.target; before = e.target.value; post({type: "focus"});  // What Escape puts back.
   });
-  document.addEventListener("focusout", function (e) { if (e.target.matches(FIELD)) post({type: "blur"}); });
+  document.addEventListener("focusout", function (e) {
+    if (!e.target.matches(FIELD) || redrawing) return;
+    typing = null; post({type: "blur"});
+  });
 
   window.synapseHud = {
     draw: function (m, n) {
@@ -217,9 +347,27 @@
       var o = m.view.open;
       if (o && o.n !== opened) { opened = o.n; if (m.menus[o.node]) { local.menu = o.node; local.tooltip = null; } }
       // A press on another window (Notepad, the desktop) closes the open menu, as a click outside any menu does.
-      if (m.view.close && m.view.close !== closed) { closed = m.view.close; if (!(o && o.n > closed)) local.menu = null; }
-      if (local.menu && !m.menus[local.menu]) local.menu = null;
+      if (m.view.close && m.view.close !== closed) { closed = m.view.close; if (!(o && o.n > closed)) closeMenu(); }
+      if (local.menu && !m.menus[local.menu]) { local.menu = null; local.menuMotion = null; }
+      // The settings window opened afresh: its open motion plays once (Synapse_Overlay panel.html motion), and any
+      // question asked once is dropped.
+      if (m.view.shown_n !== undefined && m.view.shown_n !== shown) {
+        shown = m.view.shown_n; sui.sure = null; clearTimeout(motionTimer);
+        var ms = SynapseDraw.motionMs((m.look || {}).motion_panels, m.look);
+        local.motion = ms ? "enter" : null;
+        if (ms) motionTimer = setTimeout(function () { local.motion = null; }, ms);
+      }
+      // An agent's settings_open: that group shown, once; the owner picks another as usual (cog.open_at, focus).
+      var g = m.view.focus;
+      if (g && g.n !== focused) { focused = g.n; sui.group = g.group; sui.open[g.group] = true; sui.q = ""; }
       redraw(); return true;
+    },
+    // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
+    leave: function (ms) {
+      clearTimeout(motionTimer);
+      local.motion = "leave"; redraw();
+      motionTimer = setTimeout(function () { local.motion = null; }, ms + 50);
+      return true;
     }
   };
   post({type: "ready"});  // Directly, never from an animation frame: a hidden page gets none.

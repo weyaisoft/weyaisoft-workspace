@@ -1,0 +1,18 @@
+{
+  "id": "icon.keyboard",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Keyboard",
+  "description": "Keyboard icon: Synapse_Overlay's keyboard line drawing (panel.html ICONS), 24 units.",
+  "order": 60,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

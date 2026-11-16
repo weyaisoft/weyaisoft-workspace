@@ -1,0 +1,18 @@
+{
+  "id": "icon.motion",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Motion",
+  "description": "Motion icon: Synapse_Overlay's motion line drawing (panel.html ICONS), 24 units.",
+  "order": 61,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 12h4l3-7 4 14 3-7h4'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

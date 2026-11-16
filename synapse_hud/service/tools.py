@@ -43,6 +43,7 @@ from synapse_hud.core.capabilities import CapabilityError
 from synapse_hud.core.kinds import rule
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
 from synapse_hud.core.renders import NotOwner, Renders
+from synapse_hud.core.settings import Registry as SettingsRegistry
 from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
 from synapse_hud.core.tree import Tree
 
@@ -90,7 +91,7 @@ class Tools:
                              "matrix.read": self.matrix, "ask.answer": self.ask_answer,
                              "render.make": self.render_make, "render.save": self.render_save,
                              "render.label": self.render_label, "render.comment": self.render_comment,
-                             "view.hide": self.hide}
+                             "view.hide": self.hide, "view.settings_open": self.settings_open}
 
     # Records.
 
@@ -407,6 +408,22 @@ class Tools:
         if run["state"] == "failed":
             raise Refused(400, "run_failed", run.get("error", "the run failed"))
         return {"answer": "allow", "run": run}
+
+    def settings_open(self, call):
+        """Open the settings window with a group shown (Synapse_Overlay's settings_open and cog.open_at): checked as
+        opening that window; nothing is stored and no value changes."""
+        group = call.args["group"]
+        if group not in {g["id"].removeprefix("settings.") for g in SettingsRegistry(self.store).groups()}:
+            raise Refused(404, "not_found", f"no settings group {group[:40]}")
+        views = self.store.nodes("settings_view")
+        if not views:
+            raise Refused(404, "not_found", "there is no settings window")
+        dock = views[0]["parent_id"]
+        asked = self.permit(call, [dock], [call.permission, "action:open"])
+        if asked:
+            return asked
+        self.behaviours.view.open(dock, beside=dock, focus=f"settings.{group}")
+        return {"answer": "allow", "node": dock, "done": "open"}
 
     def owner(self, caller):
         if caller == OWNER or caller.startswith(("agent:", "provider:")):

@@ -2,16 +2,16 @@
   "id": "hud.control.settings.press",
   "parent_id": "hud.control.settings",
   "kind": "behaviour",
-  "label": "Settings (not built yet)",
-  "description": "Says that Settings is not built yet.",
+  "label": "Open or close Settings",
+  "description": "Opens the settings window, or closes it when it is open.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "Settings",
-      "message": "Settings is not built yet."
+      "target": "hud.settings",
+      "mode": "toggle"
     }
   },
   "settings": {},

@@ -1,0 +1,36 @@
+{
+  "id": "hud.settings.view",
+  "parent_id": "hud.settings",
+  "kind": "settings_view",
+  "label": "Settings",
+  "description": "Every settings group, drawn from the settings registry.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "registry": "store.settings",
+    "words": {
+      "find": "Find a setting",
+      "foot": "Changes save as you click",
+      "groups": "Settings groups",
+      "none": "None yet",
+      "set": "Set",
+      "not_set": "Not set",
+      "secret": "Type it to set it",
+      "refused": "Not saved: {reason}",
+      "bad": "Settings entry not valid: {reasons}",
+      "sure": "{name}? Click again to confirm",
+      "add": "Add to {label}",
+      "edit": "Edit {row}",
+      "remove": "Remove {row}",
+      "save": "Save {label}",
+      "cancel": "Cancel",
+      "clear": "Clear {label}",
+      "find_trail": "Find: {q}",
+      "settings": "Settings",
+      "nothing": "Nothing matches"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

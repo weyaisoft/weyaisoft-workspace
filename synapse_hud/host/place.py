@@ -6,6 +6,11 @@ window code: rects are [x, y, width, height] in device pixels, sizes from the pa
 - The dock: put at the anchor inside the area, plus the offsets (page pixels). 'full' fills the area.
 - Its size: what the page drew (fit), or for a resizable dock the size the owner gave it (sizing.size), within the
   frame's minimum and maximum.
+- The layout grid: a dock with placement.grid sits on the grid the grid setting gives (on_grid), as Synapse_Overlay's
+  layout places the control dock and the bell.
+- Edit mode: a dock of buttons keeps its row where it was and its title bar goes above it (with_bar).
+- A move: the dock follows the cursor within the screen under it (monitor_at); let go, it is kept from the edge whose
+  outer part of the work area holds its centre, else from the middle (dropped).
 - The page: told the work area and where the dock sits in it (frame), so it opens a menu or tooltip where there is
   room; the window is then the box the page reports (from_page), inside the work area. The dock never moves for it.
 """
@@ -63,20 +68,65 @@ def size(settings, drawn, scale, bar=False):
     return [max(1, round(w * scale)), max(1, round(h * scale))]
 
 
-def dock_rect(placement, where, dock_size, scale=1.0, beside=None):
-    """The dock's rect at its anchor in the area `where`, plus its offsets (page pixels, so times the scale). With
-    placement.beside and that dock's rect (beside, device px), it sits next to that dock instead: on its far side from
-    the anchor (right anchors to its left, left anchors to its right), lined up with its top, bottom or middle as the
-    anchor says, gap apart; the offsets then move it from there."""
+def monitor_at(x, y, monitors):
+    """The monitor under the point (device px), else the nearest one, as Windows' MonitorFromPoint with
+    MONITOR_DEFAULTTONEAREST (Synapse_Overlay host.py _work_area); None with no monitors."""
+    def away(m):
+        mx, my, mw, mh = m["rect"]
+        return max(mx - x, 0, x - (mx + mw - 1)) ** 2 + max(my - y, 0, y - (my + mh - 1)) ** 2
+    return min(monitors, key=away) if monitors else None
+
+
+def on_grid(placement, grid):
+    """A placement on the layout grid (placement.grid {at, row, span}) as an anchor and offsets, as Synapse_Overlay's
+    layout.region and hub.region_rect place a group part: a cell is grid.cell plus grid.frame wide, cells grid.gap
+    apart; the part's region starts grid.inset plus at (row) cells and gaps in from grid.corner and is span cells and the
+    gaps between them wide, one cell high. A dock sits in its region's corner (host.py fit keeps that corner), so it is
+    grid.corner with those insets as offsets (page px), plus its own offsets. Not on the grid (or no grid): as it is."""
     placement = placement or {}
+    slot = placement.get("grid")
+    if not slot or not grid:
+        return placement
+    step = grid["cell"] + grid["frame"] + grid["gap"]
+    dx, dy = grid["inset"] + slot.get("at", 0) * step, grid["inset"] + slot.get("row", 0) * step
+    corner = grid["corner"]
+    return {**{k: v for k, v in placement.items() if k != "grid"}, "anchor": corner,
+            "offset_x": placement.get("offset_x", 0) + (-dx if corner.endswith("right") else dx),
+            "offset_y": placement.get("offset_y", 0) + (-dy if corner.startswith("bottom") else dy)}
+
+
+def anchor_of(placement, grid=None):
+    """The anchor a dock is placed from: its own when it sits beside another, else the layout grid's (on_grid)."""
+    placement = placement or {}
+    return (placement if placement.get("beside") else on_grid(placement, grid)).get("anchor", "top_right")
+
+
+def dock_rect(placement, where, dock_size, scale=1.0, beside=None, grid=None, beside_anchor=None):
+    """The dock's rect at its anchor in the area `where`, plus its offsets (page pixels, so times the scale). With
+    placement.beside and that dock's rect (beside, device px), it sits next to that dock instead, gap apart, and the
+    offsets then move it from there. In a row (beside.direction row, the default): on that dock's far side from the
+    anchor (right anchors to its left, left anchors to its right), lined up with its top, bottom or middle as the anchor
+    says. In a column: below that dock, or above it when that dock's anchor (beside_anchor, anchor_of) is at the bottom
+    of the screen, lined up with its right edge, left edge or middle as that anchor says, as Synapse_Overlay places
+    Settings under the control dock (cog.py: below the dock, above it in a bottom corner; layouts/desk.json
+    settings-window in the cog group's corner, row 1). On the layout grid (placement.grid and the grid setting) its
+    anchor and offsets are the grid's (on_grid)."""
+    placement = placement or {}
+    if not (placement.get("beside") and beside):
+        placement = on_grid(placement, grid)
     ax, ay, aw, ah = where
     w, h = dock_size
     anchor = placement.get("anchor", "top_right")
     if placement.get("beside") and beside:
         bx, by, bw, bh = beside
         gap = round((placement["beside"].get("gap") or 0) * scale)
-        x = bx + bw + gap if "left" in anchor else bx - gap - w
-        y = by if "top" in anchor else by + bh - h if "bottom" in anchor else by + (bh - h) // 2
+        if placement["beside"].get("direction") == "column":
+            v, s = SIDES.get(beside_anchor or "top_right", ("top", "right"))
+            x = bx + bw - w if s == "right" else bx if s == "left" else bx + (bw - w) // 2
+            y = by - gap - h if v == "bottom" else by + bh + gap
+        else:
+            x = bx + bw + gap if "left" in anchor else bx - gap - w
+            y = by if "top" in anchor else by + bh - h if "bottom" in anchor else by + (bh - h) // 2
     elif anchor == "full":
         x, y, w, h = ax, ay, aw, ah
     else:
@@ -95,9 +145,10 @@ def inside(rect, bounds):
     return [min(max(x, bx), bx + bw - w), min(max(y, by), by + bh - h), w, h]
 
 
-def frame(dock, work, scale, sizing, size, least=None, most=None):
+def frame(dock, work, scale, sizing, size, least=None, side=None, most=None):
     """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
-    kept size of a resizable dock, and the least size it is drawn at (least: [w, h], limits' minimum), so a dock
+    kept size of a resizable dock, the side its row keeps while its edit-mode title bar makes it wider (side: 'left' or
+    'right', with_bar), and the least size it is drawn at (least: [w, h], limits' minimum), so a dock
     drawn smaller than its limits allow is drawn at them and sits where its placement put it; and the most (most:
     limits' maximum, when one is set), so a panel holding more than fits scrolls inside it (the Services panel's
     640 px). Where the dock sits is
@@ -111,6 +162,8 @@ def frame(dock, work, scale, sizing, size, least=None, most=None):
         out["min"] = {"width": least[0], "height": least[1]}
     if most and (most[0] < 20000 or most[1] < 20000):
         out["max"] = {"width": most[0], "height": most[1]}
+    if side:
+        out["side"] = side
     return out
 
 
@@ -145,23 +198,46 @@ SIDES = {"top_left": ("top", "left"), "top": ("top", "centre"), "top_right": ("t
 ANCHOR = {sides: anchor for anchor, sides in SIDES.items()}
 
 
-def dropped(placement, dock, dx, dy, where, work, scale=1.0):
-    """The placement after the owner dragged the dock (its rect before, device px) by dx, dy and let go: the offsets carry
-    the move (moved_offsets). On each axis where the dropped dock lies flush against one edge of the work area, the
-    anchor takes that edge and the offset is its distance from it, so the dock stays flush there when its size changes
-    (the edit-mode title bar comes and goes: a bottom-anchored dock let go at the top dropped by the bar's height).
-    A dock placed beside another, or filling its area, keeps its anchor."""
+def dropped(placement, dock, dx, dy, work, scale, parts):
+    """The placement after the owner dragged the dock (its own rect before, device px: its row, never its edit-mode title
+    bar) by dx, dy and let go, kept as Synapse_Overlay keeps a part's place (style.frame_region): the dock, put back
+    inside its own screen's work area (work) if it was let go past it, is kept on each axis from the edge whose outer
+    1/parts of the work area holds its centre (its gap to that edge), else from the middle (its centre's offset from
+    the work area's), so it stays there at another size or resolution. The anchor names those edges and the offsets
+    those gaps (page px); a dock on the layout grid or in a region leaves it, its place now its own. A dock placed
+    beside another in a row keeps its anchor and its offsets carry the move; one in a column (Settings under the control
+    dock) leaves that dock, its place now its own, as Synapse_Overlay keeps a moved panel's place; one filling its
+    area keeps its anchor."""
     out = moved_offsets(placement, dx, dy, scale)
     anchor = out.get("anchor", "top_right")
-    if out.get("beside") or anchor not in SIDES:
+    if (out.get("beside") or {}).get("direction") == "column":
+        out["beside"] = None
+    elif out.get("beside") or anchor not in SIDES:
         return out
-    x, y, w, h = dock[0] + dx, dock[1] + dy, dock[2], dock[3]
-    ax, ay, aw, ah = where
+    x, y, w, h = inside([dock[0] + dx, dock[1] + dy, dock[2], dock[3]], work)
     wx, wy, ww, wh = work
-    v, s = SIDES[anchor]
-    if (y <= wy) != (y + h >= wy + wh):
-        v, out["offset_y"] = ("top", round((y - ay) / scale)) if y <= wy else ("bottom", round((y + h - ay - ah) / scale))
-    if (x <= wx) != (x + w >= wx + ww):
-        s, out["offset_x"] = ("left", round((x - ax) / scale)) if x <= wx else ("right", round((x + w - ax - aw) / scale))
+
+    def axis(start, size, a0, length, names):
+        centre = start + size / 2
+        if centre < a0 + length / parts:
+            return names[0], round((start - a0) / scale)
+        if centre > a0 + length * (parts - 1) / parts:
+            return names[2], round((start + size - a0 - length) / scale)
+        return names[1], round((centre - (a0 + length / 2)) / scale)
+    s, out["offset_x"] = axis(x, w, wx, ww, ("left", "centre", "right"))
+    v, out["offset_y"] = axis(y, h, wy, wh, ("top", "middle", "bottom"))
     out["anchor"] = ANCHOR[(v, s)]
+    out["grid"] = out["region"] = None
     return out
+
+
+def with_bar(row, size, bar, work, anchor):
+    """A dock of buttons showing its edit-mode title bar, as Synapse_Overlay's host.py fit grows a dock's window for its
+    toolbar: its row stays where it is (row, device px) and the bar (bar device px high) goes above it; with no room for
+    the bar above it in the work area, the row moves down by it. Wider than its row for the bar (size: the dock's whole
+    size), it grows away from its anchored side, so a right-anchored row keeps its right edge."""
+    x, y, w, h = row
+    nw, nh = size
+    nx = x - (nw - w) if anchor in ("top_right", "right", "bottom_right") else x
+    ny = y if y - bar < work[1] else y - bar
+    return inside([nx, ny, nw, nh], work)

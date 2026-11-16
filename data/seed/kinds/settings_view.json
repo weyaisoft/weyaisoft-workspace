@@ -1,0 +1,56 @@
+{
+  "id": "kind.settings_view",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "settings view",
+  "description": "The settings window's body (REQ-0031): drawn from the settings registry in store.settings, never from records of its own; its fields are only the words it says.",
+  "order": 42,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry",
+        "words"
+      ],
+      "properties": {
+        "registry": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "words": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": "settings"
+  },
+  "settings": {},
+  "permissions": []
+}

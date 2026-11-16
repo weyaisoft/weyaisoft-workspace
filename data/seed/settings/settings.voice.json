@@ -1,0 +1,17 @@
+{
+  "id": "settings.voice",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Voice",
+  "description": "The settings window's Voice group.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Voice",
+    "icon": "icon.voice",
+    "description": "Reads answers aloud on this PC and on the screen showing them."
+  },
+  "settings": {},
+  "permissions": []
+}

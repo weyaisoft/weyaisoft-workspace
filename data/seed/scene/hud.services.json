@@ -3,7 +3,7 @@
   "parent_id": null,
   "kind": "dock",
   "label": "Services",
-  "description": "The Services panel (Synapse_Overlay's Services menu): opened and shut by the Control dock's Services button or its x; each service with its state and Enable, Disable or Restart.",
+  "description": "The Services panel (Synapse_Overlay's Services menu): opened and shut by the Control dock's Services button or its x; each service with its state and Enable, Disable or Restart. It sits under the Control dock where the settings window does, stepped 4 x 32 px in from it as the overlay steps its menu panels (control.py STEP, Services 4th).",
   "order": 4,
   "owner": "synapse",
   "lifetime": null,
@@ -13,8 +13,13 @@
   "settings": {
     "placement": {
       "anchor": "top_right",
-      "offset_x": -144,
-      "offset_y": 196
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": -128,
+      "offset_y": 128
     },
     "orientation": "column",
     "item_style": "both",
@@ -30,7 +35,7 @@
     "frame": {
       "min_width": 200,
       "max_height": 640,
-      "move_any_time": true
+      "moves_any_time": true
     }
   },
   "permissions": [

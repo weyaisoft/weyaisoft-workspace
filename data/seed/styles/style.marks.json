@@ -39,7 +39,7 @@
       "mk-tag-radius": 0.4,
       "mk-tag-weight": 600,
       "mk-tag-text": {
-        "px": 11.5
+        "text": 11.5
       },
       "mk-tag-height": {
         "px": 18

@@ -73,6 +73,8 @@
     var frame = s.frame || {}, edit = !!ctx.view.edit;
     d.dataset.orientation = s.orientation || "row";
     if (frame.locked) d.classList.add("locked");
+    var moves = edit || !!frame.moves_any_time;  // The settings window moves and resizes any time (Synapse_Overlay).
+    if (!moves) d.classList.add("fixed");  // Out of edit mode a title bar shown always does not move the dock.
     d.setAttribute("aria-label", String(o.aria_label || "{label}").split("{label}").join(n.fields.title || n.label));
     if (typeof frame.opacity === "number") d.style.setProperty("--d-frame", String(frame.opacity));
     look(ctx, d, "dock", edit ? "edit" : "normal");
@@ -80,12 +82,14 @@
     var layer = kids.length > 0 && kids.every(function (k) { return (o.layer_kinds || []).indexOf(k.kind) >= 0; });
     if (layer) d.classList.add("layer");
     var bar = s.title_bar === "always" || (s.title_bar === "edit_mode" && edit);
+    ctx.dock = d; ctx.tbar = null;
     if (bar) {
       var tb = el("div", "tbar");
+      ctx.tbar = tb;
       tb.appendChild(el("span", "ttl", n.fields.title || n.label));
       var grp = el("span", "grp");
       (o.title_bar || []).forEach(function (c) {
-        if (c.when && !at(s, c.when)) return;  // Shown only while the dock's setting says so (the control dock's x).
+        if (c.when && !whenHolds(s, c.when)) return;  // Shown only while the dock's setting says so (the control dock's x).
         var on = c.setting ? !!at(s, c.setting) : false;
         var label = (on && c.label_on ? c.label_on : c.label).split("{label}").join(n.label);
         var b = el("button", "ib"); b.type = "button"; b.title = label; b.setAttribute("aria-label", label);
@@ -94,6 +98,15 @@
         grp.appendChild(b);
       });
       tb.appendChild(grp); d.appendChild(tb);
+      // A dock of buttons: the bar sits above its row, which keeps its own size and side (Synapse_Overlay's toolbar).
+      if (!(s.sizing || {}).resizable) d.classList.add("tool");
+    }
+    // span grid cells wide (sizing.span; Synapse_Overlay's control dock is its region's width, layout.py region), its
+    // keys spread evenly across it (panel.html .bare .dock justify-content:space-between).
+    var span = (s.sizing || {}).span, g = s.grid;
+    if (span && g && !layer) {
+      d.style.setProperty("width", span * (g.cell + g.frame) + (span - 1) * g.gap + "px");
+      d.classList.add("spread");
     }
     var row = el("div", "row");
     kids.forEach(function (k) { row.appendChild(node(ctx, k.id)); });
@@ -102,11 +115,18 @@
       row.style.width = size.width + "px"; row.style.height = size.height + "px";
     }
     d.appendChild(row);
-    if ((edit || frame.move_any_time) && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
+    if (moves && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
     return d;
   }
   function at(obj, dotted) {
     return dotted.split(".").reduce(function (h, p) { return h && typeof h === "object" ? h[p] : undefined; }, obj);
+  }
+  // A title bar control's when: a setting that must be true, "setting=value", or a list of those (any holds).
+  function whenHolds(s, when) {
+    return [].concat(when).some(function (w) {
+      var eq = String(w).split("=");
+      return eq.length > 1 ? String(at(s, eq[0])) === eq[1] : !!at(s, eq[0]);
+    });
   }
   // How far a marks layer's marks reach, with room for their labels (the marks style's options.extent).
   function extent(marks, o) {
@@ -458,6 +478,7 @@
     }
     box.style.setProperty("left", left + "px");
     box.style.setProperty("top", (up ? dk.top - c.top - h - gap : below) + "px");
+    if (up) box.dataset.up = "1";  // Above its dock: it comes up from it (the menus' motion, direction auto).
   }
   // The theme effects style.theme switches on (border style, corner, scanlines, grid, gradient header) as data-t-*
   // attributes on the frame; the ones a previous draw set are cleared first.
@@ -490,9 +511,276 @@
     frame.insertBefore(s, frame.firstChild);
   }
 
+  // ---- the settings window (REQ-0031), drawn from the registry the model carries (model.settings), as Synapse_Overlay's
+  // panel.html draws its Settings: in a window at least wide_min wide, the groups down its side and the chosen one
+  // beside them under its name and description (buildSw, swDraw); narrower, one column of folding cards (groupBlock).
+  // Find, the chosen group, open cards and list forms, typed text and a first click that asks are the page's own state
+  // (view.settings_ui); every change is a click the page reports (data-sop), never one it makes itself.
+
+  function words(n, key, map) {
+    var t = String((n.fields.words || {})[key] || key);
+    Object.keys(map || {}).forEach(function (k) { t = t.split("{" + k + "}").join(String(map[k])); });
+    return t;
+  }
+  function sayRow(r) {  // A row's value in words (cog.py _say).
+    if (r.kind === "toggle") return r.value ? "on" : "off";
+    if (r.kind === "secret") return r.set ? "set" : "not set";
+    if (r.kind === "list") return r.rows.length + (r.rows.length === 1 ? " row" : " rows");
+    if (r.kind === "slider") return String(r.value) + (r.unit ? (r.unit === "%" ? "%" : " " + r.unit) : "");
+    if (r.kind === "choice") { var o = (r.options || []).filter(function (x) { return x.id === r.value; })[0]; return o ? o.label : "none"; }
+    return r.value || "none";
+  }
+  function ib(ctx, iconId, name, data) {  // An icon button named by its tooltip (Synapse_Overlay: no text links).
+    var b = el("button", "ib s-ib"), ui = ctx.view.settings_ui || {}, o = style(ctx, "settings_view").options;
+    b.type = "button"; b.title = name; b.setAttribute("aria-label", name);
+    Object.keys(data || {}).forEach(function (k) { b.dataset[k] = data[k]; });
+    if (data && data.sure && ui.sure === data.sure) {  // Asked once on itself: a second click does it.
+      b.classList.add("sure"); b.title = words(ctx.settingsNode, "sure", {name: name}); b.setAttribute("aria-label", b.title);
+    }
+    var i = icon(ctx, iconId) || icon(ctx, (o.icons || {}).fallback); if (i) b.appendChild(i);
+    return b;
+  }
+  function fid(r) { return "s:" + r.setting + (r.field ? "." + r.field : ""); }
+  function draft(ctx, id, value) {
+    var d = (ctx.view.settings_ui || {}).drafts || {};
+    return Object.prototype.hasOwnProperty.call(d, id) ? d[id] : value;
+  }
+  function op(b, r, opName, value) {
+    b.dataset.sop = opName; b.dataset.setting = r.setting;
+    if (r.field) b.dataset.field = r.field;
+    if (value !== undefined) b.dataset.value = JSON.stringify(value);
+    return b;
+  }
+  function switchEl(label, on) {
+    var t = el("button", "tg" + (on ? " on" : "")); t.type = "button";
+    t.setAttribute("role", "switch"); t.setAttribute("aria-checked", String(!!on)); t.setAttribute("aria-label", label);
+    return t;
+  }
+  function segEl(label, options, value, make) {
+    var seg = el("span", "opts s-seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", label);
+    options.forEach(function (x) {
+      var b = el("button", x.id === value ? "on" : "", x.label); b.type = "button";
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(x.id === value));
+      make(b, x.id); seg.appendChild(b);
+    });
+    return seg;
+  }
+  function rangeEl(ctx, r, label, value) {
+    var line = el("span", "rng s-rng"), rg = el("input"), out = el("output", null, sayRow(Object.assign({}, r, {value: value})));
+    rg.type = "range"; rg.min = r.min; rg.max = r.max; rg.step = r.step; rg.value = value;
+    rg.setAttribute("aria-label", label); rg.dataset.unit = !r.unit ? "" : r.unit === "%" ? "%" : " " + r.unit;  // As sayRow.
+    line.appendChild(rg); line.appendChild(out);
+    return {line: line, range: rg};
+  }
+  function settingRow(ctx, n, r) {  // panel.html settingRow: a label and its control, one line of help under it.
+    var box = el("div", "sr"), head = el("div", "srow"), o = style(ctx, "settings_view").options, ic = o.icons || {};
+    box.dataset.row = fid(r);
+    if (r.kind === "list") return listRow(ctx, n, r, box);
+    head.appendChild(el("span", "lbl", r.label));
+    box.appendChild(head);
+    if (r.kind === "toggle") {
+      head.appendChild(op(switchEl(r.label, r.value), r, "set", !r.value));
+    } else if (r.kind === "slider") {
+      var rg = rangeEl(ctx, r, r.label, r.value);
+      op(rg.range, r, "set"); rg.range.dataset.sslider = "1";
+      head.appendChild(rg.line);
+    } else if (r.kind === "choice") {
+      head.appendChild(segEl(r.label, r.options, r.value, function (b, id) { op(b, r, "set", id); }));
+    } else if (r.kind === "secret") {
+      head.appendChild(el("span", "val", words(n, r.set ? "set" : "not_set")));
+      if (r.set) head.appendChild(op(ib(ctx, ic.clear, words(n, "clear", {label: r.label}), {sure: "clear:" + r.setting}), r, "clear"));
+      var sf = el("input", "fld s-fld"); sf.type = "password"; sf.autocomplete = "off"; sf.maxLength = o.field_max || 2000;
+      sf.dataset.fid = fid(r); sf.value = draft(ctx, sf.dataset.fid, ""); sf.placeholder = words(n, "secret");
+      sf.setAttribute("aria-label", r.label);
+      var sl = el("div", "srow s-edit"); sl.appendChild(sf);
+      sl.appendChild(op(ib(ctx, ic.save, words(n, "save", {label: r.label}), {sread: sf.dataset.fid}), r, "secret"));
+      box.appendChild(sl);
+    } else {  // value: a text field, saved by its check icon (keys alone act as nobody on the HUD).
+      var f = el("input", "fld s-fld"); f.type = "text"; f.autocomplete = "off"; f.spellcheck = false;
+      f.maxLength = o.field_max || 2000; f.dataset.fid = fid(r); f.value = draft(ctx, f.dataset.fid, r.value);
+      if (r.placeholder) f.placeholder = r.placeholder;
+      f.setAttribute("aria-label", r.label);
+      var line = el("div", "srow s-edit"); line.appendChild(f);
+      line.appendChild(op(ib(ctx, ic.save, words(n, "save", {label: r.label}), {sread: f.dataset.fid}), r, "set"));
+      box.appendChild(line);
+    }
+    if (r.help) box.appendChild(el("div", "help", r.help));
+    return box;
+  }
+  function listRow(ctx, n, r, box) {  // panel.html listRow and listForm: its rows, each with edit and remove, and add.
+    var ui = ctx.view.settings_ui || {}, ic = style(ctx, "settings_view").options.icons || {};
+    box.appendChild(el("div", "lbl", r.label));
+    r.rows.forEach(function (row, i) {
+      var line = el("div", "lr"), tx = el("span", "tx", row.label);
+      line.appendChild(tx);
+      if (row.text) line.appendChild(el("span", "val", row.text));
+      line.appendChild(ib(ctx, ic.edit, words(n, "edit", {row: row.label}), {sform: r.setting, srow: String(i)}));
+      var rm = ib(ctx, ic.remove, words(n, "remove", {row: row.label}), {sure: "remove:" + r.setting + ":" + i});
+      op(rm, r, "remove"); rm.dataset.srow = String(i); rm.dataset.slabel = row.label;
+      line.appendChild(rm);
+      box.appendChild(line);
+      if (ui.form && ui.form.setting === r.setting && ui.form.row === i) box.appendChild(listForm(ctx, n, r, i));
+    });
+    if (!r.rows.length) box.appendChild(el("div", "help", words(n, "none")));
+    if (ui.form && ui.form.setting === r.setting && ui.form.row === null) box.appendChild(listForm(ctx, n, r, null));
+    box.appendChild(ib(ctx, ic.add, words(n, "add", {label: r.label}), {sform: r.setting, srow: ""}));
+    if (r.help) box.appendChild(el("div", "help", r.help));
+    return box;
+  }
+  function listForm(ctx, n, r, i) {  // A new row's or row i's fields; Save sends them all, Cancel shuts it.
+    var form = el("div", "lf"), row = i === null ? null : r.rows[i], ic = style(ctx, "settings_view").options.icons || {};
+    var fields = row ? row.fields : r.fields;
+    fields.forEach(function (f) {
+      var id = "f:" + r.setting + ":" + (i === null ? "new" : i) + ":" + f.name, v = draft(ctx, id, f.value);
+      var line = el("div", "srow"); line.appendChild(el("span", "lbl", f.label));
+      if (f.kind === "toggle") {
+        var t = switchEl(f.label, !!v); t.dataset.sdraft = id; t.dataset.value = JSON.stringify(!v); line.appendChild(t);
+      } else if (f.kind === "choice") {
+        line.appendChild(segEl(f.label, f.options, v, function (b, oid) { b.dataset.sdraft = id; b.dataset.value = JSON.stringify(oid); }));
+      } else if (f.kind === "slider") {
+        var rg = rangeEl(ctx, f, f.label, v === null || v === undefined ? f.min : v); rg.range.dataset.fid = id; line.appendChild(rg.line);
+      } else {
+        var x = el("input", "fld s-fld"); x.type = "text"; x.dataset.fid = id; x.value = v === null || v === undefined ? "" : v;
+        x.setAttribute("aria-label", f.label); line.appendChild(x);
+      }
+      line.dataset.sfield = f.name; line.dataset.sfid = id;
+      form.appendChild(line);
+    });
+    var acts = el("div", "acts");
+    var save = ib(ctx, ic.save, words(n, "save", {label: r.label}), {sformsave: "1"});
+    op(save, r, i === null ? "add" : "edit");
+    if (i !== null) { save.dataset.srow = String(i); save.dataset.slabel = row.label; }
+    acts.appendChild(save);
+    acts.appendChild(ib(ctx, ic.cancel, words(n, "cancel"), {scancel: "1"}));
+    form.appendChild(acts);
+    return form;
+  }
+  function groupRows(ctx, n, g) {  // A group's rows; help several rows share is said once at its foot (panel.html:2949).
+    var seen = {}, shared = [], out = [];
+    g.rows.forEach(function (r) { if (r.help) (seen[r.help] = seen[r.help] || []).push(r.label); });
+    Object.keys(seen).forEach(function (t) { if (seen[t].length > 1) shared.push(t); });
+    g.rows.forEach(function (r) {
+      var row = settingRow(ctx, n, Object.assign({}, r, {help: shared.indexOf(r.help) >= 0 ? undefined : r.help}));
+      row.dataset.text = (g.label + " " + r.label + " " + (r.help || "")).toLowerCase();
+      out.push(row);
+    });
+    if (g.reset) {  // Back to the defaults, asked once (the overlay's hotkeys foot, panel.html:2971-2981).
+      var foot = el("div", "sr"), line = el("div", "srow"), ic = style(ctx, "settings_view").options.icons || {};
+      line.appendChild(el("span", "lbl", g.reset.label));
+      var b = ib(ctx, ic.reset, g.reset.tip, {sure: "reset:" + g.id});
+      b.dataset.sop = "reset"; b.dataset.setting = g.id;
+      line.appendChild(b); foot.appendChild(line);
+      foot.dataset.text = (g.label + " " + g.reset.label).toLowerCase();
+      out.push(foot);
+    }
+    shared.forEach(function (t) {
+      var note = el("div", "sg-note", seen[t].length === g.rows.length ? t : t + " (" + seen[t].join(", ") + ")");
+      note.dataset.text = (g.label + " " + t).toLowerCase();
+      out.push(note);
+    });
+    return out;
+  }
+  function settings(ctx, n) {
+    var page = ctx.model.settings || {groups: [], warnings: []}, ui = ctx.view.settings_ui || {};
+    var o = style(ctx, "settings_view").options, win = o.window || {}, fr = ctx.view.frame;
+    ctx.settingsNode = n;
+    // As wide and high as its window (style options.window, Synapse_Overlay layouts/desk.json settings-window), inside
+    // the screen's work area once the host has said where it is.
+    var w = win.width || 1100, h = win.height || 800, inset = win.inset || 0;
+    if (fr && fr.width) w = Math.min(w, Math.max(320, fr.width - 2 * inset));
+    if (fr && fr.height) h = Math.min(h, Math.max(240, fr.height - (fr.y || 0) - inset));
+    if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }  // The size the owner gave it by its corner, kept.
+    if (ctx.dock) { ctx.dock.classList.add("swin-dock"); ctx.dock.style.setProperty("width", w + "px"); ctx.dock.style.setProperty("height", h + "px"); }
+    var groups = page.groups, q = String(ui.q || "").trim().toLowerCase();
+    var wide = w >= (win.wide_min || 720) && groups.length > 1;
+    var chosen = groups.filter(function (g) { return g.id === ui.group; })[0] || groups[0];
+    var root = el("div", "swin" + (wide ? " wide" : " narrow") + (q ? " finding" : ""));
+    var find = el("input", "fld sfind"); find.type = "text"; find.autocomplete = "off"; find.spellcheck = false;
+    find.maxLength = o.find_max || 120; find.placeholder = words(n, "find"); find.setAttribute("aria-label", words(n, "find"));
+    find.dataset.fid = "find"; find.dataset.find = "1"; find.value = ui.q || "";
+    if (ctx.tbar) {  // In the bar, as the mocks have it, with the trail after the title (panel.html:3015-3019, 3081-3088).
+      var crumbs = el("span", "crumbs"), grp = ctx.tbar.querySelector(".grp");
+      var trail = q ? [words(n, "find_trail", {q: ui.q.trim()})] : wide && chosen ? [chosen.label] : [];
+      trail.forEach(function (t) { crumbs.appendChild(el("span", "sep", "›")); crumbs.appendChild(el("span", "crumb", t)); });
+      ctx.tbar.insertBefore(crumbs, grp); ctx.tbar.insertBefore(find, grp);
+    }
+    var warns = el("div", "s-warns");
+    (page.warnings || []).forEach(function (x) {
+      warns.appendChild(el("div", "s-warn", x.kind === "refused" ? words(n, "refused", {reason: x.reason}) : words(n, "bad", {reasons: x.reasons})));
+    });
+    var main = el("div", "sw-main"), shownAny = false;
+    if (!ctx.tbar) main.appendChild(find);
+    main.appendChild(warns);
+    if (wide && chosen && !q) {
+      var hd = el("div", "sw-head"); hd.appendChild(el("div", "sw-ht", chosen.label));
+      if (chosen.description) hd.appendChild(el("div", "sw-hd", chosen.description));
+      main.appendChild(hd);
+    }
+    groups.forEach(function (g) {
+      var sec = el("section", "sg"), rows = groupRows(ctx, n, g), any = false;
+      sec.dataset.group = g.id;
+      rows.forEach(function (r) { var hit = !q || r.dataset.text.indexOf(q) >= 0; r.hidden = !hit; any = any || hit; });
+      var open = q ? any : wide ? g === chosen : !!(ui.open || {})[g.id];
+      if (!wide || q) {  // A card's head: its name and status chip (narrow), or its name over its matches (finding).
+        var hdr = el(wide ? "div" : "button", "sg-h");
+        if (!wide) { hdr.type = "button"; hdr.dataset.sfold = g.id; hdr.setAttribute("aria-expanded", String(open)); hdr.title = g.summary; }
+        var ti = icon(ctx, g.icon); if (ti && !wide) { var tsp = el("span", "ic"); tsp.appendChild(ti); hdr.appendChild(tsp); }
+        hdr.appendChild(el("span", "t", g.label));
+        if (!wide && g.status) hdr.appendChild(el("span", "sg-chip", g.status));
+        sec.appendChild(hdr);
+      }
+      var body = el("div", "sg-b"); rows.forEach(function (r) { body.appendChild(r); });
+      body.hidden = !open; sec.appendChild(body);
+      sec.hidden = wide ? !open : (q && !any);
+      if (!sec.hidden) shownAny = true;
+      main.appendChild(sec);
+    });
+    if (q && !shownAny) main.appendChild(el("div", "help", words(n, "nothing")));
+    if (wide) {
+      var nav = el("nav", "sw-nav"), list = el("div", "sw-list");
+      nav.setAttribute("aria-label", words(n, "groups"));
+      groups.forEach(function (g) {
+        var b = el("button", "sw-g"); b.type = "button"; b.dataset.sgroup = g.id;
+        b.setAttribute("aria-current", String(g === chosen && !q)); if (g.status) b.title = g.status;
+        var sp = el("span", "ic"), gi = icon(ctx, g.icon); if (gi) sp.appendChild(gi);
+        b.appendChild(sp); b.appendChild(el("span", "t", g.label)); list.appendChild(b);
+      });
+      nav.appendChild(list); nav.appendChild(el("div", "sw-foot", words(n, "foot")));
+      root.appendChild(nav);
+    }
+    root.appendChild(main);
+    return root;
+  }
+
+  // Menu and window motion from the look settings (Synapse_Overlay panel.html:997-1031): each as --menu-* and
+  // --panel-* (duration, easing, from-transform, clip, origin) on the frame; reduced motion is a quick fade.
+  var EASE = {smooth: "cubic-bezier(.2,.8,.2,1)", spring: "cubic-bezier(.34,1.56,.64,1)", gentle: "cubic-bezier(.45,0,.55,1)", linear: "linear"};
+  var CLIP = {down: "inset(0 0 100% 0)", up: "inset(100% 0 0 0)", left: "inset(0 0 0 100%)", right: "inset(0 100% 0 0)"};
+  var SHIFT = {down: [0, -1], up: [0, 1], left: [1, 0], right: [-1, 0]};
+  var ORIGIN = {down: "top", up: "bottom", left: "right", right: "left"};
+  function reduced(look) {
+    return look.motion_reduce === "always" || (look.motion_reduce === "follow_windows" && !!window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function motionVars(target, m, look, auto, prefix) {
+    if (!m) return 0;
+    var type = m.type, ms = m.duration_ms, fade = false;
+    if (type === "none") ms = 0;
+    else if (reduced(look)) { type = "fade"; ms = Math.min(ms, 100); fade = true; }
+    var d = m.direction === "auto" ? auto : m.direction, s = SHIFT[d] || [0, 0];
+    target.style.setProperty(prefix + "-dur", ms + "ms");
+    target.style.setProperty(prefix + "-ease", EASE[m.easing] || "linear");
+    target.style.setProperty(prefix + "-from", type === "glide" ? "translate(" + s[0] * 8 + "px," + s[1] * 8 + "px)" : type === "scale" ? "scale(.92)" : "none");
+    target.style.setProperty(prefix + "-clip", type === "slide" ? CLIP[d] : "inset(0)");
+    target.style.setProperty(prefix + "-origin", ORIGIN[d] || "top");
+    target.classList.toggle("reduce-" + prefix.slice(2), fade);
+    return ms;
+  }
+
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
-                mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot};
+                mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
+                settings: settings};
 
   function node(ctx, id) {
     var n = ctx.model.nodes[id], kind = ctx.model.kinds[n.kind], fn = kind && RENDER[kind.render];
@@ -509,9 +797,17 @@
     container.classList.add("hud-frame");
     container.classList.toggle("still", !!view.still);
     vars(container, model.vars);
+    // The layout grid's pitch (a cell, its frame and the gap; the root dock's grid setting), which a row's key gap
+    // reads (draw.css), so every dock's keys sit as far apart as the control dock's (Synapse_Overlay keysAsCog --kgap).
+    var grid = ((model.nodes[model.root] || {}).settings || {}).grid;
+    if (grid) container.style.setProperty("--g-pitch", grid.cell + grid.frame + grid.gap + "px");
     container.dataset.theme = model.theme.id;
     flags(container, model.theme.flags);
+    var look = model.look || {}, bottom = view.frame && view.frame.height && view.frame.y > view.frame.height / 2;
+    motionVars(container, look.motion_menus, look, bottom ? "up" : "down", "--menu");
+    motionVars(container, look.motion_panels, look, bottom ? "up" : "down", "--panel");
     var root = node(ctx, model.root);
+    if (view.motion === "enter" || view.motion === "leave") root.classList.add("p-" + view.motion);  // A window opening or closing.
     container.appendChild(root);
     var overlay = null, anchor = null, mode = null;
     if (view.menu) { overlay = menuBox(ctx, view.menu); mode = "menu"; }
@@ -520,6 +816,10 @@
       anchor = container.querySelector('[data-node="' + CSS.escape(view.menu || view.tooltip) + '"]') || root;
       container.appendChild(overlay);
       place(ctx, overlay, anchor, mode);
+      if (mode === "menu" && (view.menu_motion === "enter" || view.menu_motion === "leave")) {
+        overlay.classList.add("m-" + view.menu_motion);
+        if (overlay.dataset.up) motionVars(overlay, look.motion_menus, look, "up", "--menu");  // Auto: away from the dock.
+      }
     }
     if ((model.theme.flags || {}).grain === true) {
       if (!root.classList.contains("layer")) grain(ctx, root);
@@ -528,5 +828,11 @@
     return {root: root, overlay: overlay};
   }
 
-  window.SynapseDraw = {draw: draw, render: RENDER, warningOf: warningOf};
+  // How long a motion runs (ms): none is 0, reduced motion a fade of at most 100 ms.
+  function motionMs(m, look) {
+    if (!m || m.type === "none") return 0;
+    return reduced(look || {}) ? Math.min(m.duration_ms, 100) : m.duration_ms;
+  }
+
+  window.SynapseDraw = {draw: draw, render: RENDER, motionMs: motionMs, warningOf: warningOf};
 })();

@@ -47,7 +47,7 @@
       },
       "b-label-weight": 500,
       "b-label-size": {
-        "px": 12.5
+        "text": 12.5
       },
       "b-label-ink": {
         "token": "ink"
@@ -75,7 +75,7 @@
       },
       "b-badge-weight": 700,
       "b-badge-text": {
-        "px": 10
+        "text": 10
       },
       "b-ring-time": "1.4s",
       "b-ring-delay": "0.5s",
@@ -91,7 +91,7 @@
       },
       "b-tip-radius": 0.6,
       "b-tip-text": {
-        "px": 12
+        "text": 12
       },
       "b-tip-leading": 1.4,
       "b-tip-gap": {
@@ -100,6 +100,11 @@
       "b-tip-weight": 600,
       "b-tip-line-gap": {
         "px": 2
+      },
+      "b-tile-min": {
+        "px": {
+          "look": "tile_min_width"
+        }
       }
     },
     "looks": {

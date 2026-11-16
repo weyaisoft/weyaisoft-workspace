@@ -1,0 +1,3 @@
+{"record": {"id": "agent.alpha.dock", "parent_id": null, "kind": "dock", "label": "Alpha", "description": "VM proof only: a dock an agent shows.",
+  "fields": {"title": "Alpha"},
+  "settings": {"placement": {"anchor": "bottom_left", "offset_x": 620, "offset_y": -130}, "orientation": "row"}}}

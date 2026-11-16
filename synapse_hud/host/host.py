@@ -34,10 +34,10 @@ Permissions.approve or refuse with by='owner' and hands the outcome to Answers (
 once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
 monotonic number and is never shown as a clock time.
 
-A panel a button opens (a dock whose show.when is opened, as the Services panel) shows only while the view has it
-open: the button's open capability opens it and a second press shuts it, as does its title bar's x; that is live
-state, so a restart starts it shut. A dock whose frame.move_any_time is set moves and resizes without edit mode, as
-Synapse_Overlay's menu panels do. A service list (the Services panel) is drawn from the runner's lines (view values);
+A panel a button opens (a dock whose show.when is opened: the settings window, the Services panel) shows only while
+the view has it open: the button's open capability opens it and, with mode toggle, a second press shuts it, as does
+its title bar's x; that is live state, so a restart starts it shut. A dock whose frame.moves_any_time is set moves
+and resizes without edit mode, as Synapse_Overlay's settings and menu panels do. A service list (the Services panel) is drawn from the runner's lines (view values);
 a click on one of its controls names the line it was drawn on and the control, and runs only if that line still has
 that name and still offers that control; anything refused, then or after the owner's Approve, shows at the top of the
 list as the list's own refusal words until his next click there, so no refusal is lost.
@@ -61,6 +61,7 @@ from synapse_hud.core import drawing
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
 from synapse_hud.core.services_run import fill
+from synapse_hud.core.settings import Registry, SettingsError
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
 from synapse_hud.pages import HUD_PAGE
@@ -78,7 +79,8 @@ OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A press or release older than this when the page's message arrives was not the one that sent it.
 CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its click (posted at the same time) to be read.
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
-CLICKS = ("press", "choose", "control", "drag")  # Page messages that act as the owner on his own click.
+CLICKS = ("press", "choose", "control", "drag", "setting")  # Page messages that act as the owner on his own click.
+LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
 
 
 def _real(event, rect, now, at, scale):
@@ -174,13 +176,16 @@ class Window:
         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
         self.model = None  # The model last handed to the page.
         self.drawn = None  # The page's last drawn message.
-        self.dock = None  # The dock's rect at the last fit (device px).
+        self.dock = None  # The dock's rect at the last fit (device px), with its edit-mode title bar if it shows.
+        self.seen = None  # The dock's own place at the last fit: its rect without that title bar (place.with_bar).
         self.frame = None  # Where the page was told the dock sits on its monitor's work area (page px).
         self.ratio_off = None  # The page's device pixel ratio last logged as not the window's scale.
         self.form = self.controller = None  # pywebview's form and its WebView2 controller (pin_scale).
         self.pinned = None  # The scale the page was last set to draw at.
         self.scale_seen = None  # The window's scale at the host's last look at the display (Host.watch_display).
         self.blur_seq = 0  # Counts focus and blur messages: a blur decides only if nothing came after it.
+        self.shown_n = 0  # Counts the times it was opened (the page's open motion plays once for each).
+        self.leaving = None  # While its closing motion plays: when it ends (monotonic s).
         self.click_through = False
         self.hover = self.focused = self.over = False
         self.prev = 0  # The foreground window before a field took focus.
@@ -385,6 +390,9 @@ class Host:
         self.ask_drawn = {}  # ask id -> (when the page drew it as it is now on the surface, _ask_look of that)
         self.view = behaviours.view
         self.tree = Tree(store)
+        self.registry = Registry(store)
+        self.notices = {}  # dock id -> the settings window's last refused change, shown until the next change or open
+        self.refusals = 0
         self.log_line = log
         self.windows = {}  # dock id -> Window
         self.ask_window = None
@@ -585,17 +593,27 @@ class Host:
     # What is shown.
 
     def wanted(self):
+        keeps = self._overlay_off()
         out = []
         for dock in drawing.shown_docks(self.store):
             values = self.tree.settings(dock["id"])["values"]
             show = values.get("show") or {}
             if show.get("when") == "opened" and not self.view.is_open(dock["id"]):
-                continue  # A panel a button opens shows only while it is open.
+                continue  # The settings window: only while its button has it open (Synapse_Overlay cog.open).
+            if keeps is not None and dock["id"] not in keeps:
+                continue  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
             if not show.get("held_hidden") and self.view.shown(dock["id"]) \
                     and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above")), self._ids) \
                     and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    def _overlay_off(self):
+        """The docks that stay while the look setting overlay_on is off (its registry record's keeps), else None."""
+        if self.registry.look().get("overlay_on", True):
+            return None
+        record = self.registry.by_path("overlay_on")
+        return set((record or {}).get("fields", {}).get("keeps") or [])
 
     def _ids(self, node_id):
         try:
@@ -652,7 +670,27 @@ class Host:
             view["open"] = self.opens[window.node_id]
         if window.node_id in self.closes:
             view["close"] = self.closes[window.node_id]
+        if window.node_id in self.notices:
+            view["notice"] = self.notices[window.node_id]
+        if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
+            view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
+            focus = self.view.focus_of(window.node_id)
+            if focus:
+                view["focus"] = focus  # The group settings_open asked for, shown once (cog.open_at).
         return drawing.model(self.store, window.node_id, view)
+
+    def leave_ms(self):
+        """How long a window's closing motion runs: 70% of motion_panels' duration (a fade of at most 100 ms while
+        motion is reduced, none for type none), as Synapse_Overlay's panel.html motion() and its leave do."""
+        look = self.registry.look()
+        m = look.get("motion_panels") or {}
+        ms = m.get("duration_ms", 0)
+        reduce = look.get("motion_reduce")
+        if m.get("type") == "none":
+            ms = 0
+        elif reduce == "always" or (reduce == "follow_windows" and not win32.animations_on()):
+            ms = min(ms, 100)
+        return min(round(ms * 0.7), LEAVE_MAX_MS)
 
     def current_view(self):
         """Edit mode and the buttons' states now: each program button's program open or idle (scan_programs), and
@@ -734,17 +772,37 @@ class Host:
                 pass
             self.notices.pop(list_id, None)  # Its panel shut (or the list went): it starts with no refusal line.
         for dock_id, window in windows:
-            window.want = dock_id in wanted
+            was, window.want = window.want, dock_id in wanted
             window.set_click_through(self.wants_click_through(window))
             if window.want:
+                if not was:
+                    window.shown_n += 1
+                    window.leaving = None
+                    self.notices.pop(dock_id, None)  # Opened afresh: the last refusal is not said again (cog.py:545).
                 self.present(window, self.model_for(window))
             elif window.visible and window.hwnd:
+                if self._opened_dock(dock_id) and window.leaving is None:
+                    ms = self.leave_ms()
+                    if ms > 0:  # Its closing motion first, then put away (Synapse_Overlay host.py _leave).
+                        window.leaving = time.monotonic() + ms / 1000
+                        window.jobs.put(("js", f"window.synapseHud && window.synapseHud.leave({ms})"))
+                        threading.Timer(ms / 1000 + 0.02, self.dirty.set).start()
+                        continue
+                if window.leaving is not None and time.monotonic() < window.leaving:
+                    continue
+                window.leaving = None
                 win32.put_away(window.hwnd)
                 window.visible = False
         for dock_id in raises:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
                 self.raise_(window)  # An agent's raise (a show or open of the dock).
+
+    def _opened_dock(self, dock_id):
+        try:
+            return (self.settings(dock_id).get("show") or {}).get("when") == "opened"
+        except (NotFound, StoreError):
+            return False
 
     def _view_changed(self, view, raised):
         with self.lock:
@@ -797,11 +855,24 @@ class Host:
         work = place.work(placement, monitors)
         bar = place.bar_shows(settings, self.view.edit)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
-        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
-                                            beside=self._beside(placement)), work)
+        where, grid = place.area(placement, monitors), settings.get("grid")
+        beside, beside_anchor = self._beside(placement)
+        tall = drawn.get("bar")
+        if bar and not place.resizable(settings) and isinstance(tall, (int, float)) and 0 < tall < drawn["dock_height"]:
+            # A dock of buttons in edit mode: its row is placed as without the bar, and the bar goes above it.
+            high = min(size[1] - 1, round(tall * scale))
+            row = [min(size[0], max(1, round(drawn.get("row_width", drawn["dock_width"]) * scale))), size[1] - high]
+            own = place.inside(place.dock_rect(placement, where, row, scale, beside, grid, beside_anchor), work)
+            anchor = (placement if placement.get("beside") and beside else place.on_grid(placement, grid)).get(
+                "anchor", "top_right")
+            dock = place.with_bar(own, size, high, work, anchor)
+            side = "right" if anchor in ("top_right", "right", "bottom_right") else "left"
+        else:
+            own = dock = place.inside(place.dock_rect(placement, where, size, scale, beside, grid, beside_anchor), work)
+            side = None
         lims = place.limits(settings, bar)
-        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], lims[2:])
-        moved, window.dock = dock != window.dock, dock
+        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], side, lims[2:])
+        moved, window.dock, window.seen = own != window.seen, dock, own
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))
         if frame != window.frame:
@@ -829,10 +900,18 @@ class Host:
                 self.log(f"{window.node_id}: shown at {rect}; foreground 0x{win32.foreground():x}")  # keeps its place.
 
     def _beside(self, placement):
-        """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing); None
-        until it has been placed (its own anchor applies)."""
-        other = self.windows.get((placement.get("beside") or {}).get("dock"))
-        return other.dock if other is not None and other.dock else None
+        """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing), and the
+        anchor it is placed from (place.anchor_of: the side a dock in a column goes and the edge it lines up with);
+        None, None until it has been placed (its own anchor applies)."""
+        dock_id = (placement.get("beside") or {}).get("dock")
+        other = self.windows.get(dock_id)
+        if other is None or not other.seen:
+            return None, None
+        try:
+            values = self.settings(dock_id)
+        except (NotFound, StoreError):
+            return other.seen, None
+        return other.seen, place.anchor_of(values.get("placement"), values.get("grid"))
 
     def fit_beside(self, dock_id, seen=()):
         """Place again every shown dock that sits beside dock_id (it moved, grew, shrank or was shown)."""
@@ -907,6 +986,8 @@ class Host:
                     self.choose(window, message)
                 elif kind == "control":
                     self.control(window, message)
+                elif kind == "setting":
+                    self.setting(window, message)
                 elif message.get("what") in ("move", "resize"):
                     threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
         except Exception:  # noqa: BLE001 - logged; the page carries on.
@@ -1001,15 +1082,42 @@ class Host:
         if control == "lock":
             locked = (self.settings(window.node_id).get("frame") or {}).get("locked")
             self.set_setting(window.node_id, "frame.locked", not locked)
-        elif control == "close" and (self.settings(window.node_id).get("show") or {}).get("when") == "opened":
-            self.view.close(window.node_id)  # A panel a button opens: shut until it is opened again.
-            self.log(f"{window.node_id}: shut by its x")
+        elif control == "close" and self._opened_dock(window.node_id):
+            self.view.close(window.node_id)  # The settings window's x: shut until its button opens it (cog.dismiss).
+            self.log(f"{window.node_id}: closed by its x")
         elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
             try:
                 set_shown(self.store, self.view, window.node_id, "close")
                 self.log(f"{window.node_id}: closed by its x; Docks opens it again")
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
+
+    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields")
+
+    def setting(self, window, message):
+        """the owner's change in the settings window (only after by_owner found his real click): the setting must be one
+        the page drew there; the registry checks and stores it, and a refusal is said at the window's top until the
+        next change or opening, as Synapse_Overlay's cog.click does (cog.py:553-566)."""
+        node = self._own_node(window, message.get("node"))
+        drawn = ((window.model or {}).get("settings") or {}).get("settings") or []
+        target = message.get("setting")
+        if node is None or node["kind"] != "settings_view" or target not in drawn:
+            self.log(f"{window.node_id}: setting {str(target)[:60]!r} is not one this window drew")
+            return
+        change = {k: message[k] for k in self.SETTING_KEYS if k in message}
+        if change.get("op") == "set" and "field" in change and change["field"] is None:
+            change.pop("field")
+        try:
+            self.registry.apply(target, change)
+        except SettingsError as e:
+            self.refusals += 1  # Each refusal draws afresh, so a control moved to a refused value goes back.
+            self.notices[window.node_id] = {"text": f"{e}", "n": self.refusals}
+            self.log(f"{window.node_id}: {target} {change.get('op')}: refused: {e}")
+            self.dirty.set()
+            return
+        self.notices.pop(window.node_id, None)
+        self.log(f"{window.node_id}: {target} {change.get('op')}: saved")
+        self.dirty.set()
 
     def set_setting(self, node_id, dotted, value):
         """the owner's change to one setting on node_id (from his click), kept on that node."""
@@ -1027,20 +1135,26 @@ class Host:
                 continue
         raise StoreError(f"{node_id} kept changing; {dotted} not set")
 
-    # Edit mode: move and resize, written back to the dock's record.
+    # Edit mode (or any time for a dock whose frame.moves_any_time says so, the settings window as Synapse_Overlay's):
+    # move and resize, written back to the dock's record.
 
     def drag(self, window, what):
         settings = self.settings(window.node_id)
         frame = settings.get("frame") or {}
-        if window.ask or not (self.view.edit or frame.get("move_any_time")) or frame.get("locked") or not window.dock:
+        if window.ask or not (self.view.edit or frame.get("moves_any_time")) or frame.get("locked") or not window.dock:
             return
         if what == "resize" and not place.resizable(settings):
             return  # A dock of buttons is as big as its buttons, as in Synapse_Overlay.
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
+        own = row = list(getattr(window, "seen", None) or d0)  # Its own place: kept without its edit-mode title bar.
+        if own != d0:  # Its row as drawn (Synapse_Overlay kept()): under the bar, on the side it keeps; with no room for
+            right = (getattr(window, "frame", None) or {}).get("side") == "right"  # the bar above, the row sat lower.
+            row = [d0[0] + d0[2] - own[2] if right else d0[0], d0[1] + d0[3] - own[3], own[2], own[3]]
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
-        bounds = place.work(settings.get("placement") or {}, monitors)
+        work = place.work(settings.get("placement") or {}, monitors)
+        px, py = win32.cursor()  # Moved on by his own movement only; the screen under it bounds the move.
         dx = dy = 0
         nw, nh = d0[2], d0[3]
         lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
@@ -1051,8 +1165,9 @@ class Host:
             nonlocal dx, dy, nw, nh
             cx, cy = self.clicks.moved()
             cx, cy = round(cx - sx), round(cy - sy)
-            if what == "move":
-                nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], bounds)
+            if what == "move":  # Never past the edge of the screen it is dragged on (Synapse_Overlay host.py drag).
+                under = place.monitor_at(px + cx, py + cy, monitors)
+                nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], under["work"] if under else work)
                 dx, dy = nx - r0[0], ny - r0[1]
                 win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
             else:
@@ -1070,10 +1185,15 @@ class Host:
             window.dragging = False
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
-            own, placement = (node["settings"].get("placement") or {}), settings.get("placement") or {}
-            moved = place.dropped(placement, d0, dx, dy, place.area(placement, monitors), bounds, scale)
-            self.set_setting(window.node_id, "placement", {**own, **{k: moved[k] for k in
-                                                                    ("anchor", "offset_x", "offset_y") if k in moved}})
+            placement = settings.get("placement") or {}
+            # Moved from its own place by the drag plus the row's drawn shift, so a beside dock's offsets carry it too.
+            moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
+                                  settings["keep"]["edge_parts"])
+            mine = node["settings"].get("placement") or {}
+            # A dock in a column beside another (Settings under Control) leaves it: its place is now its own.
+            keys = ("anchor", "offset_x", "offset_y", "grid", "region") + \
+                (("beside",) if moved.get("beside") != placement.get("beside") else ())
+            self.set_setting(window.node_id, "placement", {**mine, **{k: moved[k] for k in keys if k in moved}})
             self.log(f"{window.node_id}: moved by {dx},{dy}; anchor {moved.get('anchor')}, "
                      f"offsets now {moved['offset_x']},{moved['offset_y']}")
         elif what == "resize" and (nw, nh) != (d0[2], d0[3]):

@@ -17,10 +17,7 @@
     "shows": "{dock}",
     "picks": {
       "kind": "dock",
-      "except": {
-        "setting": "show.when",
-        "is": "opened"
-      }
+      "unless": "show.when=opened"
     },
     "unlocked_only": true
   },

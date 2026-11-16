@@ -30,7 +30,8 @@ class Drawing(unittest.TestCase):
 
     def test_shipped_scene_draws_from_records(self):
         self.assertEqual([d["id"] for d in drawing.shown_docks(self.store)],
-                         ["hud.notifications", "hud.control", "hud.programs", "hud.services"])
+                         ["hud.notifications", "hud.control", "hud.programs", "hud.settings",
+                          "hud.services"])
         control = drawing.model(self.store, "hud.control")
         self.assertEqual(self.labels(control, "hud.control"), CONTROL)
         self.assertEqual(self.labels(drawing.model(self.store, "hud.notifications"), "hud.notifications"),
@@ -192,6 +193,32 @@ class Drawing(unittest.TestCase):
         self.assertEqual(m["vars"]["--b-label-ink"], "var(--t-ink)")
         css = (PAGES / "draw.css").read_text(encoding="utf-8")
         self.assertIn(".key .ic { font-size: calc(var(--d-key) * var(--d-icon-scale));", css)
+
+    def test_keys_are_spaced_as_the_overlays_from_the_grid_setting(self):
+        """key-spacing: Synapse_Overlay's control dock is its layout region's width (span 10 cells of cog-size plus
+        frame, gap apart: 512 page px) with its keys spread over it (.bare .dock justify-content:space-between), and
+        every other dock takes the control dock's key gap (keysAsCog --kgap). The HUD's keys sat d-gap (4 px) apart.
+        Control is sizing.span grid cells wide; a row's key gap is the grid pitch less the key (style.dock d-key)."""
+        from synapse_hud.pages import PAGES
+        m = drawing.model(self.store, "hud.control")
+        s = m["nodes"]["hud.control"]["settings"]
+        self.assertEqual(s["sizing"]["span"], 10)
+        g, span = s["grid"], s["sizing"]["span"]
+        self.assertEqual(span * (g["cell"] + g["frame"]) + (span - 1) * g["gap"], 512)  # The overlay's region width.
+        self.assertEqual(m["vars"]["--d-key"], "34px")  # Key size unchanged (PR 130).
+        pitch = g["cell"] + g["frame"] + g["gap"]
+        self.assertEqual(pitch - 34, 18)  # The overlay's key gap at its default grid (52 - 34).
+        for dock in ("hud.programs", "hud.notifications"):
+            other = drawing.model(self.store, dock)
+            self.assertIsNone(other["nodes"][dock]["settings"]["sizing"]["span"])
+            self.assertEqual(other["vars"]["--d-key"], m["vars"]["--d-key"])
+            self.assertEqual(other["nodes"][dock]["settings"]["grid"], g)
+        css = (PAGES / "draw.css").read_text(encoding="utf-8")
+        self.assertIn(".dock[data-orientation=row] > .row { gap: calc(var(--g-pitch) - var(--d-key)); }", css)
+        self.assertIn(".dock.spread > .row { justify-content: space-between; gap: 0; }", css)
+        js = (PAGES / "draw.js").read_text(encoding="utf-8")
+        self.assertIn('grid.cell + grid.frame + grid.gap + "px"', js)
+        self.assertIn('span * (g.cell + g.frame) + (span - 1) * g.gap + "px"', js)
 
     def test_a_record_change_changes_what_is_drawn(self):
         dock = self.store.get("style.dock")

@@ -1,0 +1,17 @@
+{
+  "id": "settings.lighting",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Lighting",
+  "description": "The settings window's Lighting group.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Lighting",
+    "icon": "icon.light",
+    "description": "The PC's RGB lights: alerts, devices and OpenRGB."
+  },
+  "settings": {},
+  "permissions": []
+}

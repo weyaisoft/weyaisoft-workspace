@@ -134,10 +134,32 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(view.is_open("hud.services"))
         self.behaviours.run(OWNER, "hud.control.services")
         self.assertFalse(view.is_open("hud.services"))
-        docks = drawing.menu(self.store, Tree(self.store), "hud.control.docks")["sections"][0]["entries"][0]["options"]
-        self.assertNotIn("hud.services", [d["id"] for d in docks])
+        tree = Tree(self.store)
+        docks = drawing.menu(self.store, tree, "hud.control.docks")["sections"][0]["entries"][0]["options"]
+        self.assertEqual({"hud.settings", "hud.services"} & {d["id"] for d in docks}, set())  # Both panels left out.
+        move = next(e for s in drawing.menu(self.store, tree, "hud.programs.t3code")["sections"] for e in s["entries"]
+                    if e["id"] == "menu.button.move")
+        self.assertIn("hud.control", {o["id"] for o in move["options"]})
+        self.assertEqual({"hud.settings", "hud.services"} & {o["id"] for o in move["options"]}, set())  # Neither panel.
+        for name in ("hud.services", "hud.settings"):  # One mechanism, main's names (show.when, moves_any_time).
+            values = tree.settings(name)["values"]
+            self.assertEqual((values["show"]["when"], values["frame"]["moves_any_time"]), ("opened", True))
+            self.assertNotIn("move_any_time", values["frame"])
         assets = drawing.model(self.store, "hud.services")["assets"]  # The controls' icons reach the page.
         self.assertTrue({"icon.enable", "icon.disable", "icon.restart"} <= set(assets))
+
+    def test_the_panel_sits_under_control_stepped_in_from_the_settings_window(self):
+        """Synapse_Overlay puts each menu panel at the settings panel's place (under the control dock) stepped 32 px in
+        per its place on the dock (control.py STEP; Services is 4th): 128 px left and down from the settings window."""
+        from synapse_hud.host import place
+        tree = Tree(self.store)
+        control, where = [1700, 16, 400, 44], [0, 0, 2000, 1000]
+        settings = place.dock_rect(tree.settings("hud.settings")["values"]["placement"], where, [300, 400],
+                                   beside=control, beside_anchor="top_right")
+        services = place.dock_rect(tree.settings("hud.services")["values"]["placement"], where, [300, 400],
+                                   beside=control, beside_anchor="top_right")
+        self.assertEqual(settings, [1800, 68, 300, 400])  # Under Control, right edges lined up, gap 8.
+        self.assertEqual(services, [1800 - 128, 68 + 128, 300, 400])
 
     def test_a_stop_tool_stops_it_before_any_process_tree_is_ended(self):
         calls = []
@@ -254,7 +276,7 @@ class PanelClicks(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.window = SimpleNamespace(hwnd=1, press=None, mark=None, turns=threading.Condition(), turn=0, ask=False,
-                                      node_id="hud.services", frame=None, model=None)
+                                      node_id="hud.services", frame=None, model=None, shown_n=0)
 
     def press(self, row, label, act):
         """The page's message for the owner's real click (raw press and release where the page got it) on a control."""

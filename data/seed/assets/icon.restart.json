@@ -4,13 +4,13 @@
   "kind": "asset",
   "label": "Restart",
   "description": "Restart icon: Synapse_Overlay's restart line drawing (panel.html ICONS), 24 units.",
-  "order": 62,
+  "order": 70,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "asset_type": "icon",
     "source": {
-      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20 12a8 8 0 1 1-2.3-5.7 M20 4v5h-5'/></svg>"
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5'/></svg>"
     }
   },
   "settings": {},
