@@ -15,7 +15,9 @@
 
 /* The dock kind */
 .dock { position: relative; display: inline-flex; flex-direction: column; width: max-content; color: var(--t-ink);
-  background: color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * var(--t-part-opacity) * var(--d-frame, 1) * 100%), transparent);
+  /* The dock's own frame opacity (its own, or the Dock opacity setting) replaces the skin's opacity for the part, never
+     multiplies it (Synapse_Overlay hub.py look: "his dock opacity setting instead of the skin's"), so 100% is solid. */
+  background: color-mix(in srgb, var(--t-paper) calc(var(--t-opacity) * var(--d-frame, var(--t-part-opacity)) * 100%), transparent);
   border: var(--t-edge) solid var(--k-edge, var(--t-line)); border-radius: var(--t-radius);
   backdrop-filter: blur(var(--t-blur)) saturate(var(--t-saturate)); box-shadow: var(--t-shadow); }
 .dock .row { display: flex; align-items: flex-start; gap: var(--d-gap); padding: var(--d-pad); }
