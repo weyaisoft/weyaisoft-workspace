@@ -366,3 +366,38 @@ P5 rested on a premise the author had not checked in the provider, and reviewer 
 - **Nothing in review 19 or review 22 changes behaviour.** `AuthRefresh` never calls `getToken`. `useFreshSession` and review 22's `useFreshRetry` call it after an action answered `unauthenticated`; a signed-out tab whose `uat` names a new session now adopts it and the retry succeeds, which is the right outcome. Every forced call inside the React package runs while signed in.
 
 Confidence: 87% (the author's).
+
+## 16. Rulings on the build of step 3 (2026-11-16)
+
+Step 3 (IMP-0121) was built on branch `t3/username-step-3` at `7d4caded`. The builder met six places the spec or the records could be read two ways and made thirteen choices nothing settled. The author ruled on each, having read the admin write path on that commit. Everything stands as built except A4.
+
+**Read two ways**
+
+- **A1. As built.** One operation, `changeUsername(tx, changer, username)`, with a `UsernameChanger` of `{ sessionId, maxAgeSeconds }` or `{ userId, actorUserId }`, shaped like `SecondFactorRemover`. The admin path checks no reverification in storage, because the route already checked the admin's, and records `actorUserId` on the event. A missing or deleted user answers `not_found`; no session is written. 90%.
+- **A2. As built.** ARC-0141 is right, and TST-0222 runs on both stacks. The server example gains `/admin`, `admins: { userIds: [] }` and the README paragraph. 85%.
+- **A3. As built.** The existing test that drops unknown members proves an older reader drops the webhook's `username`. 90%.
+- **A4. Changed.** The hub's `preferred_username` carries the username only while `usernames.enabled` is on. With it off, the claim is the login, as before. Section 13 point 6 says nothing uses a name while the setting is off; publishing it to client apps would be a use. The hub's code-user construction reads the setting, with one unit case each way. 85%.
+- **A5. As built.** The contract case runs on all three adapters, Convex included, so the component's `admin.test.ts` only needs its key list. 85%.
+- **A6. As built.** The screens are the same `AdminPanel`, so the Convex example's screenshots cover TST-0223, as in step 2. 85%.
+
+**Choices nothing settled**
+
+- **B1. Confirmed.** `setUsername`'s outcomes are `set`, `changed`, `removed`, `unchanged`, `invalid`, `taken`, `no_email_account` and `not_found`. It lower-cases its input, throws a `TypeError` for a non-string, and works for banned users and whatever `usernames.enabled` says. It is the app's own server code, as point 9 ruled.
+- **B2. Confirmed.** The admin's confirmation is kept after a clear, as for ban and the other admin writes.
+- **B3. Confirmed.** `searchBy=username` is not gated by the setting on the server; the React admin page shows the Username search option only while usernames are on.
+- **B4. Confirmed.** The admin list line puts the username before the login.
+- **B5. Confirmed, with one case to add.** The Username row shows when a name is held or usernames are on; Clear shows only while usernames are on, a name is held and the user is not an admin. The server already refuses any admin write aimed at the caller or at a listed admin, before any storage write (`write()` in `packages/core/src/admin/index.ts`). The clear must go through that same path. One unit case proves a clear aimed at an admin answers `invalid_request` with nothing written and no event. Hiding the control in React is cosmetic, not the protection.
+- **B6. Confirmed.** The fifteen new strings, and the dialog's "x" icon with the danger tone.
+- **B7. Confirmed.** `isReservedUsername` is exported from `@evo-auth/core`; the function is pure and is in the export check.
+- **B8. Confirmed.** The check command's reserved-list warning prints whatever `usernames.enabled` says, as point 8 asks.
+- **B9. Confirmed.** `username_changed` shows by its raw name in the admin's event list.
+- **B10. Confirmed.** The username search is a prefix range on `users.by_username` with the cursor prefix `usernames.`, the existing minimum-term rules, deleted users left out and the banned filter honoured.
+- **B11. Confirmed.** The server example's users table does not store the username.
+- **B12. Confirmed.** The server test stack's `listAdmins` and `requireSecondFactor` keep each other's setting.
+- **B13. Confirmed.** No header link to `/admin` in the server example; its README says how to reach it.
+
+**The rest as built, confirmed:** the clear route answers `{ done: true }` for removed or unchanged and 404 for not found, needs `admin_write` and a recent confirmation, and is mounted only while admin routes and usernames are both on. No cookie name was added and SQLite's schema version stays 9. 90%.
+
+**What the code changes:** A4's setting check in the hub's code-user construction, with its two unit cases, and B5's unit case.
+
+Confidence: 87% (the author's).
