@@ -13,9 +13,9 @@ import { callOperation, StoreError, type Json, type Store } from '../../scripts/
 import type { AppImage } from './image'
 import { word } from './words'
 
-/** The operations a gesture on the canvas runs (ARC-0005 point 3). */
+/** The operations a gesture on the canvas runs (ARC-0005 point 3), and the toolbar's Undo of the person's last change. */
 export const CANVAS_OPERATIONS = ['create', 'move', 'set_setting', 'delete', 'wire', 'bind', 'add_script', 'add_variable', 'add_rule',
-  'add_step'] as const
+  'add_step', 'undo'] as const
 export type CanvasOperation = typeof CANVAS_OPERATIONS[number]
 
 // The store as the operations reach it: a refusal is a StoreError holding the store's reason (a compiler report's JSON)

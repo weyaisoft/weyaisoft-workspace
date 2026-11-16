@@ -420,6 +420,103 @@ th[data-numeric] .table-sort { justify-content: flex-end; }
 .app-map-types summary:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 .app-map-types details > p { padding-inline-start: 16px; }
 .app-map-drives > section + section { margin-top: 12px; }
+/* IMP-0012 (src/map-canvas.tsx): the map's Structure | Canvas switch beside its title, a segmented row; then the Canvas
+   view, a toolbar (breadcrumb, Undo, History) over a dotted sheet of boxes at their positions. Each type tints its glyph
+   from the theme; value wires are thin, running order thick, links curves in the relation's colour with a label. A box is
+   dragged by its body: no move or corner handles. */
+.capsule-heading:has(> .app-map-modes) { display: flex; align-items: center; gap: 14px; }
+.app-map-modes { display: inline-flex; padding: 2px; font-size: 13px; font-weight: 400; line-height: 1.4;
+  background: var(--theme-surface_2); border: 1px solid var(--theme-line_2); border-radius: 7px; }
+.app-map-modes > button { padding: 2px 10px; font: inherit; color: var(--theme-text_2); background: none; border: 0; border-radius: 5px; cursor: pointer; }
+.app-map-modes > button[aria-pressed="true"] { color: var(--theme-text); background: color-mix(in srgb, var(--theme-text) 10%, var(--theme-surface)); }
+.app-map-modes > button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
+.map-canvas { --canvas-wire: var(--theme-text_2); --canvas-order: var(--theme-text); --canvas-depends: var(--theme-warning);
+  --canvas-part: color-mix(in srgb, color-mix(in srgb, var(--theme-accent) 55%, var(--theme-loss)) 65%, var(--theme-text)); display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--theme-line_2); border-radius: 10px; background: var(--theme-surface_2); }
+.map-canvas-bar { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 0 10px; font-size: 13px;
+  border-bottom: 1px solid var(--theme-line_2); background: var(--theme-surface); }
+.map-canvas-path { flex: 1; min-width: 0; }
+.map-canvas-path > ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; overflow: hidden; }
+.map-canvas-path li { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.map-canvas-path li + li::before { content: "›"; color: var(--theme-text_2); }
+.map-canvas-path button { max-width: 22ch; padding: 2px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-size: 14px;
+  color: var(--theme-text); background: var(--theme-surface_2); border: 1px solid var(--theme-line_2); border-radius: 6px; cursor: pointer; }
+.map-canvas-path button[aria-current="location"] { border-color: var(--theme-accent); }
+.map-canvas-tool { display: flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; color: var(--theme-text_2); }
+.map-canvas-tool .map-canvas-glyph { width: 14px; height: 14px; }
+.map-canvas-link { padding: 0; font: inherit; color: var(--theme-text); background: none; border: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--theme-line_2); }
+.map-canvas-link:hover { text-decoration-color: currentColor; }
+.map-canvas-last { max-width: 34ch; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--theme-text); }
+.map-canvas-alert { margin: 0; padding: 6px 12px; border-bottom: 1px solid var(--theme-line_2); }
+.map-canvas-area { position: relative; height: clamp(420px, calc(100vh - 230px), 760px); overflow: auto;
+  background-color: var(--theme-surface_2); background-image: radial-gradient(circle, var(--theme-line_2) 1px, transparent 1.2px);
+  background-size: 24px 24px; background-position: 12px 12px; background-attachment: local; }
+.map-canvas-area > .app-map-none { margin: 16px; }
+.map-canvas-sheet { position: relative; min-width: 100%; min-height: 100%; }
+.map-canvas-glyph { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.map-canvas-wires { position: absolute; inset: 0 auto auto 0; overflow: visible; pointer-events: none; }
+.map-canvas-value { fill: none; stroke: var(--canvas-wire); stroke-width: 1.6; }
+.map-canvas-order { fill: none; stroke: var(--canvas-order); stroke-width: 4.5; stroke-linecap: round; }
+.map-canvas-link-line { fill: none; stroke-width: 1.8; }
+.map-canvas-link-line.map-canvas-depends_on { stroke: var(--canvas-depends); }
+.map-canvas-link-line.map-canvas-part_of { stroke: var(--canvas-part); stroke-dasharray: 2 5; stroke-linecap: round; }
+.map-canvas-arrow-depends_on { fill: var(--canvas-depends); }
+.map-canvas-arrow-part_of { fill: var(--canvas-part); }
+.map-canvas-chip { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 5px;
+  padding: 2px 8px 2px 6px; font-size: 12px; white-space: nowrap; border: 1px solid; border-radius: 999px; background: var(--theme-surface); }
+.map-canvas-chip .map-canvas-glyph { width: 12px; height: 12px; }
+.map-canvas-chip.map-canvas-depends_on { color: var(--canvas-depends); border-color: color-mix(in srgb, var(--canvas-depends) 45%, transparent); }
+.map-canvas-chip.map-canvas-part_of { color: var(--canvas-part); border-color: color-mix(in srgb, var(--canvas-part) 45%, transparent); }
+.map-canvas-box, .map-canvas-box * { box-sizing: border-box; }
+.map-canvas-box { position: absolute; z-index: 2; width: 208px; color: var(--theme-text); user-select: none; touch-action: none;
+  background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: 9px;
+  box-shadow: 0 6px 18px color-mix(in srgb, black 35%, transparent); }
+.map-canvas-box[data-selected] { border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 25%, transparent), 0 8px 22px color-mix(in srgb, black 40%, transparent); }
+.map-canvas-box[data-dragging] { z-index: 4; cursor: grabbing !important; }
+.map-canvas-box:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.map-canvas-head { position: relative; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-line_2) 70%, transparent); }
+.map-canvas-box:not(:has(> :nth-child(2))) > .map-canvas-head { border-bottom: 0; }
+.map-canvas-type { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 6px;
+  color: var(--canvas-type, var(--theme-text_2)); background: color-mix(in srgb, var(--canvas-type, var(--theme-text_2)) 15%, transparent); }
+.map-canvas-type .map-canvas-glyph { width: 14px; height: 14px; }
+.map-canvas-box[data-type="app"] { --canvas-type: var(--theme-accent); }
+.map-canvas-box[data-type="program"] { --canvas-type: var(--theme-gain); }
+.map-canvas-box[data-type="script"] { --canvas-type: var(--theme-warning); }
+.map-canvas-box[data-type="text"] { --canvas-type: var(--canvas-part); }
+.map-canvas-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.map-canvas-kind { margin-left: auto; flex: none; font-size: 11px; color: var(--theme-text_2); }
+.map-canvas-run, .map-canvas-ex { position: absolute; top: 50%; margin-top: -6px; width: 9px; height: 12px;
+  background: var(--canvas-order); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.map-canvas-run { left: -5px; }
+.map-canvas-ports { padding: 7px 0 8px; }
+.map-canvas-row { display: grid; grid-template-columns: 1fr 1fr; height: 24px; }
+.map-canvas-port { position: relative; display: flex; align-items: center; min-width: 0; font-size: 12.5px; white-space: nowrap; }
+.map-canvas-port em { font-style: normal; font-size: 11.5px; color: var(--theme-text_2); }
+.map-canvas-in { padding-left: 14px; }
+.map-canvas-in em { margin-left: 5px; }
+.map-canvas-out { justify-content: flex-end; padding-right: 14px; }
+.map-canvas-out em { margin-right: 5px; }
+.map-canvas-exit { font-weight: 500; }
+.map-canvas-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%;
+  background: var(--theme-surface_2); border: 2px solid var(--canvas-wire); }
+.map-canvas-in .map-canvas-dot { left: -6px; }
+.map-canvas-out .map-canvas-dot { right: -6px; }
+.map-canvas-dot.map-canvas-on { background: var(--canvas-wire); }
+.map-canvas-ex { right: -10px; }
+.map-canvas-note { margin: 0; padding: 8px 12px 10px; font-size: 13px; line-height: 18px; color: var(--theme-text_2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-canvas-words { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 54px; }
+.map-canvas-actions { position: absolute; z-index: 5; display: flex; gap: 2px; padding: 3px; font-size: 12.5px;
+  background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: 8px;
+  box-shadow: 0 6px 16px color-mix(in srgb, black 40%, transparent); }
+.map-canvas-actions > button { display: flex; align-items: center; gap: 5px; padding: 4px 8px; font: inherit; color: var(--theme-text);
+  background: none; border: 0; border-radius: 5px; cursor: pointer; }
+.map-canvas-actions > button:hover { background: color-mix(in srgb, var(--theme-text) 8%, transparent); }
+.map-canvas-actions .map-canvas-glyph { width: 14px; height: 14px; color: var(--theme-text_2); }
+.map-canvas-path button:focus-visible, .map-canvas-link:focus-visible, .map-canvas-actions > button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
 /* Goal 28f (src/launcher.tsx): the store's apps as tiles. Each mark is drawn in its own app's colours (--app-*), so the
    launcher previews every app's look; the rest of the tile is in the launcher's own theme. The app open now isn't a link. */
 .launcher { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }

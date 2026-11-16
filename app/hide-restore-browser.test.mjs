@@ -68,7 +68,7 @@ for (const width of [1440]) test(`at ${width} px the note hidden from its menu i
   const focused = () => page.evaluate(() => {
     const element = document.activeElement
     return element?.dataset.mapRow !== undefined ? `row:${element.dataset.mapRow}` : element?.classList.contains('app-map-restore')
-      ? `restore:${element.closest('[data-map-row]').dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer'
+      ? `restore:${element.closest('[data-map-row]').dataset.mapRow}` : element?.hasAttribute('data-map-search') ? 'search' : element?.hasAttribute('data-map-layer') ? 'layer' : element?.dataset.mapMode !== undefined ? `mode:${element.dataset.mapMode}`
         : element?.dataset.capsuleId ?? element?.tagName
   })
   const shown = () => page.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(element => element.dataset.capsuleId))
@@ -111,7 +111,11 @@ for (const width of [1440]) test(`at ${width} px the note hidden from its menu i
     expect((await restore.boundingBox()).height).toBeGreaterThanOrEqual(24)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
     await page.locator(`[data-capsule-id="${TREE}"]`).focus()
-    // Goal 23: the Layer choice is the stop before the search.
+    // IMP-0012: the Structure | Canvas switch comes first; then (goal 23) the Layer choice is the stop before the search.
+    for (const mode of ['structure', 'canvas']) {
+      await page.keyboard.press('Tab')
+      expect(await focused()).toBe(`mode:${mode}`)
+    }
     await page.keyboard.press('Tab')
     expect(await focused()).toBe('layer')
     await page.keyboard.press('Tab')
@@ -351,9 +355,8 @@ for (const width of [1440]) test(`at ${width} px by keyboard the running capsule
   const row = () => page.evaluate(() => document.activeElement?.dataset.mapRow)
   const search = async (text, target) => {
     await capsule(TREE).focus()
-    // Past the Layer choice (goal 23) to the search.
-    await page.keyboard.press('Tab')
-    await page.keyboard.press('Tab')
+    // Past the Structure | Canvas switch (IMP-0012) and the Layer choice (goal 23) to the search.
+    for (let n = 0; n < 4; n++) await page.keyboard.press('Tab')
     await page.keyboard.type(text)
     if (!target) return
     await page.keyboard.press('Tab')

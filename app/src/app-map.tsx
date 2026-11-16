@@ -45,6 +45,7 @@ import { failure, said } from './words'
 import { isFinal, isTransient, saveShown, SHOWN, shownReason } from './shown'
 import { decimal } from './spatial'
 import { MoveContext } from './stacking'
+import { Canvas, type MapMode } from './map-canvas'
 
 // hidden is set where the capsule resolves placement.shown to false, with refused when that setting can't take the
 // person's value, and final when its lifecycle.restorable resolves false, so the row offers no Restore and says why.
@@ -270,7 +271,7 @@ export function mapZoom(image: AppImage, id: string): MapZoom {
   return { id, path, nodes: [...nodes.values()], wires, self, order, lines }
 }
 
-export function AppMap({ view }: { view: RendererView }) {
+export function AppMap({ view, mode = 'structure' }: { view: RendererView; mode?: MapMode }) {
   const rows = view.map ?? []
   const [query, setQuery] = useState('')
   const [active, setActive] = useState<string>()
@@ -454,6 +455,9 @@ export function AppMap({ view }: { view: RendererView }) {
     event.preventDefault()
     zoomOut()
   }
+  // IMP-0012: the Canvas view draws the same zoom as boxes (src/map-canvas.tsx); Escape and the breadcrumb zoom it out.
+  if (mode === 'canvas' && image) return <div ref={body} className="app-map" onKeyDown={escape}>
+    <Canvas view={view} image={image} locale={view.world?.locale ?? 'en-GB'} zoom={zoomed?.id} go={zoomTo} /></div>
   return <div ref={body} className="app-map" onKeyDown={escape}>{zoomed
     ? <Zoom view={view} zoom={zoomed} title={id => titles.get(id) ?? id} go={zoomTo} reach={reach} arrived={arrived}
       locate={view.locate && locate} unlocated={unlocated} />
@@ -616,14 +620,15 @@ const BOX = { height: 36, pass: 8, gapX: 56, gapY: 16, pad: 8, char: 7, lane: 10
 const ARROW = { value: 7, order: 10 }
 const MIN_SCALE = 0.8
 type Slot = { key: string; id?: string; prev: string[] }
-function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) => string; label: string }) {
-  const marker = useId().replace(/[^a-zA-Z0-9_-]/g, '')
-  const holder = useRef<HTMLDivElement>(null)
-  const [scrolls, setScrolls] = useState(false)
-  const [fit, setFit] = useState(0)
-  const ids = zoom.nodes.map(node => node.id), key = (line: MapLine) => `${line.kind}:${line.from}>${line.to}`
+const lineKey = (line: MapLine) => `${line.kind}:${line.from}>${line.to}`
+// The diagram's columns (IMP-0012: the canvas places a box with no map position by them too): each box a column further
+// along its lines than the ones it follows, a line that skips columns taking a pass slot in each column it crosses, and
+// each column after the first ordered by where its slots' lines come from, so lines cross less. A line back (a loop,
+// found by a walk in node order) takes no part in the columns.
+export function diagramColumns(ids: readonly string[], lines: readonly MapLine[]) {
+  const key = lineKey
   const out = new Map(ids.map(id => [id, [] as MapLine[]])), state = new Map<string, 'open' | 'done'>(), back = new Set<MapLine>()
-  for (const line of zoom.lines) out.get(line.from)?.push(line)
+  for (const line of lines) out.get(line.from)?.push(line)
   const walk = (id: string) => {
     state.set(id, 'open')
     for (const line of out.get(id)!) {
@@ -633,7 +638,7 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     state.set(id, 'done')
   }
   for (const id of ids) if (!state.has(id)) walk(id)
-  const forward = zoom.lines.filter(line => !back.has(line)), rank = new Map(ids.map(id => [id, 0]))
+  const forward = lines.filter(line => !back.has(line)), rank = new Map(ids.map(id => [id, 0]))
   for (let changed = true; changed;) {
     changed = false
     for (const line of forward) if (rank.get(line.from)! + 1 > rank.get(line.to)!) { rank.set(line.to, rank.get(line.from)! + 1); changed = true }
@@ -661,6 +666,15 @@ function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) =>
     if (index > 0) column.sort((a, b) => mean(a) === mean(b) ? 0 : mean(a) < mean(b) ? -1 : 1)
     column.forEach((slot, row) => place.set(slot.key, row))
   })
+  return { columns, chains, back, forward, rank }
+}
+function Diagram({ zoom, title, label }: { zoom: MapZoom; title: (id: string) => string; label: string }) {
+  const marker = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const holder = useRef<HTMLDivElement>(null)
+  const [scrolls, setScrolls] = useState(false)
+  const [fit, setFit] = useState(0)
+  const ids = zoom.nodes.map(node => node.id), key = lineKey
+  const { columns, chains, back, forward, rank } = diagramColumns(ids, zoom.lines)
   // A loop turns down through the gap after its start's column and the gap before its end's: starts on tracks from the
   // gap's left, ends on tracks from its right, so each vertical run has an x of its own and the gaps widen to fit them.
   const lanes = [...back], starts = columns.map(() => 0).concat(0), ends = columns.map(() => 0).concat(0)

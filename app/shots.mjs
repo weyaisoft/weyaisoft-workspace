@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core'
 import { startRun } from './temp-runs.mjs'
 
 const APP = dirname(fileURLToPath(import.meta.url)), IMAGE_PATH = '/__shots__/image.json'
-const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag']
+const NAME = /^[\w.-]+$/, STEPS = ['click', 'press', 'fill', 'select', 'hover', 'waitFor', 'wait', 'shot', 'boxes', 'resize', 'drag', 'scroll']
 
 export function size(text) {
   const match = /^(\d+)x(\d+)$/.exec(text ?? '')
@@ -91,6 +91,8 @@ async function step(page, entry, out, timeout) {
   else if ('fill' in entry) await page.fill(entry.fill, entry.text)
   else if ('select' in entry) await page.selectOption(entry.select, entry.value)
   else if ('hover' in entry) await page.hover(entry.hover)
+  // Scrolls the window so the top of the first match is at the top of the window (or as near as the page allows).
+  else if ('scroll' in entry) await page.locator(entry.scroll).first().evaluate(element => element.scrollIntoView({ block: 'start' }))
   else if ('waitFor' in entry) await visible(page, entry.waitFor, timeout)
   else if ('wait' in entry) await page.waitForTimeout(entry.wait)
   else if ('boxes' in entry) await boxes(page, entry.boxes, out, timeout)
