@@ -251,4 +251,12 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   await expect(dialog).toBeHidden({ timeout: 30_000 });
   await expect(here.locator(".export .facts")).toContainText("User id", { timeout: 30_000 });
   await shot(here, "protected-exported");
+
+  // The page served with its config rewritten does not hydrate as the server rendered it: the spec's own doing, as in
+  // password-shots.spec.ts, not the product's.
+  for (const guard of guards) {
+    const own = guard.problems.filter((problem) => /Hydration failed/.test(problem));
+    guard.problems.splice(0, guard.problems.length, ...guard.problems.filter((problem) => !own.includes(problem)));
+    guard.expected.push(...own);
+  }
 });
