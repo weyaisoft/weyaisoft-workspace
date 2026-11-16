@@ -11,6 +11,43 @@ Before 1.0.0 a minor version may contain breaking changes. Every breaking change
 
 The access-token verifier and `@evo-auth/react` ignore fields they do not know: a claim in an access token, and a field of `publicConfig` or of one of its provider entries. So you can deploy a newer server before the apps that read its tokens and its public config, and upgrade those apps afterwards.
 
+## What counts as breaking
+
+Each of these is a breaking change, and a check finds it before a release rather than someone remembering it:
+
+- a Convex component table change that `pnpm check:schema` fails on (see below);
+- a new schema version of the standalone server's SQLite file: an earlier release refuses the file, so it breaks rolling back, not upgrading;
+- an export that is removed, or whose kind changes (a type that becomes a value, say), found by `check:api`;
+- a cookie whose name, name prefix, Path or SameSite changes;
+- a route that is removed or moved, or a method a route no longer takes;
+- an error code that is removed, or that answers with another HTTP status;
+- a setting that is removed, or whose default changes (the defaults are the ones in the [configuration reference](reference/configuration.md));
+- an environment variable that is removed, or that a role now requires;
+- a localization key or an admin string key that is removed or renamed;
+- a CSS custom property or class name that is removed from `@evo-auth/react/styles.css`;
+- an email template key, a webhook event name or an access-token claim that is removed.
+
+A changed declaration of an export (a function's parameters, an option added to a type) is listed under its version either as a breaking change with upgrade steps, or under "Changed" marked "not breaking" when every existing use still compiles and behaves the same. Changing a default text's wording is not breaking; it goes under "Changed".
+
+## Rolling back
+
+Every release's entry in `CHANGELOG.md` says whether you can roll back to the version before it, and how:
+
+- a new SQLite schema version: restore the `.bak` copy the migration made, then start the earlier release;
+- a Convex table that gained an optional field or a union member: change the rows that hold the new value first, since Convex refuses an older schema those rows do not fit.
+
+## What `check:api` enforces, and what it cannot see
+
+`check:api` is part of `node tests/acceptance/exports/check-exports.mjs`. It reads, from the built packages, each entry point's exports with each one's kind and full declaration text (with the text of the declarations it names that the entry point does not export, such as an options type's helpers), and the wire surface, each part from the table it comes from: the cookie table and the route table in `@evo-auth/core`, the error codes, the settings and environment variables, the email template keys and the access-token claims, the localization and admin string keys and the stylesheet of `@evo-auth/react`, and the webhook event names of `@evo-auth/server`. It compares them with `scripts/fixtures/api/released.json`, the snapshot of the previous release, and fails on each change the `CHANGELOG.md` entry does not name as the rule above says. Additions pass.
+
+It cannot see:
+
+- behaviour behind a declaration that did not change: a function that keeps its signature and does something else;
+- a type reached only through an inline `import("...")` in a declaration file;
+- the command line's flags: `evo-auth` and `evo-auth-server` parse their arguments in code, not from a table, so a removed or renamed flag is listed by hand.
+
+The release script writes the new snapshots for the release commit, so the next release is compared with this one.
+
 ## Changes to the component's tables
 
 The Convex component keeps users, accounts, sessions, rate-limit counters, cleanup jobs and auth events in its own tables. A change to those tables is one of two things:
@@ -66,4 +103,4 @@ It fails, naming the table and the field, when:
 
 It passes when a table gains an optional field, a new table, or a new index, when a required field becomes optional, and when a union gains members and loses none. A union is compared member by member whatever its members are, so adding a type to a union of types passes in the same way as adding a literal. It compares tables only: it does not read `CHANGELOG.md` or the upgrade notes, and it does not run a migration.
 
-The snapshot is refreshed with `pnpm check:schema --write-snapshot` when a release is cut, so the next release is compared with this one. Until the first release the snapshot holds the tables as they stand. A change that is meant to break compatibility needs its migration and upgrade notes before that release.
+The snapshot is refreshed when a release is cut: the release script writes the new one for the release commit, so the next release is compared with this one. Until the first release the snapshot holds the tables as they stand. A change that is meant to break compatibility needs its migration and upgrade notes before that release.

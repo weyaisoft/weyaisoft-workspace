@@ -269,6 +269,83 @@ export interface EmailRoutes {
 
 const NO_EMAIL_ROUTES: EmailRoutes = Object.freeze({ code: false, link: false, password: false, signUp: false });
 
+/** What matchPath is told is on: each switch lists a group of paths. */
+interface RouteSwitches {
+  readonly admin: boolean;
+  readonly hub: boolean;
+  readonly passkeys: boolean;
+  readonly organizations: boolean;
+  readonly email: EmailRoutes;
+  readonly secondFactor: boolean;
+  readonly passkeySignUp: boolean;
+  readonly usernames: boolean;
+}
+
+/** One group of fixed paths, the switches that list it, and those switches in words. */
+interface RouteGroup {
+  readonly paths: ReadonlyMap<string, RouteEntry>;
+  readonly listed: (on: RouteSwitches) => boolean;
+  readonly listedWhen: string;
+}
+
+function group(paths: ReadonlyMap<string, RouteEntry>, listedWhen: string, listed: (on: RouteSwitches) => boolean): RouteGroup {
+  return Object.freeze({ paths, listed, listedWhen });
+}
+
+const sendsEmail = (on: RouteSwitches): boolean => on.email.code || on.email.link;
+const passwordSignUp = (on: RouteSwitches): boolean => on.email.password === true && on.email.signUp === true;
+
+/**
+ * The route table (ARC-0010): every fixed path, in groups, with the switches that list each group. matchPath matches
+ * against these groups and nothing else, and routeTable() lists them, so the table is the one source of the routes
+ * (review 21, Q18). No path is in two groups.
+ */
+const ROUTE_GROUPS: readonly RouteGroup[] = Object.freeze([
+  group(FIXED, "always", () => true),
+  group(ADMIN, "admins", (on) => on.admin),
+  group(HUB, "hub", (on) => on.hub),
+  group(PASSKEYS, "passkeys", (on) => on.passkeys),
+  group(ADMIN_PASSKEYS, "admins and passkeys", (on) => on.admin && on.passkeys),
+  group(ORGANIZATIONS, "organizations", (on) => on.organizations),
+  group(ADMIN_ORGANIZATIONS, "admins and organizations", (on) => on.admin && on.organizations),
+  group(EMAIL_SEND, "emailAuth.code or emailAuth.link", sendsEmail),
+  group(EMAIL_CODE, "emailAuth.code, or emailAuth.password and emailAuth.signUp", (on) => on.email.code || passwordSignUp(on)),
+  group(EMAIL_LINK, "emailAuth.link", (on) => on.email.link),
+  group(EMAIL_PASSWORD, "emailAuth.password", (on) => on.email.password === true),
+  group(EMAIL_ADD, "emailAuth.code, emailAuth.link or emailAuth.password", (on) => sendsEmail(on) || on.email.password === true),
+  group(EMAIL_SIGN_UP, "emailAuth.password and emailAuth.signUp", passwordSignUp),
+  group(SECOND_FACTOR, "secondFactor", (on) => on.secondFactor),
+  group(SECOND_STEP, "secondFactor", (on) => on.secondFactor),
+  group(ADMIN_SECOND_FACTOR, "admins and secondFactor", (on) => on.admin && on.secondFactor),
+  group(PASSKEY_SIGN_UP, "passkeys.signUp", (on) => on.passkeySignUp),
+  group(USERNAMES, "usernames", (on) => on.usernames),
+  group(ADMIN_USERNAMES, "admins and usernames", (on) => on.admin && on.usernames),
+]);
+
+/** One row of routeTable(): a path relative to basePath, the route it runs, its methods, its query and when it is listed. */
+export interface RouteRow {
+  readonly path: string;
+  readonly name: RouteName;
+  readonly methods: readonly string[];
+  readonly query: boolean;
+  readonly listedWhen: string;
+}
+
+/**
+ * Every path the table can match, relative to basePath: the fixed paths of each group, then the three provider paths
+ * under /{provider} and the form_post callback. The release's wire snapshot reads this (review 21, Q18).
+ */
+export function routeTable(): readonly RouteRow[] {
+  const rows: RouteRow[] = [];
+  const add = (path: string, route: RouteEntry, listedWhen: string): void => {
+    rows.push(Object.freeze({ path, name: route.name, methods: route.methods, query: route.query, listedWhen }));
+  };
+  for (const one of ROUTE_GROUPS) for (const [path, route] of one.paths) add(path, route, one.listedWhen);
+  for (const [action, route] of PROVIDER_ROUTES) add(`/{provider}/${action}`, route, "a provider the config lists");
+  add("/{provider}/callback", FORM_POST_CALLBACK, "a provider that uses response_mode=form_post");
+  return Object.freeze(rows);
+}
+
 /** The path's route and, for a provider route, the config's provider object; or no route at all. */
 export type PathMatch =
   | { readonly found: true; readonly route: RouteEntry; readonly provider: ConfigProvider | null }
@@ -305,26 +382,22 @@ export function matchPath(
   if (!pathname.startsWith(`${basePath}/`)) return NOT_FOUND;
   const rest = pathname.slice(basePath.length);
 
-  let route =
-    FIXED.get(rest) ??
-    (adminRoutes ? ADMIN.get(rest) : undefined) ??
-    (hubRoutes ? HUB.get(rest) : undefined) ??
-    (passkeyRoutes ? PASSKEYS.get(rest) : undefined) ??
-    (adminRoutes && passkeyRoutes ? ADMIN_PASSKEYS.get(rest) : undefined) ??
-    (organizationRoutes ? ORGANIZATIONS.get(rest) : undefined) ??
-    (adminRoutes && organizationRoutes ? ADMIN_ORGANIZATIONS.get(rest) : undefined) ??
-    (emailRoutes.code || emailRoutes.link ? EMAIL_SEND.get(rest) : undefined) ??
-    (emailRoutes.code || (emailRoutes.password === true && emailRoutes.signUp === true) ? EMAIL_CODE.get(rest) : undefined) ??
-    (emailRoutes.link ? EMAIL_LINK.get(rest) : undefined) ??
-    (emailRoutes.password === true ? EMAIL_PASSWORD.get(rest) : undefined) ??
-    (emailRoutes.code || emailRoutes.link || emailRoutes.password === true ? EMAIL_ADD.get(rest) : undefined) ??
-    (emailRoutes.password === true && emailRoutes.signUp === true ? EMAIL_SIGN_UP.get(rest) : undefined) ??
-    (secondFactorRoutes ? SECOND_FACTOR.get(rest) : undefined) ??
-    (secondFactorRoutes ? SECOND_STEP.get(rest) : undefined) ??
-    (adminRoutes && secondFactorRoutes ? ADMIN_SECOND_FACTOR.get(rest) : undefined) ??
-    (passkeySignUpRoutes ? PASSKEY_SIGN_UP.get(rest) : undefined) ??
-    (usernameRoutes ? USERNAMES.get(rest) : undefined) ??
-    (adminRoutes && usernameRoutes ? ADMIN_USERNAMES.get(rest) : undefined);
+  const on: RouteSwitches = {
+    admin: adminRoutes,
+    hub: hubRoutes,
+    passkeys: passkeyRoutes,
+    organizations: organizationRoutes,
+    email: emailRoutes,
+    secondFactor: secondFactorRoutes,
+    passkeySignUp: passkeySignUpRoutes,
+    usernames: usernameRoutes,
+  };
+  let route: RouteEntry | undefined;
+  for (const group of ROUTE_GROUPS) {
+    if (!group.listed(on)) continue;
+    route = group.paths.get(rest);
+    if (route !== undefined) break;
+  }
   let provider: ConfigProvider | null = null;
   if (route === undefined) {
     const parts = rest.split("/");

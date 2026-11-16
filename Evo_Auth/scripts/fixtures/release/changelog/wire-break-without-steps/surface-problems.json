@@ -1,0 +1,7 @@
+[
+  {
+    "kind": "cookie-changed",
+    "subject": "evo_session",
+    "line": "cookie-changed: the evo_session cookie changed: Path / -> basePath"
+  }
+]
