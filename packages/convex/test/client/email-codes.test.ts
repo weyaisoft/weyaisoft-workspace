@@ -89,6 +89,28 @@ describe("TST-0158: email codes and links on the Convex component", () => {
     expect(asker.cookie("uat")).toBeDefined();
   });
 
+  it("TST-0216: a password sign-up's link sets a free username and answers usernameTaken for a taken one", async () => {
+    const mail = memorySender();
+    const world = await createWorld({
+      config: { email: { sender: mail }, emailAuth: { password: true, link: true, signUp: true }, password: { breachCheck: false }, usernames: { enabled: true } },
+    });
+    const signUpByLink = async (address: string, username: string) => {
+      const browser = new Browser(world);
+      expect((await post(browser, "/email/sign-up", { email: address, password: "a long enough passphrase", username })).status).toBe(200);
+      await runDueJobs(world);
+      return post(browser, "/email/verify-link", { token: tokenOf(world, mail.lastTo(address)?.url as string) });
+    };
+    const free = await signUpByLink(ADA, "ada");
+    expect(free.status).toBe(200);
+    expect(Object.keys((await free.json()) as object).sort()).toEqual(["accessToken", "expiresAt"]);
+    const taken = await signUpByLink("bob@example.com", "ada");
+    expect(taken.status).toBe(200);
+    expect(await taken.json()).toMatchObject({ usernameTaken: true });
+    const users = await componentRows(world, "users");
+    expect(users.filter((row) => row.username === "ada")).toHaveLength(1);
+    expect(users).toHaveLength(2);
+  });
+
   it("sends through the app's internal action with ctx.runAction when email.sender is its reference, passing it the deadline", async () => {
     const world = await createWorld({ config: { email: { sender: internal.email.sendEmail as object }, emailAuth: { code: true, signUp: true } } });
     const browser = new Browser(world);

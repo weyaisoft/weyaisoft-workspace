@@ -150,11 +150,14 @@ export interface PasskeySignUpOperation {
  * An email sign-in (ARC-0095): the proof the route read (the email cookie's challenge and the code's keyed hash, or the
  * link's keyed hash and the cookie's binding), emailAuth.signUp, the sign_in_account subject the cookie carried (null
  * when the browser had no email cookie), the request's user agent and the session named in uat to replace, or null.
+ * `usernames` is usernames.enabled (absent reads as false), so a password sign-up's chosen name is set at completion only
+ * while it is on (review 18 section 12 point 11, ARC-0137).
  */
 export interface EmailSignInOperation {
   readonly kind: "email_sign_in";
   readonly proof: EmailProof;
   readonly signUp: boolean;
+  readonly usernames?: boolean;
   readonly accountSubject: string | null;
   readonly userAgent: string;
   readonly replaced: ReplacedSession | null;
@@ -216,6 +219,8 @@ export interface IssuedResult {
   readonly generation: number;
   /** A completed second step's redirect, the one its challenge kept (ARC-0117); null otherwise. */
   readonly redirect: string | null;
+  /** An email completion's: the sign-up's chosen name was taken, so the account was made without it (ARC-0137). */
+  readonly usernameTaken?: true;
 }
 
 /**
@@ -227,6 +232,8 @@ export interface PendingResult {
   readonly pending: PendingSignIn;
   /** Exactly one Set-Cookie line: the pending sign-in cookie. */
   readonly setCookie: readonly [string];
+  /** An email completion's: the sign-up's chosen name was taken, so the account was made without it (ARC-0137). */
+  readonly usernameTaken?: true;
 }
 
 /**
@@ -430,6 +437,7 @@ type Operation =
       readonly kind: "email_sign_in";
       readonly proof: EmailProof;
       readonly signUp: boolean;
+      readonly usernames: boolean;
       readonly accountSubject: string | null;
       readonly userAgent: string;
       readonly replaced: ReplacedSession | null;
@@ -561,10 +569,12 @@ function readOperation(op: IssueOperation): Operation {
     const proof = readEmailProof(email.proof);
     const signUp: unknown = email.signUp;
     const accountSubject: unknown = email.accountSubject;
+    const usernames: unknown = email.usernames ?? false;
     if (typeof signUp !== "boolean") throw fault("op.signUp", "true or false");
+    if (typeof usernames !== "boolean") throw fault("op.usernames", "true, false or absent");
     if (accountSubject !== null && typeof accountSubject !== "string") throw fault("op.accountSubject", "a string or null");
     const userAgent = requireString(email.userAgent, "op.userAgent");
-    return { kind, proof, signUp, accountSubject, userAgent, replaced: readReplaced(email.replaced) };
+    return { kind, proof, signUp, usernames, accountSubject, userAgent, replaced: readReplaced(email.replaced) };
   }
   if (kind === "password_sign_in") {
     const password = op as PasswordSignInOperation;
@@ -672,6 +682,11 @@ async function pendingResult(
   }
 }
 
+/** True when an email completion's commit says the sign-up's chosen name was taken (ARC-0137); only exactly true counts. */
+function usernameTakenIn(committed: object): boolean {
+  return "usernameTaken" in committed && committed.usernameTaken === true;
+}
+
 function terminal(cookies: AuthCookieJar, code: TerminalResult["code"]): TerminalResult {
   return Object.freeze({ kind: "terminal", code, setCookie: Object.freeze([...cookies.signedOut()]) });
 }
@@ -773,6 +788,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
                 newSessionId(),
                 newNonceHash,
                 slot,
+                operation.usernames,
               )
             : operation.kind === "password_sign_in"
               ? await storage.passwordSignIn(
@@ -853,8 +869,10 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       // A passkey sign-up's duplicate (ARC-0128): an answer the route turns into its plain refusal.
       logger(`pipeline.${committed.outcome}`, "invalid_request");
       return Object.freeze({ kind: "refused", code: "oauth_failed", reason: committed.outcome, setCookie: NO_COOKIES });
-    case "second_factor":
-      return pendingResult(committed.pending, slot, binding, signInKey, cookies, clock, logger);
+    case "second_factor": {
+      const result = await pendingResult(committed.pending, slot, binding, signInKey, cookies, clock, logger);
+      return result.kind === "pending" && usernameTakenIn(committed) ? Object.freeze({ ...result, usernameTaken: true as const }) : result;
+    }
     case "wrong_code":
     case "too_many_attempts":
     case "wrong_step":
@@ -938,6 +956,7 @@ export async function issueSession(ctx: PipelineContext, op: IssueOperation): Pr
       userId: issued.userId,
       generation: issued.generation,
       redirect: "redirect" in committed && typeof committed.redirect === "string" ? committed.redirect : null,
+      ...(usernameTakenIn(committed) ? { usernameTaken: true as const } : {}),
     });
   } catch {
     // The committed change stands. A rotation writes nothing more: the browser keeps its previous refresh token,

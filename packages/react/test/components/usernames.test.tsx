@@ -294,6 +294,11 @@ describe("UserProfile's Username section", () => {
     expect(text(usernameSection(tab.container))).toContain(en.usernameEmptyTitle);
   });
 
+  it("the remove dialog names the username with the attribute that keeps it on one line (review 18 section 15 P4)", async () => {
+    await usernameRemoving(DATA);
+    expect(text(q(dialog() as HTMLElement, "b[data-evo-username]"))).toBe(UN_HELD);
+  });
+
   it("Cancel in the remove dialog returns the focus to Remove", async () => {
     const tab = await usernameRemoving(DATA);
     await click(buttonByText(dialog() as HTMLElement, en.cancel));

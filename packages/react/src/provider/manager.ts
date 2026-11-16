@@ -273,7 +273,10 @@ export class TokenManager {
   /**
    * The current token, or null when signed out. Within 30 seconds of expiry it waits for the refresh attempt in
    * flight; force starts a refresh through the same lock and waits for its attempt. A transient failure resolves with
-   * the still-valid current token, never a rejection.
+   * the still-valid current token, never a rejection. Signed out, force refreshes only when uat names a session other
+   * than the one it named when the tab became signed out, the rule a broadcast token is adopted by: a sign-in finished
+   * on this page without a page load, such as state U1 after sign-up (review 18 section 15 P5). Otherwise it is null
+   * with no request.
    */
   getToken = async (options?: GetTokenOptions): Promise<string | null> => {
     if (options !== undefined && !isRecord(options)) throw new TypeError("getToken: options must be an object such as { force: true }");
@@ -281,7 +284,12 @@ export class TokenManager {
     if (force !== undefined && typeof force !== "boolean") throw new TypeError("getToken: options.force must be true or false");
     if (!this.#loaded) await this.#settled;
     const token = this.#token;
-    if (token === null) return null;
+    if (token === null) {
+      if (force !== true || !this.#newSessionWhileSignedOut()) return null;
+      this.#request(true);
+      if (this.#run !== null) await this.#nextAttempt();
+      return this.#currentValue();
+    }
     if (force === true) {
       this.#request(true);
       if (this.#run !== null) await this.#nextAttempt();
@@ -546,6 +554,13 @@ export class TokenManager {
     // out, and the token belongs to that session.
     const session = this.#readUat();
     return session !== null && session !== this.#signedOutUat && candidate.sid === session;
+  }
+
+  /** Signed out, uat names a session other than the one it named when the tab became signed out; never after a discard. */
+  #newSessionWhileSignedOut(): boolean {
+    if (this.#lockedSub !== null) return false;
+    const session = this.#readUat();
+    return session !== null && session !== this.#signedOutUat;
   }
 
   #adopt(token: HeldToken): void {
