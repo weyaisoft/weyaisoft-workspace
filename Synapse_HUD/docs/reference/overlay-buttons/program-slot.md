@@ -70,6 +70,28 @@ the scan (every 2 s, off the lock):
 a new draw of the dock (any redraw) loses the keys' states on the page; the next scan sends open again
 ```
 
+### When the key changes (no scan in between)
+
+```
+press on a slot that is not running (docks.py:872-883, 885-911):
+  mark (dock, slot) running                                      # docks.py:882
+  off the lock: start the process
+  started -> _report "open": shown_open += slot; the page gets one per-key message
+             state(slot, "open") at once                         # docks.py:900, 927, 932; client.py:148-150
+             the page changes that key only (data-state, title)  # panel.html:4150-4167
+  code = proc.wait()                                             # docks.py:906: blocks on the process it started
+  ended -> _report "done" (exit 0) or "failed" (other code), finished:
+             running -= slot, procs -= slot, shown_open -= slot  # docks.py:923-926
+             the page gets state(slot, "done"|"failed") at once  # docks.py:910, 932
+             (its key loses the open shade the moment the process ends; no process scan, no redraw of the dock)
+  a packaged app it cannot watch (code None) -> "done", "ended"  # docks.py:907-909
+the 2 s scan (docks.py:410-446) never waits on a press or an end: it only catches programs started or closed
+  outside the dock, and sends "idle" for one it had marked open (shown_open) that is no longer running
+```
+
+Measured (docs/evidence/overlay-better/README.md, item 6): open look 136 ms after the press; open look gone 124 ms
+after the program's own close box.
+
 ### Right click
 
 ```
