@@ -5490,6 +5490,16 @@
   margin-block-start: var(--evo-space-1);
 }
 
+/* State U1's form, another username after sign-up (review 18 section 7), is spaced as the password form is. */
+:where(.evo-card > [data-evo-username-form]) {
+  display: grid;
+  gap: var(--evo-space-4);
+}
+
+:where(.evo-card > [data-evo-username-form] > .evo-button) {
+  margin-block-start: var(--evo-space-1);
+}
+
 /* A field's label with one compact control on its row: "Forgot password?" on the password's label row. */
 :where(.evo-root [data-evo-label-row]) {
   display: flex;

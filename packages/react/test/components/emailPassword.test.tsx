@@ -34,8 +34,9 @@ import {
   withPassword,
 } from "./emailPasswordStates.js";
 import { ENGLISH_DATA, type StateData } from "./states.js";
+import { TAKEN_SIGNED_IN, UN_CODE, UN_HELD, UN_NEW, UN_SHORT, signUpCode, signUpNamed, takenSaved, usernameSignUp, withUsernames } from "./usernameStates.js";
 import { supportPasskeys } from "./webauthn.js";
-import { type ApiReply, NOW, api, assign, click, installComponents, makeContext, mountWith, ok, refused, settle } from "./setup.js";
+import { type ApiReply, NOW, api, assign, click, installComponents, locate, makeContext, mountWith, ok, refused, settle } from "./setup.js";
 
 installComponents();
 
@@ -268,6 +269,206 @@ describe("SignUp", () => {
     expect(posts().at(-1)).toMatchObject({ path: "/email/verify", body: { code: CODE } });
     expect(assign).toHaveBeenCalled();
     expect(kept()).not.toContain(EP_PASSWORD);
+  });
+});
+
+describe("TST-0217: SignUp's username field", () => {
+  const NAMED = withUsernames(ENGLISH_DATA);
+  const field = (root: ParentNode): HTMLInputElement | null => root.querySelector<HTMLInputElement>("input[name=new-username]");
+
+  it("shows 'Username (optional)' with its hint on the password form only while usernames are on, and never on the passkey form", async () => {
+    const off = await signUpWith(DATA.config);
+    expect(field(off.container)).toBeNull();
+    expect(text(off.container)).not.toContain(en.usernameOptionalLabel);
+    await off.unmount();
+
+    const on = await usernameSignUp(NAMED);
+    const input = field(on.container) as HTMLInputElement;
+    expect(text(on.container.querySelector(`label[for="${input.id}"]`))).toBe(en.usernameOptionalLabel);
+    expect([input.type, input.getAttribute("autocomplete")]).toEqual(["text", "off"]);
+    const hint = document.getElementById(input.getAttribute("aria-describedby") as string);
+    expect(text(hint)).toBe(en.usernameHint);
+    // It sits between the address and the password.
+    const inputs = [...on.container.querySelectorAll("[data-evo-password-form] input")].map((each) => each.getAttribute("name") ?? each.getAttribute("autocomplete"));
+    expect(inputs.slice(0, 3)).toEqual(["email", "new-username", "password"]);
+    await on.unmount();
+
+    const passkey = await signUpWith({ ...NAMED.config, passkeySignUp: true });
+    expect(passkey.container.querySelector("[data-evo-passkey-form]")).not.toBeNull();
+    expect(field(passkey.container)).toBeNull();
+    await click(buttonByText(passkey.container, en.usePasswordInstead));
+    expect(field(passkey.container)).not.toBeNull();
+  });
+
+  it("a blank field sends no username member; a filled one sends it trimmed and lower-cased", async () => {
+    await signUpNamed(NAMED, "   ", ok({ sent: true }));
+    expect(posts().map((call) => call.body)).toEqual([{ email: EP_EMAIL, password: EP_PASSWORD }]);
+    api.current.calls.length = 0;
+    await signUpNamed(NAMED, "  Ada.Lovelace ", ok({ sent: true }));
+    expect(posts().map((call) => call.body)).toEqual([{ email: EP_EMAIL, password: EP_PASSWORD, username: "ada.lovelace" }]);
+  });
+
+  it("a name the rule refuses is refused under the field and nothing is sent", async () => {
+    const tab = await signUpNamed(NAMED, UN_SHORT, ok({ sent: true }));
+    expect(postPaths()).toEqual([]);
+    const input = field(tab.container) as HTMLInputElement;
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(text(document.getElementById(input.getAttribute("aria-describedby") as string))).toBe(en.usernameInvalid);
+    expect(document.activeElement).toBe(input);
+    await api.current.fetch(`${NAMED.config.basePath}/email/sign-up`, { method: "POST" });
+  });
+
+  it("the server's reserved refusal shows under the field, and a taken name is never said at sign-up: the code step follows", async () => {
+    const reserved = await signUpNamed(NAMED, UN_NEW, reason("username_reserved"));
+    const input = field(reserved.container) as HTMLInputElement;
+    expect(text(document.getElementById(input.getAttribute("aria-describedby") as string))).toBe(en.usernameReserved);
+    await reserved.unmount();
+    // Taken or free, the start answers { sent: true } and the card goes to the code step with nothing about the name.
+    const started = await signUpNamed(NAMED, UN_HELD, ok({ sent: true }));
+    expect(started.container.querySelector("input[autocomplete=one-time-code]")).not.toBeNull();
+    expect(text(started.container)).not.toContain(en.usernameTaken);
+    expect(text(started.container)).not.toContain(UN_HELD);
+  });
+
+  it("Send a new code sends the same name again", async () => {
+    const tab = await signUpNamed(NAMED, UN_HELD, ok({ sent: true }));
+    api.current.on("POST", "/email/sign-up", ok({ sent: true }));
+    await click(buttonByText(tab.container, en.emailResendCode));
+    expect(posts().map((call) => call.body)).toEqual([
+      { email: EP_EMAIL, password: EP_PASSWORD, username: UN_HELD },
+      { email: EP_EMAIL, password: EP_PASSWORD, username: UN_HELD },
+    ]);
+  });
+});
+
+describe("TST-0217: state U1 after sign-up", () => {
+  const NAMED = withUsernames(ENGLISH_DATA);
+  const u1Field = (root: ParentNode): HTMLInputElement => q(root, "[data-evo-username-form] input") as HTMLInputElement;
+
+  it("a completion with a free name follows the redirect at once", async () => {
+    await signUpCode(NAMED, SIGNED_IN);
+    expect(assign).toHaveBeenCalled();
+  });
+
+  it("shows from the code step once the person is signed in, before the redirect, with its title, the chosen name, the field, Save and Skip", async () => {
+    const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN);
+    expect(assign).not.toHaveBeenCalled();
+    expect(text(tab.container.querySelector("h2"))).toBe(en.usernameTakenTitle);
+    expect(text(tab.container.querySelector("[data-evo-lede]"))).toBe(formatMessage(en.usernameTakenBody, { username: UN_HELD }));
+    expect(text(q(tab.container, "[data-evo-lede] b"))).toBe(UN_HELD);
+    const input = u1Field(tab.container);
+    expect(text(tab.container.querySelector(`label[for="${input.id}"]`))).toBe(en.usernameField);
+    expect(document.activeElement).toBe(input);
+    expect(text(q(tab.container, "[data-evo-username-form] button[type=submit]"))).toBe(en.nameSave);
+    expect(buttonByText(tab.container, en.usernameSkip)).toBeTruthy();
+    expect(kept()).not.toContain(UN_HELD);
+  });
+
+  it("Save posts POST /account/username with a token from POST /token and no confirmation, then follows the redirect", async () => {
+    await takenSaved(NAMED, ` ${UN_NEW} `, ok({ username: UN_NEW }));
+    expect(posts().slice(-2)).toEqual([
+      { path: "/token", body: null, authorization: undefined },
+      { path: "/account/username", body: { username: UN_NEW }, authorization: BEARER },
+    ]);
+    expect(assign).toHaveBeenCalled();
+  });
+
+  it("refuses with the profile's strings: the rule on the card with nothing sent, then taken, reserved and the rate-limited line from the server", async () => {
+    const local = await takenSaved(NAMED, UN_SHORT, ok({ username: UN_SHORT }));
+    expect(postPaths()).not.toContain("/account/username");
+    expect(u1Field(local.container).getAttribute("aria-invalid")).toBe("true");
+    expect(text(local.container.querySelector("[data-evo-username-form] [data-evo-error]"))).toBe(en.usernameInvalid);
+    await api.current.fetch(`${NAMED.config.basePath}/token`, { method: "POST" });
+    await api.current.fetch(`${NAMED.config.basePath}/account/username`, { method: "POST" });
+    await local.unmount();
+    for (const [reply, line] of [
+      [reason("username_taken"), en.usernameTaken],
+      [reason("username_reserved"), en.usernameReserved],
+      [refused(429, "rate_limited"), en.orgRefusedRateLimited],
+    ] as const) {
+      const tab = await takenSaved(NAMED, UN_NEW, reply);
+      expect(text(tab.container.querySelector("[data-evo-username-form] [data-evo-error]"))).toBe(line);
+      expect(assign).not.toHaveBeenCalled();
+      await tab.unmount();
+    }
+  });
+
+  it("Skip follows the redirect with nothing sent", async () => {
+    const tab = await signUpCode(NAMED, TAKEN_SIGNED_IN);
+    const before = postPaths().length;
+    await click(buttonByText(tab.container, en.usernameSkip));
+    expect(postPaths().length).toBe(before);
+    expect(assign).toHaveBeenCalled();
+  });
+
+  const STEP = { step: "verify", methods: ["authenticator"], expiresAt: NOW + 600_000, account: "a•••@example.com" } as const;
+  const STEP_DONE = ok({ accessToken: "a.b.c", expiresAt: NOW, redirect: "/notes" });
+
+  it("inside SignIn, a second step comes first: U1 shows once the step is passed, and Skip goes where the step was heading", async () => {
+    const tab = await signedOutWith(NAMED.config);
+    await click(buttonByText(tab.container, en.createAccountLink));
+    const named = async (selector: string, value: string) => {
+      const element = tab.container.querySelector(selector);
+      if (!(element instanceof HTMLInputElement)) throw new Error(`no ${selector}`);
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      await act(async () => {
+        setter?.call(element, value);
+        element.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await settle();
+    };
+    await named("input[autocomplete=username]", EP_EMAIL);
+    await named("input[name=new-username]", UN_HELD);
+    await named("input[autocomplete=new-password]", EP_PASSWORD);
+    api.current.on("POST", "/email/sign-up", ok({ sent: true }));
+    await click(q(tab.container, "[data-evo-password-form] button[type=submit]"));
+    await named("input[autocomplete=one-time-code]", UN_CODE);
+    api.current.on("POST", "/email/verify", ok({ secondFactor: { ...STEP, usernameTaken: true } }));
+    await click(q(tab.container, "[data-evo-code-form] button[type=submit]"));
+    expect(text(tab.container.querySelector("h2"))).toBe(en.secondStepTitle);
+    expect(text(tab.container)).not.toContain(en.usernameTakenTitle);
+
+    await named("[data-evo-code-form] input[autocomplete=one-time-code]", "123456");
+    api.current.on("POST", "/signin/second-factor/verify", STEP_DONE);
+    await click(q(tab.container, "[data-evo-code-form] button[type=submit]"));
+    expect(assign).not.toHaveBeenCalled();
+    expect(text(tab.container.querySelector("h2"))).toBe(en.usernameTakenTitle);
+    expect(text(tab.container.querySelector("[data-evo-lede]"))).toBe(formatMessage(en.usernameTakenBody, { username: UN_HELD }));
+    await click(buttonByText(tab.container, en.usernameSkip));
+    expect(assign).toHaveBeenCalledWith("/notes");
+  });
+
+  it("SignUp on a page of its own carries the name to SignIn's step, and a reload during the step loses it: no U1", async () => {
+    const tab = await signUpCode(NAMED, ok({ secondFactor: { ...STEP, usernameTaken: true } }));
+    expect(assign).toHaveBeenCalledWith(expect.stringContaining("evo_step=second_factor"));
+    await tab.unmount();
+
+    const passStep = async (): Promise<Awaited<ReturnType<typeof signedOutWith>>> => {
+      locate("/sign-in?evo_step=second_factor");
+      api.current.on("GET", "/signin/second-factor", ok(STEP));
+      const signIn = await signedOutWith(NAMED.config);
+      const input = q(signIn.container, "[data-evo-code-form] input[autocomplete=one-time-code]") as HTMLInputElement;
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      await act(async () => {
+        setter?.call(input, "123456");
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      await settle();
+      api.current.on("POST", "/signin/second-factor/verify", STEP_DONE);
+      await click(q(signIn.container, "[data-evo-code-form] button[type=submit]"));
+      return signIn;
+    };
+    assign.mockClear();
+    const first = await passStep();
+    expect(text(first.container.querySelector("h2"))).toBe(en.usernameTakenTitle);
+    expect(text(q(first.container, "[data-evo-lede] b"))).toBe(UN_HELD);
+    await first.unmount();
+
+    // The same page loaded again: the name went with the first read, so the step ends in the redirect.
+    assign.mockClear();
+    const reloaded = await passStep();
+    expect(text(reloaded.container)).not.toContain(en.usernameTakenTitle);
+    expect(assign).toHaveBeenCalledWith("/notes");
   });
 });
 

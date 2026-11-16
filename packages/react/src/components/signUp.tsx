@@ -15,6 +15,13 @@
 // "Send a new code" can ask again (the sign-up route is the only one that sends a sign-up code, and it takes the
 // password); the ref is cleared when the person goes back to the form, when the step finishes and when the component
 // unmounts. It is never logged, stored or put in an address.
+//
+// Usernames (review 18 section 7 and section 12 points 7 and 11; ARC-0141): while publicConfig.usernames is on, the
+// password form has "Username (optional)" between the address and the password, with the rule's hint. A blank field
+// sends no username. The card trims and lower-cases what was typed and checks the rule before asking, so a name the rule
+// refuses is answered under the field and nothing is sent; the reserved list is the server's, and its refusal shows in
+// the same place. No answer before the code says whether a name is taken: the code step, the link's page or the second
+// step shows state U1 when the completion says so. The passkey form has no field.
 
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
@@ -22,7 +29,8 @@ import { ROOT_CLASS, usePartClass, useVariablesRef } from "../appearance/index.j
 import { navigation } from "../controls/navigate.js";
 import { isRelativeRedirect } from "../controls/redirect.js";
 import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
-import { type PasswordRefusal, signUpWithPassword } from "../email/password.js";
+import { type PasswordRefusal, type SignUpUsernameRefusal, signUpWithPassword } from "../email/password.js";
+import { isUsername, normalizeUsername } from "../email/username.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
 import { type PasskeySignUpRefusal, provePasskeySignUpCode, startPasskeySignUp } from "../passkeys/api.js";
 import { useAuthContext } from "../provider/index.js";
@@ -79,6 +87,7 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
   const { publicConfig } = useAuthContext();
   const passkeyOn = publicConfig.passkeySignUp;
   const passwordOn = publicConfig.emailAuth.password;
+  const usernamesOn = publicConfig.usernames && passwordOn;
   const [method, setMethod] = useState<"passkey" | "password">(passkeyOn ? "passkey" : "password");
   const [passkeyStep, setPasskeyStep] = useState<PasskeyStep | null>(start === "name" ? { kind: "name" } : null);
   const part = usePartClass();
@@ -90,10 +99,16 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
   const passwordId = useId();
   const rulesId = useId();
   const errorId = useId();
+  const usernameId = useId();
   const emailRef = useRef<HTMLInputElement | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
+  const usernameRef = useRef<HTMLInputElement | null>(null);
   const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameRefusal, setUsernameRefusal] = useState<SignUpUsernameRefusal | null>(null);
+  // The name sent with the sign-up (lower-cased), for "Send a new code" and for U1; null when none was chosen.
+  const [chosen, setChosen] = useState<string | null>(null);
   const [addressError, setAddressError] = useState(false);
   const [refusal, setRefusal] = useState<PasswordRefusal | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -175,6 +190,14 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
     }
     setAddressError(false);
     setProblem(null);
+    // A blank field sends no username; anything else is trimmed, lower-cased and checked against the rule first.
+    const name = usernamesOn && username.trim() !== "" ? normalizeUsername(username.trim()) : null;
+    if (name !== null && !isUsername(name)) {
+      setUsernameRefusal("username_invalid");
+      usernameRef.current?.focus();
+      return;
+    }
+    setUsernameRefusal(null);
     const local = localRefusal(password, policy.minLength);
     if (local !== null) {
       setRefusal(local);
@@ -183,19 +206,23 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
     }
     setRefusal(null);
     setSending(true);
-    const result = await signUpWithPassword(publicConfig.basePath, typed, password);
+    const result = await signUpWithPassword(publicConfig.basePath, typed, password, name ?? undefined);
     if (!mounted.current) return;
     setSending(false);
     if (result.ok) {
-      rememberAddress(typed);
+      rememberAddress(typed, name ?? undefined);
       pending.current = password;
       setPassword("");
+      setChosen(name);
       setCodeFor(typed);
       return;
     }
     if (result.error === "email_address") {
       setAddressError(true);
       emailRef.current?.focus();
+    } else if (result.error === "username_invalid" || result.error === "username_reserved") {
+      setUsernameRefusal(result.error);
+      usernameRef.current?.focus();
     } else if (result.error === "password_too_short" || result.error === "password_too_long" || result.error === "password_breached") {
       setRefusal(result.error);
       passwordRef.current?.focus();
@@ -236,10 +263,11 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
         linkOn={publicConfig.emailAuth.link}
         mounted={mounted}
         mode="sign-up"
+        {...(chosen === null ? {} : { chosenUsername: chosen })}
         resend={async () => {
           const kept = pending.current;
           if (kept === null) return text.emailSendFailed;
-          const again = await signUpWithPassword(publicConfig.basePath, codeFor, kept);
+          const again = await signUpWithPassword(publicConfig.basePath, codeFor, kept, chosen ?? undefined);
           if (again.ok) return null;
           return again.error === "rate_limited" ? text.emailRateLimited : text.emailSendFailed;
         }}
@@ -264,6 +292,7 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
           setAddressError(false);
           setProblem(null);
           setRefusal(null);
+          setUsernameRefusal(null);
           setMethod(to);
         }}
       >
@@ -390,6 +419,44 @@ export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps):
             </p>
           ) : null}
         </div>
+        {usernamesOn ? (
+          <div className={part("field")}>
+            <label className={part("fieldLabel")} htmlFor={usernameId}>
+              {text.usernameOptionalLabel}
+            </label>
+            <span data-evo-input-icon="">
+              <Icon name="user" />
+              <input
+                ref={usernameRef}
+                id={usernameId}
+                className={part("input")}
+                type="text"
+                name="new-username"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={username}
+                readOnly={sending}
+                aria-invalid={usernameRefusal !== null ? true : undefined}
+                aria-describedby={`${usernameId}-help`}
+                onChange={(event) => {
+                  setUsername(event.target.value);
+                  if (usernameRefusal !== null) setUsernameRefusal(null);
+                }}
+              />
+            </span>
+            {usernameRefusal !== null ? (
+              <p className={part("fieldHelp")} id={`${usernameId}-help`} data-evo-error="" role="alert">
+                <Icon name="alertCircle" size={13} />
+                <span>{usernameRefusal === "username_reserved" ? text.usernameReserved : text.usernameInvalid}</span>
+              </p>
+            ) : (
+              <p className={part("fieldHelp")} id={`${usernameId}-help`}>
+                <span>{text.usernameHint}</span>
+              </p>
+            )}
+          </div>
+        ) : null}
         <div className={part("field")}>
           <label className={part("fieldLabel")} htmlFor={passwordId}>
             {text.passwordLabel}

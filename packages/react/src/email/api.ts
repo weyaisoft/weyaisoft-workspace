@@ -65,15 +65,24 @@ export type EmailVerifyFailure = "refused" | "other_browser" | "failed";
 
 /**
  * ok with secondFactor: the code or link was right and a second step applies (review 16 section 15 point 3); no session
- * yet, only the pending step this browser now holds.
+ * yet, only the pending step this browser now holds. usernameTaken: a password sign-up's chosen name was taken at
+ * completion, so the account was made without it (review 18 section 12 point 7); the page shows state U1.
  */
-export type EmailVerifyResult = { readonly ok: true; readonly secondFactor?: PendingStep } | { readonly ok: false; readonly error: EmailVerifyFailure };
+export type EmailVerifyResult =
+  | { readonly ok: true; readonly secondFactor?: PendingStep; readonly usernameTaken?: true }
+  | { readonly ok: false; readonly error: EmailVerifyFailure };
 
 function verified(answer: Answer | null): EmailVerifyResult {
   if (answer === null) return { ok: false, error: "failed" };
-  if (answer.status === 200 && isRecord(answer.body) && typeof answer.body.accessToken === "string") return { ok: true };
+  if (answer.status === 200 && isRecord(answer.body) && typeof answer.body.accessToken === "string") {
+    return answer.body.usernameTaken === true ? { ok: true, usernameTaken: true } : { ok: true };
+  }
   const pending = answer.status === 200 ? pendingOf(answer.body) : null;
-  if (pending !== null) return { ok: true, secondFactor: pending };
+  if (pending !== null) {
+    // The flag rides inside the step answer (ARC-0137).
+    const taken = isRecord(answer.body) && isRecord(answer.body.secondFactor) && answer.body.secondFactor.usernameTaken === true;
+    return taken ? { ok: true, secondFactor: pending, usernameTaken: true } : { ok: true, secondFactor: pending };
+  }
   if (reasonOf(answer) === "email_other_browser") return { ok: false, error: "other_browser" };
   if (answer.status === 400) return { ok: false, error: "refused" };
   return { ok: false, error: "failed" };

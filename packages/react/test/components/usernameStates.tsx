@@ -6,7 +6,7 @@
 
 import { act, createElement } from "react";
 
-import { SignIn, UserProfile } from "../../src/components/index.js";
+import { SignIn, SignUp, UserProfile } from "../../src/components/index.js";
 import type { AuthContextValue } from "../../src/provider/index.js";
 import { EP_EMAIL, EP_PASSWORD, emailAccount, withPassword } from "./emailPasswordStates.js";
 import type { Rendered, StateData } from "./states.js";
@@ -153,6 +153,57 @@ export async function usernameRemoved(data: StateData, reply: ApiReply | "hold",
 
 const ASKS = refused(403, "reverification_required");
 
+// ---- SignUp's username field and state U1 (TST-0217; review 18 section 7 and section 12 point 7) ----------------------
+
+/** The code a sign-up's emailed message carries in these states. */
+export const UN_CODE = "482913";
+/** A completion that signed the person in and says the chosen name was taken. */
+export const TAKEN_SIGNED_IN = ok({ accessToken: "a.b.c", expiresAt: NOW, usernameTaken: true });
+
+export const usernameSignUp = (data: StateData): Promise<Rendered> => mountWith(signedOut(data), () => createElement(SignUp));
+
+/** The sign-up card's password form with `username` typed and Create account pressed; reply answers POST /email/sign-up. */
+export async function signUpNamed(data: StateData, username: string, reply: ApiReply | "hold"): Promise<Rendered> {
+  const tab = await usernameSignUp(data);
+  await typeInto(tab.container.querySelector("input[autocomplete=username]"), EP_EMAIL);
+  await typeInto(tab.container.querySelector("input[name=new-username]"), username);
+  await typeInto(tab.container.querySelector("input[autocomplete=new-password]"), EP_PASSWORD);
+  answer("POST", "/email/sign-up", reply);
+  await click(q(tab.container, "[data-evo-password-form] button[type=submit]"));
+  return tab;
+}
+
+/** A sign-up with UN_HELD whose code is then typed and sent; reply answers POST /email/verify. */
+export async function signUpCode(data: StateData, reply: ApiReply | "hold"): Promise<Rendered> {
+  const tab = await signUpNamed(data, UN_HELD, ok({ sent: true }));
+  await typeInto(tab.container.querySelector("input[autocomplete=one-time-code]"), UN_CODE);
+  answer("POST", "/email/verify", reply);
+  await click(q(tab.container, "[data-evo-code-form] button[type=submit]"));
+  return tab;
+}
+
+/** State U1 with `name` typed and Save pressed; POST /token gives the token and reply answers POST /account/username. */
+export async function takenSaved(data: StateData, name: string, reply: ApiReply | "hold"): Promise<Rendered> {
+  const tab = await signUpCode(data, TAKEN_SIGNED_IN);
+  await typeInto(tab.container.querySelector("[data-evo-username-form] input"), name);
+  api.current.on("POST", "/token", ok({ accessToken: "a.b.c", expiresAt: NOW }));
+  answer("POST", "/account/username", reply);
+  await click(q(tab.container, "[data-evo-username-form] button[type=submit]"));
+  return tab;
+}
+
+const SIGN_UP_USERNAME_STATES: Readonly<Record<string, (data: StateData) => Promise<Rendered>>> = {
+  "SignUp, usernames on": (data) => usernameSignUp(withUsernames(data)),
+  "SignUp, a username the rule refuses": (data) => signUpNamed(withUsernames(data), UN_SHORT, ok({ sent: true })),
+  "SignUp, username reserved": (data) => signUpNamed(withUsernames(data), UN_NEW, reason("username_reserved")),
+  "SignUp, choose another username": (data) => signUpCode(withUsernames(data), TAKEN_SIGNED_IN),
+  "SignUp, another username the rule refuses": (data) => takenSaved(withUsernames(data), UN_SHORT, ok({ username: UN_SHORT })),
+  "SignUp, saving another username": (data) => takenSaved(withUsernames(data), UN_NEW, "hold"),
+  "SignUp, another username taken": (data) => takenSaved(withUsernames(data), UN_NEW, reason("username_taken")),
+  "SignUp, another username reserved": (data) => takenSaved(withUsernames(data), UN_NEW, reason("username_reserved")),
+  "SignUp, another username rate-limited": (data) => takenSaved(withUsernames(data), UN_NEW, refused(429, "rate_limited")),
+};
+
 export const USERNAME_STATES: Readonly<Record<string, (data: StateData) => Promise<Rendered>>> = {
   "SignIn, usernames on": (data) => usernameCard(withUsernames(data)),
   "SignIn, a username the rule refuses": (data) => continuedWith(withUsernames(data), UN_SHORT),
@@ -188,4 +239,5 @@ export const USERNAME_STATES: Readonly<Record<string, (data: StateData) => Promi
     locate(`/account?${pendingReturn("username-remove", { me: data.userId ?? "user_a" })}`);
     return usernameProfile(withUsernames(data), { username: UN_HELD });
   },
+  ...SIGN_UP_USERNAME_STATES,
 };

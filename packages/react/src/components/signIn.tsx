@@ -74,7 +74,7 @@ export const PASSKEY_SIGN_UP_PARAM = "evo_passkey_sign_up";
 import { Icon, PasskeyTile, ProviderTile } from "./icons.js";
 import { PasswordReset, PasswordStep } from "./passwordSignIn.js";
 import { SecondStep } from "./secondStep.js";
-import { SecondStepContext } from "./stepHandoff.js";
+import { SecondStepContext, takeTakenUsername } from "./stepHandoff.js";
 import { PasskeySignUpLanding } from "./passkeySignUp.js";
 import { SignUpCard, signUpOffered } from "./signUp.js";
 
@@ -166,10 +166,12 @@ export function SignIn({ redirect, signUpUrl }: SignInProps): ReactNode {
       stepRead.current = true;
       if (takeStepMarker()) {
         setReadingStep(true);
+        // A sign-up on a page of its own whose chosen name was taken carries it here, for U1 after the step (ARC-0137).
+        const takenUsername = takeTakenUsername();
         void readSecondStep(basePath).then((pending) => {
           if (!mounted.current) return;
           setReadingStep(false);
-          if (pending !== null) setSecond({ pending, afterReset: false });
+          if (pending !== null) setSecond({ pending: takenUsername === undefined ? pending : { ...pending, takenUsername }, afterReset: false });
         });
       }
     }

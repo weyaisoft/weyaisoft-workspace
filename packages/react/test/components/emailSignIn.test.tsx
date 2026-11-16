@@ -255,3 +255,53 @@ describe("the link's page", () => {
     expect(api.current.calls).toEqual([]);
   });
 });
+
+describe("TST-0217: state U1 from the link's page", () => {
+  const SIGN_UP_LINK: PublicConfig = { ...BOTH, emailAuth: { password: true, code: false, link: true, signUp: true }, usernames: true };
+  const NAME = "2026.42";
+  const remembered = (username?: string) =>
+    localStorage.setItem(ADDRESS_KEY, JSON.stringify({ address: ADDRESS, ...(username === undefined ? {} : { username }), until: Date.now() + EMAIL_LIFETIME_MS }));
+  const pressed = async (reply: ApiReply) => {
+    locate(`/sign-in?evo_email_link=${TOKEN}`);
+    const tab = await signedOut(SIGN_UP_LINK);
+    api.current.on("POST", "/email/verify-link", reply);
+    await click(buttonByText(tab.container, en.emailLinkFinish));
+    return tab;
+  };
+
+  it("shows U1 with the name kept beside the address when the link's completion says it was taken, and Skip follows the redirect", async () => {
+    remembered(NAME);
+    const tab = await pressed(ok({ accessToken: "a.b.c", expiresAt: 1, usernameTaken: true }));
+    expect(assign).not.toHaveBeenCalled();
+    expect(q(tab.container, "h2").textContent).toBe(en.usernameTakenTitle);
+    expect(q(tab.container, "[data-evo-lede]").textContent).toBe(formatMessage(en.usernameTakenBody, { username: NAME }));
+    expect(localStorage.getItem(ADDRESS_KEY)).toBeNull();
+    await click(buttonByText(tab.container, en.usernameSkip));
+    expect(assign).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("a link completion with no taken name follows the redirect, and one whose name this browser does not know does too", async () => {
+    remembered(NAME);
+    const free = await pressed(SIGNED_IN);
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(free.container.textContent).not.toContain(en.usernameTakenTitle);
+    await free.unmount();
+    remembered();
+    const unknown = await pressed(ok({ accessToken: "a.b.c", expiresAt: 1, usernameTaken: true }));
+    expect(assign).toHaveBeenCalledTimes(2);
+    expect(unknown.container.textContent).not.toContain(en.usernameTakenTitle);
+  });
+
+  it("with a second step first, U1 shows once the step is passed", async () => {
+    remembered(NAME);
+    const step = { step: "verify", methods: ["authenticator"], expiresAt: Date.now() + 600_000, account: "m•••@example.test", usernameTaken: true };
+    const tab = await pressed(ok({ secondFactor: step }));
+    expect(q(tab.container, "h2").textContent).toBe(en.secondStepTitle);
+    await type(q<HTMLInputElement>(tab.container, "[data-evo-code-form] input[autocomplete=one-time-code]"), "123456");
+    api.current.on("POST", "/signin/second-factor/verify", ok({ accessToken: "a.b.c", expiresAt: 1, redirect: null }));
+    await click(q(tab.container, "[data-evo-code-form] button[type=submit]"));
+    expect(assign).not.toHaveBeenCalled();
+    expect(q(tab.container, "h2").textContent).toBe(en.usernameTakenTitle);
+    expect(q(tab.container, "[data-evo-lede] b").textContent).toBe(NAME);
+  });
+});

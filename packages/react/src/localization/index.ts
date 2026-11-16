@@ -229,6 +229,12 @@ export const defaultLocalization = Object.freeze({
   usernameRemoveTitle: "Remove your username?",
   usernameRemoveBody: "You'll sign in with your email address instead. Someone else can then take this username.",
   usernameRemoveReturned: "You confirmed with {provider}. Confirm once more to remove this username.",
+  // The sign-up card's username field and state U1 (review 18 section 7). The field's hint and both refusals, U1's field,
+  // Save, its refusals and the rate-limited line are the existing ones above.
+  usernameOptionalLabel: "Username (optional)",
+  usernameTakenTitle: "Choose another username",
+  usernameTakenBody: "Your account is ready, but {username} was taken. Choose another, or skip and add one later from your account page.",
+  usernameSkip: "Skip",
   emailSectionTitle: "Email address",
   emailRowText: "Codes and password resets are sent here.",
   emailChangeAddress: "Change address",

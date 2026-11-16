@@ -1036,7 +1036,8 @@ export interface UsernameSectionProps {
   readonly onReturnSeen: () => void;
 }
 
-function usernameRefusal(error: UsernameFailure, text: ResolvedLocalization): string {
+/** The line a refused username shows, in the profile and in state U1 after sign-up (review 18 section 7). */
+export function usernameRefusal(error: UsernameFailure, text: ResolvedLocalization): string {
   switch (error) {
     case "username_invalid":
       return text.usernameInvalid;

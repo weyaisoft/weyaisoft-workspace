@@ -21,12 +21,28 @@ export const EMAIL_LIFETIME_MS = 600_000;
 export const EMAIL_PROVIDER = "email";
 const ADDRESS_KEY = "evo-auth:email-address";
 
-/** Keeps the address for the life of the code or link just sent. */
-export function rememberAddress(address: string): void {
+/**
+ * Keeps the address for the life of the code or link just sent, and with a password sign-up the username chosen on the
+ * card (its lower-cased form), so the link's page can name it in state U1 if the name was taken (review 18 section 12
+ * point 7). Both go when the entry does.
+ */
+export function rememberAddress(address: string, username?: string): void {
   try {
-    window.localStorage.setItem(ADDRESS_KEY, JSON.stringify({ address, until: Date.now() + EMAIL_LIFETIME_MS }));
+    const entry = { address, ...(username === undefined ? {} : { username }), until: Date.now() + EMAIL_LIFETIME_MS };
+    window.localStorage.setItem(ADDRESS_KEY, JSON.stringify(entry));
   } catch {
     // The link's page then simply does not name the address.
+  }
+}
+
+/** The username kept beside a live address by rememberAddress, or null. */
+export function recalledUsername(): string | null {
+  if (recalledAddress() === null) return null;
+  try {
+    const entry = JSON.parse(window.localStorage.getItem(ADDRESS_KEY) as string) as { username?: unknown };
+    return typeof entry.username === "string" ? entry.username : null;
+  } catch {
+    return null;
   }
 }
 
