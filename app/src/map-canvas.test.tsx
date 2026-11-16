@@ -138,6 +138,33 @@ test('a link is a curve labelled with its relation between the boxes it joins, n
   expect(Number.parseInt(box('plan.slots').style.left)).toBeGreaterThan(Number.parseInt(box('plan.form').style.left))
 })
 
+test('a link or binding whose end is in a hidden capsule, or is another link, draws no line, and the canvas still draws', () => {
+  const drawn = image()
+  const idea = (id: string) => {
+    drawn.capsules[id] = structuredClone(drawn.capsules[GUIDE])
+    Object.assign(drawn.capsules[id], { declaration: { ...drawn.capsules[id].declaration, id, type: { id: 'text', version: 1 } },
+      home: { capsule: TEA, revision: 1, host: 'contents' }, renderer: 'text', ports: [] })
+  }
+  for (const id of ['plan.form', 'plan.gone', 'plan.link', 'plan.meta', 'plan.hidden_link']) idea(id)
+  // A transient capsule the person hid (src/shown.ts): gone for them, so the map draws no box for it.
+  for (const [name, value] of [['lifecycle.transient', true], ['placement.shown', false], ['lifecycle.removable', true], ['lifecycle.protected', false]] as const)
+    drawn.capsules['plan.gone'].settings[name] = { policy: 'on', layers: { own: { value } } } as never
+  own(drawn, 'plan.hidden_link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.hidden_link', 'structure.link_to', 'plan.gone')
+  own(drawn, 'plan.link', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.link', 'structure.link_to', GUIDE)
+  own(drawn, 'plan.meta', 'structure.link_from', 'plan.form')
+  own(drawn, 'plan.meta', 'structure.link_to', 'plan.link')
+  ;(drawn.capsules[GUIDE].declaration as Record<string, unknown>).bindings = [{ port: 'x', source: { kind: 'variable', ref: 'plan.gone' } }]
+  canvas(drawn)
+  open(TEA)
+  expect(box('plan.form')).toBeInTheDocument()
+  expect(box('plan.gone')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.link"]')).not.toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.hidden_link"]')).toBeNull()
+  expect(tree().querySelector('[data-map-canvas-link="plan.meta"]')).toBeNull()
+})
+
 test('dragging a box by its body saves where it was dropped as the person\'s set_setting, and a refusal puts it back', async () => {
   run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
   canvas(image(), true)

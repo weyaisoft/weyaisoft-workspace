@@ -91,26 +91,25 @@ export function canvasLevel(image: AppImage, id: string | undefined, locale: str
     return { path: [], boxes: apps.map(each => box(each, { in: [], out: [] }, new Set(), [], false)), wires: [], links: [], lines: [] }
   }
   const zoom = mapZoom(image, id)
-  // The child that is the capsule or holds it.
+  // A link is a curve, never a box, even when an end isn't on this canvas; it is drawn when both ends are in boxes.
+  const isLink = (node: string) => image.capsules[node].declaration.type.id === 'text'
+    && end(image, node, LINK_FROM) !== undefined && end(image, node, LINK_TO) !== undefined
+  const nodes = zoom.nodes.filter(node => !isLink(node.id)), drawn = new Set(nodes.map(node => node.id))
+  // The drawn box that is the capsule or holds it: none for one in a hidden capsule (mapZoom leaves it out) or in a link.
   const holder = (capsule: string) => {
     const seen = new Set<string>()
     for (let at: string | undefined = capsule; at !== undefined && !seen.has(at); at = home(image, at)) {
-      if (home(image, at) === id) return at
+      if (home(image, at) === id) return drawn.has(at) ? at : undefined
       seen.add(at)
     }
   }
-  const links: CanvasLink[] = [], linkIds = new Set<string>()
+  const links: CanvasLink[] = []
   for (const node of zoom.nodes) {
-    if (image.capsules[node.id].declaration.type.id !== 'text') continue
-    const from = end(image, node.id, LINK_FROM), to = end(image, node.id, LINK_TO)
-    if (from === undefined || to === undefined) continue
-    // A link is a curve, never a box, even when an end isn't on this canvas; it is drawn when both ends are.
-    linkIds.add(node.id)
-    const a = holder(from), b = holder(to), relation = setting(image.capsules[node.id], LINK_RELATION)
-    if (a !== undefined && b !== undefined && a !== b && a !== node.id && b !== node.id)
+    if (!isLink(node.id)) continue
+    const a = holder(end(image, node.id, LINK_FROM)!), b = holder(end(image, node.id, LINK_TO)!), relation = setting(image.capsules[node.id], LINK_RELATION)
+    if (a !== undefined && b !== undefined && a !== b)
       links.push({ id: node.id, from: a, to: b, relation: typeof relation === 'string' ? relation : 'depends_on' })
   }
-  const nodes = zoom.nodes.filter(node => !linkIds.has(node.id))
   const wires: CanvasWire[] = [], wired = new Map<string, Set<string>>()
   const mark = (child: string, port: string) => wired.set(child, (wired.get(child) ?? new Set()).add(port))
   for (const wire of zoom.wires) {
