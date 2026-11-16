@@ -4467,11 +4467,19 @@ export function runStorageContract(
         await reverified(adapter, ada.sessionId);
         const stamp = await verifiedAt(adapter, ada.sessionId);
         sameUsername(await adapter.changeUsername(ada.sessionId, "ada.l", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.l" }, "a change after a reverification");
-        sameUsername(await verifiedAt(adapter, ada.sessionId), stamp, "the change leaves the reverification as it was");
-        // The old name is free the moment the change commits.
+        sameUsername([typeof stamp, await verifiedAt(adapter, ada.sessionId)], ["number", undefined], "the change uses the reverification up");
+        // The old name is free the moment the change commits, and a first name leaves the reverification as it was.
+        await reverified(adapter, bob.sessionId);
+        const bobStamp = await verifiedAt(adapter, bob.sessionId);
         sameUsername(await adapter.changeUsername(bob.sessionId, "ada", CHANGE_WINDOW_SECONDS), { outcome: "set", username: "ada" }, "the old name taken by another user at once");
-        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.lovelace", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.lovelace" }, "a second change in the same window");
+        sameUsername(await verifiedAt(adapter, bob.sessionId), bobStamp, "a first name leaves the reverification as it was");
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.lovelace", CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a second change straight after the first");
+        await reverified(adapter, ada.sessionId);
+        sameUsername(await adapter.changeUsername(ada.sessionId, "ada.lovelace", CHANGE_WINDOW_SECONDS), { outcome: "changed", username: "ada.lovelace" }, "a second change after a new reverification");
+        sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "reverification_required" }, "a removal straight after a change");
+        await reverified(adapter, ada.sessionId);
         sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "removed", username: null }, "a removal");
+        sameUsername(await verifiedAt(adapter, ada.sessionId), undefined, "the removal uses the reverification up");
         sameUsername(await usernameOf(adapter, ada.userId), undefined, "no name after the removal");
         sameUsername(await adapter.changeUsername(ada.sessionId, null, CHANGE_WINDOW_SECONDS), { outcome: "unchanged", username: null }, "a removal with no name");
         adapter.clock.advance((CHANGE_WINDOW_SECONDS + 1) * 1000);

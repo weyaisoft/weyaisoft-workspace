@@ -336,7 +336,8 @@ describe("lastVerifiedAt: only reverify sets it", () => {
   // change (review 15 section 5, "a reverification is used up when a change starts"); reverifyWithPassword and
   // reverifyWithCode stamp it in reverify.ts. second-factor.ts checks it and clears it when an authenticator's set-up or
   // a regeneration starts, and checks it for the person's own removal (ARC-0115); session.ts reads it into the claim
-  // inputs, so a rotation's token carries it as vat (ARC-0121). Neither sets it to a value.
+  // inputs, so a rotation's token carries it as vat (ARC-0121). username.ts checks it for a change or removal of a held
+  // name and clears it in the same write (review 18 section 14 C3). None of them sets it to a value.
   it("is named in the code of the reverify, link, passkey, email, password, second-factor, session and username flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
     const folder = new URL("../../src/storage/flows/", import.meta.url);
     const code = (file: string): string =>

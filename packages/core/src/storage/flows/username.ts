@@ -78,8 +78,9 @@ export async function readUsernameSignIn(tx: Transaction, username: string): Pro
  *    (`reverification_required`); the first name needs none (point 3). A name another user holds is `taken`, nothing
  *    written.
  * 5. The name is written (or cleared) with updatedAt, which frees the old one at once; username_changed is recorded with
- *    the user only, never a name; onUserUpdated runs and user.updated goes to the webhook slot. The reverification is not
- *    used up: a person who confirmed a moment ago may change again inside the same window.
+ *    the user only, never a name; onUserUpdated runs and user.updated goes to the webhook slot. A replace or a removal,
+ *    which passed the reverification check, uses it up in the same write (lastVerifiedAt cleared, as every other change
+ *    that needs one does), so a second change asks again; setting the first name leaves it as it is.
  * The outcome carries the name now held (null after a removal, or for an unchanged user holding none).
  */
 export async function changeUsername(tx: Transaction, sessionId: string, username: string | null, maxAgeSeconds: number): Promise<ChangeUsernameOutcome> {
@@ -108,6 +109,7 @@ export async function changeUsername(tx: Transaction, sessionId: string, usernam
   }
 
   await tx.patch("users", user._id, { username: wanted ?? undefined, updatedAt: now });
+  if (held !== null) await tx.patch("sessions", session._id, { lastVerifiedAt: undefined });
   await recordEvent(tx, { type: "username_changed", userId: user._id });
   const updated = await tx.get("users", user._id);
   if (updated === null) throw new Error(`${caller}: the user row cannot be read back`);

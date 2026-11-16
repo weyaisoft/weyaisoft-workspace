@@ -7,7 +7,7 @@
 // storage operation that checks the name is free and writes it.
 //
 // The first name needs no reverification: a username is a second name for a password the person already has. Changing
-// or removing a held name needs a recent one (point 3), which the operation checks and does not use up; the profile asks
+// or removing a held name needs a recent one (point 3), which the operation checks and uses up (section 14 C3); the profile asks
 // for it only when the route answers 403 reverification_required. A user without an email account may remove a name they
 // hold (point 5), and cannot set one (400 no_email_account).
 //

@@ -78,21 +78,34 @@ describe("TST-0212: POST /account/username", () => {
     expect(changedEvents(world, ada.userId)).toHaveLength(1);
   });
 
-  it("refuses a change and a removal without a recent reverification, writing nothing; with one both succeed and leave the window as it was", async () => {
+  it("refuses a change and a removal without a recent reverification, writing nothing; with one each succeeds and uses it up, so the next asks again", async () => {
     const { world, mail } = await usernameWorld();
     const ada = await signUp(world, mail, "ada@example.test");
-    await setName(ada.browser, "ada");
-    for (const username of ["ada.l", null]) {
+    const stampOf = () => world.adapter.dump("sessions").find((row) => row.sessionId === sessionIdOf(ada.browser))?.lastVerifiedAt;
+    const expectAsked = async (username: string | null) => {
       const refused = await setName(ada.browser, username);
       expect([refused.status, (await bodyOf(refused)).error]).toEqual([403, "reverification_required"]);
-    }
+    };
+    await setName(ada.browser, "ada");
+    await expectAsked("ada.l");
+    await expectAsked(null);
     expect(usernameOf(world, ada.userId)).toBe("ada");
     await reverified(world, ada.browser);
-    const stamp = world.adapter.dump("sessions").find((row) => row.sessionId === sessionIdOf(ada.browser))?.lastVerifiedAt;
+    const stamp = stampOf();
+    // A set to the name already held leaves the confirmation as it is.
+    await setName(ada.browser, "ada");
+    expect(stampOf()).toBe(stamp);
     expect(await bodyOf(await setName(ada.browser, "ada.l"))).toEqual({ username: "ada.l" });
+    expect(stampOf()).toBeUndefined();
+    // A second change straight after the first asks again, and so does a removal.
+    await expectAsked("ada.lovelace");
+    await expectAsked(null);
+    expect(usernameOf(world, ada.userId)).toBe("ada.l");
+    await reverified(world, ada.browser);
     expect(await bodyOf(await setName(ada.browser, "ada.lovelace"))).toEqual({ username: "ada.lovelace" });
-    expect(world.adapter.dump("sessions").find((row) => row.sessionId === sessionIdOf(ada.browser))?.lastVerifiedAt).toBe(stamp);
+    await reverified(world, ada.browser);
     expect(await bodyOf(await setName(ada.browser, null))).toEqual({ username: null });
+    expect(stampOf()).toBeUndefined();
     expect(usernameOf(world, ada.userId)).toBeUndefined();
     expect((await me(ada.browser)).username).toBeNull();
     // A removal with no name is a no-op: the same 200 and no event.

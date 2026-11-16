@@ -1576,7 +1576,7 @@ export interface Operations {
   /**
    * POST /account/username's change (ARC-0138): sets, changes or removes (null) the live session's user's username,
    * checking the name is free and writing it in one operation; a change or removal needs a recent reverification, which
-   * it does not use up.
+   * it uses up.
    */
   changeUsername(tx: Transaction, sessionId: string, username: string | null, maxAgeSeconds: number): Promise<ChangeUsernameOutcome>;
   /** The user's authenticator row for the route handler, sealed secrets included, or null (ARC-0115). */
