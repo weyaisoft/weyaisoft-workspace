@@ -46,7 +46,7 @@ the counts come from comparing them pixel for pixel.
 | 20 | Items shown in the list are marked seen | Pass (unit) | `test_at_most_25_listed_urgent_first_and_seen_once_shown` |
 | 21 | Detail: meta and Back, title, body, where the answer goes, media | Pass | 16, 22, 26 |
 | 22 | Images | Pass after a fix | 20: the image was stretched and the panel cut off its comment box and buttons (sized before the image loaded); fixed in `7fb186fa`, 22 |
-| 23 | HTML mocks | **Fail: unstyled** | 46: the mock is shown sandboxed and its script did not run, but its own styles are blocked (default font, no colours), because the frame inherits the HUD page's style-src 'self'. Waiting on the owner's choice: see "HTML mocks and the page's policy" below |
+| 23 | HTML mocks | Pass after the owner's choice | 46 (before): sandboxed, script blocked, but its own styles blocked too, as the frame inherited the HUD page's style-src 'self'. Now (`a50a5fa5`, fork `synhud-bell2`, hardware clicks on the bell and Show): the mock is its own page on the tool server with its own policy, framed with an empty sandbox. 53: its `<style>` (background, red heading) and `style=` (blue box) apply; its script did not run (no "SCRIPT RAN"); its remote image is blocked (alt text only), though the guest itself fetched that address (HTTP 200, 2,335 bytes). 54: approved with a hardware click, nothing open. Its address dying when the item closes, and wrong key, Host or Origin refused: `test_a_mock_is_its_own_sandboxed_page_whose_policy_lets_its_style_apply_and_nothing_else` |
 | 24 | notify: Dismiss | Pass after a fix | 25: Dismiss's icon and word stacked and were cut off; fixed in `dcd1d256`, 26, 27 |
 | 25 | review: "Comment (needed to reject)", Approve / Reject; Reject without a comment says why | Pass | 22, 23 (`refused Say why in the comment box to reject.`), 24 |
 | 26 | ask: optional comment (when allowed) and its own choices | Pass | 16, 17 (typed with hardware keys), 18 |
@@ -113,6 +113,13 @@ policy frames one mock four ways; each mock styles itself and tries a script (an
 - 51, the same policy plus only `frame-src http://127.0.0.1:8899`: the loopback page, sent with its own policy
   header (`default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'`) and
   framed sandboxed, shows its styles; its script does not run and the remote image is blocked: the overlay's outcome.
+
+the owner chose that (2026-11-16): `hud.html` gained only `frame-src http://127.0.0.1:*`. It is `127.0.0.1:*`, not the
+tool server's own port, because the page is a fixed file that learns the port only from the addresses the window host
+hands it, as the cameras' `img-src http://127.0.0.1:*` does. The mock is served by the tool server itself
+(`core/attention_pages.py`) at `/attention/mock?i=<item>&m=<index>&k=<HMAC under this run's secret>`, with the
+cameras' Host and Origin checks, only while the item is open, under `default-src 'none'; style-src 'unsafe-inline';
+img-src data:; base-uri 'none'; form-action 'none'; sandbox`. Shots 53 and 54 are that build.
 
 ## Found and logged, not fixed here
 
