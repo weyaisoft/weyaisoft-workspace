@@ -158,10 +158,15 @@
   // it never draws the dock again or changes the box its window is cut to: when the tooltip was drawn here, one that
   // overhung the dock moved the dock in its window at once and the host moved the window only after, so a click
   // pressed in between landed on the next key and did nothing (docs/evidence/click-under-tooltip). Said only when it
-  // changes.
+  // changes: where it is, or what it reads (the key's record, state and value: Voice pressed under its tooltip reads
+  // Unmute, as the dock's own drawing of it did), so the host draws it again from the dock's newer model.
   var tipSaid = JSON.stringify({type: "tip", node: null});
   function tipSay() {
-    var msg = {type: "tip", node: local.tooltip || null}, f = model && model.view.frame, k = null;
+    var msg = {type: "tip", node: local.tooltip || null}, f = model && model.view.frame, k = null, reads = "";
+    if (msg.node && model) {
+      var v = model.view || {};
+      reads = JSON.stringify([(model.nodes || {})[msg.node], (v.states || {})[msg.node], (v.values || {})[msg.node]]);
+    }
     if (msg.node && f) {
       (hud.querySelectorAll ? hud.querySelectorAll(".key[data-node]") : []).forEach(function (e) {
         if (e.dataset.node === msg.node) k = e;
@@ -173,7 +178,7 @@
       msg.key = box(k.getBoundingClientRect()); msg.dock = box((k.closest(".dock") || k).getBoundingClientRect());
       msg.frame = f;
     }
-    var said = JSON.stringify(msg);
+    var said = JSON.stringify(msg) + reads;
     if (said !== tipSaid) { tipSaid = said; post(msg); }
   }
   // When the owner last pressed on the page (its event time), until that press's click or right-click has been handled:

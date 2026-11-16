@@ -1578,6 +1578,28 @@ console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], shown
         self.assertEqual(out, [0, 0, {"type": "tip", "node": "k.edit", "key": [60, 8, 36, 36], "dock": [50, 4, 300, 44],
                                       "frame": frame}, {"type": "tip", "node": None}])
 
+    def test_a_tooltip_showing_is_said_again_when_its_key_changes_state(self):
+        """Review of fix/click-under-tooltip: Voice pressed under its tooltip turns off and reads Unmute, but its box
+        and the frame stay the same, so the page did not say the tooltip again and the tooltip window kept reading
+        Mute. The page says it again when what it reads changes (the key's state), not when nothing does."""
+        out = self._page("""
+const box = (left, top, width, height) => () => ({left, top, width, height, right: left + width, bottom: top + height});
+const key = {dataset: {node: "n.voice"}, getBoundingClientRect: box(40, 8, 36, 36), closest: () => null};
+hud.querySelectorAll = (s) => s === ".key[data-node]" ? [key] : [];
+const frame = {width: 853, height: 506, x: 50, y: 4};
+const model = (state, seq) => window.synapseHud.draw({view: {frame, states: {"n.voice": state}}, root: "n",
+  nodes: {"n.voice": {kind: "button"}}, styles: {}, menus: {}}, seq);
+model("on", 2);
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: (s) => s === ".key" ? key : null}, screenX: 5, screenY: 5});
+const tips = () => posts.filter((p) => p.type === "tip" && p.node).length, shown = tips();
+model("on", 3);
+const same = tips();
+model("off", 4);
+console.log(JSON.stringify([shown, same, tips()]));
+""")
+        self.assertEqual(out, [1, 1, 2])
+
     def test_a_tooltip_shows_in_its_own_window_beside_its_key_and_the_dock_window_never_moves(self):
         """docs/evidence/click-under-tooltip: a tooltip drawn in the dock's window moved the window's origin, and clicks
         pressed as it showed did nothing. The host draws it in the tooltip window from the dock's model and puts that
