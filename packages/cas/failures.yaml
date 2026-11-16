@@ -884,4 +884,6 @@ failures:
     kind: platform_code
     what_failed: 'The Map page''s Canvas view (IMP-0012, PR 888) kept a dropped box at its dropped place until an image held exactly those coordinates. When the person dragged a box and pressed the toolbar''s Undo before the move''s image arrived, or anything else gave the box another position first, the next image never held the dropped place, so the box stayed drawn there for as long as the canvas was mounted, though the store had undone or replaced the move (automatic review on PR 888, app/src/map-canvas.tsx line 232).'
     concerns: {code: app/src/map-canvas.tsx}
-    status: open
+    status: closed
+    fix: 'PR 891: each drop keeps the world revision its set_setting made (the operation''s result), and its place goes once the canvas draws an image of that revision or newer, which holds the move or whatever undid or replaced it; an image from before the move still leaves the box where it was dropped'
+    test: {file: app/src/map-canvas.test.tsx, name: 'a dropped box goes where the image says once the image is of its move''s world or newer: %s'}
