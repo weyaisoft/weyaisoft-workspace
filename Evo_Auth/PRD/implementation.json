@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 350,
+  "revision": 351,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -45421,11 +45421,11 @@
     },
     {
       "id": "TST-0197",
-      "revision": 1,
+      "revision": 2,
       "kind": "user_check",
       "title": "Guides: the settings, the key, the limits, recovery, the exclusions and the step-up are written down",
       "description": "Review 16 sections 1, 6, 7, 9 and 11 name what the docs must say. It is read by the lead against the guides, like TST-0177; pnpm check:docs and pnpm check:snippets pass.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0002",
         "BRN-0003",
@@ -45543,11 +45543,26 @@
           "review_note": "Read IMP-0116 r6 (records pass 40): review 20 will rewrite the guides' lines about replacing the key and about backup codes; the built guides stand until IMP-0122. This item's own text is not affected; no change needed here."
         }
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "path": "docs/second-factor.md",
+          "check": "A read-only agent (Sonnet 5.5) read review 16 sections 1, 6, 7, 9 and 11 against the guides on main 6b238ffa on 16 November 2026 and listed 17 statements the docs must make: 16 met, in docs/second-factor.md, docs/react.md, docs/convex.md, docs/security-model.md, docs/email-password.md and docs/rotating-secrets.md, and one partial. The rows are the agent's reading; the lead checked the partial row and docs/server.md's line on init making the key.",
+          "result": "pass"
+        },
+        {
+          "path": "docs/configuration.md",
+          "check": "The partial row: the secondFactor note still said replacing EVO_AUTH_SECOND_FACTOR_KEY makes every user set up their authenticator again, against REQ-0179 revision 4 and docs/second-factor.md. The lead corrected the sentence in this change and ran, in a fresh worktree after pnpm build: pnpm check:docs, pnpm check:snippets and pnpm check:links, each passing.",
+          "result": "pass"
+        }
+      ],
       "history": [
         {
           "revision": 1,
           "summary": "Added in records pass 34 from .design/evo-auth-spec-review-16.md section 12 step 8 (main de885441). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 16 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Read against review 16 on 16 November 2026 by a read-only agent for the lead: 16 of 17 statements met; the one partial, a stale sentence in docs/configuration.md on replacing the second-factor key, corrected in the same change."
         }
       ],
       "steps": [
