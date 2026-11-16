@@ -873,3 +873,9 @@ failures:
     status: closed
     fix: 'PR 887: core 30 adds the order effect on the change handler (script, from {step, exit}, to), logic.ts its operation (one checked change set replacing the line already leaving that exit, with History words and refusals from the text catalogue), packages/agent its order tool script, and scripts/dev_store.py brings each later addition to packages/agent into a store that took the package in before it, once'
     test: {file: app/convex/agent-logic.test.ts, name: 'an agent joins a branch step''s then exit to another step, replaces that line, and is refused a step outside the script'}
+  - id: FAIL-0109
+    date: '2026-11-16'
+    kind: schema_gap
+    what_failed: 'REQ-0008''s canvas could not keep the position of an app or a page: core.json''s app and page policies lock the whole placement group (group:placement locked; a page turns only placement.order back on), so the store refused placement.map_position on either with A_SETTING_POLICY ("setting placement.map_position is locked for type page"), from the canvas and the agent''s set_setting alike. ARC-0005 point 1 had read the policies as leaving the placement group on for every type but layout. Found in IMP-0012''s live check: dragging Tea''s Guide page was refused, its reason shown and the box put back; a group, script or program moves and keeps its place.'
+    concerns: {schema: capsuleer-schemas/catalogue/core.json}
+    status: open

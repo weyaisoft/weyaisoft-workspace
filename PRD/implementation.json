@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 70,
+  "revision": 75,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -676,11 +676,11 @@
     },
     {
       "id": "IMP-0012",
-      "revision": 3,
+      "revision": 5,
       "kind": "task",
       "title": "The canvas view: boxes at their positions, opened and arranged",
       "description": "The app_map renderer (app/src/app-map.tsx) gains the Structure | Canvas switch beside the map's title. Canvas draws the zoomed capsule's children (mapZoom) as boxes at placement.map_position, or where the zoom diagram's layout puts them when they have none, with their ports, thin value wires, thick running-order lines and links as curves labelled with their relation. Open, or a double-click on a box, zooms into it, and the breadcrumb zooms out. Dragging a box saves its position with set_setting as the person. The toolbar's Undo undoes the person's last change and History opens the History page. No move handles or corner handles. Every word comes from the text catalogue.\nDone when: on a CAS run on the server host, dragging a box in an app's canvas and reloading leaves it where it was dropped; History lists the move as the person's; the toolbar's Undo puts it back; the agent's tree shows the box's placement.map_position; app/shots.mjs captures of the canvas match the approved mockup's first screen.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -731,9 +731,23 @@
         {
           "revision": 3,
           "summary": "IMP-0016 must land before the canvas runs the operations for a person"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0012's done check run live"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check holds live on the Ubuntu PC; evidence/IMP-0012"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "evidence/IMP-0012/README.md",
+          "check": "Live on the Ubuntu PC (cas.py from a copy of feat/imp-0012-canvas-view e0f1f102, app/shots.mjs at 1440x900): Tea's script dragged on the canvas to 660, 364 and drawn there after a fresh load; History revision 11 lists the move as owner; the toolbar's Undo of a later move of Bakery orders made revision 13 and a fresh load drew it back at 300, 420; the cas server's tree gives both positions; captures beside the mockup's first screen. vitest run --bail 1 src/map-canvas.test.tsx (8 passed), the map unit tests and no-english (124 passed after merging main), map-browser, map-zoom-browser, hide-restore-browser (6, 7, 5 passed). Found: app and page positions refused by core.json's placement lock (FAIL-0109, open); the store can't undo a capsule written before its log began",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0013",
@@ -770,8 +784,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: the canvas (app/src/map-canvas.tsx) with selection, the Open bar and drag; IMP-0013 adds Move, Delete and the side card to that bar. A page or app it makes at a clicked point can't keep placement.map_position until FAIL-0109 (core.json's placement lock on app and page) is fixed"
         }
       ],
       "history": [
@@ -825,8 +839,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: existing value wires, bindings and running-order lines are drawn from their ports and exits; IMP-0014 adds dragging them"
         }
       ],
       "history": [
@@ -880,8 +894,8 @@
         {
           "id": "IMP-0012",
           "relation": "depends_on",
-          "reviewed_revision": 3,
-          "review_note": "ARC-0005 gained the settled import decision and the pointer to IMP-0016; this item's contract is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0012 implemented: links are drawn as labelled curves between the boxes holding their ends, spread along a shared side; IMP-0015 adds making them and their side card"
         }
       ],
       "history": [

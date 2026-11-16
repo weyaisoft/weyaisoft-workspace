@@ -168,6 +168,17 @@ test('dragging a box by its body saves where it was dropped as the person\'s set
   expect(box(GUIDE)).toHaveStyle(guide)
 })
 
+test('a box dragged past the canvas top left saves 0, 0, the least placement.map_position takes', async () => {
+  run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
+  canvas(image(), true)
+  open(TEA)
+  press(SCRIPT, 3, 500, 500)
+  await follow('pointermove', 3, -900, -900)
+  await follow('pointerup', 3, -900, -900)
+  expect(run).toHaveBeenCalledWith(store.address, 'set_setting', { capsule: SCRIPT, setting: 'placement.map_position', value: { x: 0, y: 0 } },
+    expect.anything(), 'en-GB')
+})
+
 test('the toolbar\'s Undo runs the person\'s undo, and History shows the History page', async () => {
   run.mockResolvedValue({ content: [{ type: 'text', text: '{}' }] })
   canvas(image(), true)
