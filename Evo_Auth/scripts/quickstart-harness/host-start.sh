@@ -27,7 +27,12 @@ page="$evo/docs/quickstart/$stack.md"
 
 archive="$out/evo-auth.tar.gz"
 git -C "$evo" archive --format=tar.gz --prefix=Evo_Auth/ -o "$archive" HEAD:Evo_Auth
-vm=$(fleet fork "$BASE" | tail -n 1 | tr -d '\r')
+forked=$(fleet fork "$BASE" 2>&1) || true
+vm=$(printf '%s\n' "$forked" | tail -n 1 | tr -d '\r')
+case "$vm" in
+  t3-*) ;;
+  *) printf '%s\n' "$forked" >&2; echo "the fork was refused (a full host refuses it): nothing was made. Stop no one else's VM; try again when memory is free." >&2; exit 3 ;;
+esac
 echo "$vm" > "$out/vm.txt"
 echo "VM: $vm"
 trap 'echo "failed: remove the VM with: (cd $FLEET && $PY scripts/fleet_vm.py rm $vm)" >&2' ERR
