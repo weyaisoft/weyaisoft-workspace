@@ -141,6 +141,8 @@ class Dirty(threading.Event):
         super().__init__()
         self._guard = threading.Lock()
         self._only = set()  # The docks to draw again; None: every dock.
+        self.idle = threading.Event()  # Set while no drawing is asked for or being made (drawn()).
+        self.idle.set()
 
     def set(self, docks=None):
         with self._guard:
@@ -149,6 +151,13 @@ class Dirty(threading.Event):
             elif self._only is not None:
                 self._only |= set(docks)
             super().set()  # Inside the lock: a take() between storing the docks and raising the flag would drop them.
+            self.idle.clear()
+
+    def drawn(self):
+        """The loop has handed out the drawing it took: idle, unless another was asked for since."""
+        with self._guard:
+            if not super().is_set():
+                self.idle.set()
 
     def clear(self):
         with self._guard:
@@ -679,6 +688,8 @@ class Host:
                 self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
                 self.log(traceback.format_exc(limit=5))
+            finally:
+                self.dirty.drawn()
 
     def watch_display(self):
         """The display changed while the HUD runs (a resolution or scaling change, a monitor plugged in or out, or a
@@ -711,6 +722,9 @@ class Host:
         while not self.stopping.is_set():
             self.programs_now.wait(wait)
             self.programs_now.clear()
+            # A drawing asked for (the press's own) is handed out first, so this look never holds it up: at most a
+            # loop tick, so a HUD that keeps drawing still looks.
+            self.dirty.idle.wait(TICK_S)
             if self.stopping.is_set():
                 return
             wait = self.scan_programs()
