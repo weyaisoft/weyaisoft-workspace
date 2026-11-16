@@ -43,6 +43,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -64,6 +65,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -85,6 +87,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -106,6 +109,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -163,6 +167,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -184,6 +189,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -205,6 +211,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -226,6 +233,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -280,6 +288,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -301,6 +310,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -322,6 +332,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -343,6 +354,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -401,6 +413,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -422,6 +435,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -443,6 +457,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -464,6 +479,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -510,6 +526,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -531,6 +548,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -552,6 +570,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -573,6 +592,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -619,6 +639,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -640,6 +661,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -661,6 +683,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -682,6 +705,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -709,6 +733,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               | "backup_code_used"
               | "authenticator_replaced"
               | "backup_codes_regenerated"
+              | "sign_up_passkey"
             >;
           };
           settings: {
@@ -749,6 +774,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -770,6 +796,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -791,6 +818,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -812,6 +840,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -859,6 +888,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -880,6 +910,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -901,6 +932,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -922,6 +954,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -949,6 +982,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               | "backup_code_used"
               | "authenticator_replaced"
               | "backup_codes_regenerated"
+              | "sign_up_passkey"
             >;
           };
           sessionId: string;
@@ -988,6 +1022,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1009,6 +1044,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1030,6 +1066,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1051,6 +1088,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1086,6 +1124,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   | "backup_code_used"
                   | "authenticator_replaced"
                   | "backup_codes_regenerated"
+                  | "sign_up_passkey"
                 >;
               }
             | {
@@ -1105,6 +1144,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   | "backup_code_used"
                   | "authenticator_replaced"
                   | "backup_codes_regenerated"
+                  | "sign_up_passkey"
                 >;
               };
           replaced: {
@@ -1124,6 +1164,138 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
           signUp: boolean;
+          userAgent: string;
+        },
+        any,
+        Name
+      >;
+      completePasskeySignUp: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          binding: string;
+          challengeId: string;
+          emailLower: string;
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          newNonceHash: string;
+          newSessionId: string;
+          registration: {
+            algorithm: number;
+            backedUp: boolean;
+            backupEligible: boolean;
+            credentialId: string;
+            credentialIdHash: string;
+            name: string;
+            publicKey: string;
+            signCount: number;
+            transports: Array<string>;
+          };
+          replaced: {
+            candidates: Array<{ generation: number; nonceHash: string }>;
+            sessionId: string;
+          } | null;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
           userAgent: string;
         },
         any,
@@ -1150,6 +1322,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1171,6 +1344,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1192,6 +1366,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1213,6 +1388,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1247,6 +1423,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               | "backup_code_used"
               | "authenticator_replaced"
               | "backup_codes_regenerated"
+              | "sign_up_passkey"
             >;
           };
           replaced: {
@@ -1290,6 +1467,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1311,6 +1489,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1332,6 +1511,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1353,6 +1533,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1422,6 +1603,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1443,6 +1625,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1464,6 +1647,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1485,6 +1669,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1548,6 +1733,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1569,6 +1755,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1590,6 +1777,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1611,6 +1799,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1667,6 +1856,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1688,6 +1878,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1709,6 +1900,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1730,6 +1922,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1783,6 +1976,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1804,6 +1998,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1825,6 +2020,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1846,6 +2042,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1892,6 +2089,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1913,6 +2111,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1934,6 +2133,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -1955,6 +2155,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2001,6 +2202,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2022,6 +2224,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2043,6 +2246,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2064,6 +2268,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2120,6 +2325,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2141,6 +2347,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2162,6 +2369,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2183,6 +2391,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2228,6 +2437,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2249,6 +2459,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2270,6 +2481,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2291,6 +2503,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2344,6 +2557,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2365,6 +2579,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2386,6 +2601,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2407,6 +2623,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2469,6 +2686,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2490,6 +2708,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2511,6 +2730,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2532,6 +2752,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2585,6 +2806,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2606,6 +2828,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2627,6 +2850,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2648,6 +2872,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2707,6 +2932,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2728,6 +2954,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2749,6 +2976,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2770,6 +2998,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2816,6 +3045,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2837,6 +3067,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2858,6 +3089,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2879,6 +3111,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2925,6 +3158,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2946,6 +3180,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2967,6 +3202,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -2988,6 +3224,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3036,6 +3273,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3057,6 +3295,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3078,6 +3317,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3099,6 +3339,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3152,6 +3393,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3173,6 +3415,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3194,6 +3437,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3215,6 +3459,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3263,6 +3508,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3284,6 +3530,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3305,6 +3552,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3326,6 +3574,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3374,6 +3623,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3395,6 +3645,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3416,6 +3667,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3437,6 +3689,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3483,6 +3736,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3504,6 +3758,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3525,6 +3780,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3546,6 +3802,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3591,6 +3848,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3612,6 +3870,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3633,6 +3892,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3654,6 +3914,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3681,6 +3942,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
               | "backup_code_used"
               | "authenticator_replaced"
               | "backup_codes_regenerated"
+              | "sign_up_passkey"
             >;
           };
           sessionId: string;
@@ -3726,6 +3988,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3747,6 +4010,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3768,6 +4032,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3789,6 +4054,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3835,6 +4101,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3856,6 +4123,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3877,6 +4145,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3898,6 +4167,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3945,6 +4215,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3966,6 +4237,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -3987,6 +4259,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4008,6 +4281,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4024,6 +4298,11 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           settings: {
             authEventsRetentionSeconds: number;
             refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
             sessionLifetimeSeconds: number;
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
@@ -4052,6 +4331,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4073,6 +4353,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4094,6 +4375,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4115,6 +4397,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4164,6 +4447,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4185,6 +4469,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4206,6 +4491,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4227,6 +4513,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4281,6 +4568,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4302,6 +4590,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4323,6 +4612,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4344,6 +4634,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4401,6 +4692,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4422,6 +4714,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4443,6 +4736,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4464,6 +4758,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4511,6 +4806,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4532,6 +4828,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4553,6 +4850,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4574,6 +4872,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4619,6 +4918,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4640,6 +4940,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4661,6 +4962,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4682,6 +4984,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4730,6 +5033,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4751,6 +5055,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4772,6 +5077,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4793,6 +5099,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4842,6 +5149,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4863,6 +5171,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4884,6 +5193,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4905,6 +5215,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4953,6 +5264,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4974,6 +5286,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -4995,6 +5308,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5016,6 +5330,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5087,6 +5402,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5108,6 +5424,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5129,6 +5446,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5150,6 +5468,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5199,6 +5518,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5220,6 +5540,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5241,6 +5562,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5262,6 +5584,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5309,6 +5632,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5330,6 +5654,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5351,6 +5676,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5372,6 +5698,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5419,6 +5746,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5440,6 +5768,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5461,6 +5790,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5482,6 +5812,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5531,6 +5862,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5552,6 +5884,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5573,6 +5906,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5594,6 +5928,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5648,6 +5983,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5669,6 +6005,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5690,6 +6027,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5711,6 +6049,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5757,6 +6096,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5778,6 +6118,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5799,6 +6140,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5820,6 +6162,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5866,6 +6209,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5887,6 +6231,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5908,6 +6253,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5929,6 +6275,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5975,6 +6322,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -5996,6 +6344,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6017,6 +6366,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6038,6 +6388,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6085,6 +6436,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6106,6 +6458,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6127,6 +6480,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6148,6 +6502,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6196,6 +6551,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6217,6 +6573,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6238,6 +6595,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6259,6 +6617,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6306,6 +6665,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6327,6 +6687,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6348,6 +6709,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6369,6 +6731,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6382,7 +6745,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             | {
                 binding: string;
                 emailLower: string;
-                purpose: "sign_in" | "reset_password";
+                purpose: "sign_in" | "reset_password" | "sign_up_passkey";
               }
             | {
                 binding: string;
@@ -6428,6 +6791,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6449,6 +6813,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6470,6 +6835,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6491,6 +6857,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6537,6 +6904,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6558,6 +6926,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6579,6 +6948,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6600,6 +6970,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6646,6 +7017,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6667,6 +7039,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6688,6 +7061,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6709,6 +7083,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6760,6 +7135,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6781,6 +7157,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6802,6 +7179,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6823,6 +7201,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   displayName: string;
                   email?: string;
                   lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
                   privateMetadata: Record<string, any>;
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
@@ -6852,6 +7231,128 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
+        },
+        any,
+        Name
+      >;
+      verifyPasskeySignUp: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                };
+              },
+              any
+            >;
+          };
+          proof:
+            | { binding: string; challengeId: string; codeHash: string; kind: "code" }
+            | {
+                binding: string | null;
+                challengeId: string | null;
+                kind: "link";
+                linkHash: string;
+              }
+            | { binding: string; challengeId: string; kind: "none" }
+            | { binding: string; challengeId: string; kind: "ceremony_failed" };
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          userHandle: string;
         },
         any,
         Name
@@ -7060,6 +7561,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
           };
           tokenHash: string;
         },
+        any,
+        Name
+      >;
+      readPasskeySignUp: FunctionReference<
+        "query",
+        "internal",
+        { binding: string; challengeId: string },
         any,
         Name
       >;

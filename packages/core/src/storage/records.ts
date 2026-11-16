@@ -90,6 +90,12 @@ export interface UserFields {
   email?: string | undefined;
   /** The organisation the user's last session had active, where a new session starts (ARC-0081, ARC-0083). */
   lastActiveOrganizationId?: string | undefined;
+  /**
+   * The user handle of a person made by passkey sign-up (ARC-0126, REQ-0196): 22-character base64url text, written only
+   * by completePasskeySignUp when it creates the user, never added or changed afterwards, and cleared when the user is
+   * deleted. Every passkey of theirs carries it as WebAuthn's user.id; a user without one uses their _id.
+   */
+  passkeyUserHandle?: string | undefined;
 }
 
 /**
@@ -402,7 +408,9 @@ export const ROLE_KEY_PATTERN = /^[a-z][a-z0-9_-]{0,31}$/;
  * person's own removal (second_factor_removed) and an administrator's or the command line's
  * (second_factor_removed_by_admin); backup_code_used, with the count of codes left fixed when the code was used; and
  * second_factor_changed's two lines, a replaced authenticator (authenticator_replaced) and new backup codes
- * (backup_codes_regenerated).
+ * (backup_codes_regenerated). sign_up_passkey is passkey sign-up's proof of the address (ARC-0126): its code or link is
+ * proved at the sign-up options route, which sets verifiedAt and the new person's handle, and the row is deleted when the
+ * passkey is stored and the account made.
  */
 export const EMAIL_CHALLENGE_PURPOSES = Object.freeze([
   "sign_in",
@@ -417,6 +425,7 @@ export const EMAIL_CHALLENGE_PURPOSES = Object.freeze([
   "backup_code_used",
   "authenticator_replaced",
   "backup_codes_regenerated",
+  "sign_up_passkey",
 ] as const);
 export type EmailChallengePurpose = (typeof EMAIL_CHALLENGE_PURPOSES)[number];
 
@@ -446,6 +455,21 @@ export interface EmailChallengeFields {
    * so the notice says it even if the factor has gone by the time the job sends it (review 16 section 15 point 5).
    */
   codesLeft?: number | undefined;
+  /**
+   * sign_up_passkey only (ARC-0126): when the code or link was proved, in milliseconds. Set once, by verifyPasskeySignUp,
+   * which also removes both hashes, sets attempts back to 0 and gives the row 5 more minutes.
+   */
+  verifiedAt?: number | undefined;
+  /**
+   * sign_up_passkey only (ARC-0126, REQ-0196): the new person's user handle, 16 random bytes as 22-character base64url
+   * text, made by the route when the proof is right and kept for the ceremony and any retry.
+   */
+  userHandle?: string | undefined;
+  /**
+   * sign_up_passkey only (ARC-0129): when the email job sent the existing_account_notice instead of a code. The row is
+   * kept without hashes, so every code counts as wrong as for any other address, and a rerun of the job sends nothing.
+   */
+  noticedAt?: number | undefined;
   expiresAt: number;
 }
 

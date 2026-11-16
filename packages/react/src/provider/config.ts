@@ -112,6 +112,9 @@ export function checkPublicConfig(value: unknown): PublicConfig {
   // An older server sends no passkeys field, which reads as off (ARC-0070, ARC-0073).
   const passkeys = value.passkeys;
   if (passkeys !== undefined && typeof passkeys !== "boolean") refuse("passkeys", "must be true or false");
+  // An older server sends no passkeySignUp field, which reads as off (ARC-0125).
+  const passkeySignUp = value.passkeySignUp;
+  if (passkeySignUp !== undefined && typeof passkeySignUp !== "boolean") refuse("passkeySignUp", "must be true or false");
   const organizations = checkOrganizations(value.organizations);
   const emailAuth = checkEmailAuth(value.emailAuth);
   const password = checkPassword(value.password);
@@ -131,6 +134,7 @@ export function checkPublicConfig(value: unknown): PublicConfig {
     loopGuardParam,
     providers,
     passkeys: passkeys === true,
+    passkeySignUp: passkeySignUp === true,
     organizations,
     emailAuth,
     ...(password === undefined ? {} : { password }),

@@ -370,6 +370,19 @@ class Harness {
       getPasskeyByCredentialHash: (credentialIdHash) => q("getPasskeyByCredentialHash")({ credentialIdHash }),
       addPasskey: (sessionId, registration, maxAgeSeconds) =>
         m("mutations.addPasskey")({ sessionId, registration: { ...registration, transports: [...registration.transports] }, maxAgeSeconds }),
+      verifyPasskeySignUp: (proof, userHandle) => m("mutations.verifyPasskeySignUp")({ proof: { ...proof }, userHandle }),
+      readPasskeySignUp: (challengeId, binding) => q("readPasskeySignUp")({ challengeId, binding }),
+      completePasskeySignUp: (challengeId, binding, emailLower, registration, userAgent, replaced, newSessionId, newNonceHash) =>
+        m("mutations.completePasskeySignUp")({
+          challengeId,
+          binding,
+          emailLower,
+          registration: { ...registration, transports: [...registration.transports] },
+          userAgent,
+          replaced: replaced === null ? null : { sessionId: replaced.sessionId, candidates: plainCandidates(replaced.candidates) },
+          newSessionId,
+          newNonceHash,
+        }),
       passkeySignIn: (assertion, userAgent, replaced, newSessionId, newNonceHash) =>
         m("mutations.passkeySignIn")({
           assertion: { ...assertion },

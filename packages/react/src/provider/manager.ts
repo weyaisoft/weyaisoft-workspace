@@ -68,6 +68,8 @@ export interface AuthSnapshot {
   readonly identityChanged: boolean;
   /** The active organisation from the held token's o claim; null when signed out or when none is active. */
   readonly organization: TokenOrganization | null;
+  /** The held token's vat claim in seconds; null when signed out or when it carries none. */
+  readonly verifiedAt: number | null;
 }
 
 
@@ -742,6 +744,7 @@ export class TokenManager {
         user,
         identityChanged: this.#identityChanged,
         organization: token.organization,
+        verifiedAt: token.verifiedAt,
       });
     }
     return Object.freeze({
@@ -752,6 +755,7 @@ export class TokenManager {
       user: null,
       identityChanged: this.#identityChanged,
       organization: null,
+      verifiedAt: null,
     });
   }
 
@@ -765,7 +769,8 @@ export class TokenManager {
       prev.sessionId === next.sessionId &&
       prev.identityChanged === next.identityChanged &&
       sameUser(prev.user, next.user) &&
-      sameOrganization(prev.organization, next.organization)
+      sameOrganization(prev.organization, next.organization) &&
+      prev.verifiedAt === next.verifiedAt
     ) {
       return;
     }

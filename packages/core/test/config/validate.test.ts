@@ -465,7 +465,7 @@ describe("TST-0057 configuration validator", () => {
       authEvents: { retentionSeconds: 7_776_000 },
       admins: { userIds: [] },
       hub: { enabled: false, allowedClients: [] },
-      passkeys: { enabled: false, rpId: "app.example.com" },
+      passkeys: { enabled: false, signUp: false, rpId: "app.example.com" },
       organizations: {
         enabled: false,
         roles: {

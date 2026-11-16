@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // The passkey routes under {basePath}/passkeys (ARC-0078, ARC-0079), each ceremony as one call: the options from the
 // server, the browser's prompt (webauthn.ts), then the verify route with { credential } (and { name } when adding).
+// Passkey sign-up (ARC-0130) adds three anonymous calls under /passkeys/sign-up: start, the proof of the address, and
+// the passkey itself.
 // Signed-in calls take their token from getToken() for themselves through the hooks' authedRequest and drop it when the
 // call ends. A cancelled browser prompt sends nothing more; the challenge cookie simply expires.
 
@@ -130,4 +132,169 @@ export async function renamePasskey(getToken: GetToken, basePath: string, id: st
 export async function removePasskey(getToken: GetToken, basePath: string, id: string): Promise<PasskeyActionResult> {
   const answer = await signedIn(getToken, `${basePath}/passkeys/remove`, JSON.stringify({ id }));
   return answer !== null && answer.status === 200 ? DONE : fail(refusalOf(answer));
+}
+
+// ---- passkey sign-up (ARC-0128, ARC-0130): three anonymous POSTs under {basePath}/passkeys/sign-up ----
+
+/** The longest passkey name the server keeps, in characters (code points). */
+export const MAX_PASSKEY_NAME = 64;
+
+/**
+ * The server's rule for a passkey's name (core's isPasskeyName): 1 to 64 characters, none of them a control character or
+ * a lone surrogate. The sign-up card checks it before asking for options, so a refused name never leaves an orphan
+ * passkey on the device (review 17 section 12 point 7).
+ */
+export function isPasskeyName(value: string): boolean {
+  if (value.length === 0) return false;
+  let count = 0;
+  for (const character of value) {
+    count += 1;
+    if (count > MAX_PASSKEY_NAME) return false;
+    const point = character.codePointAt(0) as number;
+    if (point < 0x20 || (point >= 0x7f && point <= 0x9f) || (point >= 0xd800 && point <= 0xdfff)) return false;
+  }
+  return true;
+}
+
+/**
+ * Why a step of passkey sign-up did not happen. email_address: the server does not take the text as an address.
+ * rate_limited: too many asked for, with the wait in seconds. wrong_code, too_many_attempts and expired: the code's
+ * refusals (expired also for a sign-up whose 5 minutes after the proof have passed, or whose row is gone).
+ * other_browser: a live link opened in a browser that did not ask. dead_link: a link that is used, replaced or expired.
+ * address_taken: the address got an account meanwhile. passkey_name: the server refused the name. cancelled: the person
+ * closed the browser's prompt. failed: any other answer, a failed ceremony or none.
+ */
+export type PasskeySignUpFailure =
+  | "email_address"
+  | "rate_limited"
+  | "wrong_code"
+  | "too_many_attempts"
+  | "expired"
+  | "other_browser"
+  | "dead_link"
+  | "address_taken"
+  | "passkey_name"
+  | "cancelled"
+  | "failed";
+
+/** A step of passkey sign-up that did not happen; retryAfterSeconds comes with rate_limited only. */
+export interface PasskeySignUpRefusal {
+  readonly ok: false;
+  readonly error: PasskeySignUpFailure;
+  readonly retryAfterSeconds?: number;
+}
+
+export type PasskeySignUpResult = { readonly ok: true } | PasskeySignUpRefusal;
+
+interface SignUpAnswer extends Answer {
+  readonly retryAfter: number;
+}
+
+async function signUpPost(url: string, body: Record<string, unknown>): Promise<SignUpAnswer | null> {
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    let parsed: unknown;
+    try {
+      parsed = await response.json();
+    } catch {
+      parsed = undefined;
+    }
+    const wait = Number.parseInt(response.headers.get("retry-after") ?? "", 10);
+    return { status: response.status, body: parsed, retryAfter: Number.isFinite(wait) && wait > 0 ? wait : 60 };
+  } catch {
+    return null;
+  }
+}
+
+const reasonOf = (answer: Answer): unknown => (answer.status === 400 && isRecord(answer.body) && answer.body.error === "invalid_request" ? answer.body.reason : undefined);
+const failed = (error: PasskeySignUpFailure, retryAfterSeconds?: number): PasskeySignUpRefusal =>
+  retryAfterSeconds === undefined ? { ok: false, error } : { ok: false, error, retryAfterSeconds };
+
+/**
+ * POST /passkeys/sign-up/start with { email }. The server answers the same for every address it takes, with or without
+ * an account, and sets the cookie that ties the code and the link to this browser.
+ */
+export async function startPasskeySignUp(basePath: string, email: string): Promise<PasskeySignUpResult> {
+  const answer = await signUpPost(`${basePath}/passkeys/sign-up/start`, { email });
+  if (answer === null) return failed("failed");
+  if (answer.status === 200 && isRecord(answer.body) && answer.body.sent === true) return { ok: true };
+  if (reasonOf(answer) === "email_address") return failed("email_address");
+  if (answer.status === 429) return failed("rate_limited", answer.retryAfter);
+  return failed("failed");
+}
+
+/** What POST /passkeys/sign-up/options answered: the registration options, or why not. */
+type OptionsResult = { readonly ok: true; readonly options: unknown } | PasskeySignUpRefusal;
+
+/**
+ * POST /passkeys/sign-up/options with { code }, { token } or {}: the proof of the address, or {} for fresh options on a
+ * proved sign-up. A link's refusals are told apart from a code's: a link elsewhere is other_browser, and a used, replaced
+ * or expired one is dead_link.
+ */
+async function signUpOptions(basePath: string, body: { readonly code: string } | { readonly token: string } | Record<string, never>): Promise<OptionsResult> {
+  const answer = await signUpPost(`${basePath}/passkeys/sign-up/options`, body);
+  if (answer === null) return failed("failed");
+  if (answer.status === 200) return { ok: true, options: answer.body };
+  const reason = reasonOf(answer);
+  const link = "token" in body;
+  if (reason === "email_other_browser") return failed("other_browser");
+  if (link && (answer.status === 400 || answer.status === 404)) return failed("dead_link");
+  if (reason === "wrong_code") return failed("wrong_code");
+  if (reason === "too_many_attempts") return failed("too_many_attempts");
+  if (answer.status === 429) return failed("rate_limited", answer.retryAfter);
+  // challenge_expired, or the generic 404 of a lapsed email cookie or a row another start replaced.
+  if (reason === "challenge_expired" || answer.status === 404) return failed("expired");
+  return failed("failed");
+}
+
+/** Proves the address with the typed code (S2's Continue). ok: the card goes on to S3. */
+export async function provePasskeySignUpCode(basePath: string, code: string): Promise<PasskeySignUpResult> {
+  const result = await signUpOptions(basePath, { code });
+  return result.ok ? { ok: true } : result;
+}
+
+/** Proves the address with an emailed link's token (the landing's Continue). ok: the card goes on to S3. */
+export async function provePasskeySignUpLink(basePath: string, token: string): Promise<PasskeySignUpResult> {
+  const result = await signUpOptions(basePath, { token });
+  return result.ok ? { ok: true } : result;
+}
+
+/** One try at the passkey: fresh options with {}, the browser's prompt, then verify. */
+async function createOnce(basePath: string, name: string): Promise<{ readonly ok: true } | (PasskeySignUpRefusal & { readonly uncounted?: boolean })> {
+  const options = await signUpOptions(basePath, {});
+  if (!options.ok) return options;
+  const ceremony = await createCredential(options.options);
+  if (ceremony.kind === "cancelled") return failed("cancelled");
+  if (ceremony.kind !== "ok") return failed("failed");
+  const verified = await signUpPost(`${basePath}/passkeys/sign-up/verify`, { name, credential: ceremony.credential });
+  if (verified === null) return failed("failed");
+  if (verified.status === 200 && isRecord(verified.body) && typeof verified.body.accessToken === "string") return { ok: true };
+  const reason = reasonOf(verified);
+  if (reason === "address_taken") return failed("address_taken");
+  if (reason === "passkey_name") return failed("passkey_name");
+  if (reason === "challenge_expired" || verified.status === 404) return failed("expired");
+  if (reason === "passkey_failed") return { ok: false, error: "failed", uncounted: true };
+  // passkey_exists shows S3's generic refusal (review 17 section 13 point 11), as does any other answer.
+  return failed("failed");
+}
+
+/**
+ * S3's "Create passkey": always fresh options with {} immediately before the browser's prompt (review 17 section 12
+ * point 7), then POST /passkeys/sign-up/verify with { name, credential }. On success the server has set the session
+ * cookies. After a passkey_failed (most often an expired passkey cookie, which costs nothing) it fetches fresh options
+ * once more and tries again before it answers failed (section 13 point 2); a cancelled prompt in that second try is
+ * still a cancel.
+ */
+export async function createPasskeyForSignUp(basePath: string, name: string): Promise<PasskeySignUpResult> {
+  const first = await createOnce(basePath, name);
+  if (first.ok) return first;
+  if (first.uncounted !== true) return failed(first.error);
+  const second = await createOnce(basePath, name);
+  return second.ok ? second : failed(second.error);
 }

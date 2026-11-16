@@ -13,6 +13,7 @@ import * as hub from "./hub.js";
 import * as link from "./link.js";
 import * as organizations from "./organizations.js";
 import * as passkey from "./passkey.js";
+import * as passkeySignUp from "./passkey-sign-up.js";
 import * as password from "./password.js";
 import * as purge from "./purge.js";
 import * as ratelimit from "./ratelimit.js";
@@ -76,7 +77,17 @@ export const FLOW_FAMILIES = Object.freeze({
     "acceptInvitation",
     "sweepInvitations",
   ] as const),
-  email: Object.freeze(["startEmailChallenge", "claimEmailChallenge", "completeEmailSignIn", "sweepEmailChallenges", "startAddEmail", "startReverifyCode"] as const),
+  email: Object.freeze([
+    "startEmailChallenge",
+    "claimEmailChallenge",
+    "completeEmailSignIn",
+    "sweepEmailChallenges",
+    "startAddEmail",
+    "startReverifyCode",
+    "verifyPasskeySignUp",
+    "readPasskeySignUp",
+    "completePasskeySignUp",
+  ] as const),
   password: Object.freeze([
     "readPassword",
     "recordPasswordFailure",
@@ -180,6 +191,9 @@ export const flows: Operations = Object.freeze({
   sweepEmailChallenges: email.sweepEmailChallenges,
   startAddEmail: email.startAddEmail,
   startReverifyCode: email.startReverifyCode,
+  verifyPasskeySignUp: passkeySignUp.verifyPasskeySignUp,
+  readPasskeySignUp: passkeySignUp.readPasskeySignUp,
+  completePasskeySignUp: passkeySignUp.completePasskeySignUp,
   readPassword: password.readPassword,
   recordPasswordFailure: password.recordPasswordFailure,
   checkResetCode: password.checkResetCode,

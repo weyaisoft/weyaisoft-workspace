@@ -57,11 +57,26 @@ export function ReverificationDialogHost({ children }: { readonly children?: Rea
     });
   }, []);
 
-  const settle = useCallback((confirmed: boolean) => {
+  // A confirmation is answered after the commit that closes the dialog, not at once: by then everything below that reads
+  // the new token has done so (the Convex bridge has handed Convex the token with the new confirmation time), so the
+  // action's next call carries it.
+  const confirmed = useRef<((value: boolean) => void)[]>([]);
+  const [closed, setClosed] = useState(0);
+  useEffect(() => {
+    for (const resolve of confirmed.current.splice(0)) resolve(true);
+  }, [closed]);
+
+  const settle = useCallback((wasConfirmed: boolean) => {
     const entry = current.current;
     current.current = null;
     setOpen(null);
-    entry?.resolve(confirmed);
+    if (entry === null) return;
+    if (!wasConfirmed) {
+      entry.resolve(false);
+      return;
+    }
+    confirmed.current.push(entry.resolve);
+    setClosed((count) => count + 1);
   }, []);
 
   // Back from a provider's confirmation for an app's action: the token is refreshed once, signed in, so it carries the

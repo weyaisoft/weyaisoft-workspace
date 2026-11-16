@@ -29,7 +29,7 @@ import type {
   RenamePasskeyOutcome,
   ReplacedSession,
 } from "../operations.js";
-import { isPasskeyName, type PasskeyDoc, type SessionDoc } from "../records.js";
+import { isPasskeyName, type PasskeyDoc, type SessionDoc, type UserDoc } from "../records.js";
 import type { Patch, Transaction } from "../transaction.js";
 import { recordEvent } from "./audit.js";
 import { sessionIsLive } from "./match.js";
@@ -125,8 +125,7 @@ function readTransports(value: unknown, caller: string): string[] {
 }
 
 /** A verified registration, each member read once, so the value checked is the value stored. */
-function readRegistration(registration: unknown): PasskeyRegistration {
-  const caller = "addPasskey";
+export function readRegistration(registration: unknown, caller = "addPasskey"): PasskeyRegistration {
   if (registration === null || typeof registration !== "object") throw fault(caller, "registration", "an object");
   const source = registration as Record<string, unknown>;
   const credentialId = source.credentialId;
@@ -193,6 +192,14 @@ export function passkeyUse(passkey: PasskeyDoc, given: PasskeyAssertion, now: nu
     backedUp: given.backedUp,
     lastUsedAt: now,
   };
+}
+
+/**
+ * The user handle a user's passkeys carry (ARC-0127, review 17 section 12 point 4): the passkeyUserHandle that passkey
+ * sign-up gave them, or, for everyone else, their id. A response's handle is compared with this as text.
+ */
+export function expectedHandle(user: UserDoc): string {
+  return user.passkeyUserHandle ?? user._id;
 }
 
 /** True when a session's last reverification time is set and from 0 up to maxAgeSeconds before now. */
@@ -281,9 +288,10 @@ export async function addPasskey(tx: Transaction, sessionId: string, registratio
  * The passkey sign-in route's change (ARC-0077, REQ-0129), as one operation:
  * 1. Argument checks; a fault is a TypeError naming the argument.
  * 2. A session with `newSessionId` already exists: `session_exists`, nothing written.
- * 3. The passkey is read by credentialIdHash only. None: `refused`. The user handle must be present and equal the
- *    passkey's userId: the handle alone never picks the user. Otherwise `refused`.
- * 4. The passkey's user: missing, banned or deleted is `refused`.
+ * 3. The passkey is read by credentialIdHash only. None: `refused`.
+ * 4. The passkey's user: missing, banned or deleted is `refused`. The user handle must be present and equal the
+ *    owner's expected handle, passkeyUserHandle ?? _id (ARC-0127): the handle alone never picks the user. Otherwise
+ *    `refused`.
  * 5. The counter rule: `counter_regressed`, nothing written.
  * 6. The passkey's counter, backup flags and lastUsedAt are written.
  * 7. Then as completeSignIn from its step 6: the session named in uat, when given, is ended by matchRefresh; the session
@@ -311,9 +319,10 @@ export async function passkeySignIn(
   if (existingSession !== undefined) return { outcome: "session_exists" };
 
   const [passkey] = await tx.query("passkeys", "by_credentialIdHash", { eq: [given.credentialIdHash], limit: 1 });
-  if (passkey === undefined || given.userHandle === null || given.userHandle !== passkey.userId) return REFUSED;
+  if (passkey === undefined || given.userHandle === null) return REFUSED;
   const user = await tx.get("users", passkey.userId);
   if (user === null || user.bannedAt !== undefined || user.deletedAt !== undefined) return REFUSED;
+  if (given.userHandle !== expectedHandle(user)) return REFUSED;
   if (counterRegressed(passkey.signCount, given.signCount)) return { outcome: "counter_regressed" };
 
   const now = tx.now();

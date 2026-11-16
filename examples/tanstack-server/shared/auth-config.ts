@@ -16,8 +16,10 @@ export const authConfig = validateConfig({
   appName: "Example app",
   providers,
   // Passkeys: a signed-in user adds one from Profile, then signs in or confirms it is them with it. The relying party id
-  // is publicUrl's host name, localhost, which browsers accept on http.
-  passkeys: { enabled: true },
+  // is publicUrl's host name, localhost, which browsers accept on http. signUp: a new person can also sign up with an
+  // address and a passkey and no password, from the sign-up card's first screen; the address is proved by the emailed
+  // code or link first, so it needs the email sender and an email method below.
+  passkeys: { enabled: true, signUp: true },
   // Signing in by email: a six-digit code, a link or a password; an address with no account yet signs up. The sender
   // is the development mailbox (shared/dev-mailbox.ts), which sends nothing and hands each message to the app's Mailbox
   // page (/mailbox, development only). An app that sends real email gives email.sender a function that calls its mail

@@ -126,11 +126,11 @@ function readInput(input: unknown): EmailChallengeInput {
   if (typeof emailLower !== "string" || emailLower.length === 0 || emailLower.length > MAX_ADDRESS_LENGTH) {
     throw fault(caller, "input.emailLower", `a normalised address of 1 to ${MAX_ADDRESS_LENGTH} characters`);
   }
-  if (purpose !== "sign_in" && purpose !== "sign_up" && purpose !== "reset_password") {
+  if (purpose !== "sign_in" && purpose !== "sign_up" && purpose !== "reset_password" && purpose !== "sign_up_passkey") {
     throw fault(
       caller,
       "input.purpose",
-      "sign_in, sign_up or reset_password (startAddEmail starts verify_address, recordPasswordFailure password_disabled, startReverifyCode reverify, and the second-factor operations their notices)",
+      "sign_in, sign_up, reset_password or sign_up_passkey (startAddEmail starts verify_address, recordPasswordFailure password_disabled, startReverifyCode reverify, and the second-factor operations their notices)",
     );
   }
   const checkedBinding = requireBinding(binding, caller, "input.binding");
@@ -138,7 +138,7 @@ function readInput(input: unknown): EmailChallengeInput {
     const pendingPasswordHash = requirePasswordHash(source.pendingPasswordHash, caller, "input.pendingPasswordHash");
     return { purpose, emailLower, binding: checkedBinding, pendingPasswordHash };
   }
-  return { purpose: purpose as "sign_in" | "reset_password", emailLower, binding: checkedBinding };
+  return { purpose: purpose as "sign_in" | "reset_password" | "sign_up_passkey", emailLower, binding: checkedBinding };
 }
 
 /** The row a started challenge has beyond its purpose, address and binding. */
@@ -334,6 +334,10 @@ export async function startPasswordDisabledNotice(tx: Transaction, emailLower: s
  *    - sign_up: for an address with no account, send while `signUp` is true, with `requiredCodeHash`'s code and
  *      `linkHash`'s link; for an address whose user may sign in, `notice`, and the row is deleted in the same operation,
  *      so a second run sends nothing and no code completes it.
+ *    - sign_up_passkey (ARC-0129): as sign_up, except that for an address whose user may sign in the notice keeps the row,
+ *      with no hashes and noticedAt set, so every code then counts as wrong exactly as for an address with no account
+ *      (review 17 section 12 point 1); a banned or deleted owner gets nothing and the row stays as it is. A row with
+ *      verifiedAt or noticedAt set is `none` (point 11), so a rerun never sends a second message.
  *    - reset_password: send `requiredCodeHash`'s code for an address whose user may sign in.
  *    - verify_address: send `requiredCodeHash`'s code while the row's user may still sign in, whoever holds the
  *      address: that is said only after the code proves the mailbox.
@@ -366,6 +370,7 @@ export async function claimEmailChallenge(
 
   const row = await tx.get("emailChallenges", id);
   if (row === null || tx.now() >= row.expiresAt || row.codeHash !== undefined || row.linkHash !== undefined) return NONE;
+  if (row.verifiedAt !== undefined || row.noticedAt !== undefined) return NONE;
   const [account] = await tx.query("accounts", "by_provider_providerUserId", { eq: [EMAIL_PROVIDER, row.emailLower], limit: 1 });
   const owner = account === undefined ? null : await tx.get("users", account.userId);
 
@@ -379,6 +384,14 @@ export async function claimEmailChallenge(
       if (account !== undefined) {
         if (!usable(owner)) return NONE;
         await tx.delete("emailChallenges", row._id);
+        return { outcome: "notice", type: "existing_account_notice", emailLower: row.emailLower };
+      }
+      if (allowSignUp && required !== null) carries = { code: required, link };
+      break;
+    case "sign_up_passkey":
+      if (account !== undefined) {
+        if (!usable(owner)) return NONE;
+        await tx.patch("emailChallenges", row._id, { noticedAt: tx.now() });
         return { outcome: "notice", type: "existing_account_notice", emailLower: row.emailLower };
       }
       if (allowSignUp && required !== null) carries = { code: required, link };

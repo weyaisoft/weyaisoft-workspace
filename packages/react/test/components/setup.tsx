@@ -44,7 +44,7 @@ function installDialog(): void {
 
 // ---- the self-service routes --------------------------------------------------------------------------------------
 
-export type ApiReply = { readonly status: number; readonly body?: unknown } | "network-error";
+export type ApiReply = { readonly status: number; readonly body?: unknown; readonly headers?: Readonly<Record<string, string>> } | "network-error";
 
 export interface ApiCall {
   readonly method: string;
@@ -90,7 +90,7 @@ export class Api {
     }
     const reply = await next;
     if (reply === "network-error") throw new TypeError("Failed to fetch");
-    return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status });
+    return new Response(reply.body === undefined ? null : JSON.stringify(reply.body), { status: reply.status, ...(reply.headers === undefined ? {} : { headers: reply.headers }) });
   };
 }
 

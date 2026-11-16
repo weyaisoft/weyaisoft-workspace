@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: MIT
 // SignUp (ARC-0104, REQ-0170, PRD/mockups/REQ-0170.html, states B1 to B9): an address and a password, the password's
 // rules as the person types, the reason a password is refused, then the code step that verifies the address and signs
-// the person in. It renders once the provider has loaded and nobody is signed in, and only while publicConfig says both
-// emailAuth.password and emailAuth.signUp are on; otherwise nothing, as /email/sign-up is not mounted then.
+// the person in. It renders once the provider has loaded and nobody is signed in, and only while publicConfig says
+// emailAuth.signUp is on with emailAuth.password or passkeySignUp; otherwise nothing, as neither sign-up is mounted then.
+//
+// With passkeySignUp on (ARC-0130, REQ-0194) the card starts at S1, an address and "Continue with a passkey"; S2 is the
+// shared code step with its own words, S3 and S4 name the passkey and wait for the browser (passkeySignUp.tsx). With
+// passwords on too, "Use a password instead" and "Use a passkey instead" switch between the two, keeping the address.
 //
 // The server answers a sign-up the same way for every address it takes: an address that already has an account gets an
 // email saying so instead of a code, and the screen moves to the code step either way.
@@ -20,11 +24,14 @@ import { isRelativeRedirect } from "../controls/redirect.js";
 import { forgetAddress, looksLikeAddress, rememberAddress } from "../email/address.js";
 import { type PasswordRefusal, signUpWithPassword } from "../email/password.js";
 import { formatMessage, useLocalization } from "../localization/index.js";
+import { type PasskeySignUpRefusal, provePasskeySignUpCode, startPasskeySignUp } from "../passkeys/api.js";
 import { useAuthContext } from "../provider/index.js";
 import { EmailIcon } from "./emailIcons.js";
-import { EmailCodeStep, Refusal } from "./emailSignIn.js";
+import { type CodeCheck, EmailCodeStep, Refusal } from "./emailSignIn.js";
 import { Icon } from "./icons.js";
+import { PasskeyNameStep } from "./passkeySignUp.js";
 import { PasswordError, PasswordInput, PasswordRules, lengthOf, localRefusal, usePasswordPolicy } from "./passwordField.js";
+import { waitMinutes } from "./secondFactorParts.js";
 
 export interface SignUpProps {
   /** Where to land once the account is made. Default: the page the user is on. */
@@ -43,10 +50,15 @@ export function SignUp({ redirect, signInUrl }: SignUpProps): ReactNode {
       mounted.current = false;
     };
   }, []);
-  if (!isLoaded || isSignedIn || !publicConfig.emailAuth.password || !publicConfig.emailAuth.signUp) return null;
+  if (!isLoaded || isSignedIn || !signUpOffered(publicConfig)) return null;
   const back = redirect !== undefined && isRelativeRedirect(redirect) ? redirect : null;
   const target = signInUrl ?? publicConfig.signInUrl;
   return <SignUpCard back={back} mounted={mounted} onSignIn={() => navigation.assign(target)} />;
+}
+
+/** Whether a sign-up is offered: (password || passkeySignUp) && signUp (review 17 section 12 point 9). */
+export function signUpOffered(config: { readonly emailAuth: { readonly password: boolean; readonly signUp: boolean }; readonly passkeySignUp: boolean }): boolean {
+  return (config.emailAuth.password || config.passkeySignUp) && config.emailAuth.signUp;
 }
 
 export interface SignUpCardProps {
@@ -55,11 +67,20 @@ export interface SignUpCardProps {
   readonly mounted: { readonly current: boolean };
   /** "Sign in" at the foot of the card. */
   readonly onSignIn: () => void;
+  /** name: open at S3, after the landing of a passkey sign-up's link has proved the address. */
+  readonly start?: "name";
 }
 
+/** Where passkey sign-up stands: S2, the code, or S3, the passkey's name; null for S1. */
+type PasskeyStep = { readonly kind: "code"; readonly address: string } | { readonly kind: "name" };
+
 /** The card itself, which SignIn also shows in place when it has no sign-up page to send the person to. */
-export function SignUpCard({ back, mounted, onSignIn }: SignUpCardProps): ReactNode {
+export function SignUpCard({ back, mounted, onSignIn, start }: SignUpCardProps): ReactNode {
   const { publicConfig } = useAuthContext();
+  const passkeyOn = publicConfig.passkeySignUp;
+  const passwordOn = publicConfig.emailAuth.password;
+  const [method, setMethod] = useState<"passkey" | "password">(passkeyOn ? "passkey" : "password");
+  const [passkeyStep, setPasskeyStep] = useState<PasskeyStep | null>(start === "name" ? { kind: "name" } : null);
   const part = usePartClass();
   const text = useLocalization();
   const policy = usePasswordPolicy();
@@ -87,6 +108,61 @@ export function SignUpCard({ back, mounted, onSignIn }: SignUpCardProps): ReactN
     },
     [],
   );
+
+  // The wait of a refused request, as the second-step screens put it: whole minutes, at least one.
+  const waitLine = (refusal: PasskeySignUpRefusal): string => formatMessage(text.passkeySignUpWait, { minutes: String(waitMinutes(refusal.retryAfterSeconds ?? 60)) });
+
+  const submitPasskey = async (event: FormEvent): Promise<void> => {
+    event.preventDefault();
+    if (sending) return;
+    const typed = address.trim();
+    if (!looksLikeAddress(typed)) {
+      setAddressError(true);
+      emailRef.current?.focus();
+      return;
+    }
+    setAddressError(false);
+    setProblem(null);
+    setSending(true);
+    const result = await startPasskeySignUp(publicConfig.basePath, typed);
+    if (!mounted.current) return;
+    setSending(false);
+    if (result.ok) {
+      rememberAddress(typed);
+      setPasskeyStep({ kind: "code", address: typed });
+      return;
+    }
+    if (result.error === "email_address") {
+      setAddressError(true);
+      emailRef.current?.focus();
+    } else setProblem(result.error === "rate_limited" ? waitLine(result) : text.emailSendFailed);
+  };
+
+  // S2's Continue: the code proves the address, and the card goes on to S3.
+  const checkCode = async (code: string): Promise<CodeCheck> => {
+    const result = await provePasskeySignUpCode(publicConfig.basePath, code);
+    if (result.ok) {
+      if (mounted.current) setPasskeyStep({ kind: "name" });
+      return "accepted";
+    }
+    switch (result.error) {
+      case "wrong_code":
+        return "wrong";
+      case "too_many_attempts":
+        return "void";
+      case "expired":
+        return "expired";
+      case "rate_limited":
+        return { refusal: waitLine(result) };
+      default:
+        return { refusal: text.signInFailed };
+    }
+  };
+
+  const restartPasskey = (): void => {
+    forgetAddress();
+    setPasskeyStep(null);
+  };
 
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
@@ -126,6 +202,31 @@ export function SignUpCard({ back, mounted, onSignIn }: SignUpCardProps): ReactN
     } else setProblem(result.error === "rate_limited" ? text.emailRateLimited : text.emailSendFailed);
   };
 
+  if (passkeyStep?.kind === "name") {
+    return <PasskeyNameStep basePath={publicConfig.basePath} back={back} mounted={mounted} onRestart={restartPasskey} onSignIn={onSignIn} />;
+  }
+  if (passkeyStep?.kind === "code") {
+    const sentTo = passkeyStep.address;
+    return (
+      <EmailCodeStep
+        basePath={publicConfig.basePath}
+        address={sentTo}
+        back={back}
+        linkOn={publicConfig.emailAuth.link}
+        mounted={mounted}
+        mode="passkey-sign-up"
+        check={checkCode}
+        resend={async () => {
+          // A new start for the address: its new row voids the old one, and a new code and link are sent.
+          const again = await startPasskeySignUp(publicConfig.basePath, sentTo);
+          if (again.ok) return null;
+          return again.error === "rate_limited" ? waitLine(again) : text.emailSendFailed;
+        }}
+        onBack={restartPasskey}
+      />
+    );
+  }
+
   if (codeFor !== null) {
     return (
       <EmailCodeStep
@@ -151,8 +252,101 @@ export function SignUpCard({ back, mounted, onSignIn }: SignUpCardProps): ReactN
     );
   }
 
-  const length = lengthOf(password);
   const appName = publicConfig.appName;
+  const switchLine = (label: string, to: "passkey" | "password"): ReactNode => (
+    <p data-evo-alt-line="">
+      <button
+        type="button"
+        data-evo-text-button=""
+        aria-disabled={sending ? true : undefined}
+        onClick={() => {
+          if (sending) return;
+          setAddressError(false);
+          setProblem(null);
+          setRefusal(null);
+          setMethod(to);
+        }}
+      >
+        {label}
+      </button>
+    </p>
+  );
+  const signInLine = (
+    <p data-evo-alt-line="">
+      {text.signInPrompt}{" "}
+      <button type="button" data-evo-text-button="" onClick={onSignIn}>
+        {text.signInLink}
+      </button>
+    </p>
+  );
+
+  if (passkeyOn && (method === "passkey" || !passwordOn)) {
+    const lede = passwordOn
+      ? appName === null
+        ? text.passkeySignUpLedeEitherNoApp
+        : formatMessage(text.passkeySignUpLedeEither, { app: appName })
+      : appName === null
+        ? text.passkeySignUpLedeNoApp
+        : formatMessage(text.passkeySignUpLede, { app: appName });
+    return (
+      <div ref={rootRef} className={`${ROOT_CLASS} ${part("card")}`} role="group" aria-labelledby={titleId}>
+        <div className={part("header")} data-evo-tight="">
+          <h2 id={titleId} className={part("title")}>
+            {text.signUpTitle}
+          </h2>
+        </div>
+        <p data-evo-lede="">{lede}</p>
+        <Refusal text={problem} />
+        <form data-evo-passkey-form="" noValidate onSubmit={(event) => void submitPasskey(event)}>
+          <div className={part("field")}>
+            <label className={part("fieldLabel")} htmlFor={emailId}>
+              {text.emailLabel}
+            </label>
+            <span data-evo-input-icon="">
+              <EmailIcon name="mail" />
+              <input
+                ref={emailRef}
+                id={emailId}
+                className={part("input")}
+                type="email"
+                name="email"
+                autoComplete="username"
+                inputMode="email"
+                spellCheck={false}
+                placeholder={text.emailPlaceholder}
+                value={address}
+                readOnly={sending}
+                aria-invalid={addressError ? true : undefined}
+                aria-describedby={addressError ? `${emailId}-help` : undefined}
+                onChange={(event) => {
+                  setAddress(event.target.value);
+                  if (addressError) setAddressError(false);
+                }}
+              />
+            </span>
+            {addressError ? (
+              <p className={part("fieldHelp")} id={`${emailId}-help`} data-evo-error="">
+                <Icon name="alertCircle" size={13} />
+                <span>{text.emailInvalid}</span>
+              </p>
+            ) : null}
+          </div>
+          <button type="submit" className={part("button")} data-evo-kind="primary" data-evo-size="lg" aria-disabled={sending ? true : undefined} aria-busy={sending ? true : undefined}>
+            {sending ? <Icon name="spinner" size={14} /> : <Icon name="passkey" size={14} />}
+            {sending ? text.emailSendingCode : text.continueWithPasskey}
+          </button>
+        </form>
+        <p data-evo-hint="">
+          <Icon name="passkey" />
+          <span>{text.passkeySignUpHint}</span>
+        </p>
+        {passwordOn ? switchLine(text.usePasswordInstead, "password") : null}
+        {signInLine}
+      </div>
+    );
+  }
+
+  const length = lengthOf(password);
   return (
     <div ref={rootRef} className={`${ROOT_CLASS} ${part("card")}`} role="group" aria-labelledby={titleId}>
       <div className={part("header")} data-evo-tight="">
@@ -221,12 +415,8 @@ export function SignUpCard({ back, mounted, onSignIn }: SignUpCardProps): ReactN
           {sending ? text.creatingAccount : text.createAccount}
         </button>
       </form>
-      <p data-evo-alt-line="">
-        {text.signInPrompt}{" "}
-        <button type="button" data-evo-text-button="" onClick={onSignIn}>
-          {text.signInLink}
-        </button>
-      </p>
+      {passkeyOn ? switchLine(text.usePasskeyInstead, "passkey") : null}
+      {signInLine}
     </div>
   );
 }

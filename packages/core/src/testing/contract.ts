@@ -4389,6 +4389,321 @@ export function runStorageContract(
       for (const bad of ["", "a\u0007b", "x".repeat(129), "lone \ud800"]) await refused(adapter.setDisplayName(ada.userId, bad), "a name a person may not set");
       same((await adapter.getUser(ada.userId))?.displayName, "Ada Lovelace", "the name after the refusals");
     });
+
+    // ---- passkey sign-up (TST-0200, ARC-0126; review 17 section 3 and section 12 points 1, 2, 3, 7, 11, 12, 13 and 18) ----
+
+    /** same, with every object's keys sorted, since adapters give an answer's members in their own order. */
+    const sameKeys = (actual: unknown, expected: unknown, what: string): void => same(sortedKeys(actual), sortedKeys(expected), what);
+    const SIGN_UP_PASSKEY_FLOWS: readonly OperationName[] = [...EMAIL_JOB_FLOWS, "verifyPasskeySignUp", "readPasskeySignUp", "completePasskeySignUp"];
+    /** A handle as the route makes one: 16 random bytes in base64url. */
+    const newHandle = (): string => base64urlEncode(randomBytes(16));
+    /** The route's start, then the job's claim with fresh hashes: the row, its binding and what the message carried. */
+    const startSignUp = async (adapter: StorageContractAdapter, emailLower: string) => {
+      const binding = base64urlEncode(randomBytes(16));
+      const started = await adapter.startEmailChallenge({ purpose: "sign_up_passkey", emailLower, binding });
+      check(started.outcome === "started", "the sign-up starts");
+      const codeHash = randomHash();
+      const linkHash = randomHash();
+      const claimed = await adapter.claimEmailChallenge(started.challengeId, true, null, linkHash, codeHash);
+      return { challengeId: started.challengeId, binding, codeHash, linkHash, claimed };
+    };
+    const signUpRow = async (adapter: StorageContractAdapter, challengeId: string) => (await rows(adapter, "emailChallenges")).find((row) => row._id === challengeId);
+    const complete = async (adapter: StorageContractAdapter, challengeId: string, binding: string, emailLower: string, registration?: PasskeyRegistration) =>
+      adapter.completePasskeySignUp(challengeId, binding, emailLower, registration ?? (await registrationFor()), "contract-agent", null, newSessionId(), await nonceHash(newNonce()));
+    /** A started and proved sign-up: the row and the handle it now holds. */
+    const provedSignUp = async (adapter: StorageContractAdapter, emailLower: string) => {
+      const sent = await startSignUp(adapter, emailLower);
+      const handle = newHandle();
+      const proved = await adapter.verifyPasskeySignUp({ kind: "code", challengeId: sent.challengeId, binding: sent.binding, codeHash: sent.codeHash }, handle);
+      check(proved.outcome === "verified", `the code proves the address, not ${proved.outcome}`);
+      return { ...sent, handle };
+    };
+
+    always("TST-0200: the sign_up_passkey purpose, verifiedAt, userHandle and noticedAt on emailChallenges and passkeyUserHandle on users round-trip", async () => {
+      const adapter = createAdapter({});
+      const handle = newHandle();
+      const [userId, challengeId] = await adapter.transact(async (tx) => {
+        const now = tx.now();
+        const user = await tx.insert("users", { displayName: "ada", avatarUrl: null, createdAt: now, updatedAt: now, publicMetadata: {}, privateMetadata: {}, passkeyUserHandle: handle });
+        const challenge = await tx.insert("emailChallenges", {
+          purpose: "sign_up_passkey",
+          emailLower: "ada@example.com",
+          attempts: 0,
+          binding: "b".repeat(22),
+          verifiedAt: now,
+          userHandle: handle,
+          noticedAt: now + 1,
+          expiresAt: now + 300_000,
+        });
+        return [user, challenge];
+      });
+      const [user, row] = await adapter.transact(async (tx) => [await tx.get("users", userId), await tx.get("emailChallenges", challengeId)]);
+      sameKeys(user?.passkeyUserHandle, handle, "the user's handle");
+      sameKeys([row?.purpose, row?.userHandle, typeof row?.verifiedAt, typeof row?.noticedAt], ["sign_up_passkey", handle, "number", "number"], "the row's fields");
+      await adapter.transact((tx) => tx.patch("users", userId, { passkeyUserHandle: undefined }));
+      sameKeys((await adapter.transact((tx) => tx.get("users", userId)))?.passkeyUserHandle, undefined, "the handle cleared");
+    });
+
+    contractCase("TST-0200: verifyPasskeySignUp checks the binding, then the expiry, then the proof, and its first right code writes verifiedAt, the handle, no hashes, attempts 0 and 5 minutes", SIGN_UP_PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await startSignUp(adapter, "ada@example.com");
+      sameKeys(sent.claimed, { outcome: "send", purpose: "sign_up_passkey", emailLower: "ada@example.com", expiresAt: sent.claimed.outcome === "send" ? sent.claimed.expiresAt : 0 }, "the job sends a code");
+      const code = (codeHash: string, binding = sent.binding) => ({ kind: "code", challengeId: sent.challengeId, binding, codeHash }) as const;
+      const attempts = async () => (await signUpRow(adapter, sent.challengeId))?.attempts;
+
+      sameKeys(await adapter.verifyPasskeySignUp(code(sent.codeHash, base64urlEncode(randomBytes(16))), newHandle()), { outcome: "not_found" }, "another browser's binding");
+      sameKeys(await attempts(), 0, "another binding counts nothing");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "none", challengeId: sent.challengeId, binding: sent.binding }, newHandle()), { outcome: "wrong_code" }, "{} before the proof");
+      sameKeys(await attempts(), 0, "{} counts nothing");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "ceremony_failed", challengeId: sent.challengeId, binding: sent.binding }, newHandle()), { outcome: "not_found" }, "a failed registration before the proof");
+      sameKeys(await attempts(), 0, "nothing counted for it");
+      sameKeys(await adapter.verifyPasskeySignUp(code(randomHash()), newHandle()), { outcome: "wrong_code" }, "a wrong code");
+      sameKeys(await attempts(), 1, "a wrong code counts");
+
+      const handle = newHandle();
+      const before = adapter.clock.now();
+      const proved = await adapter.verifyPasskeySignUp(code(sent.codeHash), handle);
+      const after = adapter.clock.now();
+      check(proved.outcome === "verified", `the right code proves the address, not ${proved.outcome}`);
+      sameKeys([proved.challengeId, proved.emailLower, proved.userHandle], [sent.challengeId, "ada@example.com", handle], "the proof's answer");
+      const row = await signUpRow(adapter, sent.challengeId);
+      sameKeys([row?.userHandle, row?.codeHash, row?.linkHash, row?.attempts, typeof row?.verifiedAt], [handle, undefined, undefined, 0, "number"], "the first proof's write");
+      const lasts = (row?.expiresAt ?? 0) - (row?.verifiedAt ?? 0);
+      sameKeys([lasts, (row?.verifiedAt ?? 0) >= before && (row?.verifiedAt ?? 0) <= after + 1_000, proved.expiresAt === row?.expiresAt], [300_000, true, true], "a proved row lives 5 minutes");
+
+      // On a proved row a code, {} and the used link give the same handle and change nothing (point 12).
+      sameKeys(await adapter.verifyPasskeySignUp(code(sent.codeHash), newHandle()), proved, "the code again");
+      sameKeys(await adapter.verifyPasskeySignUp(code(randomHash()), newHandle()), proved, "any code on a proved row");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "none", challengeId: sent.challengeId, binding: sent.binding }, newHandle()), proved, "{} on a proved row");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "link", linkHash: sent.linkHash, challengeId: sent.challengeId, binding: sent.binding }, newHandle()), proved, "the link again, in the browser that asked");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "link", linkHash: sent.linkHash, challengeId: null, binding: null }, newHandle()), { outcome: "not_found" }, "the used link elsewhere");
+      sameKeys(await signUpRow(adapter, sent.challengeId), row, "nothing changed by them");
+
+      // A failed registration counts on the proved row; the fifth deletes it.
+      const failed = { kind: "ceremony_failed", challengeId: sent.challengeId, binding: sent.binding } as const;
+      for (let n = 1; n <= 4; n += 1) {
+        sameKeys(await adapter.verifyPasskeySignUp(failed, newHandle()), { outcome: "counted" }, `failed registration ${n}`);
+        sameKeys(await attempts(), n, `the count after failure ${n}`);
+      }
+      sameKeys(await adapter.verifyPasskeySignUp(failed, newHandle()), { outcome: "too_many_attempts" }, "the fifth failure");
+      sameKeys(await signUpRow(adapter, sent.challengeId), undefined, "the row is gone");
+
+      // Expiry: a row past its expiresAt is expired before any proof is compared.
+      const late = await startSignUp(adapter, "bob@example.com");
+      // A second past the expiry: an adapter may give a function a time a little off the test's clock.
+      adapter.clock.advance(601_000);
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "code", challengeId: late.challengeId, binding: late.binding, codeHash: late.codeHash }, newHandle()), { outcome: "expired" }, "an expired row");
+      sameKeys((await signUpRow(adapter, late.challengeId))?.attempts, 0, "nothing counted on an expired row");
+    });
+
+    contractCase("TST-0200: a link proves the address only with the cookie of its row, and other_browser counts nothing", SIGN_UP_PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const sent = await startSignUp(adapter, "ada@example.com");
+      const other = base64urlEncode(randomBytes(16));
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "link", linkHash: sent.linkHash, challengeId: null, binding: null }, newHandle()), { outcome: "other_browser" }, "no cookie");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "link", linkHash: sent.linkHash, challengeId: "emailChallenges:other", binding: other }, newHandle()), { outcome: "other_browser" }, "another row's cookie");
+      sameKeys(await adapter.verifyPasskeySignUp({ kind: "link", linkHash: randomHash(), challengeId: sent.challengeId, binding: sent.binding }, newHandle()), { outcome: "not_found" }, "a link no row has, before the proof");
+      sameKeys((await signUpRow(adapter, sent.challengeId))?.attempts, 0, "nothing counted");
+      const handle = newHandle();
+      const proved = await adapter.verifyPasskeySignUp({ kind: "link", linkHash: sent.linkHash, challengeId: sent.challengeId, binding: sent.binding }, handle);
+      sameKeys(proved.outcome === "verified" ? proved.userHandle : proved.outcome, handle, "the link proves the address");
+      sameKeys((await signUpRow(adapter, sent.challengeId))?.linkHash, undefined, "the link's hash is removed");
+    });
+
+    contractCase("TST-0200: an address with an account gets the notice, its row kept without hashes and noticedAt set, and five codes answer as for an unknown address", SIGN_UP_PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      await emailUser(adapter, "known@example.com");
+      await emailUser(adapter, "banned@example.com", "banned");
+      const known = await startSignUp(adapter, "known@example.com");
+      const unknown = await startSignUp(adapter, "nobody@example.com");
+      sameKeys(known.claimed, { outcome: "notice", type: "existing_account_notice", emailLower: "known@example.com" }, "the known address gets the notice");
+      const kept = await signUpRow(adapter, known.challengeId);
+      sameKeys([kept?.codeHash, kept?.linkHash, typeof kept?.noticedAt], [undefined, undefined, "number"], "the noticed row, kept without hashes");
+      sameKeys(await adapter.claimEmailChallenge(known.challengeId, true, null, randomHash(), randomHash()), { outcome: "none" }, "a rerun sends nothing");
+
+      const answers: Record<string, unknown[]> = { known: [], unknown: [] };
+      for (const [name, sent] of [["known", known], ["unknown", unknown]] as const) {
+        for (let n = 0; n < 5; n += 1) {
+          answers[name]?.push(await adapter.verifyPasskeySignUp({ kind: "code", challengeId: sent.challengeId, binding: sent.binding, codeHash: randomHash() }, newHandle()));
+        }
+      }
+      sameKeys(answers.known, answers.unknown, "the answers are the same");
+      sameKeys(answers.known?.map((answer) => (answer as { outcome: string }).outcome), ["wrong_code", "wrong_code", "wrong_code", "wrong_code", "too_many_attempts"], "four wrong, the fifth deletes");
+      sameKeys([await signUpRow(adapter, known.challengeId), await signUpRow(adapter, unknown.challengeId)], [undefined, undefined], "no row is left");
+
+      // A banned owner gets nothing, and the row stays as it was; a proved row is never claimed again (point 11).
+      const banned = await startSignUp(adapter, "banned@example.com");
+      sameKeys(banned.claimed, { outcome: "none" }, "a banned owner gets nothing");
+      const bannedRow = await signUpRow(adapter, banned.challengeId);
+      sameKeys([bannedRow?.purpose, bannedRow?.noticedAt, bannedRow?.codeHash], ["sign_up_passkey", undefined, undefined], "the banned owner's row stays");
+      const proved = await provedSignUp(adapter, "carol@example.com");
+      sameKeys(await adapter.claimEmailChallenge(proved.challengeId, true, null, randomHash(), randomHash()), { outcome: "none" }, "a proved row is not claimed");
+      // Sign-up off: nothing is sent to a new address.
+      const off = await adapter.startEmailChallenge({ purpose: "sign_up_passkey", emailLower: "dan@example.com", binding: base64urlEncode(randomBytes(16)) });
+      sameKeys(await adapter.claimEmailChallenge(off.challengeId, false, null, randomHash(), randomHash()), { outcome: "none" }, "nothing while sign-up is off");
+    });
+
+    contractCase("TST-0200: two starts for one address leave only the second, verified or not", SIGN_UP_PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const first = await provedSignUp(adapter, "ada@example.com");
+      const second = await startSignUp(adapter, "ada@example.com");
+      sameKeys(await signUpRow(adapter, first.challengeId), undefined, "the first row is voided");
+      sameKeys(await adapter.readPasskeySignUp(first.challengeId, first.binding), { outcome: "not_found" }, "the first can no longer complete");
+      sameKeys((await signUpRow(adapter, second.challengeId))?.purpose, "sign_up_passkey", "the second row");
+    });
+
+    contractCase("TST-0200: readPasskeySignUp answers a proved, live row of that binding only", SIGN_UP_PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const unproved = await startSignUp(adapter, "bob@example.com");
+      sameKeys(await adapter.readPasskeySignUp(unproved.challengeId, unproved.binding), { outcome: "not_found" }, "a row not yet proved");
+      const proved = await provedSignUp(adapter, "ada@example.com");
+      const row = await signUpRow(adapter, proved.challengeId);
+      sameKeys(await adapter.readPasskeySignUp(proved.challengeId, proved.binding), { outcome: "found", emailLower: "ada@example.com", userHandle: proved.handle, expiresAt: row?.expiresAt }, "the proved row");
+      sameKeys(await adapter.readPasskeySignUp(proved.challengeId, base64urlEncode(randomBytes(16))), { outcome: "not_found" }, "another binding");
+      sameKeys(await adapter.readPasskeySignUp("emailChallenges:missing", proved.binding), { outcome: "not_found" }, "a missing row");
+      adapter.clock.advance(301_000);
+      sameKeys(await adapter.readPasskeySignUp(proved.challengeId, proved.binding), { outcome: "expired" }, "past its 5 minutes");
+    });
+
+    contractCase(
+      "TST-0200: completePasskeySignUp creates the user with the handle, the verified email account, the passkey and the session, records three events and deletes the row",
+      [...SIGN_UP_PASSKEY_FLOWS, "checkSession", "listPasskeys"],
+      async () => {
+        const adapter = createAdapter({});
+        const proved = await provedSignUp(adapter, "ada.lovelace@example.com");
+        const registration = await registrationFor();
+        const done = await complete(adapter, proved.challengeId, proved.binding, "ada.lovelace@example.com", registration);
+        check(done.outcome === "signed_in", `the sign-up completes, not ${done.outcome}`);
+        sameKeys([done.generation, done.displayName, done.avatarUrl], [0, "ada.lovelace", null], "the session's claims");
+        const [user] = (await rows(adapter, "users")).filter((each) => each._id === done.userId);
+        sameKeys([user?.displayName, user?.email, user?.passkeyUserHandle], ["ada.lovelace", "ada.lovelace@example.com", proved.handle], "the user with the handle");
+        const accounts = (await rows(adapter, "accounts")).filter((each) => each.userId === done.userId);
+        sameKeys(
+          accounts.map((each) => [each.provider, each.providerUserId, each.login, each.email, each.emailLower, each.emailVerified]),
+          [["email", "ada.lovelace@example.com", "ada.lovelace@example.com", "ada.lovelace@example.com", "ada.lovelace@example.com", true]],
+          "the verified email account",
+        );
+        const passkeys = await adapter.listPasskeys(done.userId);
+        sameKeys(passkeys?.map((each) => [each.credentialId, each.name]), [[registration.credentialId, registration.name]], "the passkey");
+        sameKeys((await adapter.checkSession(done.sessionId)).outcome, "live", "the session");
+        sameKeys(
+          (await rows(adapter, "authEvents")).filter((event) => event.userId === done.userId).map((event) => event.type),
+          ["sign_up", "passkey_added", "sign_in"],
+          "the three events",
+        );
+        sameKeys(await signUpRow(adapter, proved.challengeId), undefined, "the row is deleted");
+        sameKeys((await complete(adapter, proved.challengeId, proved.binding, "ada.lovelace@example.com")).outcome, "address_taken", "a second completion of the same row");
+        sameKeys((await rows(adapter, "users")).length, 1, "one user");
+      },
+    );
+
+    contractCase("TST-0200: address_taken, passkey_exists, refused and expired write nothing and count nothing", [...SIGN_UP_PASSKEY_FLOWS, ...SIGN_IN_FLOWS], async () => {
+      const adapter = createAdapter({});
+      const counts = async () => [(await rows(adapter, "users")).length, (await rows(adapter, "accounts")).length, (await rows(adapter, "passkeys")).length, (await rows(adapter, "sessions")).length];
+
+      // The address gets an account between the proof and the completion.
+      const raced = await provedSignUp(adapter, "ada@example.com");
+      await emailUser(adapter, "ada@example.com");
+      const before = await counts();
+      sameKeys(await complete(adapter, raced.challengeId, raced.binding, "ada@example.com"), { outcome: "address_taken" }, "an account made meanwhile");
+      sameKeys(await counts(), before, "nothing written for address_taken");
+      sameKeys((await signUpRow(adapter, raced.challengeId))?.attempts, 0, "nothing counted for address_taken");
+
+      // A credential already stored.
+      const owner = await provedSignUp(adapter, "bob@example.com");
+      const registration = await registrationFor();
+      sameKeys((await complete(adapter, owner.challengeId, owner.binding, "bob@example.com", registration)).outcome, "signed_in", "bob signs up");
+      const second = await provedSignUp(adapter, "carol@example.com");
+      const beforeExists = await counts();
+      sameKeys(await complete(adapter, second.challengeId, second.binding, "carol@example.com", registration), { outcome: "passkey_exists" }, "the same credential again");
+      sameKeys(await counts(), beforeExists, "nothing written for passkey_exists");
+      sameKeys((await signUpRow(adapter, second.challengeId))?.attempts, 0, "nothing counted for passkey_exists");
+
+      // Another binding, another address, a row not yet proved, an expired row.
+      sameKeys(await complete(adapter, second.challengeId, base64urlEncode(randomBytes(16)), "carol@example.com"), { outcome: "refused" }, "another binding");
+      sameKeys(await complete(adapter, second.challengeId, second.binding, "dan@example.com"), { outcome: "refused" }, "another address");
+      const unproved = await startSignUp(adapter, "erin@example.com");
+      sameKeys(await complete(adapter, unproved.challengeId, unproved.binding, "erin@example.com"), { outcome: "expired" }, "a row not yet proved");
+      adapter.clock.advance(301_000);
+      sameKeys(await complete(adapter, second.challengeId, second.binding, "carol@example.com"), { outcome: "expired" }, "a row past its 5 minutes");
+      sameKeys(await counts(), beforeExists, "nothing written for any of them");
+    });
+
+    contractCase("TST-0200: two completions of one row at once leave one user, and the other answers address_taken", SIGN_UP_PASSKEY_FLOWS, async () => {
+      const adapter = createAdapter({});
+      const proved = await provedSignUp(adapter, "ada@example.com");
+      const answers = await Promise.all([
+        complete(adapter, proved.challengeId, proved.binding, "ada@example.com"),
+        complete(adapter, proved.challengeId, proved.binding, "ada@example.com"),
+      ]);
+      sameKeys(answers.map((answer) => answer.outcome).sort(), ["address_taken", "signed_in"], "one completes, the other is address_taken");
+      sameKeys((await rows(adapter, "users")).length, 1, "one user");
+      sameKeys((await rows(adapter, "accounts")).length, 1, "one account");
+    });
+
+    contractCase(
+      "TST-0201: the expected handle is passkeyUserHandle ?? _id at sign-in, confirming identity and the second step",
+      [...SIGN_UP_PASSKEY_FLOWS, ...CHALLENGE_FLOWS, "passkeySignIn", "reverifyWithPasskey"],
+      async () => {
+        const adapter = createAdapter(twoStep());
+        const proved = await provedSignUp(adapter, "ada@example.com");
+        const registration = await registrationFor();
+        const done = await complete(adapter, proved.challengeId, proved.binding, "ada@example.com", registration);
+        check(done.outcome === "signed_in", `the sign-up completes, not ${done.outcome}`);
+        const signInWith = async (handle: string | null) =>
+          (await adapter.passkeySignIn(assertionOf(registration, handle, 0), "contract-agent", null, newSessionId(), await nonceHash(newNonce()))).outcome;
+        sameKeys(await signInWith(proved.handle), "signed_in", "sign-in with the sign-up's handle");
+        sameKeys(await signInWith(done.userId), "refused", "sign-in with the _id of a user who has a handle");
+        sameKeys(await signInWith(newHandle()), "refused", "sign-in with another handle");
+        sameKeys(await signInWith(null), "refused", "sign-in with no handle");
+        const reverifyWith = async (handle: string | null) => (await adapter.reverifyWithPasskey(done.sessionId, assertionOf(registration, handle, 0))).outcome;
+        sameKeys(await reverifyWith(proved.handle), "reverified", "confirming identity with the handle");
+        sameKeys(await reverifyWith(done.userId), "refused", "confirming identity with the _id of a user who has a handle");
+        sameKeys(await reverifyWith(null), "reverified", "confirming identity with no handle");
+
+        // The second step: a user with a handle and an authenticator, whose passkey is offered at the step.
+        const bob = await passwordUser(adapter, "bob@example.com");
+        await enrolled(adapter, bob);
+        const handle = newHandle();
+        const own = randomHash();
+        await adapter.transact(async (tx) => {
+          await tx.patch("users", bob.userId, { passkeyUserHandle: handle });
+          await tx.insert("passkeys", passkeyRow(bob.userId, own, tx.now()));
+        });
+        const stepWith = async (userHandle: string | null, signCount: number) => {
+          const slot = slotOf();
+          await firstFactor(adapter, bob.accountId, slot, "bob@example.com");
+          return (await secondStep(adapter, slot, { method: "passkey", assertion: { credentialIdHash: own, signCount, backupEligible: true, backedUp: false, userHandle } }, bob.userId)).outcome;
+        };
+        sameKeys(await stepWith(bob.userId, 10), "wrong_code", "the second step with the _id of a user who has a handle");
+        sameKeys(await stepWith(handle, 11), "signed_in", "the second step with the handle");
+        sameKeys(await stepWith(null, 12), "signed_in", "the second step with no handle");
+      },
+    );
+
+    contractCase(
+      "TST-0201: deleting a user clears the handle and keeps the row's id, createdAt and deletedAt; a later sign-up of the address gets a new handle",
+      [...SIGN_UP_PASSKEY_FLOWS, "deleteUserStart", "cleanupBatch"],
+      async () => {
+        const adapter = createAdapter({});
+        const proved = await provedSignUp(adapter, "ada@example.com");
+        const done = await complete(adapter, proved.challengeId, proved.binding, "ada@example.com");
+        check(done.outcome === "signed_in", `the sign-up completes, not ${done.outcome}`);
+        await adapter.deleteUserStart(done.userId);
+        for (let run = 0; run < 10 && (await adapter.cleanupBatch(done.userId)).outcome !== "done"; run += 1);
+        const user = await adapter.transact((tx) => tx.get("users", done.userId));
+        sameKeys(
+          [user?._id, typeof user?.createdAt, typeof user?.deletedAt, user?.passkeyUserHandle, user?.displayName],
+          [done.userId, "number", "number", undefined, ""],
+          "the anonymised row",
+        );
+        const again = await provedSignUp(adapter, "ada@example.com");
+        const later = await complete(adapter, again.challengeId, again.binding, "ada@example.com");
+        check(later.outcome === "signed_in", `the later sign-up completes, not ${later.outcome}`);
+        const laterUser = await adapter.transact((tx) => tx.get("users", later.userId));
+        sameKeys([laterUser?.passkeyUserHandle === again.handle, again.handle === proved.handle], [true, false], "a new handle");
+      },
+    );
   });
 
   return { cases, pending };

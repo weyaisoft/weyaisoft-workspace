@@ -76,7 +76,7 @@ export async function readMailbox(context: BrowserContext, address: string, coun
     const subject = (await page.locator(".mailbox-read-top > h2").textContent()) ?? "";
     await page.getByRole("tab", { name: "Plain text" }).click();
     const text = (await page.getByLabel("The plain-text part").textContent()) ?? "";
-    return { subject, code: /^(\d{6})$/m.exec(text)?.[1] ?? null, url: /^(https?:\/\/\S*evo_email_link=\S+)$/m.exec(text)?.[1] ?? null };
+    return { subject, code: /^(\d{6})$/m.exec(text)?.[1] ?? null, url: /^(https?:\/\/\S*(?:evo_email_link|evo_passkey_sign_up)=\S+)$/m.exec(text)?.[1] ?? null };
   } finally {
     await page.close();
   }

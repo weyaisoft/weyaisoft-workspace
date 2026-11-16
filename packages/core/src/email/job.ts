@@ -30,7 +30,7 @@
 import type { AuthConfig } from "../config/index.js";
 import type { Logger } from "../log/index.js";
 import type { Storage } from "../storage/index.js";
-import { EMAIL_LINK_PARAMETER, absoluteLink, emailCodeHash, emailLinkHash, newEmailCode, newEmailLinkToken } from "./challenge.js";
+import { EMAIL_LINK_PARAMETER, PASSKEY_SIGN_UP_LINK_PARAMETER, absoluteLink, emailCodeHash, emailLinkHash, newEmailCode, newEmailLinkToken } from "./challenge.js";
 import { type EmailMessageInput, type EmailSender, buildEmailMessage, siteNameOf } from "./message.js";
 import { deliverEmail } from "./send.js";
 
@@ -116,17 +116,28 @@ export function createEmailJob(pieces: EmailJobPieces): EmailJob {
     } else {
       // Only a purpose whose message carries a code or a link is sent; a notice's purpose is claimed as a notice.
       const purpose = found.purpose;
-      if (purpose !== "sign_in" && purpose !== "sign_up" && purpose !== "verify_address" && purpose !== "reset_password" && purpose !== "reverify") {
+      if (
+        purpose !== "sign_in" &&
+        purpose !== "sign_up" &&
+        purpose !== "sign_up_passkey" &&
+        purpose !== "verify_address" &&
+        purpose !== "reset_password" &&
+        purpose !== "reverify"
+      ) {
         throw unnamed("claimEmailChallenge");
       }
+      // A passkey sign-up sends the sign_up message (ARC-0129): always a code, and a link while emailAuth.link is on, whose
+      // parameter tells the sign-in page it is a sign-up's.
+      const passkeySignUp = purpose === "sign_up_passkey";
       const sendsCode = purpose === "sign_in" ? config.emailAuth.code : true;
-      const sendsLink = purpose === "sign_in" || purpose === "sign_up" ? link : false;
+      const sendsLink = purpose === "sign_in" || purpose === "sign_up" || passkeySignUp ? link : false;
+      const parameter = passkeySignUp ? PASSKEY_SIGN_UP_LINK_PARAMETER : EMAIL_LINK_PARAMETER;
       input = {
-        type: purpose,
+        type: passkeySignUp ? "sign_up" : purpose,
         to: found.emailLower,
         siteName,
         ...(sendsCode ? { code } : {}),
-        ...(sendsLink && token !== null ? { url: absoluteLink(config.publicUrl, config.signInUrl, EMAIL_LINK_PARAMETER, token) } : {}),
+        ...(sendsLink && token !== null ? { url: absoluteLink(config.publicUrl, config.signInUrl, parameter, token) } : {}),
         expiresAt: found.expiresAt,
         now: clock(),
       };
