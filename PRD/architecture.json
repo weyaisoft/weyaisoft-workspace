@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 78,
+  "revision": 87,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -20226,10 +20226,10 @@
     },
     {
       "id": "ARC-0151",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "The client entry's own pieces: the provider's signingOut member, AuthRefresh with the marker's strip, and useFreshSession",
-      "description": "Review 19 section 3's client entry as section 12 (points 4, 5, 8 and 9) and section 13 (S1, S2) correct it, for REQ-0219 (the author's confidence 70% for point 5, 80% for point 4, S1 85%, S2 80%). Three pieces. (1) The provider's signingOut (packages/react/src/provider/manager.ts, ARC-0017). AuthSnapshot (manager.ts) gains signingOut: boolean, and the context the provider publishes and useAuth() (packages/react/src/hooks/useAuth.ts, UseAuthResult) return it; nothing is removed or renamed, and a provider test fake (packages/react/test/provider/fakes.ts) carries it. The manager keeps a private flag, false at start. signOut() (manager.ts) sets it to true after /signout answers 200 and before it calls #signOutLocally(sessionId, true), so the snapshot that first shows signed out already carries it; it is never set back to false before the page unloads (the call ends in location.assign(afterSignOutUrl)). It stays false for the broadcast path (#signOutLocally(null, false) from a received message), for the 401 path (#signOutLocally(sessionId, true) after a refused refresh), for an identity change and for a signOut() that failed (a request that did not arrive, or an answer other than 200: the existing rejection, with the flag untouched). Both consumers of the snapshot, the provider's context and useAuth(), read the one field. (2) AuthRefresh, exported from the client entry and rendered by the app's layout inside AuthProvider; it renders nothing. It reads useAuth() (isSignedIn, identityChanged, signingOut and the organisation from useOrganization or the snapshot), useRouter() and useSearchParams() from next/navigation, and publicConfig's loopGuardParam from the provider's context. Effects: (a) when identityChanged turns true it calls window.location.reload(); (b) when isSignedIn moves from true to false and signingOut is false: if document.visibilityState is \"hidden\" it calls window.location.reload(), otherwise router.refresh(); (c) when the active organisation's id changes while signed in it calls router.refresh(); (d) while signingOut is true it does nothing at all; (e) when useSearchParams() carries the loopGuardParam with the value 1 it calls window.history.replaceState(window.history.state, \"\", <same pathname, the other parameters in order, the fragment, no marker>) once for that address, with no navigation and no refetch. A visible tab hit by a 401 keeps Next's Back cache: logged, not handled (point 5). The first render sets no effect off the initial state: moves are compared with the previous value it held. (3) useFreshSession(action), exported from the client entry: a hook that returns a function (...args) => Promise<R>. It calls action(...args); if the answer is { ok: false, error: \"unauthenticated\" } it calls getToken({ force: true }) from useAuth() once and then calls action(...args) once more and returns that second answer whatever it is; any other first answer is returned as it is. It never loops and never throws for the unauthenticated case (point 4). The client entry file holds the \"use client\" directive and the named re-exports of REQ-0216, AuthRefresh and useFreshSession; the two components and the hook are written in the nextjs package, not in @evo-auth/react, so that package keeps no Next.js import. Check: signingOut is true only after this tab's own successful sign-out and false after a broadcast, a 401 and a refused sign-out (React unit cases in packages/react/test/provider); AuthRefresh's four actions and its silence while signingOut, with the router and visibility faked; the strip keeps other parameters and the fragment and runs once per address; useFreshSession retries once only and returns the second answer; the client entry builds and renders AuthProvider from a server layout (TST-0231); clicking Sign out lands on afterSignOutUrl in WebKit, Chromium and Firefox (TST-0233).",
+      "description": "Review 19 section 3's client entry as section 12 (points 4, 5, 8 and 9) and section 13 (S1, S2) correct it, for REQ-0219 (the author's confidence 70% for point 5, 80% for point 4, S1 85%, S2 80%). Three pieces. (1) The provider's signingOut (packages/react/src/provider/manager.ts, ARC-0017). AuthSnapshot (manager.ts) gains signingOut: boolean, and the context the provider publishes and useAuth() (packages/react/src/hooks/useAuth.ts, UseAuthResult) return it; nothing is removed or renamed, and a provider test fake (packages/react/test/provider/fakes.ts) carries it. The manager keeps a private flag, false at start. signOut() (manager.ts) sets it to true after /signout answers 200 and before it calls #signOutLocally(sessionId, true), so the snapshot that first shows signed out already carries it; it is never set back to false before the page unloads (the call ends in location.assign(afterSignOutUrl)). It stays false for the broadcast path (#signOutLocally(null, false) from a received message), for the 401 path (#signOutLocally(sessionId, true) after a refused refresh), for an identity change and for a signOut() that failed (a request that did not arrive, or an answer other than 200: the existing rejection, with the flag untouched). Both consumers of the snapshot, the provider's context and useAuth(), read the one field. (2) AuthRefresh, exported from the client entry and rendered by the app's layout inside AuthProvider; it renders nothing. It reads useAuth() (isSignedIn, identityChanged, signingOut and the organisation from useOrganization or the snapshot), useRouter() and useSearchParams() from next/navigation, and publicConfig's loopGuardParam from its required publicConfig prop (review 19 section 15 C1: the layout already holds publicConfig, and the alternative would widen useAuth for one parameter). Effects: (a) when identityChanged turns true it calls window.location.reload(); (b) when isSignedIn moves from true to false and signingOut is false: if document.visibilityState is \"hidden\" it calls window.location.reload(), otherwise router.refresh(); (c) when the active organisation's id changes while signed in it calls router.refresh(); (d) while signingOut is true it does nothing at all; (e) when useSearchParams() carries the loopGuardParam with the value 1 it calls window.history.replaceState(window.history.state, \"\", <same pathname, the other parameters in order, the fragment, no marker>) once for that address, with no navigation and no refetch. A visible tab hit by a 401 keeps Next's Back cache: logged, not handled (point 5). The first render sets no effect off the initial state: moves are compared with the previous value it held. (3) useFreshSession(action), exported from the client entry: a hook that returns a function (...args) => Promise<R>. It calls action(...args); if the answer is { ok: false, error: \"unauthenticated\" } it calls getToken({ force: true }) from useAuth() once and then calls action(...args) once more and returns that second answer whatever it is; any other first answer is returned as it is. It never loops and never throws for the unauthenticated case (point 4). The client entry file holds the \"use client\" directive and the named re-exports of REQ-0216, AuthRefresh and useFreshSession; the two components and the hook are written in the nextjs package, not in @evo-auth/react, so that package keeps no Next.js import. Check: signingOut is true only after this tab's own successful sign-out and false after a broadcast, a 401 and a refused sign-out (React unit cases in packages/react/test/provider); AuthRefresh's four actions and its silence while signingOut, with the router and visibility faked; the strip keeps other parameters and the fragment and runs once per address; useFreshSession retries once only and returns the second answer; the client entry builds and renders AuthProvider from a server layout (TST-0231); clicking Sign out lands on afterSignOutUrl in WebKit, Chromium and Firefox (TST-0233). Review 19 section 14 N5 as section 16 R3 restates it: signingOut is set on every path where this tab itself navigates to afterSignOutUrl, which today is signOut() and UserProfile's account deletion, and never where the tab settles in place: \"Sign out everywhere\" (it settles in place with no navigation, browser.spec.ts; with the flag set there, AuthRefresh would skip its refresh and a Next page would keep showing server-rendered data), an unlink, or a 401 from elsewhere. For the deletion (R3, a bug fixed in IMP-0123: UserProfile's Delete account went signed out with signingOut false and then navigated, and on a Next page AuthRefresh's router.refresh() could race that navigation and land the person on sign-in), the provider gains an internal method on its context, not on useAuth, that sets signingOut and publishes; confirmDelete (packages/react/src/components/userProfile.tsx) calls it after the 200 and before its getToken({ force: true }), so the signed-out snapshot already carries the flag. Section 15 A5: RedirectToSignIn (packages/react/src/controls/gates.tsx) does nothing while signingOut is true, because a page that renders it ran its effect once isSignedIn turned false, after signOut() had called location.assign(afterSignOutUrl), and its navigation to signInUrl replaced that one (a second cause of S1's fault, measured by the builder); both AuthRefresh and RedirectToSignIn hold off while signingOut is true. The Next.js protected page stays without RedirectToSignIn, since requireAuth() protects it on the server; the guide's sentence is advice: \"A page that requireAuth() protects doesn't need RedirectToSignIn.\" Check, added: \"Sign out everywhere\" leaves signingOut false; a successful delete leaves it true and a refused one false (React unit cases, packages/react/test/components/delete.test.tsx on t3/nextjs-step-1); AuthRefresh makes no refresh on that sequence (packages/nextjs/test/client); RedirectToSignIn navigates only to afterSignOutUrl when signing out on a page that renders it (TST-0231).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20309,8 +20309,8 @@
         {
           "id": "REQ-0219",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0219 r1: the client behaviour this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0216",
@@ -20342,15 +20342,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md section 3 as sections 12 and 13 correct it. The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
         }
       ]
     },
     {
       "id": "ARC-0152",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "The client address on Next.js: the example's custom server, its clientAddress, the order of the guide's recipes, and the proxy page's pointer",
-      "description": "Review 19 section 12 point 1 and section 13 measurement 2 and S5, for REQ-0220 (the author's confidence 85%, 75% for the example and the order of the recipes, S5 95%). What gets built for the client address. (1) examples/nextjs-server runs Next's custom server, a short file (the builder names it, for example server.mjs) that calls next({ dev, hostname, port }), then, in the request listener and before getRequestHandler()'s handler runs, sets req.headers[\"x-forwarded-for\"] = req.socket.remoteAddress, so Next's own ??= keeps it; the example's package.json scripts dev and start run that file. Its lib/auth.ts passes clientAddress: (request) => request.headers.get(\"x-forwarded-for\") ?? \"\", with no split and no other header. It runs hidden (windowsHide) and listens on 127.0.0.1 in tests. (2) docs/nextjs.md prints the recipes in this order: first a header the deployment's edge overwrites (for nginx, proxy_set_header X-Real-IP $remote_addr; and clientAddress reads x-real-ip; for a hosting platform, the header the host documents as overwritten, named from the host's page when the guide is written) or the entry a known trusted proxy appended, counted from the right; second the example's custom server for bare next start, with its trade-off (behind a real proxy every client lands in one bucket); and a plain sentence that bare next start gives no trustworthy address, with the file and line measured on 16.4.6 (node_modules/next/dist/server/base-server.js line 604). No leftmost-entry recipe appears anywhere in the guide. (3) docs/proxy-and-client-address.md's \"Next: proxy mount only\" section is replaced by a short pointer to docs/nextjs.md, and its \"Checks that exist\" paragraph names the Next example's test. Check: with the custom server, a request carrying a forged X-Forwarded-For (one address, and a list) reaches a route handler and the auth side with the socket address, in production and in dev; the example's recipe, given a Request with the header, returns the whole header with no split; the guide holds the recipes in the order above and no leftmost-entry recipe (TST-0232, TST-0233).",
+      "description": "Review 19 section 12 point 1 and section 13 measurement 2 and S5, for REQ-0220 (the author's confidence 85%, 75% for the example and the order of the recipes, S5 95%). What gets built for the client address. (1) examples/nextjs-server runs Next's custom server, a short file (the builder names it, for example server.mjs) that calls next({ dev, hostname, port }), then, in the request listener and before getRequestHandler()'s handler runs, sets req.headers[\"x-forwarded-for\"] = req.socket.remoteAddress, so Next's own ??= keeps it; the example's package.json scripts dev and start run that file. Its lib/auth.ts passes clientAddress: (request) => request.headers.get(\"x-forwarded-for\") ?? \"\", with no split and no other header. It runs hidden (windowsHide) and listens on 127.0.0.1 in tests. (2) docs/nextjs.md prints the recipes in this order: first a header the deployment's edge overwrites (for nginx, proxy_set_header X-Real-IP $remote_addr; and clientAddress reads x-real-ip; for a hosting platform, the header the host documents as overwritten, named from the host's page when the guide is written) or the entry a known trusted proxy appended, counted from the right; second the example's custom server for bare next start, with its trade-off (behind a real proxy every client lands in one bucket); and a plain sentence that bare next start gives no trustworthy address, with the file and line measured on 16.4.6 (node_modules/next/dist/server/base-server.js line 604). No leftmost-entry recipe appears anywhere in the guide. (3) docs/proxy-and-client-address.md's \"Next: proxy mount only\" section is replaced by a short pointer to docs/nextjs.md, and its \"Checks that exist\" paragraph names the Next example's test. Check: with the custom server, a request carrying a forged X-Forwarded-For (one address, and a list) reaches a route handler and the auth side with the socket address, in production and in dev; the example's recipe, given a Request with the header, returns the whole header with no split; the guide holds the recipes in the order above and no leftmost-entry recipe (TST-0232, TST-0233). Review 19 section 16 R4 (85%): docs/nextjs.md's local walk-through uses the custom-server recipe, because it works on a bare localhost, and says the edge recipe is for deployment; the order above (the edge header first) is the deployment section's. The troubleshooting section gains one line: every /auth request refused with proxy_refused means the client address is empty, and the fix is to check which recipe is in use.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20430,8 +20434,8 @@
         {
           "id": "REQ-0220",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0220 r1: the rule and the measurement this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0012",
@@ -20457,15 +20461,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md section 12 point 1 and section 13 measurement 2 and S5. The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
         }
       ]
     },
     {
       "id": "ARC-0153",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "The two Next.js examples, the guide, the supported-versions text and the browser spec files, and which task writes which",
-      "description": "Review 19 sections 4, 8 and 9 and section 13 S7, for REQ-0222 (the author's confidence 75%). The two examples, the guide and the suite. examples/nextjs-server: package.json private, with exact-pinned next, react, react-dom, the three @evo-auth packages (core, react, server and the new nextjs: workspace:*), server-only and the types; files: lib/auth.ts (import \"server-only\" first, createEvoAuth(authConfig, { target: process.env.EVO_AUTH_SERVER_ORIGIN, clientAddress }) as ARC-0152 gives it, exported as evo), proxy.ts (export const proxy = evo.proxy and the matcher literal of ARC-0148), app/auth/[...path]/route.ts (runtime nodejs, dynamic force-dynamic, the seven handlers), shared/auth-config.ts (the TanStack server example's config, the same providers file and development mailbox), app/layout.tsx (an async server layout: const auth = await evo.getAuth(); AuthProvider with initialState={auth} and publicConfig(authConfig), AuthRefresh inside it, children), and the pages of REQ-0222 (home, protected with requireAuth, profile with UserProfile, sign-in with SignIn, sign-up with SignUp, users with the admin panel, the development mailbox), the protected page holding a server action that calls requireAuthForAction and a client caller that calls it through useFreshSession, the custom server of ARC-0152, and its README like examples/tanstack-server/README.md. The auth server runs beside it as in examples/tanstack-server (evo-auth-server start). examples/nextjs-convex (task 2): the same layout with ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, its pages those of examples/tanstack-convex, and one Convex query reading the identity (the viewer's id). The guide docs/nextjs.md, with the sections REQ-0222 lists; its snippets are the example files, checked by pnpm check:snippets, and its numbers and names by pnpm check:docs. docs/supported-versions.md gains its text outside the table (REQ-0222). The suite: playwright.config.ts gains a webServer entry and a port for each example (the existing entries' shape, hidden, on 127.0.0.1) and the three new spec files tests/acceptance/app/nextjs-signin.spec.ts, nextjs-session.spec.ts and nextjs-actions.spec.ts, with a shared fixtures file for the Next examples (the builder names it, beside the existing fixtures files). Which task writes which (a reading of the records, since section 9 lists three files and section 11 puts server actions' first check in step 2): task 1 writes nextjs-signin.spec.ts and nextjs-session.spec.ts and runs them against examples/nextjs-server; task 2 writes nextjs-actions.spec.ts, its first check being a server action after expiry through useFreshSession, run first against examples/nextjs-server and then against examples/nextjs-convex, and runs the other two against examples/nextjs-convex too. The cases are REQ-0222's. Check: each example installs, builds and starts; the pages show; the specs pass in three engines in a VM; screenshots of each example's pages in light and dark are taken and shown to the owner (TST-0233 to TST-0238).",
+      "description": "Review 19 sections 4, 8 and 9 and section 13 S7, for REQ-0222 (the author's confidence 75%). The two examples, the guide and the suite. examples/nextjs-server: package.json private, with exact-pinned next, react, react-dom, the three @evo-auth packages (core, react, server and the new nextjs: workspace:*), server-only and the types; files: lib/auth.ts (import \"server-only\" first, createEvoAuth(authConfig, { target: process.env.EVO_AUTH_SERVER_ORIGIN, clientAddress }) as ARC-0152 gives it, exported as evo), proxy.ts (export const proxy = evo.proxy and the matcher literal of ARC-0148), app/auth/[...path]/route.ts (runtime nodejs, dynamic force-dynamic, the seven handlers), shared/auth-config.ts (the TanStack server example's config, the same providers file and development mailbox), app/layout.tsx (an async server layout: const auth = await evo.getAuth(); AuthProvider with initialState={auth} and publicConfig(authConfig), AuthRefresh inside it, children), and the pages of REQ-0222 (home, protected with requireAuth, profile with UserProfile, sign-in with SignIn, sign-up with SignUp, users with the admin panel, the development mailbox), the protected page holding a server action that calls requireAuthForAction and a client caller that calls it through useFreshSession, the custom server of ARC-0152, and its README like examples/tanstack-server/README.md. The auth server runs beside it as in examples/tanstack-server (evo-auth-server start). examples/nextjs-convex (task 2): the same layout with ConvexProviderWithEvoAuth in a client component, a Convex app under convex/ as examples/tanstack-convex has, createEvoAuth's target the deployment's HTTP actions origin, its pages those of examples/tanstack-convex, and one Convex query reading the identity (the viewer's id). The guide docs/nextjs.md, with the sections REQ-0222 lists; its snippets are the example files, checked by pnpm check:snippets, and its numbers and names by pnpm check:docs. docs/supported-versions.md gains its text outside the table (REQ-0222). The suite: a worker-scoped stack fixture per example in the server stack's shape, tests/acceptance/app/nextjs-stack.ts for examples/nextjs-server, hidden and on 127.0.0.1, sharing ports 3010 and 3011 with the TanStack server stack (the run has one worker) and refusing with a message naming the port when that port is taken (review 19 section 15 A1: the repository has no Playwright webServer entry), with tests/acceptance/app/nextjs-fixtures.ts, and the three new spec files tests/acceptance/app/nextjs-signin.spec.ts, nextjs-session.spec.ts and nextjs-actions.spec.ts. Which task writes which (a reading of the records, since section 9 lists three files and section 11 puts server actions' first check in step 2): task 1 writes nextjs-signin.spec.ts and nextjs-session.spec.ts and runs them against examples/nextjs-server; task 2 writes nextjs-actions.spec.ts, its first check being a server action after expiry through useFreshSession, run first against examples/nextjs-server and then against examples/nextjs-convex, and runs the other two against examples/nextjs-convex too. The cases are REQ-0222's. Check: each example installs, builds and starts; the pages show; the specs pass in three engines in a VM; screenshots of each example's pages in light and dark are taken and shown to the owner (TST-0233 to TST-0238). Review 19 sections 14 and 15, added: each Next example takes the page list of its own TanStack counterpart (N3); examples/nextjs-server/shared/auth-config.ts sets usernames: { enabled: true } (section 15 D); the example's development mailbox list answers only for a loopback Host, no Forwarded header and a loopback X-Forwarded-For, the header being the custom server's socket address, so it can be trusted, and the Host check stopping DNS rebinding (C9); the example's scripts set NEXT_TELEMETRY_DISABLED=1 (N7); its .gitignore is examples/nextjs-server/.gitignore (A4); the protected page renders no RedirectToSignIn, since requireAuth() protects it (A5).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20548,8 +20556,8 @@
         {
           "id": "REQ-0222",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0222 r1: the examples, guide and suite this builds."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0216",
@@ -20578,14 +20586,14 @@
         {
           "id": "ARC-0151",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0151 r1: AuthRefresh and useFreshSession, which the layout and the protected page use."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0152",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0152 r1: the custom server and the guide's recipes."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
@@ -20593,15 +20601,19 @@
         {
           "revision": 1,
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md sections 4, 8 and 9 and section 13 S7. The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
         }
       ]
     },
     {
       "id": "ARC-0154",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
       "title": "Proof of Next.js support: the unit tests, the browser cases in a VM, the headed run for a real hidden tab, and where each unmeasured thing goes",
-      "description": "Review 19 sections 9 and 11 and section 13 (S6, S7) for REQ-0221, REQ-0223 and REQ-0224 (the author's confidence 75%, S6 85%). How the integration is proved, and where each unproven thing goes. Unit and contract tests are in the packages (TST-0229 to TST-0232 and TST-0236's unit part): the proxy and createEvoAuth, the reads and core's change, the client pieces and React's signingOut, the client address. Browser cases run in a VM on the Ubuntu server through the fleet-vm skill, in Chromium, Firefox and WebKit, never on the Windows PC and never the whole browser suite (TST-0233, TST-0236, TST-0237). The headed run (TST-0234) runs in the VM's own desktop: headless engines kept a background tab visible in the spike, so it runs the browsers headed inside the VM, where a background tab can really be hidden, and the cases that need it are the hidden-tab reload after a sign-out in another tab and Back afterwards, in Chromium, Firefox and WebKit; if the VM cannot produce a real hidden tab the guide says the suite does not prove the case and it goes to the owner's real-browser check for Next.js only (S6 a). What the spike's setup gives the builder, as a source of what worked and not of names: the scratch app (temp/spike-nextjs in the main checkout, throwaway) and docs/spikes/nextjs.md; every name in the records comes from the review, and the spike's code is not a template. The versions the suite runs: Next.js 16.4.6, react 19.3.1, Node 26.3.0, Playwright 1.65.0 (Chromium 158, Firefox 159, WebKit 27.2). Where each thing goes (REQ-0223 S6): (a) the real hidden tab and the back-forward cache in Firefox and WebKit: TST-0234; (b) a click racing the provider's own refresh: a unit case in TST-0230 and a browser case in TST-0233, with the clock running; (c) the client-side handshake under next dev and on the custom server in Firefox and WebKit: TST-0233; (d) server actions and Next's error masking: TST-0236; (e) export * and TypeScript in the client entry: TST-0231, since the package is TypeScript and the build and the examples cover it. Check: every test above exists and is named in IMP-0123 or IMP-0124's done-when line, and no done-when line names a whole package without a folder or the whole browser suite.",
+      "description": "Review 19 sections 9 and 11 and section 13 (S6, S7) for REQ-0221, REQ-0223 and REQ-0224 (the author's confidence 75%, S6 85%). How the integration is proved, and where each unproven thing goes. Unit and contract tests are in the packages (TST-0229 to TST-0232 and TST-0236's unit part): the proxy and createEvoAuth, the reads and core's change, the client pieces and React's signingOut, the client address. Browser cases run in a VM on the Ubuntu server through the fleet-vm skill, in Chromium, Firefox and WebKit, never on the Windows PC and never the whole browser suite (TST-0233, TST-0236, TST-0237). The really hidden tab (TST-0234) is a hand-run check (review 19 section 16 R2): headed in the VM's desktop, Playwright left visibilityState at \"visible\" in all three engines under every method tried, so the automated case skipped itself and proved nothing and is removed; through the fleet-vm skill a browser launched by hand on the VM's desktop makes a real second tab and sends the first to the background while the other signs out; recorded are an on-page log of visibilitychange events and document.visibilityState, AuthRefresh's console line and a screenshot of the hidden tab brought back; once per browser the VM has, and an engine the VM cannot run by hand is named as not proven. The headless case with visibilityState overridden stays (TST-0233). What the spike's setup gives the builder, as a source of what worked and not of names: the scratch app (temp/spike-nextjs in the main checkout, throwaway) and docs/spikes/nextjs.md; every name in the records comes from the review, and the spike's code is not a template. The versions the suite runs: Next.js 16.4.6, react 19.3.1, Node 26.3.0, Playwright 1.65.0 (Chromium 158, Firefox 159, WebKit 27.2). Where each thing goes (REQ-0223 S6): (a) the real hidden tab and the back-forward cache in Firefox and WebKit: TST-0234; (b) a click racing the provider's own refresh: a unit case in TST-0230 and a browser case in TST-0233, with the clock running; (c) the client-side handshake under next dev and on the custom server in Firefox and WebKit: TST-0233; (d) server actions and Next's error masking: TST-0236; (e) export * and TypeScript in the client entry: TST-0231, since the package is TypeScript and the build and the examples cover it. Check: every test above exists and is named in IMP-0123 or IMP-0124's done-when line, and no done-when line names a whole package without a folder or the whole browser suite. Review 19 section 14 N6: the builder has a VM of its own for next build, next start and one Chromium run of its two spec files, closed at hand-over; the three-engine run, the hand-run and the screenshots stay with the VM agent, under review 18 section 13's three conditions. Section 15 A2: expiry in the browser cases is made by dropping the session cookie.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -20685,32 +20697,32 @@
         {
           "id": "REQ-0221",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0221 r1: the walk the proof covers."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0223",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0223 r1: where each unproven thing goes."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "REQ-0224",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0224 r1: the two steps and their checks."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0153",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0153 r1: the examples and spec files the proof runs."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0151",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0151 r1: the client pieces the proof tests."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         }
       ],
       "evidence": [],
@@ -20718,6 +20730,10 @@
         {
           "revision": 1,
           "summary": "Added in records pass 41 from .design/evo-auth-spec-review-19.md sections 9 and 11 and section 13 S6 and S7. The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 19 (DEC-0001)."
+        },
+        {
+          "revision": 2,
+          "summary": "Records pass 42: review 19 sections 14 to 16, the author's rulings on records pass 41's readings and on the build of Next.js step 1 (IMP-0123)."
         }
       ]
     },
@@ -20922,8 +20938,8 @@
         {
           "id": "ARC-0151",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The Next.js client pieces whose logic moves."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 19 sections 14 to 16 on the Next.js items, and IMP-0123's dependency on IMP-0119 replaced by N2's sentence); no change needed here beyond what the pass wrote."
         },
         {
           "id": "ARC-0017",
