@@ -546,3 +546,13 @@ Sources the author gave for these rulings:
 - [Convex local deployments](https://docs.convex.dev/cli/local-deployments)
 - [Convex agent mode](https://docs.convex.dev/cli/agent-mode)
 - [Convex anonymous development](https://stack.convex.dev/anonymous-development)
+
+## Rulings on the readings of records pass 42 (2026-11-16)
+
+- **R18. As read.** The docs site's look is approved through the owner's check TST-0250, on the built site shown as it is. The mockup name `PRD/mockups/docs-site.html` in this review broke the README's rule that a mockup is named by its requirement, and is withdrawn; no mockup is drawn.
+- **R19. As read.** The `workspace_sync.py tag` command is built in step 2 (IMP-0129).
+- **R20. As read.** The paths for steps 2 to 5 are derived from the files this review names.
+- **R21. As read.** Roles: steps 2 and 3b complex, the rest standard.
+- **R22. As read.** TST-0256 also verifies REQ-0240, the build order.
+- **C3. As done.** REQ-0048 approves vitepress for `site/` only (Q15); step 1 had merged without that change.
+- **Order.** When both are ready, IMP-0129 (release gates) is built before React Router's slice 2 (IMP-0126), because it makes the package lists read from the workspace. A preference, not a dependency.

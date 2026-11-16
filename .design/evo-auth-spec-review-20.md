@@ -338,3 +338,9 @@ IMP-0122 was built on branch `t3/key-rotation` at `07177290`. The builder met si
 **The rest as built, confirmed:** no cookie name changed, SQLite's schema version stays 9, and the component's tables are unchanged.
 
 Confidence: 87% (the author's).
+
+## 13. Rulings on the readings of records pass 42 (2026-11-16)
+
+- **R15. The old-format backup codes are detected in core.** `resealSecondFactors` returns the rows whose backup codes are in the old format in its result, so the server command and the Convex action both report them from one source. This refines section 12 B7, which named the command only.
+- **R16. As read.** `CHANGELOG.md` is among IMP-0122's paths.
+- **C5. As done.** ARC-0145 names `http-actions.ts` for the Convex action, as section 12 A3 rules.
