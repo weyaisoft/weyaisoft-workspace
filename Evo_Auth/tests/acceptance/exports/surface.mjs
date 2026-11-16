@@ -21,7 +21,7 @@
 //   declaration-changed                                                 listed under ### Breaking changes with its upgrade
 //                                                                       steps, or under ### Changed marked "not breaking"
 //   cookie-removed, cookie-changed (name, prefix, Path or SameSite), route-removed (a path, or a method of one),
-//   error-code-removed, error-status-changed, setting-removed, setting-default-changed, variable-removed,
+//   route-changed (the switches that list it), error-code-removed, error-status-changed, setting-removed, setting-default-changed, variable-removed,
 //   variable-now-required, email-template-removed, claim-removed, localization-key-removed, admin-string-removed,
 //   css-property-removed, css-class-removed, webhook-event-removed       breaking; listed under ### Breaking changes
 // Anything added is not a problem. What the comparison cannot see is written in docs/upgrading.md: behaviour behind an
@@ -586,9 +586,14 @@ export function compareSurface(released, current, { cookiePrefix } = {}) {
     }
   }
   const pathsNow = new Set(Object.keys(isWire.routes ?? {}).map((key) => key.slice(key.indexOf(" ") + 1)));
-  for (const key of Object.keys(wasWire.routes ?? {})) {
-    if (isWire.routes?.[key] !== undefined) continue;
+  for (const [key, was] of Object.entries(wasWire.routes ?? {})) {
     const path = key.slice(key.indexOf(" ") + 1);
+    const is = isWire.routes?.[key];
+    if (is !== undefined) {
+      // A route moved to another group answers only under that group's switches, so an app without them loses it.
+      if (is.listedWhen !== was.listedWhen) add("route-changed", path, `${key} is listed when ${is.listedWhen}, not ${was.listedWhen}`);
+      continue;
+    }
     add("route-removed", path, pathsNow.has(path) ? `${key} is gone (the path no longer takes ${key.split(" ")[0]})` : `${key} is gone`);
   }
   for (const [code, status] of Object.entries(wasWire.errorCodes ?? {})) {

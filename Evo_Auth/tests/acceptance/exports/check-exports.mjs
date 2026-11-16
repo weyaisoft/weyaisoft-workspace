@@ -441,6 +441,7 @@ const WIRE_CUT_LINES = [
   "cookie-changed: the evo_oauth cookie changed: SameSite Strict -> Lax",
   "route-removed: GET /legacy/profile is gone",
   "route-removed: PUT /me is gone (the path no longer takes PUT)",
+  "route-changed: GET /admin/events is listed when admins, not always",
   "error-code-removed: the error code legacy_refused is gone",
   "error-status-changed: the error code invalid_request answers 400, not 422",
   "setting-removed: the setting legacyOption is gone",
@@ -465,6 +466,7 @@ function wireWithCuts(wire) {
   cut.cookies.oauth.sameSite = "Strict";
   cut.routes["GET /legacy/profile"] = { name: "legacyProfile", query: false, listedWhen: "always" };
   cut.routes["PUT /me"] = { name: "me", query: false, listedWhen: "always" };
+  cut.routes["GET /admin/events"].listedWhen = "always";
   cut.errorCodes.legacy_refused = 403;
   cut.errorCodes.invalid_request = 422;
   cut.settings.legacyOption = { required: false, default: true };

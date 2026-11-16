@@ -10,6 +10,7 @@
 - `evo_oauth`: the oauth cookie's SameSite is now Lax. Upgrade: change what uses it.
 - `/legacy/profile`: the route is gone. Upgrade: change what uses it.
 - `/me`: PUT is gone. Upgrade: change what uses it.
+- `/admin/events`: the route answers only while admins are on. Upgrade: change what uses it.
 - `legacy_refused`: the error code is gone. Upgrade: change what uses it.
 - `invalid_request`: answers 400. Upgrade: change what uses it.
 - `legacyOption`: the setting is gone. Upgrade: change what uses it.
