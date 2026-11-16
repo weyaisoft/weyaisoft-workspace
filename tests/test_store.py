@@ -252,6 +252,31 @@ class StoreAndKinds(unittest.TestCase):
         self.assertEqual(rec["settings"]["placement"]["offset_x"], -662)
         self.assertEqual(store.check(), [])
 
+    def test_a_moved_dock_keeps_his_whole_placement_when_the_seed_adds_beside(self):
+        """Reviewer A (L1): the owner moved Notifications (offset_x -348) under a seed without placement.beside; the seed
+        then shipped beside hud.control. Merged key by key, beside landed alongside his offsets, which then counted from
+        Control and put the dock 348 px from where he left it. A placement is one unit: his stays whole."""
+        def old(rec):
+            if rec["id"] == "hud.notifications":
+                return {**rec, "settings": {**rec["settings"], "placement": {"anchor": "top_right", "offset_x": -410,
+                                                                             "offset_y": 16}}}
+        shipped = json.loads((SEED / "scene" / "hud.notifications.json").read_text(encoding="utf-8"))
+        self.assertIn("beside", shipped["settings"]["placement"])
+        for pre_fix in (False, True):
+            with self.subTest(pre_fix=pre_fix):
+                store = Store(self.tmp / f"n{pre_fix}.db", assets=self.tmp / "n-assets")
+                self.addCleanup(store.close)
+                store.load_seed(self._seed_copy(f"old{pre_fix}", old))
+                mine = store.get("hud.notifications")
+                his = {"anchor": "top_right", "offset_x": -348, "offset_y": 0}
+                store.update("hud.notifications", {"settings": {**mine["settings"], "placement": his}},
+                             mine["revision"])
+                if pre_fix:
+                    store.db.execute("UPDATE nodes SET seed_body = NULL WHERE id = 'hud.notifications'")
+                store.load_seed(SEED)
+                self.assertEqual(store.get("hud.notifications")["settings"]["placement"], his)
+                self.assertEqual(store.check(), [])
+
     def test_a_changed_style_dock_gets_a_var_the_seed_adds(self):
         """A reviewer found a style.dock the owner had changed would lose a new var (d-icon-scale) and draw icons wrong."""
         mine = self.store.get("style.dock")

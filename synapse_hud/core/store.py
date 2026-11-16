@@ -13,7 +13,8 @@ tools, providers, principals, renders and comments are nodes too, so adding to t
 - load_seed() loads data/seed (one record per file) on first start and whenever the shipped set changes. A shipped
   record is added when new and updated when it changed and the owner has not changed it since. One he has changed takes
   the shipped change key by key (_merge, through fields and settings): a key he never changed takes the new shipped
-  value, a key the seed adds is added, a key the seed drops goes, and a key he changed keeps his value. One he
+  value, a key the seed adds is added, a key the seed drops goes, and a key he changed keeps his value; a dock's
+  placement is one unit (his whole if he changed any of it, else the shipped one). One he
   deleted is not brought back; one no longer shipped is removed if he has not changed it and it holds nothing. Each
   row keeps the shipped record it was last loaded from (seed_body) and its hash (seed_hash). Copies of a shipped
   template (a dock fill's program buttons) follow a change to it the same way (_upgrade_copies).
@@ -118,12 +119,16 @@ def _columns(rec):
 
 MISSING = object()
 MERGED = ("fields", "settings")  # The body keys merged key by key at every depth; other keys are merged whole.
+# Merged whole even so: a placement is one unit (placement.beside counts the offsets from the other dock, so the owner's
+# offsets and a shipped beside must not mix). One he changed at all stays his whole; else the shipped one is taken.
+WHOLE = (("settings", "placement"),)
 
 
-def _merge(mine, old, new, nested=False):
+def _merge(mine, old, new, path=()):
     """the owner's copy `mine` of a record shipped as `old`, with the shipped change to `new` applied key by key: a key
     he left as shipped takes the new value (or goes, when `new` drops it), a key `new` adds is added, a key he
-    changed keeps his value, and objects under fields and settings are merged the same way inside. With `old` None
+    changed keeps his value, and objects under fields and settings (not WHOLE ones) are merged the same way inside.
+    With `old` None
     (what shipped before is not known: a store from before seed_body) every key he has stays his and only keys he
     lacks are added."""
     out = dict(mine)
@@ -135,9 +140,9 @@ def _merge(mine, old, new, nested=False):
                 out.pop(key, None)
             else:
                 out[key] = n
-        elif (nested or key in MERGED) and isinstance(m, dict) and isinstance(n, dict) and \
-                (o is MISSING or isinstance(o, dict)):
-            out[key] = _merge(m, None if old is None else ({} if o is MISSING else o), n, True)
+        elif (path or key in MERGED) and (*path, key) not in WHOLE and isinstance(m, dict) and \
+                isinstance(n, dict) and (o is MISSING or isinstance(o, dict)):
+            out[key] = _merge(m, None if old is None else ({} if o is MISSING else o), n, (*path, key))
     return out
 
 
