@@ -1,0 +1,37 @@
+{
+  "name": "@evo-auth/nextjs",
+  "version": "0.1.0",
+  "description": "Next.js App Router integration for @evo-auth/core and @evo-auth/react.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@evo-auth/core": "0.1.x",
+    "@evo-auth/react": "0.1.x",
+    "next": "^16.4.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@evo-auth/core": "workspace:*",
+    "@evo-auth/react": "workspace:*",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
