@@ -17,7 +17,7 @@ export {
   type SecondFactorNoticeWording,
 } from "./message.js";
 export { EMAIL_SEND_FAILED, EMAIL_SEND_TIMEOUT_MS, deliverEmail } from "./send.js";
-export { devConsoleSender, isDevConsoleSender, isLocalAuthSide } from "./dev-console.js";
+export { devConsoleSender, isDevConsoleSender } from "./dev-console.js";
 export { EMAIL_JOB_STORAGE_OPERATIONS, createEmailJob, type EmailJob, type EmailJobContext, type EmailJobPieces } from "./job.js";
 export { EMAIL_LINK_PARAMETER, PASSKEY_SIGN_UP_LINK_PARAMETER, absoluteLink } from "./challenge.js";
 export { EMAIL_ROUTES, EMAIL_STORAGE_OPERATIONS, countEmailSend, handleEmail, type EmailRouteContext, type EmailRouteName } from "./routes.js";
