@@ -2,16 +2,16 @@
   "id": "hud.control.monitor.press",
   "parent_id": "hud.control.monitor",
   "kind": "behaviour",
-  "label": "Stack monitor (not built yet)",
-  "description": "Says that Stack monitor is not built yet.",
+  "label": "Open or close the stack monitor",
+  "description": "Opens the stack monitor panel, or closes it when it is open.",
   "order": 0,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
-    "capability": "feature.not_built",
+    "capability": "open",
     "inputs": {
-      "feature": "Stack monitor",
-      "message": "Stack monitor is not built yet."
+      "target": "hud.monitor",
+      "mode": "toggle"
     }
   },
   "settings": {},

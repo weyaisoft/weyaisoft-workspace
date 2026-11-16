@@ -68,7 +68,8 @@ class SettingsWindow(unittest.TestCase):
         and a status chip for each group."""
         page = self.reg.page()
         self.assertEqual([g["id"] for g in page["groups"]],
-                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.vmtest"])
+                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.monitor",
+                          "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
         self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice", "choice"])

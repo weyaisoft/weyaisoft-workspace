@@ -14,6 +14,9 @@
   // The settings window's own page state (draw.js settings): the chosen group, Find's words, the cards open in the
   // narrow window, the list form open, the button asked once (sure), and what is typed but not yet saved (drafts).
   var sui = {group: null, q: "", open: {}, form: null, sure: null, drafts: {}};
+  // The stack monitor panel's own page state (draw.js monitor): the chosen tab, kept while the window is shut and
+  // opened again; a restart starts at the first tab (Synapse_Overlay monitor.py: tab is in memory only).
+  var mui = {tab: null};
 
   // Messages go to the host through pywebview's js_api (page_message); until pywebview has injected it (its
   // pywebviewready event, never an animation frame) they wait in order.
@@ -57,7 +60,7 @@
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
     if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
-                                              pick: local.pick, settings_ui: sui, menu_motion: local.menuMotion,
+                                              pick: local.pick, settings_ui: sui, monitor_ui: mui, menu_motion: local.menuMotion,
                                               motion: local.motion, confirm: local.confirm});
     var f = model.view.frame || null;
     frame(f);
@@ -186,6 +189,8 @@
       return;
     }
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
+    var mt = e.target.closest("[data-mtab]");  // A tab picked: the page's own view, so nothing goes to the host.
+    if (mt) { if (mui.tab !== mt.dataset.mtab) { mui.tab = mt.dataset.mtab; redraw(); } return; }
     // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which.
     var act = e.target.closest("[data-act]");
     if (act) {

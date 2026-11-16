@@ -1,0 +1,79 @@
+{
+  "id": "kind.monitor_tab",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "monitor tab",
+  "description": "A tab of the stack monitor panel (REQ-0033): its label, the count beside it (a field of a source), and its cards under it in order. Shown while tab_shown is on.",
+  "order": 44,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "field"
+              ],
+              "properties": {
+                "source": {
+                  "$ref": "urn:synapse-hud:node#/$defs/id"
+                },
+                "field": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                }
+              }
+            }
+          ],
+          "description": "The number beside the tab's name: a field of a source's last value; none while it is unknown."
+        }
+      }
+    },
+    "declares_settings": {
+      "tab_shown": {
+        "type": "boolean",
+        "description": "Whether the tab shows (Synapse_Overlay's monitor-tabs). With every tab off the panel says so."
+      }
+    },
+    "default_settings": {
+      "tab_shown": true
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [
+      "monitor_card"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

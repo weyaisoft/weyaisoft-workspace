@@ -1,0 +1,22 @@
+{
+  "id": "monitor.source.gpus",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "GPUs",
+  "description": "Each graphics card's own memory in use, read from Windows' counters.",
+  "order": 14,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "pc.gpus",
+    "options": {
+      "drop": [
+        "AMD Radeon ",
+        "NVIDIA GeForce ",
+        "(TM)"
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

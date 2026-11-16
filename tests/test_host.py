@@ -1322,7 +1322,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
         not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
                      if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 6)  # Settings (REQ-0031) and Layout (REQ-0027) open their windows; Services is built.
+        self.assertEqual(len(not_built), 5)  # Settings, Stack monitor, Services and Layout (REQ-0027) are built.
         for button in not_built:
             self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
 

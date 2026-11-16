@@ -1,0 +1,29 @@
+{
+  "id": "monitor.card.waiting",
+  "parent_id": "monitor.tab.overview",
+  "kind": "monitor_card",
+  "label": "Waiting on you",
+  "description": "Agents with an ask waiting on the owner.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Waiting on you",
+    "shape": "rows",
+    "rows": {
+      "source": "monitor.source.agents",
+      "where": {
+        "state": "waiting on you"
+      },
+      "label": "{name}",
+      "sub": "{waiting} waiting",
+      "state": "{state}",
+      "warn": {
+        "field": "waiting",
+        "at": 1
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

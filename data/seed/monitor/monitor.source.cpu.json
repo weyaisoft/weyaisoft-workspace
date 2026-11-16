@@ -1,0 +1,15 @@
+{
+  "id": "monitor.source.cpu",
+  "parent_id": "store.monitor",
+  "kind": "monitor_source",
+  "label": "CPU",
+  "description": "This PC's processor use.",
+  "order": 10,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "reader": "pc.cpu"
+  },
+  "settings": {},
+  "permissions": []
+}
