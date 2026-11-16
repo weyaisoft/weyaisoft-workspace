@@ -17,8 +17,9 @@
 // signed out when the held one runs out.
 
 import { ConvexProviderWithAuth } from "convex/react";
-import { type ComponentProps, type ReactNode, useCallback, useEffect, useRef } from "react";
+import { type ComponentProps, type ReactNode, useCallback, useContext, useEffect, useRef } from "react";
 
+import { ConfirmationTimeContext } from "../provider/confirmation.js";
 import { type AuthContextValue, useAuthContext } from "../provider/index.js";
 
 type ConvexProviderProps = ComponentProps<typeof ConvexProviderWithAuth>;
@@ -112,11 +113,14 @@ function forcedFetch(getToken: GetToken, handed: Handed): ForcedFetch {
 
 /**
  * What Convex calls to read the auth state. Convex sets its auth again, and so runs every query again, whenever
- * fetchAccessToken changes, so that function depends only on the signed-in user id (and getToken, which is the same
- * function for the life of the provider). A token refresh changes neither.
+ * fetchAccessToken changes, so that function depends only on the signed-in user id, the held token's confirmation time
+ * (its vat claim) and getToken, which is the same function for the life of the provider. A token refresh changes none
+ * of them; a confirmation of identity changes the second, so Convex takes the token that carries it before a function
+ * that needs a recent confirmation is called again (useReverification), and subscribed queries run again once.
  */
 function useEvoAuth(): ReturnType<ConvexProviderProps["useAuth"]> {
   const { isLoaded, isSignedIn, userId, getToken } = useAuthContext();
+  const verifiedAt = useContext(ConfirmationTimeContext);
   // The forced fetch in flight, shared by every forced call made while it runs; dropped when it ends.
   const flight = useRef<ForcedFetch | null>(null);
   // The last token handed to Convex for this user, and a counter that tells a call begun for an earlier user from one
@@ -136,8 +140,8 @@ function useEvoAuth(): ReturnType<ConvexProviderProps["useAuth"]> {
     [userId],
   );
 
-  // userId is not read inside the callback: it is a dependency so that a different user gets a new function and
-  // Convex signs in again as that user.
+  // userId and verifiedAt are not read inside the callback: they are dependencies so that a different user, or a new
+  // confirmation, gets a new function and Convex sets its auth again.
   const fetchAccessToken = useCallback<FetchAccessToken>(
     async ({ forceRefreshToken }) => {
       const mine = generation.current;
@@ -165,7 +169,8 @@ function useEvoAuth(): ReturnType<ConvexProviderProps["useAuth"]> {
         return null;
       }
     },
-    [userId, getToken],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userId, verifiedAt, getToken],
   );
 
   return { isLoading: !isLoaded, isAuthenticated: isSignedIn, fetchAccessToken };

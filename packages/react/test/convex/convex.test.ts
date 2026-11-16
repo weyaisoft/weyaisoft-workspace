@@ -21,7 +21,7 @@ import { ConvexProviderWithEvoAuth } from "../../src/convex/index.js";
 import { type AuthContextValue, useAuthContext } from "../../src/provider/index.js";
 import { installEnvironment, makeContext, mountProvided, mountWith, server, signedInAs, signedOutContext } from "../hooks/harness.js";
 import { type Fetcher, StandInClient, asClient } from "./support.js";
-import { SID_A, SID_B, SIGNED_IN_SECONDS, inAct, makeToken, setUat, signedIn, tokenReply } from "../provider/fakes.js";
+import { SID_A, SID_B, SIGNED_IN_SECONDS, inAct, makeToken, nowSeconds, setUat, signedIn, tokenReply } from "../provider/fakes.js";
 
 interface Adapter {
   readonly isLoading: boolean;
@@ -324,6 +324,33 @@ describe("a stable fetchAccessToken", () => {
     expect(new Set(adapters().map((adapter) => adapter.fetchAccessToken)).size).toBe(1);
     expect(client.setAuthCalls).toHaveLength(1);
     expect(client.clearAuthCount).toBe(0);
+  });
+
+  it("is a new function once a token carries a new confirmation time, so Convex takes it, and the same while it stays", async () => {
+    const confirmedAt = nowSeconds();
+    server.current.reply(
+      () => tokenReply(makeToken({ ttl: 300, vat: confirmedAt })),
+      () => tokenReply(makeToken({ ttl: 300, vat: confirmedAt })),
+    );
+    const client = new StandInClient();
+    await mountReal(client, { initialState: signedIn(makeToken({ ttl: 300 })) });
+    const before = lastAdapter().fetchAccessToken;
+    // A confirmation of identity: the refreshed token carries vat.
+    await inAct(() => auth().getToken({ force: true }));
+    const confirmed = lastAdapter().fetchAccessToken;
+    expect(confirmed).not.toBe(before);
+    expect(client.setAuthCalls).toHaveLength(2);
+    expect(client.setAuthCalls[1]?.fetchToken).toBe(confirmed);
+    // Convex reads the token that carries it.
+    const handed = await inAct(() => confirmed({ forceRefreshToken: false }));
+    expect(JSON.parse(Buffer.from(String(handed).split(".")[1] as string, "base64url").toString("utf8")).vat).toBe(confirmedAt);
+    // Another refresh with the same confirmation time changes nothing.
+    await inAct(() => auth().getToken({ force: true }));
+    expect(lastAdapter().fetchAccessToken).toBe(confirmed);
+    expect(client.setAuthCalls).toHaveLength(2);
+    // Convex clears its auth once before it sets it again with the new fetcher; the user stays signed in.
+    expect(client.clearAuthCount).toBe(1);
+    expect(lastAdapter()).toMatchObject({ isLoading: false, isAuthenticated: true });
   });
 
   it("is a new function after a change of user, and Convex is signed in again as that user", async () => {
