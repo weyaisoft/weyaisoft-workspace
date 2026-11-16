@@ -57,7 +57,7 @@ def model(store, root_id, view=None, theme=None):
     forced looks per node, edit mode, the open menu and tooltip, still (no animation, for renders) and omit (node ids
     left out with what they hold). theme: a theme
     record's id to draw in instead of the theme in use (the render tool's themes); nothing is written."""
-    tree = Tree(store)
+    tree = Tree(store, memo=True)  # One build reads each node's cascade once (its menus' pickers read many).
     root = store.get(root_id)
     if root is None:
         raise NotFound(f"no node {root_id!r}")
@@ -172,6 +172,35 @@ def model(store, root_id, view=None, theme=None):
     if monitors:  # The stack monitor panel: its tabs and cards from store.monitor and the sampler's values (REQ-0033).
         out["monitor"] = monitor_page.page(store, store.get(monitors[0]["id"]), snapshot or {})
     return out
+
+
+READS = ("omit", "states", "edit", "notice", "monitor", "displays")  # The view parts model() builds from; the rest of
+# the view (frame, open, close, values, focus, ...) it only hands on to the page.
+
+
+class Models:
+    """Each dock's model kept while nothing it is built from changed (Synapse_Overlay draws a part again only when its
+    content changed; docs/reference/overlay-buttons/update-path.md): the store (its generation counts every committed
+    write), epoch (what the caller changed outside the store, such as a secret) and the view parts model() reads
+    (READS). The rest of the view is laid over the kept model as it is now. built counts the models built, by root."""
+
+    def __init__(self, store):
+        self.store, self.kept, self.built = store, {}, {}
+
+    def model(self, root_id, view, epoch=0):
+        view = dict(view or {})
+        generation = self.store.generation  # Read before building: a write during the build makes the next one new.
+        key = json.dumps([generation, epoch, {k: view.get(k) for k in READS}], sort_keys=True,
+                         separators=(",", ":"), default=str)
+        kept = self.kept.get(root_id)
+        if kept is None or kept[0] != key:
+            kept = (key, model(self.store, root_id, {k: view[k] for k in READS if k in view}))
+            self.kept[root_id] = kept
+            self.built[root_id] = self.built.get(root_id, 0) + 1
+        out = dict(kept[1])
+        out["view"] = {**json.loads(json.dumps(VIEW)), **{k: v for k, v in view.items()
+                                                        if k not in ("monitor", "displays")}}
+        return out
 
 
 def shown_docks(store):
