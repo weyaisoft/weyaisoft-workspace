@@ -112,15 +112,21 @@ test("the sign-up username screens: the card's field and state U1", async ({ pag
   await shot(page, "U-taken-limited");
 
   // Saving: the request held until the shot is taken, then let through. unroute removes a route only when given the
-  // matcher it was added with, by identity, so the one matcher is kept.
+  // matcher it was added with, by identity, so the one matcher is kept. The route is removed only once the held request
+  // has been let through: removing it while the handler waits left the request unanswered and the handler's continue
+  // refused ("Route is already handled").
   let release: () => void = () => undefined;
   const released = new Promise<void>((resolve) => {
     release = resolve;
   });
   const matcher = atAuth("/account/username");
-  const hold = async (route: Route): Promise<void> => {
-    await released;
-    await route.continue();
+  let continued: Promise<void> = Promise.resolve();
+  const hold = (route: Route): Promise<void> => {
+    continued = (async () => {
+      await released;
+      await route.continue();
+    })();
+    return continued;
   };
   await page.route(matcher, hold);
   try {
@@ -130,6 +136,7 @@ test("the sign-up username screens: the card's field and state U1", async ({ pag
     await shot(page, "U-taken-saving");
   } finally {
     release();
+    await continued;
     await page.unroute(matcher, hold);
   }
   await expect(page.getByRole("heading", { name: U1_TITLE })).toHaveCount(0, { timeout: 30_000 });
