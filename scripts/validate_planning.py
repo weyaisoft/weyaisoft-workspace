@@ -88,8 +88,14 @@ def load_yaml(text, label):
         raise RecordError(f"{label}: invalid YAML: {exc}") from exc
 
 
+# Records about to be written, by resolved path: scripts/records.py validates a change here before it writes it.
+PENDING = {}
+
+
 def read_yaml(path):
     path = resolve_record(path)
+    if path.resolve() in PENDING:
+        return copy.deepcopy(PENDING[path.resolve()])
     return load_yaml(path.read_text(encoding="utf-8"), str(path))
 
 
