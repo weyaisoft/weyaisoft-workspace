@@ -324,6 +324,192 @@
           }
         },
         "description": "The OpenRGB detectors run; every other stays off, so OpenRGB never touches Corsair devices (lighting-openrgb-detectors)."
+      },
+      "lighting_breathe": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "period_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 60,
+            "description": "One breath of the theme's breathe effect, dim to full and back (the overlay's plan.py THEME_BREATHE_S). 1: the overlay's fastest light pattern, its 1 s blink cycle; 60: one breath a minute, the slowest still seen to move."
+          },
+          "low": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The dimmest point of a breath as a fraction of full (THEME_LOW); the colours are multiplied by it, so it is 0 (black) to 1 (no change)."
+          }
+        },
+        "description": "The theme's breathe effect on the PC's lights (Synapse_Overlay lighting/plan.py)."
+      },
+      "lighting_timing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "find_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Between two findings of the open routes' devices (the overlay's lights.py FIND_S); also how often the state file is confirmed and refused devices tried again."
+          },
+          "settle_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 3600,
+            "description": "A route opened this recently that listed nothing, or more than before, is listed again soon (SETTLE_S): OpenRGB answers before its detection has found every device. 0: never."
+          },
+          "soon_s": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 3600,
+            "description": "That soon listing's wait (SOON_S)."
+          },
+          "fps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "Frames a second while the theme breathes (FPS). 30: the highest frame rate the HUD sends anywhere (a screen's camera fps and a camera window's stream)."
+          },
+          "idle_s": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 10,
+            "description": "Between two frames while nothing moves (IDLE_S); any store write wakes the worker at once anyway. 0.05: one frame at 20 fps."
+          }
+        },
+        "description": "How often the lights worker lists and paints (Synapse_Overlay lighting/lights.py). Seconds run from the worker's own step (the least) to an hour, the longest wait any HUD record allows (config.linked_hosts retry_s)."
+      },
+      "lighting_zones": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "properties": {
+          "icue": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "CDT_Unknown",
+                "CDT_Mouse",
+                "CDT_Keyboard",
+                "CDT_Headset",
+                "CDT_Mousemat",
+                "CDT_HeadsetStand",
+                "CDT_FanLedController",
+                "CDT_LedController",
+                "CDT_MemoryModule",
+                "CDT_Cooler",
+                "CDT_Motherboard",
+                "CDT_GraphicsCard",
+                "CDT_Touchbar",
+                "CDT_GameController"
+              ]
+            },
+            "additionalProperties": {
+              "enum": [
+                "keyboard",
+                "keyboard_accent",
+                "case",
+                "gpu",
+                "headset",
+                "mouse"
+              ]
+            },
+            "description": "iCUE's device type (cuesdk 4.0.84 CorsairDeviceType) -> the zone its LEDs take; a keyboard zone splits its keys (keyboard) from its other LEDs (keyboard_accent)."
+          },
+          "openrgb": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "MOTHERBOARD",
+                "DRAM",
+                "GPU",
+                "COOLER",
+                "LEDSTRIP",
+                "KEYBOARD",
+                "MOUSE",
+                "MOUSEMAT",
+                "HEADSET",
+                "HEADSET_STAND",
+                "GAMEPAD",
+                "LIGHT",
+                "SPEAKER",
+                "VIRTUAL",
+                "STORAGE",
+                "CASE",
+                "MICROPHONE",
+                "ACCESSORY",
+                "KEYPAD",
+                "UNKNOWN"
+              ]
+            },
+            "additionalProperties": {
+              "enum": [
+                "keyboard",
+                "keyboard_accent",
+                "case",
+                "gpu",
+                "headset",
+                "mouse"
+              ]
+            },
+            "description": "OpenRGB's device type (openrgb-python 0.3.8 DeviceType) -> its zone."
+          },
+          "other": {
+            "enum": [
+              "keyboard",
+              "keyboard_accent",
+              "case",
+              "gpu",
+              "headset",
+              "mouse"
+            ],
+            "description": "The zone of a device whose type neither list names."
+          }
+        },
+        "description": "Which theme zone each kind of device shows (Synapse_Overlay lighting/drivers.py ICUE_ZONES and OPENRGB_ZONES; every other device case)."
+      },
+      "lighting_openrgb_port": {
+        "type": "integer",
+        "minimum": 1024,
+        "maximum": 65535,
+        "description": "The port Synapse's OpenRGB serves its SDK on (the overlay's drivers.py PORT 6744, kept off OpenRGB's own 6742). TCP ports end at 65535; below 1024 are the system ports (RFC 6335)."
+      },
+      "lighting_argb_leds": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120,
+        "description": "LEDs an empty ARGB header (an empty linear zone) is sized to when first painted (ARGB_LEDS). 120: OpenRGB's most for an ASUS Aura addressable channel (AURA_ADDRESSABLE_MAX_LEDS; OpenRGB issues 3693, 4412)."
+      },
+      "lighting_fixed_colours": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "colour"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[ -~]+$",
+              "description": "The device's name as OpenRGB gives it (as a detector's name)."
+            },
+            "colour": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "^[ -~]+$",
+              "description": "That colour in words (the lighting state's fixed_colour, at most 24)."
+            }
+          }
+        },
+        "description": "OpenRGB devices whose LEDs show one colour whatever they are sent (the overlay's drivers.py FIXED_COLOUR, seen on camera 2026-11-10: the DeathAdder Essential green while sent #4cc2ff); at most one per device the lights list (lighting_devices holds 12)."
       }
     },
     "default_settings": {
@@ -344,6 +530,39 @@
         },
         {
           "name": "Razer Deathadder Essential V2"
+        }
+      ],
+      "lighting_breathe": {
+        "period_s": 6,
+        "low": 0.35
+      },
+      "lighting_timing": {
+        "find_s": 30,
+        "settle_s": 10,
+        "soon_s": 2,
+        "fps": 20,
+        "idle_s": 0.5
+      },
+      "lighting_zones": {
+        "icue": {
+          "CDT_Keyboard": "keyboard",
+          "CDT_Headset": "headset",
+          "CDT_Mouse": "mouse"
+        },
+        "openrgb": {
+          "GPU": "gpu",
+          "KEYBOARD": "keyboard",
+          "MOUSE": "mouse",
+          "HEADSET": "headset"
+        },
+        "other": "case"
+      },
+      "lighting_openrgb_port": 6744,
+      "lighting_argb_leds": 120,
+      "lighting_fixed_colours": [
+        {
+          "name": "Razer Deathadder Essential V2",
+          "colour": "green"
         }
       ]
     },

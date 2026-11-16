@@ -339,6 +339,30 @@ class PageTests(ScreensBase):
         self.assertEqual(self.post({"action": "capture", "capture": "screen", "on": True})[0], 403)
         self.assertEqual(self.post({"action": "nope"})[0], 400)
 
+    def test_the_deck_grid_default_and_text_size_range_come_from_the_screens_schema(self):
+        """The page's deck grid with none set is the screens schema's deck_grid default (the overlay's 3x4) and A+
+        stops at its text_size maximum: changed in the kind record, both follow; a value outside it is refused."""
+        from synapse_hud.core.store import RecordInvalid
+        state = self.get(f"/screen/state?s=R3CT001&t={self.token}")[1]
+        self.assertEqual((state["deck_grid"], state["text_size"]), ("3x4", 100))
+        kind = self.store.get("kind.screen_list")
+        fields = json.loads(json.dumps(kind["fields"]))
+        row = fields["declares_settings"]["screens"]["items"]["properties"]
+        row["deck_grid"]["default"], row["text_size"]["maximum"] = "4x5", 175  # The tablet keeps its 150.
+        self.store.update("kind.screen_list", {"fields": fields}, kind["revision"])
+        self.assertEqual(self.get(f"/screen/state?s=R3CT001&t={self.token}")[1]["deck_grid"], "4x5")
+        for _ in range(4):
+            status, state = self.post({"action": "text_size", "step": 1})
+        self.assertEqual((status, state["text_size"]), (200, 175))
+        node = self.node()
+        rows = [dict(r, text_size=200) if r["serial"] == "R3CT001" else r for r in node["settings"]["screens"]]
+        with self.assertRaises(RecordInvalid):
+            self.store.update(LIST, {"settings": {**node["settings"], "screens": rows}}, node["revision"])
+        with self.assertRaises(RecordInvalid) as e:
+            self.store.update(LIST, {"settings": {**node["settings"], "screens_timing": {"polling_s": 1}}},
+                              node["revision"])
+        self.assertIn("settings/screens_timing/polling_s", "; ".join(e.exception.errors))
+
     def test_the_camera_tab_says_the_mode_does_not_allow_it(self):
         self.set("R3CT001", "show_camera", True)
         self.cams.refresh()

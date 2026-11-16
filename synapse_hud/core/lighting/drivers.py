@@ -3,17 +3,18 @@
 says why in words).
 
 Icue: iCUE's own SDK (cuesdk), so iCUE stays in charge of Corsair devices: a device is taken (exclusive lighting
-control) only when it is first painted and given back when let go or when the session ends. A keyboard's keyboard-group
-LEDs are keyboard and its other LEDs (edge, light bar, logo) keyboard_accent; a headset is headset, a mouse mouse,
-every other device case.
+control) only when it is first painted and given back when let go or when the session ends. Each device's zone comes
+from its type through the light list's lighting_zones (the shipped map: a keyboard keyboard, a headset headset, a mouse
+mouse, every other device case); a keyboard zone's keyboard-group LEDs are keyboard and its other LEDs (edge, light
+bar, logo) keyboard_accent.
 
 OpenRgb: OpenRGB 1.1 (identified by its OpenRGB.exe's SHA-256, since the exe carries no version), started hidden with
-its SDK server on PORT and its own config folder, whose OpenRGB.json is written before each start with every detector
-OpenRGB 1.1 knows (openrgb-detectors.json, the overlay's list) off except the allowed ones, so it never probes a Corsair
-device. A detector name it does not know, or one naming Corsair, is not allowed. A device in FIXED_COLOUR is listed
-with the one colour its LEDs show ("fixed"). Each device is put in Direct mode when first painted, an empty linear zone
-(an ARGB header) sized to ARGB_LEDS. Its OpenRGB.exe is kept in a job Windows ends when Synapse ends, so it never
-outlives a crashed HUD holding PORT.
+its SDK server on the light list's lighting_openrgb_port and its own config folder, whose OpenRGB.json is written before
+each start with every detector OpenRGB 1.1 knows (openrgb-detectors.json, the overlay's list) off except the allowed
+ones, so it never probes a Corsair device. A detector name it does not know, or one naming Corsair, is not allowed. A
+device lighting_fixed_colours names is listed with the one colour its LEDs show ("fixed"). Each device is put in Direct
+mode when first painted, an empty linear zone (an ARGB header) sized to lighting_argb_leds. Its OpenRGB.exe is kept in
+a job Windows ends when Synapse ends, so it never outlives a crashed HUD holding its port.
 """
 from __future__ import annotations
 
@@ -28,20 +29,13 @@ from pathlib import Path
 
 ZONE_KEYBOARD, ZONE_ACCENT = "keyboard", "keyboard_accent"
 CLG_KEYBOARD = 0  # cuesdk's CorsairLedGroup for the keys; a LED id's group is id >> 16.
-ICUE_ZONES = {"CDT_Keyboard": "keyboard", "CDT_Headset": "headset", "CDT_Mouse": "mouse"}
-OPENRGB_ZONES = {"GPU": "gpu", "KEYBOARD": "keyboard", "MOUSE": "mouse", "HEADSET": "headset"}
 DETECTORS = Path(__file__).with_name("openrgb-detectors.json")
-PORT = 6744
-ARGB_LEDS = 120
 CREATE_NO_WINDOW = 0x08000000
 JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE, JOB_EXTENDED_LIMITS = 0x2000, 9
 PROCESS_SET_QUOTA, PROCESS_TERMINATE = 0x0100, 0x0001
 OPEN_WAIT_S = 60
 NAME_MOST = 24
 CLIENT_NAME = "synapse-hud"
-# OpenRGB devices whose LEDs show one colour whatever they are sent, by OpenRGB's device name: that colour in words (the
-# overlay's: seen on camera 2026-11-10, the DeathAdder Essential green while it was sent #4cc2ff).
-FIXED_COLOUR = {"Razer Deathadder Essential V2": "green"}
 KEPT_CALLBACKS = []  # cuesdk session callbacks, never freed (Icue.close): one per iCUE session, a few bytes each.
 
 
@@ -90,7 +84,9 @@ class Icue:
                 raise DriverError("iCUE did not answer: is iCUE running with its SDK on?")
             time.sleep(0.1)
 
-    def find(self):
+    def find(self, types, other):
+        """The devices iCUE lists: types (lighting_zones' icue map, iCUE's type name -> zone) and other (the zone of
+        any other type) give each its zone."""
         cue = self.cue
         found, err = self.sdk.get_devices(cue.CorsairDeviceFilter(device_type_mask=cue.CorsairDeviceType.CDT_All))
         if err != cue.CorsairError.CE_Success:
@@ -100,7 +96,7 @@ class Icue:
             leds, err = self.sdk.get_led_positions(d.device_id)
             if err != cue.CorsairError.CE_Success:
                 continue  # Listed again at the next finding.
-            zone = ICUE_ZONES.get(str(d.type).rsplit(".", 1)[-1], "case")
+            zone = types.get(str(d.type).rsplit(".", 1)[-1], other)
             split = [(p.id, (ZONE_KEYBOARD if p.id >> 16 == CLG_KEYBOARD else ZONE_ACCENT) if zone == "keyboard"
                       else zone) for p in leds]
             key = device_id(self.route, d.serial or d.device_id)
@@ -242,9 +238,12 @@ def close_job(job):
 class OpenRgb:
     route = "openrgb"
 
-    def __init__(self, exe, detectors, config_dir, port=PORT, popen=subprocess.Popen, client=None,
-                 wait_s=OPEN_WAIT_S, stopping=lambda: False, job=end_with_us):
+    def __init__(self, exe, detectors, config_dir, port, argb_leds, types, other, fixed, popen=subprocess.Popen,
+                 client=None, wait_s=OPEN_WAIT_S, stopping=lambda: False, job=end_with_us):
+        """port, argb_leds: lighting_openrgb_port and lighting_argb_leds; types, other: lighting_zones' openrgb map
+        and other zone; fixed: {OpenRGB device name: colour in words} from lighting_fixed_colours."""
         self.exe, self.detectors, self.config_dir, self.port = exe, list(detectors), Path(config_dir), port
+        self.argb_leds, self.types, self.other, self.fixed = argb_leds, dict(types), other, dict(fixed)
         self.popen, self.wait_s, self.stopping, self.make_job = popen, wait_s, stopping, job
         self.make_client = client
         self.proc = self.client = self.job = None
@@ -291,10 +290,12 @@ class OpenRgb:
         for d in self.client.devices:
             key = device_id(self.route, f"{d.name}|{getattr(d, 'location', '')}|{getattr(d, 'serial', '')}")
             self.devices[key] = d
-            out.append({"id": key, "name": clip(d.name), "zone": OPENRGB_ZONES.get(d.type.name, "case"),
-                        "fixed": FIXED_COLOUR.get(d.name)})
+            out.append({"id": key, "name": clip(d.name), "zone": self.zone(d), "fixed": self.fixed.get(d.name)})
         self.ready &= set(self.devices)
         return out
+
+    def zone(self, device):
+        return self.types.get(device.type.name, self.other)
 
     def paint(self, key, zones):
         from openrgb.utils import RGBColor
@@ -307,13 +308,13 @@ class OpenRgb:
             resized = False
             for z in d.zones:
                 if z.type == self.zone_type.LINEAR and not z.leds:
-                    z.resize(ARGB_LEDS)
+                    z.resize(self.argb_leds)
                     resized = True
             if resized:  # Its LED count changed: read it again, as a colour is sent per LED.
                 self.find()
                 d = self.devices[key]
             self.ready.add(key)
-        r, g, b = zones[OPENRGB_ZONES.get(d.type.name, "case")]
+        r, g, b = zones[self.zone(d)]
         d.set_color(RGBColor(r, g, b), fast=True)
 
     def let_go(self, key):

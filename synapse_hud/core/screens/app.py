@@ -27,8 +27,7 @@ from pathlib import Path
 
 APP = "com.synapse.screen"
 APK, INFO = "synapse-screen.apk", "synapse-screen.json"
-CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")
-CORNER = "bottom_right"  # When the screen's row names none.
+CORNERS = ("top_left", "top_right", "bottom_left", "bottom_right")  # The corners Synapse Screen's intent takes.
 PANEL = re.compile(r"[a-z0-9-]{1,32}")
 PATH = re.compile(r"/(?!/)[A-Za-z0-9._~/-]{0,200}(\?[A-Za-z0-9._~=&%-]{0,300})?")
 SIZE_DP = (80, 2000)  # The least and most a panel's width or height may ask for, in dp.
