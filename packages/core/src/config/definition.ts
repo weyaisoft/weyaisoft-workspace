@@ -182,7 +182,7 @@ export const RATE_LIMIT_BUCKETS = Object.freeze([
     bucket: "password_sign_in_account",
     limit: 10,
     windowSeconds: 900,
-    doc: "Failed password sign-ins (`POST {basePath}/email/sign-in/password`) per address (kept only as a hash), whichever client tries; only failures count, so signing in never does. Only while `emailAuth.password` is true.",
+    doc: "Failed password sign-ins per identifier typed, whichever client tries: per address at `POST {basePath}/email/sign-in/password`, and per username at `POST {basePath}/username/sign-in` while `usernames.enabled` is true, each kept only as a hash, so a full bucket for a username never changes the answers for the account's address, or the reverse; the 100 failures in a row that turn a password off are counted on the password whichever way in. Only failures count, so signing in never does. Only while `emailAuth.password` is true.",
   }),
   Object.freeze({
     bucket: "password_sign_in_address",

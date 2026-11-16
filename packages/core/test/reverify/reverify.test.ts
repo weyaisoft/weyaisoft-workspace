@@ -337,14 +337,14 @@ describe("lastVerifiedAt: only reverify sets it", () => {
   // reverifyWithCode stamp it in reverify.ts. second-factor.ts checks it and clears it when an authenticator's set-up or
   // a regeneration starts, and checks it for the person's own removal (ARC-0115); session.ts reads it into the claim
   // inputs, so a rotation's token carries it as vat (ARC-0121). Neither sets it to a value.
-  it("is named in the code of the reverify, link, passkey, email, password, second-factor and session flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
+  it("is named in the code of the reverify, link, passkey, email, password, second-factor, session and username flow files only, and set to a value by reverify's alone (review 11 section F)", () => {
     const folder = new URL("../../src/storage/flows/", import.meta.url);
     const code = (file: string): string =>
       readFileSync(new URL(file, folder), "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/\/\/.*$/gm, "");
     const files = readdirSync(folder).filter((file) => file.endsWith(".ts"));
-    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["email.ts", "link.ts", "passkey.ts", "password.ts", "reverify.ts", "second-factor.ts", "session.ts"]);
+    expect(files.filter((file) => code(file).includes("lastVerifiedAt"))).toEqual(["email.ts", "link.ts", "passkey.ts", "password.ts", "reverify.ts", "second-factor.ts", "session.ts", "username.ts"]);
     // A write of a value: a property `lastVerifiedAt: <anything but undefined>`, the shorthand `{ lastVerifiedAt }`, or an
     // assignment to `.lastVerifiedAt`. Clearing it (`lastVerifiedAt: undefined`) and reading it are not writes of a value.
     const setsValue = /\blastVerifiedAt\s*:(?!\s*undefined\b)|[{,]\s*lastVerifiedAt\s*[,}]|\.lastVerifiedAt\s*=(?!=)/;

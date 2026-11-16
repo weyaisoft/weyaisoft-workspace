@@ -582,7 +582,7 @@ describe("the helpers", () => {
   // email_send and email_recipient count email sends per client address and per recipient (review 15, ARC-0096).
   // password_sign_in_account, password_sign_in_address and email_sign_up are the password buckets (ARC-0101);
   // second_factor_user and second_factor_address the second step's (ARC-0118).
-  it("has exactly the twenty bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
+  it("has exactly the twenty-one bucket names, none for the handshake, the refresh exchange, sign-out or reverify start", () => {
     expect(RATE_LIMIT_BUCKETS.map((definition) => definition.bucket).sort()).toEqual(
       [
         "admin_read",
@@ -605,6 +605,7 @@ describe("the helpers", () => {
         "email_sign_up",
         "second_factor_user",
         "second_factor_address",
+        "username_change",
       ].sort(),
     );
   });
