@@ -19,7 +19,8 @@ function tabbables(dialog: HTMLDialogElement): HTMLElement[] {
 }
 
 export interface DialogProps {
-  readonly title: string;
+  /** Text, or text with a part marked up, such as a username that must not break. */
+  readonly title: ReactNode;
   readonly onClose: () => void;
   /** Gets focus back when the dialog closes. */
   readonly returnFocus: RefObject<HTMLElement | null>;

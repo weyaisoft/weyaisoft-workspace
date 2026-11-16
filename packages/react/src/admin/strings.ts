@@ -242,7 +242,7 @@ export const defaultAdminLocalization = Object.freeze({
   removingTwoStep: "Removing…",
   removeTwoStepReturned: "You confirmed with {provider}. Remove {name}'s two-step sign-in now.",
   toastTwoStepRemoved: "Two-step sign-in removed",
-  clearUsernameTitle: "Clear {name}'s username?",
+  clearUsernameTitle: "Clear the username {username}?",
   clearUsernameBody: "They can choose a new one from their account page.",
   clearUsernameConfirm: "Clear",
   clearingUsername: "Clearing…",

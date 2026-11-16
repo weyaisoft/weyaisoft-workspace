@@ -110,7 +110,7 @@ export function usernameAdminCases(test: AnyTest, label: string): void {
         admins.answerAs(admin);
         await value.getByRole("button", { name: `Clear ${person}'s username` }).click();
         const dialog = adminPage.getByRole("alertdialog");
-        await expect(dialog.getByRole("heading", { name: `Clear ${person}'s username?` })).toBeVisible();
+        await expect(dialog.getByRole("heading", { name: `Clear the username ${name}?` })).toBeVisible();
         await expect(dialog).toContainText("They can choose a new one from their account page.");
         await dialog.getByRole("button", { name: "Clear", exact: true }).click();
         await adminPage.waitForURL((url) => url.pathname === "/admin" && !url.search.includes("evo_reverified"), { timeout: 60_000 });

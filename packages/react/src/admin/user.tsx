@@ -29,7 +29,7 @@
 //
 // Usernames (ARC-0141, review 18 section 12 point 9): the details show a Username row whenever the user holds a name or
 // publicConfig's usernames is on: the name, or "No username". While usernames is on, a held name has Clear, which opens
-// the confirmation, "Clear {name}'s username?", and needs the admin's recent confirmation of identity, as ban does.
+// the confirmation, "Clear the username {username}?" with the name kept on one line (review 18 section 16, S3), and needs the admin's recent confirmation of identity, as ban does.
 // The admin never sets a name for someone. There is no Clear on the admin's own account or another admin's.
 
 import { type KeyboardEvent, type ReactNode, type RefObject, useCallback, useEffect, useId, useRef, useState } from "react";
@@ -293,7 +293,7 @@ function Confirm({ action, detail, liveSessions, returned, myAccounts, passkeyCo
           <AdminIcon name={c.icon} size={18} />
         </span>
       }
-      title={formatMessage(c.title, { name })}
+      title={action === "username" && typeof detail.username === "string" ? withUsername(c.title, detail.username) : formatMessage(c.title, { name })}
       onClose={close}
       returnFocus={returnFocus}
       initialFocus={cancelRef}
@@ -928,6 +928,19 @@ function PasswordState({ account, name }: { readonly account: DetailAccount; rea
       <AdminIcon name="lock" size={13} />
       {account.passwordSet === true ? text.passwordSet : text.passwordNone}
     </div>
+  );
+}
+
+/** The template with {username} as the name in data-evo-username, which never breaks at its dots or dashes. */
+function withUsername(template: string, username: string): ReactNode {
+  const [before, after] = template.split("{username}");
+  if (after === undefined) return template;
+  return (
+    <>
+      {before}
+      <span data-evo-username="">{username}</span>
+      {after}
+    </>
   );
 }
 

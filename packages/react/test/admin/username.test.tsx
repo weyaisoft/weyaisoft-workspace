@@ -84,7 +84,9 @@ describe("TST-0222: the user list", () => {
     const root = await openList(OFF);
     await click($(root, "button.evo-admin-search-scope"));
     expect($$(root, "[role=menuitemradio]").map(text)).toEqual(["User ID", "Login", "Email"]);
-    expect(text($$(root, "tr.evo-admin-user-row")[0]?.querySelector("[data-evo-username]"))).toBe("ada.l");
+    expect($$(root, ".evo-admin-table th").map(text).slice(0, 2)).toEqual(["User", "Providers"]);
+    expect(root.querySelector("tr.evo-admin-user-row [data-evo-username]")).toBeNull();
+    expect(text(root)).toContain("Find a user by id, login or email, end their sessions, or ban or delete them.");
   });
 });
 
@@ -117,7 +119,8 @@ describe("TST-0222: the user page's Username row", () => {
     const root = await openUser(named(adaDetail(), "ada.l"));
     await click(button(usernameRow(root)?.value as HTMLElement, "Clear"));
     const box = dialog() as HTMLElement;
-    expect(text(box.querySelector("h2"))).toBe("Clear Ada Lovelace's username?");
+    expect(text(box.querySelector("h2"))).toBe("Clear the username ada.l?");
+    expect(text(box.querySelector("h2 > [data-evo-username]"))).toBe("ada.l");
     expect(text(box)).toContain("They can choose a new one from their account page.");
     expect($$(box, ".evo-dialog-footer button").map(text)).toEqual(["Cancel", "Clear"]);
     expect(routes.current.posts()).toEqual([]);
@@ -150,9 +153,9 @@ describe("TST-0222: the user page's Username row", () => {
   });
 
   it("takes every string from the admin localization", async () => {
-    const root = await openUser(named(adaDetail(), "ada.l"), ON, ADA_ENTRY, { username: "Nutzername", usernameClear: "Löschen", clearUsernameTitle: "{name}: Nutzername löschen?" });
+    const root = await openUser(named(adaDetail(), "ada.l"), ON, ADA_ENTRY, { username: "Nutzername", usernameClear: "Löschen", clearUsernameTitle: "Nutzername {username} löschen?" });
     const label = $$(root, ".evo-admin-details > dt").find((dt) => text(dt) === "Nutzername");
     await click(button(label?.nextElementSibling as HTMLElement, "Löschen"));
-    expect(text(dialog()?.querySelector("h2"))).toBe("Ada Lovelace: Nutzername löschen?");
+    expect(text(dialog()?.querySelector("h2"))).toBe("Nutzername ada.l löschen?");
   });
 });
