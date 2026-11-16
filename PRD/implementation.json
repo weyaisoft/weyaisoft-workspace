@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 208,
+  "revision": 227,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -2996,8 +2996,8 @@
         {
           "id": "ARC-0017",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0017 r11: the provider's snapshot gains signingOut (review 19 section 13 S1); nothing this item states needs to change."
+          "reviewed_revision": 12,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0021",
@@ -47590,20 +47590,20 @@
         {
           "id": "REQ-0205",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0206",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0207",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0207 r1: the walk of changes of state, whose lines this step's tests reach."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0209",
@@ -47620,8 +47620,8 @@
         {
           "id": "ARC-0135",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0135 r2: the name operation clears the confirmation on a change or a removal, with its contract case (C3); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0136",
@@ -47638,14 +47638,14 @@
         {
           "id": "ARC-0141",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0141 r2: the card's placeholder and autofill rules, the profile as built and the exact refusal wording in browser cases (C8, M1, D1 to D6, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0142",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0142 r1: how each change of state reaches usernames."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0143",
@@ -47794,14 +47794,14 @@
         {
           "id": "REQ-0202",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0202 r1: the member, the early refusals, the pending name and where U1 appears."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0205",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0209",
@@ -47812,20 +47812,20 @@
         {
           "id": "ARC-0137",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0137 r1: the sign-up route, completion and usernameTaken."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0135",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0135 r2: the name operation clears the confirmation on a change or a removal, with its contract case (C3); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0141",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0141 r2: the card's placeholder and autofill rules, the profile as built and the exact refusal wording in browser cases (C8, M1, D1 to D6, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0143",
@@ -47965,14 +47965,14 @@
         {
           "id": "REQ-0204",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0204 r2: GET /me always carries user.username and the hub's copies inherit usernames (C4, D7); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0206",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0209",
@@ -47983,20 +47983,20 @@
         {
           "id": "ARC-0139",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Read ARC-0139 r1: the admin route, the reads and the search."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0140",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0140 r2: the hub's copies inherit usernames from the example config (D7); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0141",
           "relation": "implements",
-          "reviewed_revision": 2,
-          "review_note": "Read ARC-0141 r2: the card's placeholder and autofill rules, the profile as built and the exact refusal wording in browser cases (C8, M1, D1 to D6, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0143",
@@ -48149,8 +48149,8 @@
         {
           "id": "REQ-0207",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0207 r1: the second-step, ban and credential lines of the walk."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0119",
@@ -48285,8 +48285,8 @@
         {
           "id": "REQ-0207",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0207 r1: deletion frees the name, ban keeps it, and a held name that becomes reserved is kept."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0119",
@@ -48421,8 +48421,8 @@
         {
           "id": "REQ-0207",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0207 r1: the held name without an email account and its release."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0119",
@@ -48550,14 +48550,14 @@
         {
           "id": "REQ-0205",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0206",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0119",
@@ -48692,14 +48692,14 @@
         {
           "id": "REQ-0205",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0206",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0119",
@@ -48832,14 +48832,14 @@
         {
           "id": "REQ-0205",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0206",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0119",
@@ -48965,14 +48965,14 @@
         {
           "id": "REQ-0202",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0202 r1: the optional member, the early refusals, the pending name and the completion flag this test proves."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0207",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0207 r1: the sign-up races, the pending name while usernames are off, and the expired challenge."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0120",
@@ -49106,8 +49106,8 @@
         {
           "id": "REQ-0205",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0120",
@@ -49236,14 +49236,14 @@
         {
           "id": "REQ-0202",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0202 r1: sign-up with a username and the taken case."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0205",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0120",
@@ -49367,8 +49367,8 @@
         {
           "id": "REQ-0205",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0205 r2: the sign-in card's placeholder is empty while usernames are on, how autofill and usernames meet on the field, and the refusal line as built (C8, M1, D1, D2, D6); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0120",
@@ -49493,8 +49493,8 @@
         {
           "id": "REQ-0204",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0204 r2: GET /me always carries user.username and the hub's copies inherit usernames (C4, D7); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0121",
@@ -49617,14 +49617,14 @@
         {
           "id": "REQ-0204",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0204 r2: GET /me always carries user.username and the hub's copies inherit usernames (C4, D7); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0207",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Read REQ-0207 r1: names kept while the setting is off, a name that became reserved, and the hub's page."
+          "reviewed_revision": 2,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0121",
@@ -49747,14 +49747,14 @@
         {
           "id": "REQ-0206",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "REQ-0204",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0204 r2: GET /me always carries user.username and the hub's copies inherit usernames (C4, D7); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0121",
@@ -49877,8 +49877,8 @@
         {
           "id": "REQ-0206",
           "relation": "verifies",
-          "reviewed_revision": 2,
-          "review_note": "Read REQ-0206 r2: the profile's strings and behaviours as built (D3, D4, D5, C6 to C12); nothing this item states needs to change."
+          "reviewed_revision": 3,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "IMP-0121",
@@ -50991,8 +50991,8 @@
         {
           "id": "ARC-0017",
           "relation": "implements",
-          "reviewed_revision": 11,
-          "review_note": "Read ARC-0017 r11: the provider's signingOut."
+          "reviewed_revision": 12,
+          "review_note": "Read the upstream change of records pass 42 (review 18 sections 14 to 16 brought into the username items as ruled and built, and the provider's forced getToken while signed out); no change needed here."
         },
         {
           "id": "ARC-0018",
