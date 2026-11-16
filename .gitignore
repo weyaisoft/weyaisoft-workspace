@@ -28,3 +28,10 @@ dist/
 /.fleet/codemap.md
 /.fleet/last-session.md
 /.fleet/sessions/
+
+# Docs site: VitePress output and cache, and what site/scripts/prepare.mjs writes at build time
+/site/.vitepress/dist/
+/site/.vitepress/cache/
+/site/.vitepress/generated/
+/docs/index.md
+/docs/changelog.md
