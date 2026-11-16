@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null}, hoverTimer = 0,
+  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null, armed: null}, hoverTimer = 0,
       waiting = [], opened = 0, closed = 0, shown = null, focused = 0, menuTimer = 0, motionTimer = 0;
   // The settings window's own page state (draw.js settings): the chosen group, Find's words, the cards open in the
   // narrow window, the list form open, the button asked once (sure), and what is typed but not yet saved (drafts).
@@ -82,7 +82,7 @@
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
                                               pick: local.pick, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
                                               menu_motion: local.menuMotion,
-                                              motion: local.motion, confirm: local.confirm});
+                                              motion: local.motion, confirm: local.confirm, armed: local.armed});
     var f = model.view.frame || null;
     frame(f);
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
@@ -150,6 +150,15 @@
   // The entry of a node's menu whose confirmation is a warning (Close's), or null.
   function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
 
+  // Whether a node's menu entry is a confirmation line (a string confirm): it acts on a second click.
+  function confirmLine(node, id) {
+    var m = model && model.menus[node], found = false;
+    (m ? m.sections : []).forEach(function (s) {
+      s.entries.forEach(function (x) { if (x.id === id && typeof x.confirm === "string") found = true; });
+    });
+    return found;
+  }
+
   // Where the pointer last was on the screen. Showing a tooltip grows the window and redraws the dock, so for a moment
   // the dock sits elsewhere under a pointer that has not moved; the page then gets pointerover and pointerleave events
   // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
@@ -186,7 +195,7 @@
   function openMenu(id) {
     clearTimeout(menuTimer);
     var ms = menuMs();
-    local.menu = id; local.pick = null; local.confirm = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
+    local.menu = id; local.pick = null; local.confirm = null; local.armed = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
     if (ms) menuTimer = setTimeout(function () { local.menuMotion = null; }, ms);  // Played: later draws do not replay it.
     post({type: "menu", node: id});
   }
@@ -194,9 +203,9 @@
     if (!local.menu) return;
     clearTimeout(menuTimer);
     var ms = menuMs();
-    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); return; }
+    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; redraw(); return; }
     local.menuMotion = "leave"; redraw();
-    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
+    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
   }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -218,6 +227,9 @@
     }
     if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
       local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
+    }
+    if (entry && local.armed !== entry.dataset.entry && confirmLine(local.menu, entry.dataset.entry)) {
+      local.armed = entry.dataset.entry; redraw(); return;  // Its confirm words first; a second click runs it.
     }
     if (entry) {
       var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};

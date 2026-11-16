@@ -552,11 +552,13 @@
     var holds = e.entry_type === "slider" || e.entry_type === "field";
     var mi = el(holds ? "div" : "button", "mi"); if (!holds) mi.type = "button";
     mi.setAttribute("role", "menuitem"); mi.dataset.entry = e.id; mi.dataset.type = e.entry_type;
-    var line = typeof e.confirm === "string";  // A confirmation line; a warning (an object) shows when chosen.
-    look(ctx, mi, "menu", line ? o.confirm_look : "normal");
+    // A confirmation line (a string confirm) acts on a second click, as Synapse_Overlay's (panel.html dockUi.confirm):
+    // the first click arms it, and armed it reads its confirm words in the confirm look. A warning (an object) shows
+    // as a form when chosen.
+    var armed = typeof e.confirm === "string" && ctx.view.armed === e.id;
+    look(ctx, mi, "menu", armed ? o.confirm_look : "normal");
     if (e.tip) mi.title = e.tip;
-    if (line) mi.title = e.confirm;
-    mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", e.label));
+    mi.appendChild(icSpan(ctx, e.icon)); mi.appendChild(el("span", "lb", armed ? e.confirm : e.label));
     var trail = el("span"), t = e.entry_type;
     if (t === "toggle") {
       mi.setAttribute("role", "menuitemcheckbox"); mi.setAttribute("aria-checked", String(!!e.value));
