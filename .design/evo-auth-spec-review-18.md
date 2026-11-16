@@ -217,3 +217,35 @@ What it stores: `users.username`, the unique index, `emailChallenges.pendingUser
      - screenshots of the admin states.
 
 Complexity: Medium · Confidence: 77%. What holds it down: the accepted limit that a signed-in person can probe whether names are taken (section 5), and the alias model's reliance on an email account. The author's recommendation: point the design attack at section 5's known limit and at the shared account bucket, the two places where this design takes a position a reviewer may push back on.
+
+## 12. Rulings on the design attack, before any build
+
+A reviewer read sections 1 to 11 against the code at main `fd0e8ff2` on 16 November 2026, as an attacker, an operator and a builder, and raised thirteen points, three of them security holes. The lead put them to the author the same day with the reviewer's proposed rulings as defaults; the author ruled all thirteen as proposed. Two correct the author's own text: section 5's account-bucket keying (point 1) and its stated limit (point 6). Where a ruling here differs from sections 1 to 11, this section wins.
+
+**Holes**
+
+1. **The account bucket is keyed by the identifier that was typed, not shared.** As section 5 step 5 and section 8 had it, ten wrong passwords at `/username/sign-in` for a found name filled the bucket keyed by that account's address hash, after which the address route (which checks `password_sign_in_account` before it reads anything) answered 429 at once for the real address and `invalid_credentials` for every other: anyone could tie a username to its address, or the reverse, and lock the person out of both ways for 15 minutes. Ruled: `password_sign_in_account` is keyed by the username's hash for `/username/sign-in`, found or not, and by the address's hash for the address route, so both peeks run before the read, as the address route does today. An attacker gets 10 tries per identifier; the per-password count of 100 failures is still shared and still caps the total across both ways in. On success `issueSession` gets the email account's subject, so the success bucket is not doubled. The bucket's doc line is updated. Section 11's test "the address and the username share one account bucket" becomes "a full username bucket does not change the address route's answer", and it is the first test written. Confidence: 85%.
+2. **A name that fails the rule is answered at once** with 400 `invalid_credentials`: no hash and no storage call. Section 5 step 2 sent it to the dummy hash past the client-bucket check, so anyone could make the server run a full password hash per request with no limit. The rule is public, so the quick answer gives nothing away. Confidence: 90%.
+3. **Changing or removing a username needs a recent reverification;** setting the first one, U1 included, needs none. Without it, someone at an unlocked, signed-in browser with an account of their own could remove the victim's name and take it for good. It uses the recent window and does not use it up. The profile's Change and Remove try the server first and open the confirm-identity dialog only on a 403, as "Turn off" two-step sign-in does. Confidence: 80%.
+
+**Lock-outs and losses**
+
+4. **The 100-failure ceiling stays** as ARC-0101 chose it: anyone who sees a username can switch that person's password off until a reset by email, at 10 tries per 15 minutes. Section 5 states this beside the known limit, and the guide says it. With point 1, attacking the username no longer locks out sign-in by address for 15 minutes. Confidence: 80%.
+5. **A user without an email account can release a held name.** `/account/username` accepts `{ username: null }` without an email account; in that state the profile shows the held name with Remove, plus the no-email line. Section 9's "adding an address brings it back" becomes "adding an address and setting a password brings it back", because unlinking deletes the password. Confidence: 85%.
+
+**Gaps**
+
+6. **The known limit, reworded:** anyone willing to make accounts can learn which names are taken. Plus addressing lets one mailbox make any number of accounts, and every sign-up completion reveals `usernameTaken` without touching `username_change`. Usernames are public; nothing in the design may rely on names being hard to find out. Confidence: 85%.
+7. **Where U1 appears:** both `/email/verify` and `/email/verify-link` return `usernameTaken` in either answer shape; the code step or the link page shows U1 once the person is signed in; when a second step comes first (`secondFactor.required`), the flag goes through the step handoff and U1 shows after that step. Confidence: 80%.
+8. **The sign-in card's field:** while usernames are on it is `type="text"`; the address check runs only on a value containing `@`; a value without `@` that fails the username rule is refused on the card with the refusal string and no request is sent; `autocomplete` is `"username webauthn"` while usernames are on and autofill's `"email webauthn"` otherwise. Confidence: 85%.
+9. **The admin route only clears,** taking `{ userId }`, with the `admin_write` bucket and a recent reverification, as ban does. The server API's `setUsername` applies the character rule but not the reserved list, since it is the app's own code. Confidence: 80%.
+10. **A deleted user's name is freed at the start of deletion:** cleared in `deleteUserStart`, in the same write as `deletedAt`, and added to `isAnonymised` and to the anonymising patch. Confidence: 85%.
+11. **The sign-up body while usernames are off:** a body carrying `username` gets 400 `invalid_request`; completion sets a pending name only while `usernames.enabled` is on. Confidence: 85%.
+12. **A webhook without the field** (a delivery signed before the upgrade): a missing `username` reads as null and is never refused. Confidence: 85%.
+13. **The built-in reserved list drops `me`,** which has 2 characters and so can never be chosen. Confidence: 90%.
+
+**Build order:** still three steps. Step 1 takes points 1, 2, 3, 5, 8 and 10 (point 10 is a storage change), at security review. Step 2 takes points 7 and 11. Step 3 takes points 9 and 12. Points 4, 6 and 13 change text and the list only.
+
+**Mixed versions:** the server and React can be different versions in one deployment, so step 1 shows that a reader accepts a publicConfig carrying `usernames`: it cites IMP-0081's existing test of unknown members if that covers it, and adds one otherwise.
+
+What the reviewer could not check: the Convex component's schema validators for a new event type and the `users` index; React's publicConfig reader; the full construction of the hub's code user in `storage/flows/hub.ts`; the real cost of the password hash on Convex or Node.
