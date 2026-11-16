@@ -10,11 +10,7 @@
   "fields": {
     "title": "Sizes",
     "icon": "icon.sizes",
-    "description": "Size of the cog, tiles, menus, panels and text.",
-    "reset": {
-      "label": "Back to the defaults",
-      "tip": "Put every {group} setting back to its default"
-    }
+    "description": "Size of the cog, tiles, menus, panels and text."
   },
   "settings": {},
   "permissions": []

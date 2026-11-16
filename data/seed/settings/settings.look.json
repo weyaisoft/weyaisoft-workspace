@@ -10,11 +10,7 @@
   "fields": {
     "title": "Look",
     "icon": "icon.show",
-    "description": "Showing the HUD and how docks look.",
-    "reset": {
-      "label": "Back to the defaults",
-      "tip": "Put every {group} setting back to its default"
-    }
+    "description": "Showing the HUD and how docks look."
   },
   "settings": {},
   "permissions": []

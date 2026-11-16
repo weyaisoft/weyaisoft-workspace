@@ -10,11 +10,7 @@
   "fields": {
     "title": "Motion",
     "icon": "icon.motion",
-    "description": "How menus and panels open and close.",
-    "reset": {
-      "label": "Back to the defaults",
-      "tip": "Put every {group} setting back to its default"
-    }
+    "description": "How menus and panels open and close."
   },
   "settings": {},
   "permissions": []
