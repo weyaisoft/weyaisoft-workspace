@@ -5,7 +5,7 @@ This page is for a developer who runs the auth endpoints on Convex. It covers in
 
 You also need an app server that proxies `{basePath}/*` to Convex, because Convex serves HTTP actions from another site and the cookies must be first-party. For TanStack Start see the [TanStack Start guide](tanstack-start.md); for the proxy itself see [The proxy and the client address](proxy-and-client-address.md). The working reference is `examples/tanstack-convex/convex/`.
 
-Install the three packages first: [README](../README.md#quick-start).
+Install the three packages first: the install command is under [`evo-auth init`](command-line.md#evo-auth-init).
 
 ## 1. Install the component
 
