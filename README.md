@@ -4,9 +4,32 @@ Weyaisoft's monorepo: one folder per project.
 
 Set once per clone, at its root: `git config core.hooksPath .githooks`.
 
-- `.githooks/pre-commit` runs the Fleet pre-commit (its secret scan) of every project folder with staged changes.
-- `.githooks/post-checkout` prepares a new worktree made for one project (T3 puts it at
+## How the clone is worked
+
+The clone's own folder (on the owner's Windows PC, `D:\Projects\weyaisoft-workspace`) is shared: every project's lead
+works in it and live apps run from its files. It stays on `main`, and the only git commands that change it are
+`git fetch` and `git pull --ff-only`. No branch is made or switched there and no commit is made there.
+
+All branch work happens in a worktree of its own, one per task:
+
+1. `git fetch origin`, then `git worktree add <path> -b <prefix>/<what> origin/main`. T3 makes the worktree itself for
+   a sub-agent or a thread that has its own checkout (at `<worktrees>/<project folder>/<branch>`); a lead making one
+   by hand puts it in its project's ignored scratch, `<project>/temp/wt-<what>`. The project is then the
+   `<project>/` folder inside that worktree.
+2. Edit, commit and push inside the worktree, open the pull request and merge it as the project's rules say.
+3. `git worktree remove <path>`, delete the branch, then `git pull --ff-only` in the shared folder.
+
+## Hooks
+
+- `.githooks/pre-commit` refuses a commit made in the shared folder (the clone's primary checkout) and says how to
+  move the work to a worktree. In a worktree it runs the Fleet pre-commit (its secret scan) of every project folder
+  with staged changes.
+- `.githooks/post-checkout` warns when the shared folder is switched off `main`; git has no hook that can refuse a
+  checkout. It also prepares a new worktree made for one project (T3 puts it at
   `<worktrees>/<project folder>/<branch>`): it writes that project's session files at the worktree's top (`CLAUDE.md`,
   `.claude/settings.json`, `.claude/skills`), generated from the project's own and ignored by `.gitignore`, because a
   session there starts one folder above the project.
-- `agents.json` lists the models the projects allow; each project's own `agents.json` holds its roles.
+
+## Models
+
+`agents.json` lists the models the projects allow; each project's own `agents.json` holds its roles.

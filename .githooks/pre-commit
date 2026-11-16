@@ -1,8 +1,28 @@
 #!/bin/sh
-# Monorepo root pre-commit. Each project here keeps its own Fleet kit in its own folder, and Fleet's own pre-commit
-# looks for it at the repository's root. This runs the Fleet pre-commit (its secret scan) of every project folder that
-# has staged changes, from inside that folder. Set once per clone: git config core.hooksPath .githooks
+# Monorepo root pre-commit. Set once per clone: git config core.hooksPath .githooks
+#
+# The clone's own folder (its primary checkout) takes no commits. Every project's lead works in that one folder and
+# live apps run from its files, so it stays on the default branch and moves only by `git pull --ff-only`; branch work
+# is done in a worktree of its own (README.md). A commit in a worktree is untouched by this.
+#
+# Each project here keeps its own Fleet kit in its own folder, and Fleet's own pre-commit looks for it at the
+# repository's root. This runs the Fleet pre-commit (its secret scan) of every project folder that has staged
+# changes, from inside that folder.
 root=$(git rev-parse --show-toplevel) || exit 1
+own=$(git rev-parse --path-format=absolute --git-dir) || exit 1
+shared=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+if [ "$own" = "$shared" ]; then
+  cat >&2 <<'EOF'
+Commit refused: this is the clone's shared folder (its primary checkout), which takes no commits.
+It stays on the default branch and moves only by `git pull --ff-only`, because every project's lead works in it
+and live apps run from its files. Do the work in a worktree of its own:
+  git worktree add <project>/temp/wt-<what> -b <prefix>/<what> origin/main
+To carry over what is staged here: `git diff --cached --binary > <a scratch file>`, then in the worktree
+`git apply --index <that file>`. Then put this folder back: restore the files you changed, and `git switch main`
+if it has left main. The steps are in README.md at the repository's root.
+EOF
+  exit 1
+fi
 for launcher in "$root"/*/scripts/fleet_hook.sh; do
   [ -f "$launcher" ] || continue
   project=${launcher%/scripts/fleet_hook.sh}
