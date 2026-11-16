@@ -9,9 +9,11 @@ from pathlib import Path
 
 from synapse_hud.core import layouts
 from synapse_hud.core.behaviours import Behaviours
+from synapse_hud.core.cameras.cameras import TEMPLATE, window_key
 from synapse_hud.core.capabilities import framework_registry, set_shown
 from synapse_hud.core.permissions import OWNER, Permissions
 from synapse_hud.core.store import SEED, Store
+from synapse_hud.core.tree import Tree
 
 MOVED = {"anchor": "top_left", "offset_x": 40, "offset_y": 30}
 
@@ -38,23 +40,47 @@ class Layouts(unittest.TestCase):
 
     def test_shipped_layouts_place_every_shipped_dock_as_it_ships(self):
         """layouts/desk.json, gaming.json, quiet.json, wide.json: Desk in use; each gives every dock the HUD ships
-        (Control, Notifications, Programs, Settings and the Layout, Services and Stack monitor panels) a usable place; Gaming and Quiet
-        hide the panels after 10 s (the overlay's settings-window and the menu panels' settings-panel region)."""
+        (Control, Notifications, Programs, Settings and the Layout, Services, Cameras and Stack monitor panels) and every
+        camera window (hud.camera.*, the overlay's camera-window part) a usable place; Gaming and Quiet hide the panels
+        after 10 s (the overlay's settings-window and the menu panels' settings-panel region), not camera windows."""
         self.assertEqual([n["id"] for n in layouts.records(self.store)],
                          ["layout.desk", "layout.gaming", "layout.quiet", "layout.wide"])
         self.assertEqual(self.in_use(), "layout.desk")
         shipped = sorted(d["id"] for d in layouts.docks(self.store))
         self.assertIn("hud.services", shipped)
+        self.assertIn("hud.cameras", shipped)
         for lay in layouts.records(self.store):
-            self.assertEqual(sorted(lay["fields"]["docks"]), shipped)
+            self.assertEqual(sorted(lay["fields"]["docks"]), sorted([*shipped, "hud.camera.*"]))
             for place in lay["fields"]["docks"].values():
                 self.assertEqual(layouts.place_problems(self.store, place), [])
             hides = {d for d, p in lay["fields"]["docks"].items() if (p.get("frame") or {}).get("auto_hide_s") == 10}
-            self.assertEqual(hides, {"hud.settings", "hud.layout", "hud.services", "hud.monitor"}
+            self.assertEqual(hides, {"hud.settings", "hud.layout", "hud.services", "hud.cameras", "hud.monitor"}
                              if lay["label"] in ("Gaming", "Quiet") else set())
         desk = self.store.get("layout.desk")["fields"]["docks"]
         for dock_id, place in desk.items():  # Desk is each dock as shipped: using it first moves nothing.
-            self.assertEqual(layouts.place_of(self.store.get(dock_id)["settings"]), place)
+            shipped_as = self.store.get(TEMPLATE if dock_id == "hud.camera.*" else dock_id)["settings"]
+            self.assertEqual(layouts.place_of(shipped_as), place)
+
+    def test_each_camera_window_takes_the_layouts_camera_window_place_and_keeps_its_own_moves(self):
+        """layouts/*.json camera-window and panels.placement("camera"): every camera window (camera-<id>) opens at the
+        layout's camera-window part; style.py FrameStore keeps each one's moves per layout under its own key. So a
+        camera window moved in Desk goes to Gaming's camera-window place, another camera's window keeps its own frame,
+        and Desk brings the move back."""
+        tree = Tree(self.store)
+        one, two = window_key("usb:one"), window_key("usb:two")
+        for key, name in ((one, "One"), (two, "Two")):
+            tree.create_from_template(TEMPLATE, key, None, "synapse", label=name)
+        corner = {"anchor": "bottom_right", "offset_x": 0, "offset_y": 0}
+        self.move(one, MOVED)
+        layouts.use(self.store, "layout.gaming")
+        self.assertEqual((self.placement(one), self.placement(two)), (corner, corner))
+        self.assertEqual(set(self.store.get("layout.desk")["fields"]["frames"]["primary"]), {one})
+        self.move(two, MOVED)
+        layouts.use(self.store, "layout.desk")
+        self.assertEqual((self.placement(one), self.placement(two)), (MOVED, corner))
+        self.assertEqual(set(self.store.get("layout.gaming")["fields"]["frames"]["primary"]), {two})
+        layouts.use(self.store, "layout.gaming")
+        self.assertEqual((self.placement(one), self.placement(two)), (corner, MOVED))
 
     def test_use_keeps_owner_places_in_the_layout_left_and_brings_them_back(self):
         """control.py Use and program_layouts.used: the frames of the layout in use switch; his move in Desk is not

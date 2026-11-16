@@ -15,8 +15,11 @@ theme in the same transaction. A dock's live place stays where it always was (it
 mode's moves are unchanged: when a layout stops being in use, the owner's places are kept in its frames (capture), so
 coming back to it brings them back and nothing he set is lost. A dock's screen is its own (the monitor its placement
 names, as the overlay's part keeps its monitor): a layout never moves a dock to another screen, and its places on one
-screen are kept apart from those on another, so a second monitor keeps its own. A dock no layout plans (one he made)
-keeps its place unless the layout has a frame for it on its screen.
+screen are kept apart from those on another, so a second monitor keeps its own. A plan keyed by an id prefix and .*
+covers every dock whose id starts with it that the layout plans no place of its own for: hud.camera.* gives each camera
+window (a dock per camera) the layout's camera-window place, as the overlay places every camera window at its
+camera-window part, while each one's moves are kept in frames by its own id. A dock no layout plans (one he made) keeps
+its place unless the layout has a frame for it on its screen.
 
 Auto-switch (layout_auto, REQ-0028): a program button's layout_for setting {when: start|front, layout} makes its
 program use that layout when it starts (the one before comes back when it ends, unless the owner chose another meanwhile)
@@ -146,11 +149,20 @@ def place_problems(store, place):
     return store.kinds.settings_errors({k: v for k, v in place.items() if k in PLACE_SETTINGS + ("frame",)})
 
 
+def planned(plan, dock_id):
+    """The place a layout's docks plan gives a dock: the one keyed by its id, else the one keyed by the longest prefix
+    of its id followed by .* (hud.camera.* for every camera window), else None."""
+    if dock_id in plan:
+        return plan[dock_id]
+    families = [k for k in plan if k.endswith(".*") and dock_id.startswith(k[:-1])]
+    return plan[max(families, key=len)] if families else None
+
+
 def target(layout, dock_id, on=PRIMARY):
     """Where a layout puts a dock on screen `on`: the owner's place in it on that screen (frames), else its plan (docks),
     else None (left as it is)."""
     f = layout["fields"]
-    return ((f.get("frames") or {}).get(on) or {}).get(dock_id) or (f.get("docks") or {}).get(dock_id)
+    return ((f.get("frames") or {}).get(on) or {}).get(dock_id) or planned(f.get("docks") or {}, dock_id)
 
 
 def capture(store, layout):
@@ -164,7 +176,7 @@ def capture(store, layout):
            for on, kept in _copy(layout["fields"].get("frames") or {}).items()}
     for d in found:
         now, here = place_of(d["settings"]), out.setdefault(screen(d["settings"]), {})
-        if d["id"] not in plan or now != plan[d["id"]]:
+        if now != planned(plan, d["id"]):
             here[d["id"]] = now
         else:
             here.pop(d["id"], None)

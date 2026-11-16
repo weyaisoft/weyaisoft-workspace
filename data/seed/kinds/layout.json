@@ -65,12 +65,12 @@
           "type": "object",
           "maxProperties": 200,
           "propertyNames": {
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}(\\.\\*)?$"
           },
           "additionalProperties": {
             "$ref": "#/$defs/place"
           },
-          "description": "Per dock id, the place this layout gives it (Synapse_Overlay's layout file parts)."
+          "description": "Per dock id, the place this layout gives it (Synapse_Overlay's layout file parts). A key ending in .* gives that place to every dock whose id starts with what comes before the *, which it has no place of its own for: hud.camera.* is each camera window, as the overlay places every camera window (key camera-<id>) at its camera-window part."
         },
         "frames": {
           "type": "object",

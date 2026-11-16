@@ -87,12 +87,39 @@
           "mode": "fit"
         }
       },
+      "hud.cameras": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8,
+            "direction": "column"
+          },
+          "offset_x": -160,
+          "offset_y": 160
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        }
+      },
       "hud.monitor": {
         "placement": {
           "grid": {
             "at": 12,
             "row": 1
           }
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        }
+      },
+      "hud.camera.*": {
+        "placement": {
+          "anchor": "bottom_right",
+          "offset_x": 0,
+          "offset_y": 0
         },
         "sizing": {
           "resizable": true,
