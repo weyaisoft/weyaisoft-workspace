@@ -87,7 +87,8 @@ fn script(run: &ScriptRun) -> Json {
     json!({"script":run.script,"trigger":run.trigger,"steps":run.steps,"values":values,
         "outputs":outs(&run.outputs),"effects":effects(&run.effects),"emits":emits(&run.emits),
         "failure":run.failure.as_ref().map(Runtime::to_json),
-        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
+        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>(),
+        "files":&run.files})
 }
 /// A script run's reply with the chain the run gave back (decision host_raised_chains), as the boundary adds it.
 fn chained(mut reply: Json, chain: &Option<capsule_runtime::Chain>) -> Json {

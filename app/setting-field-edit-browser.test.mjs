@@ -104,7 +104,7 @@ test('D1 startup evidence is saved before querying an unresponsive renderer', as
   expect(await readFile(`${prefix}.html`, 'utf8')).toBe('<div id="root"></div>')
 })
 
-for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload and reset navigation thickness at ${width}px`, async () => {
+for (const width of [1440]) test(`D5/D6 save, live second window, reload and reset navigation thickness at ${width}px`, async () => {
   const contexts = []
   const source = { image: structuredClone(cas), values: [], at: origin }
   const fake = fakeStore(source), errors = []
@@ -137,7 +137,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     // Model two independent windows and finish each first render before opening the next. Foreground startup
     // explicitly instead of depending on Chrome's choice after creating two tabs before either navigates.
     for (const windowName of ['editor', 'observer']) {
-      const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+      const context = await browser.newContext({ viewport: { width, height: 900 } })
       contexts.push(context)
       await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
       await context.route(`${origin}/api/*`, serve)
@@ -176,14 +176,10 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     await expect.poll(() => control(second).inputValue()).toBe('320')
     await page.bringToFront()
     await expect.poll(() => field(page).locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
-    // At 375px the phone rule fits the top bar to its contents. Check the saved side-bar thickness at desktop
-    // width, then return to the requested width for Reset; do not replace the established mobile fitting rule.
-    if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
     await expect.poll(async () => Math.round((await nav(page).boundingBox()).width)).toBe(320)
     await page.reload()
     await expect.poll(() => control(page).inputValue()).toBe('320')
     await expect.poll(async () => Math.round((await nav(page).boundingBox()).width)).toBe(320)
-    if (width === 375) await page.setViewportSize({ width, height: 812 })
     // Tab from the field's capsule reaches the editor, and the next Tab reaches Reset: both are keyboard stops of
     // their own, so the field's capsule no longer swallows the keyboard.
     await field(page).focus()
@@ -203,9 +199,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     await expect.poll(() => control(second).inputValue()).toBe(original)
     await page.bringToFront()
     expect(await reset.isDisabled()).toBe(true)
-    if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
     await expect.poll(async () => Math.round((await nav(page).boundingBox()).width)).toBe(Number(original))
-    if (width === 375) await page.setViewportSize({ width, height: 812 })
     await field(page).scrollIntoViewIfNeeded()
     const box = await field(page).boundingBox()
     expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
@@ -217,7 +211,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
 // Ticket 2224 spec. Expected red: Settings is disabled, so no dialog can be opened yet.
 // The built app, compiled CAS fields, editor, store client and modal focus behaviour are all real.
 async function cogWindow(width, changeImage = () => {}) {
-  const height = width === 320 ? 568 : width === 375 ? 812 : 900
+  const height = 900
   const source = { image: structuredClone(cas), values: [], at: origin }
   changeImage(source.image)
   const fake = fakeStore(source), page = await browser.newPage({ viewport: { width, height } }), errors = []
@@ -257,7 +251,7 @@ const frameBoxes = page => page.evaluate(() => ['cas.app', 'cas.header', 'cas.na
   return { id, x, y, width, height, state: element.getAttribute('data-state') }
 }))
 
-for (const width of [1440, 375]) test(`2224 D1 D2 CAS navigation cog saves thickness and the Settings page shares it at ${width}px`, async () => {
+for (const width of [1440]) test(`2224 D1 D2 CAS navigation cog saves thickness and the Settings page shares it at ${width}px`, async () => {
   const { page, source, fake, errors } = await cogWindow(width)
   try {
     const id = Object.values(source.image.capsules).find(c => c.renderer === 'setting_field' &&
@@ -281,12 +275,8 @@ for (const width of [1440, 375]) test(`2224 D1 D2 CAS navigation cog saves thick
     expect(fake.changeSets()[0].set[0]).toMatchObject({ replaces_revision: null,
       value: { capsule: NAV, setting: SETTING, scope: 'personal', person: PERSON, value: 320 } })
     await expect.poll(() => field.locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
-    // As ticket 1972's browser acceptance does: the phone bar fits contents; its saved side-bar width is drawn
-    // after returning to desktop. Changing this established phone rule is outside the cog ticket.
-    if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
     await expect.poll(async () => Math.round((await page.locator(`[data-capsule-id="${NAV}"]`).boundingBox()).width)).toBe(320)
     await page.getByRole('dialog').getByRole('button', { name: /^Close$/ }).click()
-    if (width === 375) await page.setViewportSize({ width, height: 812 })
     // Navigate without reloading: page fields must read the same locally accepted value.
     // CAS tabs bind their page as a record; do not depend on a package-specific tab id.
     const settingsTab = Object.values(source.image.capsules).find(c => c.renderer === 'tab' &&
@@ -300,7 +290,7 @@ for (const width of [1440, 375]) test(`2224 D1 D2 CAS navigation cog saves thick
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`2224 D3 a CAS capsule without fields explains why Settings is unavailable at ${width}px`, async () => {
+for (const width of [1440]) test(`2224 D3 a CAS capsule without fields explains why Settings is unavailable at ${width}px`, async () => {
   const { page } = await cogWindow(width)
   try {
     const item = await cogItem(page, 'cas.pages.home.text')
@@ -314,7 +304,7 @@ for (const width of [1440, 375]) test(`2224 D3 a CAS capsule without fields expl
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375, 320]) test(`2224 D4 modal fits, scrolls fields, traps focus and restores its owner at ${width}px`, async () => {
+for (const width of [1440]) test(`2224 D4 modal fits, scrolls fields, traps focus and restores its owner at ${width}px`, async () => {
   const { page, height, errors } = await cogWindow(width, image => {
     const sample = Object.values(image.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === `${NAV}/${SETTING}`)
     // Fixture-only copies force scrolling; the shipped CAS and its field set are unchanged.

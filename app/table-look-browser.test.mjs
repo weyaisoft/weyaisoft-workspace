@@ -47,4 +47,4 @@ test('every column\'s sort mark follows its label and is plain to see; only numb
     for (const cell of look.cells) expect(cell.figures).toBe(cell.numeric ? 'tabular-nums' : 'normal')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

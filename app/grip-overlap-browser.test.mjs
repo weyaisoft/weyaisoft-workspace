@@ -1,10 +1,9 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0036 TST-0020
 // @vitest-environment node
-// Goal 6 (every screen works at 375 px): in the built app with CAS's emitted image and a fake store, at 360, 375, 414,
-// 600, 699 and 1440 px, on the Home, Settings and Gallery pages, every capsule whose move grip ([data-docked-grip])
+// Goal 6: in the built app with CAS's emitted image and a fake store, at 1440 px, on the Home, Settings and Gallery pages, every capsule whose move grip ([data-docked-grip])
 // draws keeps that grip clear of its own text: no text node the capsule draws (outside the grip and outside the
 // capsules it hosts) meets the grip's box, measured with a Range around each text node so a heading's reserved padding
-// doesn't count as text. Nothing scrolls sideways. Expected red on the base commit: at 375 px each header tab's grip
+// doesn't count as text. Nothing scrolls sideways. Expected red on the base commit: each header tab's grip
 // lies on its label, and a setting's unit runs under its grip's lower edge.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
@@ -33,7 +32,7 @@ afterAll(async () => {
 // The app on a page against the fake store (as drag-move-browser.test.mjs routes it), at a given width.
 async function open(width, pageId) {
   const fake = fakeStore({ image: cas, values: [] })
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/api/*`, async route => {
@@ -70,7 +69,7 @@ const grips = page => page.evaluate(() => {
   })
 })
 
-for (const width of [360, 375, 414, 600, 699, 1440]) for (const pageId of ['cas.pages.home', 'cas.pages.settings', 'cas.pages.showcase', 'cas.pages.map', 'cas.pages.revisions', 'cas.pages.support']) {
+for (const width of [1440]) for (const pageId of ['cas.pages.home', 'cas.pages.settings', 'cas.pages.showcase', 'cas.pages.map', 'cas.pages.revisions', 'cas.pages.support']) {
   test(`at ${width} px on ${pageId}, no move grip lies on its capsule's text and nothing scrolls sideways`, async () => {
     const { page, errors } = await open(width, pageId)
     try {

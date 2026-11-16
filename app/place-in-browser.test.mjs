@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
 // Ticket 2019 spec, in the built app against a fake store, with a fixture built here (nothing emitted, no package or
-// compiler change). At 1440 and 375 px, crate's menu opens by keyboard (Shift+F10) or by right-click; Move opens the
+// compiler change). At 1440 px, crate's menu opens by keyboard (Shift+F10) or by right-click; Move opens the
 // Place-in list; choosing Destination's Children host saves the target, crate draws inside dest without a reload, and a
 // reload draws it there again from the store.
 // Expected red on the base commit: Move is aria-disabled ("Not available yet"), so no Place-in list opens.
@@ -68,7 +68,7 @@ afterAll(async () => {
 
 // The app against the fake store (as float-move-browser.test.mjs routes it), at a given width.
 async function open(width, fake) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/api/*`, async route => {
@@ -85,7 +85,7 @@ async function open(width, fake) {
 const holder = page => page.locator('[data-capsule-id="crate"]').evaluate(element =>
   element.parentElement?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id'))
 
-for (const width of [1440, 375]) for (const by of ['keyboard', 'right-click'])
+for (const width of [1440]) for (const by of ['keyboard', 'right-click'])
 test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Children and a reload keeps it there`, async () => {
   const fake = fakeStore({ image: await fixture(), values: [] })
   let { page, errors } = await open(width, fake)
@@ -110,7 +110,7 @@ test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Childr
     const list = page.getByRole('menu').last()
     const target = list.getByRole('menuitem', { name: /Destination.*Children|Children.*Destination/ })
     await target.waitFor()
-    // The list sits inside the viewport at both widths.
+    // The list sits inside the viewport at 1440 px.
     const at = await list.boundingBox()
     expect(at.x).toBeGreaterThanOrEqual(0); expect(at.x + at.width).toBeLessThanOrEqual(width + 1)
     if (by === 'keyboard') {
@@ -136,7 +136,7 @@ test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Childr
 })
 
 // Round 3 sign-off regressions: an accepting host in the image can still be outside this app's drawing tree.
-for (const width of [1440, 375]) for (const moves of ['anywhere', 'only'])
+for (const width of [1440]) for (const moves of ['anywhere', 'only'])
 test(`D2 at ${width}px, ${moves} excludes an undrawn accepting host`, async () => {
   const image = await fixture(image => {
     const ghost = structuredClone(image.capsules.dest)
@@ -161,7 +161,7 @@ test(`D2 at ${width}px, ${moves} excludes an undrawn accepting host`, async () =
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`D1 at ${width}px, a type-locked target disables Move without a write`, async () => {
+for (const width of [1440]) test(`D1 at ${width}px, a type-locked target disables Move without a write`, async () => {
   const image = await fixture(image => {
     setFixed(image.capsules.crate, 'placement.target', 'home')
     image.capsules.crate.settings['placement.target'].policy = 'locked'

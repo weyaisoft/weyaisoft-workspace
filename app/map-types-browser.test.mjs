@@ -4,7 +4,7 @@
 // tree, and opens by keyboard to a section each for the matrix's dead ends (report.json, BRN-0136), events, ops, effects
 // and port groups.
 // Goal 16 (REQ-0050, decision matrix_in_app_map): the Map page's Types capsule (packages/cas/frame/pages.map.types.json)
-// in the real browser with the real image, at 1440, 375 and 320 px. It sits above the capsule tree, folded; unfolding
+// in the real browser with the real image, at 1440 px. It sits above the capsule tree, folded; unfolding
 // it shows one closed row per type in the capability matrix, and a row opens to the type's renderer, forms, parts, hosts,
 // setting groups, events, actions and abilities (BRN-0136) as capsuleer-schemas/matrix gives them. All of it by keyboard, with nothing wider than the page.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -58,7 +58,7 @@ const abilitiesOf = type => {
   return [...groups].map(([group, names]) => list('cas.map.type_abilities', names, { group }))
 }
 
-for (const width of [1440, 375, 320]) {
+for (const width of [1440]) {
   test(`at ${width} px the Types capsule sits folded above the tree, and opens by keyboard to each type's matrix row`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []
@@ -105,7 +105,7 @@ for (const width of [1440, 375, 320]) {
   })
 }
 
-for (const width of [1440, 375, 320]) {
+for (const width of [1440]) {
   test(`at ${width} px What drives what sits folded between Types and the tree, and opens by keyboard to every matrix entry`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []

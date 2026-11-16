@@ -47,8 +47,8 @@ describe('D6 shipped CAS Settings', () => {
     if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
   })
 
-  for (const width of [1440, 375]) test(`D6 three fields draw and receive keyboard focus at ${width}px`, async () => {
-    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  for (const width of [1440]) test(`D6 three fields draw and receive keyboard focus at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     try {

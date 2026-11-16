@@ -12,7 +12,7 @@
 import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
-import type { AppImage } from './image'
+import { setting, type AppImage } from './image'
 import type { BarRuntime } from './bar-runtime'
 import { fitsSchema } from './keys'
 import { withStoredValues } from './store'
@@ -30,6 +30,8 @@ vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindin
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {}, ...machineStub() }) }))
 
 const MOVE = 'cas.app.move', CAS_FLOAT = 'cas.floating', ANN = 'ann', X = 'placement.float_x', Y = 'placement.float_y'
+// Where CAS's floating note starts: its own placement.float_y, from the image.
+const TOP = Number(setting((cas as unknown as AppImage).capsules[CAS_FLOAT], Y))
 const HEIGHT = 120 // the floating capsule's drawn height, so the bottom bound is innerHeight - 120
 
 beforeEach(async () => {
@@ -168,26 +170,14 @@ test('Done 2: arrow keys move 10 px and Shift+arrow 50 px, and stop at every vie
   expect(position(at()), 'right and bottom edges: 1440 - 320 wide, 900 - 120 tall').toEqual({ left: 1120, top: 780 })
 })
 
-test('Done 2: at 375 px a move starts where the capsule is drawn after the clamp, and stays inside the viewport', () => {
-  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)
-  const image = fixture()
-  const { at } = draw(image)
-  const button = grip(at(), image)
-  expect(position(at()), 'float_x 120 is drawn at 375 - 320').toEqual({ left: 55, top: 100 })
-  press(button, 'ArrowLeft')
-  expect(position(at()), 'from the drawn 55, not the stored 120').toEqual({ left: 45, top: 100 })
-  press(button, 'ArrowRight', true)
-  expect(position(at())).toEqual({ left: 55, top: 100 })
-})
-
 test('Done 4: without a store, arrow keys move the capsule for the session; resizing reclamps it', () => {
   const image = fixture()
   const { at } = draw(image)
-  press(grip(at(), image), 'ArrowRight', true)
-  expect(position(at())).toEqual({ left: 170, top: 100 })
-  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375)
+  for (let i = 0; i < 8; i++) press(grip(at(), image), 'ArrowRight', true)
+  expect(position(at())).toEqual({ left: 520, top: 100 })
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(800)
   act(() => window.dispatchEvent(new Event('resize')))
-  expect(position(at()).left).toBe(55)
+  expect(position(at()).left, '800 - 320 wide').toBe(480)
 })
 
 // ---------- App against the fake store: the save ----------
@@ -211,7 +201,7 @@ test('Done 3: the drop, 600 ms after the last arrow key, sends one change set of
   const before = Date.now()
   const { at, grip: button, fake } = await start({ values: [personal(X, 200, 4)] })
   clock()
-  expect(position(at())).toEqual({ left: 200, top: 260 })
+  expect(position(at())).toEqual({ left: 200, top: TOP })
   press(button(), 'ArrowRight'); await settle(400)
   press(button(), 'ArrowRight'); await settle(400)
   press(button(), 'ArrowDown', true); await settle(400)
@@ -236,9 +226,9 @@ test('Done 3: the drop, 600 ms after the last arrow key, sends one change set of
     expect(entry.value.changed_by).toMatch(/\S/)
   }
   expect([x.value.setting, x.value.value, x.value.revision, x.replaces_revision]).toEqual([X, 220, 5, 4])
-  expect([y.value.setting, y.value.value, y.value.revision, y.replaces_revision]).toEqual([Y, 310, 1, null])
+  expect([y.value.setting, y.value.value, y.value.revision, y.replaces_revision]).toEqual([Y, TOP + 50, 1, null])
   expect(fake.world.revision).toBe(4)
-  expect(position(at()), 'an accepted save keeps the capsule where it was dropped').toEqual({ left: 220, top: 310 })
+  expect(position(at()), 'an accepted save keeps the capsule where it was dropped').toEqual({ left: 220, top: TOP + 50 })
   expect(alerts(at())).toEqual([])
 })
 
@@ -247,12 +237,12 @@ test('Done 3: the drop, 600 ms after the last arrow key, sends one change set of
 test('2287 Escape cancels a keyboard move: the capsule goes back exactly and the waiting drop saves nothing', async () => {
   const { at, grip: button, fake } = await start({ values: [personal(X, 200, 4)] })
   clock()
-  expect(position(at())).toEqual({ left: 200, top: 260 })
+  expect(position(at())).toEqual({ left: 200, top: TOP })
   press(button(), 'ArrowRight'); await settle(100)
   press(button(), 'ArrowDown'); await settle(100)
-  expect(position(at()), 'the arrow keys moved it').toEqual({ left: 210, top: 270 })
+  expect(position(at()), 'the arrow keys moved it').toEqual({ left: 210, top: TOP + 10 })
   press(button(), 'Escape')
-  expect(position(at()), 'Escape puts it back exactly where it was').toEqual({ left: 200, top: 260 })
+  expect(position(at()), 'Escape puts it back exactly where it was').toEqual({ left: 200, top: TOP })
   await settle(1200)
   expect(fake.changeSets(), 'a cancelled move saves nothing').toEqual([])
   expect(alerts(at())).toEqual([])
@@ -268,7 +258,7 @@ test('Done 3: the next drop replaces the revisions the last save produced, at th
   const change = fake.changeSets()[1], [x, y] = sets(change)
   expect(change.base_world_revision).toBe(4)
   expect([x.value.value, x.value.revision, x.replaces_revision, y.value.value, y.value.revision, y.replaces_revision])
-    .toEqual([210, 6, 5, 210, 2, 1])
+    .toEqual([210, 6, 5, TOP - 50, 2, 1])
 })
 
 test('Done 3: the saved values are the drawn position after the clamp, relative to the content origin', async () => {
@@ -276,12 +266,12 @@ test('Done 3: the saved values are the drawn position after the clamp, relative 
   const { at, grip: button, fake } = await start({ values: [personal(X, 10000, 2)] })
   // jsdom has no ResizeObserver; measure again once the app root's ref is in, as floating.test.tsx does.
   act(() => window.dispatchEvent(new Event('resize')))
-  expect(position(at()), 'float_x 10000 is drawn at 1440 - 220').toEqual({ left: 1220, top: 330 })
+  expect(position(at()), 'float_x 10000 is drawn at 1440 - 220').toEqual({ left: 1220, top: TOP + 70 })
   press(button(), 'ArrowLeft')
-  expect(position(at())).toEqual({ left: 1210, top: 330 })
+  expect(position(at())).toEqual({ left: 1210, top: TOP + 70 })
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
   const [x, y] = sets(fake.changeSets()[0])
-  expect([x.value.value, y.value.value], 'drawn minus the origin: 1210 - 40 and 330 - 70').toEqual([1170, 260])
+  expect([x.value.value, y.value.value], 'drawn minus the origin: 1210 - 40 and TOP + 70 - 70').toEqual([1170, TOP])
 })
 
 test.each<[string, FakeStore, (fake: ReturnType<typeof fakeStore>) => void]>([
@@ -292,9 +282,9 @@ test.each<[string, FakeStore, (fake: ReturnType<typeof fakeStore>) => void]>([
   const { at, grip: button, fake, container } = await start({ values: [personal(X, 200, 4)], ...store })
   interfere(fake)
   press(button(), 'ArrowRight', true)
-  expect(position(at())).toEqual({ left: 250, top: 260 })
+  expect(position(at())).toEqual({ left: 250, top: TOP })
   await waitFor(() => expect(alerts(at())).toHaveLength(1), { timeout: 2000 })
-  expect(position(at()), 'put back where it was before the move').toEqual({ left: 200, top: 260 })
+  expect(position(at()), 'put back where it was before the move').toEqual({ left: 200, top: TOP })
   expect(section(container, 'cas.pages.home.text'), 'the rest of the frame still draws').not.toBeNull()
   expect(alerts(section(container, 'cas.app')!).length, 'one error, on the capsule').toBe(1)
 })
@@ -307,7 +297,7 @@ test('Done 4: without a store address, moving works for the session and calls no
   await waitFor(() => expect(section(container, CAS_FLOAT)).not.toBeNull())
   press(grip(section(container, CAS_FLOAT), cas as unknown as AppImage), 'ArrowRight')
   await settle(900)
-  expect(position(section(container, CAS_FLOAT))).toEqual({ left: 190, top: 260 })
+  expect(position(section(container, CAS_FLOAT))).toEqual({ left: 190, top: TOP })
   expect(fetcher.mock.calls.some(([url]) => String(url).includes('/api/'))).toBe(false)
   expect(alerts(section(container, CAS_FLOAT))).toEqual([])
 })
@@ -318,7 +308,7 @@ test('Done 5: after a reload the capsule draws at the saved position', async () 
   await waitFor(() => expect(first.fake.world.revision).toBe(4), { timeout: 2000 })
   cleanup()
   const again = await start({}, first.fake)
-  expect(position(again.at())).toEqual({ left: 230, top: 270 })
+  expect(position(again.at())).toEqual({ left: 230, top: TOP + 10 })
 })
 
 test('Done 5: a second window follows the move through the live world revision', async () => {
@@ -327,12 +317,12 @@ test('Done 5: a second window follows the move through the live world revision',
   const second = render(<App />)
   await waitFor(() => expect(section(second.container, CAS_FLOAT)).not.toBeNull())
   await settle()
-  expect(position(section(second.container, CAS_FLOAT))).toEqual({ left: 180, top: 260 })
+  expect(position(section(second.container, CAS_FLOAT))).toEqual({ left: 180, top: TOP })
   press(first.grip(), 'ArrowLeft', true)
   await waitFor(() => expect(fake.world.revision).toBe(4), { timeout: 2000 })
   act(() => live.publish(4n, 3n))
-  await waitFor(() => expect(position(section(second.container, CAS_FLOAT))).toEqual({ left: 130, top: 260 }))
-  expect(position(first.at())).toEqual({ left: 130, top: 260 })
+  await waitFor(() => expect(position(section(second.container, CAS_FLOAT))).toEqual({ left: 130, top: TOP }))
+  expect(position(first.at())).toEqual({ left: 130, top: TOP })
 })
 
 // ---------- implement round 2: regressions for review task 1921 ----------
@@ -348,7 +338,7 @@ test.each(['a world-only rise (new store snapshot)', 'an image rise (the grip is
     act(() => live.publish(4n, kind.startsWith('an image') ? 4n : 3n))
     await settle(200)
     expect(fake.changeSets(), 'no save before 600 ms after the last key').toEqual([])
-    expect(position(at()), "the move survives the update").toEqual({ left: 230, top: 260 })
+    expect(position(at()), "the move survives the update").toEqual({ left: 230, top: TOP })
     press(button(), 'ArrowDown')
     await settle(450)
     expect(fake.changeSets()).toEqual([])
@@ -356,8 +346,8 @@ test.each(['a world-only rise (new store snapshot)', 'an image rise (the grip is
     await settle(800)
     expect(fake.changeSets()).toHaveLength(1)
     const change = fake.changeSets()[0], [x, y] = sets(change)
-    expect([change.base_world_revision, x.value.value, y.value.value]).toEqual([4, 230, 270])
-    expect(position(at())).toEqual({ left: 230, top: 270 })
+    expect([change.base_world_revision, x.value.value, y.value.value]).toEqual([4, 230, TOP + 10])
+    expect(position(at())).toEqual({ left: 230, top: TOP + 10 })
   })
 
 // jsdom has no PointerEvent; this stand-in carries pointerId beyond MouseEvent's fields (as frame.test.tsx does).
@@ -378,13 +368,13 @@ test('Edge: a drag started during the keyboard delay saves nothing while held, t
   fireEvent.pointerMove(button(), { pointerId: 7, clientX: 140, clientY: 130 })
   await settle(900)
   expect(fake.changeSets(), 'no save while the pointer is held').toEqual([])
-  expect(position(at())).toEqual({ left: 230, top: 290 })
+  expect(position(at())).toEqual({ left: 230, top: TOP + 30 })
   fireEvent.pointerUp(button(), { pointerId: 7, clientX: 140, clientY: 130 })
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
   await settle(800)
   expect(fake.changeSets()).toHaveLength(1)
   const [x, y] = sets(fake.changeSets()[0])
-  expect([x.value.value, y.value.value]).toEqual([230, 290])
+  expect([x.value.value, y.value.value]).toEqual([230, TOP + 30])
 })
 
 // Finding 2, the other order: a keyboard step during a held drag leaves the drop to the release.
@@ -399,12 +389,12 @@ test('Edge: an arrow key during a held drag leaves the save to the release', asy
   fireEvent.pointerUp(button(), { pointerId: 8 })
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
   const [x, y] = sets(fake.changeSets()[0])
-  expect([x.value.value, y.value.value]).toEqual([200, 270])
+  expect([x.value.value, y.value.value]).toEqual([200, TOP + 10])
 })
 
 // ---------- implement round 3: one rule for every gesture (lead, 2026-10-31 23:49; review task 1932) ----------
 // From the first change of position to the gesture's end the final position is saved exactly once, never while a
-// pointer is held, and no move is lost. CAS's floating note starts at 180,260 (content origin 0,0).
+// pointer is held, and no move is lost. CAS's floating note starts at its own float_x, float_y (content origin 0,0).
 async function exactlyOnce(fake: ReturnType<typeof fakeStore>, x: number, y: number, base = 3) {
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
   await settle(800)
@@ -427,8 +417,8 @@ test('Gesture (a): arrow keys only save once, 600 ms after the last key', async 
   clock()
   press(button(), 'ArrowRight'); await settle(300); press(button(), 'ArrowDown', true); await settle(400)
   expect(fake.changeSets()).toEqual([])
-  await exactlyOnce(fake, 190, 310)
-  expect(position(at())).toEqual({ left: 190, top: 310 })
+  await exactlyOnce(fake, 190, TOP + 50)
+  expect(position(at())).toEqual({ left: 190, top: TOP + 50 })
 })
 
 test('Gesture (b): a drag only saves nothing while held, then once on release', async () => {
@@ -436,9 +426,9 @@ test('Gesture (b): a drag only saves nothing while held, then once on release', 
   const { at, grip: button, fake } = await start()
   down(button(), 1); drag(button(), 1, 150, 140); drag(button(), 1, 160, 150)
   await held(fake)
-  expect(position(at())).toEqual({ left: 240, top: 310 })
+  expect(position(at())).toEqual({ left: 240, top: TOP + 50 })
   up(button(), 1)
-  await exactlyOnce(fake, 240, 310)
+  await exactlyOnce(fake, 240, TOP + 50)
 })
 
 test('Gesture (b) guard: a press and release that move nothing save nothing', async () => {
@@ -453,20 +443,20 @@ test('Gesture (d), the reviewer\'s case: an arrow key with the pointer held stil
   vi.stubGlobal('PointerEvent', TestPointerEvent)
   const { at, grip: button, fake } = await start()
   down(button(), 2); press(button(), 'ArrowDown')
-  expect(position(at())).toEqual({ left: 180, top: 270 })
+  expect(position(at())).toEqual({ left: 180, top: TOP + 10 })
   await held(fake)
   up(button(), 2)
-  await exactlyOnce(fake, 180, 270)
+  await exactlyOnce(fake, 180, TOP + 10)
 })
 
 test('Gesture (d): an arrow key between pointer moves; the drag continues from the key\'s position', async () => {
   vi.stubGlobal('PointerEvent', TestPointerEvent)
   const { at, grip: button, fake } = await start()
   down(button(), 3); drag(button(), 3, 140, 130); press(button(), 'ArrowDown'); drag(button(), 3, 150, 130)
-  expect(position(at())).toEqual({ left: 230, top: 300 })
+  expect(position(at())).toEqual({ left: 230, top: TOP + 40 })
   await held(fake)
   up(button(), 3)
-  await exactlyOnce(fake, 230, 300)
+  await exactlyOnce(fake, 230, TOP + 40)
 })
 
 test.each(['a drag', 'a drag with an arrow key'] as const)('Gesture (e): a live store snapshot during %s saves nothing while held, then once', async kind => {
@@ -478,9 +468,9 @@ test.each(['a drag', 'a drag with an arrow key'] as const)('Gesture (e): a live 
   act(() => live.publish(4n, 3n))
   await held(fake)
   const x = kind === 'a drag' ? 220 : 230
-  expect(position(at())).toEqual({ left: x, top: 290 })
+  expect(position(at())).toEqual({ left: x, top: TOP + 30 })
   up(button(), 4)
-  await exactlyOnce(fake, x, 290, 4)
+  await exactlyOnce(fake, x, TOP + 30, 4)
 })
 
 test('Gesture (f): the grip redrawn by an image update mid-drag keeps the gesture; the drag goes on and saves once', async () => {
@@ -498,9 +488,9 @@ test('Gesture (f): the grip redrawn by an image update mid-drag keeps the gestur
   up(document, 5, 'lostpointercapture') // the capture the grip held before the redraw: not an end
   drag(button(), 5, 160, 100)
   await held(fake)
-  expect(position(at())).toEqual({ left: 240, top: 260 })
+  expect(position(at())).toEqual({ left: 240, top: TOP })
   up(button(), 5)
-  await exactlyOnce(fake, 240, 260, 4)
+  await exactlyOnce(fake, 240, TOP, 4)
 })
 
 test.each(['pointercancel', 'lostpointercapture'])('Gesture (g): %s during a drag saves the position reached, once', async type => {
@@ -508,10 +498,10 @@ test.each(['pointercancel', 'lostpointercapture'])('Gesture (g): %s during a dra
   const { at, grip: button, fake } = await start()
   down(button(), 6); drag(button(), 6, 130, 120)
   up(button(), 6, type)
-  expect(position(at())).toEqual({ left: 210, top: 280 })
-  await exactlyOnce(fake, 210, 280)
+  expect(position(at())).toEqual({ left: 210, top: TOP + 20 })
+  await exactlyOnce(fake, 210, TOP + 20)
   drag(button(), 6, 200, 200)
-  expect(position(at()), 'the ended gesture no longer follows the pointer').toEqual({ left: 210, top: 280 })
+  expect(position(at()), 'the ended gesture no longer follows the pointer').toEqual({ left: 210, top: TOP + 20 })
 })
 
 // ---------- implement round 4: the grip redrawn mid-gesture keeps the keyboard (review task 1940) ----------
@@ -548,10 +538,10 @@ test.each(['a drag', 'a stationary hold'] as const)(
     up(document, 9, 'lostpointercapture') // the capture the grip held before the redraw: not an end
     keyOnFocus('ArrowDown')
     const x = kind === 'a drag' ? 220 : 180
-    expect(position(at())).toEqual({ left: x, top: 270 })
+    expect(position(at())).toEqual({ left: x, top: TOP + 10 })
     await held(fake)
     up(button(), 9)
-    await exactlyOnce(fake, x, 270, 4)
+    await exactlyOnce(fake, x, TOP + 10, 4)
   })
 
 test('Remount: the grip redrawn during the keyboard delay keeps focus; the next key moves it, saved once 600 ms later', async () => {
@@ -561,8 +551,8 @@ test('Remount: the grip redrawn during the keyboard delay keeps focus; the next 
   await settle(200)
   await redraw(fake, button)
   keyOnFocus('ArrowDown')
-  expect(position(at())).toEqual({ left: 190, top: 270 })
+  expect(position(at())).toEqual({ left: 190, top: TOP + 10 })
   await settle(450)
   expect(fake.changeSets(), 'no save before 600 ms after the last key').toEqual([])
-  await exactlyOnce(fake, 190, 270, 4)
+  await exactlyOnce(fake, 190, TOP + 10, 4)
 })

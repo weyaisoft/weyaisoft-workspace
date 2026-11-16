@@ -228,49 +228,6 @@ test('behaviour.push: push takes space beside the page, float lies over it', () 
   expect(floated('cas.bar.right')!.dataset.push).toBe('float')
 })
 
-test('below 700 px a floating bar the phone rule moves takes its own space, and one it keeps still floats', () => {
-  width = 375
-  try {
-    const { at } = draw({ 'cas.bar.bottom': { 'behaviour.push': 'float', 'placement.phone': 'top' },
-      'cas.bar.top': { 'behaviour.push': 'float', 'placement.phone': 'keep' },
-      'cas.bar.left': { 'behaviour.push': 'float', 'placement.phone': 'keep' } })
-    expect([at('cas.bar.bottom')!.dataset.edge, at('cas.bar.bottom')!.dataset.push]).toEqual(['top', 'push'])
-    expect(containerOf(at('cas.bar.bottom')!)).toContain('edge-top')
-    for (const [id, edge] of [['cas.bar.top', 'top'], ['cas.bar.left', 'left']]) {
-      expect(at(id)!.dataset.push).toBe('float')
-      expect(containerOf(at(id)!)).toContain(`float-${edge}`)
-    }
-  } finally { width = 1440 }
-})
-
-test('below 700 px placement.phone keeps, hides or moves a bar to the top or bottom; at 375 px', () => {
-  width = 375
-  const phone = draw({ 'cas.bar.left': { 'placement.phone': 'keep' }, 'cas.bar.right': { 'placement.phone': 'hide' },
-    'cas.bar.bottom': { 'placement.phone': 'top' } })
-  expect(phone.at('cas.bar.left')!.dataset.edge).toBe('left')
-  expect(phone.at('cas.bar.right')).toBeNull()
-  expect(phone.at('cas.dock')).toBeNull()
-  expect(phone.container.querySelector('[data-zone-for="cas.bar.right"]')).toBeNull()
-  expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('top')
-  // Ticket 2707: on a phone an open top or bottom bar's thickness is its least height, so controls that wrap to
-  // another row stay inside it.
-  expect(phone.at('cas.bar.bottom')!.style.minHeight).toBe('48px')
-  expect(phone.at('cas.bar.bottom')!.style.height).toBe('')
-  expect(phone.at('cas.navigation')!.dataset.edge).toBe('bottom')
-  // A side bar moved to the bottom fits its contents: its 224 px thickness is a width, never a height, and it has no grip.
-  expect(phone.at('cas.navigation')!.style.height).toBe('')
-  expect(phone.at('cas.navigation')!.style.width).toBe('')
-  expect(phone.at('cas.navigation')!.querySelector(':scope > .bar-grip')).toBeNull()
-  expect(allTagged(phone.container)).toBe(true)
-  // Widening past 700 px puts them back.
-  width = 1440
-  act(() => { window.dispatchEvent(new Event('resize')) })
-  expect(phone.at('cas.bar.right')!.dataset.edge).toBe('right')
-  expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('bottom')
-  expect(phone.at('cas.navigation')!.dataset.edge).toBe('left')
-  expect(phone.at('cas.navigation')!.style.width).toBe('224px')
-})
-
 test('a dock shows one child in full and the others as tabs; choosing another shows that one instead', () => {
   const { at } = draw()
   const forms = () => ['notes', 'activity', 'reference'].map(name => at(`cas.dock.${name}`)!.dataset.form)

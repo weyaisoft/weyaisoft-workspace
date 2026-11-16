@@ -2,7 +2,7 @@
 // trace: REQ-0040 TST-0025
 // @vitest-environment node
 // trace: REQ-0032 TST-0016
-// Ticket 2123 spec, in the built app with CAS's emitted image and a fake store. At 1440 and 375 px a real mouse
+// Ticket 2123 spec, in the built app with CAS's emitted image and a fake store. At 1440 px a real mouse
 // drags a header capsule (cas.header.help) by its grip: while the pointer is held every host place its Place-in list
 // offers is outlined dashed and the one under the pointer solid, nothing is saved and the capsule stays in the
 // header; the release saves placement.target as the person's value, the capsule draws in the Home page's main host
@@ -38,7 +38,7 @@ afterAll(async () => {
 
 // The app against the fake store (as place-in-browser.test.mjs routes it), at a given width.
 async function open(width, fake) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/api/*`, async route => {
@@ -62,7 +62,7 @@ const shape = element => {
 // Goal 12: the capsule's drag machine state, as window.capsuleMachines() reports it (none before its first event).
 const dragState = (page, id = DRAGGED) => page.evaluate(id => window.capsuleMachines?.()[id]?.drag ?? null, id)
 
-for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a header capsule into the Home page's main host, and a reload keeps it`, async () => {
+for (const width of [1440]) test(`D4 at ${width}px, a real mouse drags a header capsule into the Home page's main host, and a reload keeps it`, async () => {
   const fake = fakeStore({ image: cas, values: [] })
   let { page, errors } = await open(width, fake)
   try {

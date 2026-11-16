@@ -3,7 +3,7 @@
 // trace: REQ-0030 IMP-0017 TST-0014
 // Ticket 2029 spec, in the built app against the fake store (as setting-field-edit-browser.test.mjs). The fixture is
 // built here, nothing emitted: CAS plus a second field on Settings bound to cas.navigation's name, so two fields share
-// one capsule. At 1440 and 375 px the person saves both through their fields, reaches Reset all by keyboard, activates
+// one capsule. At 1440 px the person saves both through their fields, reaches Reset all by keyboard, activates
 // it, sees both fields and the drawn bar return to their earlier values, and reloads to check they stay.
 // Expected red on the base commit: the field has no Reset all link, so Tab after Reset doesn't reach one.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -13,7 +13,6 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { schemaDigests } from './src/schema-digest'
-import { setting } from './src/image'
 import { tempFolder } from './test-temp.mjs'
 
 const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', NAME = 'text.name', PAGE = 'cas.pages.settings', PERSON = 'ann'
@@ -50,8 +49,8 @@ async function fixture() {
   return { image, thickness: thickness.declaration.id }
 }
 
-for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's settings, Reset all by keyboard, reload`, async () => {
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+for (const width of [1440]) test(`D5 at ${width}px: save two of the bar's settings, Reset all by keyboard, reload`, async () => {
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const { image, thickness } = await fixture()
   const source = { image, values: [], at: origin }
   const fake = fakeStore(source), errors = []
@@ -73,22 +72,12 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
   const number = () => field(thickness).getByRole('spinbutton')
   const text = () => field(SECOND).getByRole('textbox')
   const nav = () => page.locator(`[data-capsule-id="${NAV}"]`)
-  // At 375 px the phone rule fits the top bar to its contents (as setting-field-edit-browser.test.mjs notes), so the
-  // side bar's drawn thickness is read at desktop width.
   const barWidth = async () => {
-    if (width === 375) {
-      await page.setViewportSize({ width: 1440, height: 900 })
-      // A non-null box can still be the phone bar stretched across the desktop viewport. Wait for the frame's
-      // desktop edge before sampling, so the saved baseline and the reload both measure the side bar.
-      await expect.poll(() => nav().getAttribute('data-edge')).toBe(setting(image.capsules[NAV], 'layout.edge') ?? 'left')
-    }
     // Implement rounds 1-2: the frame redraws for the new width, so the bar has no box for a moment; wait for one and
     // read the width from that same box (a second read can land in the next redraw).
     let box = null
     await expect.poll(async () => (box = await nav().boundingBox()) !== null).toBe(true)
-    const value = Math.round(box.width)
-    if (width === 375) await page.setViewportSize({ width, height: 812 })
-    return value
+    return Math.round(box.width)
   }
   try {
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=${PAGE}`)

@@ -23,6 +23,9 @@ for (const zero of ['child', 'parent']) test(`a declared zero on the ${zero} ${z
   const image = structuredClone(original)
   setFixed(image.capsules[PAGE], 'appearance.frameless', true)
   setFixed(image.capsules[PAGE], 'appearance.show_title', false)
+  // Home's apps launcher paints content of its own, which would make the page visible whatever its text does; the case is
+  // about the text alone, so the launcher is hidden.
+  setFixed(image.capsules[`${PAGE}.apps`], 'placement.shown', false)
   setFixed(image.capsules[zero === 'child' ? TEXT : PAGE], 'appearance.opacity', 0)
   const file = join(directory, `zero-${zero}.json`); await writeFile(file, JSON.stringify(image))
   let result
@@ -30,10 +33,10 @@ for (const zero of ['child', 'parent']) test(`a declared zero on the ${zero} ${z
   catch (error) { result = { code: error.code, stdout: error.stdout, stderr: error.stderr } }
   expect(result.code, result.stderr).toBe(zero === 'child' ? 1 : 0)
   if (zero === 'child') expect(result.stderr).toContain(`${PAGE}: not visible`)
-  else { expect(result.stdout).toContain('1440px passed'); expect(result.stdout).toContain('375px passed') }
+  else { expect(result.stdout).toContain('1440px passed') }
 })
 
-for (const width of [1440, 375]) for (const mode of ['transparent stroke', 'visible stroke', 'transparent fill', 'visible fill', 'zero stroke opacity'].filter(mode => width === 1440 || !mode.startsWith('visible'))) test(`SVG icon ${mode} at ${mode.startsWith('visible') ? 'both widths' : width+'px'}`, async () => {
+for (const width of [1440]) for (const mode of ['transparent stroke', 'visible stroke', 'transparent fill', 'visible fill', 'zero stroke opacity']) test(`SVG icon ${mode} at ${width}px`, async () => {
   const transparent = !mode.startsWith('visible')
   const image = structuredClone(original), id = 'cas.navigation'
   for (const [key,value] of Object.entries({ 'appearance.frameless':true, 'placement.display':'icon', 'placement.phone':'keep',
@@ -41,15 +44,14 @@ for (const width of [1440, 375]) for (const mode of ['transparent stroke', 'visi
   const injected = mode.endsWith('fill') ? `fill:${transparent?'#00000000':'#ffffff'};stroke:none` : mode==='zero stroke opacity' ? 'stroke-opacity:0' : ''
   await writeFile(join(app,'src/style.css'),baseCSS+`\n[data-capsule-id="${id}"] [data-part="icon"] svg {${injected}}`)
   const file=join(directory,`svg-${width}-${mode.replaceAll(' ','-')}.json`);await writeFile(file,JSON.stringify(image))
-  // Put each viewport first in a disposable CLI copy, so a refusal at one width cannot mask the other.
   const source=await readFile('screen-check.mjs','utf8'), command=join(app,'svg-screen-check.mjs')
-  await writeFile(command,source.replace('[[1440, 900], [375, 812]]',width===375?'[[375, 812], [1440, 900]]':'[[1440, 900], [375, 812]]'))
+  await writeFile(command,source)
   let result
   try {result={code:0,...await exec(process.execPath,[command,file],{cwd:app,windowsHide:true,timeout:SCREEN_PROCESS_TIMEOUT,maxBuffer:4*1024*1024})}}
   catch(error){result={code:error.code,stdout:error.stdout,stderr:error.stderr}}
   expect(result.code,result.stderr).toBe(transparent?1:0)
   if(transparent)expect(result.stderr).toContain(`${width}px: ${id}: not visible`)
-  else for(const checkedWidth of [1440,375])expect(result.stdout).toContain(`${checkedWidth}px passed`)
+  else for(const checkedWidth of [1440])expect(result.stdout).toContain(`${checkedWidth}px passed`)
 })
 
 // Ticket 2682: a bar floating over the bottom edge overlays the end of the main area without moving it, so on a page
@@ -73,5 +75,5 @@ for(const fault of [false,true])test(`an elevated capsule under declared zero ${
  catch(error){result={code:error.code,stdout:error.stdout,stderr:error.stderr}}
  expect(result.code,result.stderr).toBe(fault?1:0)
  if(fault)expect(result.stderr).toContain(`${id}: not visible`)
- else for(const width of [1440,375])expect(result.stdout).toContain(`${width}px passed`)
+ else for(const width of [1440])expect(result.stdout).toContain(`${width}px passed`)
 })

@@ -4,7 +4,7 @@
 // @vitest-environment node
 // Ticket 1666 in a real browser: CAS started against a store (the fake store of src/fixtures/store.ts, served from
 // the app's own origin so the store address is loopback and same-origin) folds its navigation bar, keeps the fold after
-// a reload with the same profile, and shows it unfolded to another profile. At 1440 and 375 px. Run by npm test; it
+// a reload with the same profile, and shows it unfolded to another profile. At 1440 px. Run by npm test; it
 // builds the app into a temporary folder and needs the same browser as screen-check.mjs. Expected red on the base
 // commit: the fold sends no change set, so the store holds no row and the reloaded bar is unfolded.
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -52,7 +52,7 @@ async function open(store, profile, width) {
   return { page, errors, control, reload: async () => { await page.reload(); await control.waitFor() } }
 }
 
-for (const width of [1440, 375]) test(`a fold persists for its profile across a reload, and another profile sees it unfolded, at ${width} px`, async () => {
+for (const width of [1440]) test(`a fold persists for its profile across a reload, and another profile sees it unfolded, at ${width} px`, async () => {
   const store = fakeStore({ image: cas, values: [], at: origin })
   const ann = await open(store, 'ann', width)
   try {

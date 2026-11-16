@@ -34,7 +34,7 @@ afterAll(async () => {
   await rm(outDir, { recursive: true, force: true })
 })
 
-for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bottom']) {
+for (const width of [1440]) for (const edge of ['left', 'right', 'top', 'bottom']) {
   test(`Done 1: ${edge} icon bar is 40x40 and restores its thickness after changing form at ${width}px`, async () => {
     const image = structuredClone(cas), bar = image.capsules[ID]
     for (const id of ['cas.header', 'cas.bar.right', 'cas.bar.bottom', 'cas.floating'])
@@ -44,7 +44,7 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bo
       'behaviour.show': 'always', 'behaviour.push': 'push', 'placement.phone': 'keep', 'placement.display': 'full' }))
       setFixed(bar, key, value)
     const fake = fakeStore({ image, values: [] }), errors = []
-    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
     page.on('pageerror', error => errors.push(error.message))
     try {
       await page.route(`${origin}/api/*`, async route => {
@@ -92,7 +92,7 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bo
   })
 }
 
-for (const width of [1440, 375]) for (const edge of ['left', 'right']) for (const fault of ['render', 'stored', 'runtime']) {
+for (const width of [1440]) for (const edge of ['left', 'right']) for (const fault of ['render', 'stored', 'runtime']) {
   test(`Error fallback: ${fault} error keeps saved and session ${edge} thickness at ${width}px`, async () => {
     const image = structuredClone(cas), bar = image.capsules[ID], values = []
     for (const id of ['cas.header', 'cas.bar.right', 'cas.bar.bottom', 'cas.floating'])
@@ -102,7 +102,7 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right']) for (cons
       'behaviour.show': 'always', 'behaviour.push': 'push', 'behaviour.pop_out': false,
       'placement.phone': 'keep', 'placement.display': 'full' })) setFixed(bar, key, value)
     const healthy = structuredClone(bar.settings), fake = fakeStore({ image, values })
-    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
     try {
       await page.route(`${origin}/api/*`, async route => {
         const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),

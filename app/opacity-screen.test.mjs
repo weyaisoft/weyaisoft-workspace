@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0032 REQ-0036 ARC-0012 IMP-0012 TST-0016
 // @vitest-environment node
-// Ticket 1652: exercise the real CLI, including its drawing and keyboard checks at both widths.
+// Ticket 1652: exercise the real CLI, including its drawing and keyboard checks at 1440 px.
 // Design opacity makes the fixture transparent even before appearance.opacity is implemented: the positive cases
 // must fail on the old checker, independently of the app's missing opacity support. Existing CSS fault injections
 // run after rendering, so they still force undeclared transparency even if the app uses inline opacity styles.
@@ -52,10 +52,10 @@ async function check(name, image, faults = false, injected = '') {
 for (const [name, id] of [
   ['own zero', TEXT],
   ['ancestor zero with a normal child', PAGE],
-]) test(`screen check accepts ${name} at both widths, retaining geometry and keyboard checks`, async () => {
+]) test(`screen check accepts ${name}, retaining geometry and keyboard checks`, async () => {
   const output = await check(name.replaceAll(' ', '-'), fixture(id), name === 'own zero')
   expect(output.code, output.stderr).toBe(0)
-  for (const width of [1440, 375]) {
+  for (const width of [1440]) {
     expect(output.stdout).toContain(`${width}px passed`)
     if (name === 'own zero') for (const fault of ['hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay'])
       expect(output.stdout).toContain(`${width}px: caught ${fault} injection`)

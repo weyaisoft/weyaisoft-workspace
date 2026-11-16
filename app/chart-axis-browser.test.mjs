@@ -58,4 +58,4 @@ test('a line chart\'s last x label ends at the plot\'s edge, and a percent serie
   const percent = await axes(image)
   expect(percent.y.length).toBeGreaterThan(1)
   for (const label of percent.y) expect(label).toMatch(/^[\d.,]+[km]?%$/)
-}, 60000)
+})

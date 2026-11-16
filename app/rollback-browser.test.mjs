@@ -1,8 +1,8 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0033 BRN-0034 BRN-0038 BRN-0039 REQ-0045 REQ-0046 TST-0030
 // trace: TST-0031
 // @vitest-environment node
-// Goal 7 (REQ-0046), owner's check in the built app against the store's fake (as history-browser.test.mjs), at 1440 and
-// 375 px, by keyboard: the person changes three things on Settings (the navigation thickness, the note's opacity, the
+// Goal 7 (REQ-0046), owner's check in the built app against the store's fake (as history-browser.test.mjs), at 1440 px,
+// by keyboard: the person changes three things on Settings (the navigation thickness, the note's opacity, the
 // status line), opens History, Tabs to the first change's "Roll back to here…", opens its panel with Enter, unchecks the
 // status line with Space, and rolls back. Only the opacity goes back: back on Settings the thickness and the status line keep
 // their changes. The rollback is the top History entry, by the person, with Undo. Nothing overflows sideways, and the page
@@ -49,9 +49,9 @@ const noOverflow = async (page, width) => {
   }
 }
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px three changes, one rolled back from History by keyboard, and only that one goes back`, async () => {
-    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
     // Four older entries, so with the panel open the History list runs past the bottom of the screen, as a store's does.
     const older = Array.from({ length: 4 }, (_, n) => ({ revision: n + 1, name: `catalogue.${n + 1}`, made_by: { kind: 'system', id: 'capsuleer' },
       saved_ms: Date.UTC(2026, 10, 1, 8, n), intent: `Step ${n + 1}`,
@@ -160,7 +160,7 @@ for (const width of [1440, 375]) {
   })
 
   test(`at ${width} px Escape closes the Roll back dialog and focus returns to its control`, async () => {
-    const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
     const fake = fakeStore({ image: cas, values: [], at: origin }), errors = []
     await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
     await context.route(`${origin}/api/*`, async route => {

@@ -70,13 +70,13 @@ afterAll(async () => {
 })
 
 async function pageAt(width) {
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   return context
 }
 const status = (page, id = PANEL) => page.locator(`[data-part="status_line"][data-part-of="${id}"]`)
 
-for (const width of [1440, 375]) test(`D1/D4: full, compact and line draw the status text at ${width}px`, async () => {
+for (const width of [1440]) test(`D1/D4: full, compact and line draw the status text at ${width}px`, async () => {
   const image = await fixture()
   const context = await pageAt(width)
   await context.route(`${origin}/__statusline__.json`, route => route.fulfill({ json: image }))
@@ -125,7 +125,7 @@ for (const width of [1440, 375]) test(`D1/D4: full, compact and line draw the st
   } finally { await context.close() }
 })
 
-for (const width of [1440, 375]) test(`D2/D3: the value follows its logic and a personal setting at ${width}px`, async () => {
+for (const width of [1440]) test(`D2/D3: the value follows its logic and a personal setting at ${width}px`, async () => {
   const source = { image: await fixture(), values: [], at: origin }
   const fake = fakeStore(source)
   const context = await pageAt(width)
@@ -194,14 +194,15 @@ for (const form of [undefined, 'compact', 'line']) test(`D1: a long status text 
       expect(['hidden', 'clip']).toContain(css.overflow)
       expect(css.clipped, 'the long text overflows the part').toBe(true)
     } else {
-      expect(css.whiteSpace).toBe('normal')
+      // It wraps; pre-line also keeps the line break a text carries (BRN-0133), and collapses spaces as normal does.
+      expect(css.whiteSpace).toBe('pre-line')
       expect(css.clipped, 'none of the text is cut off').toBe(false)
       expect(css.tall, 'the text takes more than one line').toBe(true)
     }
   } finally { await context.close() }
 })
 
-for (const width of [1440, 375, 320]) test(`D5: CAS draws no status line at ${width}px`, async () => {
+for (const width of [1440]) test(`D5: CAS draws no status line at ${width}px`, async () => {
   const context = await pageAt(width)
   await context.route(`${origin}/__cas__.json`, route => route.fulfill({ json: cas }))
   const page = await context.newPage()

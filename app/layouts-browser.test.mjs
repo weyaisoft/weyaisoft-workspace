@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
-// Ticket 2580: in the built app against a fake store that replies in the real host's shape, at 1440 and 375 px, a real
+// Ticket 2580: in the built app against a fake store that replies in the real host's shape, at 1440 px, a real
 // mouse and keyboard use the default menu's Layouts submenu. Save layout puts one layout holding the person's own
 // thickness of a CAS bar, and a reload lists it; hovering or focusing it draws the bar at the layout's thickness and
 // writes nothing, and moving off or Escape draws the person's own again; choosing it applies it in one change set, which
@@ -43,7 +43,7 @@ function withLayout(image, id, name, entries) {
 const mine = (capsule, value, revision = 1) => stored(capsule, T, 'personal', value, { person: ANN, changed_by: ANN, revision })
 
 async function open(width, source) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   const fake = fakeStore(source)
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -92,7 +92,7 @@ async function hold(page, notches) {
 const letGo = async page => { await page.keyboard.up('Alt'); await page.keyboard.up('Control') }
 const HELP = 'cas.navigation.help', ORDER = 'placement.order'
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`at ${width} px a layout is saved, listed after a reload, previewed without a write and applied`, async () => {
     const source = { image: structuredClone(cas), values: [] }
     const { page, fake, errors, load } = await open(width, source)

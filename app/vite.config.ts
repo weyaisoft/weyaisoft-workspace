@@ -12,7 +12,8 @@ const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
   'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
   'src/reset-all.test.tsx', 'src/drag-move.test.tsx', 'src/keep-focus.test.tsx', 'src/make-default.test.tsx',
-  'src/bar-size.test.tsx', 'src/command-line.test.tsx', 'src/shown.test.tsx', 'src/live-history.test.tsx']
+  'src/bar-size.test.tsx', 'src/command-line.test.tsx', 'src/shown.test.tsx', 'src/live-history.test.tsx',
+  'src/file-effects.test.tsx']
 // Leave room for the shared 10 s async assertions and real waits, even when the machine is loaded.
 const unitTestTimeout = 60000
 // The store's Convex functions (convex/) run in Convex's edge runtime; their tests use convex-test.

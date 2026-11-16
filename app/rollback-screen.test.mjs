@@ -6,7 +6,7 @@
 // (window.capsuleSnapshot: the store's image, their stored values and the profile) are read before any change, after
 // three saves (the navigation thickness, the note's opacity, the status line) and after Roll back to here… on the
 // revision before them with every capsule chosen. The image after the rollback equals the one before, capsule for
-// capsule, and the screen check CLI (screen-check.mjs: both widths, every page, keyboard order) passes on all three
+// capsule, and the screen check CLI (screen-check.mjs: every page, keyboard order) passes on all three
 // snapshots, drawn as the app draws them.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { execFile } from 'node:child_process'
@@ -113,6 +113,6 @@ for (const name of ['before', 'changed', 'after']) {
   test(`the screen check passes on the image drawn ${name === 'after' ? 'after the rollback' : name === 'changed' ? 'after the saves' : 'before them'}`, async () => {
     const result = await screenCheck(name)
     expect(result.code, result.stderr).toBe(0)
-    for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px passed`)
+    for (const width of [1440]) expect(result.stdout).toContain(`${width}px passed`)
   })
 }

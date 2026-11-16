@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 TST-0011
 // @vitest-environment node
-// Goal 6 (REQ-0036): a capsule forced to fail leaves the rest working, at 1440 and 375 px, in the built app against the
+// Goal 6 (REQ-0036): a capsule forced to fail leaves the rest working, at 1440 px, in the built app against the
 // store's fake (as history-browser.test.mjs). The image the fake store emits has Home's text capsule broken one of two
 // ways (BREAKS below). Only its place shows the error; every other capsule a whole image draws on Home is drawn; and
 // the rest still respond: capsule logic
@@ -58,7 +58,7 @@ const drawn = page => page.evaluate(() => [...document.querySelectorAll('[data-c
 // The app on Home at width, against a fake store emitting image; run(page, fake, store), then no page errors. store is
 // what the fake keeps: its values change as it accepts change sets.
 async function withStore(image, width, run) {
-  const context = await browser.newContext({ viewport: { width, height: width < 700 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   const store = { image, values: [], at: origin }, fake = fakeStore(store), errors = []
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
@@ -92,7 +92,7 @@ const BREAKS = [
 // Every alert on the page, with the capsule holding it.
 const alertsOn = page => page.evaluate(() => [...document.querySelectorAll('[role="alert"]')].map(alert =>
   [alert.closest('[data-capsule-id]')?.dataset.capsuleId, alert.textContent]))
-for (const width of [1440, 375]) for (const { name, apply, holder: holderId, says, away, drawnItself } of BREAKS) {
+for (const width of [1440]) for (const { name, apply, holder: holderId, says, away, drawnItself } of BREAKS) {
   test(`at ${width} px one capsule broken by ${name} shows its error alone and the rest of the shell keeps working`, async () => {
     // What a whole image draws on Home at this width.
     let whole

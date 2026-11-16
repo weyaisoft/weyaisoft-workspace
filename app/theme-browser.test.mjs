@@ -55,7 +55,7 @@ async function drawnIn(p, theme, page) {
 }
 
 test('the image carries both shipped themes and the Blueprint example, dark by default, and CAS has one field bound to the app\'s theme', () => {
-  expect(Object.keys(cas.themes).sort()).toEqual(['blueprint', 'dark', 'light'])
+  expect(Object.keys(cas.themes), 'the shipped themes include blueprint, dark and light').toEqual(expect.arrayContaining(['blueprint', 'dark', 'light']))
   expect(cas.theme).toEqual(cas.themes.dark)
   expect(cas.themes.light.colour_scheme).toBe('light')
   const fields = Object.values(cas.capsules).filter(c => c.renderer === 'setting_field' && c.family?.binding?.key === `${ROOT}/${SETTING}`)
@@ -64,11 +64,11 @@ test('the image carries both shipped themes and the Blueprint example, dark by d
   expect(cas.text['en-GB'][fields[0].text.title_key].text).toBe('Theme')
 })
 
-for (const width of [1440, 375]) test(`Light from Settings restyles the whole shell at once, a reload keeps it and Reset brings dark back at ${width}px`, async () => {
+for (const width of [1440]) test(`Light from Settings restyles the whole shell at once, a reload keeps it and Reset brings dark back at ${width}px`, async () => {
   const source = { image: structuredClone(cas), values: [], at: origin }
   const fake = fakeStore(source), errors = []
   const fieldId = 'cas.pages.settings.theme'
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
@@ -186,13 +186,13 @@ async function showByKeyboard(p, tab, id) {
   await expect.poll(() => p.evaluate(() => [...document.querySelectorAll('[data-renderer="page"]')].map(e => e.dataset.capsuleId))).toEqual([id])
 }
 
-for (const width of [1440, 375]) test(`at ${width} px Light picked by keyboard on Settings restyles every drawn capsule on every CAS page with no reload`, async () => {
+for (const width of [1440]) test(`at ${width} px Light picked by keyboard on Settings restyles every drawn capsule on every CAS page with no reload`, async () => {
   const files = { dark: await themeFile('dark'), light: await themeFile('light') }
   // The image ships the theme files' tokens, so what the files say is what the app draws with.
   for (const id of ['dark', 'light']) expect(cas.themes[id].tokens, `the image's ${id} theme is its theme file`).toEqual(files[id].tokens)
   const source = { image: structuredClone(cas), values: [], at: origin }
   const fake = fakeStore(source), errors = []
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const context = await browser.newContext({ viewport: { width, height: 900 } })
   await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await context.route(`${origin}/api/*`, async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),

@@ -329,6 +329,9 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [text-note.json](examples/valid/text-note.json) | A text capsule on a page |
 | [dock-wrong-host.json](examples/invalid/dock-wrong-host.json) | A dock's only host is tabs |
 | [text-as-host.json](examples/invalid/text-as-host.json) | A text capsule has no host to hold children |
+| [codes-layout-on-a-text.json](examples/invalid/codes-layout-on-a-text.json) | A text capsule declares a layout: only a layout capsule does |
+| [codes-text-unknown-prop.json](examples/invalid/codes-text-unknown-prop.json) | A text capsule's content names a prop the text type doesn't have |
+| [content-placeholder.json](examples/invalid/content-placeholder.json) | A text key names a {placeholder} in en-GB that is not an input port |
 | [page-order.json](examples/valid/page-order.json) | A page ordered after the panel beside it by its placement.order, which a page takes from core 20 (#688) |
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
 | [page-placement-locked.json](examples/invalid/page-placement-locked.json) | The rest of placement stays locked for a page: it can't move itself with placement.target |

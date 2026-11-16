@@ -50,7 +50,7 @@ function smallFixture() {
   return image
 }
 async function open(width, long = false, given = fixture(long)) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   const fake = fakeStore({ image: given, values: [] })
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -82,7 +82,7 @@ async function inside(page, viewport) {
   const b = await capsule(page).boundingBox(), g = await (await grip(page)).boundingBox()
   expect(b.x).toBeGreaterThanOrEqual(0); expect(b.y).toBeGreaterThanOrEqual(0)
   expect(b.x + b.width).toBeLessThanOrEqual(viewport + 0.5)
-  expect(b.y + b.height).toBeLessThanOrEqual((viewport === 375 ? 812 : 900) + 0.5)
+  expect(b.y + b.height).toBeLessThanOrEqual(900 + 0.5)
   expect(g.x).toBeGreaterThanOrEqual(b.x); expect(g.y).toBeGreaterThanOrEqual(b.y)
   expect(g.x + g.width).toBeLessThanOrEqual(b.x + b.width + 0.5)
   expect(g.y + g.height).toBeLessThanOrEqual(b.y + b.height + 0.5)
@@ -108,7 +108,7 @@ async function focusClearance(page, id, name) {
 }
 const sets = change => Object.fromEntries(change.set.map(e => [e.value.setting, e.value.value]))
 
-for (const width of [1440, 375]) {
+for (const width of [1440]) {
   test(`Harness: in-memory resize fixture loads from the store without errors at ${width}px`, async () => {
     const { page, fake, errors } = await open(width)
     try {

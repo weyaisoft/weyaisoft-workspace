@@ -214,7 +214,7 @@ the floating note's `appearance.opacity`, the app's `layout.locked` and the app'
 `pages.settings.note-opacity.json`, `pages.settings.layout-lock.json` and `pages.settings.theme.json`). The app and the
 floating note set `appearance.show_status_line` and `appearance.opacity` to their catalogue defaults as their own values,
 so the compiled image carries their store layers and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
-refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
+refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 px.
 
 The capsule's Settings action opens these same compiled fields in a dialog, ordered by `placement.order`, then id.
 Fields on inactive pages remain reachable; hidden fields, hidden ancestors and fields outside the drawn app are excluded.
@@ -296,7 +296,7 @@ shows its reason on the capsule; reloads and live updates draw the saved size. B
 the capsule's focus ring.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
-and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.
+and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at 1440 px.
 `runtime-edges.test.mjs` checks session disposal, byte views and successful Responses, window blur, and network,
 ABI and machine-start failures.
 
@@ -326,7 +326,7 @@ The drawn app root gets `color-scheme` from the theme's colour scheme and one cu
 corners (`radius`), type (`body_font`, `title_size`) and floating bars' shadow (`panel_shadow`). A theme without one
 of these tokens, at its kind, is an error in place of the app, never a fallback. A test computes contrast from each
 shipped theme's tokens: body and secondary text, the accent and error text all meet WCAG AA (4.5:1) on the surfaces
-they're drawn on. `theme-browser.test.mjs` picks Light from the app's Settings at 1440 and 375 px, checks the frame, a
+they're drawn on. `theme-browser.test.mjs` picks Light from the app's Settings at 1440 px, checks the frame, a
 page, a bar and the floating note change at once with no navigation, that a reload keeps Light and that the Settings
 page's Reset brings dark back.
 
@@ -493,8 +493,7 @@ temporary folder and drives the headless browser the screen check uses, at 1440 
 taken off, a hover bar ordered second and closed to nothing, a rail or a strip opens when the pointer enters its
 trigger. The trigger is where the bar opens. The bar closes when the pointer leaves the app, which runs in a frame
 inside a larger page so the pointer can really leave it. The browser tests also drag each edge's grip and check
-its measured thickness and min/max clamps, check all four phone rules and widening at 375 px without horizontal
-overflow, check that CAS's navigation, moved to the bottom at 375 px, fits its tabs in one row, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
+its measured thickness and min/max clamps, and compare push and float geometry. The browser fixtures alter copies of the CAS image for these checks.
 Hover feel under a physical mouse and slide animation still need a person's check.
 
 The screen check expects bars as they are first drawn. A bar shown always is open. A slide or hover bar closed to a
@@ -502,7 +501,7 @@ rail is expected with its children in compact form, a strip with nothing inside,
 expected absent, with everything in it. Below 700 px a bar that `placement.phone` hides is expected absent too.
 A capsule the frame draws in full is expected in its `placement.display` form, and with its children only when that
 form draws a body (full, plain, toolbar). Every other check is unchanged. CAS's `cas.bar.right` (hover, closed to nothing, hidden on phones) is absent at
-both widths.
+1440 px.
 
 ## Words
 <!-- trace: BRN-0124 -->
@@ -576,11 +575,10 @@ node packages/cas/emit.mjs
 The emit helper prints and runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output
 app/cas-image.json` followed by every JSON file in `packages/cas/frame/`, sorted by filename.
 The image includes the compiler's installed example world as well as CAS; the renderer selects `cas.app`.
-After `npm run build`, run `node screen-check.mjs cas-image.json` from `app/` to check CAS at both widths and run the responsiveness gate.
+After `npm run build`, run `node screen-check.mjs cas-image.json` from `app/` to check CAS at 1440 px and run the responsiveness gate.
 The screen-check script's no-argument demo remains the climate fixture.
 
-Headless Chromium captures of the committed CAS image's default view, drawn in its dark theme, are [1440 by 900](screenshots/cas-frame-1440x900.png)
-and [375 by 812](screenshots/cas-frame-375x812.png). To refresh them, run
+The headless Chromium capture of the committed CAS image's default view, drawn in its dark theme, is [1440 by 900](screenshots/cas-frame-1440x900.png). To refresh it, run
 `CAPSULEER_CAPTURE=1 npm test -- --bail 1 frame-browser.test.mjs -t 'capture the committed CAS image'` on Linux;
 on PowerShell set `$env:CAPSULEER_CAPTURE='1'` before the same npm command.
 
@@ -654,7 +652,7 @@ of any bar whose document sets the bar renderer's `about` input (CAS's header, `
 title alone when the table lacks that word.
 About is the `cas.about` capsule (`capsuleer-schemas/platform/about*.json`, in every world), a dialog capsule (see Dialogs below) about the app
 drawn: its title, description, core and setting catalogue versions, the first 12 characters of its schema digest and
-its capsule count, every word from its capsules' text keys. `about-browser.test.mjs` checks it at 1440, 375 and 320 px.
+its capsule count, every word from its capsules' text keys. `about-browser.test.mjs` checks it at 1440 px.
 
 ### Help
 <!-- trace: REQ-0034 IMP-0020 BRN-0124 -->
@@ -665,7 +663,7 @@ from `keymaps.default`. A second global F1 binding in CAS would be active alongs
 nothing, so CAS adds none. Help is the `cas.help` capsule (`capsuleer-schemas/platform/help*.json`, in every world), a dialog capsule about
 that capsule: its title, its help text (or its `text.intent`, labelled Intent, when it has no `help_key`) and a table
 of the actions in its capabilities with how many of its settings each can change. A title or help text the table lacks
-shows that capsule's missing line, never the key. `help-browser.test.mjs` checks it at 1440, 375 and 320 px. Run it
+shows that capsule's missing line, never the key. `help-browser.test.mjs` checks it at 1440 px. Run it
 with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 
 ### Dialogs
@@ -761,11 +759,11 @@ store as above; `none` keeps it for the session only and sends nothing. `device`
 localStorage, by app, profile (or `default` without a store) and capsule, and sends nothing to the store. If storage is
 unavailable, including private mode or quota failures, folding still works for the session.
 `src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
-at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
+at 1440 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
 Live revision updates refresh the profile's stored folds. When a capsule's last pending save settles, the app reads
 the store again; the returned person state replaces its optimistic fold override, without comparing revisions.
 
-`src/forms-browser.test.mjs` checks folding at 1440 and 375 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
+`src/forms-browser.test.mjs` checks folding at 1440 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
 `screenshots/cas-fold-1440x900.png`, a folded CAS capsule.
 
 ### Right-click menus
@@ -842,8 +840,8 @@ leaves both where they were, with the reason on the chosen capsule; without a st
 With no partner, Swap with isn't shown. `src/swap.test.tsx` and `swap-browser.test.mjs` check it. Every other action, and every setting or part item, needs the store or
 a setting editor: it's disabled, says `action.unavailable` from the text table, and does nothing. The menu capsule's
 Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `design.parts`. `src/menu.test.tsx` and
-`menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and
-`place-in-browser.test.mjs` (at 1440 and 375 px) check Place-in.
+`menu-browser.test.mjs` (CAS's navigation bar at 1440 px) check it; `src/place-in.test.tsx` and
+`place-in-browser.test.mjs` (at 1440 px) check Place-in.
 
 <!-- trace: REQ-0030 ARC-0015 IMP-0017 TST-0014 -->
 A docked capsule has the same move grip when Place-in offers at least one host destination (ticket 2123).
@@ -853,7 +851,7 @@ the same personal placement as Place-in, keeps focus with the capsule and surviv
 on its current host does nothing. Escape, pointer cancellation, lost capture or window blur cancel without
 saving; a live redraw keeps the drag. A refused or failed save leaves the capsule where it was with the reason on it.
 Without a store the move lasts for the session. This gesture does not drop into Home or Float, reorder, or swap.
-`src/drag-move.test.tsx` and `drag-move-browser.test.mjs` (at 1440 and 375 px) check it.
+`src/drag-move.test.tsx` and `drag-move-browser.test.mjs` (at 1440 px) check it.
 
 ## Rebuild the climate demo
 
@@ -874,8 +872,8 @@ Do not hand-edit the generated image.
 
 Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
 or pass image JSON paths as arguments. The script builds
-and serves the app locally, then uses separate hidden headless browser pages concurrently at 1440 and 375 px. It checks the selected app's
-placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow.
+and serves the app locally, then uses separate hidden headless browser pages concurrently at 1440 px. It checks the selected app's
+placed subtree, capsule tags, box geometry, console errors and horizontal overflow.
 If a declared higher layer covers a capsule's centre, the check requires an exposed corner: it samples both 1 px
 inside the box and inside each corner's border radius. Fully covered capsules and undeclared overlays still fail.
 Add `--faults`
@@ -889,7 +887,7 @@ host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
 
 Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
-at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
+at 1440 px. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
 screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.
 
 On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
@@ -897,7 +895,7 @@ On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.
 with at least 50 injected updates observed per fixture capsule. The built harness HTML SHA-256 was
 `090e93dc57e6d30be64ffda7848d310871abe35100ae5374eaa0a9ce47ceeaf7`.
 
-For keyboard checks, press Tab and Shift+Tab, check the focus outline at both widths, and read
+For keyboard checks, press Tab and Shift+Tab, check the focus outline at 1440 px, and read
 `window.capsuleInput()` after Escape, Ctrl+Shift+D and Ctrl+Alt + wheel (released). jsdom has no layout or
 PointerEvent, so the unit tests cover focus order, triggers and records with synthetic events.
 
@@ -975,7 +973,7 @@ screen harnesses have time on a loaded machine; the guard rejects shorter per-te
 longest former browser test allowance. `browser-test-setup.mjs` gives Playwright actions and navigations 120 s in
 implicit contexts, explicit contexts and popups; screen-check subprocesses inherit it through Node's preload option.
 Shorter default setters fail immediately, and the scheduling guard rejects shorter machine-only per-call overrides.
-Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds and both widths.
+Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds.
 The setting-field edit check starts each window in its own context, brings it forward and waits for its first render
 before opening the next. Startup failures save console and request timings before querying the renderer; DOM and
 visibility diagnostics each have a separate 2 s collection limit so a stalled page cannot prevent the log being saved.

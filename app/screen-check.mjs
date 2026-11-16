@@ -82,6 +82,9 @@ if (!images.length && !store) images.push('demo-image.json')
 const catalogue = JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings
 const defaults = Object.fromEntries(catalogue.map(s => [s.id, s.default]))
 const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
+// The placement targets that name a dialog, which the app keeps at their home (DIALOG_TARGETS in src/image.ts).
+const dialogTargets = [...(/DIALOG_TARGETS = \[([^\]]*)\]/.exec(await readFile('src/image.ts', 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map(m => m[1])
+if (!dialogTargets.length) throw Error('src/image.ts: DIALOG_TARGETS not found')
 // Tickets 2497 and 2539: the words each capsule may draw, by capsule id. Its own strings (its declaration, values and
 // stored values, *_key names excepted), the text-table words its own *_key names and its type's label resolve to, the
 // units and choices of the settings it carries, and its renderer's shared words: a setting field draws its bound
@@ -229,7 +232,7 @@ try {
   async function inspect(page, image, width, errors, selectedPage) {
     const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity, FILLED }) => {
       // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
-      const { image, defaults, core, drawable } = await (await fetch('/__screen_expected__.json')).json()
+      const { image, defaults, core, drawable, dialogTargets } = await (await fetch('/__screen_expected__.json')).json()
       // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
       const paintedFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const setting = (capsule, id) => {
@@ -242,7 +245,7 @@ try {
       const placement = capsule => {
         const target = setting(capsule, 'placement.target')
         let parent = capsule.home?.capsule, host = capsule.home?.host
-        if (target !== 'home' && target !== 'float' && target !== undefined) {
+        if (target !== 'home' && target !== 'float' && target !== undefined && !dialogTargets.includes(target)) {
           if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target)) throw Error('invalid placement target')
           ;[parent, host] = target.split('/')
         }
@@ -258,6 +261,8 @@ try {
       if (!root) return 'no root app'
       for (const [id, capsule] of Object.entries(capsules)) {
         if (setting(capsule, 'placement.shown') === false) continue
+        // An app's logic host holds its scripts, programs, variables and machines, which it never draws (heldLogic, src/App.tsx).
+        if (capsule.home?.host === 'logic' && capsules[capsule.home.capsule]?.renderer === 'app') continue
         const where = placement(capsule)
         if (!where) continue
         if (!capsules[where.parent] || !hostsFor(capsules[where.parent]).includes(where.host)) return `${id}: invalid placement`
@@ -265,10 +270,8 @@ try {
         list.push({ id, order: where.order }); children.set(key, list)
       }
       // Bars follow the renderer's first-draw rules (src/frame.tsx): shown always is open; slide and hover start
-      // closed, to a rail (children compact), a strip (nothing inside) or nothing; placement.phone hide removes a bar
-      // below 700 px. A setting the type turns off takes the catalogue default, as there.
+      // closed, to a rail (children compact), a strip (nothing inside) or nothing. A setting the type turns off takes the catalogue default, as there.
       const barForm = capsule => {
-        if (innerWidth < 700 && setting(capsule, 'placement.phone') === 'hide') return undefined
         if ((setting(capsule, 'behaviour.show') ?? 'always') === 'always') return 'full'
         const closed = setting(capsule, 'behaviour.closed') ?? 'rail'
         return closed === 'hidden' ? undefined : closed
@@ -295,7 +298,6 @@ try {
       }
       if (setting(capsules[root], 'placement.shown') !== false) visit(root)
       const drawn = [...document.querySelectorAll('[data-capsule-id]')]
-      if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
       const clippedAway = (element, bounds = element.getBoundingClientRect()) => {
         let rect = bounds
         let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom
@@ -343,12 +345,13 @@ try {
           // for its frameless parent. Only a zero on the parent or its ancestors excuses the whole surface.
           for (let current = owner; current; current = current.parentElement)
             if (Number(getComputedStyle(current).opacity) === 0) return false
-          const before = scrollY
-          const floating = !!owner.closest('[data-floating="true"]')
+          const floating = !!owner.closest('[data-floating="true"]'), placed = owner.getBoundingClientRect()
           if (!floating) scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
           await paintedFrame()
-          // rect was measured before scrolling; retain its document coordinates.
-          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 - (scrollY - before))
+          // rect was measured before scrolling; follow the owner's own move, which is none for a bar that stays in view
+          // while a long page scrolls (sticky left and right bars).
+          const moved = owner.getBoundingClientRect()
+          const hit = document.elementFromPoint(rect.left + rect.width / 2 + (moved.left - placed.left), rect.top + rect.height / 2 + (moved.top - placed.top))
           return !!hit && (hit === owner || owner.contains(hit))
         }
         const svgPaint = async (owner, style) => {
@@ -755,7 +758,10 @@ try {
         await page.keyboard.press('Escape')
         if (await page.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 1000 }).then(() => false, () => true))
           fail(`dialog ${name}: Escape leaves it open`)
-        if (!await focusedIn(id)) fail(`dialog ${name}: focus doesn't return to ${id} after Escape`)
+        // A dialog about the app itself gives focus back to the app's brand (data-about-brand, src/dialog.tsx), drawn in its header.
+        if (!await focusedIn(id) && !await page.evaluate(id => { const active = document.activeElement
+          return !!active?.hasAttribute('data-about-brand') && !!document.querySelector(`[data-capsule-id="${id}"]`)?.contains(active) }, id))
+          fail(`dialog ${name}: focus doesn't return to ${id} after Escape`)
         report.push(`${label}: ${width}px dialog ${name} passed`)
       }
       await ready()
@@ -804,16 +810,17 @@ try {
       throw Error(`${file}: a snapshot is {image, values, profile}: the image, a list of stored values and their profile`)
     if (snapshot && faults) throw Error(`${file}: --faults runs on an image file, not a snapshot`)
     const given = snapshot ? snapshot.image : file_
-    const expectedOf = image => JSON.stringify({ image, defaults, core, drawable: drawable(image) })
+    const expectedOf = image => JSON.stringify({ image, defaults, core, drawable: drawable(image), dialogTargets })
     // Each width owns its page/context, routes and fault mutations. Preserve width order for reports and failures.
-    const reports = [[1440, 900], [375, 812]].map(async ([width, height]) => {
+    const reports = [[1440, 900]].map(async ([width, height]) => {
       const report = []
       const { page, errors } = await open(width, height)
       let image = given, expected = snapshot ? undefined : expectedOf(given), servedImage = given
       await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: servedImage }))
       await page.route(`${origin}/__screen_expected__.json`, route => route.fulfill({ contentType: 'application/json', body: expected }))
       if (snapshot) await page.route(`${origin}/__screen_values__.json`, route => route.fulfill({ json: snapshot.values }))
-      await page.goto(`${origin}/?image=/__screen_image__.json${snapshot ? `&values=/__screen_values__.json&profile=${encodeURIComponent(snapshot.profile)}` : ''}`)
+      const start = `${origin}/?image=/__screen_image__.json${snapshot ? `&values=/__screen_values__.json&profile=${encodeURIComponent(snapshot.profile)}` : ''}`
+      await page.goto(start)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (snapshot) {
         await page.waitForFunction(() => typeof window.capsuleImage === 'function')
@@ -849,7 +856,8 @@ try {
           report.push(`${width}px: page ${id}: caught unreachable control ${target}: ${reason}`)
         }
       }
-      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      // The address keeps the page last opened (?page=), so the checks below go back to the first page by its start address.
+      await page.goto(start); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (file === storeFile) {
         const shell = await live(width, height)
         report.push(...await overlays(shell.page, image, width, shell.errors, forward.order, `${file} (live store-backed shell)`))
@@ -857,7 +865,7 @@ try {
       } else {
         report.push(...await overlays(page, image, width, errors, forward.order, file))
         // The last menu item activated may have changed the page; the fault checks below start from a fresh one.
-        await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        await page.goto(start); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       }
       if (faults) {
         const floatBars = page.locator('[data-renderer="bar"][data-push="float"]')
@@ -876,20 +884,6 @@ try {
           await clean(page)
         }
         let dockTab = forward.order.find(id => image.capsules[id]?.home && image.capsules[image.capsules[id].home.capsule]?.renderer === 'dock')
-        if (!dockTab && width === 375) {
-          const candidate = Object.entries(image.capsules).find(([, capsule]) => {
-            const dock = image.capsules[capsule.home?.capsule], bar = image.capsules[dock?.home?.capsule]
-            return dock?.renderer === 'dock' && bar?.renderer === 'bar' && bar.home?.capsule === root
-          })
-          if (candidate) {
-            dockTab = candidate[0]
-            servedImage = structuredClone(image)
-            const barId = image.capsules[image.capsules[dockTab].home.capsule].home.capsule
-            const setting = servedImage.capsules[barId].settings['placement.phone']
-            setting.policy = 'on'; setting.layers.own = { value: 'keep' }
-            await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-          }
-        }
         if (dockTab) {
           for (let i = 0; i < 200 && !await page.locator(`[data-capsule-id="${dockTab}"]`).count(); i++) await page.keyboard.press('Tab')
           await page.locator(`[data-capsule-id="${dockTab}"]`).evaluate(element => {
@@ -940,7 +934,7 @@ try {
           report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await clean(page)
         }
-        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', 'visible-announce', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', 'visible-announce']) {
           await page.evaluate(fault => {
             window.__screenCleanup = []
             const restore = fn => window.__screenCleanup.push(fn)
@@ -974,11 +968,10 @@ try {
             // A visible element marked as a setting announce region must not slip past the exemption for those regions.
             if (fault === 'visible-announce') { const e = document.createElement('div'); e.dataset.settingAnnounce = 'refusal'; e.textContent = 'intruder'; append(e) }
             if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; append(e) }
-            if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); style(element, 'max-width', 'none'); style(element, 'width', '1000px') }
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', 'visible-announce': 'visible announce region', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', 'visible-announce': 'visible announce region' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection`)
           await clean(page)

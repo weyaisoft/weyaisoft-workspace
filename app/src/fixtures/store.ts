@@ -644,8 +644,9 @@ export function fakeStore(store: FakeStore) {
   // Each setting_values call's decoded [capsule, person] arguments.
   const valueReads = () => calls.map(named).filter(call => call.name === 'setting_values' && call.args)
     .map(call => [argument(call.args!.capsule), argument(call.args!.person)])
-  // Ticket 1666: each apply_change_set call's parsed change set, and each person_state call's decoded arguments.
-  const changeSets = () => calls.map(named).filter(call => call.name === 'apply_change_set' && typeof call.args?.change_set === 'string')
+  // Ticket 1666: each change set the app sent, parsed, and each person_state call's decoded arguments. A change set goes in
+  // an apply_change_set call, or an apply_command call when a command names effects (goal 25c).
+  const changeSets = () => calls.map(named).filter(call => (call.name === 'apply_change_set' || call.name === 'apply_command') && typeof call.args?.change_set === 'string')
     .map(call => JSON.parse(call.args!.change_set as string) as Record<string, unknown>)
   const stateReads = () => calls.map(named).filter(call => call.name === 'person_state' && call.args)
     .map(call => [argument(call.args!.profile), argument(call.args!.capsule)])

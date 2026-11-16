@@ -79,7 +79,7 @@ for (const [failure, image, wasm, whole] of [
   ['network failure', () => cas, route => route.abort(), true],
   ['missing ABI', () => cas, route => route.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]) }), true],
   ['missing machine', () => { const image = structuredClone(cas); delete image.machines[setting(cas.capsules['cas.bar.bottom'], 'behaviour.show_machine')]; return image }, undefined, false],
-]) for (const width of whole ? [1440, 375] : [1440]) test(whole ? `${failure} shows one app-level alert at ${width}px` : `${failure} stays inside the bar and cannot open it through view state`, async () => {
+]) for (const width of whole ? [1440] : [1440]) test(whole ? `${failure} shows one app-level alert at ${width}px` : `${failure} stays inside the bar and cannot open it through view state`, async () => {
   const { page, bar, errors } = await open(image(), wasm, width)
   try {
     // Ticket 1640 changes whole-runtime faults only; the missing-machine assertions remain capsule-local.

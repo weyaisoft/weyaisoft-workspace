@@ -154,7 +154,8 @@ macro_rules! distant {
                 "event" if $case.starts_with("emit") => ["nearestnames.eventz", "alerts.alert", "lifetimes.finished"],
                 "event" => ["gesture.resize", "nearestnames.eventz", "alerts.alert"],
                 "effect" if $case == "secret_effect" => ["relayuse.post_a", "relayuse.post_b", "vault.post_status"],
-                "effect" => ["nearestnames.effectz", "nearestnames.effectaa", "nearestnames.effectab"],
+                // Core 22's list_folder joined the effect names, and ranks between the two catalogue effects.
+                "effect" => ["nearestnames.effectz", "list_folder", "nearestnames.effectaa"],
                 "type" => ["nearestnames.typez", "acme.heatmap", "app"],
                 kind => panic!("unexpected name kind {kind}"),
             };

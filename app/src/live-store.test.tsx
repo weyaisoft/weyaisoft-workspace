@@ -225,8 +225,9 @@ test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299
   const connection = live.connections[0]
   expect(new URL(connection.uri).origin).toBe(address)
   expect(connection.queries).toEqual(['store:read_world_revision'])
-  // client_world: the world the app checks change sets against before sending them (goal 26b).
-  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state', 'lasting', 'client_world'].includes(p!))).toBe(true)
+  // client_world: the world the app checks change sets against before sending them (goal 26b). effect_requests: the
+  // profile's requests awaiting approval (goal 25c).
+  expect(fake.procedures().filter(p => !['app_image', 'setting_values', 'person_state', 'lasting', 'client_world', 'effect_requests'].includes(p!)), 'procedures beyond the load\'s').toEqual([])
   expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
   expect(fake.stateReads()).toEqual([[PROFILE, undefined]])
 })

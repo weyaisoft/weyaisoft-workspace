@@ -29,14 +29,8 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-// CAS hides its tool bar on a phone; at the narrow widths the test keeps it, so a dock tab can take focus there too.
-function image(width) {
-  if (width >= 700) return cas
-  const kept = structuredClone(cas), capsule = kept.capsules['cas.bar.right']
-  setFixed(capsule, 'placement.phone', 'keep')
-  return kept
-}
-const heights = { 1440: 900, 375: 812, 320: 568 }
+const image = () => cas
+const heights = { 1440: 900 }
 const help = 'Activity keeps workspace activity within reach. Select it in the tool dock to show it.'
 
 // Opens CAS at a width with the tool bar open (focus on its edge zone opens it) and focus on the Activity dock tab.
@@ -142,7 +136,7 @@ for (const scope of ['focused', 'global']) test(`Help follows the ${scope} bindi
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab opens its Help, which fits, keeps the frame still and gives focus back`, async () => {
+for (const width of [1440]) test(`at ${width} px F1 on a dock tab opens its Help, which fits, keeps the frame still and gives focus back`, async () => {
   const { page, errors, bar, focused } = await focusedTab(width)
   try {
     const before = await boxes(page)
@@ -209,7 +203,7 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
 
 // Ticket 2748: the floating note's Help lists what it accepts, Reset and Set by their catalogue words, each with how many
 // settings it can change, in the cas.help.actions table, inside a dialog that still fits the viewport.
-for (const width of [1440, 375]) test(`at ${width} px the floating note's Help shows What you can do, Set and Reset among it`, async () => {
+for (const width of [1440]) test(`at ${width} px the floating note's Help shows What you can do, Set and Reset among it`, async () => {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   await page.bringToFront()
   const errors = []

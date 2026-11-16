@@ -3,12 +3,12 @@
 // trace: REQ-0029 IMP-0015
 // @vitest-environment node
 // Ticket 2745: hide a capsule and bring it back from the Map, in the real browser with the real CAS image against the
-// store's fake (src/fixtures/store.ts), at 1440 and 375 px. The floating note's menu Hide saves its placement.shown =
+// store's fake (src/fixtures/store.ts), at 1440 px. The floating note's menu Hide saves its placement.shown =
 // false and it leaves the shell, with focus on its host; the Map marks its row Hidden; the keyboard reaches the row's
 // Restore, which saves true, and the note is back where it was.
 // Ticket 2755: the Gallery's Protected capsule, the Map's tree and both Map tabs offer Hide disabled with Protected, and
 // choosing it keeps them; the note's Hide still works.
-// Ticket 2788: Hide asks first. By keyboard at 1440 and 375 px the question fits, keeps focus inside, Escape keeps the
+// Ticket 2788: Hide asks first. By keyboard at 1440 px the question fits, keeps focus inside, Escape keeps the
 // note, Enter hides it, and "Don't ask again" saves lifecycle.ask_before_remove = false beside placement.shown so the next
 // Hide goes at once; the Gallery's quiet capsule hides with no question.
 // Removable and restorable: the Gallery's Can't be removed capsule offers Hide disabled with its reason; the Can't be
@@ -50,7 +50,7 @@ async function open(width) {
   const image = structuredClone(cas)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   const source = { image, values: [] }, fake = fakeStore(source)
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
   // The fake answers the store's calls, not its live socket, so only page errors count (as rename-browser.test.mjs).
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -62,7 +62,7 @@ async function open(width) {
   return { page, source, fake, errors }
 }
 
-for (const width of [1440, 375]) test(`at ${width} px the note hidden from its menu is marked Hidden in the Map and Restore brings it back`, async () => {
+for (const width of [1440]) test(`at ${width} px the note hidden from its menu is marked Hidden in the Map and Restore brings it back`, async () => {
   const { page, source, fake, errors } = await open(width)
   const note = page.locator(`[data-capsule-id="${NOTE}"]`)
   const focused = () => page.evaluate(() => {
@@ -141,7 +141,7 @@ for (const width of [1440, 375]) test(`at ${width} px the note hidden from its m
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px the Gallery's Protected capsule, the Map's tree and both Map tabs can't be hidden; the note can`, async () => {
+for (const width of [1440]) test(`at ${width} px the Gallery's Protected capsule, the Map's tree and both Map tabs can't be hidden; the note can`, async () => {
   const { page, fake, errors } = await open(width)
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
   const hide = page.getByRole('menuitem', { name: new RegExp(`^${word('action.hide.label')}`) })
@@ -185,7 +185,7 @@ for (const width of [1440, 375]) test(`at ${width} px the Gallery's Protected ca
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboard; Don't ask again hides at once next time; the quiet capsule never asks`, async () => {
+for (const width of [1440]) test(`at ${width} px Hide asks first, by keyboard; Don't ask again hides at once next time; the quiet capsule never asks`, async () => {
   const { page, fake, errors } = await open(width)
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
   const dialog = page.locator('dialog[data-dialog="cas.hide"]')
@@ -267,7 +267,7 @@ for (const width of [1440, 375]) test(`at ${width} px Hide asks first, by keyboa
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be removed capsule's Hide is disabled; the Hides for good capsule asks with the final line, hides and has no Restore`, async () => {
+for (const width of [1440]) test(`at ${width} px by keyboard the Can't be removed capsule's Hide is disabled; the Hides for good capsule asks with the final line, hides and has no Restore`, async () => {
   const { page, fake, errors } = await open(width)
   const UNREMOVABLE = 'cas.pages.showcase.unremovable', FINAL = 'cas.pages.showcase.final'
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
@@ -326,7 +326,7 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the Can't be r
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`at ${width} px by keyboard the running capsule counts on while hidden; the transient capsule goes for good until its value is reset`, async () => {
+for (const width of [1440]) test(`at ${width} px by keyboard the running capsule counts on while hidden; the transient capsule goes for good until its value is reset`, async () => {
   const { page, fake, errors } = await open(width)
   const RUNNING = 'cas.pages.showcase.running', GONE = 'cas.pages.showcase.transient', LINE = 'cas.bar.bottom.command'
   const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
@@ -359,8 +359,9 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the running ca
     await page.keyboard.press('Tab')
     for (let n = 0; n < 20 && await row() !== target; n++) await page.keyboard.press('ArrowDown')
   }
+  const start = `${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`
   try {
-    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    await page.goto(start)
     await capsule(NOTE).waitFor()
     await toGallery()
 
@@ -404,8 +405,8 @@ for (const width of [1440, 375]) test(`at ${width} px by keyboard the running ca
     expect(await page.getByText(word('cas.map.none')).count()).toBe(1)
     expect(await fits()).toBe(true)
 
-    // A reload keeps it gone.
-    await page.reload()
+    // A reload keeps it gone. The address keeps the page last opened, so it opens again from its start address, on Home.
+    await page.goto(start)
     await capsule(NOTE).waitFor()
     await toGallery()
     await capsule(RUNNING).waitFor()

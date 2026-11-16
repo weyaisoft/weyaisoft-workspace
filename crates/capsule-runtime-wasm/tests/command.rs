@@ -34,8 +34,8 @@ fn a_command_gives_its_steps_or_its_refusal_as_a_result() {
     assert_eq!(request(json!({"op": "command", "session": session, "text": "cas.floating set setting placement.order value 2 : reset setting placement.order"})),
         (ACCEPTED, json!({"refused": {"at": 9, "reason": "You have no value of your own of placement.order on cas.floating to reset.", "choices": []}, "on": {"capsule": "cas.floating", "title": "Floating note"}})));
     assert_eq!(request(json!({"op": "command", "session": session, "text": "\"Home\" set setting text.name value \"Start\""})),
-        (ACCEPTED, json!({"refused": {"at": 0, "reason": "3 capsules are titled \"Home\": name one by its id.",
-            "choices": ["cas.header.home", "cas.navigation.home", "cas.pages.home"]}})));
+        (ACCEPTED, json!({"refused": {"at": 0, "reason": "4 capsules are titled \"Home\": name one by its id.",
+            "choices": ["cas.header.home", "cas.navigation.home", "cas.pages.home", "pair.jot.home"]}})));
     assert_eq!(request(json!({"op": "command", "session": session, "text": "cas.floating set setting appearance.opacity value loud"})),
         (ACCEPTED, json!({"refused": {"at": 5, "reason": "The value must be a whole number from 0 to 100.", "choices": []}, "on": {"capsule": "cas.floating", "title": "Floating note"}})));
 }

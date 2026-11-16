@@ -21,11 +21,11 @@ vi.mock('./bar-runtime', async () => {
   popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {}, ...machines }) }
 })
 
-const ORIGIN = { left: 0, top: 140 } // CAS at 375 px: the content starts below the header and the navigation
+const ORIGIN = { left: 0, top: 140 } // CAS at 1440 px: the content starts below the header (the origin is not 0 here either)
 const HEIGHT = 120
 
 beforeEach(() => {
-  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(375); vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(812)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440); vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(900)
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     const content = this.classList.contains('frame-main') || this.classList.contains('host-contents')
     const x = content ? ORIGIN.left : 0, y = content ? ORIGIN.top : 0, height = this.dataset.floating === 'true' ? HEIGHT : content ? 400 : 0
@@ -44,7 +44,7 @@ test('2366 a floating capsule is drawn from the content origin once the first co
   const floating = draw({ 'placement.float_x': 180, 'placement.float_y': 260, 'placement.float_width': 220 })
   expect(floating.dataset.floating).toBe('true')
   await Promise.resolve() // the commit's own microtask, before any frame, resize event or observer callback
-  expect(place(floating), 'float_y 260 below a content origin of 140').toEqual({ left: 155, top: 400 })
+  expect(place(floating), 'float_y 260 below a content origin of 140').toEqual({ left: 180, top: 400 })
 })
 
 test('2366 the same holds with the content origin at the top, and a position clamped to the viewport still clamps', async () => {
@@ -52,6 +52,6 @@ test('2366 the same holds with the content origin at the top, and a position cla
   try {
     const floating = draw({ 'placement.float_x': 10000, 'placement.float_y': 10000, 'placement.float_width': 220 })
     await Promise.resolve()
-    expect(place(floating), 'inside the 375 x 812 viewport whatever the origin').toEqual({ left: 375 - 220, top: 812 - HEIGHT })
+    expect(place(floating), 'inside the 1440 x 900 viewport whatever the origin').toEqual({ left: 1440 - 220, top: 900 - HEIGHT })
   } finally { ORIGIN.top = 140 }
 })
