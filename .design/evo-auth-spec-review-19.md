@@ -218,3 +218,64 @@ Confidence: 75%.
 Complexity: High · Confidence: 72%. What holds it down: four Next.js behaviours that are unverified until step 1's first checks (section 11). The author's recommendation: have the design attack press on sections 5 and 6, the proxy's request headers and the RSC handshake; step 1's first checks decide whether section 6's fallback is needed.
 
 Sources: the Next.js proxy reference (nextjs.org/docs/app/api-reference/file-conventions/proxy), the Next.js cookies reference (nextjs.org/docs/app/api-reference/functions/cookies), the Next.js CSP guide (nextjs.org/docs/app/guides/content-security-policy).
+
+## 12. Rulings on the design attack, before any build
+
+A reviewer read sections 1 to 11 on 16 November 2026 against core, the TanStack example and the Next.js documentation and source (the source it read was the canary branch, not the v16.4.6 tag), as an attacker, as a developer installing the package and as its builder, and raised fourteen points: two security holes, and three of section 11's four first checks resting on wrong readings of this repository's own code. The lead put them to the author the same day with the reviewer's proposed rulings as defaults. The author checked each against main `1359bf02`, found the reviewer right on all fourteen, ruled twelve as proposed or with a mechanism added, and changed two (points 5 and 14). Where a ruling here differs from sections 1 to 11, this section wins; the lists at the end of this section replace section 3's table, the client entry's names and section 11 step 1's first checks.
+
+**Holes**
+
+1. **No recipe reads a forwarded-for header a client can set.** Section 4's `clientAddress` took the leftmost `X-Forwarded-For` entry. Next fills that header with `req.headers['x-forwarded-for'] ??= …socket.remoteAddress`, which keeps whatever the client sent, and nginx's `$proxy_add_x_forwarded_for` appends, so the leftmost entry is the client's: a new forged value per request put every request to the sign-in, email-code and reset routes in a fresh rate-limit bucket (unlimited guessing, email bombing). Ruled: the guide prints no leftmost-entry recipe and says plainly that bare `next start` gives no trustworthy address. The guide's first recipe is a header the deployment's edge overwrites (for nginx, `proxy_set_header X-Real-IP $remote_addr;`; on a hosting platform, the header the host documents as overwritten), or the entry a known trusted proxy appended, counted from the right. The example runs Next's custom server, a short file that replaces `x-forwarded-for` with the socket address before Next sees the request, and its `clientAddress` reads the whole header with no split; that recipe comes second in the guide, for bare `next start` (copied behind a real proxy it puts every client in one bucket: too strict, but nobody gets round it). A test proves a forged header does not change the address the auth side sees. Step 1 updates the Next section of `docs/proxy-and-client-address.md` to point at `docs/nextjs.md`. Confidence: 85%; for the example and the order of the recipes, 75%.
+2. **`getAuth` keeps the method and origin rule (REQ-0031).** Section 3 built the request from `headers()` with the Cookie header and `x-evo-url` only, which made every read a GET, and `originAllowed` passes every GET; Next checks Origin against Host for server actions only, so a page on a sibling subdomain could post a form to an app's route handler and be read as the signed-in victim. Ruled: `getAuth(request?)` and `requireAuth(request?)` take the route handler's own `Request`. With no argument the built request counts as a write (method POST, with `Origin` and `Sec-Fetch-Site` copied from `headers()`) whenever `headers()` carries an `Origin` header, and is otherwise a GET with `Sec-Fetch-*`, `Accept` and `Purpose` copied; browsers send `Origin` on every POST and never on a same-origin GET, so a developer who forgets to pass the request still gets the origin check. Two unit tests: a cross-origin POST to a route handler reads signed out, with the request passed and without it. Confidence: 80%.
+
+**Breaks and losses**
+
+3. **A client-side navigation never gets the handshake from the proxy; `requireAuth` sends it there.** `getAuth` answers `handshake` only for a document request, and an RSC navigation is a fetch, so in the proxy and in the page it reads signed out (REQ-0043: a non-document request renders signed out); neither section 6's main path nor its fallback could happen, and a person whose laptop slept past the token's life would be sent to the sign-in page while signed in. Ruled: core's `SignedOutState` gains an additive member, `handshakeLocation: string | null`, set when the request is an unmarked GET that is neither a prefetch nor a document request and its `uat` cookie names a session, made by the `handshakeLocation()` that already exists (`requireAuth` cannot read the cookie itself: `parseUat` and `createCookies` are not exported). `requireAuth` redirects there. The TanStack code ignores the new member. This changes core's contract, so the export check and the review cover it. Confidence: 70%; what holds it down is what Next's client does with `redirect()` to a route handler during an RSC fetch (first check 1).
+4. **Server actions return the failure; nothing is thrown.** `EvoAuthError` exists nowhere (core's class is `AuthError`); Next masks thrown errors in production, so a client helper could not recognise a thrown `unauthenticated`; Next has no public API for `requireAuth` to know it runs in an action; and a plain function cannot refresh through the provider. Ruled: `requireAuthForAction(): Promise<{ ok: true, auth: SignedInState } | { ok: false, error: "unauthenticated" }>`; the action returns the failure as it is, as `examples/tanstack-server/src/routes/protected.tsx` does; the client helper is a hook, `useFreshSession(action)`, which calls `getToken({ force: true })` once and retries once on that value. Confidence: 80%.
+5. **Changed: the client entry exports a component, `AuthRefresh`, which the layout renders,** in place of `useRefreshOnIdentityChange` and the app's own `identity-refresh.tsx`. `identityChanged` turns true only when a refresh answers for a different user, so as designed a sign-out in another tab, a 401 (ban or revoke) and an organisation switch refreshed nothing, and Back restored signed-in pages from Next's client cache. The reviewer proposed a full reload on every move to signed-out; that would break the tab that clicked sign-out, whose `signOut` publishes signed-out and then calls `location.assign(afterSignOutUrl)`: the effect runs after that, and a `reload()` would abort the assign. `AuthRefresh` does this: on `identityChanged`, `window.location.reload()`; on a move from signed-in to signed-out while the tab is hidden (another tab signed out), `reload()`; on that move while the tab is visible (this tab's sign-out, or a 401), `router.refresh()`; on an organisation change, `router.refresh()`. A visible tab hit by a 401 keeps its Back cache: logged, not handled, since only the same person sees it. Confidence: 70%.
+6. **The matcher's literal is `(?!auth(?:/|$)|_next/static|_next/image|favicon.ico)`,** so `/authors` and the like get the proxy, and the guide says the literal must match `basePath`. Confidence: 90%.
+7. **`proxyConfig` is dropped.** Next ignores a matcher that is not a constant, so exporting it would have run the proxy on every path, `/auth/*` included. `proxy()` itself returns `NextResponse.next()` untouched for `basePath` paths, whatever the matcher says, as the TanStack middleware does. Confidence: 90%.
+8. **`<AuthProvider initialState={auth} …>`:** no `AuthState` has an `initialState` member. Confidence: 95%.
+9. **The client entry lists named re-exports of components and hooks only** (the list is below); types use `export type`; values such as `defaultLocalization` and `RevokeError` stay imported from `@evo-auth/react`. `export *` in a `"use client"` module of an installed package fails under webpack. Confidence: 80%.
+10. **`requireAuth` keeps the way back:** it appends `?redirect=` from `x-evo-url`'s path and query, checked with `validateRedirect(…, { relativeOnly: true })`, which core's root now exports (additive). Confidence: 85%.
+
+**Wrong facts and gaps**
+
+11. **Two sentences reworded.** An action never redirects to the handshake because `getAuth` never answers `handshake` for a non-GET, not because a POST cannot follow a redirect (in a server action `redirect` performs a client-side navigation). And `getAuth` does not refuse an off-origin URL: it ignores the origin entirely and uses only path and query; the unit test tests that. Confidence: 95%.
+12. **Without `x-evo-url`** (a prefetch, an excluded path, an edited matcher) the request is built on a fixed placeholder URL, both handshake paths count as signed out, and no `redirect=` is added. The guide says `x-evo-url` and `x-nonce` are trusted only as path and query, and only for the requester's own response; they are overwritten only on matched requests. Confidence: 85%.
+13. **`server-only` in the proxy's import chain** is first check 5: if it fails to build, `proxy.ts` imports from a module without the marker. Confidence: 85%.
+14. **`nonce(): Promise<string | null>`. Changed: `secrets` defaults to `fromEnv` for render and for proxy, each read on first use and once only,** not when `createEvoAuth` is called: `next build` loads route modules to collect page data, so a throw at the top level would fail a build that runs without the keys. Confidence: 75%.
+
+**What `createEvoAuth(config, { target, clientAddress, secrets? })` returns** (from `@evo-auth/nextjs`, server only):
+
+| Member | What it is |
+|---|---|
+| `proxy(request)` | Page headers; the handshake 307 for GET document requests; the nonce CSP; `x-nonce` and `x-evo-url` always overwritten; `NextResponse.next()` untouched for `basePath` paths. |
+| `routeHandlers` | `{ GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS }`: one `createAuthProxy` mount. |
+| `getAuth(request?)` | `Promise<AuthState>`. With no argument it is cached per request and built by points 2 and 12. |
+| `requireAuth(request?)` | `Promise<SignedInState>`. It redirects to the handshake on `handshake`, to `handshakeLocation` when that is set, and otherwise to `signInUrl?redirect=…`. |
+| `requireAuthForAction()` | Point 4's shape. |
+| `nonce()` | `Promise<string \| null>`. |
+
+The guide prints the matcher as a literal.
+
+**`@evo-auth/nextjs/client`** (`"use client"`, named re-exports only):
+- **Components:** `AuthProvider`, `AuthLoading`, `RedirectToSignIn`, `SignedIn`, `SignedOut`, `SignInButton`, `SignOutButton`, `AcceptInvitation`, `CreateOrganization`, `OrganizationProfile`, `OrganizationSwitcher`, `Protect`, `SignIn`, `SignUp`, `UserButton`, `UserProfile`.
+- **Hooks:** `useAuth`, `useOrganization`, `useOrganizationList`, `usePasskeys`, `useReverification`, `useSessions`, `useUser`.
+- **Its own:** `AuthRefresh` and `useFreshSession`.
+- **Types:** re-exported with `export type`.
+
+**Core gets two additive changes:** `SignedOutState.handshakeLocation`, and `validateRedirect` exported from the root.
+
+**Step 1's first checks, on Next.js 16.4.6**, run as a spike on a bare Next app with the server package before the package is written (checks 1 and 2 decide whether point 3's redirect and point 1's custom server hold):
+1. With an expired token and a live `uat`, an RSC navigation ends with exactly one rotation and the page signed in, with no refresh-token reuse refusal.
+2. The example's custom server runs on 16.4.6, and a forged `X-Forwarded-For` does not change the address the auth side sees. This also reads the 16.4.6 tag's `x-forwarded-for` line.
+3. The client entry builds and renders `AuthProvider` from a server layout, under both Turbopack and `--webpack`.
+4. After a sign-out in another tab, the hidden tab reloads, and Back shows no signed-in page.
+5. `server-only` in the proxy's import chain builds.
+
+**Section 9 gains two browser cases:** a forged `X-Forwarded-For`, and cross-tab Back after sign-out.
+
+What the reviewer could not check: the v16.4.6 tag itself for the `x-forwarded-for` line and the stripping of the Flight headers; what Next's client does with a server `redirect()` to a route handler during an RSC navigation; Turbopack with `export *` in a `"use client"` package; error masking for server actions specifically; whether common hosts overwrite `X-Forwarded-For`; whether vercel/next.js issue 75904 is fixed in 16.
+
+Complexity: High · Confidence: 74%. What holds it down: first checks 1 and 4 test Next.js behaviour nobody has measured yet, and points 3 and 5 rest on them.
