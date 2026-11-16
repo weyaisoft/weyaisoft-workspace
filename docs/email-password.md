@@ -95,7 +95,7 @@ With `usernames.enabled` on, a person can choose a username in the profile and t
 
 **Choosing, changing and removing one.** `POST {basePath}/account/username`, with the access token, takes `{ "username": "<name>" }` or `{ "username": null }`, and answers `200 { "username" }` with the name now held, or `null`.
 
-- The first name needs no confirmation of identity. Changing or removing a held name needs a recent one (`reverification.maxAgeSeconds`), and answers `403 reverification_required` without it. It does not use the confirmation up.
+- The first name needs no confirmation of identity. Changing or removing a held name needs a recent one (`reverification.maxAgeSeconds`), and answers `403 reverification_required` without it. A change or a removal uses the confirmation up, so a second one straight after asks again.
 - A name another user holds is refused with the reason `username_taken`, a name that fails the rule with `username_invalid`, and a reserved one with `username_reserved`, each on `400 invalid_request`. One storage operation checks that a name is free and writes it, so two people asking for one name together cannot both get it.
 - A user with no email account gets `no_email_account` for a name, but can still remove one they hold.
 - Setting the name already held, or removing when none is held, changes nothing and records no event. Every other change records the `username_changed` auth event.
