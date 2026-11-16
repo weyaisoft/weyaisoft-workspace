@@ -148,6 +148,12 @@ export function TwoStepSection(props: TwoStepSectionProps): ReactNode {
     else setProblem(result.error === "rate_limited" ? text.confirmRateLimited : text.setupFailed);
   };
 
+  /** A click on set-up, replace or new codes: the control gets focus back when its confirmation closes. */
+  const runFrom = (opener: HTMLButtonElement, action: Action): void => {
+    openerRef.current = opener;
+    void run(action, null);
+  };
+
   const openConfirm = (action: Action): void => {
     dialogConfirm.reset();
     setConfirm({ action, returned: false });
@@ -383,7 +389,7 @@ export function TwoStepSection(props: TwoStepSectionProps): ReactNode {
             <b>{text.twoStepOffTitle}</b>
             <p>{text.twoStepOffBody}</p>
           </div>
-          <button type="button" className={part("revokeButton")} data-evo-add="" aria-busy={starting === "setup" ? true : undefined} aria-disabled={starting !== null ? true : undefined} onClick={() => void run("setup", null)}>
+          <button type="button" className={part("revokeButton")} data-evo-add="" aria-busy={starting === "setup" ? true : undefined} aria-disabled={starting !== null ? true : undefined} onClick={(event) => runFrom(event.currentTarget, "setup")}>
             <Icon name="plus" size={14} />
             {required && hasPasskey ? text.twoStepSetUpAuthenticator : text.twoStepSetUp}
           </button>
@@ -416,7 +422,7 @@ export function TwoStepSection(props: TwoStepSectionProps): ReactNode {
             )}
           </div>
           <div data-evo-passkey-actions="">
-            <button type="button" className={part("revokeButton")} aria-busy={starting === "replace" ? true : undefined} aria-disabled={starting !== null ? true : undefined} onClick={() => void run("replace", null)}>
+            <button type="button" className={part("revokeButton")} aria-busy={starting === "replace" ? true : undefined} aria-disabled={starting !== null ? true : undefined} onClick={(event) => runFrom(event.currentTarget, "replace")}>
               {text.setupReplace}
             </button>
             <button type="button" className={part("revokeButton")} onClick={(event) => openOff(event.currentTarget)}>
@@ -437,7 +443,7 @@ export function TwoStepSection(props: TwoStepSectionProps): ReactNode {
               data-evo-emphasis={left <= 2 ? "" : undefined}
               aria-busy={starting === "codes" ? true : undefined}
               aria-disabled={starting !== null ? true : undefined}
-              onClick={() => void run("codes", null)}
+              onClick={(event) => runFrom(event.currentTarget, "codes")}
             >
               {text.twoStepNewCodes}
             </button>

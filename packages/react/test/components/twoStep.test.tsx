@@ -372,6 +372,18 @@ describe("UserProfile's Two-step sign-in section", () => {
     expect([...two.querySelectorAll("[data-evo-codes] li")]).toHaveLength(10);
   });
 
+  // Regression: the set-up, replace and new-codes confirmations returned focus to a ref only Turn off set.
+  it("closing the new-codes confirmation puts focus back on New backup codes", async () => {
+    const tab = await profile(ON);
+    const two = section(tab.container, en.twoStepTitle);
+    const opener = buttonByText(two, en.twoStepNewCodes);
+    api.current.on("POST", "/second-factor/backup-codes/regenerate", refused(403, "reverification_required"));
+    await click(opener);
+    await click(buttonByText(dialog() as HTMLElement, en.cancel));
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("turning off opens its dialog first, then sends the removal and says so", async () => {
     const tab = await profile(ON);
     const two = section(tab.container, en.twoStepTitle);
