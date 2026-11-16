@@ -9,7 +9,7 @@ The hub is a small OpenID Connect provider. An app sends the person to the hub, 
 
 ## Running a hub
 
-A hub is an ordinary Evo Auth app (the same Start app and Convex deployment as in the [README](../README.md)) with hub mode switched on. Three settings make it one:
+A hub is an ordinary Evo Auth app (the same Start app and Convex deployment as in the [TanStack Start guide](tanstack-start.md)) with hub mode switched on. Three settings make it one:
 
 ```ts mount=node
 import { github, validateConfig } from "@evo-auth/core";

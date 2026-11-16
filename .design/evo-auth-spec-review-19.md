@@ -365,3 +365,49 @@ Records pass 41 wrote review 19 into the planning records (BRN-0109, REQ-0216 to
 - **N7. Next's telemetry.** The example's scripts and every command the builder and the VM agent run set `NEXT_TELEMETRY_DISABLED=1`. The guide names both ways a developer turns it off: `NEXT_TELEMETRY_DISABLED=1`, and `next telemetry disable`. The package itself never sets it for a developer's app.
 
 Confidence: 88%.
+
+## 15. Rulings on the build of step 1 (2026-11-16)
+
+The builder's hand-over (`temp/nextjs-step-1/handover.md`, branch `t3/nextjs-step-1` at `d812fc30`) listed five places where the design, a ruling or a record and the build differ, and fourteen choices of its own. The spec's author read the hand-over, `gates.tsx` and the request builder in `create-evo-auth.ts` on that commit and ruled as below. Everything stands as built except A5, which adds one fix to this task.
+
+- **A1. The browser stack is a worker-scoped fixture, as the server stack is.** REQ-0222 and section 9 said each example gets its own Playwright `webServer` entry; the repository has none, and `tests/acceptance/app/nextjs-stack.ts` follows the server stack's shape. It shares ports 3010 and 3011 with the TanStack server stack, which relies on the run having one worker, so **the fixture refuses with a message naming the port when that port is taken**, and never fails later in an obscure way.
+- **A2. Expiry in the browser cases is made by dropping the session cookie,** not by a shortened token life. For `getAuth`, a dropped session cookie takes the same path as an expired token: both fall through to the uat rule (`packages/core/src/server/index.ts`). TST-0233 says so.
+- **A3. Section 13 S6 c reads:** the client-side handshake case runs on the example's development server (the custom server with `dev: true`, what `pnpm dev` runs) and on the custom server with a production build. Bare `next dev` under each bundler renders, signs in and follows one link.
+- **A4.** IMP-0123's path list names `examples/nextjs-server/.gitignore` in place of the root `.gitignore`.
+- **A5. `RedirectToSignIn` does nothing while the provider's `signingOut` is true.**
+  - The builder measured a second cause of S1's fault. A page that renders `RedirectToSignIn` (`packages/react/src/controls/gates.tsx`) runs its effect once `isSignedIn` turns false, after `signOut()` has called `location.assign(afterSignOutUrl)`, and its navigation to `signInUrl` replaces that one.
+  - The fix is in this task, because the task adds `signingOut`. It comes with a unit case in `packages/react/test/controls` (signing out on a page that renders `RedirectToSignIn` navigates only to `afterSignOutUrl`) and a browser case on `examples/tanstack-server` (Sign out from the protected page lands on `afterSignOutUrl`, in three engines). The files it changes join the task's path list.
+  - The Next.js protected page stays without `RedirectToSignIn`: `requireAuth()` already protects it on the server, and N3 is about which pages exist, not every component on them. The guide's sentence becomes advice, not a warning: "A page that `requireAuth()` protects doesn't need `RedirectToSignIn`."
+  - S1's own rule stands. The spike's protected page did not render `RedirectToSignIn`, so its WebKit fault came from `router.refresh()`. Both causes are real, and both components hold off while `signingOut` is true.
+  - If a measurement shows the TanStack examples already landing on `afterSignOutUrl`, nothing changes: the race depends on timing, and the new browser case stays as a guard.
+- **B. Core's two additions are as designed:** `SignedOutState.handshakeLocation` (section 12 Q3) and the root export of `validateRedirect` with its two types (section 12 Q10). A document request still gets the 307.
+- **C. The builder's fourteen choices are confirmed.** The ones with a reason worth keeping:
+  - **C1.** `AuthRefresh` takes `publicConfig` as a required prop. The layout already holds it, and the alternative would widen `useAuth` for one parameter.
+  - **C5.** `getAuth()` with no request builds one from `next/headers`: a POST when an `Origin` header is present, otherwise a GET, on a placeholder origin. This is safe for `requireAuthForAction()` and for a route handler. Browsers send `Origin` on every POST and never on a same-origin GET, so a server action always reads as a write and REQ-0031's origin rule applies; the app's own origin is allowed by default, and a sibling subdomain's is refused. A cross-origin GET read as a write only loses the handshake offer. The placeholder origin is never read: core takes only the path and query from the address, and the origin rule reads the header.
+  - **C9.** The development mailbox's list answers only for a loopback Host, no `Forwarded` header and a loopback `X-Forwarded-For`. That header is the custom server's socket address, so it can be trusted, and the Host check stops DNS rebinding.
+  - **C13.** Sampling the headings inside the page is the more faithful measure.
+- **D. The example's settings match its counterpart's.** With username sign-in step 1 on main, `examples/nextjs-server/shared/auth-config.ts` gains `usernames: { enabled: true }`, set when main is joined in.
+
+The full suite in a VM is still owed before the merge, because the lockfile changed.
+
+Confidence: 87% (the author's).
+
+## 16. Rulings after the first security review of step 1 (2026-11-16)
+
+Reviewer A built section 15's A5 and A1, fixed the example's nav so it marks the current page, and reviewed the whole diff on `t3/nextjs-step-1` (head `a8c2a0cf`); it reports no new bug or security hole. Four points went to the spec's author, who read `confirmDelete` in `userProfile.tsx` and `docs/nextjs.md` lines 36 to 50 on that commit.
+
+- **R1. `signout.spec.ts`: the product stands, and the case is fixed.**
+  - The case failed in Chromium and WebKit, on main's unchanged code too, on a logged 401 from `/auth/organizations`. Reviewer A's traces show why: the case signs out in one tab while a second tab is still loading its route module. That tab's provider starts about 290 ms after the broadcast and never receives it; it starts from its server-rendered signed-in state, its first requests get 401, and the 401 signs it out. Firefox passes only because it does not log the 401.
+  - A real person who presses Sign out while another tab is still loading ends with that tab signed out, through its own 401. The cost is a moment of the server-rendered page and a console line they never see. Changing the provider's start-up order in every app to remove that line is not worth it.
+  - The case waits for the second tab to hydrate before the first tab signs out, so it tests the broadcast it says it tests. The loading-tab state is logged as triage with this reason.
+- **R2. TST-0234, the really hidden tab, is run by hand in a VM.** Headed in the VM's desktop, Playwright left `visibilityState` at "visible" in all three engines under every method tried (a window behind another, focus emulation off, a CDP minimise, Chromium without Playwright's backgrounding flags, a real `target=_blank` tab, an xdotool minimise), so the automated case skips itself and proves nothing.
+  - Through the fleet-vm skill, a browser launched by hand, not by Playwright, on the VM's desktop; mouse and keyboard on the browser's own tab bar make a real second tab and send it to the background. While that tab is hidden, the other tab signs out.
+  - Recorded: a small on-page log of `visibilitychange` events and `document.visibilityState`; `AuthRefresh`'s console line; a screenshot of the hidden tab after it is brought back. Once per browser the VM has; an engine the VM cannot run by hand is named as not proven.
+  - TST-0234 records this as a hand-run check with its evidence. The skipping automated case is removed. The headless case with `visibilityState` overridden stays.
+- **R3. Deleting the account on a page `requireAuth()` protects is a bug, fixed in this task.** `UserProfile`'s Delete account went signed out with `signingOut` false and then navigated to `afterSignOutUrl`; on a Next.js page `AuthRefresh`'s `router.refresh()` can race that navigation and land the person on sign-in. A profile page behind `requireAuth` is an ordinary set-up, and the race is the one section 15 A5 fixed for `signOut()`.
+  - **N5's rule, restated:** `signingOut` is set on every path where this tab itself navigates to `afterSignOutUrl`. Today that is `signOut()` and `UserProfile`'s account deletion. It is never set where the tab settles in place: "Sign out everywhere", an unlink, or a 401 from elsewhere.
+  - The provider gains an internal method on its context, not on `useAuth`, that sets `signingOut` and publishes. `confirmDelete` calls it after the 200 and before its `getToken({ force: true })`, so the signed-out snapshot already carries the flag and `AuthRefresh` and `RedirectToSignIn` both hold off.
+  - Tests: in `@evo-auth/react`, a successful delete leaves `signingOut` true and a refused delete leaves it false; in `@evo-auth/nextjs`, `AuthRefresh` makes no refresh on that sequence; the existing delete browser case is rerun.
+- **R4. The guide's first run uses the custom-server recipe,** because it is the one that works on a bare localhost. Section 12's "the guide's first recipe is a header the edge overwrites" applies to the deployment section, which keeps the edge header first. `docs/nextjs.md`'s local walk-through switches to the custom server and says the edge recipe is for deployment. The troubleshooting section gains one line: every `/auth` request refused with `proxy_refused` means the client address is empty, and the fix is to check which recipe is in use.
+
+Confidence: 85% (the author's).

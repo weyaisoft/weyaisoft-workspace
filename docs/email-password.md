@@ -60,7 +60,7 @@ A password is hashed with PBKDF2-HMAC-SHA256 at 600,000 iterations and a random 
 
 The iteration count is fixed by core, and only a release raises it. It is never a setting. A stored hash whose count is above 2,000,000 is refused before anything is derived, so an imported or altered value cannot make the server burn CPU. A person who signs in with a hash made at an older, lower count has it replaced by a current one in the same operation.
 
-Hashing runs in the HTTP action or the server's handler and never in a storage operation: only the finished string reaches storage. The spike in [Password hashing](spikes/password-hashing.md) timed 600,000 iterations at about 46 ms in a Convex HTTP action, 71 ms in a Node-runtime action and 58 ms on Node 26.3, on the machine that ran it. Convex's default runtime refuses a count above a figure between 2 and 3 million, and the 2,000,000 limit sits below it.
+Hashing runs in the HTTP action or the server's handler and never in a storage operation: only the finished string reaches storage. The password-hashing spike timed 600,000 iterations at about 46 ms in a Convex HTTP action, 71 ms in a Node-runtime action and 58 ms on Node 26.3, on the machine that ran it. Convex's default runtime refuses a count above a figure between 2 and 3 million, and the 2,000,000 limit sits below it.
 
 ### The pepper
 
@@ -95,7 +95,7 @@ With `usernames.enabled` on, a person can choose a username in the profile and t
 
 **Choosing, changing and removing one.** `POST {basePath}/account/username`, with the access token, takes `{ "username": "<name>" }` or `{ "username": null }`, and answers `200 { "username" }` with the name now held, or `null`.
 
-- The first name needs no confirmation of identity. Changing or removing a held name needs a recent one (`reverification.maxAgeSeconds`), and answers `403 reverification_required` without it. It does not use the confirmation up.
+- The first name needs no confirmation of identity. Changing or removing a held name needs a recent one (`reverification.maxAgeSeconds`), and answers `403 reverification_required` without it. A change or a removal uses the confirmation up, so a second one straight after asks again.
 - A name another user holds is refused with the reason `username_taken`, a name that fails the rule with `username_invalid`, and a reserved one with `username_reserved`, each on `400 invalid_request`. One storage operation checks that a name is free and writes it, so two people asking for one name together cannot both get it.
 - A user with no email account gets `no_email_account` for a name, but can still remove one they hold.
 - Setting the name already held, or removing when none is held, changes nothing and records no event. Every other change records the `username_changed` auth event.

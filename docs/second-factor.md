@@ -195,7 +195,7 @@ All exist only while `secondFactor.enabled` is on. Otherwise they answer the gen
 
 ## On Convex
 
-The authenticator code is HMAC-SHA1 through WebCrypto. The [spike](spikes/second-factor.md) ran it in a Convex HTTP action, an action, a query and a mutation, and on Node 26.3: all gave the RFC 6238 test values, and one check took about 0.02 ms in Convex. The route handler, an HTTP action, opens the secret and checks the code, and the storage operation only compares steps. It ran on the local Convex backend only; hosted Convex was not tried.
+The authenticator code is HMAC-SHA1 through WebCrypto. The spike ran it in a Convex HTTP action, an action, a query and a mutation, and on Node 26.3: all gave the RFC 6238 test values, and one check took about 0.02 ms in Convex. The route handler, an HTTP action, opens the secret and checks the code, and the storage operation only compares steps. It ran on the local Convex backend only; hosted Convex was not tried.
 
 ## What the React screens do
 
