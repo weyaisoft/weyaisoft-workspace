@@ -123,12 +123,22 @@
     },
     {
       "who": "agent:*",
+      "what": "tool:attention",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
       "what": "action:camera_stop",
       "answer": "allow"
     },
     {
       "who": "agent:*",
       "what": "action:camera_close",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:attention",
       "answer": "allow"
     },
     {

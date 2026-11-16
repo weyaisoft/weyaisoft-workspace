@@ -126,7 +126,7 @@ def run_host(runtime, store, parts, claim, log=None):
     log = log or _log_file(Path(runtime) / "host.log")
 
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
-                cameras=parts["cameras"], screens=parts["screens"])
+                attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER
