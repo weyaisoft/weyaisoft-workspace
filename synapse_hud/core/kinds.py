@@ -132,6 +132,11 @@ class Kinds:
             out.append(f"id: ids starting {KIND_PREFIX!r} are kept for kind records")
         return out
 
+    def settings_errors(self, settings, prefix="settings/"):
+        """What is wrong with a settings object against every declared setting (as a node's settings are checked):
+        a layout's place for a dock (layouts.py)."""
+        return _errors(self._settings, settings, prefix, quote=False)
+
     def _kind_errors(self, rec):
         out = []
         if not KIND_ID.match(rec["id"]):

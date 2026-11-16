@@ -344,6 +344,12 @@ class Programs:
             out.append("open" if started or seen else "idle")
         return out
 
+    def owns(self, inputs_list, pid):
+        """Whether the process pid is each program's own (one of its processes, however started; never a script's,
+        which has no window): the program a window that came to the front belongs to (layouts per program)."""
+        procs, families = self.system.processes(), {}
+        return [not is_script(inputs) and pid in self.pids_of(inputs, procs, families) for inputs in inputs_list]
+
     def prepare(self, ctx):
         why = problem(ctx.inputs)
         return [why] if why else []
@@ -430,7 +436,7 @@ def capabilities(programs=None):
     return [
         Capability("program.start", "Starts a program or script hidden with no shell, in the background or brought "
                    "to the front; an open program is brought to the front instead.", START_SCHEMA, programs.start,
-                   prepare=programs.prepare, states=programs.states),
+                   prepare=programs.prepare, states=programs.states, owns=programs.owns),
         Capability("program.restart", "Closes a running program as program.close does and, once none of its "
                    "processes is left, starts it again as program.start does.", START_SCHEMA, programs.restart,
                    prepare=programs.prepare),

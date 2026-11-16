@@ -1,0 +1,84 @@
+{
+  "id": "layout.gaming",
+  "parent_id": "store.layouts",
+  "kind": "layout",
+  "label": "Gaming",
+  "description": "Panels hide 10 s after the pointer leaves (Synapse_Overlay layouts/gaming.json).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "docks": {
+      "hud.control": {
+        "placement": {
+          "grid": {
+            "at": 0,
+            "row": 0
+          }
+        },
+        "sizing": {
+          "mode": "fit",
+          "span": 10
+        }
+      },
+      "hud.notifications": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8
+          },
+          "offset_x": 0,
+          "offset_y": 0
+        }
+      },
+      "hud.programs": {
+        "placement": {
+          "anchor": "bottom",
+          "offset_x": 0,
+          "offset_y": -24
+        }
+      },
+      "hud.settings": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8,
+            "direction": "column"
+          },
+          "offset_x": 0,
+          "offset_y": 0
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        },
+        "frame": {
+          "auto_hide_s": 10
+        }
+      },
+      "hud.layout": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8,
+            "direction": "column"
+          },
+          "offset_x": -64,
+          "offset_y": 64
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        },
+        "frame": {
+          "auto_hide_s": 10
+        }
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

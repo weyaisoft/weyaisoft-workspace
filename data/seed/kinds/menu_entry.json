@@ -245,6 +245,10 @@
         "inline": {
           "type": "boolean",
           "description": "For a picker: its list is drawn in the menu itself, one line per node, rather than behind the entry."
+        },
+        "marks": {
+          "$ref": "urn:synapse-hud:node#/$defs/name",
+          "description": "For a choice that runs a behaviour: the setting (dotted) whose value is the option marked as chosen (a program button's Layout)."
         }
       },
       "required": [
@@ -327,6 +331,23 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "marks"
+            ]
+          },
+          "then": {
+            "required": [
+              "behaviour"
+            ],
+            "properties": {
+              "entry_type": {
+                "const": "choice"
+              }
+            }
+          }
         }
       ]
     },
@@ -359,6 +380,7 @@
       "dock.set_shown",
       "edit",
       "event.send",
+      "layout.program",
       "node.move",
       "node.remove",
       "node.reorder",

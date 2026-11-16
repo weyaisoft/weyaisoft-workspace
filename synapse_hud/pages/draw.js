@@ -710,6 +710,62 @@
     return root;
   }
 
+  // ---- the Layout panel (Synapse_Overlay's Layout menu panel, control.py _layout and panel.html itemsRow): one card
+  // per group from the layouts store (model.layouts); a line's controls are icons named by their tooltip, else their
+  // word; every control's click is reported (data-lact) with its control, line index and label, never acted on here.
+
+  function layoutList(ctx, n) {
+    var page = ctx.model.layouts || {groups: []}, o = style(ctx, "layout_list").options, win = o.window || {};
+    var fr = ctx.view.frame, ic = o.icons || {};
+    var w = win.width || 420, h = null;
+    if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }  // The size the owner gave it by its corner, kept.
+    if (ctx.dock) {
+      ctx.dock.classList.add("lp-dock"); ctx.dock.style.setProperty("width", w + "px");
+      if (h) ctx.dock.style.setProperty("height", h + "px");
+      else if (win.max_height) ctx.dock.style.setProperty("max-height", win.max_height + "px");
+    }
+    var root = el("div", "lp"); root.setAttribute("role", "group"); root.setAttribute("aria-label", n.label);
+    if (page.notice) { var nt = el("div", "lp-warn", page.notice); nt.setAttribute("role", "alert"); root.appendChild(nt); }
+    if (page.warning) root.appendChild(el("div", "lp-warn", page.warning));
+    if (page.hint) root.appendChild(el("div", "lp-hint", page.hint));
+    (page.groups || []).forEach(function (g) {
+      var card = el("section", "lp-card"); card.dataset.group = g.id;
+      card.appendChild(el("div", "lp-h", g.label));
+      g.rows.forEach(function (r) {
+        var box = el("div", "lp-row"); box.dataset.lrows = r.control;  // Not data-control: that is the title bar's.
+        if (r.kind === "toggle") {
+          var line = el("div", "lp-line"); line.appendChild(el("span", "lbl", r.label));
+          var t = el("button", "tg" + (r.value ? " on" : "")); t.type = "button";
+          t.setAttribute("role", "switch"); t.setAttribute("aria-checked", String(!!r.value)); t.setAttribute("aria-label", r.label);
+          t.dataset.lact = "set"; t.dataset.lcontrol = r.control; t.dataset.llabel = r.label; t.dataset.value = JSON.stringify(!r.value);
+          line.appendChild(t); box.appendChild(line); card.appendChild(box);
+          return;
+        }
+        // An items row's name is not said again under a card of the same name, nor over its one line of that name
+        // (panel.html: "Save as new layout" said once, the owner 2026-11-12).
+        var named = r.label === g.label || (r.items.length === 1 && r.items[0].label === r.label);
+        if (!named) box.appendChild(el("div", "lbl lp-l", r.label));
+        r.items.forEach(function (it, i) {
+          var line = el("div", "lp-line lr"); if (it.current) line.setAttribute("aria-current", "true");
+          line.appendChild(el("span", "tx", it.label));
+          if (it.text) line.appendChild(el("span", "val", it.text));
+          (it.acts || []).forEach(function (a) {
+            var name = a.label + " " + it.label, b = el("button", "ib lp-ib"); b.type = "button";
+            b.title = name; b.setAttribute("aria-label", name);
+            b.dataset.lact = a.id; b.dataset.lcontrol = r.control; b.dataset.lrow = String(i); b.dataset.llabel = it.label;
+            var icn = ic[a.id] ? icon(ctx, ic[a.id]) : null;
+            if (icn) b.appendChild(icn); else { b.classList.add("lp-word"); b.appendChild(el("span", null, a.label)); }
+            line.appendChild(b);
+          });
+          box.appendChild(line);
+        });
+        card.appendChild(box);
+      });
+      root.appendChild(card);
+    });
+    return root;
+  }
+
   // Menu and window motion from the look settings (Synapse_Overlay panel.html:997-1031): each as --menu-* and
   // --panel-* (duration, easing, from-transform, clip, origin) on the frame; reduced motion is a quick fade.
   var EASE = {smooth: "cubic-bezier(.2,.8,.2,1)", spring: "cubic-bezier(.34,1.56,.64,1)", gentle: "cubic-bezier(.45,0,.55,1)", linear: "linear"};
@@ -738,7 +794,7 @@
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
-                settings: settings};
+                settings: settings, layouts: layoutList};
 
   function node(ctx, id) {
     var n = ctx.model.nodes[id], kind = ctx.model.kinds[n.kind], fn = kind && RENDER[kind.render];

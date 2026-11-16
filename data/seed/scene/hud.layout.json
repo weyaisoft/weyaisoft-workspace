@@ -1,0 +1,50 @@
+{
+  "id": "hud.layout",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Layout",
+  "description": "The Layout panel (Synapse_Overlay's Layout menu): opened and shut by the Control dock's Layout button or its x; the saved layouts with Use, Save as new layout, Auto-switch layouts and each saved layout's theme.",
+  "order": 5,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Layout"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "beside": {
+        "dock": "hud.control",
+        "gap": 8,
+        "direction": "column"
+      },
+      "offset_x": -64,
+      "offset_y": 64
+    },
+    "orientation": "column",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": false
+    },
+    "frame": {
+      "moves_any_time": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    }
+  },
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "capability:layout.*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "capability:layout.*",
+      "answer": "deny"
+    }
+  ]
+}

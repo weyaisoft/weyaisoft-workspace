@@ -187,6 +187,13 @@
     var s = e.target.closest(SETTINGS);
     if (s && s.dataset.sslider !== undefined) return;  // A slider says its value on release (change), not on click.
     if (s) { settingsClick(e, s); return; }
+    var la = e.target.closest("[data-lact]");  // The Layout panel: a line's control or a switch, said as drawn.
+    if (la) {
+      var d = la.dataset, act = {type: "act", node: nodeOf(e), control: d.lcontrol, act: d.lact, label: d.llabel};
+      if (d.lrow !== undefined) act.row = Number(d.lrow);
+      if (d.value !== undefined) act.value = JSON.parse(d.value);
+      post(how(e, act)); return;
+    }
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }
     if (sui.sure) { sui.sure = null; redraw(); }  // A click elsewhere: the question asked once is dropped.

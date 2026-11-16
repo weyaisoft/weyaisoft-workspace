@@ -1,0 +1,178 @@
+{
+  "id": "kind.layout",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "layout",
+  "description": "A layout (REQ-0027): where it puts each dock, the places the owner moved docks to while it was in use, and for one of his own which of his docks are open and its theme. Its settings, set on the layouts store, say which layout is in use and how programs switch it (REQ-0028).",
+  "order": 43,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docks"
+      ],
+      "$defs": {
+        "place": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "placement": {
+              "type": "object",
+              "description": "The dock's placement setting, whole (checked against the dock kind's when used)."
+            },
+            "sizing": {
+              "type": "object",
+              "description": "The dock's sizing setting, whole."
+            },
+            "frame": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "opacity": {
+                  "type": "number",
+                  "minimum": 0.2,
+                  "maximum": 1
+                },
+                "locked": {
+                  "type": "boolean"
+                },
+                "click_through": {
+                  "type": "boolean"
+                },
+                "auto_hide_s": {
+                  "type": "integer",
+                  "anyOf": [
+                    {
+                      "const": 0
+                    },
+                    {
+                      "minimum": 5,
+                      "maximum": 3600
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "description": "A dock's place: its placement and sizing, and its frame's opacity, lock, clicks pass through and auto-hide (Synapse_Overlay's layout region plus frames file entry)."
+        }
+      },
+      "properties": {
+        "docks": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/place"
+          },
+          "description": "Per dock id, the place this layout gives it (Synapse_Overlay's layout file parts)."
+        },
+        "frames": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/place"
+          },
+          "description": "Per dock id, where the owner had it while this layout was last in use (Synapse_Overlay's frames file for the layout): it wins over docks."
+        },
+        "docks_open": {
+          "type": "object",
+          "maxProperties": 200,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          },
+          "description": "One of the owner's own: which of his docks are open with it."
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "urn:synapse-hud:node#/$defs/id",
+              "pattern": "^theme\\."
+            }
+          ],
+          "description": "One of the owner's own: the theme used with it; none keeps the theme in use."
+        },
+        "lights": {
+          "const": true,
+          "description": "One of the owner's own: the lights follow its theme."
+        }
+      }
+    },
+    "declares_settings": {
+      "layout": {
+        "type": "string",
+        "pattern": "^layout\\.[a-z0-9][a-z0-9_-]{0,62}$",
+        "description": "The layout in use (Synapse_Overlay's layout setting): set only by the Layout panel, Save as new layout and a program's layout."
+      },
+      "layout_auto": {
+        "type": "boolean",
+        "description": "Auto-switch layouts: off, no program switches the layout."
+      },
+      "layout_fallback": {
+        "type": "string",
+        "pattern": "^(_stay|layout\\.[a-z0-9][a-z0-9_-]{0,62})$",
+        "description": "Programs with no layout: _stay keeps the last layout, else the layout a program in front with none uses."
+      },
+      "layout_for": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "when"
+        ],
+        "properties": {
+          "when": {
+            "enum": [
+              "off",
+              "start",
+              "front"
+            ]
+          },
+          "layout": {
+            "type": "string",
+            "pattern": "^layout\\.[a-z0-9][a-z0-9_-]{0,62}$"
+          }
+        },
+        "description": "A program button's Layout: off, or its layout used when its program starts (start) or once it is in front (front)."
+      }
+    },
+    "default_settings": {
+      "layout": "layout.desk",
+      "layout_auto": true,
+      "layout_fallback": "_stay",
+      "layout_for": {
+        "when": "off"
+      }
+    },
+    "sits_under": [
+      "store"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,27 @@
+{
+  "id": "setting.layout_fallback",
+  "parent_id": "settings.look",
+  "kind": "setting",
+  "label": "Programs with no layout",
+  "description": "The Programs with no layout setting.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.layouts",
+    "path": "layout_fallback",
+    "title": "Programs with no layout",
+    "options_from": {
+      "kind": "layout",
+      "under": "store.layouts",
+      "first": [
+        {
+          "id": "_stay",
+          "label": "Stay on the last layout"
+        }
+      ]
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

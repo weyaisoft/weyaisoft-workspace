@@ -1,0 +1,43 @@
+{
+  "id": "hud.layout.list",
+  "parent_id": "hud.layout",
+  "kind": "layout_list",
+  "label": "Layouts",
+  "description": "The saved layouts with Use, Save as new layout, Auto-switch layouts and each saved layout's theme, drawn from the layouts store.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "store": "store.layouts",
+    "words": {
+      "saved": "Saved layouts",
+      "in_use": "In use",
+      "use": "Use",
+      "save_new": "Save as new layout",
+      "save": "Save",
+      "auto": "Auto-switch layouts",
+      "themes_group": "Layout themes",
+      "themes": "Themes",
+      "theme_is": "Theme: {theme}",
+      "theme_keeps": "Keeps the current theme",
+      "lights_follow_it": " · lights follow it",
+      "use_theme": "Use {theme}",
+      "keep_theme": "Keep current theme",
+      "lights": "{name}: lights follow the theme",
+      "none": "No saved layouts.",
+      "refused": "Not done: {reason}",
+      "changed": "the list changed; try again",
+      "gone": "that control is no longer in this panel"
+    },
+    "acts": {
+      "use": "hud.layout.list.use",
+      "save": "hud.layout.list.save",
+      "set": "hud.layout.list.set_theme",
+      "keep": "hud.layout.list.keep_theme",
+      "lights": "hud.layout.list.lights",
+      "auto": "hud.layout.list.auto"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -71,7 +71,12 @@ class SettingsWindow(unittest.TestCase):
                          ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
-        self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice"])
+        self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice", "choice"])
+        # Programs with no layout (overlay schema layout-fallback, Look x-order 6): Stay first, then every layout.
+        fallback = look["rows"][3]
+        self.assertEqual((fallback["label"], fallback["value"]), ("Programs with no layout", "_stay"))
+        self.assertEqual([o["id"] for o in fallback["options"]],
+                         ["_stay", "layout.desk", "layout.gaming", "layout.quiet", "layout.wide"])
         motion = self.group(page, "settings.motion")
         self.assertIn("choice", [r["kind"] for r in motion["rows"]])
         self.assertTrue(motion["summary"] and motion["status"], motion)

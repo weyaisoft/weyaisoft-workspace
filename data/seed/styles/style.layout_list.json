@@ -1,0 +1,98 @@
+{
+  "id": "style.layout_list",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Layout panel look",
+  "description": "How the Layout panel is drawn: Synapse_Overlay's control-dock menu panels (panel.html cards and item lines) as values pointing at theme tokens and the look settings.",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "layout_list"
+    ],
+    "vars": {
+      "l-sp1": {
+        "px": 4
+      },
+      "l-sp2": {
+        "px": 8
+      },
+      "l-sp3": {
+        "px": 12
+      },
+      "l-pad": {
+        "px": {
+          "look": "panel_padding"
+        }
+      },
+      "l-row-pad": {
+        "px": {
+          "look": "row_padding"
+        }
+      },
+      "l-radius": {
+        "token": "cradius"
+      },
+      "l-body": {
+        "text": 12.5
+      },
+      "l-caption": {
+        "text": 11.5
+      },
+      "l-heading": {
+        "text": 13
+      },
+      "l-raised": {
+        "mix": [
+          "ink",
+          4
+        ]
+      },
+      "l-rule": {
+        "mix": [
+          "line",
+          55
+        ]
+      },
+      "l-edge": {
+        "mix": [
+          "line",
+          70
+        ]
+      },
+      "l-hover": {
+        "mix": [
+          "ink",
+          6
+        ]
+      },
+      "l-current": {
+        "mix": [
+          "accent",
+          16
+        ]
+      },
+      "l-icon": {
+        "px": 16
+      },
+      "l-ib": {
+        "px": 24
+      }
+    },
+    "looks": {},
+    "options": {
+      "window": {
+        "width": 420,
+        "max_height": 640,
+        "inset": 12
+      },
+      "icons": {
+        "use": "icon.use",
+        "save": "icon.check"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,16 @@
+{
+  "id": "hud.layout.list.save",
+  "parent_id": "hud.layout.list",
+  "kind": "behaviour",
+  "label": "Save as new layout",
+  "description": "Saves the layout in use, every dock's place and the docks open as a new layout, then uses it.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "layout.save",
+    "inputs": {}
+  },
+  "settings": {},
+  "permissions": []
+}

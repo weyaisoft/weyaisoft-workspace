@@ -1,0 +1,70 @@
+{
+  "id": "store.layouts",
+  "parent_id": null,
+  "kind": "store",
+  "label": "Layouts",
+  "description": "The layouts (REQ-0027): Desk, Gaming, Quiet and Wide shipped, then the owner's own. Its layout setting is the layout in use.",
+  "order": 13,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "entry_kinds": [
+      "layout"
+    ],
+    "fallback": "layout.desk",
+    "sealed": false
+  },
+  "settings": {},
+  "permissions": [
+    {
+      "who": "agent:*",
+      "what": "capability:layout.*",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "capability:layout.*",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:create",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:move",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "tool:delete",
+      "answer": "deny"
+    },
+    {
+      "who": "agent:*",
+      "what": "capability:setting.change",
+      "answer": "deny"
+    },
+    {
+      "who": "provider:*",
+      "what": "capability:setting.change",
+      "answer": "deny"
+    }
+  ]
+}

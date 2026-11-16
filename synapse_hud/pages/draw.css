@@ -345,6 +345,33 @@
 .lf > .srow + .srow { margin-top: var(--s-sp1); }
 .lf .acts { display: flex; gap: var(--s-sp1); margin-top: var(--s-sp2); }
 
+/* The Layout panel (Synapse_Overlay's control-dock menu panels: a card per group, item lines with icon controls),
+   from the theme's tokens and the layout list style's values; taller than its window allows, it scrolls. */
+.dock.lp-dock { display: flex; flex-direction: column; overflow: hidden; }
+.dock.lp-dock > .row { flex: 1 1 auto; min-height: 0; padding: 0; display: flex; }
+.dock.lp-dock > .row > [data-kind=layout_list] { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; }
+.lp { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-y: auto; padding: var(--l-sp2) var(--l-pad) var(--l-pad);
+  font-size: var(--l-body); line-height: 1.45; scrollbar-width: thin; scrollbar-color: var(--t-line) transparent; }
+.lp-warn { margin: 0 0 var(--l-sp2); padding: var(--l-sp2) var(--l-sp3); border-radius: var(--l-radius);
+  border: var(--d-hair) solid color-mix(in srgb, var(--t-warn) 45%, transparent); background: color-mix(in srgb, var(--t-warn) 10%, transparent);
+  color: var(--t-ink); overflow-wrap: anywhere; }
+.lp-hint { color: var(--t-muted); font-size: var(--l-caption); }
+.lp-card { margin: 0 0 var(--l-sp2); padding: var(--l-sp2) var(--l-sp3); border: var(--d-hair) solid var(--l-edge);
+  border-radius: var(--l-radius); background: var(--l-raised); }
+.lp-h { margin: 0 0 var(--l-sp1); font: var(--t-heading-weight) var(--l-heading)/1.3 var(--t-font-head);
+  text-transform: var(--t-heading-case); letter-spacing: calc(var(--t-heading-tracking) * 1em); }
+.lp-row + .lp-row { border-top: var(--d-hair) solid var(--l-rule); }
+.lp-l { padding: var(--l-row-pad) 0 0; color: var(--t-muted); font-size: var(--l-caption); }
+.lp-line { display: flex; align-items: center; gap: var(--l-sp2); min-height: var(--l-ib); padding: var(--l-row-pad) 0; }
+.lp-line + .lp-line { border-top: var(--d-hair) solid var(--l-rule); }
+.lp-line > .lbl, .lp-line > .tx { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.lp-line > .val { flex: 0 1 auto; color: var(--t-muted); text-align: right; overflow-wrap: anywhere; }
+.lp-line[aria-current=true] > .tx { color: var(--t-accent-fg); }
+.lp-line[aria-current=true] > .val { color: var(--t-accent-fg); }
+.lp-ib { flex: none; width: var(--l-ib); height: var(--l-ib); border-radius: var(--l-radius); font-size: var(--l-icon); cursor: pointer; }
+.lp-ib.lp-word { width: auto; padding: 0 var(--l-sp2); font: inherit; font-size: var(--l-caption); white-space: nowrap; color: var(--t-accent-fg); }
+.lp button.tg { padding: 0; cursor: pointer; }
+
 .still *, .still *::before, .still *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .hud-frame *:not(.m-enter):not(.m-leave), .hud-frame *::before, .hud-frame *::after { animation: none !important; transition: none !important; }

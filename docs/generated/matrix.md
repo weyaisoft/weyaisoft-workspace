@@ -16,13 +16,15 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | dock | - | - | show, hide, edit | describe, find, act, create, move, delete, render | dock.fill_most_used, dock.own_icons |
 | heading | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | kind | - | - | - | describe, find, act, create, move, delete | - |
+| layout | - | - | - | describe, find | - |
+| layout_list | - | - | - | describe, find | layout.auto, layout.lights, layout.save, layout.theme, layout.use |
 | list | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_arrow | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_box | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_label | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_spot | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | menu | - | - | open | describe, find, act, create, move, delete | - |
-| menu_entry | - | - | choose | describe, find, act, create, move, delete | dock.reset, dock.set_shown, edit, event.send, node.move, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
+| menu_entry | - | - | choose | describe, find, act, create, move, delete | dock.reset, dock.set_shown, edit, event.send, layout.program, node.move, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | number_input | value | changed | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | permission | - | - | - | describe, find, act, create, move, delete | - |
 | principal | - | - | - | describe, find | - |

@@ -34,6 +34,13 @@ Permissions.approve or refuse with by='owner' and hands the outcome to Answers (
 once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
 monotonic number and is never shown as a clock time.
 
+The Layout panel (a dock whose show.when is opened, as Synapse_Overlay's Layout menu panel): a click on one of its
+controls (an act) names the control, the line's index and label as drawn and the act; it runs only if that line is
+still there with that label and still offers that act (the overlay's "the list changed; try again"), then the act's
+behaviour on the layout the line names. A refusal shows under the panel's title as "Not done: <reason>" until the next
+click there or the panel opens again. Layouts per program (REQ-0028): the program scan's start and end of a program
+and the foreground watch (foreground.py) feed layouts.Switch.
+
 The host registers no global hotkeys, so it never takes keys Synapse_Overlay holds.
 """
 from __future__ import annotations
@@ -45,7 +52,7 @@ import threading
 import time
 import traceback
 
-from synapse_hud.core import drawing
+from synapse_hud.core import drawing, layouts
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
 from synapse_hud.core.settings import Registry, SettingsError
@@ -66,7 +73,7 @@ OFFSCREEN = -32000
 CLICK_FRESH_S = 2  # A press or release older than this when the page's message arrives was not the one that sent it.
 CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its click (posted at the same time) to be read.
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
-CLICKS = ("press", "choose", "control", "drag", "setting")  # Page messages that act as the owner on his own click.
+CLICKS = ("press", "choose", "control", "drag", "setting", "act")  # Page messages that act as the owner on his own click.
 LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
 
 
@@ -393,6 +400,8 @@ class Host:
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
         self.program_states = {}  # button id -> its program's state, open or idle (scan_programs)
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
+        self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
+        self.foreground = None  # foreground.ForegroundWatch while the host runs.
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
 
@@ -419,6 +428,11 @@ class Host:
         self.ask_window = Window(self, ASK_DOCK, ask=True)
         self.ask_window.create(webview)
         wait = self.scan_programs()  # The program buttons' states before the first draw.
+        from .foreground import ForegroundWatch, own_pids
+        self.foreground = ForegroundWatch(self.on_front, own_pids(), poll=self.layout_switch.poll,
+                                          wait_s=self.layout_switch.wait_s, log=self.log)
+        if not self.foreground.start():
+            self.log("foreground watch off: no layout follows a program in front")
         threading.Thread(target=self.watch_programs, args=(wait,), name="programs", daemon=True).start()
         for dock_id in self.wanted():
             self._open(dock_id)
@@ -427,6 +441,8 @@ class Host:
     def quit(self):
         self.stopping.set()
         self.programs_now.set()
+        if self.foreground is not None:
+            self.foreground.stop()
         self.clicks.stop()
         self.dirty.set()
         for window in [*self.windows.values(), self.ask_window]:
@@ -501,12 +517,31 @@ class Host:
             self.log(f"program states: {traceback.format_exc(limit=4)}")
             states = self.program_states
         with self.lock:
-            changed, self.program_states = states != self.program_states, states
+            before = self.program_states
+            changed, self.program_states = states != before, states
         if changed:
             self.dirty.set()
+            for button, state in states.items():  # A program started or ended: its layout, as layout_for says.
+                was = before.get(button)
+                if was is not None and (was == "open") != (state == "open"):
+                    try:
+                        self.layout_switch.program(button, state == "open")
+                    except Exception:  # noqa: BLE001 - logged; the scan goes on.
+                        self.log(f"layout for {button}: {traceback.format_exc(limit=3)}")
         waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
         default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
         return min([w for w in waits if isinstance(w, (int, float))] or [default])
+
+    def on_front(self, pid, exe):
+        """A program's window came to the front (the foreground watch's thread): the program button whose program it
+        is, among those with a layout_for, is told to the layout switch (none: the fallback may apply)."""
+        buttons = []
+        for n in self.store.nodes("button"):
+            top = self.tree.path(n["id"])[0]
+            if top["parent_id"] is None and top["kind"] == "dock" and \
+                    (self.settings(n["id"]).get(layouts.FOR) or {}).get("when") in ("start", "front"):
+                buttons.append(n["id"])
+        self.layout_switch.front(self.behaviours.owner(buttons, pid) if buttons else None)
 
     def watch_clicks(self):
         """Raw mouse input is watched while any HUD window shows, and only then."""
@@ -957,6 +992,8 @@ class Host:
                     self.control(window, message)
                 elif kind == "setting":
                     self.setting(window, message)
+                elif kind == "act":
+                    self.layout_act(window, message)
                 elif message.get("what") in ("move", "resize"):
                     threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
         except Exception:  # noqa: BLE001 - logged; the page carries on.
@@ -1052,6 +1089,50 @@ class Host:
             return
         self.notices.pop(window.node_id, None)
         self.log(f"{window.node_id}: {target} {change.get('op')}: saved")
+        self.dirty.set()
+
+    def layout_act(self, window, message):
+        """the owner's click on a control of the Layout panel (Synapse_Overlay control.py click): the control, line and
+        label must be as drawn and as they are now, and the act one that line offers; then the act's behaviour runs for
+        the layout the line names. A refusal is the panel's notice ("Not done: <reason>") until the next click there."""
+        node = self._own_node(window, message.get("node"))
+        if node is None or node["kind"] != "layout_list":
+            self.log(f"{window.node_id}: act on {str(message.get('node'))[:60]!r}: not a layout list this window drew")
+            return
+        f, words = node["fields"], node["fields"]["words"]
+        control, index, label, act = (message.get(k) for k in ("control", "row", "label", "act"))
+        drawn = (window.model or {}).get("layouts") or {"groups": []}
+        now = layouts.page(self.store, words)
+        reason, run = None, None
+        if not (layouts.has(drawn, control) and layouts.has(now, control)):
+            reason = words["gone"]  # The overlay's "that control is no longer in this menu".
+        else:
+            here, there = layouts.find(now, control, index, label), layouts.find(drawn, control, index, label)
+            if here is None or there is None:
+                reason = words["changed"]
+            else:
+                row, item = here
+                behaviour, choice, given = None, None, None
+                if row["kind"] == "toggle":
+                    if not isinstance(message.get("value"), bool):
+                        reason = "that switch is only on or off"
+                    behaviour = f["acts"]["auto" if control == "layout.auto" else "lights"]
+                    choice, given = row.get("id"), {"on": message.get("value")}
+                elif act not in [a["id"] for a in item.get("acts") or []]:
+                    reason = words["gone"]
+                else:
+                    behaviour, choice = f["acts"][act], item.get("id")
+                if reason is None:
+                    run = self.behaviours.run(OWNER, behaviour, choice=choice, given=given)
+                    if run.get("state") == "failed":
+                        reason = run.get("error") or ""
+        if reason is not None:
+            self.refusals += 1
+            self.notices[window.node_id] = {"text": words["refused"].replace("{reason}", reason), "n": self.refusals}
+        else:
+            self.notices.pop(window.node_id, None)
+        self.log(f"{window.node_id}: {control} {act} {label!r}: "
+                 + (f"refused: {reason}" if reason is not None else str(run.get("state"))))
         self.dirty.set()
 
     def set_setting(self, node_id, dotted, value):

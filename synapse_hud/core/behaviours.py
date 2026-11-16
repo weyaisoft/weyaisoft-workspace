@@ -469,6 +469,28 @@ class Behaviours:
             out.update(zip([n for n, _ in rows], cap.states([i for _, i in rows])))
         return out
 
+    def owner(self, node_ids, pid):
+        """The first of node_ids whose behaviour's program has the process pid (Capability.owns), or None: the program
+        button a window in front belongs to."""
+        asked = {}
+        for node_id in node_ids:
+            try:
+                element, behaviour = self.target(node_id)
+                cap = self._capability(behaviour, element)
+            except (NotFound, CapabilityError, StoreError, KeyError):
+                continue
+            if cap.owns is None:
+                continue
+            inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"))
+            if unresolved or problems or cap.problems(inputs):
+                continue
+            asked.setdefault(cap.name, (cap, []))[1].append((node_id, inputs))
+        for cap, rows in asked.values():
+            for (node_id, _), yes in zip(rows, cap.owns([i for _, i in rows], pid)):
+                if yes:
+                    return node_id
+        return None
+
     def run_at_start(self, caller, wait_s=None):
         """Run each behaviour marked at_start "once" (on an element) for caller, in order; once its run is done the
         record is removed, so it never runs again (a shipped one is not brought back). One that failed, or did not

@@ -1,0 +1,98 @@
+{
+  "id": "kind.layout_list",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "layout_list",
+  "description": "The Layout panel's body (Synapse_Overlay's Layout menu): drawn from the layouts store, never from records of its own; its fields are only the words it says and the behaviour each of its controls runs.",
+  "order": 44,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store",
+        "words",
+        "acts"
+      ],
+      "properties": {
+        "store": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "words": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "acts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "use",
+            "save",
+            "set",
+            "keep",
+            "lights",
+            "auto"
+          ],
+          "properties": {
+            "use": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "save": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "set": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "keep": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "lights": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "auto": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          },
+          "description": "The behaviour (under this node) each control runs: a line's Use, Save, Use the theme in use, Keep current theme, a lights switch and Auto-switch."
+        }
+      }
+    },
+    "declares_settings": {},
+    "default_settings": {},
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "layout.auto",
+      "layout.lights",
+      "layout.save",
+      "layout.theme",
+      "layout.use"
+    ],
+    "render": "layouts"
+  },
+  "settings": {},
+  "permissions": []
+}

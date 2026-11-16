@@ -44,6 +44,7 @@ class Capability:
     prepare: Callable = lambda ctx: []
     targets: Callable = lambda inputs, element: []
     states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
+    owns: Callable | None = None  # ([inputs], pid) -> [bool]: whether a process is the program each would run
     validator: Draft202012Validator = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -311,6 +312,9 @@ def set_shown(store, view, dock_id, mode):
                 store.update(dock_id, {"settings": settings}, dock["revision"])
             except StaleRevision:
                 continue
+        if close != closed:
+            from .layouts import dock_shown
+            dock_shown(store, dock_id, not close)  # A layout of the owner's in use keeps which docks are open.
         if not close:
             view.show([dock_id], "show")  # Opened: shown now, unless Hide everything hides it (as the overlay's
             # hidden_why puts the hide before a dock's own show rules).
@@ -423,10 +427,11 @@ def framework_registry(programs=None, services=None, apps=None):
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
     services.Services) and filling a dock with the apps used most (apps.py, with the given apps.Windows)."""
     from . import apps as apps_mod
+    from . import layouts as layouts_mod
     from . import programs as programs_mod
     from . import services as services_mod
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
-                     *apps_mod.capabilities(apps)])
+                     *apps_mod.capabilities(apps), *layouts_mod.capabilities()])
 
 
 def _copy(value):

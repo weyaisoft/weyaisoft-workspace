@@ -131,9 +131,33 @@
             },
             "under": {
               "$ref": "urn:synapse-hud:node#/$defs/id"
+            },
+            "first": {
+              "type": "array",
+              "maxItems": 10,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                }
+              },
+              "description": "Options shown before the nodes (Programs with no layout's Stay on the last layout)."
             }
           },
-          "description": "A choice whose options are the nodes of a kind under a store."
+          "description": "A choice whose options are the nodes of a kind under a store, after any first options."
         },
         "row_label": {
           "type": "string",

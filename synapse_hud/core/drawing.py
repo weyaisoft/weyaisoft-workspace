@@ -141,6 +141,20 @@ def model(store, root_id, view=None, theme=None):
             if drawable is not None:
                 out["assets"][icon_id] = drawable
         out["settings"] = page
+    lists = [n for n in drawn.values() if n["kind"] == "layout_list"]
+    if lists:  # The Layout panel: its groups from the layouts store, its line controls' icons with the rest.
+        from . import layouts
+        node = lists[0]
+        data = layouts.shown(layouts.page(store, node["fields"]["words"]))
+        notice = ((view or {}).get("notice") or {}).get("text")
+        if notice:
+            data["notice"] = notice
+        out["layouts"] = data
+        for icon_id in (styles.get("layout_list", {}).get("options") or {}).get("icons", {}).values():
+            if icon_id not in out["assets"]:
+                drawable = asset(store, icon_id)
+                if drawable is not None:
+                    out["assets"][icon_id] = drawable
     return out
 
 
@@ -225,6 +239,8 @@ def menu(store, tree, node_id, view=None):
             v = item["value"]
             if f["entry_type"] == "slider" and isinstance(v, (int, float)) and not isinstance(v, bool):
                 item["shown"] = _num(v * f.get("scale", 1)) + f.get("unit", "")  # What the mockup shows: 90%.
+        elif "marks" in f:  # A choice run by a behaviour: the option its setting holds is the one marked.
+            item["value"] = _at(values, f["marks"])
         elif f.get("shows"):
             item["value"] = fill(item.pop("shows"))
         if "picks" in f:

@@ -1,0 +1,36 @@
+{
+  "id": "template.program_button.menu.layout",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Layout",
+  "description": "The {name} menu's Layout choice: Off, When it starts or When it's in front.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "choice",
+    "label": "Layout",
+    "icon": "icon.layout",
+    "behaviour": "template.program_button.layout",
+    "options": [
+      {
+        "id": "off",
+        "label": "Off"
+      },
+      {
+        "id": "start",
+        "label": "When it starts"
+      },
+      {
+        "id": "front",
+        "label": "When it's in front"
+      }
+    ],
+    "unlocked_only": true,
+    "edit_only": true,
+    "marks": "layout_for.when"
+  },
+  "settings": {},
+  "permissions": []
+}
