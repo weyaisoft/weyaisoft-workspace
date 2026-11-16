@@ -112,6 +112,8 @@
   /* surfaces that float */
   --evo-color-scrim: rgba(27, 26, 24, 0.34);
   --evo-color-toast-bg: #1b1a18;
+  /* The QR code reads only dark on light, so its plate is white in every theme. */
+  --evo-color-qr-plate: #ffffff;
   --evo-color-toast-text: #f4f3ef;
   --evo-color-skeleton: #eeede9;
   --evo-color-skeleton-shine: #f8f7f5;
@@ -237,6 +239,7 @@
     --evo-color-code-punct: #85837b;
     --evo-color-scrim: rgba(0, 0, 0, 0.58);
     --evo-color-toast-bg: #2b2a27;
+    --evo-color-qr-plate: #ffffff;
     --evo-color-toast-text: #efeee9;
     --evo-color-skeleton: #252421;
     --evo-color-skeleton-shine: #2f2e2a;
@@ -326,6 +329,8 @@
   --evo-color-code-punct: #73716a;
   --evo-color-scrim: rgba(27, 26, 24, 0.34);
   --evo-color-toast-bg: #1b1a18;
+  /* The QR code reads only dark on light, so its plate is white in every theme. */
+  --evo-color-qr-plate: #ffffff;
   --evo-color-toast-text: #f4f3ef;
   --evo-color-skeleton: #eeede9;
   --evo-color-skeleton-shine: #f8f7f5;
@@ -412,6 +417,7 @@
   --evo-color-code-punct: #85837b;
   --evo-color-scrim: rgba(0, 0, 0, 0.58);
   --evo-color-toast-bg: #2b2a27;
+  --evo-color-qr-plate: #ffffff;
   --evo-color-toast-text: #efeee9;
   --evo-color-skeleton: #252421;
   --evo-color-skeleton-shine: #2f2e2a;
@@ -1942,6 +1948,16 @@
 :where(.evo-admin-button[data-evo-variant="quiet"]:not([disabled], [aria-disabled="true"]):hover, .evo-admin-revoke-button:not([aria-disabled="true"]):hover) {
   background: var(--evo-color-bg-pressed);
   color: var(--evo-color-text);
+}
+
+/* A quiet control that removes something: muted until hovered, then the danger colour. */
+:where(.evo-admin-button[data-evo-variant="danger-quiet"]) {
+  color: var(--evo-color-text-muted);
+}
+
+:where(.evo-admin-button[data-evo-variant="danger-quiet"]:not([disabled], [aria-disabled="true"]):hover) {
+  background: var(--evo-color-danger-subtle);
+  color: var(--evo-color-danger);
 }
 
 :where(.evo-admin-button[data-evo-variant="danger"]) {
@@ -3687,6 +3703,11 @@
   align-items: start;
 }
 
+/* The Two-step sign-in card's row: its Remove has a word as well as the icon, so its column takes the button's width. */
+:where(.evo-admin-account[data-evo-passkey][data-evo-two-step-row]) {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+}
+
 :where(.evo-admin-account[data-evo-passkey] [data-evo-account-top] > b) {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -4172,6 +4193,12 @@
   inset-block-end: var(--evo-space-6);
   inset-inline-start: 50%;
   transform: translateX(-50%);
+}
+
+/* The admin panel's toast places itself at the foot of the panel; a transform here would make it lay out inside this
+   empty box, one letter to a line. */
+:where(.evo-admin [data-evo-toast-region]) {
+  transform: none;
 }
 
 :where(.evo-banner[data-evo-tone="toast"]) {
@@ -6011,4 +6038,421 @@
 :where(.evo-admin-account [data-evo-account-note] > svg[data-evo-icon]) {
   margin-block-start: 1px;
   color: var(--evo-color-text-subtle);
+}
+
+/* ---- Two-step sign-in (REQ-0189, REQ-0190; PRD/mockups/REQ-0189.html and REQ-0190.html as reference) ------------- */
+
+/* Set-up and the backup codes need the room for the QR code beside its steps. */
+:where(.evo-card[data-evo-wide]) {
+  max-width: 37.5rem;
+}
+
+/* Whom the step is for: a chip with the masked address and its mail mark, or the name and its avatar. */
+:where(.evo-root [data-evo-account-chip]) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  height: 26px;
+  margin: 0 0 var(--evo-space-3);
+  padding: 0 10px 0 3px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-bg-subtle);
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-sm);
+  line-height: 1;
+}
+
+:where(.evo-card[data-evo-landing] > [data-evo-account-chip]) {
+  margin-block: var(--evo-space-3) 0;
+}
+
+:where(.evo-root [data-evo-account-name]) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.evo-root [data-evo-account-mark]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-bg);
+  box-shadow: inset 0 0 0 1px var(--evo-color-border-subtle);
+  color: var(--evo-color-text-subtle);
+}
+
+:where(.evo-root [data-evo-account-chip] > .evo-avatar) {
+  width: 20px;
+  height: 20px;
+  font-size: 9px;
+}
+
+/* "Password saved. One more step to sign in." and "Two-step sign-in is on.": a quiet success line above the title. */
+:where(.evo-card > [data-evo-done-note]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 var(--evo-space-4);
+  color: var(--evo-color-success);
+  font-size: var(--evo-font-size-sm);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 20px;
+}
+
+:where(.evo-card > [data-evo-hint][data-evo-lost]) {
+  margin-block-start: var(--evo-space-5);
+}
+
+/* The backup code: typed as written, in the codes' own monospace. */
+:where(.evo-root input[data-evo-code-input]) {
+  font-family: var(--evo-font-family-mono);
+  letter-spacing: 0.05em;
+}
+
+:where(.evo-root [data-evo-code-note]) {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-xs);
+  line-height: 16px;
+}
+
+:where(.evo-root [data-evo-code-note] > svg[data-evo-icon]) {
+  width: 13px;
+  height: 13px;
+  margin-block-start: 1px;
+}
+
+/* Set-up: the QR code at a fixed 200 CSS px on its white plate, and the two steps beside it. */
+:where(.evo-card > [data-evo-setup-form]) {
+  display: grid;
+  gap: var(--evo-space-5);
+}
+
+:where(.evo-root [data-evo-setup]) {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--evo-space-6);
+}
+
+:where(.evo-root [data-evo-qr]) {
+  display: grid;
+  justify-items: center;
+  gap: var(--evo-space-2);
+  margin: 0;
+}
+
+:where(.evo-root [data-evo-qr-plate]) {
+  display: block;
+  box-sizing: border-box;
+  width: 216px;
+  height: 216px;
+  padding: 7px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-qr-plate);
+  box-shadow: var(--evo-shadow-xs);
+}
+
+:where(.evo-root [data-evo-qr-plate] > img) {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+:where(.evo-root [data-evo-qr] > figcaption) {
+  max-width: 232px;
+  color: var(--evo-color-text-subtle);
+  font-size: var(--evo-font-size-xs);
+  line-height: 16px;
+  text-align: center;
+}
+
+/* The account under the QR code stays whole on its own line; a very long one ends in an ellipsis. */
+:where(.evo-root [data-evo-qr] > figcaption > [data-evo-caption-account]) {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+:where(.evo-root [data-evo-qr] > figcaption > b) {
+  color: var(--evo-color-text-muted);
+  font-weight: var(--evo-font-weight-medium);
+}
+
+:where(.evo-root [data-evo-steps]) {
+  display: grid;
+  gap: var(--evo-space-5);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.evo-root [data-evo-steps] > li) {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: var(--evo-space-3);
+  min-width: 0;
+}
+
+:where(.evo-root [data-evo-steps] > li > div) {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+:where(.evo-root [data-evo-step-n]) {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--evo-color-accent-border);
+  border-radius: var(--evo-radius-full);
+  background: var(--evo-color-accent-subtle);
+  color: var(--evo-color-accent-text);
+  font-size: var(--evo-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--evo-font-weight-bold);
+  line-height: 1;
+}
+
+:where(.evo-root [data-evo-steps] b, .evo-root [data-evo-step-label]) {
+  display: block;
+  margin: 0;
+  color: var(--evo-color-text);
+  font-size: var(--evo-font-size-md);
+  font-weight: var(--evo-font-weight-medium);
+  line-height: 24px;
+}
+
+:where(.evo-root [data-evo-steps] p) {
+  margin: 0;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+  line-height: 20px;
+}
+
+:where(.evo-root [data-evo-steps] [data-evo-otp]) {
+  margin-block-start: 4px;
+}
+
+:where(.evo-card [data-evo-steps] [data-evo-otp-cell]) {
+  height: 48px;
+  font-size: 20px;
+}
+
+:where(.evo-card [data-evo-steps] [data-evo-otp-cell][data-evo-at]:empty)::before {
+  height: 20px;
+}
+
+/* "Can't scan?": the key in groups of four, in monospace, with a copy control on its row. */
+:where(.evo-root [data-evo-secret]) {
+  display: flex;
+  align-items: center;
+  gap: var(--evo-space-2);
+  margin-block-start: 2px;
+  padding: 8px 6px 8px 12px;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-control);
+  background: var(--evo-color-bg-subtle);
+}
+
+:where(.evo-root [data-evo-secret] > code) {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, max-content);
+  gap: 2px 10px;
+  min-width: 0;
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family-mono);
+  font-size: var(--evo-font-size-md);
+  letter-spacing: 0.04em;
+  line-height: 22px;
+  user-select: all;
+}
+
+:where(.evo-root [data-evo-secret] > [data-evo-icon-button]) {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--evo-radius-control);
+  background: none;
+  color: var(--evo-color-text-muted);
+  cursor: pointer;
+}
+
+:where(.evo-root [data-evo-secret] > [data-evo-icon-button]:hover) {
+  background: var(--evo-color-bg-pressed);
+  color: var(--evo-color-text);
+}
+
+:where(.evo-root [data-evo-icon-button][data-evo-done], .evo-root .evo-revoke-button[data-evo-done]) {
+  color: var(--evo-color-success);
+}
+
+/* The backup codes, shown once: two columns of codes, and what to do with them beside. */
+:where(.evo-root [data-evo-codes-row]) {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--evo-space-5);
+}
+
+:where(.evo-root [data-evo-codes]) {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 10px 0;
+  border: 1px solid var(--evo-color-border-subtle);
+  border-radius: var(--evo-radius-md);
+  background: var(--evo-color-bg-subtle);
+  list-style: none;
+}
+
+:where(.evo-root [data-evo-codes])::before {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: 50%;
+  width: 1px;
+  background: var(--evo-color-border-subtle);
+}
+
+:where(.evo-root [data-evo-codes] > li) {
+  padding: 5px 0;
+  color: var(--evo-color-text);
+  font-family: var(--evo-font-family-mono);
+  font-size: var(--evo-font-size-md);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  line-height: 20px;
+  text-align: center;
+}
+
+:where(.evo-root [data-evo-codes-side]) {
+  display: grid;
+  align-content: start;
+  gap: var(--evo-space-4);
+}
+
+:where(.evo-root [data-evo-codes-side] > p) {
+  margin: 0;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+  line-height: 20px;
+}
+
+:where(.evo-root [data-evo-codes-actions]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--evo-space-2);
+}
+
+:where(.evo-root [data-evo-codes-actions] > .evo-revoke-button, .evo-revoke-button[data-evo-emphasis]) {
+  border: 1px solid var(--evo-color-border);
+  background: var(--evo-color-bg);
+  box-shadow: var(--evo-shadow-xs);
+  color: var(--evo-color-text);
+}
+
+:where(.evo-card > [data-evo-after-codes]) {
+  margin-block-start: var(--evo-space-6);
+}
+
+/* The profile's editor: set-up, replacing and the codes, inside the section's list. */
+:where(.evo-root [data-evo-two-step-editor]) {
+  display: grid;
+  gap: var(--evo-space-4);
+  padding: var(--evo-space-4);
+  border-radius: inherit;
+  background: var(--evo-color-accent-subtle);
+  box-shadow: inset 2px 0 0 var(--evo-color-accent);
+}
+
+/* The list holding an open editor takes the accent edge, as the mockup draws the set-up, replace and codes views. */
+:where(.evo-root .evo-list:has(> [data-evo-two-step-editor])) {
+  border-color: var(--evo-color-accent-border);
+}
+
+:where(.evo-root [data-evo-two-step-editor] > [data-evo-edit-head] > b) {
+  font-weight: var(--evo-font-weight-medium);
+}
+
+/* In the editor's narrower column the small code cells share the width they are given, up to their own. */
+:where(.evo-root [data-evo-setup] [data-evo-otp="small"]) {
+  width: 100%;
+  max-width: 264px;
+}
+
+:where(.evo-root [data-evo-two-step-editor] > [data-evo-edit-head]) {
+  align-items: center;
+  justify-content: flex-start;
+}
+
+:where(.evo-root [data-evo-two-step-editor] > [data-evo-edit-head] > [data-evo-confirmed]) {
+  margin-inline-start: auto;
+}
+
+:where(.evo-root [data-evo-edit-note][data-evo-tone="warning"], .evo-root [data-evo-edit-note][data-evo-tone="warning"] > svg[data-evo-icon]) {
+  color: var(--evo-color-warning);
+}
+
+/* On: the authenticator's badge, with its dot. */
+:where(.evo-passkey-badge[data-evo-tone="success"]) {
+  gap: 5px;
+  border-color: var(--evo-color-success-border);
+  background: var(--evo-color-success-subtle);
+  color: var(--evo-color-success);
+  cursor: default;
+}
+
+:where(.evo-passkey-badge[data-evo-tone="success"] > [data-evo-dot]) {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--evo-radius-full);
+  background: currentColor;
+}
+
+:where(.evo-section > [data-evo-line="warn"] > svg[data-evo-icon]) {
+  color: var(--evo-color-warning);
+}
+
+:where(.evo-section > [data-evo-line="danger"] > svg[data-evo-icon]) {
+  color: var(--evo-color-danger);
+}
+
+/* AdminPanel: the removal's confirming line under the no-factor state. */
+:where(.evo-admin [data-evo-removed-line]) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--evo-space-2);
+  margin: 0;
+  color: var(--evo-color-text-muted);
+  font-size: var(--evo-font-size-sm);
+}
+
+:where(.evo-admin [data-evo-removed-line] > svg[data-evo-icon]) {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--evo-color-success);
 }

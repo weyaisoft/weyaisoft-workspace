@@ -291,6 +291,31 @@ describe("OrganizationProfile", () => {
     expect(assign).toHaveBeenCalledWith(`${CONFIG.basePath}/github/start?intent=reverify&redirect=${encodeURIComponent(target)}`);
   });
 
+  // Regression: a person with an authenticator was sent to the provider, which the server refuses for them.
+  it("a person with an authenticator confirms with its code inside the delete dialog, never the provider, and the delete is sent again", async () => {
+    api.current.on("GET", at("/organizations/detail"), ok({ organization: HARBOUR, role: "admin", permissions: MANAGE }));
+    api.current.on("GET", at("/organizations/members"), ok({ members: MEMBERS, nextCursor: null }));
+    api.current.on("GET", at("/organizations/invitations"), ok({ invitations: [], truncated: false }));
+    const me = meReply() as { status: number; body: Record<string, unknown> };
+    api.current.on("GET", "/me", { ...me, body: { ...me.body, secondFactor: { authenticator: true, backupCodesRemaining: 7, enabledAt: NOW - 86_400_000 } } });
+    const tab = await mountWith(context({ publicConfig: { ...ORGS, secondFactor: { enabled: true, required: false } } }), () => createElement(OrganizationProfile));
+    await click(all(tab.container, '[role="tab"]')[2] as HTMLElement);
+    await click(q(tab.container, "button.evo-delete-button"));
+    api.current.on("POST", "/organizations/delete", refused(403, "reverification_required"));
+    await click(q(tab.container, "dialog .evo-confirm-button"));
+    expect(assign).not.toHaveBeenCalled();
+    const box = q(tab.container, "dialog[open]");
+    const choices = all(box, "[data-evo-choices] .evo-provider-button");
+    expect(choices.map((choice) => choice.textContent)).toEqual(["Use your authenticator app", "Use a backup code"]);
+    await click(choices[0] as HTMLElement);
+    await type(box.querySelector("input[autocomplete=one-time-code]") ?? undefined, "123456");
+    api.current.on("POST", "/second-factor/reverify", ok({ done: true, accessToken: "a.b.c", expiresAt: NOW }));
+    api.current.on("POST", "/organizations/delete", ok({ done: true }));
+    await click(q(box, ".evo-dialog-footer button[type=submit]"));
+    expect(api.current.calls.filter((call) => call.method === "POST").map((call) => call.path)).toEqual(["/organizations/delete", "/second-factor/reverify", "/organizations/delete"]);
+    expect(bodyOf("/second-factor/reverify")).toEqual({ method: "authenticator", code: "123456" });
+  });
+
   // Regression: the return was read only by the Settings tab, so the person landed on Members with nothing open and the
   // markers still in the address until they opened Settings themselves.
   it("back from confirming identity, on a page of its own and in the switcher's dialog, the delete's confirmation is open at once and the markers are gone", async () => {

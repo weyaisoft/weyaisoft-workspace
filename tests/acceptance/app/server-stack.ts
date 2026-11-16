@@ -24,6 +24,7 @@
 // a message naming that part, after everything already started is stopped. Throwaway keys and secrets are made in
 // memory and reach a child only through its environment; output a failing case attaches is scrubbed of them.
 
+import { execFile } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -31,7 +32,7 @@ import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/h
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
 import { type ManagedServer, REPO_ROOT, type StartOptions, startServer } from "../setup/processes.js";
-import { AVATAR_URL, INHERITED, NO_BREACH_CHECK, newPepper, refuses, startWhenPortFree } from "./stack.js";
+import { AVATAR_URL, CONFIG_FILE, INHERITED, NO_BREACH_CHECK, newPepper, newSecondFactorKey, refuses, rewrittenConfig, startWhenPortFree } from "./stack.js";
 
 /** The second example, and the ports ARC-0068 gives the stack. */
 export const SERVER_EXAMPLE_DIR = join(REPO_ROOT, "examples", "tanstack-server");
@@ -177,6 +178,16 @@ export interface ServerStack {
    * would retry. Resolves with the seconds the restart took.
    */
   restartAuthServer(): Promise<number>;
+  /**
+   * Test-only: sets secondFactor.required in the copy's shared config module and restarts the app's evo-auth-server on
+   * it (the app's dev server reloads the module itself); false puts the example's setting (enabled, not required) back.
+   */
+  requireSecondFactor(required: boolean): Promise<void>;
+  /**
+   * Removes a user's second factor with the server's own command, evo-auth-server users second-factor remove, run in
+   * the copy's folder as an operator would; the example has no admin page. Rejects with the command's output, scrubbed.
+   */
+  removeSecondFactor(userId: string): Promise<string>;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
   stop(): Promise<void>;
 }
@@ -319,6 +330,7 @@ export async function startServerStack(): Promise<ServerStack> {
           EVO_AUTH_GITHUB_CLIENT_ID: keep(github.clientId),
           EVO_AUTH_GITHUB_CLIENT_SECRET: keep(github.clientSecret),
           EVO_AUTH_PASSWORD_PEPPER: keep(newPepper()),
+          EVO_AUTH_SECOND_FACTOR_KEY: keep(newSecondFactorKey()),
         },
         hub: {
           EVO_AUTH_SECRET: hubEnvironment.variables["EVO_AUTH_SECRET"] ?? "",
@@ -369,6 +381,23 @@ export async function startServerStack(): Promise<ServerStack> {
         ? "this machine has no non-loopback address, so there was nothing to try"
         : `${bind.lines.length} connections to ${bind.addresses.length} non-loopback addresses on the stack's ${ports.length} ports were all refused`;
 
+    /** Stops the app's evo-auth-server and starts it again on the same database file, waiting out the runner lease. */
+    async function restart(): Promise<number> {
+      const began = Date.now();
+      await stopPart(auth);
+      for (;;) {
+        try {
+          await startPart(auth);
+          break;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          if (!message.includes("runner_lease") || Date.now() - began > LEASE_WAIT_MS) throw new Error(scrub(message));
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
+        }
+      }
+      return Math.round((Date.now() - began) / 100) / 10;
+    }
+
     return {
       origin: SERVER_APP_ORIGIN,
       github,
@@ -376,21 +405,26 @@ export async function startServerStack(): Promise<ServerStack> {
       timings,
       bindCheck,
       serverOutput: () => parts.map((part) => `--- ${part.name}\n${scrub(part.server?.output() ?? "(not running)")}`).join("\n"),
-      async restartAuthServer() {
-        const began = Date.now();
-        await stopPart(auth);
-        for (;;) {
-          try {
-            await startPart(auth);
-            break;
-          } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            if (!message.includes("runner_lease") || Date.now() - began > LEASE_WAIT_MS) throw new Error(scrub(message));
-            await new Promise((resolve) => setTimeout(resolve, 2_000));
-          }
-        }
-        return Math.round((Date.now() - began) / 100) / 10;
+      async requireSecondFactor(required) {
+        const example = readFileSync(join(SERVER_EXAMPLE_DIR, CONFIG_FILE), "utf8");
+        writeFileSync(join(variables.copy, CONFIG_FILE), rewrittenConfig(example, [], required));
+        await restart();
       },
+      removeSecondFactor(userId) {
+        return new Promise((resolve, reject) => {
+          execFile(
+            process.execPath,
+            [SERVER_BIN, "users", "second-factor", "remove", userId],
+            { cwd: variables.copy, env: serverEnvironment(variables.auth), windowsHide: true, timeout: 60_000 },
+            (error, stdout, stderr) => {
+              const output = scrub(`${stdout}${stderr}`);
+              if (error === null) resolve(output);
+              else reject(new Error(`evo-auth-server users second-factor remove failed: ${scrub(error.message)}\n${output}`));
+            },
+          );
+        });
+      },
+      restartAuthServer: () => restart(),
       async stop() {
         try {
           await stop();
@@ -399,6 +433,7 @@ export async function startServerStack(): Promise<ServerStack> {
         }
       },
     };
+
   } catch (error) {
     let cleanup = "";
     try {

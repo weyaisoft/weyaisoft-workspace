@@ -3,12 +3,17 @@
 // <AuthProvider initialState publicConfig appearance localization> (ARC-0017). It checks its data props once, when it
 // mounts, and renders from the token manager's state. Render reads nothing from window, document or navigator, so the
 // same tree renders on a server and hydrates without a mismatch; the manager starts in an effect.
+//
+// It also renders the confirm-identity dialog's host once (review 16 section 17 point 11), so useReverification needs no
+// component from the app, and lets its own screens hand the manager a token a reverify route answered.
 
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { checkInitialState, checkPublicConfig } from "./config.js";
+import { ReverificationDialogHost } from "../components/reverificationHost.js";
 import { TokenManager } from "./manager.js";
 import { OrganizationChangesContext, createOrganizationChanges } from "./organizationChanges.js";
+import { TokenAnswerContext } from "./tokenAnswer.js";
 import type { Appearance, AuthContextValue, InitialState, Localization, PublicConfig } from "./types.js";
 
 export interface AuthProviderProps {
@@ -56,7 +61,11 @@ export function AuthProvider({ initialState, publicConfig, appearance, localizat
 
   return (
     <AuthContext.Provider value={value}>
-      <OrganizationChangesContext.Provider value={organizationChanges}>{children}</OrganizationChangesContext.Provider>
+      <TokenAnswerContext.Provider value={manager.acceptAnswered}>
+        <OrganizationChangesContext.Provider value={organizationChanges}>
+          <ReverificationDialogHost>{children}</ReverificationDialogHost>
+        </OrganizationChangesContext.Provider>
+      </TokenAnswerContext.Provider>
     </AuthContext.Provider>
   );
 }

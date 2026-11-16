@@ -336,6 +336,34 @@ describe("deleting an organisation", () => {
     expect(assign).not.toHaveBeenCalled();
   });
 
+  it("an admin with an authenticator confirms with its code inside the dialog, never the provider, and the delete is sent again", async () => {
+    const twoStepConfig: PublicConfig = Object.freeze({ ...ORG_CONFIG, secondFactor: { enabled: true, required: false } });
+    const factor = { authenticator: true, backupCodesRemaining: 7, enabledAt: NOW - 86_400_000 * 30 };
+    const me = meReply() as { status: number; body: Record<string, unknown> };
+    routes.current.on("GET", "/me", { ...me, body: { ...me.body, secondFactor: factor } });
+    routes.current.on("GET", "/admin/users", usersPage([ADA_ENTRY]));
+    const root = (await mountPanel({}, adminContext({ publicConfig: twoStepConfig }).value)).container;
+    routes.current.on("GET", "/admin/organizations", listPage([HARBOUR, KESTREL]));
+    await click(button(root, "Organisations"));
+    routes.current.on("GET", "/admin/organization", fullOrganization());
+    await click($$(root, "tr.evo-admin-org-list-row")[0] as HTMLElement);
+    await click(button(root, "Delete organisation"));
+    routes.current.on("POST", "/admin/organization/delete", { status: 403, body: { error: "reverification_required" } });
+    await click(button(dialog() as HTMLElement, "Delete organisation"));
+    expect(assign).not.toHaveBeenCalled();
+    const choices = $$(dialog() as HTMLElement, "[data-evo-choices] .evo-provider-button");
+    expect(choices.map(text)).toEqual(["Use your authenticator app", "Use a backup code"]);
+    await click(choices[0] as HTMLElement);
+    await setValue((dialog() as HTMLElement).querySelector("input[autocomplete=one-time-code]"), "123456");
+    routes.current.on("POST", "/second-factor/reverify", ok({ done: true, accessToken: "a.b.c", expiresAt: NOW }));
+    routes.current.on("POST", "/admin/organization/delete", DONE);
+    routes.current.on("GET", "/admin/organizations", listPage([KESTREL]));
+    await click((dialog() as HTMLElement).querySelector(".evo-dialog-footer button[type=submit]"));
+    expect(routes.current.posts().map((call) => call.path)).toEqual(["/admin/organization/delete", "/second-factor/reverify", "/admin/organization/delete"]);
+    expect(dialog()).toBeNull();
+    expect(text($(root, "[data-evo-toast-region]"))).toBe("Harbour Lights deleted.");
+  });
+
   it("another admin's stored entry makes the marker a plain visit, and the entry is gone", async () => {
     sessionStorage.setItem(ORGANIZATION_PENDING_KEY, JSON.stringify({ me: "someone_else", organizationId: ORG, nonce: NONCE, expiresAt: Date.now() + 600_000 }));
     locate(`/admin?evo_reverified=admin-org-${NONCE}`);

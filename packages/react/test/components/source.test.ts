@@ -207,6 +207,7 @@ const DECORATIVE: Readonly<Record<string, string>> = {
   scrim: "the backdrop behind a modal dialog",
   skeleton: "a loading placeholder, which has no text",
   "skeleton-shine": "a loading placeholder's moving highlight",
+  "qr-plate": "the white behind a QR code, which is an image with no text",
 };
 
 /** The neutral scale the role tokens draw from: checked through the roles that name its steps. */

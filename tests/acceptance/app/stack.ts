@@ -45,6 +45,21 @@ export const SWAPPED_FILE = "shared/providers.ts";
 /** The shared config module, which listAdmins rewrites in the copy, and the example's empty admins list in it. */
 export const CONFIG_FILE = "shared/auth-config.ts";
 const EMPTY_ADMINS = "admins: { userIds: [] },";
+/** The example's two-step setting in the same module, which requireSecondFactor rewrites in the copy. */
+export const SECOND_FACTOR_ON = "secondFactor: { enabled: true },";
+
+/**
+ * The example's shared config module with the admins listed and, when required, two-step sign-in required: the copy's
+ * module as listAdmins and requireSecondFactor leave it. Refuses when the example no longer holds the text it rewrites.
+ */
+export function rewrittenConfig(example: string, admins: readonly string[], required: boolean): string {
+  const needed = admins.length > 0 ? [EMPTY_ADMINS, SECOND_FACTOR_ON] : [SECOND_FACTOR_ON];
+  for (const text of needed) if (!example.includes(text)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${text}`);
+  let config = example;
+  if (admins.length > 0) config = config.replace(EMPTY_ADMINS, `admins: { userIds: ${JSON.stringify(admins)} },`);
+  if (required) config = config.replace(SECOND_FACTOR_ON, "secondFactor: { enabled: true, required: true },");
+  return config;
+}
 
 /**
  * The line every copy's providers module ends with: the example's passwordBreachCheck turned off, so no test sends a
@@ -54,6 +69,14 @@ export const NO_BREACH_CHECK = "export const passwordBreachCheck = false;";
 
 /** A throwaway password pepper (EVO_AUTH_PASSWORD_PEPPER), which the example's passwords need: 32 random bytes. */
 export function newPepper(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+/**
+ * A throwaway key for the second factor's sealed authenticator secrets (EVO_AUTH_SECOND_FACTOR_KEY), which the example
+ * needs because it has two-step sign-in on: 32 random bytes, made apart from the pepper.
+ */
+export function newSecondFactorKey(): string {
   return randomBytes(32).toString("base64url");
 }
 
@@ -341,6 +364,11 @@ export interface Stack {
    * again, as an operator does (REQ-0098); an empty list puts the example's config back.
    */
   listAdmins(userIds: readonly string[]): Promise<void>;
+  /**
+   * Test-only: sets secondFactor.required in the copy's shared config module and deploys again, the admins listed kept;
+   * false puts the example's setting (enabled, not required) back.
+   */
+  requireSecondFactor(required: boolean): Promise<void>;
   /** Bans a user with the example's internal mutation admin:ban, run with the Convex command line as an operator would. */
   ban(userId: string): Promise<void>;
   /** Stops everything this stack started, confirms each process is gone and its ports are closed, and removes its folders. */
@@ -521,6 +549,7 @@ async function startStackOnce(): Promise<Stack> {
       [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_ID`]: oidcFake.clientId,
       [`EVO_AUTH_${OIDC_PROVIDER.id.toUpperCase()}_CLIENT_SECRET`]: oidcFake.clientSecret,
       EVO_AUTH_PASSWORD_PEPPER: newPepper(),
+      EVO_AUTH_SECOND_FACTOR_KEY: newSecondFactorKey(),
     };
     for (const value of [...secretValues(environment), ...Object.values(variables)]) run.keepSecret(value);
     for (const [name, value] of Object.entries(variables)) await run.setEnv(name, value);
@@ -568,6 +597,9 @@ async function startStackOnce(): Promise<Stack> {
     const activeRun = run;
     const activeCopy = copy;
     const scrub = (text: string): string => activeRun.scrub(text);
+    // What listAdmins and requireSecondFactor have set in the copy's config module, each kept when the other changes.
+    let admins: readonly string[] = [];
+    let required = false;
     return {
       origin: APP_ORIGIN,
       fake,
@@ -602,10 +634,13 @@ async function startStackOnce(): Promise<Stack> {
           .map((line) => JSON.parse(line) as StoredEvent);
       },
       async listAdmins(userIds) {
-        const file = join(activeCopy.path, CONFIG_FILE);
-        const example = readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8");
-        if (!example.includes(EMPTY_ADMINS)) throw new Error(`the example's ${CONFIG_FILE} no longer holds ${EMPTY_ADMINS}`);
-        writeFileSync(file, userIds.length === 0 ? example : example.replace(EMPTY_ADMINS, `admins: { userIds: ${JSON.stringify(userIds)} },`));
+        admins = [...userIds];
+        writeFileSync(join(activeCopy.path, CONFIG_FILE), rewrittenConfig(readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8"), admins, required));
+        await deployCopy(activeRun, activeCopy.path);
+      },
+      async requireSecondFactor(value) {
+        required = value;
+        writeFileSync(join(activeCopy.path, CONFIG_FILE), rewrittenConfig(readFileSync(join(EXAMPLE_DIR, CONFIG_FILE), "utf8"), admins, required));
         await deployCopy(activeRun, activeCopy.path);
       },
       async ban(userId) {
