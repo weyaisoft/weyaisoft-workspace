@@ -26,7 +26,10 @@
 // (for CSS imported from code, and its error overlay) and looks for the nonce in a meta tag's nonce attribute, while
 // the router writes it in the tag's content, so those styles arrive without one. What decides it is import.meta.hot,
 // which Vite defines only in a module its development server compiles: every build, whatever NODE_ENV or --mode it was
-// made with, compiles this module without it, and vite preview serves that build unchanged.
+// made with, compiles this module without it, and vite preview serves that build unchanged. The policy text itself is
+// core's pagePolicy; this module says which switches this app turns on and names the Convex deployment.
+
+import { createNonce, pagePolicy } from "@evo-auth/core";
 
 import { checkedOrigin } from "./env.server.js";
 
@@ -34,32 +37,9 @@ import { checkedOrigin } from "./env.server.js";
 const convex = new URL(checkedOrigin("VITE_CONVEX_URL", import.meta.env.VITE_CONVEX_URL));
 const convexSocket = `${convex.protocol === "https:" ? "wss:" : "ws:"}//${convex.host}`;
 
-/** 16 random bytes from Web Crypto, base64-encoded: a fresh nonce for one response. */
-export function createNonce(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return btoa(String.fromCharCode(...bytes));
-}
-
-function productionPolicy(nonce: string): string {
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
-    "style-src 'self'",
-    "img-src 'self' https: data:",
-    `connect-src 'self' ${convex.origin} ${convexSocket}`,
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join("; ");
-}
-
-/** The development server's policy: the production one, plus the inline styles Vite's dev client injects. */
-function developmentPolicy(nonce: string): string {
-  return productionPolicy(nonce).replace("style-src 'self'", "style-src 'self' 'unsafe-inline'");
-}
+export { createNonce };
 
 /** The Content-Security-Policy header value for a response whose inline scripts carry nonce. */
 export function contentSecurityPolicy(nonce: string): string {
-  return import.meta.hot ? developmentPolicy(nonce) : productionPolicy(nonce);
+  return pagePolicy(nonce, { inlineStyles: Boolean(import.meta.hot), connectSrc: [convex.origin, convexSocket] });
 }

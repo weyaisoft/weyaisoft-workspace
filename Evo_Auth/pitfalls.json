@@ -34,7 +34,7 @@
     {
       "date": "2026-11-16",
       "text": "Every agent that needs a VM makes one from the stock image and installs Node, pnpm, the browsers and the repository's dependencies again before its real work starts; the hidden-tab check on 16 Nov 2026 spent about six minutes of its run on that.",
-      "fix": "Keep one prepared base VM for this repository (Node and pnpm at the versions package.json names, Playwright's three browsers with their system packages, GNOME Web, the dependencies installed) and have briefs start from it with fleet_vm.py fork <base>, which the tool already supports, then fetch the branch and build.",
+      "fix": "A prepared base VM exists since 16 November 2026: t3-9a590638-1 on the Ubuntu server, with Node 26.3.0, pnpm 10.16.0, the Convex local backend, Playwright's three browsers with their system packages, and this project installed and built at ~/w/Evo_Auth (GNOME Web is not in it). Briefs start from it with python scripts/fleet_vm.py fork t3-9a590638-1, run from ~/.claude/skills/fleet-vm, then replace ~/w/Evo_Auth with the branch's files, install and build. Copy the files with git archive, not from the Windows working files, whose line endings change the tree, and give the copy a git init and one commit. Tests run in the fork, never in the base, and nobody removes the base. If fleet_vm.py ls no longer lists it, make it again the same way.",
       "files": [
         "tests/acceptance/app/nextjs-stack.ts"
       ]
