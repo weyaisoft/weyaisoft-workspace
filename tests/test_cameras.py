@@ -4,6 +4,7 @@ template, the window's stream over the tool server's port, and the agents' camer
 and the camera reader are stand-ins (true hardware boundaries); the store, behaviours, permissions, feeds, tool server
 and HTTP stream are the real ones, on temp databases."""
 import http.client
+import json
 import shutil
 import tempfile
 import time
@@ -17,7 +18,7 @@ from synapse_hud.core.cameras.readers import Reader
 from synapse_hud.core.cameras.stream import CameraPages
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
-from synapse_hud.core.store import Store
+from synapse_hud.core.store import SEED, RecordInvalid, Store
 from synapse_hud.service.server import ToolServer
 from synapse_hud.service.tools import Refused, Tools
 
@@ -26,6 +27,8 @@ WEBCAM = "usb-046d-0825-abcdef12"
 EYE = "usb-1415-2000-12345678"
 AGENT = "agent:test"
 JPEG = b"\xff\xd8\xff\xe0frame\xff\xd9"
+# The camera list's shipped names (the overlay's LABELS: " back", " front", nothing for a USB camera).
+NAMES = json.loads((SEED / "scene" / "hud.cameras.list.json").read_text(encoding="utf-8"))["fields"]["names"]
 
 
 def found(*rows):
@@ -45,17 +48,19 @@ class FakeReader(Reader):
 
 class ListTests(unittest.TestCase):
     def test_merge_keeps_names_marks_gone_and_numbers_a_new_twin(self):
-        rows = merge([], [{"id": "a", "device": "Cam", "position": "usb", "kind": "webcam", "available": True}])
+        rows = merge([], [{"id": "a", "device": "Cam", "position": "usb", "kind": "webcam", "available": True}], NAMES)
         self.assertEqual(rows[0]["name"], "Cam")
         rows[0]["name"] = "Desk"
-        rows = merge(rows, [{"id": "b", "device": "Desk", "position": "usb", "kind": "webcam", "available": True}])
+        rows = merge(rows, [{"id": "b", "device": "Desk", "position": "usb", "kind": "webcam", "available": True}],
+                     NAMES)
         self.assertEqual([(r["id"], r["name"], r["available"]) for r in rows],
                          [("a", "Desk", False), ("b", "Desk 2", True)])
 
     def test_merge_drops_gone_ones_first_at_the_most(self):
         rows = [{"name": f"C{n}", "id": f"c{n}", "device": f"C{n}", "position": "usb", "kind": "webcam",
                  "available": False} for n in range(8)]
-        rows = merge(rows, [{"id": "new", "device": "New", "position": "usb", "kind": "webcam", "available": True}])
+        rows = merge(rows, [{"id": "new", "device": "New", "position": "usb", "kind": "webcam", "available": True}],
+                     NAMES)
         self.assertEqual(len(rows), 8)
         self.assertNotIn("c0", [r["id"] for r in rows])
         self.assertEqual(rows[-1]["id"], "new")
@@ -192,6 +197,24 @@ class CamerasTests(CameraBase):
         rows[0]["name"] = "Desk"
         self.store.update(LIST, {"settings": {**node["settings"], "cameras": rows}}, node["revision"])
         self.assertEqual(self.lines()["items"][1]["text"], "Webcam, HD Webcam C270")
+
+    def test_a_new_cameras_name_comes_from_the_lists_names_and_one_without_its_device_is_refused(self):
+        """A camera's first name is its position's words from the camera list's names ({device} back, as the overlay's
+        LABELS); a change there names the next camera found; a name with no {device} is refused by the kind."""
+        self.assertEqual(NAMES, {"back": "{device} back", "front": "{device} front", "usb": "{device}"})
+        node = self.store.get(LIST)
+        names = {**node["fields"]["names"], "back": "{device} rear"}
+        self.store.update(LIST, {"fields": {**node["fields"], "names": names}}, node["revision"])
+        self.found = self.found + [{"row": {"id": "adb-pixel-back", "device": "Pixel 8", "position": "back",
+                                            "kind": "phone", "available": True}, "open": {}}]
+        self.cams.refresh()
+        self.assertEqual([r["name"] for r in self.store.get(LIST)["settings"]["cameras"]],
+                         ["HD Webcam C270", "PS3 Eye", "Pixel 8 rear"])
+        node = self.store.get(LIST)
+        with self.assertRaises(RecordInvalid) as e:
+            self.store.update(LIST, {"fields": {**node["fields"], "names": {**names, "back": "rear camera"}}},
+                              node["revision"])
+        self.assertIn("fields/names/back", "; ".join(e.exception.errors))
 
     def test_no_cameras_says_so(self):
         self.found = []

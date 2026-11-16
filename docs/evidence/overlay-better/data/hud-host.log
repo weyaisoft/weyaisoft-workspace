@@ -1,0 +1,173 @@
+2026-11-16 06:21:40 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 06:21:40 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Notepad', 'Paint']}
+2026-11-16 06:21:40 hud.ask: window 0x4f02d4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:21:40 hud.notifications: window 0x3f030c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:21:40 hud.control: window 0x3c029c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:21:40 hud.programs: window 0x4c02ae blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:21:41 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x200aa
+2026-11-16 06:21:41 hud.programs: shown at [490, 638, 300, 66]; foreground 0x200aa
+2026-11-16 06:21:42 hud.control: shown at [494, 18, 768, 66]; foreground 0x200aa
+2026-11-16 06:21:42 raw mouse input on
+2026-11-16 06:21:58 hud.control: pressed hud.control.edit: done
+2026-11-16 06:21:59 hud.control: pressed hud.control.edit: done
+2026-11-16 06:22:02 hud.control: pressed hud.control.edit: done
+2026-11-16 06:22:04 hud.control: pressed hud.control.edit: done
+2026-11-16 06:22:07 hud.control: pressed hud.control.edit: done
+2026-11-16 06:22:09 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:09 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:10 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:14 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:15 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:23 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:25 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:28 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:29 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:33 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:34 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:37 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:39 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:42 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:44 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:47 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:49 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:53 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:55 hud.control: pressed hud.control.edit: done
+2026-11-16 06:23:58 hud.control: pressed hud.control.edit: done
+2026-11-16 06:24:00 hud.control: pressed hud.control.edit: done
+2026-11-16 06:24:04 hud.control: pressed hud.control.edit: done
+2026-11-16 06:24:06 hud.control: pressed hud.control.edit: done
+2026-11-16 06:24:47 hud.control: pressed hud.control.edit: done
+2026-11-16 06:24:50 hud.control: pressed hud.control.edit: done
+2026-11-16 06:25:00 hud.control: pressed hud.control.edit: done
+2026-11-16 06:25:03 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:29 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:32 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:36 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:39 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:44 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:47 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:51 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:54 hud.control: pressed hud.control.edit: done
+2026-11-16 06:26:59 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:02 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:06 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:09 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:14 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:17 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:22 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:25 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:30 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:33 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:50 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:53 hud.control: pressed hud.control.edit: done
+2026-11-16 06:27:56 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:00 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:03 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:06 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:10 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:13 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:16 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:20 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:23 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:26 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:30 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:33 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:36 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:40 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:43 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:46 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:50 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:53 hud.control: pressed hud.control.edit: done
+2026-11-16 06:28:56 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:00 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:00 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:00 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:03 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:06 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:07 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:07 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:09 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:13 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:13 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:13 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:16 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:19 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:20 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:20 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:23 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:26 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:26 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:26 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:29 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:33 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:33 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:33 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:36 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:39 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:40 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:40 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:43 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:46 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:46 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:46 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:49 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:52 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:53 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:29:53 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:29:56 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:59 hud.notifications: pressed hud.notifications.hide: done
+2026-11-16 06:29:59 hud.control: shown again at [494, 18, 768, 66]
+2026-11-16 06:30:00 hud.programs: shown again at [490, 638, 300, 66]
+2026-11-16 06:30:02 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:04 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:30:08 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:10 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:30:13 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:15 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:30:19 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:21 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:30:24 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:26 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:30:30 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:32 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:30:35 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:37 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:30:40 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:42 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:30:46 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:48 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:30:51 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:53 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:30:57 hud.control: pressed hud.control.theme: done
+2026-11-16 06:30:59 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:31:02 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:04 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:31:08 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:10 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:31:13 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:15 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:31:18 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:20 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:31:24 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:26 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:31:29 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:31 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:31:35 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:37 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:31:40 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:42 hud.control: chose hud.control.theme.menu.ember for hud.control.theme: done
+2026-11-16 06:31:46 hud.control: pressed hud.control.theme: done
+2026-11-16 06:31:48 hud.control: chose hud.control.theme.menu.fluent-mica for hud.control.theme: done
+2026-11-16 06:32:07 hud.control: pressed hud.control.edit: done
+2026-11-16 06:32:11 hud.notifications: moved by 300,0; anchor top_right, offsets now 200,32
+2026-11-16 06:32:14 hud.notifications: moved by -300,0; anchor top_right, offsets now 0,32
+2026-11-16 06:32:16 hud.control: pressed hud.control.edit: done
+2026-11-16 06:32:27 at start: hud.programs.icons: done {'icons': 0}
+2026-11-16 06:32:28 hud.ask: window 0x470302 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:32:28 hud.notifications: window 0x3402ce blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:32:28 hud.control: window 0x4a029e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:32:28 hud.programs: window 0x3b02b4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+2026-11-16 06:32:29 hud.notifications: shown at [260, 66, 222, 66]; foreground 0x200aa
+2026-11-16 06:32:29 hud.programs: shown at [490, 638, 300, 66]; foreground 0x200aa
+2026-11-16 06:32:29 hud.control: shown at [494, 18, 768, 66]; foreground 0x200aa
+2026-11-16 06:32:29 raw mouse input on

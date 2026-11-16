@@ -3,8 +3,9 @@ colours, brightness, lights off and reduce motion; docs/reference/overlay-button
 
 The theme gives a colour per zone: its lighting block (the theme kind's lighting field: each zone a palette name, looked
 up in the palette as the skin's panel part changes it, or #rrggbb), and every zone it leaves out, or every zone of a
-theme without one, takes the accent. Its effect is static or breathe (THEME_BREATHE_S, from THEME_LOW to full). Reduce
-motion makes the theme's breathe static. Brightness scales every colour; lights off paints every zone black.
+theme without one, takes the accent. Its effect is static or breathe (the light list's lighting_breathe: one breath
+every period_s, from low to full). Reduce motion makes the theme's breathe static. Brightness scales every colour;
+lights off paints every zone black.
 
 The overlay's alert colours (lighting-alerts, from its attention items) are not here: the HUD has no attention items
 yet (lights.md section 4).
@@ -13,9 +14,9 @@ from __future__ import annotations
 
 import math
 
+# The zones the theme kind's lighting block names (overlay-theme.v2, carried whole) and the lighting state's zones.
 ZONES = ("keyboard", "keyboard_accent", "case", "gpu", "headset", "mouse")
 BLACK = (0, 0, 0)
-THEME_BREATHE_S, THEME_LOW = 6.0, 0.35
 
 
 def rgb(colour):
@@ -52,12 +53,12 @@ def hex_colour(c):
     return "#%02x%02x%02x" % tuple(c)
 
 
-def frame(source, brightness, off, reduce, now):
+def frame(source, brightness, off, reduce, now, breathe):
     """({zone: (r, g, b)}, moving): the colours at time now (seconds) and whether they change over time.
-    source: as theme_zones takes; brightness: 0.05 to 1."""
+    source: as theme_zones takes; brightness: 0.05 to 1; breathe: lighting_breathe ({period_s, low})."""
     if off:
         return dict.fromkeys(ZONES, BLACK), False
     zones, effect = theme_zones(source)
     moving = effect == "breathe" and not reduce
-    k = brightness * (_breathe(now, THEME_BREATHE_S, THEME_LOW) if moving else 1.0)
+    k = brightness * (_breathe(now, breathe["period_s"], breathe["low"]) if moving else 1.0)
     return {z: scale(c, k) for z, c in zones.items()}, moving
