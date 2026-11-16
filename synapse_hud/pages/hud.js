@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null}, hoverTimer = 0,
+  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null, armed: null}, hoverTimer = 0,
       waiting = [], opened = 0, closed = 0, shown = null, focused = 0, menuTimer = 0, motionTimer = 0;
   // The settings window's own page state (draw.js settings): the chosen group, Find's words, the cards open in the
   // narrow window, the list form open, the button asked once (sure), and what is typed but not yet saved (drafts).
@@ -56,6 +56,24 @@
     ratio = {dpr: dpr, query: window.matchMedia("(resolution: " + dpr + "dppx)")};
     ratio.query.addEventListener("change", redraw);
   }
+  // Drawing replaces the page's elements, so a panel scrolled down (Settings, Services, Cameras, Screens, Layout, a long
+  // menu) went back to its top at every redraw, and a second click at the same spot hit another row. Each scrolled
+  // element is found again by the node it belongs to and its class, and keeps its scroll.
+  function scrollKey(el) { var n = el.closest("[data-node]"); return (n ? n.dataset.node : "") + "|" + el.className; }
+  function scrolls() {
+    var out = {};
+    hud.querySelectorAll("*").forEach(function (el) {
+      if (el.scrollTop || el.scrollLeft) out[scrollKey(el)] = [el.scrollTop, el.scrollLeft];
+    });
+    return out;
+  }
+  function rescroll(kept) {
+    if (!Object.keys(kept).length) return;
+    hud.querySelectorAll("*").forEach(function (el) {
+      var at = kept[scrollKey(el)];
+      if (at) { el.scrollTop = at[0]; el.scrollLeft = at[1]; delete kept[scrollKey(el)]; }
+    });
+  }
   function redraw() {
     if (!model) return;
     watchRatio();
@@ -64,12 +82,13 @@
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
                                               pick: local.pick, settings_ui: sui, monitor_ui: mui, camera_ui: cui,
                                               menu_motion: local.menuMotion,
-                                              motion: local.motion, confirm: local.confirm});
+                                              motion: local.motion, confirm: local.confirm, armed: local.armed});
     var f = model.view.frame || null;
     frame(f);
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
     var keep = typing && typing.isConnected && typing.dataset.fid
       ? {fid: typing.dataset.fid, a: typing.selectionStart, b: typing.selectionEnd} : null;
+    var scrolled = scrolls();
     redrawing = true;
     var out;
     try { out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})); } finally { redrawing = false; }
@@ -92,6 +111,7 @@
       dock.style.setProperty("max-height", (f.room ? Math.min(f.max.height, f.room) : f.max.height) + "px");
     }
     if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
+    rescroll(scrolled);
     var dpr = window.devicePixelRatio || 1;
     // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
     // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
@@ -130,7 +150,30 @@
   // The entry of a node's menu whose confirmation is a warning (Close's), or null.
   function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
 
+  // An image in the drawing (the attention panel's media) has loaded: draw again so the window fits it.
+  window.addEventListener("synapse-relayout", function () { if (model) redraw(); });
+  // Whether a node's menu entry is a confirmation line (a string confirm): it acts on a second click.
+  function confirmLine(node, id) {
+    var m = model && model.menus[node], found = false;
+    (m ? m.sections : []).forEach(function (s) {
+      s.entries.forEach(function (x) { if (x.id === id && typeof x.confirm === "string") found = true; });
+    });
+    return found;
+  }
+
+  // Where the pointer last was on the screen. Showing a tooltip grows the window and redraws the dock, so for a moment
+  // the dock sits elsewhere under a pointer that has not moved; the page then gets pointerover and pointerleave events
+  // at the same screen point. Those are not the pointer moving: acting on them took the tooltip away and brought it
+  // back over and over while the pointer rested on a key (the owner, 16 November 2026).
+  var pointerAt = null, keysDrawn = null;
+  function stillPointer(e) {
+    var same = pointerAt !== null && pointerAt.x === e.screenX && pointerAt.y === e.screenY;
+    pointerAt = {x: e.screenX, y: e.screenY};
+    return same;
+  }
+  hud.addEventListener("pointermove", function (e) { pointerAt = {x: e.screenX, y: e.screenY}; });
   hud.addEventListener("pointerover", function (e) {
+    if (stillPointer(e)) return;
     var k = e.target.closest(".key");
     // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop
     // and replace the key under every click (seen in the VM: real clicks lost while the pointer rested on a button).
@@ -143,7 +186,8 @@
     var delay = ((model.styles.button || {}).options || {}).tooltip_delay_ms || 0;  // From style.button.
     hoverTimer = setTimeout(function () { local.tooltip = k.dataset.node; redraw(); }, delay);
   });
-  hud.addEventListener("pointerleave", function () {
+  hud.addEventListener("pointerleave", function (e) {
+    if (stillPointer(e)) return;
     clearTimeout(hoverTimer);
     if (local.tooltip) { local.tooltip = null; redraw(); }
   });
@@ -153,7 +197,7 @@
   function openMenu(id) {
     clearTimeout(menuTimer);
     var ms = menuMs();
-    local.menu = id; local.pick = null; local.confirm = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
+    local.menu = id; local.pick = null; local.confirm = null; local.armed = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
     if (ms) menuTimer = setTimeout(function () { local.menuMotion = null; }, ms);  // Played: later draws do not replay it.
     post({type: "menu", node: id});
   }
@@ -161,9 +205,9 @@
     if (!local.menu) return;
     clearTimeout(menuTimer);
     var ms = menuMs();
-    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); return; }
+    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; redraw(); return; }
     local.menuMotion = "leave"; redraw();
-    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
+    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.armed = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
   }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -185,6 +229,9 @@
     }
     if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
       local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
+    }
+    if (entry && local.armed !== entry.dataset.entry && confirmLine(local.menu, entry.dataset.entry)) {
+      local.armed = entry.dataset.entry; redraw(); return;  // Its confirm words first; a second click runs it.
     }
     if (entry) {
       var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};
@@ -213,6 +260,18 @@
       var pm = {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act};
       if (act.dataset.value !== undefined) pm.value = JSON.parse(act.dataset.value);
       post(how(e, pm));
+      return;
+    }
+    // The attention panel: Show an item, Back, one of its answers or Dismiss, naming the item and answer it drew there;
+    // an answer carries what the comment box holds (typed text is only read here, at the owner's click).
+    var aa = e.target.closest("[data-aact]");
+    if (aa) {
+      var am = {type: "press", node: nodeOf(e), act: aa.dataset.aact, item: aa.dataset.item};
+      if (aa.dataset.n !== undefined) { am.n = Number(aa.dataset.n); am.label = aa.dataset.label; }
+      var cf = "acomment:" + aa.dataset.item, box = hud.querySelector('[data-fid="' + CSS.escape(cf) + '"]');
+      if (am.act === "answer") am.comment = box ? box.value : "";
+      post(how(e, am));
+      if (am.act === "answer" || am.act === "dismiss") delete sui.drafts[cf];
       return;
     }
     var s = e.target.closest(SETTINGS);
@@ -301,7 +360,7 @@
   function sliderOf(e) { return e.target.matches("input[type=range]") ? e.target.closest("[data-entry]") : null; }
   hud.addEventListener("input", function (e) {
     var r = e.target, d = r.dataset || {}, range = !!(r.matches && r.matches("input[type=range]"));
-    var out = range && (sliderOf(e) || d.sslider || d.fid) && r.parentNode.querySelector("output");
+    var out = range && (sliderOf(e) || d.sslider || d.lslider || d.fid) && r.parentNode.querySelector("output");
     if (out) out.textContent = Math.round(Number(r.value) * Number(d.scale || 1) * 100) / 100 + (d.unit || "");
     if (d.find) { sui.q = r.value; sui.sure = null; redraw(); return; }  // Find narrows the rows as it is typed.
     if (d.fid && !d.sslider) sui.drafts[d.fid] = range ? Number(r.value) : r.value;
@@ -318,6 +377,11 @@
       var msg = {type: "setting", node: nodeOf(e), setting: d.setting, op: "set", value: Number(e.target.value)};
       if (d.field !== undefined) msg.field = d.field;
       post(Object.assign(msg, release(e)));
+      return;
+    }
+    if (d.lslider) {  // The Lights panel's Brightness, on release, with where the mouse button came up.
+      post(Object.assign({type: "act", node: nodeOf(e), control: d.lcontrol, act: "set", label: d.llabel,
+                          value: Number(e.target.value)}, release(e)));
       return;
     }
     if (e.target.closest(".swin")) return;  // Its text is saved by its check icon, never by leaving the field.
@@ -372,12 +436,46 @@
     typing = null; post({type: "blur"});
   });
 
+  // A short soft tone (the button style's chime: pitch, length, loudness); false when the page may not play sound.
+  var chimed = null;
+  function chime(c) {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext, ac = new A(), o = ac.createOscillator(), gn = ac.createGain();
+      var s = (Number(c.ms) || 550) / 1000;
+      o.frequency.value = Number(c.hz) || 880;
+      gn.gain.setValueAtTime(0.0001, ac.currentTime);
+      gn.gain.exponentialRampToValueAtTime(Number(c.gain) || 0.15, ac.currentTime + 0.02);
+      gn.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + s - 0.05);
+      o.connect(gn); gn.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + s);
+      setTimeout(function () { ac.close(); }, s * 1000 + 250);
+      return ac.state !== "suspended";
+    } catch (x) { return false; }
+  }
+
   window.synapseHud = {
     draw: function (m, n) {
       model = m; seq = n || 0;
+      // The keys drawn changed (Show everything brought the bell and Mute back): a still pointer now rests on another
+      // key, so the tooltip it showed goes until the pointer moves, as the overlay's Windows tooltip does. It read
+      // Hide everything over the bell (seen in the VM, 16 November 2026).
+      var omit = m.view.omit || [], keys = Object.keys(m.nodes || {}).filter(function (id) {
+        return m.nodes[id].kind === "button" && omit.indexOf(id) < 0;
+      }).join(",");
+      if (keysDrawn !== null && keys !== keysDrawn) local.tooltip = null;
+      keysDrawn = keys;
       // A menu a behaviour opened (Theme's picker): opened once per opening, then it is the page's like a right-click.
-      var o = m.view.open;
-      if (o && o.n !== opened) { opened = o.n; if (m.menus[o.node]) { local.menu = o.node; local.tooltip = null; } }
+      // Pressed again while its menu shows, the key shuts it, as Synapse_Overlay's second press does (cog.py 569-580);
+      // the menu kept opening again instead (comparison report, 16 November 2026; seen in a VM with Theme).
+      var o = m.view.open, again = false;
+      if (o && o.n !== opened) {
+        opened = o.n;
+        if (m.menus[o.node]) {
+          again = local.menu === o.node && local.menuMotion !== "leave";
+          // An opening may come at an entry's warning (a running script's key: its Close warning, as the overlay's).
+          if (!again) { local.menu = o.node; local.tooltip = null; local.confirm = o.confirm || null; }
+        }
+      }
       // A press on another window (Notepad, the desktop) closes the open menu, as a click outside any menu does.
       if (m.view.close && m.view.close !== closed) { closed = m.view.close; if (!(o && o.n > closed)) closeMenu(); }
       if (local.menu && !m.menus[local.menu]) { local.menu = null; local.menuMotion = null; }
@@ -392,7 +490,14 @@
       // An agent's settings_open: that group shown, once; the owner picks another as usual (cog.open_at, focus).
       var g = m.view.focus;
       if (g && g.n !== focused) { focused = g.n; sui.group = g.group; sui.open[g.group] = true; sui.q = ""; }
-      redraw(); return true;
+      // The bell's chime (Synapse_Overlay panel.html chime): once per new item that needs the owner, while Sound is on.
+      var ch = m.view.chime;
+      if (ch && ch.n !== chimed && m.nodes[ch.node]) {
+        chimed = ch.n;
+        post({type: "chimed", n: ch.n, ok: chime(((m.styles.button || {}).options || {}).chime || {})});
+      }
+      if (again) closeMenu(); else redraw();  // closeMenu draws too, with the menu's leave motion.
+      return true;
     },
     // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
     leave: function (ms) {

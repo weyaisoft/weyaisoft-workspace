@@ -1,0 +1,19 @@
+{
+  "id": "setting.bell_hide_after",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Hide the bell after",
+  "description": "The Hide the bell after setting.",
+  "order": 12,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "bell_hide_after",
+    "title": "Hide the bell after",
+    "help": "After the latest notification. 0 for never.",
+    "unit": "min"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -11,13 +11,18 @@ def build(runtime, port=None, emit=lambda line: None):
     """The running parts on a runtime folder: (store, services, server, parts), parts holding the permissions,
     behaviours and answers the window host shares with the tool server, the providers (answer-back), whose worker
     the caller starts, the runner of the services Synapse runs (services_run.py), which the caller starts and
-    closes, and the seed load's report (seed). The seed is loaded first, then the asset files no record names are
-    deleted (unsaved renders live only in the service's memory, so theirs end with it). parts also holds the cameras
+    closes, the attention items (core/attention.py: their answer lines go out through the providers), and the seed
+    load's report (seed). The seed is loaded first, then the asset files no record names are deleted (unsaved
+    renders live only in the service's memory, so theirs end with it). parts also holds the cameras
     (core/cameras/cameras.py), whose finder the caller starts and closes before the server, and whose window pictures
-    the tool server serves (core/cameras/stream.py), and the screens (core/screens/screens.py), whose loop the caller
-    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), and the
-    linked hosts (core/linked.py), whose worker the caller starts and closes after the cameras."""
+    the tool server serves (core/cameras/stream.py), the screens (core/screens/screens.py), whose loop the caller
+    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), the
+    lights (core/lighting/lights.py), whose worker the caller starts and closes before the store, and the linked
+    hosts (core/linked.py), whose worker the caller starts and closes after the cameras. The tool server also serves
+    each open attention item's HTML mock as its own page (core/attention_pages.py)."""
     from synapse_hud.core.answers import Answers
+    from synapse_hud.core.attention import Attention
+    from synapse_hud.core.attention_pages import AttentionPages
     from synapse_hud.core.behaviours import Behaviours, View
     from synapse_hud.core.cameras.cameras import Cameras
     from synapse_hud.core.cameras.stream import CameraPages
@@ -26,6 +31,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.settings import Secrets
     from synapse_hud.core.capabilities import framework_registry
     from synapse_hud.core.linked import LinkedHosts
+    from synapse_hud.core.lighting.lights import Lights
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
     from synapse_hud.core.services import Services
@@ -48,20 +54,32 @@ def build(runtime, port=None, emit=lambda line: None):
         screens = Screens(store, permissions, runtime / "tools", Secrets(runtime / "secrets"), emit=emit)
         linked = LinkedHosts(store, emit=emit)  # Each linked host's tunnel, status and cameras (synapse-host there).
         cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens, linked=linked)
+        lights = Lights(store, runtime / "lighting", emit=lambda line: emit({"lights": line}),
+                        state_path=runtime / "lighting" / "state.json",
+                        bundled_openrgb=runtime / "tools" / "OpenRGB_1.1" / "OpenRGB.exe")
         behaviours = Behaviours(store, permissions, framework_registry(System(), services, runner=runner,
-                                                                       cameras=cameras, screens=screens), view=view)
+                                                                       cameras=cameras, screens=screens,
+                                                                       lights=lights), view=view)
         answers = Answers(permissions)
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
+        attention = Attention(store)
+        attention.listeners.append(providers.item_answered)  # the owner's answer line, to the poster's thread.
+        providers.outcomes.append(lambda key, outcome, why: key.startswith("item-") and attention.delivered(
+            key[len("item-"):], outcome, why))
+        attention.resend()  # Lines still pending from before this start (Synapse_Overlay keeps them with the item).
         server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
+                                         lights=lights, attention=attention, providers=providers,
                                          linked=linked),
                             port=port, emit=emit, providers=providers)
-        cameras.port = screens.port = server.port
+        cameras.port = screens.port = attention.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
                               ScreenPages(screens, server.port, emit=emit))
+        server.mocks = AttentionPages(attention, server.port, emit=emit)
     except BaseException:
         store.close()
         raise
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
-                                    "screens": screens, "linked": linked}
+                                    "screens": screens, "lights": lights, "attention": attention,
+                                    "linked": linked}

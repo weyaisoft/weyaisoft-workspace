@@ -7,6 +7,8 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | Kind | Inputs | Outputs | Actions | Tools | Capabilities |
 | --- | --- | --- | --- | --- | --- |
 | asset | - | - | - | describe, find, act, create, move, delete, render | - |
+| attention_item | - | - | - | - | - |
+| attention_list | - | - | - | describe, find | - |
 | behaviour | - | result | run | describe, find, act, create, move, delete | - |
 | button | - | state | press | describe, find, act, create, move, delete, render | edit, event.send, feature.not_built, hide_everything, node.remove, node.reorder, open, program.close, program.restart, program.start, setting.change, show, tool.run |
 | camera_list | - | - | - | describe, find | camera.pick, camera.window |
@@ -20,6 +22,7 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | kind | - | - | - | describe, find, act, create, move, delete | - |
 | layout | - | - | - | describe, find | - |
 | layout_list | - | - | - | describe, find | layout.auto, layout.lights, layout.save, layout.theme, layout.use |
+| light_list | - | - | - | describe, find | lights.set |
 | linked_hosts | - | - | - | describe, find | - |
 | list | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
 | mark_arrow | - | - | - | describe, find, act, create, move, delete, render | event.send, open, program.close, program.start, setting.change, show, tool.run |
@@ -59,6 +62,10 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | --- | --- | --- | --- | --- |
 | act | tool:act | node.act | * | Does one of an element's actions (press a button, show a dock, open a menu) or sets one of its inputs (a control's value). |
 | answer | tool:answer | ask.answer | - | the owner's answer to one of your own asks, given on the trusted ask surface: waiting, approved (with the grant, given once: call the asking tool again with the same inputs and this grant), refused, or unknown. |
+| attention_get | tool:attention | attention.get | - | One of your own attention items with the owner's answer, waiting up to wait_s seconds while it is open. |
+| attention_list | tool:attention | attention.list | - | Your own newest 100 attention items (of one status, if given), newest first. |
+| attention_post | tool:attention | attention.post | - | Puts an item in the owner's attention bell: notify (he sees and dismisses it), ask (he picks one of your choices) or review (he approves or rejects your images or HTML mock). He answers only by his own click in the attention panel; in a T3 thread his answer line is sent there, else read it with attention_get. For a tool that needs his Approve, just call that tool: the trusted ask surface asks him. |
+| attention_withdraw | tool:attention | attention.withdraw | - | Closes one of your own open attention items as withdrawn; nothing is sent. |
 | camera_window | tool:act | cameras.window | - | A camera's own window, as the owner's Cameras panel and the window's buttons work it (Synapse_Overlay's camera_window): open (its camera comes on), start, stop (off, the window stays) or close. stop and close act at once; open and start ask the owner first: call again with the same inputs and the grant his Approve gives. unchanged when already so. camera_id as cameras_list gives it. |
 | cameras_list | tool:describe | cameras.list | - | the owner's cameras (Synapse_Overlay's cameras_list): each one's id, name, kind, position, here (found now), window (null, running or stopped: camera_window) and on (its camera running now); pick: the camera the owner picked for his screens (auto or a camera id; only his Cameras panel sets it) and shown: the camera screens show now. Never a stream address or device path. Checked as describe on the Cameras panel's list. |
 | create | tool:create | node.create | * | Creates an element under a parent (null: at the top), checked against its kind; you become its owner. |
@@ -66,6 +73,8 @@ Generated from the kind and tool records by `scripts/hud_matrix.py` (ARC-0014). 
 | describe | tool:describe | node.describe | * | Describes one element for you: where it is, what it holds, its kind's inputs, outputs and actions, its settings, and what you can do, what needs the owner's Approve and what you cannot. |
 | find | tool:find | node.find | * | Finds elements you may see, by kind, by text in the id, label or description, and under a node. |
 | hide | tool:act | view.hide | - | Hides every dock but Notifications, or shows them again, as the owner's Hide everything key does, set to hidden rather than flipped (Synapse_Overlay's overlay_hide). While you have them hidden, docks kept above and the ask surface stay shown. Checked as a press of that key. Nothing is stored: a restart shows everything. |
+| lights_get | tool:describe | lights.get | - | The PC's lights (Synapse_Overlay's lights_get): follow (the theme's colours), off, brightness (5 to 100) and each device with its name, route (icue or openrgb), zone, on (the owner has it on), here (found now) and its status (state and text). Checked as describe on the Lights panel's list. |
+| lights_set | tool:act | lights.set | - | Set the PC's lights at once, as the owner's Lights panel does (Synapse_Overlay DEC-0009: when the owner asks for something with the lights, the agent does it, no ask): off (every light Synapse controls), brightness (5 to 100, step 5) and follow (the theme's colours; off gives iCUE the lights back). Name one or more. Replies with set (what was asked) and the lights as lights_get gives them. Checked as act and action:lights_set on the Lights panel's list. |
 | linked_host_set | tool:act | linked.set | - | Asks the owner to link a machine (or change its link) and set it up, as his Linked hosts row and its Set up do: name, ssh_target (user@host, or a host name from his SSH config) and agent_port (synapse-host's loopback port there). With his Approve's grant, the row is added or updated and Set up installs synapse-host there over his SSH config (BatchMode) and starts it. Reply: row (added, updated, unchanged) and outcome (setting up, already setting up). No token is taken or given. |
 | matrix | tool:matrix | matrix.read | - | The element and tool matrix, generated from the kind and tool records: every kind's inputs, outputs, actions, tools and capabilities, every tool's permission, and what each tool answers for you by default. |
 | move | tool:move | node.move | * | Moves an element and everything under it to another parent (null: the top); it keeps what is set on it and takes the rest from its new place. A move that would put it inside itself is refused. |

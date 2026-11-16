@@ -87,6 +87,9 @@ class ServiceTests(unittest.TestCase):
                                         "settings_open",  # Settings opened at a group (REQ-0031).
                                         "cameras_list", "camera_window",  # The Cameras key's agent tools.
                                         "screens_list", "screen_show_request",  # The Screens key's agent tools.
+                                        "lights_get", "lights_set",  # The Lights key's agent tools.
+                                        "attention_post", "attention_get", "attention_list",  # REQ-0017.
+                                        "attention_withdraw",
                                         "linked_host_set"})  # Linked hosts: a row and its Set up, asked first.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]

@@ -68,8 +68,8 @@ class SettingsWindow(unittest.TestCase):
         and a status chip for each group."""
         page = self.reg.page()
         self.assertEqual([g["id"] for g in page["groups"]],
-                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes",
-                          "settings.linked_hosts", "settings.monitor", "settings.vmtest"])
+                         ["settings.look", "settings.motion", "settings.spacing", "settings.sizes", "settings.attention",
+                          "settings.linked_hosts", "settings.monitor", "settings.voice", "settings.vmtest"])
         self.assertEqual(page["warnings"], [])
         look = self.group(page, "settings.look")
         self.assertEqual([r["kind"] for r in look["rows"]], ["toggle", "slider", "choice", "choice"])
@@ -83,6 +83,11 @@ class SettingsWindow(unittest.TestCase):
         self.assertTrue(motion["summary"] and motion["status"], motion)
         test = self.group(page, "settings.vmtest")
         self.assertEqual([r["kind"] for r in test["rows"]], ["value", "list", "secret"])
+        attention = self.group(page, "settings.attention")  # The bell's (feat/bell-mute), as the overlay's group.
+        self.assertEqual([r["label"] for r in attention["rows"]],
+                         ["Bell animation", "Sound", "Quiet hours", "Close FYIs after", "Default expiry",
+                          "Media kept after an item closes", "Hide the bell after", "Bring the bell back every"])
+        self.assertEqual([r["label"] for r in self.group(page, "settings.voice")["rows"]], ["Speak"])
         # Review L2: no shipped group has a Reset foot (the overlay's is on Hotkeys only); the VM's Test group has one.
         self.assertEqual([g["id"] for g in page["groups"] if "reset" in g], ["settings.vmtest"])
         self.assertIn("settings.vmtest", page["settings"])  # A group with a reset: its foot's button is drawn.
@@ -410,6 +415,23 @@ console.log(JSON.stringify(drags));
 """)
         self.assertEqual(out, [["move"], []])
 
+    def test_a_scrolled_panel_keeps_its_scroll_when_the_page_draws_again(self):
+        """VM final/screens: a switch saved low down the scrolled Screens panel drew the page again and the panel went
+        back to its top, so a second click at the same spot hit another switch. Every panel drew that way."""
+        out = self._page("""
+const panel = {dataset: {node: "hud.screens.list"}};
+const list = (top) => ({className: "row", scrollTop: top, scrollLeft: 0, closest: () => panel});
+let shown = [list(0)];
+hud.querySelectorAll = () => shown;
+SynapseDraw.draw = (c, m) => { shown = [list(0)]; return {root: el()}; };  // Drawing makes new elements, unscrolled.
+const model = {view: {}, styles: {}, menus: {}};
+window.synapseHud.draw(model, 1);
+shown[0].scrollTop = 180;  // the owner scrolls the panel down.
+window.synapseHud.draw(Object.assign({}, model, {view: {edit: false}}), 2);  // A saved switch draws again.
+console.log(JSON.stringify(shown[0].scrollTop));
+""")
+        self.assertEqual(out, 180)
+
     def test_a_tooltip_goes_when_the_pointer_leaves_its_key_for_the_tooltip(self):
         """VM run 1: the Settings key's tooltip lay over the settings window's x and stayed while the pointer was on
         it (it went only when the pointer left the whole dock), so a click there missed the x."""
@@ -423,6 +445,7 @@ const handlers = {}, timers = new Map(), tips = []; let ids = 0;
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}};
 globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
@@ -431,13 +454,20 @@ globalThis.SynapseDraw = {draw: (c, m) => { tips.push(m.view.tooltip || null); r
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const run = () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); };
 window.synapseHud.draw({view: {}, styles: {button: {options: {tooltip_delay_ms: 450}}}, menus: {}}, 1);
-handlers.pointerover({target: {closest: (s) => s === ".key" ? {dataset: {node: "hud.control.settings"}} : null}}); run();
-handlers.pointerover({target: {closest: () => null}}); run();  // Onto the tooltip itself.
-console.log(JSON.stringify(tips));
+const key = {closest: (s) => s === ".key" ? {dataset: {node: "hud.control.settings"}} : null};
+handlers.pointerover({target: key, screenX: 100, screenY: 20}); run();
+// The tooltip grew the window, which moved the dock under the still pointer: events at the same screen point are not
+// the pointer moving, so the tooltip stays (the owner, 16 November 2026: tooltips went and came back over and over).
+handlers.pointerover({target: {closest: () => null}, screenX: 100, screenY: 20}); run();
+handlers.pointerleave({screenX: 100, screenY: 20}); run();
+const still = tips.slice();
+handlers.pointerover({target: {closest: () => null}, screenX: 100, screenY: 40}); run();  // Onto the tooltip itself.
+console.log(JSON.stringify([still, tips]));
 """
         out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.assertEqual(out.stdout.strip(), '[null,"hud.control.settings",null]', out.stderr)
+        self.assertEqual(out.stdout.strip(), '[[null,"hud.control.settings"],[null,"hud.control.settings",null]]',
+                         out.stderr)
 
 
 if __name__ == "__main__":

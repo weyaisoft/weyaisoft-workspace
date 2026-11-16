@@ -15,7 +15,7 @@ node, move a node among its siblings or to another parent, reset a dock's window
 is not built yet); starting, restarting and closing programs and scripts are in programs.py, running
 a service's tool is in services.py, enabling, disabling and restarting the services Synapse runs in services_run.py,
 filling a dock with the apps used most is in apps.py, the camera pick and camera windows are in cameras/cameras.py,
-and a screen's switches are in screens/screens.py.
+a screen's switches are in screens/screens.py, and the PC's lights settings are in lighting/lights.py.
 """
 from __future__ import annotations
 
@@ -120,6 +120,19 @@ def _change_setting(ctx):
         settings = _copy(target["settings"])
         if ctx.inputs.get("clear"):
             _clear(settings, path)
+        elif ctx.inputs.get("toggle"):  # Flipped from what the cascade gives it there now (Mute flips voice_on).
+            from .tree import Tree
+            current = Tree(store).settings(target_id)["values"]
+            for key in path:
+                current = current.get(key) if isinstance(current, dict) else None
+            if not isinstance(current, bool):
+                raise CapabilityError(f"{'.'.join(path)} is not on or off, so it cannot be flipped")
+            here = settings
+            for key in path[:-1]:
+                here = here.setdefault(key, {})
+                if not isinstance(here, dict):
+                    raise CapabilityError(f"{'.'.join(path)} is not inside an object setting")
+            here[path[-1]] = not current
         else:
             here = settings
             for key in path[:-1]:
@@ -349,10 +362,12 @@ SEND_EVENT = Capability(
     _send_event)
 
 CHANGE_SETTING = Capability(
-    "setting.change", "Sets (or clears) one setting on a node: the element itself unless target names another.",
+    "setting.change", "Sets, clears or flips (toggle: an on-or-off setting turned the other way) one setting on a "
+    "node: the element itself unless target names another.",
     {"type": "object", "additionalProperties": False, "required": ["setting"],
-     "properties": {"target": NODE_ID, "setting": SETTING_PATH, "value": {}, "clear": {"const": True}},
-     "oneOf": [{"required": ["value"]}, {"required": ["clear"]}]},
+     "properties": {"target": NODE_ID, "setting": SETTING_PATH, "value": {}, "clear": {"const": True},
+                    "toggle": {"const": True}},
+     "oneOf": [{"required": ["value"]}, {"required": ["clear"]}, {"required": ["toggle"]}]},
     _change_setting, targets=_setting_target)
 
 OPEN = Capability(
@@ -427,23 +442,26 @@ FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMO
              NOT_BUILT)
 
 
-def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None):
+def framework_registry(programs=None, services=None, apps=None, runner=None, cameras=None, screens=None, lights=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
     services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
-    disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner) and the
-    camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras) and a screen's switches
-    (screens/screens.py, with the given screens.Screens)."""
+    disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner), the
+    camera pick and camera windows (cameras/cameras.py, with the given cameras.Cameras), a screen's switches
+    (screens/screens.py, with the given screens.Screens) and the PC's lights settings (lighting/lights.py, waking the
+    given lights.Lights)."""
     from . import apps as apps_mod
     from . import layouts as layouts_mod
     from . import programs as programs_mod
     from . import services as services_mod
     from . import services_run
     from .cameras import cameras as cameras_mod
+    from .lighting import lights as lights_mod
     from .screens import screens as screens_mod
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
                      *apps_mod.capabilities(apps), *layouts_mod.capabilities(), *services_run.capabilities(runner),
-                     *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens)])
+                     *cameras_mod.capabilities(cameras), *screens_mod.capabilities(screens),
+                     *lights_mod.capabilities(lights)])
 
 
 def _copy(value):

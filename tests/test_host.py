@@ -80,7 +80,7 @@ const sent = [], props = {};
 const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const f = JSON.parse(process.argv[2]);
 const hud = {style: {setProperty: (k, v) => { props[k] = v; }, removeProperty: (k) => { delete props[k]; }},
-  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+  addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493), querySelectorAll: () => []};
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 const dock = {style: {setProperty() {}}, getBoundingClientRect: box(f.x, f.y, 196, 44)};
@@ -124,6 +124,7 @@ const sent = [], props = {};
 const box = (l, t, w, h) => () => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const f = JSON.parse(process.argv[2]);
 const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: box(0, 0, 853, 493)};
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 const dock = {style: {setProperty: (k, v) => { props[k] = v; }}, dataset: {}, getBoundingClientRect: box(f.x, f.y, 430, 300)};
@@ -263,6 +264,7 @@ class OverlayPlacement(unittest.TestCase):
 const sent = [], added = [];
 const box = (l, t, w, h) => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
 const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: () => box(0, 0, 853, 493)};
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
 globalThis.getComputedStyle = () => ({borderLeftWidth: "1px", borderRightWidth: "1px"});
@@ -366,6 +368,28 @@ class FieldFocus(unittest.TestCase):
 
 
 class PageScale(unittest.TestCase):
+    def test_a_dock_that_keeps_redrawing_is_logged_with_what_changed(self):
+        """the owner, 16 November 2026: tooltips came and went while the pointer rested on a key, and a VM did not show
+        it. A dock drawn more than 5 times in 2 s says so in the log, once per 10 s: host models against the page's own
+        redraws, and what the last model changed."""
+        from types import SimpleNamespace
+
+        from synapse_hud.host import host as host_module
+        lines, t = [], [100.0]
+        window = host_module.Window(SimpleNamespace(log=lines.append), "hud.control")
+        self.addCleanup(window.close)
+        window.draw({"root": "hud.control", "view": {"edit": False}})
+        window.draw({"root": "hud.control", "view": {"edit": False, "states": {"a": "open"}}})
+        for seq in (1, 2, 2, 2, 2):
+            window.note_drawn(seq, now=lambda: t[0])
+            t[0] += 0.2
+        self.assertEqual(lines, [])  # Five in 2 s is not many.
+        for seq in (2, 2, 2):
+            window.note_drawn(seq, now=lambda: t[0])
+            t[0] += 0.2
+        self.assertEqual(lines, ["hud.control: drawn 6 times in 2 s (2 models from the host, 4 redraws of its own); "
+                                 "last change: view.states"])
+
     def test_the_page_draws_at_the_windows_own_scale_whatever_the_text_size(self):
         """At 150% with Windows' text size at 110% WebView2 drew the page at 1.65 device px per page px while the host
         placed, sized and matched clicks at 1.5: docks were cut off and real clicks ignored (the owner's PC; reproduced
@@ -449,6 +473,7 @@ const sent = [], queries = [];
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener() {}});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}},
   matchMedia: (q) => { const m = {q, on: [], addEventListener: (t, f) => m.on.push(f),
@@ -613,6 +638,7 @@ const handlers = {}, timers = new Map(); let ids = 0, draws = 0;
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener() {}};
 globalThis.window = {addEventListener() {}};
 globalThis.setTimeout = (f) => { timers.set(++ids, f); return ids; };
@@ -915,6 +941,36 @@ console.log(draws);
         moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
         self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, 12 + 30 + 200, 386, 44])
 
+    def test_a_dock_dragged_up_against_the_top_in_edit_mode_sits_at_the_top_once_edit_mode_is_off(self):
+        """Control 100 px down shows its 30 px title bar above its row in edit mode. Dragged up past the top of the
+        screen, the window stops with the bar against the top; its row is kept at the top, so with edit mode off it
+        sits there (the owner, 16 November 2026: the HUD would no longer go to the top of the screen)."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work = MONITORS[1]["work"]
+        now = [100.0]
+        host = self._host(now, [882, 70, 386, 74])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, dock=[882, 70, 386, 74],
+                                 seen=[882, 100, 386, 44], frame={"side": "right"}, closed=False, dragging=False,
+                                 drawn=None)
+        host.clicks.record(False, 1000, 80, ["down"])
+        steps = [lambda: host.clicks.record(False, 1000, -120), lambda: host.clicks.record(False, 1000, -120, ["up"])]
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(1000, 80)), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
+        self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, work[1], 386, 44])
+
     def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
         """Notifications sits beside Control at the top, so in edit mode its row too is drawn under its title bar, 30 px
         below its own place. Its offsets carry the move from the row as drawn, so let go 200 px lower it stays there."""
@@ -1052,6 +1108,28 @@ console.log(draws);
             self.assertEqual(closes, [])
             self.assertIn("not offered now", logged[-1])
 
+    def test_a_running_scripts_key_opens_its_close_warning_as_the_overlays(self):
+        """Comparison report: a left click on a script the HUD started and still runs failed ('already starting or
+        running') where Synapse_Overlay's slot start shows the close warning. The press starts nothing and opens the
+        key's menu at Close's warning; a program's key that is open still runs its press (brought to the front)."""
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        t3, press = "hud.programs.t3code", self.store.get("hud.programs.t3code.press")
+        fields = {**press["fields"], "inputs": {**press["fields"]["inputs"], "program": r"C:\tools\backup.ps1"}}
+        self.store.update(press["id"], {"fields": fields}, press["revision"])
+        programs = self.hud.registry.get("program.start").states.__self__
+        programs.running[programs.identity({"program": r"C:\tools\backup.ps1"})] = 4242  # Started, still running.
+        host.scan_programs()
+        self.assertEqual(host.program_states[t3], "open")
+        window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+        window.model = host.model_for(window)
+        self._click(host, now, 105.0, window)
+        host.on_message(window, {"type": "press", "node": t3, "pointer": True, "x": 100, "y": 50})
+        self.assertEqual(host.model_for(window)["view"]["open"],
+                         {"node": t3, "n": host.open_count, "confirm": "hud.programs.t3code.menu.close"}, logged)
+        self.assertNotIn("pressed", logged[-1])  # Nothing was started.
+
     def test_a_toggle_over_a_named_setting_sets_its_on_and_off_values(self):
         """the owner's PC: choosing Start in the background on T3 Code's menu crashed (False is not one of background,
         front). A toggle entry with values sets the setting to its on or off value; the menu shows it on or off."""
@@ -1125,6 +1203,11 @@ console.log(draws);
         self.assertEqual(run["state"], "waiting")  # An agent asks the owner first.
         self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
 
+        host.set_setting("hud.notifications", "frame.locked", True)  # A locked dock takes nothing, so is not offered.
+        entry = pick(programs, "hud.notifications")
+        self.assertEqual([o["id"] for o in entry["options"]], ["hud.control"])
+        self.assertEqual(self.store.get(t3)["parent_id"], "hud.programs")
+
     def _choose(self, host, now, window, node, entry, real=True, **extra):
         """the owner's real click (or, real False, a page message with no real click) on a menu entry of node."""
         window.model = host.model_for(window)
@@ -1192,6 +1275,70 @@ console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter(
 """)
         self.assertEqual(out, {"opened": "hud.programs", "shut": None, "sent": ["ready", "menu"]})
 
+    def test_a_key_pressed_again_shuts_the_menu_it_opened(self):
+        """Comparison report, 16 November 2026 (seen in a VM with Theme): pressing Theme or Docks again left its menu
+        open, since each press hands the page a new opening. As Synapse_Overlay's second press (cog.py 569-580), an
+        opening of the menu already showing shuts it; the next press opens it again."""
+        out = self._page("""
+const menus = {"hud.control.theme": {sections: []}};
+const press = (n) => window.synapseHud.draw({view: {open: {node: "hud.control.theme", n: n}}, styles: {}, menus}, n + 10);
+press(1); const first = draws[draws.length - 1].menu || null;
+press(2); const second = draws[draws.length - 1].menu || null;
+press(3); const third = draws[draws.length - 1].menu || null;
+console.log(JSON.stringify([first, second, third]));
+""")
+        self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
+
+    def test_a_tooltip_goes_when_the_keys_drawn_change_under_a_still_pointer(self):
+        """Lane 1's bell VM run, 16 November 2026: after Show everything the tooltip read Hide everything while the
+        pointer rested on the bell, since the keys moved under a pointer that had not. As the overlay's Windows
+        tooltip, a change in the keys drawn takes the tooltip away; a redraw with the same keys keeps it."""
+        out = self._page("""
+const keys = (ids, omit) => ({view: {omit}, styles: {}, menus: {},
+  nodes: Object.fromEntries(ids.map((id) => [id, {kind: "button"}]))});
+const all = ["n.hide", "n.voice", "n.bell"];
+window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 1);
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: () => ({dataset: {node: "n.hide"}})}, screenX: 5, screenY: 5});
+const shown = draws[draws.length - 1].tooltip;
+window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 2);
+const same = draws[draws.length - 1].tooltip;
+window.synapseHud.draw(keys(all, []), 3);
+console.log(JSON.stringify([shown, same, draws[draws.length - 1].tooltip || null]));
+""")
+        self.assertEqual(out, ["n.hide", "n.hide", None])
+
+    def test_an_opening_at_a_warning_shows_that_warning(self):
+        """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
+        Synapse_Overlay's left click on a running script shows the close warning."""
+        out = self._page("""
+SynapseDraw.warningOf = (menu, id) => (menu && id === "s.menu.close") ? {id} : null;
+const menus = {"s": {sections: []}};
+window.synapseHud.draw({view: {open: {node: "s", n: 1, confirm: "s.menu.close"}}, styles: {}, menus}, 11);
+const warned = draws[draws.length - 1];
+console.log(JSON.stringify([warned.menu, warned.confirm]));
+""")
+        self.assertEqual(out, ["s", "s.menu.close"])
+
+    def test_a_confirm_line_acts_on_the_second_click(self):
+        """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
+        the first click. As Synapse_Overlay's (panel.html dockUi.confirm, "Click again to remove it"), the first click
+        arms it and draws its words, and only a second click is chosen."""
+        out = self._page("""
+SynapseDraw.warningOf = () => null;  // No warning form on this line.
+const menu = {sections: [{entries: [{id: "menu.dock.remove", entry_type: "action", label: "Remove this dock",
+                                      confirm: "Click again to remove it"}]}]};
+window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": menu}}, 2);
+openMenu();
+const line = target({"[data-entry]": {dataset: {entry: "menu.dock.remove"}}});
+const click = () => handlers.click({target: line, isTrusted: true, detail: 1, clientX: 5, clientY: 5});
+posts.length = 0;
+click(); const armed = draws[draws.length - 1].armed, first = posts.filter((p) => p.type === "choose").length;
+click(); const second = posts.filter((p) => p.type === "choose").map((p) => p.entry);
+console.log(JSON.stringify({armed, first, second}));
+""")
+        self.assertEqual(out, {"armed": "menu.dock.remove", "first": 0, "second": ["menu.dock.remove"]})
+
     def _page(self, body):
         """Runs hud.js under Node with a stand-in DOM, then body; returns what body printed, as JSON."""
         import json
@@ -1205,6 +1352,7 @@ const handlers = {}, docHandlers = {}, posts = [], draws = [];
 const el = () => ({style: {setProperty() {}, removeProperty() {}},
   getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
 const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+hud.querySelectorAll = hud.querySelectorAll || (() => []);
 globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { docHandlers[t] = f; }};
 globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => posts.push(m)}}};
 globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};
@@ -1281,6 +1429,11 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                                   "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
         self.assertIn("hud.programs", host.wanted(), logged)
         self.assertIn("hud.programs", restarted().wanted())
+        self._click(host, now, 125.0, control)  # The same line, still drawn as Open: does what it said (nothing).
+        host.on_message(control, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
+                                  "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
+        self.assertIn("hud.programs", host.wanted(), logged)
+        self.assertIn("refused, the line said 'Open'", logged[-1])
 
     def test_a_locked_dock_offers_and_allows_only_what_the_overlays_lock_allows(self):
         """fix/dock-controls item 5: locking a dock left every menu entry working. Synapse_Overlay's lock
@@ -1347,23 +1500,12 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
 
     def test_a_button_whose_feature_is_not_built_says_so_never_done(self):
         """fix/dock-controls item 7: Cameras, Layout and the other buttons not built yet logged "done" on the owner's
-        click. Their press now says the feature is not built yet (feature.not_built: the owner is told, the run
-        fails with the reason); no shipped button still reports a not-built feature as done."""
-        now, logged = [100.0], []
-        host = self._host(now, [500, 300, 386, 120])
-        host.log = logged.append
-        window = self._window(ask=False, node_id="hud.control", frame=None, model=None)
-        window.model = host.model_for(window)
-        self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "press", "node": "hud.control.lights", "pointer": True, "x": 100, "y": 50})
-        self.assertEqual(logged[-1], "hud.control: pressed hud.control.lights: failed Lights is not built yet.")
+        click; their press then said the feature was not built yet (feature.not_built). With Lights, the bell and Mute
+        built, every shipped key runs its own feature: no shipped behaviour is feature.not_built any more."""
         self.assertEqual([b["id"] for b in self.store.nodes("behaviour")
                           if (b["fields"].get("inputs") or {}).get("event") == "feature.not_built"], [])
-        not_built = [b["parent_id"] for b in self.store.nodes("behaviour")
-                     if b["fields"]["capability"] == "feature.not_built"]
-        self.assertEqual(len(not_built), 3)  # Settings, Stack monitor (REQ-0031, REQ-0033), Services, Layout (REQ-0027), Cameras and Screens are built.
-        for button in not_built:
-            self.assertEqual(self.hud.run(OWNER, button)["state"], "failed", button)
+        self.assertEqual([b["parent_id"] for b in self.store.nodes("behaviour")
+                          if b["fields"]["capability"] == "feature.not_built"], [])
 
     def test_a_press_on_another_window_closes_an_open_menu(self):
         """IMP-0014 rehearsal (TST-0011): a right-click menu stayed open, topmost over his work, after the owner clicked

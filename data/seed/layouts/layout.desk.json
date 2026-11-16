@@ -119,6 +119,22 @@
           "mode": "fit"
         }
       },
+      "hud.lights": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8,
+            "direction": "column"
+          },
+          "offset_x": -224,
+          "offset_y": 224
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        }
+      },
       "hud.monitor": {
         "placement": {
           "grid": {
@@ -129,6 +145,22 @@
         "sizing": {
           "resizable": true,
           "mode": "fit"
+        }
+      },
+      "hud.attention": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "direction": "column",
+            "dock": "hud.notifications",
+            "gap": 8
+          },
+          "offset_x": -52,
+          "offset_y": 0
+        },
+        "sizing": {
+          "mode": "fit",
+          "resizable": true
         }
       },
       "hud.camera.*": {

@@ -123,6 +123,11 @@
     },
     {
       "who": "agent:*",
+      "what": "tool:attention",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
       "what": "action:camera_stop",
       "answer": "allow"
     },
@@ -133,12 +138,27 @@
     },
     {
       "who": "provider:*",
+      "what": "tool:attention",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
       "what": "action:camera_stop",
       "answer": "allow"
     },
     {
       "who": "provider:*",
       "what": "action:camera_close",
+      "answer": "allow"
+    },
+    {
+      "who": "agent:*",
+      "what": "action:lights_set",
+      "answer": "allow"
+    },
+    {
+      "who": "provider:*",
+      "what": "action:lights_set",
       "answer": "allow"
     }
   ]

@@ -67,10 +67,22 @@ behaviour on the layout the line names. A refusal shows under the panel's title 
 click there or the panel opens again. Layouts per program (REQ-0028): the program scan's start and end of a program
 and the foreground watch (foreground.py) feed layouts.Switch.
 
+The Lights panel (a light list, as Synapse_Overlay's Lights menu panel): a switch or the Brightness slider (on release)
+names its row and the value; it runs only if the panel drew that row and still draws it, then the list's behaviour sets
+that lighting setting through its schema. A refusal shows under the panel's title as "Not done: <reason>". The lights
+worker (core/lighting) is the service's, not the host's: the host never talks to a light.
+The bell (any button whose open behaviour targets a dock holding an attention list) shows the open attention
+items' count and, from style.button, rings while one needs the owner (needs_you, or urgent even in quiet hours) unless
+bell_animation is off or Windows' reduce motion is on, and chimes once per newly loud item when bell_sound is on
+outside quiet hours. Its dock (show.with_attention) shows while closed if an item needs him, and the bell timers hide
+it, never while Hide everything is on or its panel is open. The attention panel draws the items from the view; a click
+on an answer, Dismiss or Show names the item and the act, and runs only if the drawn panel still offers it.
+
 The host registers no global hotkeys, so it never takes keys Synapse_Overlay holds.
 """
 from __future__ import annotations
 
+import base64
 import json
 import os
 import queue
@@ -79,10 +91,13 @@ import time
 import traceback
 
 from synapse_hud.core import drawing, layouts, readers
+from synapse_hud.core.attention import panel_order
 from synapse_hud.core.cameras.cameras import window_key
+from synapse_hud.core.lighting import lights as lights_mod
 from synapse_hud.core.monitor import Sampler
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
+from synapse_hud.core.programs import is_script
 from synapse_hud.core.services_run import fill
 from synapse_hud.core.settings import Registry, SettingsError
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
@@ -96,6 +111,7 @@ ASK_TEXTS = ("hud.ask.what", "hud.ask.where")
 APPROVE, REFUSE = "hud.ask.approve", "hud.ask.refuse"
 TICK_S = 0.25
 DRAG_STEP_S = 0.015
+REDRAW_S, REDRAW_MANY, REDRAW_LOG_S = 2.0, 5, 10.0  # A dock drawn more than 5 times in 2 s is logged, once per 10 s.
 DRAG_LIMIT_S = 120
 FOCUS_SETTLE_S = 0.3
 OFFSCREEN = -32000
@@ -104,6 +120,8 @@ CATCH_UP_S = 0.25  # How long a page's message waits for the raw input of its cl
 ORDER_WAIT_S = 1  # How long a window's page message waits for the one the page sent before it to be matched.
 CLICKS = ("press", "choose", "control", "drag", "setting", "act")  # Page messages that act as the owner on his own click.
 LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
+CHIME_FRESH_S = 5  # The bell's chime is handed to its page this long after it came, so a window drawn later never
+# plays an old one.
 
 
 def _real(event, rect, now, at, scale):
@@ -198,6 +216,8 @@ class Window:
         self.sent = None  # The model JSON last handed to the page.
         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
         self.model = None  # The model last handed to the page.
+        self.changed = None  # What that model changed from the one before (note_drawn).
+        self.draws, self.redraw_logged = [], -REDRAW_LOG_S  # The page's recent draws (monotonic s, seq) and last log.
         self.drawn = None  # The page's last drawn message.
         self.dock = None  # The dock's rect at the last fit (device px), with its edit-mode title bar if it shows.
         self.seen = None  # The dock's own place at the last fit: its rect without that title bar (place.with_bar).
@@ -248,11 +268,30 @@ class Window:
             except Exception:  # noqa: BLE001 - one failed job must not stop the window's queue.
                 self.host.log(f"{self.node_id}: {traceback.format_exc(limit=3)}")
 
+    def note_drawn(self, seq, now=time.monotonic):
+        """The page drew. A dock drawn more than REDRAW_MANY times in REDRAW_S is logged (at most once per REDRAW_LOG_S):
+        how many draws were new models from the host and how many the page made itself, and what changed in the
+        model, so a dock that keeps redrawing on the owner's PC says why (16 November 2026: tooltips came and went while
+        the pointer rested on a key, which a VM did not show)."""
+        t = now()
+        self.draws = [d for d in self.draws if t - d[0] <= REDRAW_S] + [(t, seq)]
+        if len(self.draws) <= REDRAW_MANY or t - self.redraw_logged < REDRAW_LOG_S:
+            return
+        self.redraw_logged = t
+        models = len({s for _, s in self.draws})
+        self.host.log(f"{self.node_id}: drawn {len(self.draws)} times in {REDRAW_S:g} s ({models} models from the host, "
+                      f"{len(self.draws) - models} redraws of its own); last change: {self.changed or 'none'}")
+
     def draw(self, model):
         text = json.dumps(model, ensure_ascii=False, separators=(",", ":"))
         with self.lock:
             if text == self.sent:
                 return False
+            before = self.model or {}
+            self.changed = ", ".join(sorted(  # What this model changes, for note_drawn: its top keys and view keys.
+                [k for k in set(model) | set(before) if k != "view" and model.get(k) != before.get(k)] +
+                ["view." + k for k in set(model.get("view") or {}) | set(before.get("view") or {})
+                 if (model.get("view") or {}).get(k) != (before.get("view") or {}).get(k)]))
             self.sent, self.model = text, model
             self.seq += 1
             seq = self.seq
@@ -403,11 +442,18 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None, screens=None, linked=None):
+                 runner=None, cameras=None, screens=None, attention=None, wall=time.time, linked=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
         self.screens = screens  # the owner's screens (screens.Screens): the screen lists' cards.
+        self.attention = attention  # The attention items (core/attention.py): the bell and the attention panel.
+        self.wall = wall  # The PC's clock, for quiet hours, item times and the bell's timers.
+        self.attn_ui = {}  # attention list id -> {"selected": item id or None, "notice": text or None}
+        self.bell = None  # What the bell shows now (update_bell): count, state, chime number and when it chimed.
+        self.chimed = None  # The open needs_you and urgent items the bell has counted (None: not looked at yet).
+        self.attn_key = None  # What, of the items and the time, changes what is drawn (watch_attention).
+        self.swept = 0.0
         self.notices = {}  # service list id -> its refusal line, until the owner's next click in it
         self.clock = clock
         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
@@ -511,7 +557,7 @@ class Host:
             if self.stopping.is_set():
                 return
             try:
-                if self.watch_display():
+                if self.watch_display() or self.watch_attention():
                     changed = True
                 if changed:
                     self.sync()
@@ -672,11 +718,215 @@ class Host:
                 continue  # The settings window: only while its button has it open (Synapse_Overlay cog.open).
             if keeps is not None and dock["id"] not in keeps:
                 continue  # Overlay on is off: everything but the control dock and Settings (layout.KEEP_ON).
-            if not show.get("held_hidden") and self.view.shown(dock["id"]) \
+            closed = show.get("held_hidden") and not (show.get("with_attention") and self.needs())
+            if show.get("with_attention") and not closed and self.bell_timer_hides(dock["id"]):
+                continue  # The bell's timers (bell_hide_after, bell_back_every): Synapse_Overlay host "bell_timer".
+            if not closed and self.view.shown(dock["id"]) \
                     and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above")), self._ids) \
                     and (self.view.edit or self._draws_something(dock["id"])):
                 out.append(dock["id"])
         return out
+
+    # The bell and the attention panel (core/attention.py; docs/reference/overlay-buttons/bell.md).
+
+    def needs(self):
+        """Whether an open attention item needs the owner: the bell's dock then shows even while closed (attention.shown)."""
+        return bool(self.attention and self.attention.needs())
+
+    def bell_timer_hides(self, dock_id):
+        """The bell's timers hide its dock now: never while everything is hidden (it is the way back) and never while
+        an attention panel it opens is open."""
+        if self.attention is None or self.view.everything is not None:
+            return False
+        if any(self.view.is_open(p) for p in self._attention_panels()):
+            return False
+        return self.attention.timers_off(self.wall())
+
+    def _attention_panels(self):
+        """The docks that hold an attention list (the attention panel)."""
+        out = []
+        for n in self.store.nodes("attention_list"):
+            try:
+                out.append(self.tree.path(n["id"])[0]["id"])
+            except (NotFound, StoreError):
+                continue
+        return out
+
+    def _bell_buttons(self):
+        """{button id: panel dock id}: each button whose behaviour opens a dock holding an attention list (the bell);
+        its state, count and ring are the items'."""
+        panels, out = set(self._attention_panels()), {}
+        for n in self.store.nodes("button"):
+            ref = n["fields"].get("behaviour")
+            b = self.store.get(ref) if ref else None
+            if b and b["kind"] == "behaviour" and b["fields"].get("capability") == "open" \
+                    and (b["fields"].get("inputs") or {}).get("target") in panels:
+                out[n["id"]] = b["fields"]["inputs"]["target"]
+        return out
+
+    def reduced_motion(self):
+        """Reduce motion as the look setting says (Synapse_Overlay panel.html reduced): always, or Windows' animation
+        effects off while it follows Windows."""
+        reduce = self.registry.look().get("motion_reduce")
+        return reduce == "always" or (reduce == "follow_windows" and not win32.animations_on())
+
+    def update_bell(self):
+        """What the bell shows (Synapse_Overlay attention._bell): the open count; ringing while bell_animation is on
+        and an urgent item is open, or a needs_you one outside quiet hours, unless motion is reduced; a chime once for
+        each needs_you or urgent item it has not counted before, while bell_sound is on and outside quiet hours. At
+        start the items already open count as counted, so the next new one chimes."""
+        if self.attention is None:
+            return None
+        now, look = self.wall(), self.registry.look()
+        b = self.attention.bell(now)
+        ring = bool(look.get("bell_animation")) and (b["urgent"] or (b["needs_you"] and not b["quiet"])) \
+            and not self.reduced_motion()
+        old = self.bell or {"n": 0, "at": None}
+        n, at = old["n"], old["at"]
+        if self.chimed is not None and (b["loud"] - self.chimed) and look.get("bell_sound") and not b["quiet"]:
+            n, at = n + 1, self.clock()
+        self.chimed = set(b["loud"])
+        state = "ringing" if ring else "open" if b["count"] else "clear"
+        self.bell = {"count": b["count"], "state": state, "n": n, "at": at}
+        return self.bell
+
+    def watch_attention(self):
+        """Each tick: the items swept (expiry, closing FYIs) at most once a second, and a redraw when what the bell or
+        its dock shows changes with the time (quiet hours starting or ending, a bell timer, ringing)."""
+        if self.attention is None:
+            return False
+        now = self.clock()
+        if now - self.swept >= 1:
+            self.swept = now
+            try:
+                self.attention.sweep()
+            except Exception:  # noqa: BLE001 - logged; the next tick sweeps again.
+                self.log(f"attention sweep: {traceback.format_exc(limit=3)}")
+        wall = self.wall()
+        b = self.attention.bell(wall)
+        key = (b["quiet"], self.attention.timers_off(wall), self.reduced_motion())
+        changed, self.attn_key = key != self.attn_key, key
+        return changed
+
+    def attention_values(self, node):
+        """What the attention list draws (view values): the list grouped by thread or sender, or the item chosen in
+        full with its answers, and the notice of the owner's last click there that could not be taken."""
+        ui = self.attn_ui.setdefault(node["id"], {"selected": None, "notice": None})
+        w, at = node["fields"]["words"], self.attention
+        words, limits = at.words(), at.limits()
+        tones = (self.store.get("style.attention_list") or {}).get("fields", {}).get("options", {}).get("tones") or {}
+        items = {n["id"][len("attention."):]: n for n in at.open_items()}
+        chosen = items.get(ui["selected"])
+        if ui["selected"] is not None and chosen is None:
+            ui["selected"] = None  # Closed since (withdrawn, expired): the list again.
+        out = {"notice": ui["notice"], "count": len(items)}
+
+        def poster(n):
+            return n["owner"].partition(":")[2] or n["owner"]
+
+        def meta(n):
+            f = n["fields"]
+            until = time.strftime(w["until"], time.localtime(f["expires_at"]))
+            return fill(w["meta"], urgency=words["urgency"][f["urgency"]], kind=f["kind"], poster=poster(n),
+                        until=until)
+
+        if chosen is not None:
+            f = chosen["fields"]
+            item = {"id": ui["selected"], "kind": f["kind"], "title": f["title"], "meta": meta(chosen),
+                    "body": f.get("body") or "", "tone": tones.get(f["urgency"], "plain")}
+            reply = f.get("reply") or {}
+            if f["kind"] != "notify":
+                item["where"] = (fill(w["where_thread"], title=reply["title"]) if reply.get("title")
+                                 else fill(w["where_self"], poster=poster(chosen)))
+            media = []
+            if f.get("media_gone"):
+                item["media_gone"] = w["media_gone"]
+            for i, m in enumerate(at.media(chosen)):
+                if m["type"] == "text/html":  # Its own page on the tool server (attention_pages.py), framed sandboxed.
+                    src = at.mock_src(ui["selected"], i)
+                    if src:
+                        media.append({"type": "mock", "src": src, "label": w["mock"]})
+                else:
+                    media.append({"type": "image", "src": f"data:{m['type']};base64,"
+                                                          + base64.b64encode(m["data"]).decode("ascii")})
+            item["media"] = media
+            if f["kind"] == "notify":
+                item["acts"] = [{"act": "dismiss", "n": 0, "label": w["dismiss"]}]
+            else:
+                decide = f["kind"] == "review"
+                choices = words["decide"] if decide else f.get("choices") or []
+                item["acts"] = [{"act": "answer", "n": i, "label": c} for i, c in enumerate(choices)]
+                if decide or f.get("allow_text"):
+                    item["comment"] = {"label": w["comment_needed"] if decide else w["comment_optional"],
+                                       "max": limits["text_answer_max"]}
+            out.update(mode="detail", item=item, back=w["back"])
+            return out
+        ordered = panel_order(list(items.values()))
+        shown = ordered[:limits["panel_items_max"]]
+        groups = {}
+        for n in shown:
+            reply = n["fields"].get("reply") or {}
+            label = fill(w["thread"], title=reply["title"]) if reply.get("title") else fill(w["from"], poster=poster(n))
+            groups.setdefault(label, []).append({
+                "id": n["id"][len("attention."):], "title": n["fields"]["title"], "meta": meta(n),
+                "chip": words["urgency"][n["fields"]["urgency"]], "tone": tones.get(n["fields"]["urgency"], "plain"),
+                "tip": fill(w["show"], title=n["fields"]["title"][:80])})
+        out.update(mode="list", sub=fill(w["sub_some"], n=len(items)) if items else w["sub_none"],
+                   groups=[{"label": k, "rows": v} for k, v in groups.items()],
+                   empty=None if items else w["empty"],
+                   more=fill(w["more"], n=len(ordered) - len(shown)) if len(ordered) > len(shown) else None)
+        return out
+
+    def attention_act(self, window, node, message):
+        """the owner's click in the attention panel (after by_owner found his real click): show an item, back to the
+        list, answer one of the item's answers or dismiss a notify. The item and answer must be the ones the page drew
+        there; an item no longer open says so at the top (Synapse_Overlay attention.click)."""
+        ui = self.attn_ui.setdefault(node["id"], {"selected": None, "notice": None})
+        words = node["fields"]["words"]
+        drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"]) or {}
+        act, item_id = message.get("act"), message.get("item")
+        if act == "back" and drawn.get("mode") == "detail":
+            ui.update(selected=None, notice=None)
+        elif act == "show" and drawn.get("mode") == "list" and any(
+                r["id"] == item_id for g in drawn.get("groups") or [] for r in g["rows"]):
+            if self.attention.item(item_id) is None or self.attention.item(item_id)["fields"]["status"] != "open":
+                ui.update(selected=None, notice=words["gone"])
+            else:
+                ui.update(selected=item_id, notice=None)
+        elif act in ("answer", "dismiss") and drawn.get("mode") == "detail" and (drawn.get("item") or {}).get("id") \
+                == item_id:
+            n, label = message.get("n"), message.get("label")
+            offered = next((a for a in drawn["item"].get("acts") or [] if a["act"] == act and a["n"] == n), None)
+            if offered is None or offered["label"] != label:
+                self.log(f"{window.node_id}: {act} {item_id}: not an answer the page drew; ignored")
+                return
+            comment = message.get("comment") if isinstance(message.get("comment"), str) else ""
+            outcome, said = (self.attention.dismiss(item_id) if act == "dismiss"
+                             else self.attention.answer(item_id, n, comment))
+            if outcome == "answered":
+                ui.update(selected=None, notice=None)
+            elif outcome == "gone":
+                ui.update(selected=None, notice=words["gone"])
+            else:
+                ui.update(notice=said)
+            self.log(f"{window.node_id}: {act} {item_id}: {outcome} {said or ''}".rstrip())
+        else:
+            self.log(f"{window.node_id}: {act} {str(item_id)[:20]}: not on the panel as drawn; ignored")
+            return
+        self.dirty.set()
+
+    def attention_seen(self, window, drawn):
+        """The panel showed its items (its page drew this model and the window shows it): each is seen from now."""
+        if self.attention is None or not window.visible or drawn.get("seq") != window.seq:
+            return
+        for value in (((window.model or {}).get("view") or {}).get("values") or {}).values():
+            if not isinstance(value, dict) or value.get("mode") not in ("list", "detail"):
+                continue
+            if value["mode"] == "detail":
+                ids = [value["item"]["id"]]
+            else:
+                ids = [r["id"] for g in value.get("groups") or [] for r in g["rows"]]
+            self.attention.mark_seen(ids)
 
     def _overlay_off(self):
         """The docks that stay while the look setting overlay_on is off (its registry record's keeps), else None."""
@@ -752,7 +1002,10 @@ class Host:
             focus = self.view.focus_of(window.node_id)
             if focus:
                 view["focus"] = focus  # The group settings_open asked for, shown once (cog.open_at).
-        return drawing.model(self.store, window.node_id, view)
+        model = drawing.model(self.store, window.node_id, view)
+        if model["view"].get("chime") and model["view"]["chime"]["node"] not in model["nodes"]:
+            del model["view"]["chime"]  # Only the bell's own window plays it (not one Hide everything left it out of).
+        return model
 
     def leave_ms(self):
         """How long a window's closing motion runs: 70% of motion_panels' duration (a fade of at most 100 ms while
@@ -774,6 +1027,7 @@ class Host:
             states = dict(self.program_states)
         on = {"edit": self.view.edit, "hide_everything": self.view.everything is not None}
         states.update({b: ("on" if on[cap] else "off") for b, cap in self._state_buttons(on).items()})
+        states.update(self._toggle_states())
         values = {}
         if self.runner is not None:
             for n in self.store.nodes("service_list"):
@@ -787,7 +1041,36 @@ class Host:
         if self.screens is not None:
             for n in self.store.nodes("screen_list"):
                 values[n["id"]] = {"lines": self.screens.lines(n), "notice": self.notices.get(n["id"])}
-        return {"edit": self.view.edit, "states": states, "values": values}
+        out = {"edit": self.view.edit, "states": states, "values": values}
+        if self.attention is not None:
+            bell = self.bell or self.update_bell()
+            for b in self._bell_buttons():
+                states[b], values[b] = bell["state"], bell["count"]
+                if bell["at"] is not None and self.clock() - bell["at"] <= CHIME_FRESH_S:
+                    out["chime"] = {"node": b, "n": bell["n"]}  # The page plays it once (style.button chime).
+            for n in self.store.nodes("attention_list"):
+                values[n["id"]] = self.attention_values(n)
+        return out
+
+    def _toggle_states(self):
+        """{button id: on or off}: a button whose behaviour flips an on-or-off setting (setting.change with toggle:
+        Mute flips voice_on) shows that setting as it is now, however it was set (Synapse_Overlay attention._bell:
+        the key follows voice-on)."""
+        out = {}
+        for n in self.store.nodes("button"):
+            ref = n["fields"].get("behaviour")
+            b = self.store.get(ref) if ref else None
+            inputs = (b or {}).get("fields", {}).get("inputs") or {}
+            if not (b and b["kind"] == "behaviour" and b["fields"].get("capability") == "setting.change"
+                    and inputs.get("toggle") is True):
+                continue
+            try:
+                value = drawing._at(self.settings(inputs.get("target") or n["id"]), inputs.get("setting") or "")
+            except (NotFound, StoreError):
+                continue
+            if isinstance(value, bool):
+                out[n["id"]] = "on" if value else "off"
+        return out
 
     def outside_press(self, hit):
         """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
@@ -823,6 +1106,35 @@ class Host:
                 if dock in self.windows:
                     self.windows[dock].menu_open = True
 
+    def _running_script(self, button_id):
+        """Whether the button starts a script (no window to bring forward) that the HUD started and still runs."""
+        if self.program_states.get(button_id) != "open":
+            return False
+        try:
+            element, behaviour = self.behaviours.target(button_id)
+            inputs, _, _ = self.behaviours.bind(element, behaviour["fields"].get("inputs"))
+        except (NotFound, CapabilityError, StoreError, KeyError):
+            return False
+        return is_script(inputs or {})
+
+    def warn_close(self, node):
+        """Open the button's menu at its Close warning (the entry offered now whose confirm is a warning), as
+        Synapse_Overlay's left click on a running script shows the close warning (docks.py slot start)."""
+        menu = drawing.menu(self.store, self.tree, node["id"], self.current_view()) or {"sections": []}
+        entry = next((e["id"] for s in menu["sections"] for e in s["entries"] if isinstance(e.get("confirm"), dict)),
+                     None)
+        if entry is None:
+            self.log(f"{node['id']}: its script runs and its menu offers no Close")
+            return
+        dock = self.tree.path(node["id"])[0]["id"]
+        with self.lock:
+            self.open_count += 1
+            self.opens[dock] = {"node": node["id"], "n": self.open_count, "confirm": entry}
+            if dock in self.windows:
+                self.windows[dock].menu_open = True
+        self.dirty.set()
+        self.log(f"{node['id']}: its script runs; its close warning shown")
+
     def _state_buttons(self, capabilities):
         """{button id: capability} for each button whose behaviour runs one of capabilities (the view flags that set
         a button's on or off state: Edit, Hide everything); the state's label, icon and look are the button's own
@@ -846,6 +1158,7 @@ class Host:
     def sync(self):
         """Windows for the docks wanted now; each drawn from its records and the view."""
         self.sync_opened()
+        self.update_bell()
         wanted = self.wanted()
         self.sampler.set_active(bool(self._holding("monitor_view") & set(wanted)))  # Read only while it shows.
         with self.lock:
@@ -872,6 +1185,9 @@ class Host:
                     window.shown_n += 1
                     window.leaving = None
                     self.notices.pop(dock_id, None)  # Opened afresh: the last refusal is not said again (cog.py:545).
+                    for n in self.store.nodes("attention_list"):  # And the attention panel opens on its list
+                        if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared).
+                            self.attn_ui[n["id"]] = {"selected": None, "notice": None}
                 self.present(window, self.model_for(window))
             elif window.visible and window.hwnd:
                 if self._opened_dock(dock_id) and window.leaving is None:
@@ -1046,9 +1362,14 @@ class Host:
                 if all(isinstance(message.get(k), (int, float)) for k in ("x", "y", "width", "height",
                                                                         "dock_width", "dock_height")):
                     window.drawn = message
+                    window.note_drawn(message.get("seq"))
                     self.fit(window, message)
                     if window.ask:
                         self.ask_seen(window, message)
+                    else:
+                        self.attention_seen(window, message)
+            elif kind == "chimed":  # The page played the bell's chime (or could not: its audio was not allowed).
+                self.log(f"{window.node_id}: chime {message.get('n')} played {message.get('ok') is True}")
             elif kind == "down":
                 self.bind_press(window, message, turn.late)
                 turn.done()
@@ -1073,12 +1394,16 @@ class Host:
                     node = self._own_node(window, message.get("node"))
                     if node and node["kind"] == "service_list":
                         self.service_act(window, node, message)
+                    elif node and node["kind"] == "attention_list" and self.attention is not None:
+                        self.attention_act(window, node, message)
                     elif node and node["kind"] == "camera_list" and self.cameras is not None:
                         self.camera_act(window, node, message)
                     elif node and node["kind"] == "camera_view":
                         self.camera_window_act(window, node, message)
                     elif node and node["kind"] == "screen_list" and self.screens is not None:
                         self.screen_act(window, node, message)
+                    elif node and node["kind"] == "button" and self._running_script(node["id"]):
+                        self.warn_close(node)  # As the overlay's slot start: a running script's key asks to close.
                     elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
@@ -1090,6 +1415,8 @@ class Host:
                     self.control(window, message)
                 elif kind == "setting":
                     self.setting(window, message)
+                elif kind == "act" and (self._own_node(window, message.get("node")) or {}).get("kind") == "light_list":
+                    self.lights_act(window, message)
                 elif kind == "act":
                     self.layout_act(window, message)
                 elif message.get("what") in ("move", "resize"):
@@ -1124,6 +1451,14 @@ class Host:
             self.log(f"{window.node_id}: chose {entry_id} for {node['id']}: refused, not offered now (its program's "
                      "state or edit mode changed since it was drawn)")
             return
+        if "options" in drawn:  # A line acts as its words said (the Docks list's Open or Close), as the overlay's
+            # line sends the act it names: one drawn before its dock opened or closed does nothing.
+            now = next((e for s in offered["sections"] for e in s["entries"] if e["id"] == entry_id), {})
+            was = next(o for o in drawn["options"] if o["id"] == option)
+            if was not in now.get("options", []):
+                self.log(f"{window.node_id}: chose {entry_id} ({option}) for {node['id']}: refused, the line said "
+                         f"{was.get('state') or was.get('label')!r} and is not that now")
+                return
         if f.get("setting") and f.get("entry_type") == "slider":
             value = on_step(message.get("value"), f)
             if value is None:
@@ -1342,6 +1677,34 @@ class Host:
                  + (f"refused: {reason}" if reason is not None else str(run.get("state"))))
         self.dirty.set()
 
+    def lights_act(self, window, message):
+        """the owner's switch or slider on the Lights panel (Synapse_Overlay control.py click, menu lights): the row must
+        be one the panel drew and still draws; its behaviour sets that setting to the value given, checked by its
+        schema. A refusal is the panel's notice ("Not done: <reason>") until the next click there; it is drawn again
+        either way, so a control moved to a refused value goes back."""
+        node = self._own_node(window, message.get("node"))
+        words = node["fields"]["words"]
+        control, value = message.get("control"), message.get("value")
+        drawn = (window.model or {}).get("lights") or {"groups": []}
+        row = lights_mod.find_row(lights_mod.page(self.store, node), control)
+        reason, run = None, None
+        if message.get("act") != "set" or row is None or lights_mod.find_row(drawn, control) is None:
+            reason = words["gone"]  # The overlay's "that control is no longer in this menu".
+        elif row["kind"] == "toggle" and not isinstance(value, bool):
+            reason = words["only_on_off"]
+        else:
+            run = self.behaviours.run(OWNER, node["fields"]["acts"]["set"], given={"setting": control, "value": value})
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+        self.refusals += 1
+        if reason is not None:
+            self.notices[window.node_id] = {"text": fill(words["refused"], reason=reason), "n": self.refusals}
+        else:
+            self.notices.pop(window.node_id, None)
+        self.log(f"{window.node_id}: {str(control)[:40]} {value!r}: "
+                 + (f"refused: {reason}" if reason is not None else str(run.get("state"))))
+        self.dirty.set()
+
     def set_setting(self, node_id, dotted, value):
         """the owner's change to one setting on node_id (from his click), kept on that node."""
         path = dotted.split(".")
@@ -1379,17 +1742,19 @@ class Host:
         work = place.work(settings.get("placement") or {}, monitors)
         px, py = win32.cursor()  # Moved on by his own movement only; the screen under it bounds the move.
         dx = dy = 0
+        top = work[1]  # The top of the work area it was let go on.
         nw, nh = d0[2], d0[3]
         lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
         window.dragging = True
         until = time.monotonic() + DRAG_LIMIT_S
 
         def follow():
-            nonlocal dx, dy, nw, nh
+            nonlocal dx, dy, nw, nh, top
             cx, cy = self.clicks.moved()
             cx, cy = round(cx - sx), round(cy - sy)
             if what == "move":  # Never past the edge of the screen it is dragged on (Synapse_Overlay host.py drag).
                 under = place.monitor_at(px + cx, py + cy, monitors)
+                top = (under["work"] if under else work)[1]
                 nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], under["work"] if under else work)
                 dx, dy = nx - r0[0], ny - r0[1]
                 win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
@@ -1409,6 +1774,10 @@ class Host:
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
             placement = settings.get("placement") or {}
+            if row[1] > d0[1] and d0[1] + dy <= top:
+                # Let go with its title bar against the top of the screen: the bar has no room above, so its row is
+                # kept at the top and sits there once edit mode is off; in edit mode the bar pushes it down again.
+                row = [row[0], d0[1], row[2], row[3]]
             # Moved from its own place by the drag plus the row's drawn shift, so a beside dock's offsets carry it too.
             moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
                                   settings["keep"]["edge_parts"])

@@ -1,0 +1,372 @@
+{
+  "id": "kind.light_list",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "light_list",
+  "description": "The Lights panel's body (Synapse_Overlay's Lights menu): the PC lights card, a row per lighting setting drawn from the schema it declares, and the words of the lights' device statuses. It declares the lighting settings, kept on this node as the overlay's lighting settings.",
+  "order": 49,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading",
+        "hint",
+        "rows",
+        "routes",
+        "words",
+        "acts"
+      ],
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The card's name (the overlay's box \"PC lights\")."
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Said instead of the card when none of its rows' settings is declared."
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "setting",
+              "title"
+            ],
+            "properties": {
+              "setting": {
+                "enum": [
+                  "lighting_follow",
+                  "lighting_off",
+                  "lighting_brightness"
+                ],
+                "description": "The setting this row shows and sets (its kind, range and step come from the schema the light list declares for it)."
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "help": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              }
+            }
+          },
+          "description": "The card's rows in order, each one of the three settings with its title, help line and unit (the overlay schema's title, description and x-unit)."
+        },
+        "routes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "icue",
+            "openrgb"
+          ],
+          "properties": {
+            "icue": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "openrgb": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "description": "Each route's name as a device's status says it."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "refused",
+            "changed",
+            "gone",
+            "only_on_off",
+            "connected",
+            "not_following",
+            "disconnected",
+            "connecting",
+            "reconnecting",
+            "not_controlled",
+            "lights_off",
+            "on",
+            "on_fixed",
+            "refused_device",
+            "stopped",
+            "kept",
+            "not_set"
+          ],
+          "properties": {
+            "refused": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "changed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "gone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "only_on_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "connected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_following": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "disconnected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "connecting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "reconnecting": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_controlled": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "lights_off": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "on": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "on_fixed": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "refused_device": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "stopped": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "kept": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "not_set": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "description": "What the panel and the lights' device statuses say: a refusal (Not done: {reason}), and each device status the overlay's lights worker gives ({route}, {fixed} and {reason} filled)."
+        },
+        "acts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "set"
+          ],
+          "properties": {
+            "set": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          },
+          "description": "The behaviour (under this node) a row's switch or slider runs."
+        },
+        "skin_part": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$",
+          "description": "The skin part whose colours the lights take (the overlay's Styles.lighting resolves the panel part)."
+        }
+      }
+    },
+    "declares_settings": {
+      "lighting_follow": {
+        "type": "boolean",
+        "description": "The PC's lights follow the theme (Synapse_Overlay's lighting-follow; off: iCUE takes the lights back). Set only by the Lights panel and lights_set (readOnly in Settings)."
+      },
+      "lighting_off": {
+        "type": "boolean",
+        "description": "Every light Synapse controls turned off (lighting-off). Set only by the Lights panel and lights_set."
+      },
+      "lighting_brightness": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 100,
+        "multipleOf": 5,
+        "description": "The lights' brightness in percent (lighting-brightness, 5 to 100, step 5). Set only by the Lights panel and lights_set."
+      },
+      "lighting_devices": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "id",
+            "route",
+            "zone",
+            "on",
+            "available"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 24,
+              "pattern": "^[!-~]([ -~]*[!-~])?$"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^(icue|openrgb)-[0-9a-f]{12}$"
+            },
+            "route": {
+              "enum": [
+                "icue",
+                "openrgb"
+              ]
+            },
+            "zone": {
+              "enum": [
+                "keyboard",
+                "keyboard_accent",
+                "case",
+                "gpu",
+                "headset",
+                "mouse"
+              ]
+            },
+            "on": {
+              "type": "boolean",
+              "description": "Off: Synapse leaves this device alone (iCUE takes it back)."
+            },
+            "available": {
+              "type": "boolean",
+              "description": "Found at the last finding."
+            }
+          }
+        },
+        "description": "The devices found through iCUE and OpenRGB, kept across restarts: one unplugged stays, marked not available (lighting-devices); written by Synapse's lights."
+      },
+      "lighting_openrgb": {
+        "type": "string",
+        "maxLength": 260,
+        "pattern": "^$|^[A-Za-z]:\\\\[^\\u0000-\\u001f\"*<>?|]{0,240}\\\\[Oo][Pp][Ee][Nn][Rr][Gg][Bb]\\.[Ee][Xx][Ee]$",
+        "description": "OpenRGB.exe (OpenRGB 1.1 only), for the GPU, motherboard and mouse; empty: the bundled copy (<runtime>/tools/OpenRGB_1.1), without it iCUE devices only (lighting-openrgb)."
+      },
+      "lighting_openrgb_detectors": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[ -~]+$"
+            }
+          }
+        },
+        "description": "The OpenRGB detectors run; every other stays off, so OpenRGB never touches Corsair devices (lighting-openrgb-detectors)."
+      }
+    },
+    "default_settings": {
+      "lighting_follow": false,
+      "lighting_off": false,
+      "lighting_brightness": 100,
+      "lighting_devices": [],
+      "lighting_openrgb": "",
+      "lighting_openrgb_detectors": [
+        {
+          "name": "ASUS Aura Addressable"
+        },
+        {
+          "name": "ASUS Aura Motherboard"
+        },
+        {
+          "name": "Gigabyte AORUS Radeon RX 7900 XTX ELITE 24G"
+        },
+        {
+          "name": "Razer Deathadder Essential V2"
+        }
+      ]
+    },
+    "sits_under": [
+      "dock"
+    ],
+    "top_level": false,
+    "holds": [
+      "behaviour"
+    ],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [
+      "lights.set"
+    ],
+    "render": "lights"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -1,0 +1,94 @@
+{
+  "id": "style.attention_list",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Attention panel look",
+  "description": "How the attention panel's items are drawn: Synapse_Overlay's panel width, groups, rows with their urgency chip (warning tone for needs_you and urgent), an item in full with its answers.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "attention_list"
+    ],
+    "vars": {
+      "a-width": {
+        "px": 420
+      },
+      "a-gap": {
+        "px": 4
+      },
+      "a-row-pad": "6px 8px",
+      "a-row-gap": {
+        "px": 8
+      },
+      "a-radius": 0.5,
+      "a-title-text": {
+        "text": 12.5
+      },
+      "a-title-weight": 600,
+      "a-meta-text": {
+        "text": 11
+      },
+      "a-head-text": {
+        "text": 11
+      },
+      "a-chip-pad": "1px 7px",
+      "a-chip-text": {
+        "text": 10.5
+      },
+      "a-body-text": {
+        "text": 12.5
+      },
+      "a-mock-height": {
+        "px": 260
+      },
+      "a-notice-fill": {
+        "mix": [
+          "alert",
+          14
+        ]
+      },
+      "a-chip-fill": {
+        "mix": [
+          "ink",
+          8
+        ]
+      },
+      "a-warn-fill": {
+        "mix": [
+          "alert",
+          14
+        ]
+      },
+      "a-answer-gap": {
+        "px": 6
+      }
+    },
+    "looks": {
+      "plain": {
+        "chip": {
+          "token": "muted"
+        }
+      },
+      "warning": {
+        "chip": {
+          "token": "alert_fg"
+        }
+      }
+    },
+    "options": {
+      "fallback_look": "plain",
+      "tones": {
+        "fyi": "plain",
+        "needs_you": "warning",
+        "urgent": "warning"
+      },
+      "show_icon": "icon.show",
+      "back_icon": "icon.back",
+      "dismiss_icon": "icon.close"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

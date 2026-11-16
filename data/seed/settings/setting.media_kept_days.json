@@ -1,0 +1,19 @@
+{
+  "id": "setting.media_kept_days",
+  "parent_id": "settings.attention",
+  "kind": "setting",
+  "label": "Media kept after an item closes",
+  "description": "The Media kept after an item closes setting.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "media_kept_days",
+    "title": "Media kept after an item closes",
+    "help": null,
+    "unit": "days"
+  },
+  "settings": {},
+  "permissions": []
+}

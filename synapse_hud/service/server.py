@@ -8,10 +8,15 @@
   POST /tools/<name>   one tool (tools.py); the JSON body is its args, the reply JSON.
   GET  /camera/stream  a camera window's picture (synapse_hud/core/cameras/stream.py), named by a key only this run's
                        window host knows, so it needs no token; its own Host and Origin checks.
+  GET  /attention/mock an attention item's HTML mock as its own page (synapse_hud/core/attention_pages.py), named by a
+                       key only this run's window host knows, while the item is open; its own strict policy, sandboxed,
+                       and the cameras' Host and Origin checks.
 
 An agent connected through the bridge (bridge/start.mjs) sends X-Synapse-Identity on GET /utcp (providers.py checks
 it, 400 bad_identity otherwise); the manual then gives every tool's call template that checked identity as a header,
 so its calls carry it, and a call that answers ask is handed to the providers for answer-back when the owner answers.
+Every tool call is handed the checked identity and the SHA-256 of the token it used (attention_post keeps them with
+the item, so the owner's answer line goes back to that thread).
 
 A request whose Host header is not this server's own loopback address (127.0.0.1:<port> or localhost:<port>) is refused
 with 403 first, so a web page that rebinds a name of its own to 127.0.0.1 reaches nothing. A request carrying an Origin
@@ -108,6 +113,7 @@ class ToolServer:
         self.base_url = f"http://{HOST}:{self.port}"
         self.thread = None
         self.pages = None  # GET /camera/...: a camera window's picture (cameras/stream.py CameraPages), set by build().
+        self.mocks = None  # GET /attention/mock: an attention item's HTML mock (core/attention_pages.py), set by build().
 
     def start(self):
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True, name="hud-tool-server")
@@ -189,14 +195,14 @@ class ToolServer:
             return 400, _error("malformed_json", "the body must be a JSON object"), caller
         if _depth(args) > settings["max_depth"]:
             return 400, _error("malformed_json", f"the body nests deeper than {settings['max_depth']} levels"), caller
+        made_with = tokens.digest(headers["Authorization"][len("Bearer "):])  # The token caller_for verified.
         try:
-            reply = self.tools.call(caller, name, args)
+            reply = self.tools.call(caller, name, args, identity=identity, token=made_with)
         except Refused as e:
             return e.status, _error(e.code, e.detail), caller
         except Exception as e:  # noqa: BLE001 - reported by type only: no stack trace, nothing the caller sent.
             return 500, _error("internal", type(e).__name__), caller
         if reply.get("answer") == "ask" and identity is not None:
-            made_with = tokens.digest(headers["Authorization"][len("Bearer "):])  # The token caller_for verified.
             self.providers.asked(reply["ask_id"], caller, identity, made_with)
         return (202 if reply.get("answer") == "ask" else 200), reply, caller
 
@@ -222,6 +228,9 @@ class _Handler(BaseHTTPRequestHandler):
         service = self.server.service
         if service.pages is not None and service.pages.owns(self.path):  # A camera window's picture (cameras/stream.py).
             service.pages.serve(self, self.timeout)
+            return
+        if service.mocks is not None and service.mocks.owns(self.path):  # An HTML mock (core/attention_pages.py).
+            service.mocks.serve(self)
             return
         status, reply, caller = service.handle(self.command, self.path, self.headers, self.rfile.read)
         self.connection.settimeout(self.timeout)  # The reply gets the whole timeout, whatever the deadline left.

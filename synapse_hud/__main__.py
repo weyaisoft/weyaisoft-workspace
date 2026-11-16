@@ -9,13 +9,17 @@ Every enabled service Synapse runs is started at start-up and stopped at a clean
 (runtime/service.json) holds the pid and the port once the port answers. A config record that cannot be read, or a port
 that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log, and the
-cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, and the screens
-(synapse_hud/core/screens) log what they find and open to runtime/screens.log, and the linked hosts
-(synapse_hud/core/linked.py) log each Set up and a failed round to runtime/linked.log.
+cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, the screens
+(synapse_hud/core/screens) log what they find and open to runtime/screens.log, the lights (synapse_hud/core/lighting)
+a route, device or state file that failed to runtime/lighting.log, and the linked hosts (synapse_hud/core/linked.py)
+each Set up and a failed round to runtime/linked.log. As Synapse_Overlay's logs, each line is
+dated and each log rolls over at 1 MB, keeping three old files (host.log.1 to host.log.3); a crash the Python code
+cannot catch (a fault in WebView2 or a driver) writes every thread's stack to runtime/crash.log.
 """
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import sys
 import threading
@@ -41,34 +45,37 @@ def main(argv=None):
             store, services, server, parts = build(args.runtime, port=args.port)
         except Exception as e:  # noqa: BLE001 - logged by type and reason, then exit 2 (REQ-0051).
             args.runtime.mkdir(parents=True, exist_ok=True)
-            with open(args.runtime / "service.log", "a", encoding="utf-8") as log:
-                log.write(f"start-up failed: {type(e).__name__}: {str(e)[:2000]}\n")
-                traceback.print_exc(limit=0, file=log)
+            _log_file(args.runtime / "service.log")(f"start-up failed: {type(e).__name__}: {str(e)[:2000]}")
             return 2
+        host_log = _log_file(Path(args.runtime) / "host.log")
+        crash = _crash_log(Path(args.runtime))
         for node_id, why in parts["seed"]["kept_whole"].items():  # A shipped change his record could not take.
-            with open(args.runtime / "host.log", "a", encoding="utf-8") as log:
-                log.write(time.strftime("%H:%M:%S ") + f"seed upgrade: {node_id} kept as the owner had it; the shipped "
-                          f"change merged into it breaks its kind: {'; '.join(why)[:2000]}\n")
-        providers, runner, cameras, screens = parts["providers"], parts["runner"], parts["cameras"], parts["screens"]
+            host_log(f"seed upgrade: {node_id} kept as the owner had it; the shipped change merged into it breaks its "
+                     f"kind: {'; '.join(why)[:2000]}")
+        providers, runner, cameras = parts["providers"], parts["runner"], parts["cameras"]
+        screens, lights = parts["screens"], parts["lights"]
         linked = parts["linked"]
         linked.emit = _line_log(Path(args.runtime) / "linked.log")
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
         cameras.emit = cameras.feeds.emit = _line_log(Path(args.runtime) / "cameras.log")
         screens.emit = _line_log(Path(args.runtime) / "screens.log")
+        lights.emit = _line_log(Path(args.runtime) / "lighting.log")
         try:
             server.start()
             providers.start()
             screens.start()  # Finds phones, tablets and TVs over adb (once platform-tools is in runtime/tools).
             linked.start()  # Keeps each linked host's SSH tunnel and reads its status and cameras.
             cameras.start()  # Finds this PC's cameras every few seconds; none is turned on until a window opens.
+            lights.start()  # Drives no light until lighting_follow is on (the Lights panel or lights_set).
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
             if args.no_windows:
                 claim.wait_for_stop()
             else:
-                run_host(args.runtime, store, parts, claim)
+                run_host(args.runtime, store, parts, claim, log=host_log)
         finally:
             runner.close()  # Each service Synapse started is stopped, before the store closes.
+            lights.close()  # Synapse's OpenRGB ends; the lighting keeper keeps iCUE's devices lit; before the store.
             cameras.close()  # Every camera stops and every picture's stream ends, before the server closes.
             linked.close()  # After the cameras stop reading it: every tunnel's ssh ends.
             screens.close()  # The screens' panels and adb reverse tunnels are removed.
@@ -76,33 +83,61 @@ def main(argv=None):
             server.close()
             services.close()
             store.close()
+            faulthandler.disable()
+            crash.close()
     finally:
         lifecycle.clear_state(args.runtime)
         claim.release()
     return 0
 
 
-def _line_log(path):
-    """One JSON line per answer-back outcome (ask id, provider, outcome, why), never the line sent."""
-    lock = threading.Lock()
+LOG_BYTES, LOGS_KEPT = 1_000_000, 3  # As Synapse_Overlay's logs: roll over at 1 MB, keep three old files.
+
+
+def _log_file(path, max_bytes=LOG_BYTES, kept=LOGS_KEPT):
+    """A writer of dated lines to path. Once path reaches max_bytes it becomes path.1 (path.1 becomes path.2, and so
+    on, the oldest beyond kept dropped) and a new path is started."""
+    path, lock = Path(path), threading.Lock()
 
     def write(line):
-        with lock, open(path, "a", encoding="utf-8") as f:
-            f.write(time.strftime("%H:%M:%S ") + json.dumps(line) + "\n")
+        with lock:
+            try:
+                if path.stat().st_size >= max_bytes:
+                    for n in range(kept - 1, 0, -1):
+                        older = path.with_name(f"{path.name}.{n}")
+                        if older.exists():
+                            older.replace(path.with_name(f"{path.name}.{n + 1}"))
+                    path.replace(path.with_name(f"{path.name}.1"))
+            except OSError:
+                pass  # No log yet, or one held open elsewhere: write on to the one there is.
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line + "\n")
     return write
 
 
-def run_host(runtime, store, parts, claim):
+def _line_log(path):
+    """One JSON line per answer-back outcome (ask id, provider, outcome, why), never the line sent."""
+    write = _log_file(path)
+    return lambda line: write(json.dumps(line))
+
+
+def _crash_log(runtime):
+    """runtime/crash.log, which gets every thread's stack if the process dies in native code, as Synapse_Overlay's."""
+    f = open(Path(runtime) / "crash.log", "a", encoding="utf-8")
+    f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + "started\n")
+    f.flush()
+    faulthandler.enable(file=f, all_threads=True)
+    return f
+
+
+def run_host(runtime, store, parts, claim, log=None):
     """The window host on this (the main) thread until the stop event is set."""
     from synapse_hud.host.host import Host
-    lock = threading.Lock()
-
-    def log(line):
-        with lock, open(Path(runtime) / "host.log", "a", encoding="utf-8") as f:
-            f.write(time.strftime("%H:%M:%S ") + line + "\n")
+    log = log or _log_file(Path(runtime) / "host.log")
 
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
-                cameras=parts["cameras"], screens=parts["screens"], linked=parts["linked"])
+                attention=parts["attention"], cameras=parts["cameras"], screens=parts["screens"],
+                linked=parts["linked"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER
