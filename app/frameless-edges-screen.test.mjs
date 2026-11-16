@@ -23,6 +23,9 @@ for (const zero of ['child', 'parent']) test(`a declared zero on the ${zero} ${z
   const image = structuredClone(original)
   setFixed(image.capsules[PAGE], 'appearance.frameless', true)
   setFixed(image.capsules[PAGE], 'appearance.show_title', false)
+  // Home's apps launcher paints content of its own, which would make the page visible whatever its text does; the case is
+  // about the text alone, so the launcher is hidden.
+  setFixed(image.capsules[`${PAGE}.apps`], 'placement.shown', false)
   setFixed(image.capsules[zero === 'child' ? TEXT : PAGE], 'appearance.opacity', 0)
   const file = join(directory, `zero-${zero}.json`); await writeFile(file, JSON.stringify(image))
   let result
