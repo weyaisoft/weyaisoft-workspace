@@ -420,8 +420,16 @@
     draw: function (m, n) {
       model = m; seq = n || 0;
       // A menu a behaviour opened (Theme's picker): opened once per opening, then it is the page's like a right-click.
-      var o = m.view.open;
-      if (o && o.n !== opened) { opened = o.n; if (m.menus[o.node]) { local.menu = o.node; local.tooltip = null; } }
+      // Pressed again while its menu shows, the key shuts it, as Synapse_Overlay's second press does (cog.py 569-580);
+      // the menu kept opening again instead (comparison report, 16 November 2026; seen in a VM with Theme).
+      var o = m.view.open, again = false;
+      if (o && o.n !== opened) {
+        opened = o.n;
+        if (m.menus[o.node]) {
+          again = local.menu === o.node && local.menuMotion !== "leave";
+          if (!again) { local.menu = o.node; local.tooltip = null; }
+        }
+      }
       // A press on another window (Notepad, the desktop) closes the open menu, as a click outside any menu does.
       if (m.view.close && m.view.close !== closed) { closed = m.view.close; if (!(o && o.n > closed)) closeMenu(); }
       if (local.menu && !m.menus[local.menu]) { local.menu = null; local.menuMotion = null; }
@@ -436,7 +444,8 @@
       // An agent's settings_open: that group shown, once; the owner picks another as usual (cog.open_at, focus).
       var g = m.view.focus;
       if (g && g.n !== focused) { focused = g.n; sui.group = g.group; sui.open[g.group] = true; sui.q = ""; }
-      redraw(); return true;
+      if (again) closeMenu(); else redraw();  // closeMenu draws too, with the menu's leave motion.
+      return true;
     },
     // The host is putting the window away: its closing motion plays first (Synapse_Overlay host.py _leave).
     leave: function (ms) {

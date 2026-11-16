@@ -1248,6 +1248,20 @@ console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter(
 """)
         self.assertEqual(out, {"opened": "hud.programs", "shut": None, "sent": ["ready", "menu"]})
 
+    def test_a_key_pressed_again_shuts_the_menu_it_opened(self):
+        """Comparison report, 16 November 2026 (seen in a VM with Theme): pressing Theme or Docks again left its menu
+        open, since each press hands the page a new opening. As Synapse_Overlay's second press (cog.py 569-580), an
+        opening of the menu already showing shuts it; the next press opens it again."""
+        out = self._page("""
+const menus = {"hud.control.theme": {sections: []}};
+const press = (n) => window.synapseHud.draw({view: {open: {node: "hud.control.theme", n: n}}, styles: {}, menus}, n + 10);
+press(1); const first = draws[draws.length - 1].menu || null;
+press(2); const second = draws[draws.length - 1].menu || null;
+press(3); const third = draws[draws.length - 1].menu || null;
+console.log(JSON.stringify([first, second, third]));
+""")
+        self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
+
     def test_a_confirm_line_acts_on_the_second_click(self):
         """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
         the first click. As Synapse_Overlay's (panel.html dockUi.confirm, "Click again to remove it"), the first click
