@@ -103,10 +103,15 @@ export async function issueAuthCode(
   return { outcome: "issued", userId: session.userId, authTime, expiresAt };
 }
 
-/** The user's claims for an id_token (ARC-0053), from the user row and the primary account, the earliest linked. */
+/**
+ * The user's claims for an id_token (ARC-0053), from the user row and the primary account, the earliest linked. The
+ * login is the user's username when they hold one, so the id_token's preferred_username is the name, and otherwise the
+ * primary account's login as before (review 18 section 6; ARC-0140). The name is read whatever usernames.enabled is,
+ * as GET /me and the admin read it.
+ */
 async function claimsOf(tx: Transaction, user: UserDoc): Promise<AuthCodeUser> {
   const [primary] = await tx.query("accounts", "by_userId", { eq: [user._id], limit: 1 });
-  const login = primary?.login;
+  const login = user.username ?? primary?.login;
   return {
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,

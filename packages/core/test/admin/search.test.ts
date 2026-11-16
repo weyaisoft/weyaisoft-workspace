@@ -234,6 +234,7 @@ describe("TST-0097 the admin search by login and by email, in memory", () => {
       bannedAt: null,
       login: "Ada-Lovelace",
       providers: ["github"],
+      username: null,
       isAdmin: false,
     });
     const [without] = (await getJson(world, admin, search("id", sharedLogin[0] as string))).users as Record<string, unknown>[];
@@ -299,7 +300,7 @@ describe("TST-0097 the allow-lists hold whatever storage hands back", () => {
       const response = await world.send(path, { as: A });
       const text = await response.clone().text();
       expect(((await response.json()) as { users: unknown[] }).users).toEqual([
-        { id: C.userId, displayName: "C name", avatarUrl: null, email: "C@Example.com", createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], isAdmin: false },
+        { id: C.userId, displayName: "C name", avatarUrl: null, email: "C@Example.com", createdAt: 1, bannedAt: null, login: C.login, providers: ["github"], username: null, isAdmin: false },
       ]);
       expect(text).not.toContain(PRIVATE_MARKER);
       for (const name of Object.keys(extra)) expect(text).not.toContain(`"${name}"`);
@@ -329,7 +330,7 @@ describe("TST-0097 the allow-lists hold whatever storage hands back", () => {
     const response = await world.send(`/admin/user?userId=${encodeURIComponent(C.userId)}`, { as: A });
     const text = await response.clone().text();
     const detail = (await response.json()) as Record<string, unknown>;
-    expect(detail.user).toEqual({ id: C.userId, displayName: "C name", avatarUrl: null, email: "C@Example.com", createdAt: 1, bannedAt: null, publicMetadata: {} });
+    expect(detail.user).toEqual({ id: C.userId, displayName: "C name", avatarUrl: null, email: "C@Example.com", createdAt: 1, bannedAt: null, publicMetadata: {}, username: null });
     // emailVerified is true only for the boolean true, whatever storage gave.
     expect(detail.accounts).toEqual([{ provider: "github", login: C.login, email: "C@Example.com", emailVerified: false, linkedAt: 1 }]);
     expect(text).not.toContain(PRIVATE_MARKER);
