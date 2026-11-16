@@ -61,4 +61,13 @@ children() {
   E reset
 }
 
+vmtests() {  # VMTESTS (named tests that start a real HUD and watcher) from tests.zip, run here, not on the owner's PC
+  H "named tests in the guest: $VMTESTS"
+  ./g.sh push tests.zip C:/hud/tests.zip >/dev/null
+  timeout 900 cua sb exec -i $VM -- powershell.exe -NoProfile -Command "Expand-Archive -Force C:/hud/tests.zip \
+    -DestinationPath C:/hud/app; Set-Location C:/hud/app; & C:/hud/app/.venv/Scripts/python.exe -m unittest -f -v \
+    $VMTESTS 2>&1; exit \$LASTEXITCODE" </dev/null | tr -d '\r'
+  echo "  (exit ${PIPESTATUS[0]})"
+}
+
 for s in "${@:-prep launcher watcher startwait children}"; do for t in $s; do $t; done; done

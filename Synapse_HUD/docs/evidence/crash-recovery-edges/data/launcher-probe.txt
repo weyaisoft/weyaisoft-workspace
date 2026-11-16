@@ -1,0 +1,9 @@
+Item 1, on this PC (a plain Python child, no HUD), 16 November 2026, Synapse_HUD/.venv (Python 3.12.10):
+starting the venv's python.exe gives the venv launcher; the interpreter runs as its child. Killing the launcher
+(TerminateProcess) ends the interpreter under it too.
+
+$ .venv/Scripts/python.exe -c "...Popen([sys.executable, '-c', 'import time;time.sleep(60)']); kill the launcher..."
+me 70636 ...\.venv\Scripts\python.exe  base ...\pythoncore-3.12-64\python.exe
+popen pid 43024; the child reports pid 70760, parent 43024        (Popen's pid is the launcher, not the interpreter)
+launcher 71712 child [43836, 62400]
+after killing the launcher, child alive: [False, False]
