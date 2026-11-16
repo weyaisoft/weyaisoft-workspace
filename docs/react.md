@@ -352,7 +352,7 @@ Every word the components show comes from `defaultLocalization`. Override any of
 | `emailLinkFinish` | Finish signing in |
 | `emailLinkFine` | Didn't ask to sign in? Close this page; nothing has happened. |
 | `emailLinkOtherTitle` | Open the link where you asked |
-| `emailLinkOtherBody` | This link only works in the browser where the email address was entered. Open the email there, or type the code from the email on that sign-in page. |
+| `emailLinkOtherBody` | This link only works in the browser where the email address was entered. Open the email there, or type the code from the email on the page where you entered it. |
 | `emailLinkOtherBodyNoCode` | This link only works in the browser where the email address was entered. Open the email there. |
 | `emailLinkOtherBack` | Sign in on this device instead |
 | `emailLinkDeadTitle` | This link no longer works |
