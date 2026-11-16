@@ -1289,6 +1289,25 @@ console.log(JSON.stringify([first, second, third]));
 """)
         self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
 
+    def test_a_tooltip_goes_when_the_keys_drawn_change_under_a_still_pointer(self):
+        """Lane 1's bell VM run, 16 November 2026: after Show everything the tooltip read Hide everything while the
+        pointer rested on the bell, since the keys moved under a pointer that had not. As the overlay's Windows
+        tooltip, a change in the keys drawn takes the tooltip away; a redraw with the same keys keeps it."""
+        out = self._page("""
+const keys = (ids, omit) => ({view: {omit}, styles: {}, menus: {},
+  nodes: Object.fromEntries(ids.map((id) => [id, {kind: "button"}]))});
+const all = ["n.hide", "n.voice", "n.bell"];
+window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 1);
+globalThis.setTimeout = (f) => { f(); return 0; };  // The hover delay passes at once.
+handlers.pointerover({target: {closest: () => ({dataset: {node: "n.hide"}})}, screenX: 5, screenY: 5});
+const shown = draws[draws.length - 1].tooltip;
+window.synapseHud.draw(keys(all, ["n.voice", "n.bell"]), 2);
+const same = draws[draws.length - 1].tooltip;
+window.synapseHud.draw(keys(all, []), 3);
+console.log(JSON.stringify([shown, same, draws[draws.length - 1].tooltip || null]));
+""")
+        self.assertEqual(out, ["n.hide", "n.hide", None])
+
     def test_an_opening_at_a_warning_shows_that_warning(self):
         """A running script's key opens its menu at Close's warning (the host's opening carries confirm), as
         Synapse_Overlay's left click on a running script shows the close warning."""
