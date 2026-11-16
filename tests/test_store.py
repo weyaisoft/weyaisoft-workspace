@@ -286,11 +286,11 @@ class StoreAndKinds(unittest.TestCase):
 
         def new(rec):
             if rec["id"] == "style.dock":
-                rec["fields"]["vars"]["d-icon-scale"] = 0.6
+                rec["fields"]["vars"]["d-added-scale"] = 0.75  # A var the shipped seed does not have yet.
                 return rec
         self.assertIn("style.dock", self.store.load_seed(self._seed_copy("new", new))["merged"])
         vars_ = self.store.get("style.dock")["fields"]["vars"]
-        self.assertEqual((vars_["d-icon-scale"], vars_["d-gap"]), (0.6, "9px"))
+        self.assertEqual((vars_["d-added-scale"], vars_["d-gap"]), (0.75, "9px"))
         self.assertEqual(self.store.check(), [])
 
     def test_a_merge_its_kind_refuses_keeps_his_record_and_the_load_carries_on(self):
