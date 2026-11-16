@@ -1,0 +1,34 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.skills.build",
+  "type": {
+    "id": "text",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.skills.build.title",
+    "intent": "How to build in a world with the agent tool's operations.",
+    "description": "The builder skill: how to look at a world, make and change capsules, add behaviour, data and a theme, and what to do when the platform can't express something."
+  },
+  "home": {
+    "capsule": "agent.claude.skills",
+    "host": "members"
+  },
+  "content": {
+    "props": {
+      "body_key": "agent.claude.skills.build.body"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

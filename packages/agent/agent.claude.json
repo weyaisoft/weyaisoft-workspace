@@ -1,0 +1,28 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude",
+  "type": {
+    "id": "group",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.title",
+    "intent": "The agent called claude: the skills and tools it works with.",
+    "description": "Holds the agent's skills (text capsules it reads) and its tools (one script per agent tool operation). Hidden on every page; the Map lists it. The agent can change its own skills and tools through checked, undoable changes."
+  },
+  "values": {
+    "placement.shown": false
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.add_output.end",
+  "type": {
+    "id": "step",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.add_output.end.title",
+    "intent": "Ends the tool's run.",
+    "description": "Returns what the tool gives back to the agent."
+  },
+  "home": {
+    "capsule": "agent.claude.tools.add_output",
+    "host": "steps"
+  },
+  "logic": {
+    "op": {
+      "name": "return"
+    }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

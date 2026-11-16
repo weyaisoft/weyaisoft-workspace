@@ -1,0 +1,135 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.bind",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.bind.title",
+    "intent": "Make a capsule's port read a variable or a program's output.",
+    "description": "Binds a capsule's port, as one checked change made by the agent: to a variable (a table's or chart's rows, a control's or input's value, shown, a rule's input), or to a program's output (a text's {placeholder}), worked out live. With neither variable nor output it unbinds the port. Inputs: capsule, the capsule whose port is bound; port, such as rows, value, shown or a text's placeholder name. Optional: variable, the variable it reads; output, in place of variable, a program's output as <program>/<port>."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "capsule",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "port",
+      "direction": "in",
+      "value_type": {
+        "kind": "text",
+        "max_bytes": 64,
+        "format": "token"
+      },
+      "required": true
+    },
+    {
+      "name": "variable",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "ref",
+          "to": "capsule"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "output",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 256,
+          "format": "plain"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.bind.start",
+      "exit": "next",
+      "to": "agent.claude.tools.bind.do"
+    },
+    {
+      "from": "agent.claude.tools.bind.do",
+      "exit": "next",
+      "to": "agent.claude.tools.bind.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.bind",
+        "port": "capsule"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.bind.do",
+        "port": "capsule"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.bind",
+        "port": "port"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.bind.do",
+        "port": "port"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.bind",
+        "port": "variable"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.bind.do",
+        "port": "variable"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.bind",
+        "port": "output"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.bind.do",
+        "port": "output"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}

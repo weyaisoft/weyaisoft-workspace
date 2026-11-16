@@ -1,0 +1,116 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "agent.claude.tools.change_variable",
+  "type": {
+    "id": "script",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "agent.claude.tools.change_variable.title",
+    "intent": "Change an existing variable's starting value, its as_of, or both.",
+    "description": "Changes a variable's starting value, its as_of, or both, as one checked change made by the agent; values a person has set stay theirs. Input: variable, the variable to change. Optional: value, its new starting value as JSON text (absent: unchanged); as_of, its new as_of as JSON text {\"date\", \"zone\"}, or null to take it away (absent: unchanged)."
+  },
+  "home": {
+    "capsule": "agent.claude.tools",
+    "host": "members"
+  },
+  "logic": {
+    "op": {
+      "name": "script",
+      "max_effects": 1
+    }
+  },
+  "ports": [
+    {
+      "name": "variable",
+      "direction": "in",
+      "value_type": {
+        "kind": "ref",
+        "to": "capsule"
+      },
+      "required": true
+    },
+    {
+      "name": "value",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 16384,
+          "format": "plain"
+        }
+      },
+      "required": false
+    },
+    {
+      "name": "as_of",
+      "direction": "in",
+      "value_type": {
+        "kind": "optional",
+        "of": {
+          "kind": "text",
+          "max_bytes": 16384,
+          "format": "plain"
+        }
+      },
+      "required": false
+    }
+  ],
+  "flow": [
+    {
+      "from": "agent.claude.tools.change_variable.start",
+      "exit": "next",
+      "to": "agent.claude.tools.change_variable.do"
+    },
+    {
+      "from": "agent.claude.tools.change_variable.do",
+      "exit": "next",
+      "to": "agent.claude.tools.change_variable.end"
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_variable",
+        "port": "variable"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_variable.do",
+        "port": "variable"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_variable",
+        "port": "value"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_variable.do",
+        "port": "value"
+      }
+    },
+    {
+      "from": {
+        "capsule": "agent.claude.tools.change_variable",
+        "port": "as_of"
+      },
+      "to": {
+        "capsule": "agent.claude.tools.change_variable.do",
+        "port": "as_of"
+      }
+    }
+  ],
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1795305600000
+  }
+}
