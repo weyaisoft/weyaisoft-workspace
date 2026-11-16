@@ -1,0 +1,7 @@
+thread show --json --messages 1 bellfinal-thread
+thread send bellfinal-thread -
+thread show --json --messages 1 bellfinal-thread
+
+thread send bellfinal-thread -
+[Synapse] item 1a9bbcdc06df883a: Hold - Not yet
+

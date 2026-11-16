@@ -3,7 +3,7 @@
   "parent_id": "hud.notifications",
   "kind": "button",
   "label": "Attention",
-  "description": "Opens the items waiting for you, oldest first.",
+  "description": "Opens or shuts the attention panel: the items agents have put in front of you.",
   "order": 2,
   "owner": "synapse",
   "lifetime": null,
@@ -13,13 +13,22 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.notifications.bell.press",
-    "does": "Not built yet: opens the items waiting for you.",
+    "does": "Opens or shuts the attention panel; shows how many items are open and rings while one needs you.",
     "states": {
       "clear": {
-        "label": "Nothing waiting"
+        "label": "Attention: nothing open",
+        "look": "normal",
+        "tooltip": "Opens the attention panel."
       },
-      "waiting": {
-        "label": "{value} items waiting"
+      "open": {
+        "label": "Attention: {value} open",
+        "look": "count",
+        "tooltip": "Opens the attention panel: the items waiting for you."
+      },
+      "ringing": {
+        "label": "Attention: {value} open",
+        "look": "ringing",
+        "tooltip": "Something needs you: opens the attention panel."
       }
     }
   },

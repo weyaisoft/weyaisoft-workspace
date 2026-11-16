@@ -1,0 +1,47 @@
+{
+  "id": "tool.attention_withdraw",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "attention_withdraw",
+  "description": "Closes one of your own open attention items as withdrawn; nothing is sent.",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "attention_withdraw",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$",
+          "description": "The id attention_post gave."
+        }
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "status": {
+          "const": "withdrawn"
+        }
+      },
+      "required": [
+        "id",
+        "status"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:attention",
+    "capability": "attention.withdraw"
+  },
+  "settings": {},
+  "permissions": []
+}

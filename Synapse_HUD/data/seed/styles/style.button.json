@@ -79,6 +79,7 @@
       },
       "b-ring-time": "1.4s",
       "b-ring-delay": "0.5s",
+      "b-ring-loop": "1.6s",
       "b-tip-width": {
         "px": 280
       },
@@ -221,6 +222,25 @@
         },
         "badge": true,
         "ring-once": true
+      },
+      "count": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "accent"
+        },
+        "badge": true
+      },
+      "ringing": {
+        "fill": {
+          "token": "key_fill"
+        },
+        "icon": {
+          "token": "accent"
+        },
+        "badge": true,
+        "ring": true
       }
     },
     "options": {
@@ -233,7 +253,12 @@
       "badge_max": 99,
       "tooltip_delay_ms": 450,
       "tooltip_gap": 8,
-      "letter_fallback": "?"
+      "letter_fallback": "?",
+      "chime": {
+        "hz": 880,
+        "ms": 550,
+        "gain": 0.15
+      }
     }
   },
   "settings": {},

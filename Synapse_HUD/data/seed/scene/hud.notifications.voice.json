@@ -3,7 +3,7 @@
   "parent_id": "hud.notifications",
   "kind": "button",
   "label": "Voice",
-  "description": "Mutes or unmutes the voice that reads messages aloud.",
+  "description": "Mutes or unmutes the voice: Speak, the same switch as Settings, Voice.",
   "order": 1,
   "owner": "synapse",
   "lifetime": null,
@@ -13,15 +13,19 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.notifications.voice.press",
-    "does": "Not built yet: mutes or unmutes the voice.",
+    "does": "Turns Speak off or on (Settings, Voice). Chimes, the bell and the screens are not the voice.",
     "states": {
       "on": {
         "label": "Mute the voice",
-        "icon": "icon.voice"
+        "icon": "icon.voice",
+        "look": "normal",
+        "tooltip": "Turns the voice off; nothing more is read aloud."
       },
       "off": {
         "label": "Unmute the voice",
-        "icon": "icon.mute"
+        "icon": "icon.mute",
+        "look": "off",
+        "tooltip": "Turns the voice back on."
       }
     }
   },

@@ -1,0 +1,18 @@
+{
+  "id": "setting.voice_on",
+  "parent_id": "settings.voice",
+  "kind": "setting",
+  "label": "Speak",
+  "description": "The Speak setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "voice_on",
+    "title": "Speak",
+    "help": "Off: nothing is read aloud; screens still show everything."
+  },
+  "settings": {},
+  "permissions": []
+}
