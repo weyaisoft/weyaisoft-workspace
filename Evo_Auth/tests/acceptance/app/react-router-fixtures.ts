@@ -52,6 +52,14 @@ export async function warmUp(browser: Browser, rr: RouterStack): Promise<void> {
   }
 }
 
+/**
+ * React Router issue 15603 under the development server (review 22 D9): the critical-CSS links are rendered with the
+ * nonce on the server and without it in the browser, and React reports the hydration mismatch as a console error. The
+ * page hydrates and works; a production build prints nothing. Only a mismatch report whose every differing line is a
+ * nonce is matched: a report that names any other attribute or element stays a problem.
+ */
+export const LINKS_NONCE_MISMATCH = /^(?![\s\S]*^\s*[+-]\s{2,}(?!nonce=)\S)[\s\S]*hydration-mismatch[\s\S]*<link\b[\s\S]*^\s*[+-]\s{2,}nonce=/m;
+
 export const test = base.extend<TestFixtures, WorkerFixtures>({
   rr: [
     // Playwright reads a fixture's dependencies from its first parameter's pattern, so the pattern is there and empty.
@@ -99,8 +107,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     expect(problems, "the browser reported something the product does not cause on purpose").toEqual([]);
   },
 
-  context: async ({ context, guards }, use) => {
-    guards.push(await instrument(context));
+  context: async ({ context, guards, rr }, use) => {
+    const guard = await instrument(context);
+    if (isDevelopment(rr.current())) guard.allowed.push(LINKS_NONCE_MISMATCH);
+    guards.push(guard);
     await use(context);
   },
 
@@ -108,7 +118,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     const made: BrowserContext[] = [];
     await use(async (options = {}) => {
       const context = await browser.newContext({ baseURL: rr.origin, viewport, userAgent, deviceScaleFactor, ignoreHTTPSErrors, ...options });
-      guards.push(await instrument(context));
+      const guard = await instrument(context);
+      if (isDevelopment(rr.current())) guard.allowed.push(LINKS_NONCE_MISMATCH);
+      guards.push(guard);
       made.push(context);
       return context;
     });
