@@ -10,14 +10,15 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import psutil
 
-from synapse_hud.core import drawing
+from synapse_hud.core import drawing, programs
 from synapse_hud.core.behaviours import Behaviours
 from synapse_hud.core.capabilities import framework_registry
 from synapse_hud.core.permissions import OWNER, Permissions
-from synapse_hud.core.programs import CREATE_NO_WINDOW
+from synapse_hud.core.programs import CREATE_NO_WINDOW, System
 from synapse_hud.core.services_run import Runner, end_tree, members
 from synapse_hud.core.store import Store
 from synapse_hud.core.tree import Tree
@@ -180,6 +181,22 @@ class RunnerTests(unittest.TestCase):
         psutil.wait_procs(kids, timeout=5)
         self.assertFalse(any(p.is_running() for p in kids))
         self.assertIsNotNone(proc.wait(5))
+
+    def test_a_process_older_than_its_recorded_parent_is_in_no_programs_tree(self):
+        # Review L10: psutil's children(recursive=True) checks each process against the root's start alone, so G, older
+        # than C (whose pid G's ended parent once had) but younger than R, was taken as R's and ended or closed.
+        procs = []
+        for _ in range(3):  # R, then G, then C, each created after the one before.
+            procs.append(subprocess.Popen([sys.executable, "-c", "import time;time.sleep(60)"],
+                                          creationflags=CREATE_NO_WINDOW))
+            self.addCleanup(procs[-1].wait)
+            self.addCleanup(procs[-1].kill)
+            time.sleep(0.05)
+        r, g, c = (psutil.Process(p.pid) for p in procs)
+        table = {r.pid: (0, r.create_time()), c.pid: (r.pid, c.create_time()), g.pid: (c.pid, g.create_time())}
+        with mock.patch.object(programs, "process_table", return_value=table):
+            self.assertEqual(sorted(p.pid for p in System().tree([r.pid])), sorted([r.pid, c.pid]))
+            self.assertEqual(System().family(r.pid), {r.pid, c.pid})
 
     def test_approve_does_not_cover_a_program_changed_since_the_ask(self):
         rid, _ = self.service("swap", listener)  # Review L7: Restart starts only what its ask named.

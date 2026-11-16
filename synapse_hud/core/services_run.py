@@ -40,6 +40,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlsplit
 
 from .capabilities import NODE_ID, Capability, CapabilityError
+from .programs import end_tree, members  # noqa: F401 - members: the walk end_tree uses, shared with programs.py
 from .store import StaleRevision
 from .tree import Tree
 
@@ -60,68 +61,6 @@ def answers(url, timeout):
             return True
     except (OSError, ValueError):
         return False
-
-
-def members(root, table):
-    """The root and each process it, or one of those, started, from table {pid: (parent pid, created)}. A process
-    counts as a member's child only when its parent pid is that member's and it was created no earlier than that
-    member: one created before is an older process whose parent ended and whose pid the member now has."""
-    if (table.get(root) or (None, None))[1] is None:
-        return [root] if root in table else []
-    kids = {}
-    for pid, (ppid, _) in table.items():
-        kids.setdefault(ppid, []).append(pid)
-    out, stack = [root], [root]
-    while stack:
-        parent = stack.pop()
-        for pid in kids.get(parent, ()):
-            created = table[pid][1]
-            if pid not in out and created is not None and created >= table[parent][1]:
-                out.append(pid)
-                stack.append(pid)
-    return out
-
-
-def end_tree(pid, force, wait_s):
-    """End the process Synapse started and the processes it started (members), each named to taskkill by its own pid
-    (/PID a /PID b ..., and /F when force; hidden, no shell; never /T, which follows parent pids alone). A handle is
-    held on each from the check to taskkill's end, so none of the pids it names can be reused in between. Returns
-    taskkill's exit code (0: each was ended or asked to close; 0 too when none is left), or None when it did not
-    finish."""
-    import ctypes
-    from ctypes import wintypes
-
-    import psutil
-
-    from .programs import CREATE_NO_WINDOW, system_program
-    table = {p.pid: (p.info["ppid"], p.info["create_time"]) for p in psutil.process_iter(["ppid", "create_time"])}
-    k = ctypes.WinDLL("kernel32", use_last_error=True)
-    k.OpenProcess.argtypes, k.OpenProcess.restype = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD], wintypes.HANDLE
-    k.CloseHandle.argtypes, k.CloseHandle.restype = [wintypes.HANDLE], wintypes.BOOL
-    handles, pids = [], []
-    try:
-        for member in members(pid, table):
-            handle = k.OpenProcess(0x1000, False, member)  # PROCESS_QUERY_LIMITED_INFORMATION: holds the pid.
-            if not handle:
-                continue  # Ended since the look.
-            handles.append(handle)
-            try:  # The process the handle holds is the one checked (not a new one on a reused pid).
-                if psutil.Process(member).create_time() == table[member][1]:
-                    pids.append(member)
-            except psutil.Error:
-                pass
-        if not pids:
-            return 0
-        proc = subprocess.Popen([system_program("taskkill.exe"), *[a for p in pids for a in ("/PID", str(p))]]
-                                + (["/F"] if force else []), shell=False, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=CREATE_NO_WINDOW)
-        try:
-            return proc.wait(timeout=wait_s + 5)
-        except subprocess.TimeoutExpired:
-            return None
-    finally:
-        for handle in handles:
-            k.CloseHandle(handle)
 
 
 def fill(text, **values):
