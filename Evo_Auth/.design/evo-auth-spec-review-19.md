@@ -391,3 +391,23 @@ The builder's hand-over (`temp/nextjs-step-1/handover.md`, branch `t3/nextjs-ste
 The full suite in a VM is still owed before the merge, because the lockfile changed.
 
 Confidence: 87% (the author's).
+
+## 16. Rulings after the first security review of step 1 (2026-11-16)
+
+Reviewer A built section 15's A5 and A1, fixed the example's nav so it marks the current page, and reviewed the whole diff on `t3/nextjs-step-1` (head `a8c2a0cf`); it reports no new bug or security hole. Four points went to the spec's author, who read `confirmDelete` in `userProfile.tsx` and `docs/nextjs.md` lines 36 to 50 on that commit.
+
+- **R1. `signout.spec.ts`: the product stands, and the case is fixed.**
+  - The case failed in Chromium and WebKit, on main's unchanged code too, on a logged 401 from `/auth/organizations`. Reviewer A's traces show why: the case signs out in one tab while a second tab is still loading its route module. That tab's provider starts about 290 ms after the broadcast and never receives it; it starts from its server-rendered signed-in state, its first requests get 401, and the 401 signs it out. Firefox passes only because it does not log the 401.
+  - A real person who presses Sign out while another tab is still loading ends with that tab signed out, through its own 401. The cost is a moment of the server-rendered page and a console line they never see. Changing the provider's start-up order in every app to remove that line is not worth it.
+  - The case waits for the second tab to hydrate before the first tab signs out, so it tests the broadcast it says it tests. The loading-tab state is logged as triage with this reason.
+- **R2. TST-0234, the really hidden tab, is run by hand in a VM.** Headed in the VM's desktop, Playwright left `visibilityState` at "visible" in all three engines under every method tried (a window behind another, focus emulation off, a CDP minimise, Chromium without Playwright's backgrounding flags, a real `target=_blank` tab, an xdotool minimise), so the automated case skips itself and proves nothing.
+  - Through the fleet-vm skill, a browser launched by hand, not by Playwright, on the VM's desktop; mouse and keyboard on the browser's own tab bar make a real second tab and send it to the background. While that tab is hidden, the other tab signs out.
+  - Recorded: a small on-page log of `visibilitychange` events and `document.visibilityState`; `AuthRefresh`'s console line; a screenshot of the hidden tab after it is brought back. Once per browser the VM has; an engine the VM cannot run by hand is named as not proven.
+  - TST-0234 records this as a hand-run check with its evidence. The skipping automated case is removed. The headless case with `visibilityState` overridden stays.
+- **R3. Deleting the account on a page `requireAuth()` protects is a bug, fixed in this task.** `UserProfile`'s Delete account went signed out with `signingOut` false and then navigated to `afterSignOutUrl`; on a Next.js page `AuthRefresh`'s `router.refresh()` can race that navigation and land the person on sign-in. A profile page behind `requireAuth` is an ordinary set-up, and the race is the one section 15 A5 fixed for `signOut()`.
+  - **N5's rule, restated:** `signingOut` is set on every path where this tab itself navigates to `afterSignOutUrl`. Today that is `signOut()` and `UserProfile`'s account deletion. It is never set where the tab settles in place: "Sign out everywhere", an unlink, or a 401 from elsewhere.
+  - The provider gains an internal method on its context, not on `useAuth`, that sets `signingOut` and publishes. `confirmDelete` calls it after the 200 and before its `getToken({ force: true })`, so the signed-out snapshot already carries the flag and `AuthRefresh` and `RedirectToSignIn` both hold off.
+  - Tests: in `@evo-auth/react`, a successful delete leaves `signingOut` true and a refused delete leaves it false; in `@evo-auth/nextjs`, `AuthRefresh` makes no refresh on that sequence; the existing delete browser case is rerun.
+- **R4. The guide's first run uses the custom-server recipe,** because it is the one that works on a bare localhost. Section 12's "the guide's first recipe is a header the edge overwrites" applies to the deployment section, which keeps the edge header first. `docs/nextjs.md`'s local walk-through switches to the custom server and says the edge recipe is for deployment. The troubleshooting section gains one line: every `/auth` request refused with `proxy_refused` means the client address is empty, and the fix is to check which recipe is in use.
+
+Confidence: 85% (the author's).
