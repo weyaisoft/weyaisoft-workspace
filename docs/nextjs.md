@@ -159,6 +159,21 @@ export default async function ProtectedPage(): Promise<ReactNode> {
 
 A page that `requireAuth()` protects doesn't need `RedirectToSignIn`: the server already sends a signed-out visitor away. `SignedIn` hides the page at once when the session ends in place, and `AuthRefresh`'s refresh then sends the browser to sign in.
 
+### The admin page
+
+List the user ids of your admins in `admins.userIds` in the shared config, restart the Evo Auth server, and render `AdminPanel` from `@evo-auth/nextjs/admin`. That entry is a client module, so a server page can use it; `@evo-auth/react/admin` is not, and a server page cannot import it.
+
+```tsx mount=next-app file=app/admin/page.tsx
+import { AdminPanel } from "@evo-auth/nextjs/admin";
+import type { ReactNode } from "react";
+
+export default function AdminPage(): ReactNode {
+  return <AdminPanel />;
+}
+```
+
+The page needs no `requireAuth()`: the server checks every admin call, and the panel shows only "Not available" to anyone who is signed out or not listed, so a redirect would add nothing.
+
 ### A server action and its caller
 
 Next.js replaces the message of an error a server action throws in production, so `requireAuthForAction()` never throws or redirects: it answers `{ ok: false, error: "unauthenticated" }` when the session cookie is missing or expired. `useFreshSession` calls the action, and on that answer refreshes the token once and calls it once more.

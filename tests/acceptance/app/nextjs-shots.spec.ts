@@ -13,6 +13,7 @@ import { accountMenuOf, emailOf, hasSession, readMailbox } from "./email-fixture
 import { clickWhenHydrated, settle } from "./fixtures.js";
 import { expect, test } from "./nextjs-fixtures.js";
 import { choosePassword, passwordOf } from "./password-cases.js";
+import { profileId } from "./second-factor-cases.js";
 
 const FOLDER = process.env["EVO_NEXT_SHOTS"] ?? "";
 
@@ -91,7 +92,7 @@ async function open(page: Page, path: string, heading: string): Promise<void> {
   await settle(page);
 }
 
-test("Next.js: screenshots of the example's pages", async ({ page, context, browserName, guards }) => {
+test("Next.js: screenshots of the example's pages", async ({ page, context, browserName, guards, next }) => {
   test.setTimeout(300_000);
   for (const guard of guards) guard.allowed.push(/status of 40[13]\b/);
 
@@ -119,4 +120,12 @@ test("Next.js: screenshots of the example's pages", async ({ page, context, brow
   await clickWhenHydrated(page.getByRole("button", { name: /^Account menu for / }));
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   await shot(page, "account-menu");
+
+  // The admin page, as an administrator: this user's id is listed as an operator would, and evo-auth-server restarted.
+  const adminId = await profileId(page);
+  expect(adminId).toMatch(/^[\x21-\x7e]{1,64}$/);
+  await next.listAdmins([adminId]);
+  await open(page, "/admin", "Admin");
+  await expect(page.getByText("Not available")).toHaveCount(0);
+  await shot(page, "admin");
 });

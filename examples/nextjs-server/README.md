@@ -92,6 +92,10 @@ account once the emailed code is entered; "Forgot password?" resets the password
 its sender is a development mailbox, which keeps each message in the app's memory. Open `http://localhost:3010/mailbox`
 (Mailbox in the header, in development only) to read the six-digit code or open the link.
 
+The admin page is `http://localhost:3010/admin` (`app/admin/page.tsx`). It shows "Not available" until your user id is
+listed in `admins.userIds` in `shared/auth-config.ts`: open Profile, copy the id under your name, put it in that list as
+a string, and restart `evo-auth-server`.
+
 The protected page's "Export my data" is a server action. It reads the session with `evo.requireAuthForAction()`, and
 the page calls it through `useFreshSession`, which refreshes the token once when the action finds it expired.
 

@@ -27,7 +27,7 @@ import { checkLoopbackOnly } from "../../../packages/convex/test/local-backend/h
 import { newRunEnvironment, secretValues } from "../../../packages/convex/test/local-backend/harness/environment.js";
 import { type FakeGithub, createFakeGithub } from "../../../packages/core/test-support/fake-github.js";
 import { type ManagedServer, REPO_ROOT, type StartOptions, startServer } from "../setup/processes.js";
-import { AVATAR_URL, INHERITED, NO_BREACH_CHECK, newPepper, newSecondFactorKey, refuses, startWhenPortFree, waitForPortFree } from "./stack.js";
+import { AVATAR_URL, CONFIG_FILE, INHERITED, NO_BREACH_CHECK, newPepper, newSecondFactorKey, refuses, rewrittenConfig, startWhenPortFree, waitForPortFree } from "./stack.js";
 
 export const NEXT_EXAMPLE_DIR = join(REPO_ROOT, "examples", "nextjs-server");
 export const NEXT_APP_PORT = 3010;
@@ -67,6 +67,12 @@ export interface NextStack {
   current(): NextSetup;
   /** Stops the app and starts it in this setup, building first when the setup needs a build the copy does not hold. */
   setup(setup: NextSetup): Promise<void>;
+  /**
+   * Test-only: lists these user ids in admins.userIds in the copy's shared config module and restarts the app's
+   * evo-auth-server on it, as an operator would (the app reads only the public part of the config, which has no admins);
+   * an empty list puts the example's empty list back.
+   */
+  listAdmins(userIds: readonly string[]): Promise<void>;
   /** The types of the auth events recorded for one session, oldest first, read from the server's database file. */
   sessionEvents(sessionId: string): string[];
   serverOutput(): string;
@@ -364,12 +370,36 @@ export async function startNextStack(): Promise<NextStack> {
         ? "this machine has no non-loopback address, so there was nothing to try"
         : `${bind.lines.length} connections to ${bind.addresses.length} non-loopback addresses on the stack's ${ports.length} ports were all refused`;
 
+    /** Stops evo-auth-server and starts it again on the same database file, waiting out the runner lease. */
+    async function restartAuth(): Promise<void> {
+      const began = Date.now();
+      const server = auth;
+      auth = undefined;
+      if (server !== undefined) await server.stop();
+      if (!(await refuses(NEXT_AUTH_PORT))) throw new Error(`port ${NEXT_AUTH_PORT} still accepts connections after evo-auth-server stopped`);
+      for (;;) {
+        try {
+          auth = await startServer(authOptions);
+          return;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          if (!message.includes("runner_lease") || Date.now() - began > 60_000) throw new Error(scrub(message));
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
+        }
+      }
+    }
+
     return {
       origin: NEXT_APP_ORIGIN,
       github,
       timings,
       bindCheck,
       current: () => currentSetup,
+      async listAdmins(userIds) {
+        const example = readFileSync(join(NEXT_EXAMPLE_DIR, CONFIG_FILE), "utf8");
+        writeFileSync(join(variables.copy, CONFIG_FILE), rewrittenConfig(example, userIds, false));
+        await restartAuth();
+      },
       setup: (setup) => (setup === currentSetup && app !== undefined ? Promise.resolve() : runIn(setup)),
       sessionEvents(sessionId) {
         const database = new DatabaseSync(join(variables.copy, "data", "evo-auth.sqlite"), { readOnly: true });

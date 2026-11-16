@@ -40,7 +40,7 @@ export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
   try {
     const development = next.current().includes("dev");
     for (let pass = 0; pass < 2; pass++) {
-      for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", ...(development ? ["/mailbox"] : [])]) {
+      for (const path of ["/", "/sign-in", "/sign-up", "/protected", "/users", "/profile", "/admin", ...(development ? ["/mailbox"] : [])]) {
         const page = await context.newPage();
         await page.goto(`${next.origin}${path}`, { waitUntil: "networkidle", timeout: 180_000 });
         await page.close();
