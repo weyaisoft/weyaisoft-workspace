@@ -3,8 +3,8 @@
   "pitfalls": [
     {
       "date": "2026-11-16",
-      "text": "scripts/release.mjs refuses its tag-and-upload step only when no git remote named origin exists, and this clone always has origin: the shared monorepo weyaisoft/weyaisoft-workspace. Only the --go-ahead flag stops the step, and it would push a bare v<version> tag to the monorepo, where other projects' tags live. The planned replacement (REQ-0239, ARC-0163, IMP-0129; review 21's ruling Q5) pushes the tag evo-auth/v<v> through a workspace_sync.py tag command, and that script was removed on 16 November 2026, when this project became a folder of a normal clone.",
-      "fix": "Never run the tag-and-upload step as it stands. Before IMP-0129 is briefed, the spec's author rules how the tag is pushed now that the sync script is gone (DEC-0001), and the three records are brought in line with the ruling.",
+      "text": "scripts/release.mjs refuses its tag-and-upload step only when no git remote named origin exists, and this clone always has origin: the shared monorepo weyaisoft/weyaisoft-workspace. Only the --go-ahead flag stops the step, and it would push a bare v<version> tag to the monorepo, where other projects' tags live.",
+      "fix": "Never run the tag-and-upload step as it stands. IMP-0129 removes it and builds the read-only pnpm run release --tag-check in its place: the owner makes and pushes the tag evo-auth/v<v> himself with the commands it prints, and no agent tags (the tag ruling of 2026-11-16 in .design/evo-auth-spec-review-21.md). This entry is removed when IMP-0129 merges.",
       "files": [
         "scripts/release.mjs",
         "PRD/implementation.json"

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0003",
-  "revision": 118,
+  "revision": 119,
   "document": "architecture",
   "status": "accepted",
   "title": "Architecture",
@@ -21672,10 +21672,10 @@
     },
     {
       "id": "ARC-0163",
-      "revision": 1,
+      "revision": 2,
       "kind": "component",
-      "title": "Release gates: check:api on check-exports.mjs with its snapshot, the wire and surface snapshots, the extended CHANGELOG rule, release.mjs's dry-run steps, VM leg and --verify-published, the workspace package list, and the local tag",
-      "description": "Review 21 A1 (check:api), A2 and the rulings (Q5, Q7, Q10, Q11, Q18), for REQ-0235 (the author's confidence 75%). Where (a reading of the records: the review names the scripts and fixtures, not every path): tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot (A1 names scripts/fixtures/api/released.json); the wire and surface snapshots of Q18 sit beside it, each read from its one source (the generated configuration reference for settings and defaults, the localization keys, styles.css by pattern, EMAIL_MESSAGE_TYPES, ENV_VARIABLES, the webhook event names, a claims list kept apart from CLAIM_NAMES), with a small source table in core for cookies and routes if none exists; scripts/release.mjs's CHANGELOG rule (REQ-0085) takes check:api's breaks as it takes check:schema's; its dry run runs A2's steps 1 to 7 as REQ-0235 gives them, with step 4 reading docs/tested-versions.json and refusing when any file outside the release records differs between the recorded run's commit and the release commit, and scripts/run-gate.mjs recording a run only from a clean tree; --verify-published <version> reads https://registry.npmjs.org explicitly; --tag-and-upload is removed with its refusals; the package list is read from the workspace in place of the four names written out. The tag evo-auth/v<v> is made locally; a workspace_sync.py tag command pushes it only with the owner's yes (Q5; which step builds it is a reading, see IMP-0129). Check: TST-0251 and TST-0252.",
+      "title": "Release gates: check:api on check-exports.mjs with its snapshot, the wire and surface snapshots, the extended CHANGELOG rule, release.mjs's dry-run steps, VM leg and --verify-published, the workspace package list, and the read-only tag check",
+      "description": "Review 21 A1 (check:api), A2 and the rulings (Q5, Q7, Q10, Q11, Q18), for REQ-0235 (the author's confidence 75%). Where (a reading of the records: the review names the scripts and fixtures, not every path): tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot (A1 names scripts/fixtures/api/released.json); the wire and surface snapshots of Q18 sit beside it, each read from its one source (the generated configuration reference for settings and defaults, the localization keys, styles.css by pattern, EMAIL_MESSAGE_TYPES, ENV_VARIABLES, the webhook event names, a claims list kept apart from CLAIM_NAMES), with a small source table in core for cookies and routes if none exists; scripts/release.mjs's CHANGELOG rule (REQ-0085) takes check:api's breaks as it takes check:schema's; its dry run runs A2's steps 1 to 7 as REQ-0235 gives them, with step 4 reading docs/tested-versions.json and refusing when any file outside the release records differs between the recorded run's commit and the release commit, and scripts/run-gate.mjs recording a run only from a clean tree; --verify-published <version> reads https://registry.npmjs.org explicitly; --tag-and-upload is removed with its refusals; the package list is read from the workspace in place of the four names written out. --tag-check reads only: it takes the tagged commit and version from the notes, runs git fetch origin main, refuses unless the tagged commit is an ancestor of origin/main, and refuses if a tag evo-auth/v<v>, locally or on origin, names any other commit; otherwise it prints whichever of the owner's two commands is still to run (git tag -a evo-auth/v<v> <tagged commit> -m \"Evo Auth <v>\", git push origin refs/tags/evo-auth/v<v>), or reports that origin's tag names the tagged commit. Its decision is a pure function over those inputs, as publishRefusal is today. Nothing in release.mjs runs git tag or git push (the tag ruling of 2026-11-16 in review 21, replacing Q5's workspace_sync.py tag command). Check: TST-0251 and TST-0252.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -21752,6 +21752,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
         }
       ],
       "evidence": []
@@ -22098,8 +22102,8 @@
         {
           "id": "REQ-0239",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The owner's acts, prepared and checked, never performed by a task."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "REQ-0240",

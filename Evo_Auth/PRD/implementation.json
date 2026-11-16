@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 347,
+  "revision": 348,
   "document": "implementation_plan",
   "status": "accepted",
   "title": "Implementation Plan",
@@ -54393,10 +54393,10 @@
     },
     {
       "id": "IMP-0129",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Review 21 step 2: release gates: check:api and the wire snapshots, the extended CHANGELOG rule, release.mjs's dry run with the full-suite gate, VM leg and --verify-published, --tag-and-upload retired, and the package list read from the workspace",
-      "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export, a changed cookie or route, or an unrecorded full-suite run must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps 1 to 7 as Q7 replaces 4 and 7, step 4 accepting a recorded full-suite run on a commit whose diff to the release commit touches only the release records and writing the supported-versions rows from it; --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs records a run only from a clean tree. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. The local tag evo-auth/v<v> and a workspace_sync.py tag command that pushes it only with the owner's yes (Q5) are built here too (a reading of the records: the rulings do not place the tag command in a step, and this step retires --tag-and-upload). What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/run-gate.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/workspace_sync.py, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/gate/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, step 4's acceptance and refusal, step 5, --verify-published against a changed tarball, --tag-and-upload gone); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies or test/handler); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
+      "description": "Review 21 build step 2 as the rulings replace it, for REQ-0235 and REQ-0240 (BRN-0111; the author's confidence 75%). Builds ARC-0163. Why: before anything is published, a removed export, a changed cookie or route, or an unrecorded full-suite run must stop a release by a check rather than by memory. Built so: (1) check:api: tests/acceptance/exports/check-exports.mjs gains each export's kind and full declaration text against a release snapshot, every changed declaration named in the CHANGELOG.md entry (Q10). (2) The wire and surface snapshots of Q18 beside it, each from its one source, with a small table in core for cookies and routes if none exists. (3) scripts/release.mjs: the CHANGELOG rule takes check:api's breaks; the dry run runs A2's steps 1 to 7 as Q7 replaces 4 and 7, step 4 accepting a recorded full-suite run on a commit whose diff to the release commit touches only the release records and writing the supported-versions rows from it; --verify-published reads https://registry.npmjs.org explicitly and is proven against the VM registry; --tag-and-upload and its refusals are removed; the package list is read from the workspace. (4) scripts/run-gate.mjs records a run only from a clean tree. (5) docs/upgrading.md gains the list of what counts as breaking, the rollback rule and what check:api cannot see; CLI flags are named as unchecked unless the CLI parses them from a table. scripts/release.mjs also gains --tag-check (ARC-0163), placed here by the tag ruling of 2026-11-16 in review 21, which replaces Q5's workspace_sync.py tag command and R19: it reads only, and nothing in this step makes or pushes a tag. What holds the author's confidence down, for the builder: reading cookie, route and error snapshots out of the code needs one source table each; error codes and settings already have generated docs, cookies and routes may need a small table added in core. Depends on: IMP-0123 (Next.js step 1), which also changes scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs and the export fixtures; built from main once it has merged (the rulings' table). Paths it may change: tests/acceptance/exports/**, scripts/release.mjs, scripts/run-gate.mjs, scripts/check-packed-manifest.mjs, scripts/check-dependencies.mjs, scripts/check-schema.mjs, scripts/fixtures/api/**, scripts/fixtures/release/**, scripts/fixtures/gate/**, scripts/fixtures/packed/**, scripts/fixtures/exports/**, packages/core/src/cookies/**, packages/core/src/handler/** (only for the cookie and route source tables), packages/core/test/cookies/**, packages/core/test/handler/**, docs/upgrading.md, docs/supported-versions.md, package.json. Done when, each with --bail 1 where the runner takes it: after pnpm build, node tests/acceptance/exports/check-exports.mjs and its fixtures pass with kinds and declaration text; pnpm run release --self-test passes with the new fixtures (the CHANGELOG rule with check:api's breaks, step 4's acceptance and refusal, step 5, --verify-published against a changed tarball, --tag-and-upload gone, and --tag-check's refusals and printed commands decided by its pure function over the notes' commit, the ancestry result and the existing tags); pnpm check:schema and pnpm check:packed pass; the core test folders of any source table added (pnpm test:core test/cookies or test/handler); the VM leg's --verify-published run against the VM registry, in a VM on the Ubuntu server through the fleet-vm skill and not on the Windows PC; pnpm lint and pnpm check:docs pass. It publishes, tags and uploads nothing, creates no account and sends no package name to npm: those are the owner's acts (REQ-0239, AGENTS.md). Checks are the ones that cover what it changes, never a whole package with no folder named, never the whole browser suite or the full suite (pnpm check:repo) except as said above, since impact picks the tests (DEC-0011, the owner's testing rule). Role: complex-coding. Review: security. The stricter review, up to 5 rounds, by an Opus role (agents.json), covering only what this branch changes, with reviewers A and B alternating while fixes happen and a security finding never dismissed as an edge case, because it decides what goes out (the rulings' table). Tests it writes: TST-0251 and TST-0252.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -54499,8 +54499,8 @@
         {
           "id": "ARC-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The release gates."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 as ARC-0163 now carries it; this item's text is changed to match: --tag-check is built here and no sync command is."
         },
         {
           "id": "IMP-0123",
@@ -54513,6 +54513,10 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
         }
       ],
       "evidence": []
@@ -54631,8 +54635,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Both change check-packed-manifest.mjs and the release script."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         }
       ],
       "history": [
@@ -55016,8 +55020,8 @@
         {
           "id": "REQ-0239",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The owner's list it hands over."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "REQ-0240",
@@ -55034,8 +55038,8 @@
         {
           "id": "ARC-0163",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "The release gates it runs."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "ARC-0164",
@@ -55046,8 +55050,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "The release gates."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "IMP-0130",
@@ -55361,8 +55365,8 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 2."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): it adds the tag check to step 2 and changes nothing about check:api or the wire snapshots this test covers."
         }
       ],
       "history": [
@@ -55375,10 +55379,10 @@
     },
     {
       "id": "TST-0252",
-      "revision": 1,
+      "revision": 2,
       "kind": "automated_test",
-      "title": "The release dry run's gates: the extended CHANGELOG rule, step 4's recorded full-suite run, version agreement, the notes, --verify-published, and --tag-and-upload gone",
-      "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses with no recorded full-suite run, refuses when a file outside the release records differs between the recorded run's commit and the release commit, and accepts when only tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots differ, writing the supported-versions rows from that run; run-gate.mjs refuses to record from a dirty tree; step 5 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
+      "title": "The release dry run's gates: the extended CHANGELOG rule, step 4's recorded full-suite run, version agreement, the notes, --verify-published, --tag-and-upload gone, and the read-only tag check",
+      "description": "Review 21 A2 and Q5, Q7 (REQ-0235, ARC-0163). pnpm run release --self-test runs fixtures under scripts/fixtures/release: the CHANGELOG rule refuses an entry missing a break check:api found; step 4 refuses with no recorded full-suite run, refuses when a file outside the release records differs between the recorded run's commit and the release commit, and accepts when only tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots differ, writing the supported-versions rows from that run; run-gate.mjs refuses to record from a dirty tree; step 5 refuses a version that differs between packages and a workspace: left in a packed manifest; the notes name the build commit and the tagged commit; --tag-and-upload is no longer accepted; --tag-check refuses a tagged commit that is not an ancestor of origin's main and a tag evo-auth/v<v> that names any other commit, and otherwise prints the commands still to run or reports that origin's tag names the tagged commit, with nothing tagged or pushed (the tag ruling of 2026-11-16 in review 21; that these cases belong to this test is a reading of the records, since the ruling names the self-test and not the test record); the package list comes from the workspace. --verify-published against the VM registry matches the notes and refuses a tarball with one byte changed, in a VM on the Ubuntu server. Written by IMP-0129 in scripts/fixtures/release and scripts/fixtures/gate, run by pnpm run release --self-test and the VM leg.",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -55469,14 +55473,18 @@
         {
           "id": "IMP-0129",
           "relation": "depends_on",
-          "reviewed_revision": 1,
-          "review_note": "Written by step 2."
+          "reviewed_revision": 2,
+          "review_note": "Written by step 2, with the tag check's cases the tag ruling of 2026-11-16 adds."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        },
+        {
+          "revision": 2,
+          "summary": "The tag ruling of 2026-11-16 (review 21) replaces Q5's workspace_sync.py tag command."
         }
       ],
       "evidence": []
@@ -55920,8 +55928,8 @@
         {
           "id": "REQ-0239",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "The owner's list, prepared and handed over."
+          "reviewed_revision": 2,
+          "review_note": "Read the tag ruling of 2026-11-16 (review 21): the owner makes and pushes the tag with the commands --tag-check prints, and no agent tags. This item tags and pushes nothing, so nothing here changes."
         },
         {
           "id": "IMP-0133",
