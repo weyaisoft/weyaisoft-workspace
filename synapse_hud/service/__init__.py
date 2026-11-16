@@ -14,12 +14,14 @@ def build(runtime, port=None, emit=lambda line: None):
     closes, and the seed load's report (seed). The seed is loaded first, then the asset files no record names are
     deleted (unsaved renders live only in the service's memory, so theirs end with it). parts also holds the cameras
     (core/cameras/cameras.py), whose finder the caller starts and closes before the server, and whose window pictures
-    the tool server serves (core/cameras/stream.py)."""
+    the tool server serves (core/cameras/stream.py), and the lights (core/lighting/lights.py), whose worker the caller
+    starts and closes before the store."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours, View
     from synapse_hud.core.cameras.cameras import Cameras
     from synapse_hud.core.cameras.stream import CameraPages
     from synapse_hud.core.capabilities import framework_registry
+    from synapse_hud.core.lighting.lights import Lights
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
     from synapse_hud.core.services import Services
@@ -40,17 +42,21 @@ def build(runtime, port=None, emit=lambda line: None):
         runner = Runner(store, services)  # Started by the caller (start_enabled), closed before the store.
         view = View()
         cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}))
+        lights = Lights(store, runtime / "lighting", emit=lambda line: emit({"lights": line}),
+                        state_path=runtime / "lighting" / "state.json",
+                        bundled_openrgb=runtime / "tools" / "OpenRGB_1.1" / "OpenRGB.exe")
         behaviours = Behaviours(store, permissions, framework_registry(System(), services, runner=runner,
-                                                                       cameras=cameras), view=view)
+                                                                       cameras=cameras, lights=lights), view=view)
         answers = Answers(permissions)
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
-        server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras), port=port,
-                            emit=emit, providers=providers)
+        server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, lights=lights),
+                            port=port, emit=emit, providers=providers)
         cameras.port = server.port
         server.pages = CameraPages(cameras, server.port, emit=emit)
     except BaseException:
         store.close()
         raise
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
-                                    "providers": providers, "runner": runner, "seed": seed, "cameras": cameras}
+                                    "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
+                                    "lights": lights}

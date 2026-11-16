@@ -929,6 +929,47 @@
     return root;
   }
 
+  // ---- the Lights panel (Synapse_Overlay's Lights menu panel, control.py _lights and panel.html settingRow): the PC
+  // lights card from model.lights, a switch or slider per row with its help line under it. A switch's click and the
+  // slider's release are reported (data-lact set, data-lcontrol) with the value, never acted on here.
+
+  function lightsPanel(ctx, n) {
+    var page = ctx.model.lights || {groups: []}, o = style(ctx, "light_list").options, win = o.window || {};
+    var fr = ctx.view.frame, w = win.width || 420, h = null, most = win.max_height || 640, inset = win.inset || 0;
+    if (fr && fr.room) most = Math.min(most, Math.max(160, fr.room - inset));
+    if (fr && fr.size) { w = fr.size.width; h = fr.size.height; }  // The size the owner gave it by its corner, kept.
+    if (ctx.dock) {
+      ctx.dock.classList.add("lp-dock"); ctx.dock.style.setProperty("width", w + "px");
+      if (h) ctx.dock.style.setProperty("height", h + "px");
+      else ctx.dock.style.setProperty("max-height", most + "px");
+    }
+    var root = el("div", "lp"); root.setAttribute("role", "group"); root.setAttribute("aria-label", n.label);
+    if (page.notice) { var nt = el("div", "lp-warn", page.notice); nt.setAttribute("role", "alert"); root.appendChild(nt); }
+    if (page.hint) root.appendChild(el("div", "lp-hint", page.hint));
+    (page.groups || []).forEach(function (g) {
+      var card = el("section", "lp-card"); card.dataset.group = g.id;
+      card.appendChild(el("div", "lp-h", g.label));
+      g.rows.forEach(function (r) {
+        var box = el("div", "lp-row"), line = el("div", "lp-line"); box.dataset.lrows = r.control;
+        line.appendChild(el("span", "lbl", r.label));
+        if (r.kind === "toggle") {
+          var t = switchEl(r.label, r.value);
+          t.dataset.lact = "set"; t.dataset.lcontrol = r.control; t.dataset.llabel = r.label; t.dataset.value = JSON.stringify(!r.value);
+          line.appendChild(t);
+        } else {
+          var rg = rangeEl(ctx, r, r.label, r.value);
+          rg.range.dataset.lslider = "1"; rg.range.dataset.lcontrol = r.control; rg.range.dataset.llabel = r.label;
+          line.appendChild(rg.line);
+        }
+        box.appendChild(line);
+        if (r.help) box.appendChild(el("div", "lp-help", r.help));
+        card.appendChild(box);
+      });
+      root.appendChild(card);
+    });
+    return root;
+  }
+
   // ---- the stack monitor panel (REQ-0033), drawn from the page the model carries (model.monitor, core/monitor.py), as
   // Synapse_Overlay's panel parts (panel.html tabsBlock, sectionBlock, tilesBlock, rowsBlock): the time of the last
   // read, the tab bar with counts, then the chosen tab's cards. The chosen tab is the page's own (view.monitor_ui),
@@ -1032,7 +1073,7 @@
                 toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
                 camera_list: cameraList, camera_view: cameraView,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot,
-                settings: settings, layouts: layoutList, monitor: monitor};
+                settings: settings, layouts: layoutList, lights: lightsPanel, monitor: monitor};
 
   function node(ctx, id) {
     var n = ctx.model.nodes[id], kind = ctx.model.kinds[n.kind], fn = kind && RENDER[kind.render];

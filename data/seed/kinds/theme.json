@@ -828,6 +828,11 @@
         "$ref": "urn:synapse-hud:node#/$defs/id",
         "pattern": "^theme\\.",
         "description": "The theme record in use (REQ-0016): switching theme is changing this one setting."
+      },
+      "lights_theme": {
+        "$ref": "urn:synapse-hud:node#/$defs/id",
+        "pattern": "^theme\\.",
+        "description": "The theme whose colours the PC's lights keep while another is in use (Synapse_Overlay's lights_skin, REQ-0054): set when one of the owner's layouts brings in its theme without its lights switch, removed when the lights follow the theme in use again (a layout with its lights switch on, that switch turned on for the layout in use, or the theme switched any other way). Not set: the lights follow the theme in use."
       }
     },
     "default_settings": {

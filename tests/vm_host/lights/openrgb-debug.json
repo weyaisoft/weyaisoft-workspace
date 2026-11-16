@@ -1,0 +1,8 @@
+{
+    "DebugDevices": {
+        "devices": [
+            {"type": "gpu", "name": "Debug GPU"},
+            {"type": "keyboard", "name": "Debug Keyboard"}
+        ]
+    }
+}

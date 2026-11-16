@@ -3,7 +3,7 @@
   "parent_id": "hud.control",
   "kind": "button",
   "label": "Lights",
-  "description": "Opens the lights controls.",
+  "description": "Opens the Lights panel, or shuts it when it is open.",
   "order": 8,
   "owner": "synapse",
   "lifetime": null,
@@ -13,7 +13,7 @@
     "tooltip": null,
     "hotkey": null,
     "behaviour": "hud.control.lights.press",
-    "does": "Not built yet: opens the lights controls."
+    "does": "Opens the Lights panel: lights follow the theme, lights off and brightness."
   },
   "settings": {},
   "permissions": []

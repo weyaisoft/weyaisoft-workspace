@@ -69,5 +69,12 @@ lighting-follow, lighting-off, lighting-brightness: readOnly in Settings (only t
 
 ## 4. What the HUD does not have yet
 
-- The Lights key's behaviour (`hud.control.lights.press` is `feature.not_built`).
-- A lights worker (iCUE and OpenRGB routes, device listing, painting from the theme; no lighting code in `synapse_hud/`).
+Built on feat/lights (`docs/evidence/lights/README.md` checks each step above). Not built:
+
+- Lighting alerts (the overlay's lighting-alerts and the alert colours over the theme): the HUD has no attention items
+  yet, so the help line's "Alerts too" has nothing to show.
+- The Settings window's Lighting rows (alerts, devices with their on switch and status, the OpenRGB path, the
+  detectors): the settings exist on `hud.lights.list` and the lights read them; no row draws them yet, as the Cameras
+  group's rows.
+- Working alongside the overlay on the same PC: both drive the same devices through the same iCUE SDK and OpenRGB port
+  (evidence README, "Not checked").

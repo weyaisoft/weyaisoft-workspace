@@ -1,0 +1,130 @@
+{
+  "id": "tool.lights_set",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "lights_set",
+  "description": "Set the PC's lights at once, as the owner's Lights panel does (Synapse_Overlay DEC-0009: when the owner asks for something with the lights, the agent does it, no ask): off (every light Synapse controls), brightness (5 to 100, step 5) and follow (the theme's colours; off gives iCUE the lights back). Name one or more. Replies with set (what was asked) and the lights as lights_get gives them. Checked as act and action:lights_set on the Lights panel's list.",
+  "order": 16,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "lights_set",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "off": {
+          "type": "boolean"
+        },
+        "brightness": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 100,
+          "multipleOf": 5
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "off": {
+          "type": "boolean"
+        },
+        "brightness": {
+          "type": "integer"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "route",
+              "zone",
+              "on",
+              "here",
+              "state",
+              "text"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "route": {
+                "enum": [
+                  "icue",
+                  "openrgb"
+                ]
+              },
+              "zone": {
+                "type": "string"
+              },
+              "on": {
+                "type": "boolean"
+              },
+              "here": {
+                "type": "boolean"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "starting",
+                  "stopped",
+                  "failed",
+                  null
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "set": {
+          "type": "object"
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "lights.set"
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -434,6 +434,10 @@
 .lp-ib { flex: none; width: var(--l-ib); height: var(--l-ib); border-radius: var(--l-radius); font-size: var(--l-icon); cursor: pointer; }
 .lp-ib.lp-word { width: auto; padding: 0 var(--l-sp2); font: inherit; font-size: var(--l-caption); white-space: nowrap; color: var(--t-accent-fg); }
 .lp button.tg { padding: 0; cursor: pointer; }
+/* The Lights panel: the Layout panel's card, with a switch or slider per row and its help line under it (panel.html). */
+.dock.lp-dock > .row > [data-kind=light_list] { flex: 1 1 auto; min-width: 0; min-height: 0; }
+.lp-help { margin: calc(-1 * var(--l-sp1)) 0 0; padding: 0 0 var(--l-row-pad); color: var(--t-muted); font-size: var(--l-caption); }
+.lp-line > .rng { flex: none; }
 
 /* The stack monitor panel (REQ-0033): Synapse_Overlay's panel parts (panel.html CSS 330-372) in the theme's tokens and
    the monitor style's values: the time of the last read, a tab bar with counts that scrolls sideways when narrow, and

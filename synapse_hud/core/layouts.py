@@ -5,7 +5,8 @@ A layout is a record of kind layout in store.layouts. Its fields hold, per dock 
 (docks: its placement, sizing and frame opacity, lock, clicks pass through and auto-hide, as the overlay's layout file
 gives each part its region), the places the owner moved docks to while it was in use (frames, per screen and dock, as the
 overlay keeps a frames file per layout keyed by screen and part: style.py FrameStore), and for one of his own: which
-of his docks are open (docks_open), a theme to use with it (theme) and whether the lights follow that theme (lights).
+of his docks are open (docks_open), a theme to use with it (theme) and whether the lights follow that theme (lights:
+without it the PC's lights keep the colours they show, the themes store's lights_theme, as the overlay's lights_skin).
 The shipped layouts (owner synapse: Desk, Gaming, Quiet, Wide) come from data/seed; Save as new layout makes one of his
 (owner owner). Shipped ones are never changed but for their frames.
 
@@ -44,6 +45,7 @@ DEFAULT = "layout.desk"
 SETTING, AUTO, FALLBACK, FOR = "layout", "layout_auto", "layout_fallback", "layout_for"
 STAY = "_stay"  # layout_fallback's "Stay on the last layout" (no layout id starts with "_").
 THEMES = "store.themes"
+LIGHTS_THEME = "lights_theme"  # The theme the PC's lights keep while another is in use (the overlay's lights_skin).
 PLACE_SETTINGS = ("placement", "sizing")  # A dock's place, whole (as dock.reset puts them back).
 PLACE_FRAME = ("opacity", "locked", "click_through", "auto_hide_s")  # And these keys of its frame.
 SETTLE_S = 0.5  # How long a program must be in front before its layout is used (REQ-0028).
@@ -273,14 +275,33 @@ def use(store, layout_id, log=lambda line: None):
                     _update(store, dock_id, lambda node, s=shown: {"settings": {
                         **node["settings"], "show": {**(node["settings"].get("show") or {}), "held_hidden": not s}}})
         _set_setting(store, STORE, SETTING, new["id"])
-        theme = new["fields"].get("theme")
-        if theme:
-            found = store.get(theme)
-            if found is None or found["kind"] != "theme":
-                log(f"layout {new['id']}: its theme {theme} is not there; the theme in use stays")
-            elif theme != theme_in_use_id(store):
-                _set_setting(store, THEMES, "theme", theme)
+        _theme_and_lights(store, new, log)
     return True
+
+
+def _theme_and_lights(store, layout, log):
+    """A layout's theme coming into use, and the PC's lights with it (the overlay's LayoutSwitch._theme,
+    program_layouts.py:102-114, and Styles.set_skin and follow_lights, style.py:307-322): a theme it names that is there
+    and is not the one in use is used, and the lights follow it only when its lights switch is on, else they keep the
+    colours they show (lights_theme: the theme they kept already, else the one in use until now); with no other theme
+    to use, its lights switch on makes the lights follow the theme in use again."""
+    theme, lights = layout["fields"].get("theme"), layout["fields"].get("lights") is True
+    current = theme_in_use_id(store)
+    if theme and theme != current:
+        found = store.get(theme)
+        if found is None or found["kind"] != "theme":
+            log(f"layout {layout['id']}: its theme {theme} is not there; the theme in use stays")
+            return
+        kept = None if lights else (_setting_of(store, THEMES, LIGHTS_THEME) or current)
+        _set_setting(store, THEMES, "theme", theme)
+        _set_setting(store, THEMES, LIGHTS_THEME, kept if kept and kept != theme else None)
+    elif lights:
+        _set_setting(store, THEMES, LIGHTS_THEME, None)
+
+
+def _setting_of(store, node_id, name):
+    node = store.get(node_id)
+    return (node or {}).get("settings", {}).get(name)
 
 
 def new_id(store):
@@ -337,13 +358,15 @@ def set_theme(store, layout_id, theme_id):
 
 
 def set_lights(store, layout_id, on):
-    """One of the owner's layouts' lights follow the theme switch. The HUD has no lights yet (the Control dock's Lights
-    key is not built), so the flag is kept for when it does and changes nothing else now."""
+    """One of the owner's layouts' lights follow the theme switch (the overlay's LayoutSwitch.set_lights): kept on the
+    layout, and turned on for the layout in use the PC's lights follow the theme in use now (lights_theme let go)."""
     if not isinstance(on, bool):
         raise LayoutError("that switch is only on or off")
     with store.tx():
         _own(store, layout_id)
         _set_fields(store, layout_id, lights=True if on else None)
+        if on and setting(store, SETTING) == layout_id:
+            _set_setting(store, THEMES, LIGHTS_THEME, None)
 
 
 def dock_shown(store, dock_id, shown):
