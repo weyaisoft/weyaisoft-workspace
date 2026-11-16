@@ -34,7 +34,9 @@ class MachineSchemaDescriptionTests(unittest.TestCase):
         self.assertRegex(self.description, r'(?i)(?:same )?event is not re-?checked from the new state')
 
     def test_transition_keeps_exit_state_change_entry_order(self):
-        self.assertRegex(self.description, r'(?i)exit actions.*(?:changes state|state changes).*entry actions')
+        # Core 27 (PR 777) words the state change as leaving states then entering the target.
+        self.assertRegex(self.description,
+                         r'(?i)exit actions.*(?:changes state|state changes|then enters its target).*entry actions')
 
     def test_max_steps_is_a_static_bound_the_compiler_applies_against_logic_step_budget(self):
         # Ticket 2717: validate.mjs is retired, so the compiler is the one checker that applies the bound.
@@ -56,12 +58,13 @@ class MachineSchemaDescriptionTests(unittest.TestCase):
     def test_only_the_description_changes_in_the_machine_property(self):
         # Freeze the parsed machine property except this exact description: its keywords, required lists and nested
         # descriptions. JSON whitespace, key ordering and CRLF are immaterial. Only the machine property is frozen;
-        # freezing the whole schema failed every later ticket that added a capsule field (2229, 2536).
+        # freezing the whole schema failed every later ticket that added a capsule field (2229, 2536). Core 27 (PR 777)
+        # deliberately added nested, parallel and history states, state_variable and after_ms, so the pin is its.
         machine = self.schema['properties']['machine']
         del machine['description']
         canonical = json.dumps(machine, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         self.assertEqual(hashlib.sha256(canonical.encode('utf-8')).hexdigest(),
-                         '76b4a96eab9a27b26eb960e17dd6f0a72dcdfd00ac699df1d98427642535e05f',
+                         '1363675d5be64e96de93633280561fb507d7002e78de29d0c2f65b576b232cd6',
                          'Ticket 1725 permits only properties.machine.description to change')
 
     def assert_generated_description(self, relative):
