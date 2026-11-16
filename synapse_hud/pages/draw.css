@@ -188,7 +188,7 @@
 .a-chip { flex: none; padding: var(--a-chip-pad); border-radius: var(--d-pill); background: var(--a-chip-fill); color: var(--k-chip);
   font-size: var(--a-chip-text); font-weight: var(--a-title-weight); white-space: nowrap; }
 .a-chip[data-look=warning] { background: var(--a-warn-fill); }
-.a-ib.a-worded { width: auto; gap: var(--a-gap); padding: 0 var(--m-chip-pad); }
+.a-ib.a-worded { grid-auto-flow: column; width: auto; gap: var(--a-gap); padding: 0 var(--m-chip-pad); }
 .a-word { font-size: var(--a-meta-text); }
 .a-head { display: flex; align-items: center; gap: var(--a-row-gap); }
 .a-title { padding: 0 var(--a-gap); color: var(--t-ink); font-size: var(--a-title-text); font-weight: var(--a-title-weight);
