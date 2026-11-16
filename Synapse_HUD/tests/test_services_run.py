@@ -334,6 +334,26 @@ class PanelClicks(unittest.TestCase):
         self.assertIsNone(self.notice())
         self.assertEqual(self.behaviours.runs.of(LIST)["state"], "waiting")  # Disable waits on the owner's ask.
 
+    def test_settings_services_rows_follow_the_runner_through_the_kept_model_and_the_page_gets_plain_data(self):
+        """The update path merged with main: Settings' Services rows say each run service's status from the runner
+        (row_extras), outside the store. The settings window's model goes to the page as JSON, and a status change
+        with no store write still builds it again."""
+        import json
+        self.store.create(IDLE)
+        window = type(self.window)(**{**vars(self.window), "node_id": "hud.settings"})
+        setting = next(s for s in self.host.registry.extras if self.store.get(s)["fields"].get("records"))
+        said = [self.runner.row_status]
+        self.host.registry.extras[setting] = lambda row: said[0](row)
+
+        def status():
+            model = self.host.model_for(window)
+            json.dumps(model)  # What the page is sent: no callables in it.
+            group = next(g for g in model["settings"]["groups"] if g["id"] == "settings.services")
+            return next(r for r in group["rows"][0]["rows"] if r["label"] == "idle")["status"]
+        self.assertEqual(status()["state"], self.runner.row_status({"name": "idle"})["status"]["state"])
+        said[0] = lambda row: {"status": {"state": "running", "text": "Enabled, running"}}  # The runner's state now.
+        self.assertEqual(status(), {"state": "running", "text": "Enabled, running"})
+
 
 if __name__ == "__main__":
     unittest.main()

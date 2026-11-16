@@ -262,6 +262,28 @@ class Panel(Base):
         self.press({"act": "answer", "item": review["id"], "n": 0, "label": "Approve"})
         self.assertEqual(get(path)[0], 404)  # The item closed: its address is dead.
 
+    def test_the_panel_opens_on_its_list_not_the_item_shown_before_it_shut(self):
+        """Synapse_Overlay toggle_panel clears the selection on open. A sync works the view out once for every dock,
+        so the panel opening in it must be drawn from the cleared selection, not from the view made before."""
+        from synapse_hud.host.host import Window
+
+        def opened(dock_id):
+            window = Window(self.host, dock_id)
+            self.addCleanup(window.close)
+            self.host.windows[dock_id] = window
+            return window
+        ask = self.post(kind="ask", title="Which branch first?", choices=["main", "dev"])
+        self.behaviours.run(OWNER, BELL)
+        with mock.patch.object(self.host, "_open", side_effect=opened):
+            self.host.sync()
+            self.press({"act": "show", "item": ask["id"]})
+            self.assertEqual(self.panel()["mode"], "detail")
+            self.behaviours.run(OWNER, BELL)  # Shut.
+            self.host.sync()
+            self.behaviours.run(OWNER, BELL)  # Open again.
+            self.host.sync()
+        self.assertEqual(self.host.windows[PANEL].model["view"]["values"][LIST]["mode"], "list")
+
     def test_an_item_gone_since_it_was_drawn_says_so(self):
         ask = self.post(kind="ask", title="x", choices=["a"])
         self.window.model = self.host.model_for(self.window)

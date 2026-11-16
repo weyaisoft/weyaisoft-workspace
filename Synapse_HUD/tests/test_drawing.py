@@ -244,6 +244,50 @@ class Drawing(unittest.TestCase):
         self.assertIn('grid.cell + grid.frame + grid.gap + "px"', js)
         self.assertIn('span * (g.cell + g.frame) + (span - 1) * g.gap + "px"', js)
 
+    def test_a_docks_model_is_built_again_only_when_what_it_is_built_from_changed(self):
+        """the owner: the HUD built every shown dock's model again on any change (about 100 ms each for Control and
+        Programs on his store), where Synapse_Overlay draws a part again only when it changed. A kept model is handed
+        out while the store, the epoch and the view parts it reads are as they were; the rest of the view (where the
+        dock sits, a menu opened) is laid over it as it is now."""
+        models = drawing.Models(self.store)
+        view = {"edit": False, "states": {}, "frame": {"x": 1}}
+        first = models.model("hud.control", view)
+        self.assertEqual(first, drawing.model(self.store, "hud.control", view))
+        again = models.model("hud.control", {**view, "frame": {"x": 2}, "open": {"node": "hud.control.theme", "n": 1}})
+        self.assertEqual(models.built, {"hud.control": 1})
+        self.assertEqual((again["view"]["frame"], again["view"]["open"]["n"]), ({"x": 2}, 1))
+        self.assertEqual(again["nodes"], first["nodes"])
+        models.model("hud.control", {**view, "edit": True})  # Edit mode changes the menus: built again.
+        models.model("hud.control", {**view, "edit": True}, epoch=1)  # Something outside the store changed.
+        self.assertEqual(models.built, {"hud.control": 3})
+        node = self.store.get("hud.control.theme")
+        self.store.update(node["id"], {"label": "Themes"}, node["revision"])
+        changed = models.model("hud.control", {**view, "edit": True}, epoch=1)
+        self.assertEqual((models.built["hud.control"], changed["nodes"]["hud.control.theme"]["label"]), (4, "Themes"))
+
+    def test_a_settings_rows_status_from_outside_the_store_builds_the_window_again_when_it_changes(self):
+        """The update path merged with main's Settings Services and Linked hosts rows: their status comes from the
+        runner or the link (row_extras), not the store, so the kept model must follow what those rows say now, and
+        the callables never reach the page."""
+        from synapse_hud.core.settings import Registry
+        Registry(self.store).apply("setting.linked_hosts", {"op": "add", "fields": {
+            "name": "linux-host", "ssh_target": "owner@linux-host", "agent_port": 8851}})
+        said = {"state": "stopped", "text": "Not connected"}
+        view = {"row_extras": {"setting.linked_hosts": lambda row: {"status": dict(said), "acts": []}}}
+        models = drawing.Models(self.store)
+
+        def status():
+            m = models.model("hud.settings", view)
+            self.assertNotIn("row_extras", m["view"])
+            group = next(g for g in m["settings"]["groups"] if g["id"] == "settings.linked_hosts")
+            return group["rows"][0]["rows"][0]["status"]
+        self.assertEqual(status(), {"state": "stopped", "text": "Not connected"})
+        self.assertEqual(status()["text"], "Not connected")
+        self.assertEqual(models.built, {"hud.settings": 1})
+        said.update(state="running", text="Connected: ok")  # The link came up: nothing in the store changed.
+        self.assertEqual(status(), {"state": "running", "text": "Connected: ok"})
+        self.assertEqual(models.built, {"hud.settings": 2})
+
     def test_a_record_change_changes_what_is_drawn(self):
         dock = self.store.get("style.dock")
         fields = copy.deepcopy(dock["fields"])

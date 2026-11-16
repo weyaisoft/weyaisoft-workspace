@@ -1231,11 +1231,68 @@
     return e;
   }
 
-  function draw(container, model) {
+  // The page changes only what differs (Synapse_Overlay changes only the key or part a change is for:
+  // docs/reference/overlay-buttons/update-path.md). The drawing is built as before, then laid over what the page
+  // shows: an element of the same tag (and the same data-node, data-entry or data-fid, wherever it moved among its
+  // siblings) is kept and given the new one's attributes, field value and children; anything else is put in from the
+  // new drawing, and what the new drawing no longer has goes. A kept element keeps its scroll, focus and hover, and a
+  // motion it plays is not started again. An image or frame showing another address is put in afresh (its own load
+  // handlers come with it). keep: the field being typed in (hud.js knows it), which keeps what it holds.
+  function keyOf(n) {
+    if (n.nodeType !== 1) return "";
+    return n.getAttribute("data-node") || n.getAttribute("data-entry") || n.getAttribute("data-fid") || "";
+  }
+  function same(a, b) {
+    if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName || keyOf(a) !== keyOf(b)) return false;
+    if (a.nodeType === 1 && (a.nodeName === "IMG" || a.nodeName === "IFRAME") && a.getAttribute("src") !== b.getAttribute("src")) return false;
+    return true;
+  }
+  function patch(old, now, keep) {
+    if (old.nodeType !== 1) {
+      if (old.nodeValue !== now.nodeValue) old.nodeValue = now.nodeValue;
+      return;
+    }
+    var i, a, gone = [];
+    for (i = 0; i < old.attributes.length; i++) if (!now.hasAttribute(old.attributes[i].name)) gone.push(old.attributes[i].name);
+    gone.forEach(function (name) { if (name !== "style") old.removeAttribute(name); });
+    for (i = 0; i < now.attributes.length; i++) {
+      a = now.attributes[i];
+      if (a.name !== "style" && old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+    }
+    // Inline style goes through the element's style object: set as an attribute, WebView2 kept the old declaration,
+    // and hud.js's next style.setProperty wrote the old width back (in the VM the Settings window drew 1100 px wide in
+    // an 853 px frame and covered the screen).
+    if (old.style.cssText !== now.style.cssText) old.style.cssText = now.style.cssText;
+    if ((old.nodeName === "INPUT" || old.nodeName === "TEXTAREA") && old !== keep) {
+      // Every field but the one typed in shows the drawing's value, so a slider moved to a refused value goes back.
+      if (old.value !== now.value) old.value = now.value;
+      if (old.checked !== now.checked) old.checked = now.checked;
+    }
+    morph(old, Array.prototype.slice.call(now.childNodes), keep);
+  }
+  function morph(parent, kids, keep) {
+    var at = parent.firstChild;
+    kids.forEach(function (k) {
+      var use = null;
+      if (at && same(at, k)) use = at;
+      else if (keyOf(k)) {
+        for (var o = at ? at.nextSibling : null; o; o = o.nextSibling) if (same(o, k)) { use = o; break; }
+      }
+      if (use) {
+        if (use !== at) parent.insertBefore(use, at);
+        else at = at.nextSibling;
+        patch(use, k, keep);
+      } else {
+        parent.insertBefore(k, at);  // From the new drawing, with its own handlers.
+      }
+    });
+    while (at) { var next = at.nextSibling; parent.removeChild(at); at = next; }
+  }
+
+  function draw(container, model, keep) {
     var view = model.view || {};
     view.states = view.states || {}; view.values = view.values || {}; view.force = view.force || {};
     var ctx = {model: model, view: view, container: container};
-    container.replaceChildren();
     container.classList.add("hud-frame");
     container.classList.toggle("still", !!view.still);
     vars(container, model.vars);
@@ -1250,23 +1307,23 @@
     motionVars(container, look.motion_panels, look, bottom ? "up" : "down", "--panel");
     var root = node(ctx, model.root);
     if (view.motion === "enter" || view.motion === "leave") root.classList.add("p-" + view.motion);  // A window opening or closing.
-    container.appendChild(root);
-    dropCams();
     var overlay = null, anchor = null, mode = null;
     if (view.menu) { overlay = menuBox(ctx, view.menu); mode = "menu"; }
     else if (view.tooltip) { overlay = tooltipBox(ctx, view.tooltip); mode = "tip"; }
-    if (overlay) {
-      anchor = container.querySelector('[data-node="' + CSS.escape(view.menu || view.tooltip) + '"]') || root;
-      container.appendChild(overlay);
-      place(ctx, overlay, anchor, mode);
-      if (mode === "menu" && (view.menu_motion === "enter" || view.menu_motion === "leave")) {
-        overlay.classList.add("m-" + view.menu_motion);
-        if (overlay.dataset.up) motionVars(overlay, look.motion_menus, look, "up", "--menu");  // Auto: away from the dock.
-      }
-    }
+    var moving = overlay && mode === "menu" && (view.menu_motion === "enter" || view.menu_motion === "leave");
+    if (moving) overlay.classList.add("m-" + view.menu_motion);
     if ((model.theme.flags || {}).grain === true) {
       if (!root.classList.contains("layer")) grain(ctx, root);
       if (overlay) grain(ctx, overlay);
+    }
+    morph(container, overlay ? [root, overlay] : [root], keep);
+    dropCams();
+    root = container.firstChild;
+    if (overlay) {
+      overlay = root.nextSibling;
+      anchor = container.querySelector('[data-node="' + CSS.escape(view.menu || view.tooltip) + '"]') || root;
+      place(ctx, overlay, anchor, mode);
+      if (moving && overlay.dataset.up) motionVars(overlay, look.motion_menus, look, "up", "--menu");  // Auto: away from the dock.
     }
     return {root: root, overlay: overlay};
   }
@@ -1277,5 +1334,5 @@
     return reduced(look || {}) ? Math.min(m.duration_ms, 100) : m.duration_ms;
   }
 
-  window.SynapseDraw = {draw: draw, render: RENDER, motionMs: motionMs, warningOf: warningOf};
+  window.SynapseDraw = {draw: draw, morph: morph, render: RENDER, motionMs: motionMs, warningOf: warningOf};
 })();
