@@ -23,13 +23,17 @@ In order, it:
    folder then comes in as one checked change set (seed_change), so the log holds it and an undo knows what the seed
    held: with --blank, a blank world loads only the baseline and seeds packages/blank/ (its app root and first
    capsule), in its own store (--db capsuleer-blank, data in <data-dir>-blank), so CAS's store is never touched;
-   --world demo seeds packages/demo/ (an app an agent built, exported with --export) the same way, in capsuleer-demo;
+   --world demo seeds packages/demo/ (an app an agent built, exported with --export) the same way, in capsuleer-demo.
+   Every world then takes packages/agent/ in as a seed set of its own (agent_seed): the Agent capsule for the agent
+   called claude, hidden in the contents host of the world's app root (APP_ROOTS), with its Skills and Tools
+   (REQ-0007). A store made before that package existed takes it in at its next start (refresh_cas);
 5. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
 With --export FOLDER it starts nothing: it reads the running store of the world named and writes what was built in it
-(world_package: every capsule, text entry and theme that didn't come from the files the world loads) into FOLDER as a
-seed, one JSON file each, replacing the JSON files there. A world in WORLDS whose seed is that folder then starts from
-it, so what an agent built in a running world can be opened by anyone from the checkout.
+(world_package: every capsule, text entry and theme that didn't come from the files the world loads, apart from the
+Agent and what is in it, which every world takes in from packages/agent/) into FOLDER as a seed, one JSON file each,
+replacing the JSON files there. A world in WORLDS whose seed is that folder then starts from it, so what an agent built
+in a running world can be opened by anyone from the checkout.
 
 Each store has its own instance secret, made here, and the admin key the backend's keygen derives from it, both in
 <data-dir>/<db>/ (temp/ is ignored) and never printed: the key goes to the CLI in its environment and to the backend's
@@ -204,6 +208,13 @@ BLANK = "packages/blank/"
 # demo: Fernhouse, a plant-care app an agent built through the agent tool from the blank world, exported with --export.
 DEMO = "packages/demo/"
 WORLDS = {"cas": (("capsuleer-schemas/examples/valid/",), FRAME, None), "blank": ((), None, BLANK), "demo": ((), None, DEMO)}
+# REQ-0007: the agent's own capsules. Every world takes them in as a seed set of their own after its other contents,
+# once (agent_seed, refresh_cas), never refreshed, so what the agent changes in its own skills and tools is kept and
+# undone like any change. AGENT_ROOT, the Agent group, has no home in the folder: it goes in the contents host of the
+# world's app root (APP_ROOTS).
+AGENT = "packages/agent/"
+AGENT_ROOT = "agent.claude"
+APP_ROOTS = {"cas": "cas.app", "blank": "blank.app", "demo": "blank.app"}
 # Each world's default ports: its store's and (scripts/cas.py) its app's. The demo has its own, so it opens beside CAS's
 # world, which README Setup starts, with no options.
 WORLD_PORTS = {"cas": (3299, 5173), "blank": (3299, 5173), "demo": (3499, 5373)}
@@ -228,12 +239,16 @@ def catalogue_source(name):
                 or re.fullmatch(re.escape(PLATFORM) + r"[^/]+\.json", name)
                 or re.fullmatch(r"capsuleer-schemas/catalogue/refresh@[0-9]+\.(?:text\.[^/]+|put\[[0-9]+\]\.capsule)", name))
 
-def refresh_cas(server, key, package=FRAME, seed=None):
+def refresh_cas(server, key, package=FRAME, seed=None, world=None):
     """Step the setting catalogue through each released version when the checkout ships a newer one, and bring in the shipped themes the store lacks or
     holds older or with other content and the shipped catalogue text it lacks or holds otherwise, then diff actual owner tables against the world's package; apply_change_set decides each
-    set atomically. The deploy before it gave the store this checkout's functions and module.
+    set atomically. Last, given the world, a store that never took packages/agent/ in takes it in (agent_seed). The
+    deploy before it gave the store this checkout's functions and module.
     Never write saved rows."""
     rows = owner_tables(server, key)
+    # A store has taken packages/agent/ in when it holds a document a set named after the folder put. That stays when
+    # what it put is changed or deleted, so the agent's own changes are never put back.
+    agent_taken = any(row["name"].startswith(AGENT) for row in rows["document"])
     # Every plan is made before any write, so a core, package, catalogue or theme this can't read writes nothing.
     core = core_step(rows)
     revision, change, summary, notes = package_change(rows, package, seed)
@@ -307,13 +322,23 @@ def refresh_cas(server, key, package=FRAME, seed=None):
         print(note)
     if change is None:
         print(f"CAS refresh unchanged; {summary}.")
-        return stepped
-    try:
-        apply(server, key, package + "refresh", change)
-    except StoreError as error:
-        raise Refused(f"CAS refresh refused; proposed {summary}; store reason: {error.reason}") from None
-    print(f"CAS refresh applied; {summary}.")
-    return revision + 1
+    else:
+        try:
+            apply(server, key, package + "refresh", change)
+        except StoreError as error:
+            raise Refused(f"CAS refresh refused; proposed {summary}; store reason: {error.reason}") from None
+        print(f"CAS refresh applied; {summary}.")
+        revision = stepped = revision + 1
+    if world is not None and not agent_taken:
+        # A store made before packages/agent/ existed takes it in once, after everything else.
+        agent = agent_seed(world, revision)
+        try:
+            apply(server, key, AGENT + "seed", agent)
+        except StoreError as error:
+            raise Refused(f"CAS refresh couldn't bring in {AGENT}; store reason: {error.reason}") from None
+        print(f"CAS refresh brought in the agent's capsules from {AGENT}; capsules: put {len(agent['put'])}.")
+        stepped = revision + 1
+    return stepped
 
 
 def apply(server, key, name, change):
@@ -701,15 +726,17 @@ def world_documents(root=ROOT, world="cas"):
     return [[p.relative_to(root).as_posix(), p.read_text(encoding="utf-8")] for p in paths]
 
 
-def seed_change(folder, root=ROOT):
-    """The change set that puts a world's seed folder (WORLDS) into the world just loaded, on revision 0: each capsule
-    put new, each text entry added and each theme of its own added, made by dev-store like a refresh. The store logs it
-    like any change set, so an undo of a later change to a seed capsule or its text finds the value before it (issue
-    687)."""
+def seed_change(folder, root=ROOT, *, base=0, home=None):
+    """The change set that puts a seed folder (WORLDS, AGENT) into the world on revision base (0: the world just
+    loaded): each capsule put new, each text entry added and each theme of its own added, made by dev-store like a
+    refresh. With home, a capsule the folder gives no home goes in that capsule's contents host. The store logs it like
+    any change set, so an undo of a later change to a seed capsule or its text finds the value before it (issue 687)."""
     put, text, themes = [], {}, []
     for path in sorted((p for p in (Path(root) / folder).iterdir() if p.is_file() and p.suffix == ".json"), key=lambda p: p.name):
         doc = json.loads(path.read_text(encoding="utf-8"))
         if doc.get("schema") == "capsuleer/capsule@1":
+            if home is not None and "home" not in doc:
+                doc = dict(doc, home={"capsule": home, "host": "contents"})
             put.append({"capsule": doc, "replaces_revision": None})
         elif doc.get("schema") == "capsuleer/text@1":
             text.setdefault(doc["locale"], {}).update(doc["entries"])
@@ -718,11 +745,16 @@ def seed_change(folder, root=ROOT):
         else:
             raise Refused(f"the seed {folder} holds {path.name}, which is neither a capsule, a text nor a theme document")
     change = dict(schema="capsuleer/change-set@1", id="world.seed", made_by={"kind": "agent", "id": "dev-store"},
-                  intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=0, check_only=False, put=put,
+                  intent=f"Seed the world with {folder.rstrip('/')}", base_world_revision=base, check_only=False, put=put,
                   delete=[], text=text)
     if themes:
         change["themes"] = themes
     return change
+
+
+def agent_seed(world, base, root=ROOT):
+    """packages/agent/ as a seed set of the world's own on revision base, its Agent in the world's app root (APP_ROOTS)."""
+    return seed_change(AGENT, root, base=base, home=APP_ROOTS[world])
 
 
 def world_package(rows, loaded):
@@ -738,9 +770,14 @@ def world_package(rows, loaded):
     # A capsule or text a catalogue step brought in is the platform's, which every world holds, not what was built.
     own = lambda row: (documents[row["document"]]["name"] not in loaded
                        and not catalogue_source(documents[row["document"]]["name"]))
+    # The Agent and everything in it come into every world from packages/agent/ (agent_seed), so an export leaves them out.
+    homes = {row["id"]: (json.loads(row["body"]).get("home") or {}).get("capsule") for row in rows["capsule"]}
+
+    def agents(id, seen=()):
+        return id == AGENT_ROOT or (id in homes and id not in seen and agents(homes[id], (*seen, id)))
     files = {}
     for row in sorted(rows["capsule"], key=lambda row: row["id"]):
-        if own(row):
+        if own(row) and not agents(row["id"]):
             files[f"{row['id']}.json"] = dict(json.loads(row["body"]), revision=1)
     # A theme CAS ships comes with every world, and a refresh brings in a newer one; a seed can't put it (R_THEME_SHIPPED).
     shipped = {json.loads(path.read_text(encoding="utf-8"))["id"] for path in (ROOT / THEMES).glob("*.json")}
@@ -1236,10 +1273,16 @@ def load(args, data, server, state, key):
         except StoreError as error:
             raise Refused(f"seeding {args.db} with {seed} failed: {error.reason}") from None
         print(f"Seeded {args.db} with {seed} at revision 1.")
+    revision = 1 if seed else 0
+    try:
+        apply(server, key, AGENT + "seed", agent_seed(args.world, revision))
+    except StoreError as error:
+        raise Refused(f"seeding {args.db} with {AGENT} failed: {error.reason}") from None
+    print(f"Seeded {args.db} with {AGENT} at revision {revision + 1}.")
     # Marked loaded only now, so a store left without its seed is loaded again from empty on the next run.
     state["databases"][args.db] = {"loaded": True, "world": args.world}
     write_state(data, state)
-    return 1 if seed else 0
+    return revision + 1
 
 
 def wait_for_image(server, db, key, *, min_revision=0):
@@ -1295,7 +1338,7 @@ def run(args):
         try:
             deploy(data, server, key)
             _, package, seed = WORLDS[args.world]
-            image_revision = refresh_cas(server, key, package, seed) or 0
+            image_revision = refresh_cas(server, key, package, seed, args.world) or 0
         except (Refused, StoreError, URLError, OSError) as error:
             print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
     # A job whose run failed leaves the queue stopped; this runs it again (store.ts kick_jobs).

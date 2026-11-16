@@ -187,11 +187,17 @@ class FakeHost:
                 return Exception("load batch refused: R_TEST packages/cas/frame/app.json")
             database["loaded"] = database["loaded"] or bool(args["finish"])
             return None
+        if name == "apply_change_set":
+            # An accepted change set moves the world on a revision, and the image the store emits after it.
+            database["revision"] = database.get("revision", 0) + 1
         if name == "app_image":
             self.image_calls += 1
             if database["loaded"] and self.image_after is not None and self.image_calls >= self.image_after:
                 self.events.append("image")
-                return self.image_value
+                value = self.image_value
+                if isinstance(value, dict) and type(value.get("revision")) is int:
+                    value = dict(value, revision=max(value["revision"], database.get("revision", 0)))
+                return value
             return None
         if name not in ("kick_jobs", "owner_tables"):
             database["calls"].append(name)
@@ -379,6 +385,24 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(change["text"], {"en-GB": text})
         self.assertEqual((change["base_world_revision"], change["delete"], change["made_by"]), (0, [], {"kind": "agent", "id": "dev-store"}))
 
+    def test_every_world_takes_the_agent_package_in_as_a_seed_set_of_its_own_with_the_agent_in_its_app_root(self):
+        """REQ-0007: packages/agent comes into each world after its own contents, the Agent group in the contents host of
+        that world's app root and every other capsule where the package homes it, with the package's text."""
+        self.assertEqual(sorted(dev_store.APP_ROOTS), sorted(dev_store.WORLDS))
+        docs = [json.loads(p.read_text(encoding="utf-8")) for p in json_in(ROOT / dev_store.AGENT)]
+        capsules = [d for d in docs if d["schema"] == "capsuleer/capsule@1"]
+        self.assertEqual([d["id"] for d in capsules if "home" not in d], [dev_store.AGENT_ROOT])
+        (text,) = [d for d in docs if d["schema"] == "capsuleer/text@1"]
+        for world, app, base in (("cas", "cas.app", 0), ("blank", "blank.app", 1), ("demo", "blank.app", 1)):
+            change = dev_store.agent_seed(world, base)
+            homes = {c["id"]: {"capsule": app, "host": "contents"} for c in capsules if "home" not in c}
+            self.assertEqual(change["put"], [{"capsule": dict(c, **({"home": homes[c["id"]]} if c["id"] in homes else {})),
+                                              "replaces_revision": None} for c in capsules], world)
+            self.assertEqual((change["base_world_revision"], change["text"], change["made_by"]),
+                             (base, {"en-GB": text["entries"]}, {"kind": "agent", "id": "dev-store"}), world)
+        # The package's own files are left as they are: only the set gives the Agent its home.
+        self.assertNotIn("home", json.loads((ROOT / dev_store.AGENT / "agent.claude.json").read_text(encoding="utf-8")))
+
     def test_a_world_exports_what_was_built_in_it_as_a_seed_that_puts_it_back(self):
         """What an agent built in a running world (its capsules, text and themes, not what the world loads) is written as
         a seed folder, and seeding a new world from that folder puts the same capsules, text and themes in again. Text
@@ -403,13 +427,22 @@ class DevStoreTests(unittest.TestCase):
             "capsule": [
                 {"id": "base.thing", "document": 1, "body": json.dumps(capsule("base.thing", 1))},
                 {"id": "blank.first", "document": 3, "body": json.dumps(capsule("blank.first", 4, text={"title_key": "blank.first.title"}))},
-                {"id": "blank.app", "document": 4, "body": json.dumps(capsule("blank.app", 2))}],
+                {"id": "blank.app", "document": 4, "body": json.dumps(capsule("blank.app", 2))},
+                # REQ-0007: the Agent and what is in it come into every world from packages/agent, so they stay out, a
+                # skill the agent changed and a tool it added included.
+                {"id": "agent.claude", "document": 9, "body": json.dumps(capsule("agent.claude", 1, home={"capsule": "blank.app", "host": "contents"}))},
+                {"id": "agent.claude.skills", "document": 9, "body": json.dumps(capsule("agent.claude.skills", 1, home={"capsule": "agent.claude", "host": "members"}))},
+                {"id": "agent.claude.skills.build", "document": 4, "body": json.dumps(capsule("agent.claude.skills.build", 2,
+                 text={"title_key": "agent.claude.skills.build.title"}, home={"capsule": "agent.claude.skills", "host": "members"}))},
+                {"id": "agent.mine", "document": 4, "body": json.dumps(capsule("agent.mine", 1, home={"capsule": "agent.claude.skills", "host": "members"}))}],
             "text_entry": [
                 {"locale": "en-GB", "key": "cas.word", "value": "Word", "document": 1},
                 {"locale": "en-GB", "key": "blank.first.title", "value": "Good morning", "document": 3},
                 {"locale": "en-GB", "key": "theme.fern", "value": "Fern", "document": 7},
-                {"locale": "en-GB", "key": "blank.gone.title", "value": "A deleted capsule's title", "document": 4}],
+                {"locale": "en-GB", "key": "blank.gone.title", "value": "A deleted capsule's title", "document": 4},
+                {"locale": "en-GB", "key": "agent.claude.skills.build.title", "value": "Building", "document": 4}],
             "world": [{"revision": 4}], "setting_value": []}
+        rows["document"].append({"ordinal": 9, "name": "packages/agent/seed@2.put[0].capsule", "template": "{}", "active": True})
         files = dev_store.world_package(rows, ["capsuleer-schemas/catalogue/core.json", "capsuleer-schemas/themes/light.json"])
         self.assertEqual(sorted(files), ["blank.app.json", "blank.first.json", "text.en-GB.json", "theme.fern.json"])
         self.assertEqual(files["blank.first.json"], capsule("blank.first", 1, text={"title_key": "blank.first.title"}))
@@ -552,8 +585,10 @@ class DevStoreTests(unittest.TestCase):
 
         self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
         self.assertEqual({server.rstrip("/") for server, _, _ in self.host.requests}, {SERVER})
-        # The job queue is started again with the admin key; no other store function is called.
-        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], ["kick_jobs"])
+        # REQ-0007: after the load the world takes packages/agent in as one change set of its own; then the job queue is
+        # started again with the admin key, and no other store function is called.
+        self.assertEqual(self.host.databases["capsuleer-dev"]["calls"], ["apply_change_set", "kick_jobs"])
+        self.assertIn(f"Seeded capsuleer-dev with {dev_store.AGENT} at revision 1.", out.splitlines())
 
     def test_deploy_runs_without_the_operators_convex_deployment(self):
         with mock.patch.dict(os.environ, {"CONVEX_DEPLOYMENT": "dev:someone-elses", "CONVEX_DEPLOY_KEY": "placeholder"}):
