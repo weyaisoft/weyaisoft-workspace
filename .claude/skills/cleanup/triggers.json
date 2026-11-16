@@ -5,7 +5,8 @@
   "commands": [
     "git worktree remove",
     "git worktree prune",
-    "git branch",
+    "git branch -d",
+    "git branch --delete",
     "housekeeping.py",
     "rm",
     "rmdir",

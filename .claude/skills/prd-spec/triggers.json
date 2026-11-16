@@ -1,6 +1,7 @@
 {
   "v": 1,
   "work": "planning or interpreting what to build",
+  "for": "lead",
   "files": ["PRD/", "*.prd.md", "brainstorm.yaml", "mockups/"],
   "commands": ["spec.py", "validate_planning.py"],
   "tools": [],

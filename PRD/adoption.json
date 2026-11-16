@@ -28,6 +28,11 @@
       "date": "2026-11-15",
       "version": "1.1.0",
       "summary": "Applied the Fleet hook upgrade: removed the Stop-time tracking review; the completion check now looks only at outcomes (open promises, test claims without a test run, unmentioned uncommitted changes). Preserved existing records and unrelated hook handlers. Set skillListingBudgetFraction 0.04 in .claude/settings.json. Brought AGENTS.md and CLAUDE.md to the current rules template, keeping the project name and Project facts."
+    },
+    {
+      "date": "2026-11-16",
+      "version": "1.1.0",
+      "summary": "Refreshed the Fleet runtime with fleet --adopt: completion check, hard-lines, hook launchers, the records command (scripts/records.py) and the planning, decisions, pitfalls and adoption schemas; added the worktree setup hook (.githooks/post-checkout, scripts/fleet_worktree_setup.py); updated the kit's tests, which fixes test_records, test_housekeeping and test_code_map on main (issues 835, 836). Kept the project's edited CLAUDE.md and workflow skill. Turned on GitHub's delete-merged-branches setting."
     }
   ]
 }
