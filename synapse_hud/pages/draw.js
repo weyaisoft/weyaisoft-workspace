@@ -438,6 +438,18 @@
     // larger room and scrolls, so it is never cut off and the dock never moves for it (seen with the theme picker
     // on a 760 px work area). A render has no frame and draws the menu whole.
     var roomBelow = c.height - edge - below, roomAbove = dk.top - c.top - gap - edge;
+    // A tall dock's own menu (its title bar's ...: the Services panel's) that fits neither below nor above opens
+    // under its title bar, over the dock, as Synapse_Overlay's panel menu does, rather than squeezed beside it.
+    var bar = anchor === ctx.container.firstChild && anchor.querySelector(".tbar");
+    var under = bar ? bar.getBoundingClientRect().bottom - c.top + gap : null;
+    if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove && under !== null
+        && c.height - edge - under > Math.max(roomBelow, roomAbove)) {
+      var roomUnder = c.height - edge - under;
+      if (h > roomUnder) { box.style.setProperty("max-height", Math.floor(roomUnder) + "px"); box.classList.add("scroll"); }
+      box.style.setProperty("left", Math.max(edge, Math.min(left, c.width - box.offsetWidth - edge)) + "px");
+      box.style.setProperty("top", under + "px");
+      return;
+    }
     if (mode !== "tip" && ctx.view.frame && c.height > 0 && h > roomBelow && h > roomAbove) {
       up = roomAbove > roomBelow;
       box.style.setProperty("max-height", Math.max(0, Math.floor(up ? roomAbove : roomBelow)) + "px");

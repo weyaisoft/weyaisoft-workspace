@@ -161,7 +161,7 @@
 .c-heading { display: flex; align-items: center; gap: var(--c-heading-gap); margin: 0;
   font: var(--t-heading-weight) var(--c-heading-text)/var(--c-heading-leading) var(--t-font-head); text-wrap: balance; }
 .c-heading .ic { color: var(--t-accent-fg); font-size: var(--c-heading-icon); }
-.c-text { margin: 0; font-size: var(--c-text); line-height: var(--c-leading); text-wrap: pretty; }
+.c-text { margin: 0; font-size: var(--c-text); line-height: var(--c-leading); text-wrap: pretty; overflow-wrap: anywhere; }
 .c-list { margin: 0; padding-left: var(--c-list-indent); font-size: var(--c-text); line-height: var(--c-leading); }
 .c-list li + li { margin-top: var(--c-list-gap); }
 .c-list li::marker { color: var(--t-muted); font-variant-numeric: tabular-nums; }
