@@ -69,7 +69,7 @@ import {
   type HttpRouter,
   type RegisteredAction,
 } from "convex/server";
-import { AuthError, createAuth, fromEnv, type Auth, type AuthConfig, type AuthSecrets, type EmailMessage, type EmailSender } from "@evo-auth/core";
+import { AuthError, createAuth, fromEnv, resealSecondFactors, type Auth, type AuthConfig, type AuthSecrets, type EmailMessage, type EmailSender } from "@evo-auth/core";
 import type { InvitationCreatedEvent } from "@evo-auth/core/storage";
 import { v, type Value } from "convex/values";
 import { convexClientAddress } from "./address.js";
@@ -307,6 +307,85 @@ export function createEmailJob(component: EvoAuthComponent, options: EmailJobOpt
               await ctx.runAction(senderAction, messageArgs(message, deadline));
             };
       await current.auth.sendEmailChallenge(challengeId, { storage, ...(sendEmail === undefined ? {} : { sendEmail }) });
+    },
+  });
+}
+
+// The reseal on Convex (REQ-0212, ARC-0145; review 20 section 4 as section 10 replaces it, Q3, Q6, and section 11 R6
+// and R9): while EVO_AUTH_SECOND_FACTOR_KEY is replaced, createSecondFactorReseal makes the app's internal action that
+// seals every second factor's values still under the previous key again under the current one. The app exports it
+// once, beside its email job, `export const secondFactorReseal = createSecondFactorReseal(components.evoauth, { config })`,
+// and the operator runs it with `npx convex run auth:secondFactorReseal`.
+//
+// A component cannot read the app's secrets, and no component function or scheduled function sees one
+// (docs/security-model.md). This action runs inside the deployment where the key lives and holds the keys as the HTTP
+// actions do: it reads the EVO_AUTH_* secrets, and core's resealSecondFactors opens and seals in the action's memory.
+// The component query readSecondFactorPage returns sealed text, and the component mutation resealSecondFactor receives
+// sealed text and writes it by compare-and-set; neither opens nor seals anything (Q3).
+//
+// One run works through pages until the last one or until it nears its time budget, and returns the counts with
+// `next`; the operator runs it again with { after: next } until next is null (R6). It refuses without
+// EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS, naming it, as the server's command does: the refusal is core's. Its answer
+// holds counts, user ids and a cursor only.
+
+const RESEAL_CALLER = "createSecondFactorReseal";
+
+/**
+ * The rows one page read takes (review 20 section 11 R9). Measured on 16 November 2026 on the convex-test harness,
+ * in-process, not the local backend: 10,000 rows, each with a confirmed secret and ten backup codes under the previous
+ * key, gave pages of 1,180,071 bytes as JSON for 1,000 rows (1,179 a row). A page of 1,000 scans 1,001 documents. Both
+ * stay under a tenth of a query's limits on https://docs.convex.dev/production/state/limits, read the same day: 16 MiB
+ * data read and 32,000 documents scanned.
+ */
+export const SECOND_FACTOR_RESEAL_PAGE_SIZE = 1_000;
+
+/**
+ * How long a run starts new pages for (R9). The same page lists an action's limit as 30 minutes in the Convex runtime
+ * and 10 in the Node runtime; an app may export the action from a "use node" file, so the budget is 10 minutes less a
+ * margin of 2. The same measurement took 59.3 s for all 10,000 rows (5.9 ms a row, open, seal and mutation), so a page
+ * took about 6 s there; a deployment's own timings differ, and the operator runs it again with next whatever they are.
+ */
+export const SECOND_FACTOR_RESEAL_BUDGET_MS = 8 * 60 * 1000;
+
+/** createSecondFactorReseal's second argument: the validated config, the same object registerRoutes is given. */
+export type SecondFactorResealOptions = Pick<EvoAuthOptions, "config">;
+
+/** A run's answer: counts, the user ids under neither key, and the cursor to run again from, null once finished. */
+export interface SecondFactorResealResult {
+  resealed: number;
+  stillPrevious: number;
+  neither: string[];
+  next: string | null;
+}
+
+/**
+ * The app's reseal action: `export const secondFactorReseal = createSecondFactorReseal(components.evoauth, { config })`.
+ * An internal action taking { after }, the previous run's next (left out for the first run). Throws at the call when
+ * an argument is not what it must be.
+ */
+export function createSecondFactorReseal(
+  component: EvoAuthComponent,
+  options: SecondFactorResealOptions,
+): RegisteredAction<"internal", { after?: string | null }, Promise<SecondFactorResealResult>> {
+  requireComponent(component, RESEAL_CALLER, "first");
+  const { config } = readOptions(options, RESEAL_CALLER);
+  const settings = storageSettings(config);
+  return internalActionGeneric({
+    args: { after: v.optional(v.union(v.string(), v.null())) },
+    handler: async (ctx, { after }): Promise<SecondFactorResealResult> => {
+      const started = Date.now();
+      const secrets = fromEnv(deploymentEnv(), "auth");
+      const storage = createStorageAdapter(component, bindComponent(ctx, settings, {}, RESEAL_CALLER));
+      const result = await resealSecondFactors(
+        config,
+        secrets,
+        {
+          readPage: (cursor) => storage.readSecondFactorPage(cursor, SECOND_FACTOR_RESEAL_PAGE_SIZE),
+          reseal: (userId, kind, expected, next) => storage.resealSecondFactor(userId, kind, expected, next),
+        },
+        { after: after ?? null, stop: () => Date.now() - started >= SECOND_FACTOR_RESEAL_BUDGET_MS },
+      );
+      return { resealed: result.resealed, stillPrevious: result.stillPrevious, neither: [...result.neither], next: result.next };
     },
   });
 }
