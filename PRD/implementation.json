@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 7,
+  "revision": 16,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -232,11 +232,11 @@
     },
     {
       "id": "IMP-0006",
-      "revision": 1,
+      "revision": 2,
       "kind": "task",
       "title": "Core 29: the agent tool's operations as change effects",
       "description": "Add the change effect handler to core.schema.json and a core 29 catalogue release: one write effect on change for each change operation of the agent tool (create, rename, move, delete, set_setting, undo, set_text, add_theme, add_script, add_trigger, add_step, set_value, change_logic, remove_logic, add_variable, change_variable, bind, add_rule, wire, add_output), with its arguments as inputs, and list_types, tree, positions and screenshot as read effects raising types.listed, tree.read, positions.read and screenshot.taken; create raises capsule.created. The app shows a change effect as not runnable here. Prove with a tool script for each operation passing capc. First of four units for REQ-0007; the agent tool runs the scripts in the next.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0121",
         "BRN-0151",
@@ -246,8 +246,8 @@
         {
           "id": "REQ-0007",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Its first unit: what the catalogue needs so a tool script compiles."
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
         },
         {
           "id": "ARC-0004",
@@ -260,6 +260,10 @@
         {
           "revision": 1,
           "summary": "16 Nov, from the harness proof run; the second of four harness units follows it."
+        },
+        {
+          "revision": 2,
+          "summary": "Core 29 merged in PR 848"
         }
       ],
       "evidence": [
@@ -344,8 +348,8 @@
         {
           "id": "REQ-0007",
           "relation": "verifies",
-          "reviewed_revision": 1,
-          "review_note": "Proves the goal."
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
         }
       ],
       "history": [
@@ -378,11 +382,11 @@
     },
     {
       "id": "IMP-0007",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "The agent package: the agent's skill and tools as capsules in every world",
       "description": "Add packages/agent: the Agent group capsule for the agent called claude, hidden on every page, holding a Skills group with the builder skill (a text capsule whose body is a text entry, written from the README's Agent tool section and scripts/agent-tool) and a Tools group with one script per agent tool operation (the 24 of capsuleer-schemas/examples/valid/agent-tools.json, each with an intent and a description saying what it does and what each input means). scripts/dev_store.py puts it into the CAS, blank and demo worlds as a seed set of its own after each world's contents, the Agent in the contents host of the world's app root, once per store (a store made before it takes it in at its next start), never refreshed so the agent's own changes stay; an export leaves the Agent out. A store test loads it into each world. Second of four units for REQ-0007; the agent tool runs these scripts and reads its tool list from them in the next.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0121",
         "BRN-0151",
@@ -392,8 +396,8 @@
         {
           "id": "REQ-0007",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Its second unit: the agent's skill and tools as capsules in the worlds."
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
         },
         {
           "id": "ARC-0004",
@@ -406,17 +410,31 @@
         {
           "revision": 1,
           "summary": "Brief for the agent package unit, 16 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "The agent package is merged (PRs 856 and 873) and its test passes"
+        },
+        {
+          "revision": 3,
+          "summary": "Merged in PR 856; second skill added in PR 873"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-package.test.ts",
+          "check": "npm test -- --bail 1 convex/agent-package.test.ts (in app/, on main b347cbf5)",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0008",
-      "revision": 1,
+      "revision": 3,
       "kind": "task",
       "title": "The agent tool run and described from the agent's capsules",
       "description": "scripts/agent-tool offers and runs the tools of the world's own Agent: the MCP tool list (names, descriptions, input schemas) comes from the scripts of agent.claude's Tools group (each script's title, intent, description and interface in ports with their value types) and the server's instructions from its Skills group's text. A tool call reads the world's compiled image once, opens a runtime session over it (the runtime's wasm module loaded in Node through app/src/runtime.ts) and runs the tool script from its call trigger with the call's arguments; each change effect the run hands over is carried out by the change handler with the existing operation code of tools.ts, logic.ts and sight.ts, and result effects are answered with their catalogued result event so the run goes on to its return. Only scripts in the Tools group run, one call at a time (issues 849, 850). A tool script with no operation behind it, and an operation with no tool script, are left out with their reason. The server sends notifications/tools/list_changed when the world's tools change. Third of four units for REQ-0007.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0121",
         "BRN-0151",
@@ -426,8 +444,8 @@
         {
           "id": "REQ-0007",
           "relation": "implements",
-          "reviewed_revision": 1,
-          "review_note": "Its third unit: the agent tool runs its tool scripts and reads its tool list and instructions from its capsules."
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
         },
         {
           "id": "ARC-0004",
@@ -440,9 +458,23 @@
         {
           "revision": 1,
           "summary": "Brief for the agent tool from capsules unit, 16 Nov."
+        },
+        {
+          "revision": 2,
+          "summary": "The agent tool built from capsules is merged (PRs 858, 867 and 873) and its test passes"
+        },
+        {
+          "revision": 3,
+          "summary": "Merged in PR 858; tree returns own text in PR 867"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "npm test -- --bail 1 convex/agent-tool.test.ts (in app/, on main b347cbf5)",
+          "result": "pass"
+        }
+      ]
     }
   ]
 }

@@ -1,127 +1,127 @@
 {
- "schema_version": 1,
- "id": "DOC-0003",
- "revision": 3,
- "document": "architecture",
- "status": "draft",
- "title": "Architecture",
- "items": [
-  {
-   "id": "ARC-0001",
-   "revision": 1,
-   "kind": "method",
-   "title": "Versioned YAML graph and schema checks",
-   "description": "Use the documented YAML stages, file map and tracking schemas with deterministic validation and agent review.",
-   "status": "draft",
-   "origin_ids": [
-    "BRN-0001"
-   ],
-   "links": [
+  "schema_version": 1,
+  "id": "DOC-0003",
+  "revision": 4,
+  "document": "architecture",
+  "status": "draft",
+  "title": "Architecture",
+  "items": [
     {
-     "id": "REQ-0001",
-     "relation": "implements",
-     "reviewed_revision": 1,
-     "review_note": "Initial method contract; inspect before adopting."
-    }
-   ],
-   "history": [
-    {
-     "revision": 1,
-     "summary": "Planning method starter; no product approval or delivery claim."
-    }
-   ],
-   "evidence": []
-  },
-  {
-   "id": "ARC-0002",
-   "revision": 1,
-   "kind": "component",
-   "title": "Blank world start",
-   "description": "A start option for scripts/cas.py and scripts/dev_store.py that opens a separate store whose world holds the core catalogue, settings, text and themes but not examples/valid or packages/cas/frame, plus one small package with an app root and the first capsule.",
-   "status": "accepted",
-   "origin_ids": [
-    "BRN-0118",
-    "BRN-0145",
-    "BRN-0146"
-   ],
-   "links": [
-    {
-     "id": "REQ-0003",
-     "relation": "implements",
-     "reviewed_revision": 1,
-     "review_note": "Makes the blank world."
-    }
-   ],
-   "history": [
-    {
-     "revision": 1,
-     "summary": "14 Nov."
-    }
-   ],
-   "evidence": []
-  },
-  {
-   "id": "ARC-0003",
-   "revision": 1,
-   "kind": "component",
-   "title": "Agent tool",
-   "description": "A local MCP server in TypeScript that agents in T3 use. It reads the store's access key locally without printing it, builds complete capsules (type, owner and origin as the agent, text with intent and description, revision) and sends them as checked change sets through apply_change_set; undo through undo_change_set; screenshots and the box map through app/shots.mjs; the tree from the store's image.",
-   "status": "accepted",
-   "origin_ids": [
-    "BRN-0118",
-    "BRN-0122",
-    "BRN-0145",
-    "BRN-0147"
-   ],
-   "links": [
-    {
-     "id": "REQ-0004",
-     "relation": "implements",
-     "reviewed_revision": 1,
-     "review_note": "Change operations."
+      "id": "ARC-0001",
+      "revision": 1,
+      "kind": "method",
+      "title": "Versioned YAML graph and schema checks",
+      "description": "Use the documented YAML stages, file map and tracking schemas with deterministic validation and agent review.",
+      "status": "draft",
+      "origin_ids": [
+        "BRN-0001"
+      ],
+      "links": [
+        {
+          "id": "REQ-0001",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Initial method contract; inspect before adopting."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Planning method starter; no product approval or delivery claim."
+        }
+      ],
+      "evidence": []
     },
     {
-     "id": "REQ-0005",
-     "relation": "implements",
-     "reviewed_revision": 1,
-     "review_note": "Sight operations."
-    }
-   ],
-   "history": [
+      "id": "ARC-0002",
+      "revision": 1,
+      "kind": "component",
+      "title": "Blank world start",
+      "description": "A start option for scripts/cas.py and scripts/dev_store.py that opens a separate store whose world holds the core catalogue, settings, text and themes but not examples/valid or packages/cas/frame, plus one small package with an app root and the first capsule.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0145",
+        "BRN-0146"
+      ],
+      "links": [
+        {
+          "id": "REQ-0003",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Makes the blank world."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
     {
-     "revision": 1,
-     "summary": "14 Nov."
-    }
-   ],
-   "evidence": []
-  },
-  {
-   "id": "ARC-0004",
-   "revision": 1,
-   "kind": "component",
-   "title": "Agent harness tools and skills as capsules",
-   "description": "The agent is a group capsule holding a Skills group of text capsules and a Tools group of scripts, one per agent tool operation: each script's interface in ports are the tool's inputs, a call trigger starts it, one effect step on the engine's change handler (core 29) does the operation and a wait on its result event feeds the return. The change handler reads or changes the world's own declarations through the store's apply_change_set and undo_change_set, never a person's layer; the agent tool (ARC-0003) runs it and builds the tool list and instructions from these capsules; the app runs no change effect.",
-   "status": "accepted",
-   "origin_ids": [
-    "BRN-0121",
-    "BRN-0151",
-    "BRN-0152"
-   ],
-   "links": [
+      "id": "ARC-0003",
+      "revision": 1,
+      "kind": "component",
+      "title": "Agent tool",
+      "description": "A local MCP server in TypeScript that agents in T3 use. It reads the store's access key locally without printing it, builds complete capsules (type, owner and origin as the agent, text with intent and description, revision) and sends them as checked change sets through apply_change_set; undo through undo_change_set; screenshots and the box map through app/shots.mjs; the tree from the store's image.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0118",
+        "BRN-0122",
+        "BRN-0145",
+        "BRN-0147"
+      ],
+      "links": [
+        {
+          "id": "REQ-0004",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Change operations."
+        },
+        {
+          "id": "REQ-0005",
+          "relation": "implements",
+          "reviewed_revision": 1,
+          "review_note": "Sight operations."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "14 Nov."
+        }
+      ],
+      "evidence": []
+    },
     {
-     "id": "REQ-0007",
-     "relation": "implements",
-     "reviewed_revision": 1,
-     "review_note": "How the tools and skills are capsules the agent reads and changes."
+      "id": "ARC-0004",
+      "revision": 1,
+      "kind": "component",
+      "title": "Agent harness tools and skills as capsules",
+      "description": "The agent is a group capsule holding a Skills group of text capsules and a Tools group of scripts, one per agent tool operation: each script's interface in ports are the tool's inputs, a call trigger starts it, one effect step on the engine's change handler (core 29) does the operation and a wait on its result event feeds the return. The change handler reads or changes the world's own declarations through the store's apply_change_set and undo_change_set, never a person's layer; the agent tool (ARC-0003) runs it and builds the tool list and instructions from these capsules; the app runs no change effect.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0121",
+        "BRN-0151",
+        "BRN-0152"
+      ],
+      "links": [
+        {
+          "id": "REQ-0007",
+          "relation": "implements",
+          "reviewed_revision": 3,
+          "review_note": "REQ-0007's wording is unchanged; it gained live evidence and is verified."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "16 Nov, from BRN-0152 revision 2 and the harness proof run."
+        }
+      ],
+      "evidence": []
     }
-   ],
-   "history": [
-    {
-     "revision": 1,
-     "summary": "16 Nov, from BRN-0152 revision 2 and the harness proof run."
-    }
-   ],
-   "evidence": []
-  }
- ]
+  ]
 }
