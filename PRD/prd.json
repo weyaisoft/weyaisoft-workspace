@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0002",
-  "revision": 103,
+  "revision": 111,
   "document": "product_requirements",
   "status": "accepted",
   "title": "Product Requirements",
@@ -3537,10 +3537,10 @@
     },
     {
       "id": "REQ-0048",
-      "revision": 5,
+      "revision": 6,
       "kind": "constraint",
       "title": "Approved dependencies and tooling",
-      "description": "Package names: @evo-auth/core, @evo-auth/convex, @evo-auth/react. Peer dependencies: react (react package); convex (convex package, and an optional peer of the react package for its Convex bridge); the core package as a peer of both. Development dependencies: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, @types/react, @types/react-dom, jsdom, @playwright/test, and oxlint for lint, with a rule that core imports nothing from convex or react. No formatter, testing-library or bundler. The build is tsc -b to ESM. The fake GitHub uses node:http and no dependency. Example app only: TanStack Start, TanStack Router, Vite and the React plugin Vite needs. The example app pins exact versions of TanStack Start, TanStack Router, Vite and the React plugin, because names and behaviour changed between recent Start releases (docs/spikes/start-and-cookies.md). Nitro, which the spike used only for a Node production build, is not on this list and the example needs no production build. Other versions are checked at install; Playwright's browser download is approved. @types/node is also a development dependency (review 2 point 6d), because strict TypeScript needs it for node:http. A dependency outside this list needs approval under the spec's rule (REQ-0004). Check: the example app's package.json gives those four as exact versions with no range.",
+      "description": "Package names: @evo-auth/core, @evo-auth/convex, @evo-auth/react. Peer dependencies: react (react package); convex (convex package, and an optional peer of the react package for its Convex bridge); the core package as a peer of both. Development dependencies: typescript, vitest, convex-test, @edge-runtime/vm, convex, react, react-dom, @types/react, @types/react-dom, jsdom, @playwright/test, and oxlint for lint, with a rule that core imports nothing from convex or react. No formatter, testing-library or bundler. The build is tsc -b to ESM. The fake GitHub uses node:http and no dependency. Example app only: TanStack Start, TanStack Router, Vite and the React plugin Vite needs. The example app pins exact versions of TanStack Start, TanStack Router, Vite and the React plugin, because names and behaviour changed between recent Start releases (docs/spikes/start-and-cookies.md). Nitro, which the spike used only for a Node production build, is not on this list and the example needs no production build. Other versions are checked at install; Playwright's browser download is approved. @types/node is also a development dependency (review 2 point 6d), because strict TypeScript needs it for node:http. A dependency outside this list needs approval under the spec's rule (REQ-0004). Check: the example app's package.json gives those four as exact versions with no range. Review 21's rulings Q15 (records pass 42): vitepress, pinned exactly at 1.6.4, is approved as the one development dependency of the private workspace package site/, which builds the docs site; site/ is in check:deps' list, which refuses a runtime dependency there (REQ-0234; built in step 1, merged at 64a5ce20).",
       "status": "accepted",
       "origin_ids": [
         "BRN-0002",
@@ -3616,6 +3616,10 @@
         {
           "revision": 5,
           "summary": "Accepted by the lead (IMP-0004) on the spec author's rulings in reviews 1 to 8; status draft to accepted, contract unchanged."
+        },
+        {
+          "revision": 6,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
         }
       ],
       "evidence": []
@@ -21204,6 +21208,610 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0234",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The docs site: the guides in docs/ built as a static site with VitePress 1.6.4 in site/, search, GitHub's anchor rule, one version, check:links in the gate, and the look shown to the owner",
+      "description": "Review 21 A3 as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) correct it (Q9, Q15; BRN-0111; the author's confidence 75%). Generator: VitePress 1.6.4, pinned exactly, in a private workspace package site/ with srcDir \"../docs\", because it turns the guides' relative .md links into site links natively, so docs/ stays the one source and reads the same on GitHub; its local search builds a client-side index, so no hosted search service is needed; it fails the build on a dead page link; and its output is plain static files. Rejected: Starlight 0.42 (relative links need a plugin; pre-1.0), Fumadocs (a Next.js app to host), a home-made generator. Anchors: markdown.anchor.slugify is set to GitHub's rule, so links such as server.md#8-upgrading keep working. Sidebar: Start (Quickstart, Supported versions); Guides by stack (TanStack Start, Convex, server, Next.js); Features (providers, email and password, passkeys, second factor, organisations, hub); Operating (rotating secrets, upgrading, troubleshooting, security model); Reference (configuration, errors, command line, server API); Changelog. The changelog page is generated by copying CHANGELOG.md into the site with its links rewritten to site paths, never by an include (Q9). docs/spikes/ is excluded from the build (srcExclude) and the search; docs/second-factor.md keeps its sentence about the spike without the link; the two README links (docs/convex.md and docs/hub.md) point at the site's own pages (Q9). One version: the site documents the latest release and its footer names that version; a build from main between releases carries the banner \"Unreleased: documents main\". Kept true by check:docs and check:snippets (unchanged), VitePress's dead-link failure, and check:links, which checks every #anchor against the target page's headings with the same slug rule and is a step of the gate. Dependencies: REQ-0048 approves vitepress, and site/ is in check:deps' list (Q15). Looked at in a VM only: pnpm --filter site build, then vitepress preview inside the VM, with headless screenshots in light and dark of a guide page, the search open, a reference table and a code block; nothing opens on the owner's PC. The look is new: the product's approved look covers its components, not a documentation site's layout (sidebar, search, page chrome); the site uses the product's own tokens (colours, type, radius from @evo-auth/react's stylesheet) on VitePress's default layout, and step 1's screenshots go to the owner as the mockup for the look (the rulings' build-step table). The content steps do not wait on his answer; only the owner's upload of the site (REQ-0239, step 8 of his list) does. Built: step 1 is merged into main at 64a5ce20 (IMP-0128). Check: pnpm check:links passes on the guides and its fixtures pass and fail as written; pnpm check:deps accepts site/ and refuses a runtime dependency in it; the site builds in a VM; the screenshots are shown to the owner (TST-0249, TST-0250).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21 A3 and its rulings."
+        },
+        {
+          "id": "REQ-0048",
+          "relation": "derives_from",
+          "reviewed_revision": 6,
+          "review_note": "The approved dependencies, which gain vitepress for site/ only."
+        },
+        {
+          "id": "REQ-0086",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The supported-versions page the sidebar lists."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0235",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Versioned releases: one shared version, what counts as breaking, check:api and the wire snapshots, the CHANGELOG rule, the release dry run with its full-suite gate and VM leg, --verify-published, and the retired --tag-and-upload",
+      "description": "Review 21 A1 (\"The exports map is a promise\", \"Where the build came from\"), A2 and the state-change walk as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) correct them (Q7, Q10, Q11, Q12, Q18, Q19; BRN-0111; the author's confidence 75%). Versioning (0.x): every package moves in lockstep to one shared version, the rule release.mjs already applies (sharedVersion(), release.mjs:89-98); before 1.0 anything breaking bumps the minor and everything else is a patch. What counts as breaking, each found by a check: a Convex component table change check:schema fails on; a SQLite schema version a running earlier release cannot read (any bump: breaking for rollback, not upgrade); a removed or re-kinded export (check:api); a cookie whose name, prefix, Path or SameSite changed; a route removed or moved; an error code removed or with a changed status; a setting removed or its default changed; a localization key removed or renamed; an access-token claim removed. A default string's wording is not breaking and goes under \"Changed\". check:api (Q10) extends tests/acceptance/exports/check-exports.mjs (Node built-ins, the built .d.ts files, its fixtures): it adds each export's kind and full declaration text against a release snapshot (scripts/fixtures/api/released.json in A1); every changed declaration must be named in the CHANGELOG.md entry, under ### Breaking changes with Upgrade: steps, or under ### Changed marked \"not breaking\"; docs/upgrading.md says what the check cannot see (behaviour behind an unchanged declaration). Wire and surface snapshots beside it (Q18): cookies, routes, error codes, setting names and defaults (from the generated reference), localization and admin string keys (joined to the localization keys), CSS custom properties and class names (styles.css, by pattern), email template keys (EMAIL_MESSAGE_TYPES), ENV_VARIABLES with required flags, webhook event names, and the claims list including o (kept apart from CLAIM_NAMES, the signer's order); storage contract operations are covered by the declaration text of ./storage and ./testing; CLI flags are checked only if the CLI parses them from a table, otherwise upgrading.md names them as unchecked. Cookies and routes may need a small source table in core (A2's confidence note). The changelog: one hand-written CHANGELOG.md in Keep a Changelog form; the release rule gains every break check:api finds, listed with Upgrade: steps as check:schema's are now. The release script's dry run, in order (A2 as Q7 replaces steps 4 and 7): (1) the cookie-probe gate; (2) a clean build and check:packed; (3) check:schema and check:api against the previous release's snapshots, with the CHANGELOG rule; (4) a refusal unless docs/tested-versions.json holds a recorded full-suite run on a commit T whose diff to the release commit touches only the release records (tested-versions.json, supported-versions.md, CHANGELOG.md and the snapshots), the script writing the supported-versions table's rows from the run it accepted, and run-gate.mjs recording a run only from a clean tree; (5) version agreement across packages and no workspace: left in any packed manifest; (6) pack, notes and SHA-256; (7) [Unreleased] moved to [x.y.z] - date, with CHANGELOG.md and the snapshots written into the release commit, and the notes naming the build commit (what was packed) and the tagged commit separately. The VM leg runs the reproducible-build comparison (identical SHA-256 is the goal; otherwise identical unpacked contents, and the notes say which held), the registry install with sign-in, the docs build and the timed quickstart; its record goes beside the notes. --verify-published <version> is a read-only fetch of the published tarballs compared against the notes; it reads https://registry.npmjs.org explicitly, never the npm config's registry, and is proven against the VM registry. --tag-and-upload is retired: publishing is the owner's staged commands (REQ-0239) and the tag is local, evo-auth/v<v>, recorded in the notes (Q5). The package list is read from the workspace rather than written out four times. docs/upgrading.md gains the list of what counts as breaking and the rule that every release's entry says whether rolling back is possible (a SQLite version bump means restoring the .bak copy; a Convex optional field means changing rows first). docs/tested-versions.json holds 20 recorded runs and the supported-versions table is empty only because no rows were ever written; step 4 now writes them (Q11, A5). The state-change walk: a SQLite file migrated after a .bak copy, with a migration test from each earlier released version's file and a fixture file per released version; Convex tables checked by check:schema against the previous snapshot; cookies, settings and the Q18 surfaces by their snapshots; mixed versions kept by the peer ranges on core's minor; before letting a version out, the dry-run steps, the VM leg and that the version is not already in a released snapshot. Check: each check's fixtures pass and fail as written; the dry run refuses each listed gap and passes on a clean tree; --verify-published matches the VM registry's tarballs and refuses a changed one (TST-0251, TST-0252).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21 A1, A2, the state-change walk and the rulings."
+        },
+        {
+          "id": "REQ-0085",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The CHANGELOG rule this extends."
+        },
+        {
+          "id": "REQ-0086",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The supported-versions table step 4 fills."
+        },
+        {
+          "id": "REQ-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "The release script and tarballs this changes."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0236",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "Package readiness: each tarball with its README, LICENSE and core's TRADEMARKS, the manifest fields, check:packed's new rules, homepage only once the docs address is set, and the VM registry with no uplink",
+      "description": "Review 21 A1 as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) correct it (Q2, Q12, Q13, Q14, Q19; BRN-0111; the author's confidence 70%). Names: @evo-auth/core, @evo-auth/convex, @evo-auth/react, @evo-auth/server and @evo-auth/nextjs; whether the scope is free is the owner's act (REQ-0239), and if it is not, renaming is one mechanical slice before any publish. Each tarball carries dist, package.json, a README.md (new, one per package: what the package is, the install line, a minimal mount snippet checked by check:snippets, and absolute links to the docs site and the changelog page, taken from the docs address the release settings hold; the release refuses to pack a README with a link it cannot resolve), and LICENSE (the build copies the root file into each package folder, and the copy is git-ignored); core's tarball already carries dist/TRADEMARKS.md (copy-assets.mjs). Manifests: description and sideEffects already exist in all four; A1 adds keywords and publishConfig: { access: \"public\" }; homepage is written by the release script only when a docs address is configured, and repository is left out while the repository is private. check:packed gains: each tarball holds README and LICENSE, and TRADEMARKS.md for core; README links are absolute URLs or none; package.json has no repository while the configured flag says the repository is private. Peer ranges stay as today, kept by check-dependencies. Provenance: npm's attestations need a build on a supported CI provider and are made only for a public package from a public repository; this repository is private and has no CI, so the reproduced build and the noted SHA-256 values stand in (Q19). The install proof moves outside the repository: in the VM, a local registry (Verdaccio, a task download in the VM only) receives the packed tarballs, configured with '@evo-auth/*': { access: $all, publish: $anonymous } and no proxy, above the default '@*/*' rule, and the VM record includes Verdaccio's log showing no uplink request for the scope (Q2); a fresh project made by the framework's own create command installs @evo-auth/*@<version> by name from it and follows the quickstart to a sign-in in a browser. That replaces --install-proof's in-repository scratch project as the release gate; the old flag stays for a quick local look. Check: check:packed's new rules with fixtures; check:snippets on the READMEs; the registry install in the VM with Verdaccio's log (TST-0253, TST-0256).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21 A1 and the rulings."
+        },
+        {
+          "id": "REQ-0063",
+          "relation": "derives_from",
+          "reviewed_revision": 4,
+          "review_note": "The release tarballs."
+        },
+        {
+          "id": "REQ-0006",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "The packages."
+        },
+        {
+          "id": "REQ-0073",
+          "relation": "derives_from",
+          "reviewed_revision": 3,
+          "review_note": "The packed-manifest rule check:packed extends."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0237",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "init --stack, devConsoleSender and the guides' npx lines: the stack's new files, keys and .env.local, a sender that refuses outside a local auth side, the registry install line, and no bare npx evo-auth",
+      "description": "Review 21 A4 (\"What init has to do\") as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) correct it (Q1, Q4, Q8 and A; BRN-0111; the author's confidence 65%). init --stack tanstack-server|tanstack-convex|nextjs-server: writes only files that do not exist and refuses any that do; makes the signing keys; writes every secret to .env.local; has each process load it with process.loadEnvFile in the files init generates; never edits an existing file, package.json included, and prints each edit to make with its file name; if a first check shows loadEnvFile does not reach the TanStack dev server, it adds a new script and never rewrites an existing one; refuses without git, or when the env file is not git-ignored. The skeleton config turns on emailAuth.password and email.sender: devConsoleSender(), with no provider. For the server stack it writes evo-auth.config.ts, .env.local, evo-auth.server.mjs (loads .env.local, listens on 127.0.0.1), src/routes/auth/$.ts, src/lib/evo-auth.server.ts, src/components/evo-auth-root.tsx (AuthProvider and the stylesheet), src/routes/sign-in.tsx and src/routes/sign-up.tsx, and the request-middleware file if the app has none, or else prints it as a paste; for Convex, convex/convex.config.ts, convex/auth.config.ts, convex/http.ts and convex/auth.ts, the same src/ files with ConvexProviderWithEvoAuth in the root component, and it sets the local deployment's variables through npx convex env set; for Next.js (once review 19 step 1 has merged) lib/auth.ts, proxy.ts, app/auth/[...path]/route.ts, the sign-in and sign-up pages and the custom server. devConsoleSender(), a new export of core: it writes each message's code or link to the auth side's log; validateConfig refuses it unless cookies.devMode is on; and at send time it applies the development mailbox's rule (Q4): the auth side must be local, a loopback listen host on the server or a loopback CONVEX_CLOUD_URL on Convex, and anywhere else it refuses and logs email.send_failed, because a cloud deployment made by npx convex dev runs with devMode on and codes would sit in its logs. The sender contract (config/definition.ts) names it as the one sender that may log a code. The install line becomes the registry form for the package manager init was run under, read from npm_config_user_agent; --from keeps the tarball and URL forms. npx @evo-auth/core init works before anything is installed, because core has exactly one bin. Q1: every guide uses pnpm exec evo-auth ... or npx @evo-auth/core ..., never a bare command name, because npx evo-auth run where the package is not installed looks up the unscoped name on npm and runs whoever owns it, with the developer's env file and Convex access; the six bare lines (docs/convex.md, docs/github-oauth-app.md, docs/rotating-secrets.md and docs/command-line.md, listed by line on main 05d57fb0) are fixed, and check:docs refuses npx evo-auth and npx evo-auth-server. Check: init --stack's files, refusals, keys and .env.local per stack; devConsoleSender refused without devMode and refusing at send time with a non-loopback auth side; the install line per package manager; check:docs refusing a bare npx line (TST-0254).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21 A4 and the rulings."
+        },
+        {
+          "id": "REQ-0060",
+          "relation": "derives_from",
+          "reviewed_revision": 7,
+          "review_note": "The evo-auth command line whose init this extends."
+        },
+        {
+          "id": "REQ-0074",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "init's printed install command, which becomes the registry form."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0238",
+      "revision": 1,
+      "kind": "requirement",
+      "title": "The quickstart: one page per stack signing up with email and password, its steps, and three timed runs per stack by an agent given only the page",
+      "description": "Review 21 A4 as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) replace its path and measure (Q8, Q16 and A; BRN-0111; the author's confidence 65%). One page per stack: docs/quickstart/tanstack-server.md, docs/quickstart/tanstack-convex.md, and docs/quickstart/nextjs-server.md once review 19 step 1 has merged. The path signs up with email and password, not GitHub, because a provider needs an OAuth app that no five-minute path can include. Prerequisites stated on every page: Node (26.3 or newer for the server stack), pnpm, and git. TanStack Start on the server, nine steps: (1) pnpm create @tanstack/start@<pinned> my-app with its no-questions flags, then cd my-app, then git init if the create command did not; (2) pnpm add @evo-auth/core@<v> @evo-auth/react@<v> @evo-auth/server@<v>; (3) pnpm exec evo-auth init --stack tanstack-server (REQ-0237); (4 to 6) three pastes into src/routes/__root.tsx: one import, the loader, the wrap; (7) pnpm exec evo-auth-server start; (8) pnpm dev; (9) sign up at /sign-up, the code showing in step 7's terminal. TanStack Start on Convex, local and with no account, ten steps: (1) create the app as above; (2) pnpm add convex@<pinned> @evo-auth/core@<v> @evo-auth/react@<v> @evo-auth/convex@<v>; (3) npx convex dev --once, choosing to develop locally without an account if asked, the page showing that prompt; (4) pnpm exec evo-auth init --stack tanstack-convex; (5 to 7) three pastes into __root.tsx; (8) npx convex dev; (9) pnpm dev; (10) sign up, the code showing in step 8's terminal. Next.js: the same shape, with init writing its files and the page counting its layout pastes. The pages' install lines work only once the owner has published (REQ-0239). The measure: a sub-agent given only the page's text (no repository, no other docs) follows it in a clean VM with Node, pnpm and git installed, using the VM registry; three runs per stack; each run uses a pseudo-terminal, logs every prompt it met (a prompt the page names is not a guess; a guess is any command not on the page), and records the commands' wall time from the first command to a screenshot of the signed-in page, the number of steps and every guess. The target is all of: a median command time of 3 minutes or less, downloads included; the step counts above (9 and 10); each paste a single block; no guesses. Agent thinking time is not counted. Check: the pages pass check:snippets and check:docs; the timed runs' records meet the target (TST-0255).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21 A4 and the rulings."
+        },
+        {
+          "id": "REQ-0237",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "init --stack and devConsoleSender, which the pages use."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0239",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "The owner's acts for a release, in order, each his alone: the name lookup, the npm account and organisation, the unscoped names, the docs host and address, staging and approving, two-factor publishing, the upload and the tag push",
+      "description": "Review 21 Part B as the rulings on the design attack (Q1 to Q19, A to C; that section wins over Parts A and B) replace it (\"The owner's list, in order\", B2, B3, Q3, Q5, Q6, Q14, Q17; BRN-0111). These are the owner's acts, never agent tasks: the agent prepares each and checks it afterwards, and only the owner performs it. Publishing needs his go-ahead each time (AGENTS.md). In order, with what each sends outside: (1) he looks at npmjs.com/org/evo-auth, npmjs.com/~evo-auth, npmjs.com/package/evo-auth and npmjs.com/package/evo-auth-server in a browser (the names, to npm); a 404 from npm view proves nothing, so creating the organisation is the deciding test (Q17); (2) he creates the npm account with two-factor for sign-in and writes, then the organisation evo-auth (his email and the name, to npm); if the organisation cannot be created he stops, the agent runs the rename slice, and he starts again at 1; (3) optional, his call: he holds the unscoped evo-auth and evo-auth-server names with a placeholder package each; (4) he chooses the docs host and address and sets them up (a sign-up, and a purchase for a domain); the agent then writes the docs address into the release settings and reruns the dry run, so the READMEs and homepage carry real links (Q14); (5) he stages every package from temp/release/<v>/, in the order the script prints (core first), with npm stage publish ./<tarball>.tgz and npm stage download <stage-id>; the agent compares each download with the notes' SHA-256, or by unpacked contents if a package had to be staged from its unpacked package/ folder because npm stage publish refused the tarball path, and the notes say which; he approves core first, then the rest, with npm stage approve <stage-id>; if a step fails before any approval he rejects every staged version and stages again after the fix, every package moving to the next patch version if npm refuses the same version; after core's approval, if another package cannot be approved, he rejects the rest, publishes the next patch version of every package, and deprecates core's lone version pointing at the next (Q3); (6) the agent runs --verify-published, which reads https://registry.npmjs.org; (7) he runs npm access set mfa=publish on one package, checked on its Settings, Publishing access page, which must read \"Require two-factor authentication and disallow tokens\", then on the rest (Q6); (8) he uploads the site, right after publishing so it never shows install lines that answer 404, and the agent runs check:links against the live address (Q14); (9) the tag evo-auth/v<v> is made locally on the tagged commit and recorded in the notes; pushing it to the private monorepo is only through a new workspace_sync.py tag command, with his yes (Q5: origin is the shared monorepo, and a plain push would upload this checkout's history under a tag name every project there shares). No token is made and nothing publishes automatically. Check: the agent's prepared folder, its comparisons and --verify-published's result are recorded beside the notes for each act he performs; no task performs any act on this list.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21 Part B and the rulings."
+        },
+        {
+          "id": "REQ-0235",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The release that the acts publish."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "REQ-0240",
+      "revision": 1,
+      "kind": "constraint",
+      "title": "The order of review 21's build: the docs site (built), release gates at security review, package readiness, init --stack at security review, the quickstart pages and timed runs, then the first release dry run; and what stays out",
+      "description": "Review 21's build steps as the rulings' table replaces them, and \"What stays out\" (BRN-0111; overall confidence 70%). (1) The docs site, at normal review, in a build lane beside the other work, its only edits to docs/ being three one-line link fixes; the full suite at merge because the lockfile changed; its screenshots go to the owner as the mockup for the look: IMP-0128, built and merged at 64a5ce20. (2) Release gates, at security review because it decides what goes out, once Next.js step 1 (IMP-0123) has merged, since both change check-packed-manifest.mjs, check-dependencies.mjs and release.mjs: IMP-0129. (3a) Package readiness, at normal review, after step 2 (both change check-packed-manifest.mjs): IMP-0130. (3b) init --stack, devConsoleSender and Q1's guide fixes, at security review, once review 20 (IMP-0122) has merged, since both change cli/templates.ts, docs/rotating-secrets.md and docs/command-line.md: IMP-0131. (4) The quickstart pages and the timed runs, at normal review, after steps 1 and 3b; the Next.js page also waits for review 19 step 1: IMP-0132. (5) The first release dry run, at normal review, last: IMP-0133, which hands the owner's list (REQ-0239) to him. Each step's checks are scoped: each new check's fixtures, check:snippets on the new READMEs and pages, and the VM legs named; no step publishes, tags or uploads. What stays out: npm provenance and trusted publishing (they need CI on a public repository); a token or automated publishing; versioned docs (one version until 1.0); a hosted search service; per-package versions and Changesets; a create-evo-auth package (init --stack covers the same ground); a GitHub OAuth app in the quickstart; hosting and domain choices, which are the owner's. Logged as their own items, outside this gap: error messages linking to the docs site, a create-evo-auth template, and framework guides beyond the three stacks. Check: the six tasks and their tests exist, each with what it builds, its paths, what it depends on, its role, its review size and a done-when line (IMP-0128 to IMP-0133, TST-0249 to TST-0256).",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0015",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0026",
+        "BRN-0029",
+        "BRN-0034",
+        "BRN-0039",
+        "BRN-0040",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0044",
+        "BRN-0045",
+        "BRN-0046",
+        "BRN-0047",
+        "BRN-0048",
+        "BRN-0049",
+        "BRN-0050",
+        "BRN-0051",
+        "BRN-0052",
+        "BRN-0053",
+        "BRN-0054",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0111",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Review 21's build steps and rulings."
+        },
+        {
+          "id": "REQ-0234",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Step 1."
+        },
+        {
+          "id": "REQ-0235",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Steps 2 and 5."
+        },
+        {
+          "id": "REQ-0236",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Step 3a."
+        },
+        {
+          "id": "REQ-0237",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Step 3b."
+        },
+        {
+          "id": "REQ-0238",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "Step 4."
+        },
+        {
+          "id": "REQ-0239",
+          "relation": "derives_from",
+          "reviewed_revision": 1,
+          "review_note": "The owner's list step 5 hands over."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
         }
       ],
       "evidence": []

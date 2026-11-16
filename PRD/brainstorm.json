@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 55,
+  "revision": 56,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -6107,6 +6107,75 @@
         {
           "revision": 1,
           "summary": "Records pass 42 writes review 22 (React Router support) into the planning records."
+        }
+      ],
+      "evidence": []
+    },
+    {
+      "id": "BRN-0111",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 21: the author's design of published packages, versioned releases, a public docs site and a quickstart (gap 7), with the rulings on its design attack (records pass 42)",
+      "description": "Source: .design/evo-auth-spec-review-21.md (main 5e3d3849), the spec author's design of 16 November 2026 for gap 7 of stage 2 of .design/competitor-gap-list.md: published packages on npm, versioned releases, a public docs site and a five-minute quickstart. Why: all 23 competitors have them, while Evo Auth ships tarballs only (DEC-0007) and keeps its guides in the repository (the owner's direction of 14 November 2026, BRN-0103). The lead asked for it in two parts, because publishing is the owner's decision each time: Part A is everything an agent can build and prove without publishing anything or creating an account, with a local registry in a VM standing in for npm and the docs site built and viewed only in a VM; Part B is the owner's acts. Two layers, and the later wins: Parts A and B and the build steps are the design; the rulings on the design attack (Q1 to Q19, and the lead's questions A to C) replace the build steps, the owner's list, A1's fields, A2's steps 4 and 7, A3's changelog page and A4's path and measure. The design attack: a reviewer read the design on paper against main 39c9484e and the tools' own pages, as an attacker through a release, as the owner doing Part B once, as a developer following the quickstart cold, and as the builder, and raised 19 findings: three that can hurt users or cannot be undone (Q1 the guides' bare npx evo-auth lines run whoever owns the unscoped name; Q2 the VM registry's default uplink would send the project's names to npm; Q3 five publishes in a row with no way back), six that break a step a person follows, five wrong facts and five gaps; the author ruled every one as proposed, some with additions. Gaps the author found on main: no package README or LICENSE in the tarballs; no check on exported names or the wire surface; the install proof inside the repository can hide a missing peer; init's skeleton needs a GitHub OAuth app; the supported-versions table has no rows; CHANGELOG.md's [Unreleased] holds upgrade notes for states nobody outside has run. What is built: step 1, the docs site, merged into main at 64a5ce20 (VitePress 1.6.4 in site/, check:links in the gate, the dependency check knowing the site; nothing published or hosted). Rulings, each in the items that own it: the docs site (REQ-0234, ARC-0162); release gates, versioning and the state-change walk (REQ-0235, ARC-0163); package readiness (REQ-0236, ARC-0164); init --stack, devConsoleSender and the guides' npx lines (REQ-0237, ARC-0165); the quickstart pages and their timed runs (REQ-0238, ARC-0166); the owner's acts (REQ-0239); the build order and what stays out (REQ-0240, IMP-0128 to IMP-0133). Confidence: overall 70% after the rulings; what holds it down: process.loadEnvFile in TanStack's dev server, npm stage publish with a tarball path, VitePress 1.6.4 with a srcDir outside its own package (built since, in step 1), Verdaccio and pnpm pack's reproducibility on Node 26, and the create commands' no-questions flags. Not checked by the reviewer, and left for the builds: whether the scope or the unscoped names are taken (the owner's act), VitePress on Node 26, Verdaccio on Node 26, pnpm pack's byte-reproducibility, whether TanStack Start loads .env.local in development, whether npm_config_user_agent is set under pnpm exec, and whether the TanStack CLI's .gitignore covers .env.local.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0010",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0013",
+        "BRN-0014",
+        "BRN-0016",
+        "BRN-0017",
+        "BRN-0020",
+        "BRN-0022",
+        "BRN-0029",
+        "BRN-0039",
+        "BRN-0041",
+        "BRN-0042",
+        "BRN-0043",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0111"
+      ],
+      "links": [
+        {
+          "id": "BRN-0103",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "The owner's direction that Evo Auth competes with the established products, which gap 7 serves."
+        },
+        {
+          "id": "BRN-0029",
+          "relation": "derives_from",
+          "reviewed_revision": 5,
+          "review_note": "The dependency and distribution decision (tarballs only) this replaces with publishing on the owner's go-ahead."
+        }
+      ],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Records pass 42 writes review 21 (published packages, versioned releases, the docs site and the quickstart) into the planning records."
         }
       ],
       "evidence": []
