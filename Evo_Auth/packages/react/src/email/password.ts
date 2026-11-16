@@ -87,6 +87,20 @@ export async function signInWithPassword(basePath: string, email: string, passwo
   return { ok: false, error: "failed" };
 }
 
+/**
+ * POST /username/sign-in with { username, password } (ARC-0136): the same answers as the address's sign-in, refused for an
+ * unknown name, a wrong password and a turned-off one alike. On success the server has set the session cookies.
+ */
+export async function signInWithUsername(basePath: string, username: string, password: string): Promise<PasswordSignInResult> {
+  const answer = await post(`${basePath}/username/sign-in`, { username, password });
+  if (answer !== null && answer.status === 200 && isRecord(answer.body) && typeof answer.body.accessToken === "string") return { ok: true };
+  const pending = answer !== null && answer.status === 200 ? pendingOf(answer.body) : null;
+  if (pending !== null) return { ok: true, secondFactor: pending };
+  if (reasonOf(answer) === "invalid_credentials") return { ok: false, error: "refused" };
+  if (answer !== null && answer.status === 429) return { ok: false, error: "rate_limited" };
+  return { ok: false, error: "failed" };
+}
+
 /** POST /email/reset/request with { email }: the same answer for every address the server takes. */
 export async function requestPasswordReset(basePath: string, email: string): Promise<EmailRequestResult> {
   const answer = await post(`${basePath}/email/reset/request`, { email });

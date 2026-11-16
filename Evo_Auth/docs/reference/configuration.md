@@ -345,7 +345,7 @@ Every setting appears once, in the order the definition lists it.
 - Type: `integer`
 - Default: `10`
 - Limits: a whole number from 1 to 1000000
-- Description: Requests allowed per window in the `password_sign_in_account` bucket. Failed password sign-ins (`POST {basePath}/email/sign-in/password`) per address (kept only as a hash), whichever client tries; only failures count, so signing in never does. Only while `emailAuth.password` is true.
+- Description: Requests allowed per window in the `password_sign_in_account` bucket. Failed password sign-ins per identifier typed, whichever client tries: per address at `POST {basePath}/email/sign-in/password`, and per username at `POST {basePath}/username/sign-in` while `usernames.enabled` is true, each kept only as a hash, so a full bucket for a username never changes the answers for the account's address, or the reverse; the 100 failures in a row that turn a password off are counted on the password whichever way in. Only failures count, so signing in never does. Only while `emailAuth.password` is true.
 
 #### `rateLimits.password_sign_in_account.windowSeconds`
 
@@ -395,6 +395,20 @@ Every setting appears once, in the order the definition lists it.
 - Default: `900`
 - Limits: a whole number from 1 to 86400 (1 day)
 - Description: Length in seconds of the fixed window of the `second_factor_user` bucket; `rateLimits.second_factor_user.limit` says what the bucket counts.
+
+#### `rateLimits.username_change.limit`
+
+- Type: `integer`
+- Default: `10`
+- Limits: a whole number from 1 to 1000000
+- Description: Requests allowed per window in the `username_change` bucket. Username changes per user (`POST {basePath}/account/username`): every attempt counts, refused ones included, so a signed-in person can try at most 10 names a day. Only while `usernames.enabled` is true.
+
+#### `rateLimits.username_change.windowSeconds`
+
+- Type: `integer`
+- Default: `86400`
+- Limits: a whole number from 1 to 86400 (1 day)
+- Description: Length in seconds of the fixed window of the `username_change` bucket; `rateLimits.username_change.limit` says what the bucket counts.
 
 #### `rateLimits.second_factor_address.limit`
 
@@ -565,6 +579,22 @@ Every setting appears once, in the order the definition lists it.
 - Default: `true`
 - Limits: true or false
 - Description: Refuses a new password that appears in Have I Been Pwned's Pwned Passwords list. Only the first 5 hex characters of the password's SHA-1 leave the server, with padding asked for, and the service needs no account. When it cannot be reached the check is skipped and `password.breach_check_unavailable` is logged. Applies only while `emailAuth.password` is true.
+
+### `usernames`
+
+#### `usernames.enabled`
+
+- Type: `boolean`
+- Default: `false`
+- Limits: true or false; true needs emailAuth.password
+- Description: Sign-in by username: a person with an email account may choose a username on their account page and sign in with it and their password where they would type their address. A username is a second name for the email account's password, not a new secret: 3 to 30 letters, digits, dots, dashes or underscores, lower-cased, starting and ending with a letter or digit, never all digits and never holding `@`, so one sign-in field takes either an address or a username. Adds `POST {basePath}/username/sign-in` and `POST {basePath}/account/username`, and `GET {basePath}/me` carries the name. Usernames are public: anyone willing to make accounts can learn which names are taken, and anyone who sees a username can use up that person's password to its 100-failure ceiling, which a reset by email clears. Off: both routes answer the generic 404, and names already chosen stay stored and come back into force when it is turned on again. Needs `emailAuth.password`.
+
+#### `usernames.reserved`
+
+- Type: `string[]`
+- Default: \[\] (the built-in list only)
+- Limits: a list of at most 200 names, each passing the username rule
+- Description: Names no one may choose, added to the built-in list: admin, administrator, root, system, support, help, security, staff, moderator, owner, api, auth, login, signin, signup, logout, settings, account, www, mail, null and undefined. Names are compared lower-cased with dots, dashes and underscores removed, so `ad.min` is reserved too. The list applies to new choices only: a name someone already holds stays theirs.
 
 ### `secondFactor`
 

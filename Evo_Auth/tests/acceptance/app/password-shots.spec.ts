@@ -15,7 +15,7 @@ import { join } from "node:path";
 import type { BrowserContext, Page, Route } from "@playwright/test";
 
 import { clickWhenHydrated, expect, fakeUser, settle, signIn, test } from "./fixtures.js";
-import { askForEmail, emailOf, nameOf, otherCode, readMailbox, typeCode } from "./email-fixtures.js";
+import { USERNAME_REFUSED, askForEmail, emailOf, nameOf, otherCode, readMailbox, signInField, typeCode } from "./email-fixtures.js";
 import { choosePassword, passwordOf, signOut, signUp, toPasswordStep } from "./password-cases.js";
 
 const FOLDER = process.env["EVO_AUTH_PASSWORD_SHOTS"] ?? "";
@@ -225,7 +225,7 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
 
   // ---- REQ-0170: the first card and the password step ----
   await page.goto("/sign-in");
-  await clickWhenHydrated(page.getByLabel("Email address"));
+  await clickWhenHydrated(signInField(page));
   await shot(page, "0170-A6", true);
   await toPasswordStep(page, address);
   await shot(page, "0170-A1", true);
@@ -237,7 +237,7 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
   await checking("abort");
   await passwordField.fill(passwordOf("wrong", browserName));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("didn't work");
+  await expect(page.getByRole("alert")).toHaveText(USERNAME_REFUSED);
   await shot(page, "0170-A4", true);
   await answerOnce(page, "/email/sign-in/password", 429, { error: "rate_limited" });
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -246,7 +246,7 @@ test("the email-and-password screens, by mockup state", async ({ page, context, 
 
   // ---- REQ-0170: the configuration variants ----
   if (await openConfigured(page, "/sign-in", PASSWORD_ONLY)) {
-    await page.getByLabel("Email address").fill(address);
+    await signInField(page).fill(address);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByRole("heading", { name: "Enter your password" })).toBeVisible();
     await shot(page, "0170-A2");

@@ -48,6 +48,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -70,6 +71,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -92,6 +94,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -114,6 +117,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -172,6 +176,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -194,6 +199,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -216,6 +222,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -238,6 +245,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -293,6 +301,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -315,6 +324,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -337,6 +347,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -359,6 +370,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -418,6 +430,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -440,6 +453,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -462,6 +476,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -484,6 +499,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -531,6 +547,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -553,6 +570,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -575,6 +593,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -597,6 +616,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -616,6 +636,124 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
             sessionRefreshLimit: { limit: number; windowSeconds: number };
             signInAccountLimit: { limit: number; windowSeconds: number };
           };
+        },
+        any,
+        Name
+      >;
+      changeUsername: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          hooks: {
+            onSignIn?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                sessionId: string;
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+            onUserCreated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+            onUserDeleted?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+            onUserUpdated?: import("convex/server").FunctionHandle_future<
+              "mutation",
+              {
+                user: {
+                  _creationTime: number;
+                  _id: string;
+                  avatarUrl: string | null;
+                  bannedAt?: number;
+                  createdAt: number;
+                  deletedAt?: number;
+                  displayName: string;
+                  email?: string;
+                  lastActiveOrganizationId?: string;
+                  passkeyUserHandle?: string;
+                  privateMetadata: Record<string, any>;
+                  publicMetadata: Record<string, any>;
+                  revokedAllAt?: number;
+                  updatedAt: number;
+                  username?: string;
+                };
+              },
+              any
+            >;
+          };
+          maxAgeSeconds: number;
+          sessionId: string;
+          settings: {
+            authEventsRetentionSeconds: number;
+            refreshReuseGraceSeconds: number;
+            secondFactor: {
+              enabled: boolean;
+              passkeys: boolean;
+              required: boolean;
+            };
+            sessionLifetimeSeconds: number;
+            sessionRefreshLimit: { limit: number; windowSeconds: number };
+            signInAccountLimit: { limit: number; windowSeconds: number };
+          };
+          username: string | null;
         },
         any,
         Name
@@ -644,6 +782,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -666,6 +805,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -688,6 +828,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -710,6 +851,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -779,6 +921,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -801,6 +944,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -823,6 +967,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -845,6 +990,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -893,6 +1039,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -915,6 +1062,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -937,6 +1085,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -959,6 +1108,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1027,6 +1177,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1049,6 +1200,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1071,6 +1223,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1093,6 +1246,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1196,6 +1350,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1218,6 +1373,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1240,6 +1396,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1262,6 +1419,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1327,6 +1485,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1349,6 +1508,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1371,6 +1531,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1393,6 +1554,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1472,6 +1634,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1494,6 +1657,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1516,6 +1680,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1538,6 +1703,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1608,6 +1774,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1630,6 +1797,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1652,6 +1820,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1674,6 +1843,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1738,6 +1908,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1760,6 +1931,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1782,6 +1954,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1804,6 +1977,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1861,6 +2035,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1883,6 +2058,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1905,6 +2081,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1927,6 +2104,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -1981,6 +2159,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2003,6 +2182,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2025,6 +2205,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2047,6 +2228,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2094,6 +2276,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2116,6 +2299,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2138,6 +2322,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2160,6 +2345,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2207,6 +2393,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2229,6 +2416,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2251,6 +2439,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2273,6 +2462,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2330,6 +2520,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2352,6 +2543,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2374,6 +2566,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2396,6 +2589,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2442,6 +2636,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2464,6 +2659,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2486,6 +2682,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2508,6 +2705,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2562,6 +2760,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2584,6 +2783,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2606,6 +2806,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2628,6 +2829,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2691,6 +2893,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2713,6 +2916,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2735,6 +2939,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2757,6 +2962,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2811,6 +3017,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2833,6 +3040,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2855,6 +3063,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2877,6 +3086,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2937,6 +3147,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2959,6 +3170,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -2981,6 +3193,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3003,6 +3216,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3050,6 +3264,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3072,6 +3287,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3094,6 +3310,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3116,6 +3333,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3163,6 +3381,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3185,6 +3404,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3207,6 +3427,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3229,6 +3450,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3278,6 +3500,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3300,6 +3523,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3322,6 +3546,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3344,6 +3569,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3398,6 +3624,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3420,6 +3647,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3442,6 +3670,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3464,6 +3693,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3513,6 +3743,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3535,6 +3766,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3557,6 +3789,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3579,6 +3812,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3628,6 +3862,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3650,6 +3885,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3672,6 +3908,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3694,6 +3931,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3741,6 +3979,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3763,6 +4002,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3785,6 +4025,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3807,6 +4048,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3853,6 +4095,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3875,6 +4118,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3897,6 +4141,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3919,6 +4164,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -3993,6 +4239,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4015,6 +4262,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4037,6 +4285,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4059,6 +4308,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4106,6 +4356,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4128,6 +4379,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4150,6 +4402,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4172,6 +4425,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4220,6 +4474,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4242,6 +4497,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4264,6 +4520,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4286,6 +4543,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4336,6 +4594,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4358,6 +4617,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4380,6 +4640,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4402,6 +4663,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4452,6 +4714,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4474,6 +4737,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4496,6 +4760,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4518,6 +4783,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4573,6 +4839,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4595,6 +4862,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4617,6 +4885,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4639,6 +4908,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4697,6 +4967,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4719,6 +4990,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4741,6 +5013,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4763,6 +5036,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4811,6 +5085,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4833,6 +5108,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4855,6 +5131,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4877,6 +5154,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4923,6 +5201,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4945,6 +5224,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4967,6 +5247,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -4989,6 +5270,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5038,6 +5320,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5060,6 +5343,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5082,6 +5366,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5104,6 +5389,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5154,6 +5440,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5176,6 +5463,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5198,6 +5486,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5220,6 +5509,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5269,6 +5559,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5291,6 +5582,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5313,6 +5605,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5335,6 +5628,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5407,6 +5701,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5429,6 +5724,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5451,6 +5747,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5473,6 +5770,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5523,6 +5821,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5545,6 +5844,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5567,6 +5867,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5589,6 +5890,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5637,6 +5939,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5659,6 +5962,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5681,6 +5985,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5703,6 +6008,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5751,6 +6057,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5773,6 +6080,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5795,6 +6103,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5817,6 +6126,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5867,6 +6177,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5889,6 +6200,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5911,6 +6223,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5933,6 +6246,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -5988,6 +6302,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6010,6 +6325,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6032,6 +6348,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6054,6 +6371,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6101,6 +6419,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6123,6 +6442,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6145,6 +6465,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6167,6 +6488,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6214,6 +6536,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6236,6 +6559,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6258,6 +6582,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6280,6 +6605,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6327,6 +6653,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6349,6 +6676,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6371,6 +6699,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6393,6 +6722,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6441,6 +6771,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6463,6 +6794,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6485,6 +6817,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6507,6 +6840,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6556,6 +6890,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6578,6 +6913,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6600,6 +6936,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6622,6 +6959,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6670,6 +7008,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6692,6 +7031,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6714,6 +7054,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6736,6 +7077,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6796,6 +7138,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6818,6 +7161,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6840,6 +7184,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6862,6 +7207,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6909,6 +7255,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6931,6 +7278,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6953,6 +7301,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -6975,6 +7324,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7022,6 +7372,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7044,6 +7395,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7066,6 +7418,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7088,6 +7441,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7140,6 +7494,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7162,6 +7517,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7184,6 +7540,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7206,6 +7563,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7259,6 +7617,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7281,6 +7640,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7303,6 +7663,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7325,6 +7686,7 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
                   publicMetadata: Record<string, any>;
                   revokedAllAt?: number;
                   updatedAt: number;
+                  username?: string;
                 };
               },
               any
@@ -7582,6 +7944,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         "query",
         "internal",
         { userId: string },
+        any,
+        Name
+      >;
+      readUsernameSignIn: FunctionReference<
+        "query",
+        "internal",
+        { username: string },
         any,
         Name
       >;

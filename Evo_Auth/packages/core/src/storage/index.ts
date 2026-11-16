@@ -114,6 +114,8 @@ export {
   type ChangePasswordOutcome,
   type CompleteAddEmailOutcome,
   type SetDisplayNameOutcome,
+  type ReadUsernameSignInOutcome,
+  type ChangeUsernameOutcome,
   type SecondFactorView,
   type PendingSlot,
   type PendingSignIn,

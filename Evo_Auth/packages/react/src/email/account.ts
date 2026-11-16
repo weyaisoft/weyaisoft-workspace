@@ -103,3 +103,34 @@ export async function removeEmailAccount(getToken: GetToken, basePath: string, p
   if (answer !== null && answer.status === 200) return { ok: true };
   return { ok: false, error: needsReverify(answer) ? "reverification_required" : "failed" };
 }
+
+/** Why a username was not saved (ARC-0138): the server's reason, a change or removal needing a recent confirmation, or the bucket. */
+export type UsernameFailure =
+  | "reverification_required"
+  | "username_invalid"
+  | "username_reserved"
+  | "username_taken"
+  | "no_email_account"
+  | "rate_limited"
+  | "failed";
+
+/**
+ * POST /account/username with { username } or { username: null }: sets a first name, changes or removes a held one. A
+ * change or removal needs a recent confirmation of identity, which the server asks for with 403 reverification_required;
+ * the first name needs none. On success the answer is the name now held, or null.
+ */
+export async function changeUsername(getToken: GetToken, basePath: string, username: string | null): Promise<{ readonly ok: true; readonly username: string | null } | { readonly ok: false; readonly error: UsernameFailure }> {
+  let answer: Answer | null;
+  try {
+    answer = await authedRequest(getToken, `${basePath}/account/username`, "POST", JSON.stringify({ username }));
+  } catch {
+    answer = null;
+  }
+  if (answer !== null && answer.status === 200 && isRecord(answer.body) && (answer.body.username === null || typeof answer.body.username === "string")) {
+    return { ok: true, username: answer.body.username };
+  }
+  if (needsReverify(answer)) return { ok: false, error: "reverification_required" };
+  const reason = reasonOf(answer);
+  if (reason === "username_invalid" || reason === "username_reserved" || reason === "username_taken" || reason === "no_email_account") return { ok: false, error: reason };
+  return { ok: false, error: limited(answer) ? "rate_limited" : "failed" };
+}
