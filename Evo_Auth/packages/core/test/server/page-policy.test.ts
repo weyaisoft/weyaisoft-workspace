@@ -63,6 +63,86 @@ describe("pagePolicy", () => {
   });
 });
 
+// TST-0257, core's part (review 19 section 18 V3, V10): each connectSrc entry must be one exact http, https, ws or wss origin.
+describe("pagePolicy's check of connectSrc", () => {
+  // The message is fixed text that names the position: equal to it, it cannot carry the refused value.
+  const message = (position: string): string =>
+    position === "connectSrc"
+      ? "pagePolicy: connectSrc must be an array of origins"
+      : `pagePolicy: ${position} must be an exact http, https, ws or wss origin, such as https://example.com`;
+  const refused = (connectSrc: unknown, position: string): void => {
+    let thrown: unknown;
+    let policy: string | undefined;
+    try {
+      policy = pagePolicy(N, { connectSrc: connectSrc as readonly string[] });
+    } catch (error) {
+      thrown = error;
+    }
+    expect(policy).toBeUndefined();
+    expect(thrown).toBeInstanceOf(TypeError);
+    expect((thrown as TypeError).message).toBe(message(position));
+  };
+
+  it("refuses an entry that would add a directive: https://a.com; script-src 'unsafe-inline' (the case that must fail)", () => {
+    refused(["https://a.com; script-src 'unsafe-inline'"], "connectSrc[0]");
+    refused(["https://ok.example", "https://a.com; script-src 'unsafe-inline'"], "connectSrc[1]");
+  });
+
+  it("accepts exact origins, in order after 'self', with every other directive the policy made without them", () => {
+    const sources = ["https://a.convex.cloud", "wss://a.convex.cloud", "http://127.0.0.1:3210", "ws://localhost:24678", "http://[::1]:3210"];
+    const policy = pagePolicy(N, { connectSrc: sources });
+    const parts = policy.split("; ");
+    const without = PRODUCTION.split("; ");
+    expect(parts).toHaveLength(without.length);
+    for (const [index, part] of parts.entries()) {
+      if (part.startsWith("connect-src ")) expect(part).toBe(`connect-src 'self' ${sources.join(" ")}`);
+      else expect(part).toBe(without[index]);
+    }
+  });
+
+  it("accepts the TanStack examples' values: URL.origin output, the socket built from URL.host and Vite's live-reload socket", () => {
+    for (const url of ["https://happy-otter-123.convex.cloud", "http://127.0.0.1:3210"]) {
+      const convex = new URL(url);
+      const socket = `${convex.protocol === "https:" ? "wss:" : "ws:"}//${convex.host}`;
+      expect(pagePolicy(N, { connectSrc: [convex.origin, socket] })).toContain(`connect-src 'self' ${convex.origin} ${socket};`);
+    }
+    expect(pagePolicy(N, { connectSrc: ["ws://localhost:24678"] })).toContain("connect-src 'self' ws://localhost:24678;");
+  });
+
+  it("refuses *, scheme-only sources and wildcard hosts", () => {
+    for (const entry of ["*", "https:", "data:", "blob:", "https://*.convex.cloud", "wss://*.convex.cloud", "https://*"]) refused([entry], "connectSrc[0]");
+  });
+
+  it("refuses keywords, nonces and hashes", () => {
+    for (const entry of ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'none'", "'nonce-abc'", "'sha256-abc'", "https://'self'"]) {
+      refused([entry], "connectSrc[0]");
+    }
+  });
+
+  it("refuses anything that is not exactly its own origin: a path, upper case, a default port, a user, a query or a fragment", () => {
+    for (const entry of ["https://a.com/", "https://a.com/x", "https://A.com", "HTTPS://a.com", "https://a.com:443", "http://a.com:80", "wss://a.com:443", "https://user@a.com", "https://user:pw@a.com", "https://a.com?x", "https://a.com#x"]) {
+      refused([entry], "connectSrc[0]");
+    }
+  });
+
+  it("refuses other schemes, separators and white space anywhere", () => {
+    for (const entry of ["ftp://a.com", "file:///x", "javascript:x", "https://a.com,https://b.com", "https://a.com;", " https://a.com", "https://a.com ", "https://a .com", "https://a.com\n", "https://a.com\tb", ""]) {
+      refused([entry], "connectSrc[0]");
+    }
+  });
+
+  it("refuses a host with anything but letters, digits, dots and hyphens, or a bracketed IPv6 address", () => {
+    for (const entry of ["https://a_b.com", "https://a!b.com", "https://a$b.com", "https://a&b.com", "https://a'b.com", "https://a(b).com", "https://a+b.com", "https://a=b.com", "https://a~b.com"]) {
+      refused([entry], "connectSrc[0]");
+    }
+  });
+
+  it("refuses a non-string entry and a connectSrc that is not an array", () => {
+    for (const entry of [42, null, undefined, {}, ["https://a.com"], new URL("https://a.com")]) refused([entry], "connectSrc[0]");
+    for (const value of ["https://a.com", { 0: "https://a.com", length: 1 }, null, 42]) refused(value, "connectSrc");
+  });
+});
+
 describe("createNonce", () => {
   it("is 16 random bytes in standard base64, new each time", () => {
     const seen = new Set<string>();
