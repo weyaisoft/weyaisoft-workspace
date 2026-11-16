@@ -214,7 +214,10 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
 
 The agent's own skill and tools are capsules too (REQ-0007), in `packages/agent/`: the Agent group for the agent called
 claude, holding a Skills group with the builder skill (how to build in a world with these tools) and a Tools group with
-one script per operation above, each saying what it does and what each input means. Every world (CAS's, the blank world
+one script per operation above, each saying what it does and what each input means. The builder skill also tells the
+agent where its skills are and how to add one: a text entry holds at most 2,000 characters (the builder skill is kept to
+1,500, so edits have room), so more words go in another text capsule in the Skills group, which the tool joins into its
+instructions after the builder skill. Every world (CAS's, the blank world
 and the demo) takes it in as a seed set of its own after its other contents, with the Agent in its app root, hidden on
 every page; a store made before it existed takes it in at its next start. It is never refreshed, so what the agent
 changes in its own skill and tools is kept and can be undone from History (the Undo on that change's row), and `--export` leaves it out. To see it in

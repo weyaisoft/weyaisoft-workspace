@@ -106,6 +106,8 @@ for (const [world, { folders, own, app }] of Object.entries(WORLDS)) {
     const shipped = docs.find(d => d.schema === 'capsuleer/text@1').entries as Record<string, string>
     expect(Object.fromEntries(keys.map(key => [key, words[key]]))).toEqual(Object.fromEntries(keys.map(key => [key, shipped[key]])))
     expect(keys.every(key => shipped[key])).toBe(true)
+    // The store keeps a text entry to 2,000 characters; the builder skill stays at 1,500 so the agent's own edits have room.
+    expect(shipped['agent.claude.skills.build.body'].length).toBeLessThanOrEqual(1500)
     // The set is logged under the folder's name, which dev_store.refresh_cas reads to know the store has taken it in.
     expect(rows.document.some(d => d.name.startsWith(`${AGENT}/seed@`))).toBe(true)
     // Issue 862: the seed is the system's (dev_store.MAKER), not an agent's, so a person's Undo of it, which History offers
