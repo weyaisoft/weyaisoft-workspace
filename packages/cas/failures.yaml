@@ -824,4 +824,6 @@ failures:
     kind: schema_gap
     what_failed: 'A tool script for the agent harness (BRN-0152) could not take the agent tool''s operations as effect steps: core.schema.json''s effect handler list was closed (S_ENUM, a handler is notice, navigate, request, signals or files), the catalogue had no effect for any of them (rename came back R_UNKNOWN_NAME, since effect steps resolve only against effects, and the rename action writes the person''s own layer), and an effect returns no value.'
     concerns: {schema: capsuleer-schemas/schemas/core.schema.json}
-    status: open
+    status: closed
+    fix: 'PR 848: core.schema.json''s handler list takes change, and core 29 adds a change effect for each agent tool operation, with read effects and create raising catalogued result events a script waits on and returns'
+    examples: [capsuleer-schemas/examples/valid/agent-tools.json, capsuleer-schemas/examples/invalid/effect-handler-unknown.json, capsuleer-schemas/examples/invalid/agent-tool-input-unwired.json, capsuleer-schemas/examples/invalid/agent-tool-action-not-effect.json, capsuleer-schemas/examples/invalid/agent-tool-result-type.json]
