@@ -427,7 +427,8 @@
         opened = o.n;
         if (m.menus[o.node]) {
           again = local.menu === o.node && local.menuMotion !== "leave";
-          if (!again) { local.menu = o.node; local.tooltip = null; }
+          // An opening may come at an entry's warning (a running script's key: its Close warning, as the overlay's).
+          if (!again) { local.menu = o.node; local.tooltip = null; local.confirm = o.confirm || null; }
         }
       }
       // A press on another window (Notepad, the desktop) closes the open menu, as a click outside any menu does.
