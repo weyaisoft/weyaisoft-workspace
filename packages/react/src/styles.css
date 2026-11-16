@@ -5479,6 +5479,16 @@
   margin-block-start: var(--evo-space-1);
 }
 
+/* The passkey sign-up forms (the address, then the passkey's name) are spaced as the password form is. */
+:where(.evo-card > [data-evo-passkey-form]) {
+  display: grid;
+  gap: var(--evo-space-4);
+}
+
+:where(.evo-card > [data-evo-passkey-form] > .evo-button) {
+  margin-block-start: var(--evo-space-1);
+}
+
 /* A field's label with one compact control on its row: "Forgot password?" on the password's label row. */
 :where(.evo-root [data-evo-label-row]) {
   display: flex;
