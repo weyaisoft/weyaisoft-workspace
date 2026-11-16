@@ -1,0 +1,6 @@
+2026-11-16 07:26:54 watcher: the HUD stopped cleanly; not starting it again
+2026-11-16 07:28:02 watcher: the HUD stopped unexpectedly (exit code 4294967295); starting it again in 5 s (restart 1 of 5 within 300 s)
+2026-11-16 07:28:19 watcher: the HUD is running again, 18.1 s after it stopped
+2026-11-16 07:29:04 watcher: the HUD stopped unexpectedly (exit code 4294967295); starting it again in 0 s (restart 2 of 2 within 300 s)
+2026-11-16 07:29:13 watcher: the HUD is running again, 9.4 s after it stopped
+2026-11-16 07:29:18 watcher: the HUD stopped unexpectedly (exit code 4294967295) after 2 restarts within 300 s; giving up (restart_limit 2). Its last faults are in crash.log

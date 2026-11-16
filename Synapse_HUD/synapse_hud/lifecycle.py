@@ -1,4 +1,5 @@
-"""One running copy per Windows session (ARC-0002, IMP-0004): the named mutex, stop event and state file.
+"""One running copy per Windows session (ARC-0002, IMP-0004): the named mutex, stop event and state file, and the
+watcher's mutex (synapse_hud/supervisor.py, the process that starts the HUD again after an unexpected stop).
 
 The names for runtime/ are fixed; another runtime folder (the tests) gets names ending in a digest of its path, so
 such a copy never meets the real one. Shared by scripts/hud_service.py and synapse_hud/__main__.py.
@@ -15,8 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "runtime"
 MUTEX, STOP = "Local\\SynapseHUD.Service", "Local\\SynapseHUD.Stop"
+WATCH = "Local\\SynapseHUD.Watch"
 ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS = 5, 183
-SYNCHRONIZE, EVENT_MODIFY_STATE, INFINITE = 0x00100000, 0x0002, 0xFFFFFFFF
+SYNCHRONIZE, EVENT_MODIFY_STATE, INFINITE, WAIT_OBJECT_0 = 0x00100000, 0x0002, 0xFFFFFFFF, 0
 
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # Own instance: these argtypes change nothing else.
 for _name, _res, _args in [
@@ -39,6 +41,12 @@ def names(runtime=RUNTIME):
         return MUTEX, STOP
     tag = hashlib.sha256(str(runtime).lower().encode("utf-8")).hexdigest()[:12]
     return f"{MUTEX}.{tag}", f"{STOP}.{tag}"
+
+
+def watch_name(runtime=RUNTIME):
+    """The watcher's mutex name for a runtime folder (the same digest rule as names)."""
+    mutex = names(runtime)[0]
+    return WATCH + mutex[len(MUTEX):]
 
 
 def state_path(runtime=RUNTIME):
@@ -81,6 +89,14 @@ def running(runtime=RUNTIME):
     return bool(handle)
 
 
+def watched(runtime=RUNTIME):
+    """Whether a watcher holds runtime's watch mutex (it is running the HUD, or waiting to start it again)."""
+    handle = _open(k32.OpenMutexW, SYNCHRONIZE, watch_name(runtime))
+    if handle:
+        k32.CloseHandle(handle)
+    return bool(handle)
+
+
 def request_stop(runtime=RUNTIME):
     """Set runtime's stop event. False when no copy has made it (none is running)."""
     handle = _open(k32.OpenEventW, EVENT_MODIFY_STATE, names(runtime)[1])
@@ -114,8 +130,31 @@ class Claim:
             raise ctypes.WinError(ctypes.get_last_error())
         return cls(mutex, event)
 
-    def wait_for_stop(self):
-        k32.WaitForSingleObject(self.event, INFINITE)
+    @classmethod
+    def watch(cls, runtime=RUNTIME):
+        """The watcher's hold: its own mutex, and the stop event held open from before the HUD starts until the
+        watcher ends, so a stop asked while the HUD is down (waiting to start again) is still seen. None when a
+        watcher is already running."""
+        ctypes.set_last_error(0)
+        mutex = k32.CreateMutexW(None, False, watch_name(runtime))
+        if not mutex:
+            raise ctypes.WinError(ctypes.get_last_error())
+        if ctypes.get_last_error() == ERROR_ALREADY_EXISTS:
+            k32.CloseHandle(mutex)
+            return None
+        event = k32.CreateEventW(None, True, False, names(runtime)[1])  # The HUD's Claim opens this same event.
+        if not event:
+            k32.CloseHandle(mutex)
+            raise ctypes.WinError(ctypes.get_last_error())
+        return cls(mutex, event)
+
+    def wait_for_stop(self, timeout_s=None):
+        """Wait for the stop event (no timeout: until it is set). True when it is set."""
+        ms = INFINITE if timeout_s is None else max(0, int(timeout_s * 1000))
+        return k32.WaitForSingleObject(self.event, ms) == WAIT_OBJECT_0
+
+    def stop_asked(self):
+        return self.wait_for_stop(0)
 
     def release(self):
         for handle in (self.event, self.mutex):

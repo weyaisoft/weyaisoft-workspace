@@ -58,6 +58,27 @@ while EDIT is on:
   a redraw that arrives mid-drag is held and drawn once the button is let go
 ```
 
+### The place kept after dragging a dock that shows its toolbar
+
+```
+fit (edit mode, a dock with its toolbar; host.py:640-654):
+  row's own place = (nx, ny), the toolbar bar device px tall
+  down = ny - bar < work area top                        # host.py:646: no room for the toolbar above the row
+  tool = (ox, oy, rw, rh) with oy = 0 if down else bar   # host.py:647, 654: "the row's place in the window"
+  window: top = ny - oy, height = row + bar              # down: the window's top stays at the row's own top, the
+                                                         # toolbar is drawn there and the row under it (bar lower)
+drag let go dx, dy (host.py:926-932) -> moved_by(dx, dy) (host.py:936-942):
+  shape = window rect + (dx, dy)
+  kept() = [x + ox, y + oy, rw, rh]                      # host.py:944-955
+  framed(moved, seen = kept())                           # host.py:942: the place sent to the service and kept
+so with no room above (down): the place kept is the window's top + the drag = the row's own place + the drag; the
+  toolbar's push-down is never part of it
+  a sideways drag and back (dy 0, 0): the row's own place is unchanged, before and after a restart
+  a drag down from the top by d: the row is kept d below its own place; once the toolbar has room above it, the window
+    grows up for it and the row is drawn at the kept place (bar higher than where it was let go)
+with room above: oy = bar, kept() = the row as drawn = its own place + the drag
+```
+
 ### Agents
 
 ```

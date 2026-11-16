@@ -92,6 +92,7 @@ import traceback
 
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core.attention import panel_order
+from synapse_hud.core.behaviours import TERMINAL
 from synapse_hud.core.cameras.cameras import window_key
 from synapse_hud.core.lighting import lights as lights_mod
 from synapse_hud.core.monitor import Sampler
@@ -122,6 +123,37 @@ CLICKS = ("press", "choose", "control", "drag", "setting", "act")  # Page messag
 LEAVE_MAX_MS = 600  # A window's closing motion never holds it longer (Synapse_Overlay host.py LEAVE_MAX_MS).
 CHIME_FRESH_S = 5  # The bell's chime is handed to its page this long after it came, so a window drawn later never
 # plays an old one.
+
+
+class Dirty(threading.Event):
+    """The host's redraw flag. set() (every listener's) draws every dock again; set(docks) only those docks, for a
+    change nothing else reads (a program button's state, which only its own dock draws). One plain set() before the
+    loop takes it makes the next drawing whole again."""
+
+    def __init__(self):
+        super().__init__()
+        self._guard = threading.Lock()
+        self._only = set()  # The docks to draw again; None: every dock.
+
+    def set(self, docks=None):
+        with self._guard:
+            if docks is None:
+                self._only = None
+            elif self._only is not None:
+                self._only |= set(docks)
+            super().set()  # Inside the lock: a take() between storing the docks and raising the flag would drop them.
+
+    def clear(self):
+        with self._guard:
+            self._only = set()
+            super().clear()
+
+    def take(self):
+        """(whether it was set, the docks to draw again: None for every dock) since the last take; cleared."""
+        with self._guard:
+            was, only, self._only = self.is_set(), self._only, set()
+            super().clear()
+        return was, only
 
 
 def _real(event, rect, now, at, scale):
@@ -529,7 +561,7 @@ class Host:
         self.ask_shown = None  # The ask id on the surface.
         self.by_title = {}  # Window titles are unique: "Synapse HUD <dock id>".
         self.lock = threading.RLock()
-        self.dirty = threading.Event()
+        self.dirty = Dirty()
         self.stopping = threading.Event()
         self.raises = []
         self.opens, self.open_count = {}, 0  # dock id -> {node, n}: a menu a behaviour opened beside node, to show
@@ -539,6 +571,8 @@ class Host:
         self.monitors_seen = None  # win32.monitors() at the last look at the display (watch_display).
         self.program_states = {}  # button id -> its program's state, open or idle (scan_programs)
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
+        self.program_said = 0  # Counts the states a run said (program_run), so a look begun before one never undoes it.
+        behaviours.events.listeners.append(self.program_run)
         self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
         self.foreground = None  # foreground.ForegroundWatch while the host runs.
         # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
@@ -617,15 +651,14 @@ class Host:
         self.dirty.set()
         while not self.stopping.is_set():
             self.dirty.wait(TICK_S)
-            changed = self.dirty.is_set()
-            self.dirty.clear()
+            changed, only = self.dirty.take()
             if self.stopping.is_set():
                 return
             try:
                 if self.watch_display() or self.watch_attention():
-                    changed = True
+                    changed, only = True, None
                 if changed:
-                    self.sync()
+                    self.sync(only)
                 self.sync_ask(changed)
                 self.watch_clicks()
             except Exception:  # noqa: BLE001 - logged; the next change tries again.
@@ -675,20 +708,48 @@ class Host:
             top = self.tree.path(n["id"])[0]
             if top["parent_id"] is None and top["kind"] == "dock":
                 buttons.append(n["id"])
+        with self.lock:
+            said = self.program_said
         try:
             states = self.behaviours.states(buttons)
         except Exception:  # noqa: BLE001 - logged; the next look tries again.
             self.log(f"program states: {traceback.format_exc(limit=4)}")
             states = self.program_states
+        self.program_states_now(states, said)
+        waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
+        default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
+        return min([w for w in waits if isinstance(w, (int, float))] or [default])
+
+    def program_states_now(self, states=None, said=None, change=None):
+        """The program buttons' states are now states (a whole look), or as they were with change ({button: state}, a
+        run's report) for buttons already known: the docks are drawn again when one changed, and a program that started
+        or ended switches its layout (layout_for). said: program_said when a look at the processes began; a run said a
+        state since, so that older look is dropped and the look the run asked for (programs_now) decides."""
         with self.lock:
+            if said is not None and said != self.program_said:
+                return
             before = self.program_states
+            if change is not None:
+                change = {b: s for b, s in change.items() if b in before}
+                self.program_said += bool(change)
+                states = {**before, **change}
             changed, self.program_states = states != before, states
         if changed:
             moved = [b for b, st in states.items() if st != before.get(b)]
             if before:  # Not the first look, at start.
                 self.note_cause(self.clock(), "the program scan found " + ", ".join(f"{b} {states[b]}" for b in moved),
                                 done=True)
-            self.dirty.set()
+            # Only the docks holding a button whose state changed are drawn again (a dock draws only its own buttons'
+            # states), as Synapse_Overlay changes only that key (docks.py:932): the others are not rebuilt first.
+            docks = set()
+            for button in {*states, *before}:
+                if states.get(button) != before.get(button):
+                    try:
+                        docks.add(self.tree.path(button)[0]["id"])
+                    except (NotFound, StoreError):
+                        docks = None  # Gone meanwhile: everything is drawn again.
+                        break
+            self.dirty.set(docks)
             for button, state in states.items():  # A program started or ended: its layout, as layout_for says.
                 was = before.get(button)
                 if was is not None and (was == "open") != (state == "open"):
@@ -696,9 +757,19 @@ class Host:
                         self.layout_switch.program(button, state == "open")
                     except Exception:  # noqa: BLE001 - logged; the scan goes on.
                         self.log(f"layout for {button}: {traceback.format_exc(limit=3)}")
-        waits = [(self.settings(b).get("program") or {}).get("scan_s") for b in states]
-        default = self.store.kinds.by_name["behaviour"]["fields"]["default_settings"]["program"]["scan_s"]
-        return min([w for w in waits if isinstance(w, (int, float))] or [default])
+
+    def program_run(self, owner, event):
+        """A run's report (Behaviours' events, on the thread that reported it): a program a button started began
+        (running, with its pid) or ended (with its exit code: program.start's watch reports it as the process it waits
+        on exits). That button shows it now, as Synapse_Overlay marks its key the moment the program starts and the
+        moment proc.wait() returns (docks.py:900, 906-910), not at the next program.scan_s look; a look at the processes
+        follows at once (another copy with a window shows it open again, as the overlay's next scan does)."""
+        state = event.get("state")
+        started, ended = state == "running" and "pid" in event, state in TERMINAL and "exit_code" in event
+        if event.get("type") != "run" or not (started or ended):
+            return  # Only a button whose capability says a state is in program_states, so only its runs change one.
+        self.program_states_now(change={event.get("element"): "open" if started else "idle"})
+        self.programs_now.set()
 
     def on_front(self, pid, exe):
         """A program's window came to the front (the foreground watch's thread): the program button whose program it
@@ -1265,8 +1336,9 @@ class Host:
     def displays():
         return [{"name": m["name"], "primary": m["primary"]} for m in win32.monitors()]
 
-    def sync(self):
-        """Windows for the docks wanted now; each drawn from its records and the view."""
+    def sync(self, only=None):
+        """Windows for the docks wanted now; each drawn from its records and the view (only: just these docks drawn
+        again, the rest as they are: Dirty.set(docks))."""
         with self.lock:
             closing = None if self.cause_open else self.cause  # This sync draws what it did; later ones are not its.
         self.sync_opened()
@@ -1302,7 +1374,8 @@ class Host:
                         if n["parent_id"] == dock_id:  # (Synapse_Overlay toggle_panel: selection and notice cleared).
                             self.attn_ui[n["id"]] = {"selected": None, "notice": None}
                             now = self.current_view()  # Its list as it opens, not the item chosen before it shut.
-                self.present(window, self.model_for(window, now))
+                if only is None or not was or dock_id in only:
+                    self.present(window, self.model_for(window, now))
             elif window.visible and window.hwnd:
                 if self._opened_dock(dock_id) and window.leaving is None:
                     ms = self.leave_ms()
@@ -1907,9 +1980,12 @@ class Host:
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
         own = row = list(getattr(window, "seen", None) or d0)  # Its own place: kept without its edit-mode title bar.
-        if own != d0:  # Its row as drawn (Synapse_Overlay kept()): under the bar, on the side it keeps; with no room for
-            right = (getattr(window, "frame", None) or {}).get("side") == "right"  # the bar above, the row sat lower.
-            row = [d0[0] + d0[2] - own[2] if right else d0[0], d0[1] + d0[3] - own[3], own[2], own[3]]
+        if own != d0:  # Its row as Synapse_Overlay's kept() gives it (host.py:640-654, 944-955): on the side it keeps,
+            right = (getattr(window, "frame", None) or {}).get("side") == "right"  # under the bar above it; with no room
+            # for the bar above (place.with_bar left the window's top at the row's own), at its own place, never the
+            # bar's push-down (audit item 9: a sideways drag and back left the dock 48 px lower).
+            row = [d0[0] + d0[2] - own[2] if right else d0[0], own[1] if d0[1] == own[1] else d0[1] + d0[3] - own[3],
+                   own[2], own[3]]
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
         work = place.work(settings.get("placement") or {}, monitors)
