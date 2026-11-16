@@ -233,15 +233,20 @@ function readMetadata(value: unknown): Metadata {
   return value as Metadata;
 }
 
-/** The user of a user.created or user.updated event, field by field: the members AuthApiUser names, and only those. */
+/**
+ * The user of a user.created or user.updated event, field by field: the members AuthApiUser names, and only those. A
+ * delivery signed before usernames were added has no username member: it reads as null and is never refused (review 18
+ * section 12 point 12), so a delivery queued before an upgrade still verifies after it.
+ */
 function readUser(value: unknown): AuthApiUser {
   if (!isRecord(value)) return badBody();
-  const { id, displayName, avatarUrl, createdAt, updatedAt, bannedAt, deletedAt, revokedAllAt, publicMetadata, privateMetadata, email } = value;
+  const { id, displayName, avatarUrl, createdAt, updatedAt, bannedAt, deletedAt, revokedAllAt, publicMetadata, privateMetadata, email, username } = value;
   if (typeof id !== "string" || id.length === 0 || typeof displayName !== "string") return badBody();
   if (avatarUrl !== null && typeof avatarUrl !== "string") return badBody();
   if (!isTime(createdAt) || !isTime(updatedAt)) return badBody();
   for (const time of [bannedAt, deletedAt, revokedAllAt]) if (time !== undefined && !isTime(time)) badBody();
   if (email !== null && typeof email !== "string") return badBody();
+  if (username !== undefined && username !== null && typeof username !== "string") return badBody();
   return {
     id,
     displayName,
@@ -254,6 +259,7 @@ function readUser(value: unknown): AuthApiUser {
     publicMetadata: readMetadata(publicMetadata),
     privateMetadata: readMetadata(privateMetadata),
     email,
+    username: typeof username === "string" ? username : null,
   };
 }
 

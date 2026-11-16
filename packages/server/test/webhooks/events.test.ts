@@ -154,6 +154,9 @@ describe("the outbox", () => {
     const named = deliveryRows(path).length;
     expect(await storage.changeUsername({ sessionId, maxAgeSeconds: 600 }, "ada")).toEqual({ outcome: "set", username: "ada" });
     expect(deliveryRows(path).slice(named).map((row) => [row.endpointId, row.type])).toEqual([["app", "user.updated"]]);
+    // The payload carries the name, and the earlier body carried null (TST-0221).
+    const userOf = (row: { body: string } | undefined) => (JSON.parse(row?.body as string) as { data: { user: Record<string, unknown> } }).data.user;
+    expect([userOf(rows[0]).username, userOf(deliveryRows(path).at(-1)).username]).toEqual([null, "ada"]);
     expect(appCalls).toEqual(["updated", "updated"]);
   });
 });
@@ -191,6 +194,7 @@ describe("what is sent", () => {
           publicMetadata: {},
           privateMetadata: {},
           email: "ada@example.com",
+          username: null,
         },
       },
     });

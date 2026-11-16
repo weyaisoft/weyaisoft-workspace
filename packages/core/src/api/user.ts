@@ -21,6 +21,11 @@ export interface AuthApiUser<PublicMeta extends Metadata = Metadata, PrivateMeta
    * decision about identity or access reads it, and two users may show the same address (REQ-0095).
    */
   readonly email: string | null;
+  /**
+   * The user's username (review 18 section 6, ARC-0140): a second name for their email account's password, in its stored
+   * lower-case form, or null when they hold none. Carried whether or not usernames.enabled is on.
+   */
+  readonly username: string | null;
 }
 
 /**
@@ -41,5 +46,6 @@ export function toAuthApiUser<PublicMeta extends Metadata, PrivateMeta extends M
     publicMetadata: row.publicMetadata as PublicMeta,
     privateMetadata: row.privateMetadata as PrivateMeta,
     email: row.email ?? null,
+    username: row.username ?? null,
   };
 }
