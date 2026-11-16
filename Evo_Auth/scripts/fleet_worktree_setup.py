@@ -114,7 +114,10 @@ def read_setting(root):
 
 def git_dir(root):
     """The checkout's own Git folder (a worktree's is under the main one's worktrees/), read without running Git."""
-    marker = Path(root) / '.git'
+    root = checkout_of(root)  # The project folder may sit below the checkout's top (a monorepo).
+    if root is None:
+        return None
+    marker = root / '.git'
     if marker.is_dir():
         return marker
     if not marker.is_file():
@@ -123,7 +126,7 @@ def git_dir(root):
     if not line.startswith('gitdir:'):
         return None
     location = Path(line[len('gitdir:'):].strip())
-    return location if location.is_absolute() else (Path(root) / location).resolve()
+    return location if location.is_absolute() else (root / location).resolve()
 
 
 def checkout_of(path):
