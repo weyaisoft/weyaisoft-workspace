@@ -103,6 +103,22 @@
           "mode": "fit"
         }
       },
+      "hud.screens": {
+        "placement": {
+          "anchor": "top_right",
+          "beside": {
+            "dock": "hud.control",
+            "gap": 8,
+            "direction": "column"
+          },
+          "offset_x": -192,
+          "offset_y": 192
+        },
+        "sizing": {
+          "resizable": true,
+          "mode": "fit"
+        }
+      },
       "hud.monitor": {
         "placement": {
           "grid": {

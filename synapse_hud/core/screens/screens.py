@@ -1,0 +1,769 @@
+"""The screens service, ported from Synapse_Overlay's screens/screens.py (docs/reference/overlay-buttons/screens.md):
+phones, tablets and TVs found over adb show the parts the owner turns on for them.
+
+The list (the screens setting on the screen list node, kind screen_list, as the overlay's screens setting): one row per
+screen, labelled by its name: its serial, which parts it shows (Deck, Capture, Theme, Approvals, Feed, Camera: one tab
+each), its Full screen, its text size, its tilt and a camera frame rate. A screen found for the first time gets its row
+once (text size 150% for a tablet, 100% otherwise, tilt 0, fps 30, nothing shown) and the known list (screens_known,
+the overlay's store tables screens and screen_ids) remembers it, so a row the owner removes is not added again; a screen
+found that already has a row is remembered too. Each screen's android_id is kept there, so another device giving its
+serial is refused even while it is away.
+
+The Screens panel (lines(), set_switch(): the overlay's control.py _screens and its click): one card per row with a
+switch for each of the list node's switches, less those the screen does not have (a TV: Full screen, fields_off).
+
+Tunnels (adb reverse, discovery.tunnel): only a screen that shows something (a part turned on, or an overlay panel
+wanted over it) gets one, made before its page or a panel is opened; a screen that has shown nothing never reaches this
+PC.
+
+Opening a page: a screen is given its page (`am start` VIEW with the page's URL, through the tunnel to localhost) only
+when it shows a part, is not polling the page now and is awake (it is never woken). That happens once when it has
+never had the page, and once each time the owner turns on a part it did not show. A screen whose browser was given the
+page, or has had it (page_shown, set at the am start or at its first poll), is never given another tab by a restart.
+
+The page's token is an HMAC of the serial under a key sealed with DPAPI, so it is the same across restarts and names
+one screen. state() carries only what the parts turned on show, and act() checks each tap against them when it arrives:
+Theme (or Deck) puts a theme in use for everything; A- and A+ change the screen's own text size; Approvals only shows
+what waits (answered on the PC); Capture and the Feed's voice are refused (the HUD has no capture modes or voice yet).
+pages.py serves them over the tool server's loopback port; screens reach it only through adb reverse.
+
+adb is the pinned platform-tools in runtime/tools (scripts/get_screen_tools.py fetches and checks it). Without it the
+service finds nothing, says so once in the log, and looks for it again each minute; it never downloads by itself.
+
+Synapse Screen (app.py): a screen with no browser shows its page in Synapse_Overlay's app, installed when the screen
+first needs it, under the same opening rules. Overlay panels (overlay() and overlay_off(): the camera on a TV) are drawn
+only by the app at the corner the screen's row names (else bottom right), drawn again when that corner changes, the
+screen comes back, the app's process changes or its overlay permission went; one no longer wanted is removed, as is
+every panel when the service stops; panels an earlier run left are removed when the screen is first seen in a run.
+
+Full screen: a phone's or tablet's row has a Full screen switch; a TV has none, since its page is always full screen.
+The switch puts the page in Synapse Screen, which hides the status and navigation bars when told, and keeps what it was
+last told. Each change is sent once, when the screen is there, shows a part, is awake, and the app is ready; every later
+opening carries the switch's value (a TV's: on).
+
+The camera (cameras/cameras.py): a phone or tablet whose row shows the camera has a Camera tab with the picked camera
+(camera(serial, token) gives what it shows); a TV shows it as an overlay panel instead.
+
+Lock order: Screens.lock, then the store's.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import re
+import secrets as pysecrets
+import threading
+import time
+from pathlib import Path
+
+from ..store import StaleRevision
+from ..themes import theme_in_use, use_theme
+from ..tree import Tree
+from . import adb as adbm
+from .app import CORNER, CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
+from .discovery import Discovery
+
+TABS = ("deck", "capture", "theme", "approvals", "feed")  # The parts a screen can show, in tab order.
+SHOW = tuple(f"show_{t}" for t in (*TABS, "camera"))  # A screen's six show switches.
+DECK_GRID = "3x4"
+TEXT_SIZES = (50, 300, 25)  # Lowest, highest and step, as the screens setting's text_size.
+POLLING_S = 4  # A page that asked for its state this recently is showing.
+AWAKE_EVERY_S = 10  # How often a screen waiting for its first page is checked for being awake.
+KEY_SECRET = "screen-pages/key"
+SERIAL = re.compile(r"[A-Za-z0-9._-]{1,64}")
+TOKEN = re.compile(r"[0-9a-f]{64}")
+STEP_S = 1
+PID_CHECK_S = 10  # How often the app's process id is read on a screen with panels drawn.
+ADB_LOOK_S = 60
+ROWS_MAX = 10  # The screens setting's maxItems.
+
+
+def tabs_of(row, kind=None):
+    """The tabs a screen's row gives it; the camera is a tab on any screen but a TV (a TV shows it as a panel)."""
+    tabs = [t for t in TABS if row and row.get(f"show_{t}")]
+    return tabs + ["camera"] if row and row.get("show_camera") and kind != "tv" else tabs
+
+
+def fill(text, **values):
+    out = str(text)
+    for k, v in values.items():
+        out = out.replace("{" + k + "}", str(v))
+    return out
+
+
+class ScreenError(ValueError):
+    """A screens change refused, in words the owner reads on the panel ("Not done: ...") or an agent gets back."""
+
+
+class Refused(Exception):
+    """A tap the page may not make: (HTTP status, reason)."""
+
+    def __init__(self, status, reason):
+        super().__init__(reason)
+        self.status = status
+
+
+class KnownIds:
+    """discovery's ids, kept in the known list: each screen's android_id across restarts."""
+
+    def __init__(self, screens):
+        self.screens = screens
+
+    def get(self, serial):
+        return (self.screens.known().get(serial) or {}).get("android_id")
+
+    def set(self, serial, android_id):
+        self.screens.remember(serial, android_id=android_id)
+
+
+class Screens:
+    """store; permissions (the asks the Approvals tab shows); tools: runtime/tools (platform-tools, Synapse Screen);
+    secrets: settings.Secrets (the page key); port: the tool server's. adb, clock, local_ips and probe: stand-ins for
+    tests."""
+
+    def __init__(self, store, permissions, tools, secrets, port=None, emit=lambda line: None, adb=None,
+                 clock=time.time, local_ips=adbm.own_ips, probe=adbm.port_open):
+        self.store, self.permissions, self.tree = store, permissions, Tree(store)
+        self.tools, self.secrets, self.port, self.emit, self.clock = Path(tools), secrets, port, emit, clock
+        self.local_ips, self.probe = local_ips, probe
+        self.lock = threading.RLock()
+        self.boot = int(time.time() * 1000)
+        self.key = None  # The page key, read or made at the first token (sealed for this Windows user).
+        self.listeners = []  # Called when the screens found, the list or a screen's state changes.
+        self.serving = {}  # serial -> transport of live services besides pages (a camera reader)
+        self.polls = {}  # serial -> when its page last asked for its state
+        self.opened = set()  # Serials given the page in this run.
+        self.asleep = {}  # serial -> when it was last found asleep while waiting for its first page
+        self.placed = set()  # Serials the owner turned a part on for since the last step.
+        self.adb = self.discovery = self.app = None
+        rows = self._rows()
+        self.held = {r["serial"]: set(self._tabs(r)) for r in rows}
+        self.camera = None  # cameras.Cameras.screen_view(serial, token)
+        self.panel_closed = set()  # (serial, panel) the owner closed with its x, until the screen's camera setting changes
+        self.camera_shown = {r["serial"]: bool(r.get("show_camera")) for r in rows}
+        self.full_on = {r["serial"]: bool(r.get("full_screen")) for r in rows}
+        self.full_due = set()  # Serials whose Full screen switch changed and is not yet sent
+        self.refused = set()  # Serials whose row could not be added (said once).
+        self.recorded = set()  # Serials with a row that the known list holds (checked once a run).
+        self.said = None
+        self.overlays = {}  # serial -> {panel: (url, w, h)} wanted over that screen (overlay(), overlay_off())
+        self.drawn = {}  # serial -> {panel: (url, w, h, corner)} as last shown on that screen
+        self.swept = set()  # App screens cleared of panels an earlier run left (once a run each)
+        self.pids = {}  # serial -> the app's process id when its panels were drawn ("" while not known yet)
+        self.pid_due = {}  # serial -> when its app's process id is read next
+        self.overlay_lock = threading.Lock()
+        self.look_after, self.missing = 0.0, False
+        self.devices_was = None
+        if adb is not None:
+            self._ready(adb)
+        self.stopping = threading.Event()
+        self.thread = None
+
+    # Start and stop ----------------------------------------------------------------------------------------------------
+    def _ready(self, adb):
+        self.adb = adb
+        self.discovery = Discovery(adb, self.port, self.clock, self.local_ips, self.probe, self.emit,
+                                   ids=KnownIds(self))
+        self.app = ScreenApp(adb, self.tools, self.port, self.clock, self.emit)
+
+    def start(self):
+        self.thread = threading.Thread(target=self._run, daemon=True, name="screens")
+        self.thread.start()
+        return self
+
+    def close(self):
+        """Stop the loop, remove the panels drawn and the reverse tunnels."""
+        self.stopping.set()
+        if self.thread is not None:
+            self.thread.join(30)
+        if self.discovery is not None:
+            with self.overlay_lock:
+                drawn, self.drawn = self.drawn, {}
+            for serial, panels in sorted(drawn.items()):  # Before the tunnels go.
+                device = self.discovery.devices.get(serial)
+                for panel in sorted(panels if device else ()):
+                    self.app.hide(device["transport"], panel)
+            self.discovery.shutdown()
+
+    def _run(self):
+        while not self.stopping.wait(STEP_S):
+            try:
+                self.step()
+                self.said = None
+            except Exception as e:  # noqa: BLE001 - said once per distinct reason; the next step tries again.
+                reason = f"{type(e).__name__}: {e}"[:300]
+                if reason != self.said:
+                    self.emit({"screens": "step failed", "reason": reason})
+                    self.said = reason
+
+    def _need_adb(self):
+        """Use platform-tools once it is in runtime/tools; until then, look again each minute."""
+        if self.clock() < self.look_after:
+            return False
+        exe = adbm.adb_exe(self.tools)
+        if not exe.is_file():
+            self.look_after = self.clock() + ADB_LOOK_S
+            if not self.missing:
+                self.missing = True
+                self.emit({"screens": "off: platform-tools is not in runtime/tools",
+                           "fix": "python scripts/get_screen_tools.py"})
+            return False
+        self.missing = False
+        self._ready(adbm.Adb(exe))
+        return True
+
+    # The loop ----------------------------------------------------------------------------------------------------------
+    def step(self):
+        """One pass: discovery, rows for new screens, opening, Full screen, panels."""
+        if self.discovery is None and not self._need_adb():
+            return
+        self.discovery.step()
+        self._rows_for_new()
+        for serial, d in sorted(self.discovery.devices.items()):  # Once a run each.
+            self.app.kind(serial, d["transport"])
+        self._sweep()
+        self._rows_changed()
+        with self.overlay_lock:
+            panels = set(self.overlays)
+        for serial in sorted(self.discovery.devices):  # Only a screen that shows something reaches this PC.
+            if serial in panels or self._tabs(self._row(serial)[1]):
+                self.discovery.tunnel(serial)
+        self._open_due()
+        self._full_due()
+        self._overlays_due()
+        devices = {s: (d["kind"], d["name"], tuple(d["transports"])) for s, d in self.discovery.devices.items()}
+        if devices != self.devices_was:  # A screen came or went: the panel (a TV's Full screen) and cameras redraw.
+            self.devices_was = devices
+            self._tell()
+
+    # The list ----------------------------------------------------------------------------------------------------------
+    def holder(self):
+        """The screen list node that keeps the screens list and the screens known (the first, by id), or None."""
+        nodes = sorted(self.store.nodes("screen_list"), key=lambda n: n["id"])
+        return nodes[0] if nodes else None
+
+    def _values(self):
+        node = self.holder()
+        return self.tree.settings(node["id"])["values"] if node is not None else {}
+
+    def _rows(self):
+        return [dict(r) for r in self._values().get("screens") or []]
+
+    def known(self):
+        """{serial: {serial, android_id, page_shown}} of every screen found."""
+        return {k["serial"]: dict(k) for k in self._values().get("screens_known") or []}
+
+    def _set(self, key, change):
+        """One of the holder's own settings, worked out by change(old value) and checked by the screen_list kind's
+        schema; a store that changed meanwhile is read again. Returns whether it changed."""
+        for _ in range(3):
+            node = self.holder()
+            if node is None:
+                raise ScreenError("there is no screens list")
+            old = self.tree.settings(node["id"])["values"].get(key) or []
+            new = change([dict(x) for x in old])
+            if new == old:
+                return False
+            try:
+                self.store.update(node["id"], {"settings": {**node["settings"], key: new}}, node["revision"])
+            except StaleRevision:
+                continue
+            return True
+        raise ScreenError("the screens list kept changing; try again")
+
+    def _tabs(self, row):
+        device = (self.discovery.devices.get(row["serial"]) if self.discovery is not None and row else None) or {}
+        return tabs_of(row, device.get("kind"))
+
+    def _row(self, serial):
+        """(index, row) of serial's row in the screens setting, or (None, None)."""
+        return next(((i, r) for i, r in enumerate(self._rows()) if r["serial"] == serial), (None, None))
+
+    def _name(self, serial):
+        row = self._row(serial)[1]
+        device = self.discovery.devices.get(serial) if self.discovery else None
+        return row["name"] if row else device["name"] if device else serial
+
+    def _rows_for_new(self):
+        rows = self._rows()
+        known = self.known()
+        for serial, d in sorted(self.discovery.devices.items()):
+            if serial in {r["serial"] for r in rows}:
+                if serial not in self.recorded:  # A row the owner added: removing it must not bring it back either.
+                    self.remember(serial, listed=True)
+                    self.recorded.add(serial)
+                continue
+            if serial in self.refused or (known.get(serial) or {}).get("listed"):
+                continue  # Its row was added once, and the owner removed it.
+            names = {r["name"].casefold() for r in rows}
+            name, n = d["name"], 2
+            while name.casefold() in names:  # Two screens with one name: the row label must tell them apart.
+                suffix = f" {n}"
+                name, n = d["name"][:40 - len(suffix)] + suffix, n + 1
+            # Its show-on-screen choices start off (absent): the Screens panel sets them.
+            row = {"name": name, "serial": serial, "text_size": 150 if d["kind"] == "tablet" else 100, "tilt": 0,
+                   "fps": 30}
+            try:
+                if len(rows) >= ROWS_MAX:
+                    raise ScreenError(f"the screens list holds {ROWS_MAX} screens")
+                self._set("screens", lambda old, row=row: old + [row])
+            except Exception as e:  # noqa: BLE001 - the store's refusal or a full list: said once.
+                self.refused.add(serial)
+                self.emit({"screens": "row not added", "serial": serial, "reason": str(e)[:300]})
+                continue
+            self.remember(serial, listed=True)
+            self.recorded.add(serial)
+            rows.append(row)
+            self._tell()
+
+    def remember(self, serial, page_shown=False, android_id=None, listed=False):
+        """The known list holds serial; listed: it has had its row (never added again); page_shown: it has been given
+        the page; android_id: the one its transports must give."""
+        def change(old):
+            out, found = [], False
+            for k in old:
+                if k["serial"] == serial:
+                    found = True
+                    k = {**k, "page_shown": k["page_shown"] or page_shown, "listed": k["listed"] or listed,
+                         "android_id": android_id if android_id is not None else k["android_id"]}
+                out.append(k)
+            if not found:
+                out.append({"serial": serial, "android_id": android_id, "listed": listed, "page_shown": page_shown})
+            return out
+        self._set("screens_known", change)
+
+    def _rows_changed(self):
+        """The list as it is now against as last seen: a screen that now shows a part it did not is one the owner turned
+        a part on for; a changed camera switch lets a closed TV panel show again; a changed Full screen is due."""
+        with self.lock:
+            rows = self._rows()
+            now = {r["serial"]: set(self._tabs(r)) for r in rows}
+            for serial, tabs in now.items():
+                if tabs - self.held.get(serial, set()):
+                    self.placed.add(serial)
+            self.held = now
+            shown = {r["serial"]: bool(r.get("show_camera")) for r in rows}
+            for serial in {s for s, _ in self.panel_closed if shown.get(s) != self.camera_shown.get(s)}:
+                self.panel_closed = {(s, p) for s, p in self.panel_closed if s != serial}
+            self.camera_shown = shown
+            full = {r["serial"]: bool(r.get("full_screen")) for r in rows}
+            self.full_due |= {s for s in full if full[s] != self.full_on.get(s, False)}
+            self.full_on = full
+
+    # The Screens panel (control.py _screens and its click) --------------------------------------------------------
+    def fields_off(self, row):
+        """The panel's fields not drawn for row: Full screen on a TV (always full screen, no bars to hide). A screen not
+        here now is drawn with it."""
+        return {"full_screen"} if self._tv(row["serial"]) else set()
+
+    def lines(self, node):
+        """The Screens panel as its screen list node says it: {cards, empty}. cards: one per row, {name, serial,
+        switches: [{field, label, help, on}]}, its switches the node's, less fields_off; empty: the hint with no row."""
+        kind = self.store.kind("screen_list")
+        props = kind["fields"]["declares_settings"]["screens"]["items"]["properties"]
+        rows = self._rows()
+        if not rows:
+            return {"cards": [], "empty": node["fields"]["empty"]}
+        cards = []
+        for row in rows:
+            off = self.fields_off(row)
+            switches = [{"field": f, "label": props[f].get("title", f), "help": props[f].get("description"),
+                         "on": bool(row.get(f))} for f in node["fields"]["switches"] if f in props and f not in off]
+            cards.append({"name": row["name"], "serial": row["serial"], "switches": switches})
+        return {"cards": cards, "empty": None}
+
+    def set_switch(self, node, name, field, value):
+        """One of a screen's switches (the panel's click, and an agent's screen_show_request on Approve): the screen
+        named, a switch its card draws now, true or false. Returns "saved"; ScreenError in the node's words."""
+        words = node["fields"]["words"]
+        if type(value) is not bool:
+            raise ScreenError(words["not_bool"])
+        row = next((r for r in self._rows() if r["name"] == name), None)
+        if row is None:
+            raise ScreenError(words["changed"])
+        if field not in node["fields"]["switches"] or field in self.fields_off(row):
+            raise ScreenError(fill(words["not_here"], field=str(field)[:48]))
+
+        def change(old):
+            out = [dict(r) for r in old]
+            hit = next((r for r in out if r["name"] == name and r["serial"] == row["serial"]), None)
+            if hit is None:
+                raise ScreenError(words["changed"])
+            hit[field] = value
+            return out
+        self._set("screens", change)
+        self._rows_changed()
+        self._tell()
+        return "saved"
+
+    # Full screen ------------------------------------------------------------------------------------------------------
+    def _tv(self, serial):
+        device = (self.discovery.devices.get(serial) if self.discovery is not None else None) or {}
+        return device.get("kind") == "tv"
+
+    def full(self, serial):
+        """Whether serial's page is shown full screen in the app: its row's switch; a TV's always."""
+        return self._tv(serial) or bool((self._row(serial)[1] or {}).get("full_screen"))
+
+    def _in_app(self, serial, uses):
+        """Whether serial's page goes in Synapse Screen: it has no browser (or has the app), or Full screen is on."""
+        return uses == "app" or uses == "browser" and self.full(serial)
+
+    def _full_due(self):
+        """Send each changed Full screen switch once: open the page again in the app, full screen or not."""
+        now = self.clock()
+        with self.lock:
+            due = sorted(self.full_due)
+            seen = {s: self.full_on.get(s, False) for s in due}
+        done = set()
+        for serial in due:
+            d = self.discovery.devices.get(serial)
+            if d is None:
+                continue  # Sent when it is back.
+            if not self._tabs(self._row(serial)[1]) or self._tv(serial):
+                done.add(serial)  # Nothing shown (its opening carries it), or a TV: always full.
+                continue
+            uses = self.app.kind(serial, d["transport"])
+            if uses is None:
+                continue
+            if not self._in_app(serial, uses):
+                done.add(serial)  # Off in its browser: nothing to undo.
+                continue
+            if now - self.asleep.get(serial, now - AWAKE_EVERY_S) < AWAKE_EVERY_S \
+                    or not self.app.ready(serial, d["transport"]):
+                continue
+            if not adbm.awake(self.adb.shell(d["transport"], "dumpsys", "power")):
+                self.asleep[serial] = now  # Never woken: sent once it is awake.
+                continue
+            done.add(serial)
+            self.open_page(serial, d["transport"])
+        with self.lock:  # One switched again meanwhile stays due.
+            self.full_due -= {s for s in done if self.full_on.get(s, False) == seen[s]}
+
+    def polling(self, serial):
+        last = self.polls.get(serial)
+        return last is not None and self.clock() - last < POLLING_S
+
+    def _page_shown(self, serial):
+        return bool((self.known().get(serial) or {}).get("page_shown"))
+
+    def _open_due(self):
+        with self.lock:
+            placed, self.placed = self.placed, set()
+        now = self.clock()
+        for serial, d in sorted(self.discovery.devices.items()):
+            if not self._tabs(self._row(serial)[1]) or self.polling(serial):
+                continue
+            first = serial not in self.opened and not self._page_shown(serial)
+            if not (first or serial in placed):
+                continue
+            if serial not in placed and now - self.asleep.get(serial, now - AWAKE_EVERY_S) < AWAKE_EVERY_S:
+                continue
+            uses = self.app.kind(serial, d["transport"])
+            if uses is None or self._in_app(serial, uses) and not self.app.ready(serial, d["transport"]):
+                if serial in placed:  # Asked for again once the app or its check is ready.
+                    with self.lock:
+                        self.placed.add(serial)
+                continue
+            if not adbm.awake(self.adb.shell(d["transport"], "dumpsys", "power")):
+                self.asleep[serial] = now  # Never woken; one that never had the page is looked at again later.
+                continue
+            self.open_page(serial, d["transport"])
+
+    def open_page(self, serial, transport):
+        self.discovery.tunnel(serial)  # Turned on since this step's tunnels were made, say.
+        uses = self.app.uses.get(serial)
+        if self._in_app(serial, uses):  # Its one window, never a browser tab.
+            self.app.uses[serial] = "app"  # Full screen put it there: it stays.
+            self.app.open_page(transport, self.url(serial), self.full(serial))
+        else:
+            self.adb.shell(transport, "am", "start", "-a", "android.intent.action.VIEW", "-d", f"'{self.url(serial)}'")
+            self.remember(serial, page_shown=True)  # A restart gives it no second tab, loaded yet or not.
+        self.opened.add(serial)
+        self.emit({"screens": "page opened", "serial": serial})
+
+    # Overlay panels ----------------------------------------------------------------------------------------------------
+    def overlay(self, serial, panel, path, w, h):
+        """Want panel (1 to 32 of a-z, 0-9 and -) drawn over serial's screen: the page at path on this service, given
+        the screen's s and t, w by h dp. It is drawn by Synapse Screen only, so on a screen that has a browser nothing
+        is drawn. ValueError when panel, path or size is not one this allows. Safe from any thread."""
+        if not isinstance(serial, str) or not SERIAL.fullmatch(serial) or not isinstance(panel, str) \
+                or not PANEL.fullmatch(panel):
+            raise ValueError("serial is a screen's serial and panel 1 to 32 of a-z, 0-9 and -")
+        low, high = SIZE_DP
+        if any(type(n) is not int or not low <= n <= high for n in (w, h)):
+            raise ValueError(f"w and h are whole numbers of dp from {low} to {high}")
+        url = page_url(self.port, path)
+        url += ("&" if "?" in url else "?") + f"s={serial}&t={self.token(serial)}"
+        with self.overlay_lock:
+            self.overlays.setdefault(serial, {})[panel] = (url, w, h)
+
+    def overlay_off(self, serial, panel):
+        """No longer want panel over serial's screen; it is removed at the next step. Safe from any thread."""
+        with self.overlay_lock:
+            wanted = self.overlays.get(serial, {})
+            wanted.pop(panel, None)
+            if not wanted:
+                self.overlays.pop(serial, None)
+
+    def _sweep(self):
+        """Remove panels an earlier run left on each app screen first seen in this run with the app running, before
+        this run opens a page or draws a panel there."""
+        for serial, d in sorted(self.discovery.devices.items()):
+            if serial not in self.swept and self.app.uses.get(serial) == "app":
+                self.swept.add(serial)
+                if self.app.running(d["transport"]):
+                    self.app.hide_all(d["transport"])
+                    self.emit({"screens": "panels from an earlier run removed", "serial": serial})
+
+    def _overlays_due(self):
+        """Draw each wanted panel where it is not drawn as wanted, and remove each drawn panel no longer wanted."""
+        devices = self.discovery.devices
+        with self.overlay_lock:
+            for serial in set(self.drawn) - set(devices):  # Gone: drawn again when it comes back.
+                del self.drawn[serial]
+            wanted = {s: dict(p) for s, p in self.overlays.items()}
+        for serial in sorted(set(wanted) | set(self.drawn)):
+            d = devices.get(serial)
+            if d is None or self.app.kind(serial, d["transport"]) != "app":
+                continue
+            if wanted.get(serial) and not self.app.ready(serial, d["transport"]):
+                continue
+            transport = d["transport"]
+            corner = (self._row(serial)[1] or {}).get("overlay_corner")
+            corner = corner if corner in CORNERS else CORNER
+            drawn = self.drawn.setdefault(serial, {})
+            if drawn and self.clock() >= self.pid_due.get(serial, 0):
+                self.pid_due[serial] = self.clock() + PID_CHECK_S
+                pid, was = self.app.running(transport), self.pids.get(serial, "")
+                if not pid or was and pid != was:  # Killed or restarted (panels drawn keep it running): they went.
+                    drawn.clear()
+                    self.emit({"screens": "panels lost: drawn again", "serial": serial})
+                elif not self.app.allowed(transport):  # The permission went since; Android hides the panels.
+                    drawn.clear()
+                    self.pids[serial] = pid
+                    self.emit({"screens": "overlay permission went: panels drawn again", "serial": serial})
+                else:
+                    self.pids[serial] = pid
+            due = [(panel, url, w, h) for panel, (url, w, h) in sorted(wanted.get(serial, {}).items())
+                   if drawn.get(panel) != (url, w, h, corner)]
+            gone = sorted(set(drawn) - set(wanted.get(serial, {})))
+            if due and not self.app.permitted(serial, transport):
+                due = []  # Not given again: tried again when ready() allows.
+            for panel, url, w, h in due:
+                self.discovery.tunnel(serial)
+                self.app.show(transport, panel, url, corner, w, h)
+                drawn[panel] = (url, w, h, corner)
+                self.emit({"screens": "panel shown", "serial": serial, "panel": panel, "corner": corner})
+            if due and not self.app.allowed(transport):  # Taken between the check and the draw: drawn again next.
+                for panel, *_ in due:
+                    drawn.pop(panel, None)
+                self.emit({"screens": "overlay permission went during the draw: drawn again", "serial": serial})
+            for panel in gone:
+                self.app.hide(transport, panel)
+                del drawn[panel]
+                self.emit({"screens": "panel removed", "serial": serial, "panel": panel})
+            if due or gone:
+                self.pids[serial] = self.app.running(transport)
+                self.pid_due[serial] = self.clock() + PID_CHECK_S
+            if not drawn:
+                del self.drawn[serial]
+                self.pids.pop(serial, None)
+
+    def touch(self, serial):
+        """Whether a panel's x can be reached on serial's screen: a touch screen this PC read, and not a TV."""
+        device = (self.discovery.devices.get(serial) if self.discovery is not None else None) or {}
+        return bool(device.get("touch")) and device.get("kind") != "tv"
+
+    def devices(self):
+        """{serial: device} found now (discovery's), or {} while screens are not run."""
+        return dict(self.discovery.devices) if self.discovery is not None else {}
+
+    def cabled(self, serial):
+        """Whether serial is on a USB cable now."""
+        d = self.devices().get(serial)
+        return d is not None and any(not adbm.wireless(t) for t in d["transports"])
+
+    # Tokens ------------------------------------------------------------------------------------------------------------
+    def _page_key(self):
+        if self.key is None:
+            key = self.secrets.get(KEY_SECRET)
+            if key is None:
+                key = pysecrets.token_hex(32)
+                self.secrets.set(KEY_SECRET, key)
+            self.key = key.encode("ascii")
+        return self.key
+
+    def token(self, serial):
+        return hmac.new(self._page_key(), serial.encode("ascii"), hashlib.sha256).hexdigest()
+
+    def url(self, serial):
+        return f"http://localhost:{self.port}/screen?s={serial}&t={self.token(serial)}"
+
+    def check(self, serial, token):
+        """serial when token is its page token, else None."""
+        if not isinstance(serial, str) or not isinstance(token, str):
+            return None
+        if not SERIAL.fullmatch(serial) or not TOKEN.fullmatch(token):
+            return None
+        return serial if hmac.compare_digest(token, self.token(serial)) else None
+
+    # What a page sees and does -----------------------------------------------------------------------------------------
+    def polled(self, serial):
+        """A page asked for its state: it is showing, and its browser has had the page."""
+        self.polls[serial] = self.clock()
+        if not self._page_shown(serial):
+            self.remember(serial, page_shown=True)
+
+    def page_words(self):
+        node = self.holder()
+        return dict(node["fields"]["page"]) if node is not None else {}
+
+    def _themes(self):
+        home = self.store.get("store.themes")
+        nodes = [n for n in self.store.nodes("theme") if home and n["parent_id"] == home["id"]]
+        return sorted(nodes, key=lambda n: (n["order"], n["id"]))
+
+    def state(self, serial):
+        """What the screen's page draws: only what its parts show."""
+        from ..drawing import theme_vars
+        row = self._row(serial)[1]
+        tabs = self._tabs(row)
+        device = self.discovery.devices.get(serial) if self.discovery else None
+        words = self.page_words()
+        theme = theme_in_use(self.store)
+        out = {"boot": self.boot, "name": self._name(serial), "listed": row is not None,
+               "kind": device["kind"] if device else None, "tabs": tabs,
+               "text_size": (row or {}).get("text_size") or (150 if device and device["kind"] == "tablet" else 100),
+               "tilt": (row or {}).get("tilt") or 0,
+               "deck_grid": (row or {}).get("deck_grid") or DECK_GRID,
+               # In the app the PC sets full screen (the page's own key cannot); in a browser, None: its key does.
+               "full_screen": self.full(serial) if self.app is not None and self.app.uses.get(serial) == "app"
+               else None,
+               "style": {k: v for k, v in theme_vars(self.store, theme).items() if isinstance(v, str)},
+               "battery": None, "words": words}
+        if "deck" in tabs or "theme" in tabs:
+            out["skins"] = [{"id": t["id"], "label": t["label"]} for t in self._themes()]
+            out["skin"] = theme["id"]
+        if "approvals" in tabs:
+            asks = sorted(self.permissions.pending().values(), key=lambda a: a["expires"])[:20]
+            out["approvals"] = [{"service": str(a["caller"])[:80],
+                                 "words": str((a.get("words") or {}).get("where") or (a.get("words") or {}).get("what")
+                                              or f"{a['action']} on {a['node_id']}")[:600]} for a in asks]
+        if "camera" in tabs:
+            out["camera"] = self.camera(serial, self.token(serial)) if self.camera is not None else {
+                "name": None, "state": "stopped", "text": words.get("cameras_off", ""), "src": None}
+        return out
+
+    def act(self, serial, body):
+        """One tap from the screen's page, checked against what the screen shows now. Returns the new state; Refused
+        when the tap is not allowed or not valid."""
+        action = body.get("action")
+        row = self._row(serial)[1]
+        tabs = self._tabs(row)
+        words = self.page_words()
+        try:
+            if action == "text_size":
+                step = body.get("step")
+                if isinstance(step, bool) or step not in (-1, 1):
+                    raise Refused(400, "step is -1 or 1")
+                if row is None:
+                    raise Refused(409, "this screen is not in the screens list")
+                low, high, by = TEXT_SIZES
+                size = min(high, max(low, (row.get("text_size") or 100) + step * by))
+                if size != row.get("text_size"):
+                    def change(old, size=size):
+                        out = [dict(r) for r in old]
+                        for r in out:
+                            if r["serial"] == serial:
+                                r["text_size"] = size
+                        return out
+                    self._set("screens", change)
+            elif action == "skin":
+                if "theme" not in tabs and "deck" not in tabs:
+                    raise Refused(403, "the theme is not shown on this screen")
+                skin = body.get("skin_id")
+                if not isinstance(skin, str) or skin not in {t["id"] for t in self._themes()}:
+                    raise Refused(400, "skin_id is a theme's id")
+                use_theme(self.store, skin)
+            elif action == "capture":
+                if "capture" not in tabs and "deck" not in tabs:
+                    raise Refused(403, "capture is not shown on this screen")
+                raise Refused(409, words.get("capture_off") or "capture modes are not here")
+            elif action in ("voice_stop", "voice_read", "voice_pause", "voice_seek"):
+                if "feed" not in tabs:
+                    raise Refused(403, "the feed is not shown on this screen")
+                raise Refused(409, "the voice is off")
+            elif action == "overlay_close":  # A panel's x: not shown again until the camera switch changes.
+                panel = body.get("panel")
+                if not isinstance(panel, str) or not PANEL.fullmatch(panel):
+                    raise Refused(400, "panel names an overlay panel")
+                with self.lock:
+                    self.panel_closed.add((serial, panel))
+                self.overlay_off(serial, panel)
+            else:
+                raise Refused(400, "action is text_size, skin, capture, overlay_close, voice_stop, voice_read, "
+                                   "voice_pause or voice_seek")
+        except Refused:
+            raise
+        except Exception as e:  # noqa: BLE001 - the store's refusal, in its words.
+            raise Refused(409, str(e)[:300]) from None
+        return self.state(serial)
+
+    # Agent tools ----------------------------------------------------------------------------------------------------
+    def listing(self):
+        """screens_list: each screen the owner has (name, serial), whether it is connected now (None when screens are not
+        run here), its text size and tilt, and its six show switches."""
+        devices = self.discovery.devices if self.discovery is not None else None
+        return {"screens": [{"name": r["name"], "serial": r["serial"],
+                             "connected": None if devices is None else r["serial"] in devices,
+                             "text_size": r.get("text_size"), "tilt": r.get("tilt"),
+                             "show": {f.removeprefix("show_"): bool(r.get(f)) for f in SHOW}}
+                            for r in self._rows()]}
+
+    def rows(self):
+        """The screens list's rows as kept."""
+        return self._rows()
+
+    def row_of(self, serial):
+        """serial's row in the screens list, or None."""
+        return self._row(serial)[1]
+
+    def row_named(self, name):
+        return next((r for r in self._rows() if r["name"] == name), None)
+
+    def _tell(self):
+        for listener in list(self.listeners):
+            listener()
+
+
+def capabilities(screens=None):
+    """screen.show, run by the Screens panel's switches (the owner's clicks; an agent's screen_show_request goes through
+    the tool, tools.py)."""
+    from ..capabilities import Capability, CapabilityError
+
+    def here(ctx):
+        from ..permissions import OWNER
+        if screens is None:
+            return ["screens are not run here"]
+        if ctx.element["kind"] != "screen_list":
+            return ["screen.show runs on a screens list"]
+        if ctx.caller != OWNER and ctx.inputs["field"] not in SHOW:  # No tool sets Full screen (agent_tools.py).
+            return ["only the owner sets a screen's Full screen, from the Screens panel"]
+        return []
+
+    def go(ctx):
+        try:
+            status = screens.set_switch(ctx.element, ctx.inputs["screen"], ctx.inputs["field"], ctx.inputs["on"])
+        except ScreenError as e:
+            raise CapabilityError(str(e)) from None
+        ctx.report("done", result={"status": status})
+
+    return [Capability("screen.show", "Turns one of a screen's switches on or off: a part it shows (deck, capture, "
+                       "theme, approvals, feed, camera) or, but on a TV, its Full screen. Only the Screens panel sets "
+                       "Full screen.",
+                       {"type": "object", "additionalProperties": False, "required": ["screen", "field", "on"],
+                        "properties": {"screen": {"type": "string", "minLength": 1, "maxLength": 40},
+                                       "field": {"enum": [*SHOW, "full_screen"]},
+                                       "on": {"type": "boolean"}}},
+                       go, prepare=here)]
