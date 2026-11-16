@@ -234,6 +234,10 @@
             "minimum": 1,
             "maximum": 20000,
             "description": "While its title bar shows, the dock is never narrower than this (page px): the title, padlock, menu and close need it. Synapse_Overlay's WINDOW_MIN_W."
+          },
+          "move_any_time": {
+            "type": "boolean",
+            "description": "Moved by its title bar and resized by its corner without edit mode, as Synapse_Overlay's menu panels are."
           }
         }
       },
@@ -246,8 +250,10 @@
               "always",
               "hover",
               "hotkey",
-              "needs_owner"
-            ]
+              "needs_owner",
+              "opened"
+            ],
+            "description": "opened: shown only while something opened it (a button's open capability; its x or a second press shuts it), as Synapse_Overlay's control-dock menus; live state, so a restart starts it shut."
           },
           "hotkey": {
             "anyOf": [

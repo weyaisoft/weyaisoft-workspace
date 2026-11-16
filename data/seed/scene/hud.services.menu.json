@@ -1,0 +1,19 @@
+{
+  "id": "hud.services.menu",
+  "parent_id": "hud.services",
+  "kind": "menu",
+  "label": "Services panel menu",
+  "description": "The panel's ... menu: Opacity, Clicks pass through and Reset, as Synapse_Overlay's menu panels (Show as left out).",
+  "order": 9,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "{label}",
+    "sections": [],
+    "omit": [
+      "menu.dock.show_as"
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}

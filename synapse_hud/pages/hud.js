@@ -59,6 +59,8 @@
     var out = SynapseDraw.draw(hud, Object.assign({}, model, {view: view})), dock = out.root;
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
     if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
+    if (f && f.max) { dock.style.setProperty("max-width", f.max.width + "px"); dock.style.setProperty("max-height", f.max.height + "px"); }
+    if (f && f.size) dock.dataset.sized = "yes";  // A size the owner gave it: what it holds fills it (draw.css).
     var c = hud.getBoundingClientRect(), d = dock.getBoundingClientRect();
     var l = d.left, t = d.top, r = d.right, b = d.bottom;
     if (out.overlay) {
@@ -133,6 +135,12 @@
       return;
     }
     if (control) { post(how(e, {type: "control", node: nodeOf(e), control: control.dataset.control})); return; }
+    // A service list's control (Enable, Disable, Restart): the line it was drawn on, by place and name, and which.
+    var act = e.target.closest("[data-act]");
+    if (act) {
+      post(how(e, {type: "press", node: nodeOf(e), row: Number(act.dataset.row), label: act.dataset.label, act: act.dataset.act}));
+      return;
+    }
     var k = e.target.closest(".key");
     if (k) { post(how(e, {type: "press", node: k.dataset.node, ask: model && model.ask || null})); return; }
     if (local.menu && !e.target.closest(".menu")) { local.menu = null; redraw(); }
@@ -181,7 +189,9 @@
   document.addEventListener("pointerdown", function (e) {
     var by = {pointer: e.isTrusted && e.pointerType === "mouse", x: e.clientX, y: e.clientY};
     post(Object.assign({type: "down", button: e.button}, by));  // Every one: the host binds the owner's real press to it.
-    if (e.button !== 0 || !model || !model.view.edit) return;
+    // A panel that moves any time (Synapse_Overlay's menu panels) drags by its title bar and grip out of edit mode too.
+    var root = model && model.nodes[model.root], any = !!(root && (root.settings.frame || {}).move_any_time);
+    if (e.button !== 0 || !model || !(model.view.edit || any)) return;
     if (e.target.closest(".grip")) { post(Object.assign({type: "drag", what: "resize"}, by)); return; }
     if (e.target.closest(".tbar") && !e.target.closest("[data-control]")) post(Object.assign({type: "drag", what: "move"}, by));
   }, true);

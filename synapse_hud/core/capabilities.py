@@ -13,7 +13,8 @@ returning problems, and `run(ctx)`: does the work and reports through ctx.report
 capabilities are here (send an event, change a setting, open a menu or dock, show or hide parts, edit mode, remove a
 node, move a node among its siblings or to another parent, reset a dock's window, open or close a dock, say a feature
 is not built yet); starting, restarting and closing programs and scripts are in programs.py, running
-a service's tool is in services.py, and filling a dock with the apps used most is in apps.py.
+a service's tool is in services.py, enabling, disabling and restarting the services Synapse runs in services_run.py,
+and filling a dock with the apps used most is in apps.py.
 """
 from __future__ import annotations
 
@@ -44,6 +45,8 @@ class Capability:
     prepare: Callable = lambda ctx: []
     targets: Callable = lambda inputs, element: []
     states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
+    asks: Callable | None = None  # (inputs, element) -> {"what", "where"}: an ask's own words (services_run.py)
+    before_ask: Callable | None = None  # (inputs, element) -> problems, checked before any ask (and again in prepare)
     validator: Draft202012Validator = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -132,9 +135,15 @@ def _change_setting(ctx):
 
 
 def _open(ctx):
+    """Open a menu or dock beside the element; mode toggle shuts a dock it finds open (Synapse_Overlay's control-dock
+    menus: a second press on the key shuts its panel)."""
     target = ctx.store.get(ctx.inputs["target"])
     if target is None or target["kind"] not in ("menu", "dock"):
         raise CapabilityError(f"{ctx.inputs['target']} is not a menu or dock")
+    if ctx.inputs.get("mode") == "toggle" and target["kind"] == "dock" and ctx.view.is_open(target["id"]):
+        ctx.view.close(target["id"])
+        ctx.report("done", result={"closed": target["id"]})
+        return
     ctx.view.open(target["id"], beside=ctx.element["id"])
     ctx.report("done", result={"opened": target["id"]})
 
@@ -340,8 +349,9 @@ CHANGE_SETTING = Capability(
     _change_setting, targets=_setting_target)
 
 OPEN = Capability(
-    "open", "Opens a menu or a dock beside the element.",
-    {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
+    "open", "Opens a menu or a dock beside the element; mode toggle shuts a dock that is open.",
+    {"type": "object", "additionalProperties": False, "required": ["target"],
+     "properties": {"target": NODE_ID, "mode": {"enum": ["open", "toggle"]}}},
     _open, targets=lambda inputs, element: [inputs["target"]])
 
 SHOW = Capability(
@@ -410,15 +420,17 @@ FRAMEWORK = (SEND_EVENT, CHANGE_SETTING, OPEN, SHOW, HIDE_EVERYTHING, EDIT, REMO
              NOT_BUILT)
 
 
-def framework_registry(programs=None, services=None, apps=None):
+def framework_registry(programs=None, services=None, apps=None, runner=None):
     """The registry with every framework capability: those above, starting, restarting and closing programs
     (programs.py, with the given programs.System), running a service's tool (services.py, with the given
-    services.Services) and filling a dock with the apps used most (apps.py, with the given apps.Windows)."""
+    services.Services), filling a dock with the apps used most (apps.py, with the given apps.Windows) and enabling,
+    disabling and restarting the services Synapse runs (services_run.py, with the given services_run.Runner)."""
     from . import apps as apps_mod
     from . import programs as programs_mod
     from . import services as services_mod
+    from . import services_run
     return Registry([*FRAMEWORK, *programs_mod.capabilities(programs), *services_mod.capabilities(services),
-                     *apps_mod.capabilities(apps)])
+                     *apps_mod.capabilities(apps), *services_run.capabilities(runner)])
 
 
 def _copy(value):

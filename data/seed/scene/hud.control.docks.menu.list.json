@@ -22,6 +22,10 @@
         "setting": "show.held_hidden",
         "on": "Open",
         "off": "Close"
+      },
+      "except": {
+        "setting": "show.when",
+        "is": "opened"
       }
     }
   },

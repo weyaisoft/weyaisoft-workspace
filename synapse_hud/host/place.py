@@ -95,10 +95,12 @@ def inside(rect, bounds):
     return [min(max(x, bx), bx + bw - w), min(max(y, by), by + bh - h), w, h]
 
 
-def frame(dock, work, scale, sizing, size, least=None):
+def frame(dock, work, scale, sizing, size, least=None, most=None):
     """What the page is told (view.frame, page pixels): its monitor's work area and where the dock sits in it, plus the
     kept size of a resizable dock, and the least size it is drawn at (least: [w, h], limits' minimum), so a dock
-    drawn smaller than its limits allow is drawn at them and sits where its placement put it. Where the dock sits is
+    drawn smaller than its limits allow is drawn at them and sits where its placement put it; and the most (most:
+    limits' maximum, when one is set), so a panel holding more than fits scrolls inside it (the Services panel's
+    640 px). Where the dock sits is
     exact, a whole number of device pixels (at 150% a dock at x 493 is 328.67 page px): rounded to whole page px it was
     half a device pixel off, and the page's app icons were drawn blurred across two device pixels."""
     out = {"width": round(work[2] / scale), "height": round(work[3] / scale),
@@ -107,6 +109,8 @@ def frame(dock, work, scale, sizing, size, least=None):
         out["size"] = {"width": round(size[0] / scale), "height": round(size[1] / scale)}
     if least:
         out["min"] = {"width": least[0], "height": least[1]}
+    if most and (most[0] < 20000 or most[1] < 20000):
+        out["max"] = {"width": most[0], "height": most[1]}
     return out
 
 

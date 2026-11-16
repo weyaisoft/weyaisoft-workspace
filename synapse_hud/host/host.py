@@ -34,6 +34,18 @@ Permissions.approve or refuse with by='owner' and hands the outcome to Answers (
 once with the answer tool). Nothing an agent can reach calls these. The ask's expiry is the permission engine's
 monotonic number and is never shown as a clock time.
 
+A panel a button opens (a dock whose show.when is opened, as the Services panel) shows only while the view has it
+open: the button's open capability opens it and a second press shuts it, as does its title bar's x; that is live
+state, so a restart starts it shut. A dock whose frame.move_any_time is set moves and resizes without edit mode, as
+Synapse_Overlay's menu panels do. A service list (the Services panel) is drawn from the runner's lines (view values);
+a click on one of its controls names the line it was drawn on and the control, and runs only if that line still has
+that name and still offers that control; anything refused, then or after the owner's Approve, shows at the top of the
+list as the list's own refusal words until his next click there, so no refusal is lost.
+
+A run of the owner's own that a rule asks him about first (Disable and Restart on the Services panel) waits on the ask;
+his Approve makes it go on with the grant (Behaviours.resume) and his Refuse cancels it. An ask that carries its own
+words (the capability's: what Synapse will do) shows them in place of the surface's own lines.
+
 The host registers no global hotkeys, so it never takes keys Synapse_Overlay holds.
 """
 from __future__ import annotations
@@ -48,6 +60,7 @@ import traceback
 from synapse_hud.core import drawing
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
+from synapse_hud.core.services_run import fill
 from synapse_hud.core.store import NotFound, StaleRevision, StoreError
 from synapse_hud.core.tree import Tree
 from synapse_hud.pages import HUD_PAGE
@@ -361,8 +374,11 @@ class Window:
 
 
 class Host:
-    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic):
+    def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
+                 runner=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
+        self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
+        self.notices = {}  # service list id -> its refusal line, until the owner's next click in it
         self.clock = clock
         self.clicks = win32.Clicks(clock)  # On while any HUD window shows: every click acting as the owner is checked.
         self.clicks_on = None
@@ -387,6 +403,8 @@ class Host:
         self.programs_now = threading.Event()  # Look at the programs again now (a press or menu entry ran one).
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
+        if runner is not None:
+            runner.listeners.append(self.dirty.set)
 
     def log(self, line):
         self.log_line(line)
@@ -571,6 +589,8 @@ class Host:
         for dock in drawing.shown_docks(self.store):
             values = self.tree.settings(dock["id"])["values"]
             show = values.get("show") or {}
+            if show.get("when") == "opened" and not self.view.is_open(dock["id"]):
+                continue  # A panel a button opens shows only while it is open.
             if not show.get("held_hidden") and self.view.shown(dock["id"]) \
                     and not self.view.hidden_by_everything(dock["id"], bool(values.get("keep_above"))) \
                     and (self.view.edit or self._draws_something(dock["id"])):
@@ -623,7 +643,11 @@ class Host:
             states = dict(self.program_states)
         on = {"edit": self.view.edit, "hide_everything": self.view.everything is not None}
         states.update({b: ("on" if on[cap] else "off") for b, cap in self._state_buttons(on).items()})
-        return {"edit": self.view.edit, "states": states}
+        values = {}
+        if self.runner is not None:
+            for n in self.store.nodes("service_list"):
+                values[n["id"]] = {"lines": self.runner.lines(n), "notice": self.notices.get(n["id"])}
+        return {"edit": self.view.edit, "states": states, "values": values}
 
     def outside_press(self, hit):
         """A mouse press Windows sent to another window (Notepad, the desktop, another dock) closes a dock's open
@@ -684,6 +708,13 @@ class Host:
                     self._open(dock_id)
             raises, self.raises = self.raises, []
             windows = list(self.windows.items())
+        for list_id in list(self.notices):
+            try:
+                if self.tree.path(list_id)[0]["id"] in wanted:
+                    continue
+            except (NotFound, StoreError):
+                pass
+            self.notices.pop(list_id, None)  # Its panel shut (or the list went): it starts with no refusal line.
         for dock_id, window in windows:
             window.want = dock_id in wanted
             window.set_click_through(self.wants_click_through(window))
@@ -750,7 +781,8 @@ class Host:
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
         dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
                                             beside=self._beside(placement)), work)
-        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, place.limits(settings, bar)[:2])
+        lims = place.limits(settings, bar)
+        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, lims[:2], lims[2:])
         moved, window.dock = dock != window.dock, dock
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))
@@ -846,7 +878,9 @@ class Host:
                     self.log(f"{window.node_id}: {kind} ignored: not the owner's own mouse click on this dock")
                 elif kind == "press":
                     node = self._own_node(window, message.get("node"))
-                    if node and node["kind"] == "button" and node["fields"].get("behaviour"):
+                    if node and node["kind"] == "service_list":
+                        self.service_act(window, node, message)
+                    elif node and node["kind"] == "button" and node["fields"].get("behaviour"):
                         run = self.behaviours.run(OWNER, node["id"])
                         self.programs_now.set()
                         self.log(f"{window.node_id}: pressed {node['id']}: {run.get('state')} "
@@ -910,11 +944,48 @@ class Host:
             self.log(f"{window.node_id}: chose {entry_id}{picked} for {node['id']}: {run.get('state')} "
                      f"{run.get('error') or ''}".rstrip())
 
+    def service_act(self, window, node, message):
+        """the owner's click on a control of a service list's line: the line must still be the one drawn at that place
+        with that name, and still offer that control (Synapse_Overlay control.py _named, services_run.act); then its
+        behaviour runs for the service on that line. A refusal, now or from the run, is the list's notice."""
+        words = node["fields"]["words"]
+        self.notices.pop(node["id"], None)  # Each click in the list clears its last refusal.
+        drawn = (((window.model or {}).get("view") or {}).get("values") or {}).get(node["id"]) or {}
+        lines, row, label, act = drawn.get("lines") or [], message.get("row"), message.get("label"), message.get("act")
+        now = self.runner.lines(node) if self.runner is not None else []
+        ok_row = isinstance(row, int) and not isinstance(row, bool) and 0 <= row < min(len(lines), len(now))
+        reason, run = None, None
+        if not ok_row or lines[row]["label"] != label or now[row]["label"] != label or now[row]["id"] != lines[row]["id"]:
+            reason = words["changed"]
+        elif act not in [a["id"] for a in now[row]["acts"]]:
+            names = {a["id"]: a["label"] for a in node["fields"]["acts"]}
+            reason = fill(words["not_offered"], name=label, act=names.get(act, str(act)[:20]))
+        else:
+            behaviour = next(a["behaviour"] for a in node["fields"]["acts"] if a["id"] == act)
+            run = self.behaviours.run(OWNER, behaviour, choice=now[row]["id"])
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+        if reason is not None:
+            self.notices[node["id"]] = fill(words["refused"], reason=reason)
+        self.log(f"{window.node_id}: {act} {label}: " + (f"refused: {reason}" if reason is not None else
+                                                          str(run.get("state"))))
+        self.dirty.set()
+
+    def notice_run(self, run):
+        """A resumed run that failed (checked again on the owner's Approve): said on its service list."""
+        node = self.store.get(run.get("element") or "") if run else None
+        if node is not None and node["kind"] == "service_list" and run.get("state") == "failed":
+            self.notices[node["id"]] = fill(node["fields"]["words"]["refused"], reason=run.get("error") or "")
+            self.dirty.set()
+
     def control(self, window, message):
         control = message.get("control")
         if control == "lock":
             locked = (self.settings(window.node_id).get("frame") or {}).get("locked")
             self.set_setting(window.node_id, "frame.locked", not locked)
+        elif control == "close" and (self.settings(window.node_id).get("show") or {}).get("when") == "opened":
+            self.view.close(window.node_id)  # A panel a button opens: shut until it is opened again.
+            self.log(f"{window.node_id}: shut by its x")
         elif control == "close":  # Kept closed across restarts until Docks opens it (Synapse_Overlay docks.dismiss).
             try:
                 set_shown(self.store, self.view, window.node_id, "close")
@@ -942,7 +1013,8 @@ class Host:
 
     def drag(self, window, what):
         settings = self.settings(window.node_id)
-        if window.ask or not self.view.edit or (settings.get("frame") or {}).get("locked") or not window.dock:
+        frame = settings.get("frame") or {}
+        if window.ask or not (self.view.edit or frame.get("move_any_time")) or frame.get("locked") or not window.dock:
             return
         if what == "resize" and not place.resizable(settings):
             return  # A dock of buttons is as big as its buttons, as in Synapse_Overlay.
@@ -1055,14 +1127,15 @@ class Host:
         node = self.store.get(ask["node_id"])
         words = {"{caller}": ask["caller"], "{action}": ask["action"], "{node_id}": ask["node_id"],
                  "{node}": node["label"] if node else ask["node_id"]}
+        own = ask.get("words") or {}  # The capability's own words (a Disable: what Synapse will do), in their place.
         model = drawing.model(self.store, ASK_DOCK, {"edit": False, **({"frame": window.frame} if window.frame
                                                                         else {})})
-        for text_id in ASK_TEXTS:
+        for text_id, key in zip(ASK_TEXTS, ("what", "where")):
             if text_id in model["nodes"]:
                 text = model["nodes"][text_id]["fields"]["text"]
                 for k, v in words.items():
                     text = text.replace(k, v)
-                model["nodes"][text_id]["fields"]["text"] = text
+                model["nodes"][text_id]["fields"]["text"] = own.get(key) or text
         model["ask"] = ask_id  # The page names it in what it reports, so a click answers only the ask it drew.
         return model
 
@@ -1091,12 +1164,20 @@ class Host:
                 return
             if node == APPROVE:
                 grant = self.permissions.approve(ask_id, by=OWNER)
-                self.answers.give(ask, ask_id, grant)
+                mine = ask["caller"] == OWNER and ask_id in self.behaviours.waiting
+                if not mine:
+                    self.answers.give(ask, ask_id, grant)
             else:
+                grant, mine = None, ask["caller"] == OWNER and ask_id in self.behaviours.waiting
                 self.permissions.refuse(ask_id, by=OWNER)
-                self.answers.refused(ask, ask_id)
+                if not mine:
+                    self.answers.refused(ask, ask_id)
             self.ask_shown = None
         self.log(f"ask {ask_id}: {'approved' if node == APPROVE else 'refused'} by the owner's click")
+        if mine:  # His own run waiting on it goes on (Approve) or is cancelled (Refuse), off the host's lock.
+            run = self.behaviours.resume(ask_id, grant)
+            self.notice_run(run)
+            self.log(f"ask {ask_id}: the owner's run {(run or {}).get('state')} {(run or {}).get('error') or ''}".rstrip())
         self.dirty.set()
 
 

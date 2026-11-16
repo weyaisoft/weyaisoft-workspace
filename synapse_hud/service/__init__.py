@@ -9,8 +9,9 @@ from pathlib import Path
 
 def build(runtime, port=None, emit=lambda line: None):
     """The running parts on a runtime folder: (store, services, server, parts), parts holding the permissions,
-    behaviours and answers the window host shares with the tool server, and the providers (answer-back), whose worker
-    the caller starts. The seed is loaded first, then the asset files no record names are deleted (unsaved renders live
+    behaviours and answers the window host shares with the tool server, the providers (answer-back), whose worker
+    the caller starts, and the runner of the services Synapse runs (services_run.py), which the caller starts and
+    closes. The seed is loaded first, then the asset files no record names are deleted (unsaved renders live
     only in the service's memory, so theirs end with it)."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours
@@ -18,6 +19,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
     from synapse_hud.core.services import Services
+    from synapse_hud.core.services_run import Runner
     from synapse_hud.core.store import Store
 
     from .providers import Providers
@@ -31,7 +33,8 @@ def build(runtime, port=None, emit=lambda line: None):
         store.drop_unused_files()
         permissions = Permissions(store)
         services = Services(store)
-        behaviours = Behaviours(store, permissions, framework_registry(System(), services))
+        runner = Runner(store, services)  # Started by the caller (start_enabled), closed before the store.
+        behaviours = Behaviours(store, permissions, framework_registry(System(), services, runner=runner))
         answers = Answers(permissions)
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
@@ -41,4 +44,4 @@ def build(runtime, port=None, emit=lambda line: None):
         store.close()
         raise
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
-                                    "providers": providers}
+                                    "providers": providers, "runner": runner}

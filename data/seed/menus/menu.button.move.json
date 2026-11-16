@@ -16,7 +16,11 @@
     "behaviour": "behaviour.move_to_dock",
     "shows": "{dock}",
     "picks": {
-      "kind": "dock"
+      "kind": "dock",
+      "except": {
+        "setting": "show.when",
+        "is": "opened"
+      }
     },
     "unlocked_only": true
   },

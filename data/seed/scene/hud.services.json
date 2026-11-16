@@ -1,0 +1,48 @@
+{
+  "id": "hud.services",
+  "parent_id": null,
+  "kind": "dock",
+  "label": "Services",
+  "description": "The Services panel (Synapse_Overlay's Services menu): opened and shut by the Control dock's Services button or its x; each service with its state and Enable, Disable or Restart.",
+  "order": 4,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Services"
+  },
+  "settings": {
+    "placement": {
+      "anchor": "top_right",
+      "offset_x": -144,
+      "offset_y": 196
+    },
+    "orientation": "column",
+    "item_style": "both",
+    "title_bar": "always",
+    "show": {
+      "when": "opened",
+      "closable": true
+    },
+    "sizing": {
+      "resizable": true,
+      "mode": "fit"
+    },
+    "frame": {
+      "min_width": 200,
+      "max_height": 640,
+      "move_any_time": true
+    }
+  },
+  "permissions": [
+    {
+      "who": "owner",
+      "what": "capability:service.disable",
+      "answer": "ask"
+    },
+    {
+      "who": "owner",
+      "what": "capability:service.restart",
+      "answer": "ask"
+    }
+  ]
+}

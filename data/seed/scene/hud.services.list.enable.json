@@ -1,0 +1,20 @@
+{
+  "id": "hud.services.list.enable",
+  "parent_id": "hud.services.list",
+  "kind": "behaviour",
+  "label": "Enable",
+  "description": "Enables the service picked in the list and starts it unless it already answers.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "service.enable",
+    "inputs": {
+      "service": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

@@ -211,7 +211,8 @@ def picks(store, tree, node, spec):
     top-level dock and what it holds, shown, hidden or empty alike; templates and sealed stores are in no dock) that
     `node` may move under by its kinds' placement rules, leaving out its own parent and anything inside it, in the
     order the docks draw. With top_level: every top-level node of the kind instead (the docks list), those whose
-    setting `only` is true, each with "state": state.on when its setting state.setting is true, else state.off."""
+    setting `only` is true, each with "state": state.on when its setting state.setting is true, else state.off.
+    Either way a node whose setting except.setting is except.is is left out (a panel a button opens)."""
     kind = spec["kind"]
     if spec.get("top_level"):
         rows = []
@@ -221,6 +222,8 @@ def picks(store, tree, node, spec):
             values = tree.settings(n["id"])["values"]
             if spec.get("only") and not _at(values, spec["only"]):
                 continue
+            if spec.get("except") and _at(values, spec["except"]["setting"]) == spec["except"]["is"]:
+                continue  # A panel a button opens is not in the docks list.
             row = {"id": n["id"], "label": n["label"] or n["id"]}
             if spec.get("state"):
                 row["state"] = spec["state"]["on" if _at(values, spec["state"]["setting"]) else "off"]
@@ -230,6 +233,8 @@ def picks(store, tree, node, spec):
     for n in store.nodes(kind):
         if n["id"] == node["parent_id"] or store.kinds.placement_errors(node, n):
             continue
+        if spec.get("except") and _at(tree.settings(n["id"])["values"], spec["except"]["setting"]) ==                 spec["except"]["is"]:
+            continue  # A panel a button opens takes no buttons.
         path = tree.path(n["id"])
         top = path[0]
         if top["parent_id"] is None and top["kind"] == "dock" and node["id"] not in [p["id"] for p in path]:

@@ -102,7 +102,7 @@
       row.style.width = size.width + "px"; row.style.height = size.height + "px";
     }
     d.appendChild(row);
-    if (edit && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
+    if ((edit || frame.move_any_time) && !frame.locked && !layer && (s.sizing || {}).resizable) { var g = el("span", "grip"); var gi = icon(ctx, o.grip_icon); if (gi) g.appendChild(gi); d.appendChild(g); }
     return d;
   }
   function at(obj, dotted) {
@@ -215,6 +215,36 @@
     i.value = f.value === null || f.value === undefined ? "" : f.value;
     i.setAttribute("aria-label", f.label || n.label);
     return control(ctx, n, i);
+  }
+
+  // ---- the service list (the Services panel): one line per service, from the window host's lines (view values)
+
+  function serviceList(ctx, n) {
+    var f = n.fields, v = ctx.view.values[n.id] || {}, lines = v.lines || [];
+    var c = el("div", "svl"); c.setAttribute("role", "group"); c.setAttribute("aria-label", f.heading);
+    if (v.notice) { var nt = el("p", "sl-notice", v.notice); nt.setAttribute("role", "alert"); c.appendChild(nt); }
+    if (f.heading) c.appendChild(el("div", "sl-head", f.heading));
+    if (!lines.length) { c.appendChild(el("p", "sl-empty", f.empty)); return c; }
+    lines.forEach(function (ln, i) {
+      var row = el("div", "sl-line"); row.dataset.row = i; row.dataset.state = ln.state;
+      look(ctx, row, "service_list", ln.state);
+      var txt = el("div", "sl-txt");
+      txt.appendChild(el("span", "sl-name", ln.label));
+      txt.appendChild(el("span", "sl-status", ln.status));
+      row.appendChild(txt);
+      var acts = el("span", "sl-acts");
+      (ln.acts || []).forEach(function (a) {
+        var tip = a.label + " " + ln.label;
+        var b = el("button", "ib"); b.type = "button"; b.title = tip; b.setAttribute("aria-label", tip);
+        b.dataset.act = a.id; b.dataset.row = i; b.dataset.label = ln.label;
+        var ic = icon(ctx, a.icon);
+        if (ic) b.appendChild(ic); else b.appendChild(el("span", "sl-word", a.label));
+        acts.appendChild(b);
+      });
+      row.appendChild(acts);
+      c.appendChild(row);
+    });
+    return c;
   }
 
   // ---- marks (positions relative to the dock)
@@ -449,7 +479,7 @@
   }
 
   var RENDER = {dock: dock, button: button, heading: heading, text: text, list: list, code: code, status: status,
-                toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput,
+                toggle: toggle, choice: choice, text_input: textInput, number_input: numberInput, service_list: serviceList,
                 mark_box: markBox, mark_arrow: markArrow, mark_label: markLabel, mark_spot: markSpot};
 
   function node(ctx, id) {
