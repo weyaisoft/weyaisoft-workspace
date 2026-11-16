@@ -119,7 +119,7 @@
       "edge": 4,
       "gap": {
         "look": "menu_gap"
-      },
+      },
       "warn_yes_look": "primary",
       "warn_no_look": "normal"
     }
