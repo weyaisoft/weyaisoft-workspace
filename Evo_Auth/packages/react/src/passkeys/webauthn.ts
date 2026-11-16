@@ -218,13 +218,23 @@ export async function createCredential(json: unknown): Promise<Ceremony<Registra
   };
 }
 
-/** Runs navigator.credentials.get with the sign-in or reverify options and writes the assertion as JSON. */
-export async function getAssertion(json: unknown): Promise<Ceremony<AssertionJSON>> {
+/**
+ * Runs navigator.credentials.get with the sign-in or reverify options and writes the assertion as JSON. Autofill
+ * (autofill.ts) passes mediation "conditional" and its AbortSignal, and drops the answer of a request it aborted.
+ */
+export async function getAssertion(
+  json: unknown,
+  request: { readonly mediation?: "conditional"; readonly signal?: AbortSignal } = {},
+): Promise<Ceremony<AssertionJSON>> {
   const publicKey = requestOptions(json);
   if (publicKey === null || !passkeysSupported()) return { kind: "failed" };
   let credential: Credential | null;
   try {
-    credential = await navigator.credentials.get({ publicKey });
+    credential = await navigator.credentials.get({
+      publicKey,
+      ...(request.mediation === undefined ? {} : { mediation: request.mediation }),
+      ...(request.signal === undefined ? {} : { signal: request.signal }),
+    });
   } catch (error) {
     return browserError(error, false);
   }

@@ -81,7 +81,8 @@ describe("SignIn's email field", () => {
     expect(q(tab.container, "[data-evo-divider]").textContent).toBe(en.emailOr);
     const field = q<HTMLInputElement>(tab.container, "input[type=email]");
     expect(q(tab.container, `label[for="${field.id}"]`).textContent).toBe(en.emailLabel);
-    expect(field.autocomplete).toBe("email");
+    // "email webauthn" since passkey autofill (REQ-0195): the browser may offer saved passkeys in the field's list.
+    expect(field.getAttribute("autocomplete")).toBe("email webauthn");
     expect(api.current.calls).toEqual([]);
   });
 

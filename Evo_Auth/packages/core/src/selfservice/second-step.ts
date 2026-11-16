@@ -291,11 +291,13 @@ async function verify(run: Run, request: Request): Promise<Response> {
 
 /**
  * POST {basePath}/signin/second-factor/cancel, with no body read: deletes the challenge this browser's cookie names, when
- * its binding matches, and clears the cookie. 200 { done: true }; the generic 404 for a missing or unopenable cookie.
+ * its binding matches, and clears the cookie. 200 { done: true } whether or not this browser holds a pending step: a
+ * missing cookie, or one that does not open, is cleared too and no storage call is made, so a client may cancel before
+ * any first factor without knowing whether a step is pending.
  */
 async function cancel(run: Run, request: Request): Promise<Response> {
   const opened = await openPending(run.signInKey, run.cookies, run.c.clock, request);
-  if (opened === null) return refuse(run.c, "not_found");
+  if (opened === null) return success({ done: true }, [run.cookies.clearSignin()]);
   const cancelled = await run.storage.cancelSignInChallenge(opened.challengeId, opened.bindingHash);
   if (cancelled?.outcome !== "cancelled" && cancelled?.outcome !== "not_found") throw new Error("cancelSignInChallenge gave an outcome the storage interface does not name");
   run.c.logger("second_step.cancelled");
