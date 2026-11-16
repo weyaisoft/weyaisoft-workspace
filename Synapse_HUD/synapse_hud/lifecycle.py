@@ -11,6 +11,7 @@ import ctypes.wintypes as wt
 import hashlib
 import json
 import os
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,7 @@ MUTEX, STOP = "Local\\SynapseHUD.Service", "Local\\SynapseHUD.Stop"
 WATCH = "Local\\SynapseHUD.Watch"
 ERROR_ACCESS_DENIED, ERROR_ALREADY_EXISTS = 5, 183
 SYNCHRONIZE, EVENT_MODIFY_STATE, INFINITE, WAIT_OBJECT_0 = 0x00100000, 0x0002, 0xFFFFFFFF, 0
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # Own instance: these argtypes change nothing else.
 for _name, _res, _args in [
@@ -29,6 +31,8 @@ for _name, _res, _args in [
     ("SetEvent", wt.BOOL, [wt.HANDLE]),
     ("WaitForSingleObject", wt.DWORD, [wt.HANDLE, wt.DWORD]),
     ("CloseHandle", wt.BOOL, [wt.HANDLE]),
+    ("OpenProcess", wt.HANDLE, [wt.DWORD, wt.BOOL, wt.DWORD]),
+    ("GetExitCodeProcess", wt.BOOL, [wt.HANDLE, ctypes.POINTER(wt.DWORD)]),
 ]:
     _f = getattr(k32, _name)
     _f.restype, _f.argtypes = _res, _args
@@ -159,3 +163,31 @@ class Claim:
     def release(self):
         for handle in (self.event, self.mutex):
             k32.CloseHandle(handle)
+
+
+class Process:
+    """A running process held by its pid, waited for as Popen's wait is: wait(timeout) returns its exit code, or raises
+    subprocess.TimeoutExpired while it runs. The watcher holds the HUD it adopts this way, and the HUD its watcher
+    (supervisor.py). The handle is taken at once, so the pid cannot be given to another process while it is held; a
+    process already gone (or not this user's) gives no handle, and wait() then returns None at once."""
+
+    def __init__(self, pid):
+        self.pid, self.code = pid, None
+        self.handle = k32.OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+
+    def wait(self, timeout=None):
+        if not self.handle:
+            return self.code
+        ms = INFINITE if timeout is None else max(0, int(timeout * 1000))
+        if k32.WaitForSingleObject(self.handle, ms) != WAIT_OBJECT_0:
+            raise subprocess.TimeoutExpired(f"pid {self.pid}", timeout)
+        code = wt.DWORD()
+        if k32.GetExitCodeProcess(self.handle, ctypes.byref(code)):
+            self.code = code.value
+        self.close()
+        return self.code
+
+    def close(self):
+        if self.handle:
+            k32.CloseHandle(self.handle)
+            self.handle = None
