@@ -189,7 +189,7 @@
   overflow-wrap: anywhere; }
 .cl-mark { color: var(--t-accent-fg); margin-right: 0.35em; }
 .cl-text { flex: none; max-width: 45%; color: var(--t-muted); font-size: var(--cl-text-text); text-align: right; overflow-wrap: anywhere; }
-.cl-status { margin: calc(var(--cl-gap) * -1) 0 0; padding: 0 8px 4px; color: var(--k-fg); font-size: var(--cl-status-text);
+.cl-status { margin: calc(var(--cl-gap) * -1) 0 0; padding: var(--cl-status-pad); color: var(--k-fg); font-size: var(--cl-status-text);
   overflow-wrap: anywhere; }
 .cl-line .ib:has(.cl-word) { width: auto; }
 .cl-word { font-size: var(--cl-status-text); padding: 0 var(--m-chip-pad); }
@@ -197,12 +197,12 @@
 /* A camera window, as Synapse_Overlay's: its picture fills the window edge to edge on black at the stream's shape; with
    no picture, a box saying why. Live or the failure beside the title, Start or Stop before the window's controls. */
 .dock > .row:has(> .camv) { padding: 0; }
-.camv { --k-fg: var(--t-muted); display: block; background: #000; line-height: 0; }
-.camv .cv-pic { display: block; object-fit: contain; background: #000; }
+.camv { --k-fg: var(--t-muted); display: block; background: var(--cv-back); line-height: 0; }
+.camv .cv-pic { display: block; object-fit: contain; background: var(--cv-back); }
 .camv .cv-off { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: var(--cv-off-pad);
   background: var(--t-code); color: var(--k-fg); font-size: var(--cv-off-text); line-height: 1.4; text-align: center; }
 .tbar .cv-st { flex: none; max-width: 10em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-fg);
-  font-size: var(--cl-status-text, 11.5px); }
+  font-size: var(--cl-status-text); }
 
 /* Content elements: one column inside a dock */
 .content { --k-fg: var(--t-ink); width: var(--c-width); padding: 0 calc(var(--c-pad) - var(--d-pad)); color: var(--k-fg, var(--t-ink)); }

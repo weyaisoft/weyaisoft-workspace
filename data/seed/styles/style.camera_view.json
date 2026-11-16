@@ -17,7 +17,8 @@
       },
       "cv-off-text": {
         "px": 12.5
-      }
+      },
+      "cv-back": "#000"
     },
     "looks": {
       "stopped": {

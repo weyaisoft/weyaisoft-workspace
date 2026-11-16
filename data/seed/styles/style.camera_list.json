@@ -46,7 +46,8 @@
       "cl-card-pad": "4px 0",
       "cl-card-gap": {
         "px": 6
-      }
+      },
+      "cl-status-pad": "0 8px 4px"
     },
     "looks": {
       "stopped": {
