@@ -69,13 +69,19 @@ case $mode in
     if [ "${1:-}" = gate ]; then
       # Most shell calls: no worktree setup pending anywhere in this repository, so no Python starts. The call may
       # run in another worktree than this launcher's, so every worktree's marker counts. Builtins only.
-      gitdir=$root/.git
-      if [ -f .git ]; then
+      top=$root  # The checkout's top: this folder, or a parent when the project sits inside a monorepo.
+      while [ ! -e "$top/.git" ]; do
+        next=${top%/*}
+        { [ -z "$next" ] || [ "$next" = "$top" ]; } && exit 0
+        top=$next
+      done
+      gitdir=$top/.git
+      if [ -f "$top/.git" ]; then
         line=
-        IFS= read -r line < .git || :
+        IFS= read -r line < "$top/.git" || :
         line=${line%[[:space:]]}  # A Windows line ending.
         gitdir=${line#gitdir: }
-        case $gitdir in /*|[A-Za-z]:*) ;; *) gitdir=$root/$gitdir ;; esac
+        case $gitdir in /*|[A-Za-z]:*) ;; *) gitdir=$top/$gitdir ;; esac
       fi
       common=$gitdir
       if [ -f "$gitdir/commondir" ]; then
