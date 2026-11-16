@@ -32,7 +32,7 @@ Add the repo, branch, base, files other agents own, and the review size (below).
 
 ## Handover
 
-The implementor hands over the branch, head SHA and proof: scoped test output (see the `testing` skill) and, for
+The implementor hands over the branch, head SHA and proof: scoped test output (see the `testing-evaluating` skill) and, for
 anything visible, screenshots or captures of the changed view. Say what was not checked and why.
 
 **Screenshots.** Implementors, reviewers and testers take every screenshot with `app/shots.mjs` (app/README.md,
