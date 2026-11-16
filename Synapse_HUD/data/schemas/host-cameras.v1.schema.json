@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:synapse-hud:host-cameras.v1",
+  "title": "Host cameras v1",
+  "description": "What synapse-host answers to GET /cameras on a linked host (Synapse_Overlay's overlay-host-cameras.v1): each V4L2 capture device's id (usb-<vendor>-<product>-<8 hex of its USB port> or v4l-<8 hex>), a short name, its kind (a PS3 Eye, USB 1415:2000, is ps3eye) and its USB vendor and product. Listing opens no camera. A reply that fails this schema lists none of that host's cameras.",
+  "examples": [
+    {
+      "cameras": [
+        {
+          "id": "usb-1415-2000-3f2a9c1e",
+          "name": "PS3 Eye",
+          "kind": "ps3eye",
+          "usb": "1415:2000"
+        }
+      ]
+    },
+    {
+      "cameras": []
+    },
+    {
+      "cameras": [
+        {
+          "id": "usb-046d-085c-7b10d2aa",
+          "name": "C922 Pro Stream Webcam",
+          "kind": "webcam",
+          "usb": "046d:085c"
+        }
+      ]
+    },
+    {
+      "cameras": [
+        {
+          "id": "usb-1415-2000-656b930f",
+          "name": "PS3 Eye",
+          "kind": "ps3eye",
+          "usb": "1415:2000"
+        },
+        {
+          "id": "v4l-0c4e19f3",
+          "name": "Integrated Camera",
+          "kind": "webcam"
+        }
+      ]
+    }
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cameras"
+  ],
+  "properties": {
+    "cameras": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^usb-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{8}$|^v4l-[0-9a-f]{8}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[^\u0000-\u001f]*$"
+          },
+          "kind": {
+            "enum": [
+              "webcam",
+              "ps3eye"
+            ]
+          },
+          "usb": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$"
+          }
+        }
+      }
+    }
+  }
+}

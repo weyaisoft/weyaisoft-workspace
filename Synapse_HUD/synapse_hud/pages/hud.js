@@ -314,6 +314,7 @@
     if (d.value !== undefined) msg.value = JSON.parse(d.value);
     if (d.srow !== undefined && d.srow !== "") msg.row = Number(d.srow);
     if (d.slabel !== undefined) msg.label = d.slabel;
+    if (d.sact !== undefined) msg.act = d.sact;
     if (d.sread !== undefined) {  // A text or secret row: what its field holds now.
       var f = hud.querySelector('[data-fid="' + CSS.escape(d.sread) + '"]');
       msg.value = f ? f.value : "";

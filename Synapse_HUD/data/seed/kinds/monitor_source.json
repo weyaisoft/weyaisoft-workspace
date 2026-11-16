@@ -23,7 +23,8 @@
             "pc.disks",
             "pc.gpus",
             "synapse.agents",
-            "synapse.services"
+            "synapse.services",
+            "linked.hosts"
           ]
         },
         "options": {
@@ -58,6 +59,57 @@
               "minLength": 1,
               "maxLength": 40,
               "description": "synapse.services: Synapse's own row, first, by this name."
+            },
+            "words": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cpu",
+                "ram",
+                "disk",
+                "gpu",
+                "gpu_unknown",
+                "unknown",
+                "join"
+              ],
+              "properties": {
+                "cpu": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "ram": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "disk": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "gpu": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "gpu_unknown": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "unknown": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "join": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "description": "linked.hosts: a host's line, each part as Python's str.format over its fields."
             }
           }
         }

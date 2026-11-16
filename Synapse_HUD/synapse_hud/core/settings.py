@@ -11,7 +11,10 @@ overlay's kind_of reads its registry (settings.py:1380-1402).
 
 Only the owner's real clicks call apply() (the window host checks them, synapse_hud/host/host.py); no tool does.
 Secrets are sealed with Windows DPAPI for this user (Synapse_Overlay settings.py:1286-1351) and only said to be set or
-not set.
+not set. A list's row may have secret fields (its record's field words say secret): never in the row, sealed under
+<setting id>/<row label>/<field> as Synapse_Overlay's linked hosts' tokens (settings.py:2518-2694). Code may give a
+list's rows a status line and controls of their own (extras and acts by setting id, Synapse_Overlay cog.extras and
+cog.acts: the linked hosts' Set up, core/linked.py).
 """
 from __future__ import annotations
 
@@ -28,8 +31,9 @@ STORE = "store.settings"
 KINDS = ("setting_group", "setting")
 LABEL_MAX = 80  # A list row's label as the window shows it (Synapse_Overlay protocol.LABEL_MAX).
 SECRET_MAX = 2000  # Synapse_Overlay protocol.VALUE_MAX.
-OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": set(),
-       "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"}}  # cog.py:55-59
+OPS = {"set": {"value", "field"}, "reset": set(), "secret": {"value"}, "clear": {"row", "label", "field"},
+       "add": {"fields"}, "edit": {"row", "label", "fields"}, "remove": {"row", "label"},
+       "run": {"row", "label", "act"}}  # cog.py:55-59
 GROUP_STATUS_MAX = 40
 
 
@@ -110,6 +114,14 @@ class Secrets:
         except FileNotFoundError:
             pass
 
+    def move(self, old, new):
+        """The secret sealed under old, sealed under new instead (a renamed row's); nothing when none is."""
+        text = self.get(old)
+        if text is None:
+            return
+        self.set(new, text)
+        self.delete(old)
+
 
 class _Blob(ctypes.Structure):
     _fields_ = [("cbData", ctypes.c_uint32), ("pbData", ctypes.POINTER(ctypes.c_char))]
@@ -141,6 +153,8 @@ class Registry:
         self.tree = Tree(store)
         self.secrets = secrets or Secrets(Path(store.path).parent / "secrets")
         self.displays = list(displays or [])  # This PC's monitors now ({name, primary}): options_live displays.
+        self.extras = {}  # setting id -> callable(row) -> {"status": {state, text}, "acts": [{id, label, icon}]}
+        self.acts = {}  # setting id -> callable(index, label, act) -> its status words (op run)
 
     # Reading ------------------------------------------------------------------------------------------------------
 
@@ -238,22 +252,70 @@ class Registry:
             return out
         if kind == "list":
             shape = schema.get("items") or {}
-            fields = self._list_fields(shape, f, None)
-            rows = []
+            fields = self._list_fields(setting, shape, None)
+            rows, extra = [], self.extras.get(setting["id"])
             for r in value or []:
-                rf = self._list_fields(shape, f, r)
+                rf = self._list_fields(setting, shape, r)
                 rows.append({"label": shown_label(r.get(f["row_label"], "")), "fields": rf,
                              "text": ", ".join(f"{x['label']}: {say(x)}" for x in rf if x["name"] != f["row_label"])})
+                said = extra(r) if extra is not None else None  # cog.py:272-280, _extra
+                if said and said.get("status"):
+                    rows[-1]["status"] = {"state": said["status"]["state"], "text": str(said["status"]["text"])}
+                if said and said.get("acts"):
+                    rows[-1]["acts"] = [dict(a) for a in said["acts"]]
             return [{**base, "kind": "list", "rows": rows, "fields": fields}]
         return [self._field(schema, f, value, base)]
 
-    def _list_fields(self, shape, f, row):
-        out = []
-        for name, sub in _ordered(shape, f):
+    @staticmethod
+    def secret_fields(f):
+        """A list's row fields kept sealed (their words say secret), in the words' order; never in the row's schema."""
+        words = f.get("fields") or {}
+        return sorted((n for n, w in words.items() if w.get("secret")), key=lambda n: (words[n].get("order", 100), n))
+
+    @staticmethod
+    def row_secret_key(setting_id, label, field):
+        return f"{setting_id}/{label}/{field}"
+
+    def _list_fields(self, setting, shape, row):
+        f, out = setting["fields"], []
+        secret = self.secret_fields(f)
+        named = [(n, s) for n, s in _ordered(shape, f) if n not in secret] + [(n, None) for n in secret]
+        for name, sub in sorted(named, key=lambda kv: (((f.get("fields") or {}).get(kv[0]) or {}).get("order", 100),
+                                                       kv[0])):
             words = (f.get("fields") or {}).get(name) or {}
-            out.append(self._field(sub, words, None if row is None else row.get(name),
-                                   {"name": name, "label": words.get("title") or name}))
+            ids = {"name": name, "label": words.get("title") or name}
+            if sub is None:  # cog.py _list_fields: a secret field says whether it is set, never what it holds.
+                out.append({**ids, "kind": "secret", "set": row is not None and self.secrets.has(
+                    self.row_secret_key(setting["id"], row.get(f["row_label"]), name))})
+                continue
+            out.append(self._field(sub, words, None if row is None else row.get(name), ids))
         return out
+
+    def secret(self, key):
+        """A secret's text for Synapse's own code (never a page, a tool's reply or a log), or None when not set."""
+        return self.secrets.get(key)
+
+    def row_secret_set(self, setting_id, label, field, text):
+        """Seal a row's secret field (the linked hosts' Set up keeps the token it made: Synapse_Overlay
+        settings.row_secret_set). SettingsError when the setting has no such row or field."""
+        node = self.store.get(setting_id)
+        if node is None or node["kind"] != "setting":
+            raise SettingsError("that setting is no longer here")
+        f = node["fields"]
+        if field not in self.secret_fields(f):
+            raise SettingsError(f"{f['title']}: {str(field)[:48]} is not a secret field")
+        if not any(r.get(f["row_label"]) == label for r in self.value(node) or []):
+            raise SettingsError(f"{f['title']}: no row {str(label)[:60]}")
+        why = secret_problem(text)
+        if why:
+            raise SettingsError(f"{f['title']}: {why}")
+        self._seal(self.row_secret_key(setting_id, label, field), text)
+
+    def _seal(self, key, text):
+        try:
+            self.secrets.set(key, text)
+        except OSError as e:
+            raise SettingsError(f"the secret could not be saved ({type(e).__name__})") from None
 
     def _field(self, schema, words, value, ids):
         """One row (or list field) of a scalar kind (cog.py _field)."""
@@ -344,9 +406,29 @@ class Registry:
             raise SettingsError(f"{title}: {why}")
         f = node["fields"]
         if f.get("secret"):
+            if op == "clear" and any(k in message for k in ("row", "label", "field")):
+                raise SettingsError(f"{title} has no rows or fields")
             return self._secret(node, op, message)
         schema = self._schema(f["path"])
         kind = kind_of(schema, f)
+        if op in ("clear", "run"):
+            if kind != "list":
+                raise SettingsError(f"{title} is not " + ("a secret" if op == "clear" else "a list"))
+            rows = self._row_at(node, message)
+            if op == "run":  # A row's own control (cog.py:660-669): the code that drew it says what it does.
+                act = self.acts.get(node["id"])
+                if act is None:
+                    raise SettingsError(f"{title}: its rows have no controls")
+                return act(message["row"], message["label"], message.get("act"))
+            field = message.get("field")  # settings.py secret_clear: a row's secret field, asked once on its form.
+            if field not in self.secret_fields(f):
+                raise SettingsError(f"{title}: no secret field {str(field)[:48]}")
+            try:
+                self.secrets.delete(self.row_secret_key(node["id"], rows[message["row"]][f["row_label"]], field))
+            except OSError as e:
+                raise SettingsError(f"the secret could not be cleared ({type(e).__name__})") from None
+            self._drawn_again()
+            return "saved"
         if op == "set":
             if kind in ("list",):
                 raise SettingsError(f"{title} is changed row by row")
@@ -389,33 +471,51 @@ class Registry:
             self.secrets.delete(node["id"])
         else:
             raise SettingsError(f"{title} is set by replacing it")
+        self._drawn_again()
+        return "saved"
+
+    def _drawn_again(self):
         for listener in list(self.store.listeners):  # Drawn again: the row says set or not set now.
             listener()
-        return "saved"
+
+    def _row_at(self, node, message):
+        """The list's rows, once the message's row (index) and label still name one of them as the window drew it."""
+        f, title = node["fields"], node["fields"]["title"]
+        rows = [dict(r) for r in (self.value(node) or [])]
+        index, label = message.get("row"), message.get("label")
+        if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(rows):
+            raise SettingsError(f"{title} has no row {str(index)[:12]}")
+        if shown_label(rows[index].get(f["row_label"], "")) != label:
+            raise SettingsError(f"{title}: row {index + 1} is not {str(label)[:60]} now (the list changed since "
+                                f"the window was drawn); nothing changed")
+        return rows
 
     def _row_op(self, node, schema, op, message):
         f, title = node["fields"], node["fields"]["title"]
-        rows = [dict(r) for r in (self.value(node) or [])]
-        if op in ("edit", "remove"):
-            index, label = message.get("row"), message.get("label")
-            if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(rows):
-                raise SettingsError(f"{title} has no row {str(index)[:12]}")
-            if shown_label(rows[index].get(f["row_label"], "")) != label:
-                raise SettingsError(f"{title}: row {index + 1} is not {str(label)[:60]} now (the list changed since "
-                                    f"the window was drawn); nothing changed")
+        rows = self._row_at(node, message) if op in ("edit", "remove") else \
+            [dict(r) for r in (self.value(node) or [])]
+        secret_names, secrets, was = self.secret_fields(f), {}, None
         if op == "remove":
-            rows.pop(message["row"])
+            was = rows.pop(message["row"]).get(f["row_label"])
         else:
             fields = message.get("fields")
             props = (schema.get("items") or {}).get("properties") or {}
             if not isinstance(fields, dict):
                 raise SettingsError(f"{title}: a row is an object of its fields")
-            unknown = sorted(set(fields) - set(props))
+            unknown = sorted(set(fields) - set(props) - set(secret_names))
             if unknown:
                 raise SettingsError(f"{title}: no field {str(unknown[0])[:48]}")
             row = dict(rows[message["row"]]) if op == "edit" else {}
+            was = row.get(f["row_label"])
             for k, v in fields.items():
-                if v == "" and op == "edit":
+                if k in secret_names:  # settings.py _row: a secret left empty keeps what it holds.
+                    if v not in ("", None):
+                        why = secret_problem(v)
+                        if why:
+                            words = (f.get("fields") or {}).get(k) or {}
+                            raise SettingsError(f"{title}: {words.get('title') or k}: {why}")
+                        secrets[k] = v
+                elif v == "" and op == "edit":
                     row.pop(k, None)  # Emptied on an edit: cleared, not kept (panel.html:2107).
                 elif v not in ("", None):
                     row[k] = v
@@ -428,6 +528,27 @@ class Registry:
             if dup is not None:
                 raise SettingsError(f"{title}: two rows are named {str(dup)[:LABEL_MAX]}")
         self._write(node, rows)
+        self._row_secrets(node, op, was, None if op == "remove" else row.get(f["row_label"]), secrets)
+
+    def _row_secrets(self, node, op, was, now, secrets):
+        """The row's sealed fields after its row was written (settings.py row_add, row_edit, row_remove): typed ones
+        sealed under its name; a new row holds only those typed into it; a rename moves the rest; a removed row's go."""
+        for name in self.secret_fields(node["fields"]):
+            old = self.row_secret_key(node["id"], was, name) if was is not None else None
+            new = self.row_secret_key(node["id"], now, name) if now is not None else None
+            try:
+                if op == "remove":
+                    self.secrets.delete(old)
+                elif name in secrets:
+                    self._seal(new, secrets[name])
+                    if old is not None and old != new:
+                        self.secrets.delete(old)
+                elif op == "add":
+                    self.secrets.delete(new)
+                elif old != new:
+                    self.secrets.move(old, new)
+            except OSError as e:
+                raise SettingsError(f"the secret could not be saved ({type(e).__name__})") from None
 
     def _write(self, node, value, path=None, clear=False):
         """Write one value (or clear it, so the default applies) on the setting's target node, checked by the store

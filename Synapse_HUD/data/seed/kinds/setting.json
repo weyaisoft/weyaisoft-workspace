@@ -106,7 +106,8 @@
                 "maxLength": 80
               },
               "secret": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "A list's row field kept sealed for this Windows user under <setting id>/<row label>/<field>, never in the row; shown only as set or not set."
               },
               "order": {
                 "type": "integer",
@@ -344,6 +345,35 @@
         "maximum": 150,
         "multipleOf": 5
       },
+      "linked_hosts": {
+        "type": "array",
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "ssh_target",
+            "agent_port"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+            },
+            "ssh_target": {
+              "type": "string",
+              "pattern": "^([A-Za-z0-9._-]{1,64}@)?[A-Za-z0-9.-]{1,253}$"
+            },
+            "agent_port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          }
+        },
+        "description": "Other PCs running synapse-host, reached over SSH (Synapse_Overlay's linked-hosts). A row's token is never here: it is sealed under the row's name (its setting's secret fields)."
+      },
       "bell_animation": {
         "type": "boolean"
       },
@@ -412,6 +442,7 @@
       "tile_min_width": 128,
       "menu_min_width": 214,
       "text_size": 100,
+      "linked_hosts": [],
       "bell_animation": true,
       "bell_sound": false,
       "quiet_hours": "",
