@@ -1,0 +1,61 @@
+{
+  "id": "hud.lights.list",
+  "parent_id": "hud.lights",
+  "kind": "light_list",
+  "label": "PC lights",
+  "description": "The PC lights card: Lights follow the theme, Lights off and Brightness, drawn from the lighting settings this node keeps; their words, and the words of each device's status as the lights say it.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "heading": "PC lights",
+    "hint": "The lights are not set up.",
+    "rows": [
+      {
+        "setting": "lighting_follow",
+        "title": "Lights follow the theme",
+        "help": "Alerts too. Off: iCUE takes the lights back."
+      },
+      {
+        "setting": "lighting_off",
+        "title": "Lights off",
+        "help": "Turns off every light Synapse controls, alerts included."
+      },
+      {
+        "setting": "lighting_brightness",
+        "title": "Brightness",
+        "help": null,
+        "unit": "%"
+      }
+    ],
+    "routes": {
+      "icue": "iCUE",
+      "openrgb": "OpenRGB"
+    },
+    "words": {
+      "refused": "Not done: {reason}",
+      "changed": "the panel changed; try again",
+      "gone": "that control is no longer in this menu",
+      "only_on_off": "that switch is only on or off",
+      "connected": "Connected",
+      "not_following": "Connected, not following the theme",
+      "disconnected": "Disconnected",
+      "connecting": "Connecting to {route}",
+      "reconnecting": "Reconnecting to {route}",
+      "not_controlled": "Not controlled",
+      "lights_off": "Lights off",
+      "on": "On",
+      "on_fixed": "On; shows {fixed} only",
+      "refused_device": "Refused: {reason}",
+      "stopped": "Synapse stopped",
+      "kept": "Synapse stopped; last colour kept",
+      "not_set": "No OpenRGB.exe set and no bundled copy"
+    },
+    "acts": {
+      "set": "hud.lights.list.set"
+    },
+    "skin_part": "panel"
+  },
+  "settings": {},
+  "permissions": []
+}

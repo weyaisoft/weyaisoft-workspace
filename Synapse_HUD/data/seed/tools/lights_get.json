@@ -1,0 +1,114 @@
+{
+  "id": "tool.lights_get",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "lights_get",
+  "description": "The PC's lights (Synapse_Overlay's lights_get): follow (the theme's colours), off, brightness (5 to 100) and each device with its name, route (icue or openrgb), zone, on (the owner has it on), here (found now) and its status (state and text). Checked as describe on the Lights panel's list.",
+  "order": 15,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "lights_get",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": []
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "follow": {
+          "type": "boolean"
+        },
+        "off": {
+          "type": "boolean"
+        },
+        "brightness": {
+          "type": "integer"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "route",
+              "zone",
+              "on",
+              "here",
+              "state",
+              "text"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "route": {
+                "enum": [
+                  "icue",
+                  "openrgb"
+                ]
+              },
+              "zone": {
+                "type": "string"
+              },
+              "on": {
+                "type": "boolean"
+              },
+              "here": {
+                "type": "boolean"
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "starting",
+                  "stopped",
+                  "failed",
+                  null
+                ]
+              },
+              "text": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "works_on": [],
+    "permission": "tool:describe",
+    "capability": "lights.get"
+  },
+  "settings": {},
+  "permissions": []
+}

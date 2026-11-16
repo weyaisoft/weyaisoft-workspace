@@ -1,0 +1,16 @@
+{
+  "id": "hud.lights.list.set",
+  "parent_id": "hud.lights.list",
+  "kind": "behaviour",
+  "label": "Set a light",
+  "description": "Sets the lighting setting of the row clicked to the value it was given (Lights follow the theme, Lights off or Brightness), checked by its schema.",
+  "order": 0,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "lights.set",
+    "inputs": {}
+  },
+  "settings": {},
+  "permissions": []
+}

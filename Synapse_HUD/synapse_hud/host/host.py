@@ -67,6 +67,10 @@ behaviour on the layout the line names. A refusal shows under the panel's title 
 click there or the panel opens again. Layouts per program (REQ-0028): the program scan's start and end of a program
 and the foreground watch (foreground.py) feed layouts.Switch.
 
+The Lights panel (a light list, as Synapse_Overlay's Lights menu panel): a switch or the Brightness slider (on release)
+names its row and the value; it runs only if the panel drew that row and still draws it, then the list's behaviour sets
+that lighting setting through its schema. A refusal shows under the panel's title as "Not done: <reason>". The lights
+worker (core/lighting) is the service's, not the host's: the host never talks to a light.
 The bell (any button whose open behaviour targets a dock holding an attention list) shows the open attention
 items' count and, from style.button, rings while one needs the owner (needs_you, or urgent even in quiet hours) unless
 bell_animation is off or Windows' reduce motion is on, and chimes once per newly loud item when bell_sound is on
@@ -89,6 +93,7 @@ import traceback
 from synapse_hud.core import drawing, layouts, readers
 from synapse_hud.core.attention import panel_order
 from synapse_hud.core.cameras.cameras import window_key
+from synapse_hud.core.lighting import lights as lights_mod
 from synapse_hud.core.monitor import Sampler
 from synapse_hud.core.capabilities import CapabilityError, set_shown
 from synapse_hud.core.permissions import OWNER
@@ -1402,6 +1407,8 @@ class Host:
                     self.control(window, message)
                 elif kind == "setting":
                     self.setting(window, message)
+                elif kind == "act" and (self._own_node(window, message.get("node")) or {}).get("kind") == "light_list":
+                    self.lights_act(window, message)
                 elif kind == "act":
                     self.layout_act(window, message)
                 elif message.get("what") in ("move", "resize"):
@@ -1659,6 +1666,34 @@ class Host:
         else:
             self.notices.pop(window.node_id, None)
         self.log(f"{window.node_id}: {control} {act} {label!r}: "
+                 + (f"refused: {reason}" if reason is not None else str(run.get("state"))))
+        self.dirty.set()
+
+    def lights_act(self, window, message):
+        """the owner's switch or slider on the Lights panel (Synapse_Overlay control.py click, menu lights): the row must
+        be one the panel drew and still draws; its behaviour sets that setting to the value given, checked by its
+        schema. A refusal is the panel's notice ("Not done: <reason>") until the next click there; it is drawn again
+        either way, so a control moved to a refused value goes back."""
+        node = self._own_node(window, message.get("node"))
+        words = node["fields"]["words"]
+        control, value = message.get("control"), message.get("value")
+        drawn = (window.model or {}).get("lights") or {"groups": []}
+        row = lights_mod.find_row(lights_mod.page(self.store, node), control)
+        reason, run = None, None
+        if message.get("act") != "set" or row is None or lights_mod.find_row(drawn, control) is None:
+            reason = words["gone"]  # The overlay's "that control is no longer in this menu".
+        elif row["kind"] == "toggle" and not isinstance(value, bool):
+            reason = words["only_on_off"]
+        else:
+            run = self.behaviours.run(OWNER, node["fields"]["acts"]["set"], given={"setting": control, "value": value})
+            if run.get("state") == "failed":
+                reason = run.get("error") or ""
+        self.refusals += 1
+        if reason is not None:
+            self.notices[window.node_id] = {"text": fill(words["refused"], reason=reason), "n": self.refusals}
+        else:
+            self.notices.pop(window.node_id, None)
+        self.log(f"{window.node_id}: {str(control)[:40]} {value!r}: "
                  + (f"refused: {reason}" if reason is not None else str(run.get("state"))))
         self.dirty.set()
 

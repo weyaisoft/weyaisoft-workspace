@@ -124,7 +124,8 @@ runtime/frames/<layout id>.json   that layout's frames
 
 Built on feat/layout (`docs/evidence/layout/README.md` checks each step above). Not built:
 
-- Lights following a layout's theme: the flag is stored, but the HUD has no lights.
+- Lights following a layout's theme: built on feat/lights (the themes store's `lights_theme`, the overlay's
+  `lights_skin`; `docs/evidence/lights/README.md`).
 - Gaming's and Quiet's 10 s auto-hide on panels: recorded on those layouts; the window host does not act on
   `frame.auto_hide_s` yet.
 - Wide's monitor bars and launcher: the HUD has no such docks.
