@@ -14,7 +14,7 @@ import { bucketKey } from "../../src/ratelimit/index.js";
 import { computeTotp, stepAt } from "../../src/second-factor/index.js";
 import { type MemorySender, memorySender } from "../../src/testing/index.js";
 import { UP, UV, type Authenticator, authData, clientData, concat, newEs256Authenticator } from "../passkeys/authenticator.js";
-import { Browser, type World, cookieLine, createWorld, signInThrough } from "./support.js";
+import { Browser, type World, cookieLine, createWorld, operations, signInThrough } from "./support.js";
 
 const SECOND_FACTOR_KEY = base64urlEncode(new Uint8Array(32).fill(0x5f));
 const PEPPER = base64urlEncode(new Uint8Array(32).fill(0x3c));
@@ -301,11 +301,11 @@ describe("TST-0187: verify, cancel, the five attempts and the ten minutes", () =
     expect(await reasonOf(await verify(second.browser, { method: "backup_code", code: codes[0] }))).toBe("wrong_code");
   });
 
-  it("no cookie, a tampered cookie and a cancelled step are the generic 404; cancel deletes the challenge and clears the cookie", async () => {
+  it("no cookie, a tampered cookie and a cancelled step are the generic 404 to the read and verify; cancel deletes the challenge and clears the cookie", async () => {
     const t = await stepWorld();
     await adaWithAuthenticator(t);
     const stranger = new Browser(t.world);
-    for (const [path, method] of [["/signin/second-factor", "GET"], ["/signin/second-factor/verify", "POST"], ["/signin/second-factor/cancel", "POST"]] as const) {
+    for (const [path, method] of [["/signin/second-factor", "GET"], ["/signin/second-factor/verify", "POST"]] as const) {
       const response = await stranger.send(path, { method, ...(method === "POST" ? { body: JSON.stringify({ method: "authenticator", code: "000000" }) } : {}) });
       expect(response.status).toBe(404);
     }
@@ -325,6 +325,26 @@ describe("TST-0187: verify, cancel, the five attempts and the ten minutes", () =
     const replay = new Browser(t.world);
     replay.jar.set(name, sealed);
     expect((await replay.send("/signin/second-factor")).status).toBe(404);
+  });
+
+  it("cancel with no cookie, or one that does not open, is 200 { done: true }, clears the cookie and calls no storage", async () => {
+    const t = await stepWorld();
+    await adaWithAuthenticator(t);
+    const name = t.world.cookies.names.signin;
+    const { browser } = await pendingByPassword(t.world);
+    const sealed = browser.jar.get(name) as string;
+    const tampered = new Browser(t.world);
+    tampered.jar.set(name, `${sealed.slice(0, -2)}${sealed.endsWith("AA") ? "BB" : "AA"}`);
+    for (const someone of [new Browser(t.world), tampered]) {
+      const before = operations(t.world).length;
+      const answer = await send(someone, "/signin/second-factor/cancel");
+      expect(answer.status).toBe(200);
+      expect(await bodyOf(answer)).toEqual({ done: true });
+      expect(cookieLine(answer, name)?.maxAge).toBe(0);
+      expect(operations(t.world).slice(before)).toEqual([]);
+    }
+    expect(challenges(t.world)).toBe(1);
+    expect((await browser.send("/signin/second-factor")).status).toBe(200);
   });
 
   it("the fifth wrong code ends the step with too_many_attempts; a step past ten minutes is challenge_expired", async () => {
