@@ -12,7 +12,9 @@
 
 :root {
   --vp-layout-top-height: var(--evo-site-banner-height);
-  --vp-layout-max-width: 1520px;
+  /* Never wider than the window: VitePress pads the top bar, sidebar and content by (100vw - this) / 2 from 1440px up,
+     and a negative half would push the top bar's right end (the colour-scheme toggle) past the window's edge. */
+  --vp-layout-max-width: min(1520px, 100vw);
   --vp-sidebar-width: 304px;
 
   --vp-font-family-base: var(--evo-font-family);
