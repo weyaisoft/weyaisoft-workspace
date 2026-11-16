@@ -55,6 +55,15 @@ async function answerOnce(page: Page, path: string, status: number, body: unknow
 
 const reason = (value: string): { error: string; reason: string } => ({ error: "invalid_request", reason: value });
 
+/** What this spec causes itself: the refusals it asks for or answers, and what its rewritten page causes. */
+const OWN_DOING = [
+  /status of 4\d\d\b/,
+  /ERR_FAILED|Failed to fetch|NetworkError|Load failed|cancelled/i,
+  /Hydration failed/,
+  /@vite\/client|ws:\/\/(localhost|127\.0\.0\.1):3000\/\?token=/,
+  /ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS/,
+];
+
 /**
  * The page's data writes a boolean as true or false, or as !0 or !1: emailAuth with its password turned off. emailAuth is
  * the only object whose password member is followed by code.
@@ -103,11 +112,7 @@ const create = (page: Page) => page.getByRole("button", { name: "Create passkey"
 
 test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", async ({ page, context, newContext, browserName, guards }) => {
   test.setTimeout(1_800_000);
-  // The page served with its config rewritten cannot reach the development server's socket, and hydrates again.
-  for (const guard of guards) {
-    guard.allowed.push(/status of 4\d\d\b/, /Hydration failed/, /ERR_FAILED|Failed to fetch|NetworkError|Load failed|cancelled/i);
-    guard.allowed.push(/@vite\/client|ws:\/\/(localhost|127\.0\.0\.1):3000\/\?token=/, /ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS/);
-  }
+  for (const guard of guards) guard.allowed.push(...OWN_DOING);
   await context.credentials.install();
 
   // ---- S1 ----
@@ -252,10 +257,11 @@ test("passkey sign-up's screens, by REQ-0194 state, and REQ-0190 B7 and B7b", as
   await expect(here.locator(".export .facts")).toContainText("User id", { timeout: 30_000 });
   await shot(here, "protected-exported");
 
-  // The page served with its config rewritten does not hydrate as the server rendered it: the spec's own doing, as in
-  // password-shots.spec.ts, not the product's.
+  // In every context the spec opened: the refusals it asks for or answers itself, and what the page served with its config
+  // rewritten causes (it does not hydrate as the server rendered it, and cannot reach the development server's socket),
+  // are its own doing, as in password-shots.spec.ts, not the product's.
   for (const guard of guards) {
-    const own = guard.problems.filter((problem) => /Hydration failed/.test(problem));
+    const own = guard.problems.filter((problem) => OWN_DOING.some((pattern) => pattern.test(problem)));
     guard.problems.splice(0, guard.problems.length, ...guard.problems.filter((problem) => !own.includes(problem)));
     guard.expected.push(...own);
   }
