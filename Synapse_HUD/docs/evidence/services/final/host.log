@@ -1,0 +1,56 @@
+20:14:27 at start: hud.programs.icons: done {'icons': 0}
+20:14:27 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+20:14:27 hud.ask: window 0x20132 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:14:27 hud.notifications: window 0x10294 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:14:27 hud.control: window 0x1029c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:14:27 hud.programs: window 0x102a4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:14:27 hud.test: window 0x102ac blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:14:27 hud.test.ct: window 0x102b4 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+20:14:30 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x1027e
+20:14:30 hud.test: shown at [90, 270, 447, 72]; foreground 0x1027e
+20:14:30 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1027e
+20:14:30 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1027e
+20:14:30 hud.control: shown at [494, 18, 768, 66]; foreground 0x1027e
+20:14:30 raw mouse input on
+20:14:59 hud.control: pressed hud.control.services: done
+20:14:59 hud.services: window 0x30212 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:14:59 hud.services: shown at [425, 206, 645, 534]; foreground 0x1027e
+20:15:18 hud.control: pressed hud.control.services: done
+20:15:21 hud.control: pressed hud.control.services: done
+20:15:22 hud.services: shown again at [425, 206, 645, 534]
+20:15:25 hud.services: closed by its x
+20:15:42 hud.control: pressed hud.control.settings: done
+20:15:42 hud.settings: window 0x1032e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+20:15:43 hud.settings: shown at [18, 96, 1244, 626]; foreground 0x1027e
+20:15:46 hud.control: pressed hud.control.services: done
+20:15:46 hud.services: shown again at [425, 206, 645, 534]
+20:16:10 hud.control: pressed hud.control.docks: done
+20:16:40 hud.settings: page focus without the foreground (0x1027e); blurred
+20:16:42 hud.control: pressed hud.control.settings: done
+20:16:48 hud.services: moved by -200,-110; anchor centre, offsets now -62,-5
+20:17:05 hud.services: resized to {'width': 363, 'height': 255}
+20:17:22 hud.services: enable demo: done
+20:17:37 hud.services: disable demo: waiting
+20:17:38 ask ask-dd7658e925c6919a on the surface: owner capability:service.disable on hud.services.list
+20:17:38 hud.ask: shown at [416, 233, 447, 273]; foreground 0x1027e
+20:17:53 ask ask-dd7658e925c6919a: refused by the owner's click
+20:17:53 ask ask-dd7658e925c6919a: the owner's run cancelled
+20:17:58 hud.services: disable demo: waiting
+20:17:58 ask ask-e7e4ad100f9f7ab9 on the surface: owner capability:service.disable on hud.services.list
+20:17:58 hud.ask: shown again at [416, 233, 447, 273]
+20:17:58 hud.ask: shown at [416, 233, 447, 273]; foreground 0x1027e
+20:18:02 ask ask-e7e4ad100f9f7ab9: approved by the owner's click
+20:18:02 ask ask-e7e4ad100f9f7ab9: the owner's run done
+20:18:32 hud.services: enable demo: done
+20:18:36 hud.services: restart demo: waiting
+20:18:37 ask ask-3936b56b85303c98 on the surface: owner capability:service.restart on hud.services.list
+20:18:37 hud.ask: shown again at [416, 177, 447, 386]
+20:18:37 hud.ask: shown at [416, 177, 447, 386]; foreground 0x1027e
+20:18:40 ask ask-3936b56b85303c98: approved by the owner's click
+20:18:40 ask ask-3936b56b85303c98: the owner's run done
+20:18:44 hud.services: restart demo: waiting
+20:18:44 ask ask-3bc80ecbc8ca3b03 on the surface: owner capability:service.restart on hud.services.list
+20:18:44 hud.ask: shown again at [416, 177, 447, 386]
+20:18:44 hud.ask: shown at [416, 177, 447, 386]; foreground 0x1027e
+20:19:11 ask ask-3bc80ecbc8ca3b03: refused by the owner's click
+20:19:11 ask ask-3bc80ecbc8ca3b03: the owner's run cancelled

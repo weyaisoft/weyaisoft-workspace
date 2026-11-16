@@ -21,8 +21,9 @@ is answered for that caller and goes through the permission engine (core/permiss
   are issued only with scripts/hud_tokens.py), when it removes or changes any permission rule (adding one only ever
   tightens: BRN-0009), and when a behaviour it runs would change a setting on one of those.
 - Service records: an agent changes or removes only its own (owner is always the verified caller), never names a
-  secret in one (secrets are the owner's, so tool.run would send his token to the agent's URL) and never takes the name
-  of an existing service (tool.run finds a service by name).
+  secret in one (secrets are the owner's, so tool.run would send his token to the agent's URL), never says how Synapse
+  runs one or enables it (run_exe, run_args, run_cwd, enabled: an approved write would otherwise start that program
+  hidden at every start) and never takes the name of an existing service (tool.run finds a service by name).
 - Behaviours.check() runs before a behaviour, or an element that names one, is created or moved.
 - The render tools check their own permission on every node a render draws or reads (a store's entries, the scene's
   docks, the themes, the saved renders it compares with), or on the store a render is saved in, or on the saved render
@@ -51,6 +52,7 @@ from . import matrix as matrix_mod
 PERMISSION_KIND = "kind.permission"
 VIEW_ACTIONS = ("show", "hide", "open")  # Actions on what is shown; every other action runs the node's behaviour.
 FIND_LIMIT = 100
+RUN_FIELDS = ("run_exe", "run_args", "run_cwd", "enabled")  # A service's program and whether Synapse starts it.
 
 
 class Refused(Exception):
@@ -171,6 +173,8 @@ class Tools:
             fields = after.get("fields") or {}
             if fields.get("token_secret") is not None:
                 raise Refused(403, "owner_only", "only the owner names a secret for a service")
+            if any(k in fields for k in RUN_FIELDS):  # Else one approved write would run a program at every start.
+                raise Refused(403, "owner_only", "only the owner says how Synapse runs a service or enables it")
             if any(s["fields"].get("name") == fields.get("name") for s in self.store.nodes("service")):
                 raise Refused(409, "taken", "there is a service of that name already")
         if before is not None and after is not None:

@@ -112,9 +112,11 @@ class Permissions:
                 decision = Decision(rule["answer"], node["id"], dict(rule))
         return decision
 
-    def request(self, caller, action, node_id, inputs, grant=None):
+    def request(self, caller, action, node_id, inputs, grant=None, words=None):
         """Whether caller may do action on node_id with these inputs now. An ask answer is let through by a matching
-        grant (spending it) or by the caller's bypass mode; otherwise it opens an ask for the owner (Decision.ask_id)."""
+        grant (spending it) or by the caller's bypass mode; otherwise it opens an ask for the owner (Decision.ask_id).
+        words: what the ask says on the trusted surface in place of its own lines ({"what", "where"}: a Disable says
+        what Synapse will do), kept with the ask."""
         decision = self.resolve(caller, action, node_id)
         if decision.answer != "ask":
             return decision
@@ -129,7 +131,8 @@ class Permissions:
         with self.lock:
             self._expire()
             self.asks[ask_id] = {"caller": caller, "action": action, "node_id": node_id, "node_sha256": node_digest,
-                                 "inputs_sha256": digest, "expires": self.clock() + timeout}
+                                 "inputs_sha256": digest, "expires": self.clock() + timeout,
+                                 **({"words": dict(words)} if words else {})}
         return decision._replace(ask_id=ask_id)
 
     def pending(self):

@@ -1,0 +1,20 @@
+{
+  "id": "hud.services.list.disable",
+  "parent_id": "hud.services.list",
+  "kind": "behaviour",
+  "label": "Disable",
+  "description": "After the owner's Approve: the service picked stops and no longer starts with Synapse.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "capability": "service.disable",
+    "inputs": {
+      "service": {
+        "$choice": "id"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}
