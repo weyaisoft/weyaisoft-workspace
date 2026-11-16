@@ -1301,7 +1301,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         host.set_setting("hud.programs", "frame.locked", False)
         self._choose(host, now, window, "hud.programs", "menu.dock.reset")
         self.assertEqual(self.store.get("hud.programs")["settings"], shipped, logged)
-        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit"})
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit", "span": None})
         self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
 
     def test_a_button_whose_feature_is_not_built_says_so_never_done(self):
