@@ -563,7 +563,7 @@ class Host:
         self.cause = None  # (n, when, what): the owner's last press, or a program scan's change; each dock drawn for it
         self.causes, self.cause_open = 0, False  # logs how long that took (Window.press_drawn).
         self.dock_ids = {}  # dock id -> (store generation, the ids of the nodes in it)
-        self.tree = Tree(store)
+        self.tree = Tree(store, memo="generation")  # Each dock's settings read once per committed write, not per use.
         self.registry = Registry(store)
         self.notices = {}  # dock id -> the settings window's last refused change, shown until the next change or open
         self.refusals = 0

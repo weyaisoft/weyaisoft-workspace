@@ -30,18 +30,35 @@ class Tree:
     def __init__(self, store, memo=False):
         """memo: remember each node's path and settings for this Tree's life. Only for a read that writes nothing and
         is done before the store can change under it (drawing.model builds one dock's model with one), so a dock's
-        model reads each cascade once rather than once per menu that offers it (hud.control read 284 cascades)."""
+        model reads each cascade once rather than once per menu that offers it (hud.control read 284 cascades).
+        memo "generation": remember them while the store's generation (its committed writes) is unchanged, and read
+        through while a write is open, so a read never gives what a committed write changed (the window host reads
+        the same docks' settings many times for each drawing). What it gives is shared: read it, never change it."""
         self.store = store
         self._paths, self._settings = ({}, {}) if memo else (None, None)
+        self._generation = None if memo == "generation" else False  # False: kept for this Tree's life.
+
+    def _memo(self):
+        """(paths, settings) to remember in now, or (None, None) to read through."""
+        if self._paths is None or self._generation is False:
+            return self._paths, self._settings
+        if self.store.db.in_transaction:  # A write is open: what it changes is not committed yet.
+            return None, None
+        generation, memo = self.store.generation, (self._paths, self._settings)
+        if generation != self._generation:  # A new pair: a read begun before the write can only fill the old one.
+            memo = self._paths, self._settings = {}, {}
+            self._generation = generation
+        return memo
 
     # Reading.
 
     def path(self, node_id):
         """The node and its parents, from the top down."""
-        if self._paths is not None:
-            if node_id not in self._paths:
-                self._paths[node_id] = self._path(node_id)
-            return list(self._paths[node_id])
+        paths, _ = self._memo()
+        if paths is not None:
+            if node_id not in paths:
+                paths[node_id] = self._path(node_id)
+            return list(paths[node_id])
         return self._path(node_id)
 
     def _path(self, node_id):
@@ -72,10 +89,11 @@ class Tree:
     def settings(self, node_id):
         """Every declared setting for the node: {"values": {setting: value}, "sources": {"setting[.key...]": from}}.
         from is the id of the node that set the value, or 'kind.<name>' for the declaring kind's default."""
-        if self._settings is not None:
-            if node_id not in self._settings:
-                self._settings[node_id] = self._cascade(node_id)
-            return self._settings[node_id]
+        _, memo = self._memo()
+        if memo is not None:
+            if node_id not in memo:
+                memo[node_id] = self._cascade(node_id)
+            return memo[node_id]
         return self._cascade(node_id)
 
     def _cascade(self, node_id):
