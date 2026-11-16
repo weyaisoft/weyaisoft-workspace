@@ -53,8 +53,10 @@ export const RR_NGINX_ORIGIN = `https://localhost:${RR_NGINX_PORT}`;
 /** The basename of the basename setup. */
 export const RR_BASENAME = "/app";
 
-// Everything React Router, server.ts and evo-auth-server read to serve the app. Nothing else is copied.
-const APP_ENTRIES = ["package.json", "react-router.config.ts", "vite.config.ts", "tsconfig.json", "server.ts", "evo-auth.server.mjs", "app", "server", "shared"] as const;
+// Everything React Router, server.ts and evo-auth-server read to serve the app. Nothing else is copied. tsconfig.json
+// stays out: it extends ../../tsconfig.base.json, which is not there from the copy's folder, and the build's transforms
+// find the example's own tsconfig.json above the copy instead.
+const APP_ENTRIES = ["package.json", "react-router.config.ts", "vite.config.ts", "server.ts", "evo-auth.server.mjs", "app", "server", "shared"] as const;
 
 const RR_BIN = join(RR_EXAMPLE_DIR, "node_modules", "@react-router", "dev", "bin.cjs");
 const SERVER_BIN = join(RR_EXAMPLE_DIR, "node_modules", "@evo-auth", "server", "dist", "cli", "bin.js");
