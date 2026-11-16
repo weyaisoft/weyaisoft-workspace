@@ -28,9 +28,12 @@ interface WorkerFixtures {
  * Loads each page once, twice over, so a development server has compiled them before a case is timed. Each load gets a
  * tab of its own, closed after it: under a development server the page left open can be reloaded by Fast Refresh when
  * the next page compiles, and that reload would cut into the next load in the same tab. Under a development server the
- * auth route (app/auth/[...path]) is compiled too, by one request outside any page: compiled on demand by a case's first
- * sign-in instead, its rebuild reaches the page in the middle of that navigation, and in WebKit under webpack Fast
- * Refresh answers with a full reload that cancels the sign-in.
+ * two routes a sign-in reaches, the auth route (app/auth/[...path]) and the webhook receiver (app/webhooks/evo-auth, which
+ * evo-auth-server calls when it creates the user), are compiled too, each by one request outside any page. Compiled on
+ * demand by a case's first sign-in instead, the rebuild lands in the middle of that navigation and webpack's development
+ * client reloads the page it is leaving, which cancels the sign-in: in WebKit Fast Refresh answers the rebuild with a
+ * full reload, and in Firefox, which closes the page's development socket when the navigation starts, the socket
+ * reconnects about a second later, gets a new build hash and reloads (ledger L16).
  */
 export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
   const context = await browser.newContext();
@@ -43,8 +46,12 @@ export async function warmUp(browser: Browser, next: NextStack): Promise<void> {
         await page.close();
       }
     }
-    // Any status will do (401: no session); the request only has the route compiled.
-    if (development) await context.request.post(`${next.origin}/auth/token`, { maxRedirects: 0, timeout: 180_000 });
+    // Any status will do (401: no session; the receiver refuses an unsigned delivery); each request only has its route
+    // compiled.
+    if (development) {
+      await context.request.post(`${next.origin}/auth/token`, { maxRedirects: 0, timeout: 180_000 });
+      await context.request.post(`${next.origin}/webhooks/evo-auth`, { data: "{}", maxRedirects: 0, timeout: 180_000 });
+    }
   } finally {
     await context.close();
   }
