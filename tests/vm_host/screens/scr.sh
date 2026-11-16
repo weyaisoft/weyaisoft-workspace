@@ -18,7 +18,7 @@ case "$1" in
     for f in fakeadbd.py screenview.py devices.json; do timeout 120 cua sb cp $f "$VM:C:/hud/screens/$f" </dev/null; done
     X "Get-ChildItem C:/hud/screens | Select-Object -ExpandProperty Name" ;;
   tools) X "& $PY C:/hud/app/scripts/get_screen_tools.py --runtime C:/hud/app/runtime 2>&1" ;;
-  start) X "Start-Process -WindowStyle Hidden -FilePath ($PY -replace 'python.exe$','pythonw.exe') -ArgumentList 'C:/hud/screens/fakeadbd.py','C:/hud/screens/devices.json'; Start-Sleep 2; Get-Content C:/hud/screens/adbd.log" ;;
+  start) X "Start-Process -WindowStyle Hidden -FilePath C:/hud/app/.venv/Scripts/pythonw.exe -ArgumentList 'C:/hud/screens/fakeadbd.py','C:/hud/screens/devices.json'; Start-Sleep 2; Get-Content C:/hud/screens/adbd.log" ;;
   connect) for p in ${2:-5555 5556 5557}; do X "& $ADB connect 127.0.0.1:$p 2>&1"; done; X "& $ADB devices -l 2>&1" ;;
   adb) shift; X "& $ADB $* 2>&1" ;;
   log) X "Get-Content C:/hud/screens/adbd.log -Tail ${2:-40}" ;;
