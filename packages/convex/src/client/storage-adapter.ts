@@ -275,7 +275,13 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
       binding.mutate("startEmailChallenge", mutations.startEmailChallenge, {
         input:
           input.purpose === "sign_up"
-            ? { purpose: "sign_up", emailLower: input.emailLower, binding: input.binding, pendingPasswordHash: input.pendingPasswordHash }
+            ? {
+                purpose: "sign_up",
+                emailLower: input.emailLower,
+                binding: input.binding,
+                pendingPasswordHash: input.pendingPasswordHash,
+                ...(input.pendingUsername === undefined ? {} : { pendingUsername: input.pendingUsername }),
+              }
             : { purpose: input.purpose, emailLower: input.emailLower, binding: input.binding },
         emailJob: await jobHandle("startEmailChallenge"),
       }),
@@ -287,7 +293,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         linkHash,
         ...(requiredCodeHash === undefined ? {} : { requiredCodeHash }),
       }),
-    completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
+    completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending, usernames) =>
       binding.mutate("completeEmailSignIn", mutations.completeEmailSignIn, {
         proof:
           proof.kind === "code"
@@ -300,6 +306,7 @@ export function createStorageAdapter(component: EvoAuthComponent, binding: Bindi
         newSessionId,
         newNonceHash,
         pending: plainPending(pending),
+        ...(usernames === undefined ? {} : { usernames }),
       }),
     startAddEmail: async (sessionId, emailLower, bindingValue, maxAgeSeconds) =>
       binding.mutate("startAddEmail", mutations.startAddEmail, { sessionId, emailLower, binding: bindingValue, maxAgeSeconds, emailJob: await jobHandle("startAddEmail") }),

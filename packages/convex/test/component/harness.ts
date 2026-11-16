@@ -425,7 +425,7 @@ class Harness {
       startEmailChallenge: async (input) => m("mutations.startEmailChallenge")({ input: plain(input), emailJob: await this.emailJobHandle() }),
       claimEmailChallenge: (challengeId, signUp, codeHash, linkHash, requiredCodeHash) =>
         m("mutations.claimEmailChallenge")({ challengeId, signUp, codeHash, linkHash, requiredCodeHash }),
-      completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending) =>
+      completeEmailSignIn: (proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending, usernames) =>
         m("mutations.completeEmailSignIn")({
           proof: plain(proof),
           signUp,
@@ -435,6 +435,7 @@ class Harness {
           newSessionId,
           newNonceHash,
           pending: pending === undefined || pending === null ? null : { ...pending },
+          ...(usernames === undefined ? {} : { usernames }),
         }),
       sweepEmailChallenges: () => m("jobs.sweepEmailChallenges")({}),
       startAddEmail: async (sessionId, emailLower, binding, maxAgeSeconds) =>

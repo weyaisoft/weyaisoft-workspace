@@ -97,6 +97,8 @@ const REQ_0020: Record<string, readonly string[]> = {
     "attempts",
     "binding",
     "pendingPasswordHash?",
+    // pendingUsername? from review 18 (ARC-0135): a password sign-up's chosen name until its code or link is verified.
+    "pendingUsername?",
     "expiresAt",
     "codesLeft?",
     // verifiedAt?, userHandle? and noticedAt? from review 17 (ARC-0126): passkey sign-up's row.

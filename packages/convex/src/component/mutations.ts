@@ -366,8 +366,10 @@ export const completeEmailSignIn = mutation({
     newSessionId: v.string(),
     newNonceHash: v.string(),
     pending: v.optional(v.union(pendingSlot, v.null())),
+    // usernames.enabled (ARC-0137): absent reads as false, so a caller from before it sets no pending name.
+    usernames: v.optional(v.boolean()),
   },
-  handler: (ctx, { settings, hooks, proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending }) =>
+  handler: (ctx, { settings, hooks, proof, signUp, accountSubject, userAgent, replaced, newSessionId, newNonceHash, pending, usernames }) =>
     flows.completeEmailSignIn(
       mutationTransaction(ctx, settings, hooks),
       proof,
@@ -378,6 +380,7 @@ export const completeEmailSignIn = mutation({
       newSessionId,
       newNonceHash,
       pending ?? null,
+      usernames ?? false,
     ),
 });
 
