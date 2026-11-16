@@ -28,12 +28,23 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "gate");
-// The two examples, each with the label its steps are named by.
+// Every example, each with the label its steps are named by; checkStepList refuses an example folder left out.
 const EXAMPLES = [
   { name: "evo-auth-example-tanstack-convex", label: "Convex example" },
   { name: "evo-auth-example-tanstack-server", label: "server example" },
   { name: "evo-auth-example-nextjs-server", label: "Next.js example" },
+  { name: "evo-auth-example-nextjs-convex", label: "Next.js Convex example", buildEnv: nextConvexAddresses },
 ];
+
+// next build loads the Next.js Convex example's lib/auth.ts, which reads the deployment's two addresses. The gate builds
+// the example only so check:public can scan its client bundle, so when neither variable is set and the example has no
+// .env file to give them, its build gets the local backend's default addresses. Values from the shell or a .env file win.
+function nextConvexAddresses() {
+  const names = ["NEXT_PUBLIC_CONVEX_URL", "CONVEX_SITE_URL"];
+  const folder = join(root, "examples", "nextjs-convex");
+  const given = names.some((name) => process.env[name] !== undefined) || [".env", ".env.local", ".env.production", ".env.production.local"].some((file) => existsSync(join(folder, file)));
+  return given ? undefined : { NEXT_PUBLIC_CONVEX_URL: "http://127.0.0.1:3210", CONVEX_SITE_URL: "http://127.0.0.1:3211" };
+}
 
 // Each fixture: directory name, whether the gate passes, the steps that run, and where it stops (null when it passes).
 const FIXTURES = [
@@ -54,7 +65,12 @@ function pnpmScript() {
 function realSteps(pnpm) {
   const script = (name) => ({ name, command: process.execPath, args: [pnpm, "run", name] });
   const filtered = (name) =>
-    EXAMPLES.map((example) => ({ name: `${name} (${example.label})`, command: process.execPath, args: [pnpm, "--filter", example.name, "run", name] }));
+    EXAMPLES.map((example) => ({
+      name: `${name} (${example.label})`,
+      command: process.execPath,
+      args: [pnpm, "--filter", example.name, "run", name],
+      env: name === "build" ? example.buildEnv?.() : undefined,
+    }));
   return [
     script("build"),
     script("lint"),
@@ -91,7 +107,8 @@ function runSteps(steps, { cwd, log, stdio = "inherit" }) {
     log(`\n[gate] step ${index + 1} of ${steps.length}: ${step.name}`);
     const started = Date.now();
     ran.push(step.name);
-    const result = spawnSync(step.command, step.args, { cwd, stdio, windowsHide: true, shell: false });
+    const env = step.env === undefined ? process.env : { ...process.env, ...step.env };
+    const result = spawnSync(step.command, step.args, { cwd, env, stdio, windowsHide: true, shell: false });
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
     if (result.error !== undefined || result.status !== 0) {
       const why = result.error !== undefined ? result.error.message : `exit code ${String(result.status)}`;
@@ -148,8 +165,19 @@ function checkFixtures() {
   return true;
 }
 
-// Every check:* package script but check:repo itself must be a step of the gate.
+// Every check:* package script but check:repo itself must be a step of the gate, and every example's typecheck, test and
+// build must be steps too.
 function checkStepList() {
+  const examples = readdirSync(join(root, "examples"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(root, "examples", entry.name, "package.json")))
+    .map((entry) => JSON.parse(readFileSync(join(root, "examples", entry.name, "package.json"), "utf8")).name);
+  const listed = new Set(EXAMPLES.map((example) => example.name));
+  const unlisted = examples.filter((name) => !listed.has(name));
+  if (unlisted.length > 0) {
+    console.log(`  FAIL the gate's steps leave out the example ${unlisted.join(", ")}, which examples/ holds`);
+    return false;
+  }
+  console.log("  ok   every example in examples/ is typechecked, tested and built by the gate");
   const scripts = Object.keys(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts ?? {});
   const steps = new Set(realSteps("pnpm").map((step) => step.name));
   const missing = scripts.filter((name) => name.startsWith("check:") && name !== "check:repo" && !steps.has(name));
