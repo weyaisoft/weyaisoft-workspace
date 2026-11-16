@@ -4,7 +4,7 @@
 //   pnpm check:repo    prove the gate stops at a broken step on its fixtures, then run every phase 1 check on this commit,
 //                      one after another, and stop at the first one that fails
 //
-// The steps, in order: build, lint, check:lint, check:packed, check:docs, check:deps, the export surface check,
+// The steps, in order: build, lint, check:lint, check:packed, check:docs, check:links, check:deps, the export surface check,
 // check:snippets, check:schema, check:versions, the core, convex, react and server suites, each example's typecheck and test
 // scripts (the Convex example's, then the server example's), test:local-backend, test:browser, each example's build
 // (check:public reads every example's client bundle), and check:public last. The gate stops at the first failing step,
@@ -15,7 +15,8 @@
 // pnpm gives its children as npm_execpath, so the gate is run through pnpm (pnpm check:repo).
 //
 // The fixtures under scripts/fixtures/gate each hold a steps.json (the steps to run, each a Node script of the fixture) and
-// the outcome the gate must give: which steps ran, and where it stopped.
+// the outcome the gate must give: which steps ran, and where it stopped. The self-test also checks that every check:* script
+// in package.json, check:repo aside, is a step, so a check added there cannot be left out of the gate.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -55,6 +56,7 @@ function realSteps(pnpm) {
     script("check:lint"),
     script("check:packed"),
     script("check:docs"),
+    script("check:links"),
     script("check:deps"),
     { name: "check:exports", command: process.execPath, args: [join(root, "tests", "acceptance", "exports", "check-exports.mjs")] },
     script("check:snippets"),
@@ -124,6 +126,19 @@ function checkFixtures() {
   return true;
 }
 
+// Every check:* package script but check:repo itself must be a step of the gate.
+function checkStepList() {
+  const scripts = Object.keys(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts ?? {});
+  const steps = new Set(realSteps("pnpm").map((step) => step.name));
+  const missing = scripts.filter((name) => name.startsWith("check:") && name !== "check:repo" && !steps.has(name));
+  if (missing.length > 0) {
+    console.log(`  FAIL the gate's steps leave out ${missing.join(", ")}, which package.json defines`);
+    return false;
+  }
+  console.log("  ok   every check:* script in package.json is a step of the gate");
+  return true;
+}
+
 // ---- the record of a passing run ----
 
 function readVersion(from, packageName) {
@@ -183,7 +198,7 @@ function main() {
     return 1;
   }
   console.log("[gate] the gate stops at a broken step (fixtures):");
-  if (!checkFixtures()) return 1;
+  if (!checkFixtures() || !checkStepList()) return 1;
   if (selfTestOnly) {
     console.log("[gate] the gate behaved as required on every fixture");
     return 0;
