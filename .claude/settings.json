@@ -1,4 +1,8 @@
 {
+  "env": {
+    "FLEET_MEMORY_PROJECT": "synapse-hud",
+    "FLEET_TESTS_BY_NAME": "on"
+  },
   "permissions": {
     "deny": [
       "Read(/**/.env)"
