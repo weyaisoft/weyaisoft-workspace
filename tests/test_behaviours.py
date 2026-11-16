@@ -305,26 +305,66 @@ class BehaviourTests(unittest.TestCase):
                 return "windows.immersivecontrolpanel_cw5n1h2txyewy" if pid == 7 else None
         self.assertEqual(Programs(Seen()).pids_of({"app_id": settings}), {7})
 
-    def test_close_asks_only_the_programs_own_windows_not_what_it_started(self):
+    def test_a_program_is_open_while_it_has_a_window_however_started_and_while_it_is_starting(self):
+        """Synapse_Overlay's docks scan: open while one of its processes has a window the owner sees, whoever started it
+        (a headless copy is not open), and while the one it started is still starting; idle once that ends. One look
+        at the processes serves every button."""
+        looks = []
+
+        class Seen(System):
+            procs = [(5, r"C:\Apps\editor.exe", []), (6, r"C:\Apps\headless.exe", [])]
+
+            def processes(self):
+                looks.append(1)
+                return self.procs
+
+            def windows(self):
+                return [(1, 5)]
+
+        programs = Programs(Seen())
+        asked = [{"program": r"C:\Apps\editor.exe"}, {"program": r"C:\Apps\headless.exe"},
+                 {"program": r"C:\Apps\gone.exe"}]
+        self.assertEqual(programs.states(asked), ["open", "idle", "idle"])
+        self.assertEqual(len(looks), 1)
+        programs.running[programs.identity(asked[2])] = None  # Started by program.start, no window yet.
+        self.assertEqual(programs.states(asked)[2], "open")
+
+    def test_close_takes_the_program_as_a_dock_fill_names_it_with_its_folder_and_arguments(self):
+        """VM proof of fix/program-buttons: Close on a button the Most used fill made (Notepad) failed with
+        'additionalProperties false': the fill writes the program's folder (and arguments) into every behaviour of the
+        button, and program.close refused them. It takes them, and still finds the program by its .exe."""
+        close = self.hud.registry.get("program.close")
+        named = {"program": r"C:\Windows\system32\notepad.exe", "folder": r"C:\Windows\system32", "args": ["a.txt"]}
+        self.assertEqual(close.problems(named), [])
+
+        class Seen(System):
+            def processes(self):
+                return [(5, r"C:\Windows\System32\notepad.exe", [])]
+        self.assertEqual(Programs(Seen()).pids_of(named), {5})
+
+    def test_close_asks_the_windows_of_the_programs_whole_process_family(self):
+        """Synapse_Overlay's foreground.close_windows: a launcher stub's child's windows are asked too (win.family),
+        and nothing else's."""
         asked = []
 
         class Launcher(System):
             def processes(self):
-                return [(100, r"C:\Games\launcher.exe", []), (200, r"C:\Games\game.exe", [])]
+                return [(100, r"C:\Games\launcher.exe", []), (200, r"C:\Games\game.exe", []),
+                        (300, r"C:\Apps\other.exe", [])]
 
             def family(self, pid):
                 return {100, 200} if pid == 100 else {pid}
 
             def windows(self):
-                return [(1, 100), (2, 200)]
+                return [(1, 100), (2, 200), (3, 300)]
 
         user32 = mock.Mock()
         user32.PostMessageW.side_effect = lambda hwnd, *_: asked.append(hwnd)
         launcher = Programs(Launcher())
         with mock.patch("synapse_hud.core.programs._user32", return_value=user32):
             self.assertEqual(launcher.system.close_windows(launcher.pids_of({"program": r"C:\Games\launcher.exe"})),
-                             1)
-        self.assertEqual(asked, [1])
+                             2)
+        self.assertEqual(asked, [1, 2])
 
     def test_pressing_a_program_it_started_brings_its_window_forward(self):
         release = threading.Event()

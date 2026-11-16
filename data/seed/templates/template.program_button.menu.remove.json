@@ -1,0 +1,21 @@
+{
+  "id": "template.program_button.menu.remove",
+  "parent_id": "template.program_button.menu",
+  "kind": "menu_entry",
+  "label": "Remove from the dock",
+  "description": "The {name} menu's Remove from the dock entry.",
+  "order": 6,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "section": "program",
+    "entry_type": "action",
+    "label": "Remove from the dock",
+    "icon": "icon.trash",
+    "behaviour": "behaviour.remove_node",
+    "unlocked_only": true,
+    "edit_only": true
+  },
+  "settings": {},
+  "permissions": []
+}

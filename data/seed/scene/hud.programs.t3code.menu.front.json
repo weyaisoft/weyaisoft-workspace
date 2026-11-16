@@ -12,7 +12,10 @@
     "entry_type": "action",
     "label": "Bring to front",
     "icon": "icon.open",
-    "behaviour": "hud.programs.t3code.front"
+    "behaviour": "hud.programs.t3code.front",
+    "states": [
+      "open"
+    ]
   },
   "settings": {},
   "permissions": []
