@@ -1098,11 +1098,11 @@ console.log(draws);
         themes = [e for e in entries if e.startswith("hud.control.theme.menu.")]
         self.assertEqual(len(themes), 21)
         self.assertEqual(host.model_for(window)["view"]["open"], opened)  # The same opening, not a new one.
-        self._click(host, now, 110.0, window)
-        host.on_message(window, {"type": "choose", "node": "hud.control.theme", "entry": "hud.control.theme.menu.midnight",
+        self._click(host, now, 110.0, self._in_menu(host, window, "hud.control.theme"))
+        host.on_message(host.menu_window, {"type": "choose", "node": "hud.control.theme", "entry": "hud.control.theme.menu.midnight",
                                  "pointer": True, "x": 100, "y": 50})
         self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
-        host.on_message(window, {"type": "choose", "node": "hud.control.theme",  # A made-up click picks nothing.
+        host.on_message(host.menu_window, {"type": "choose", "node": "hud.control.theme",  # A made-up click picks nothing.
                                  "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
         self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
 
@@ -1136,8 +1136,8 @@ console.log(draws);
             self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("idle", True))
             closes = []
             with mock.patch.object(system, "close_windows", lambda pids: closes.append(pids) or 1):
-                self._click(host, now, 105.0, window)
-                host.on_message(window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.close",
+                self._click(host, now, 105.0, self._in_menu(host, window, t3))
+                host.on_message(host.menu_window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.close",
                                          "pointer": True, "x": 100, "y": 50})
             self.assertEqual(closes, [])
             self.assertIn("not offered now", logged[-1])
@@ -1218,8 +1218,8 @@ console.log(draws);
         start = lambda: self.hud.tree.settings("hud.programs.t3code")["values"]["program"]["start"]  # noqa: E731
         self.assertEqual((start(), shown()), ("background", True))
         for at, want in ((105.0, ("front", False)), (110.0, ("background", True))):
-            self._click(host, now, at, window)
-            host.on_message(window, {"type": "choose", "node": "hud.programs.t3code", "entry": entry, "pointer": True,
+            self._click(host, now, at, self._in_menu(host, window, "hud.programs.t3code"))
+            host.on_message(host.menu_window, {"type": "choose", "node": "hud.programs.t3code", "entry": entry, "pointer": True,
                                      "x": 100, "y": 50})
             self.assertEqual((start(), shown()), want, logged)
 
@@ -1237,8 +1237,8 @@ console.log(draws);
             window.model = host.model_for(window)
             entry = next(e for s in window.model["menus"][t3]["sections"] for e in s["entries"]
                          if e["id"] == "menu.button.move")
-            self._click(host, now, now[0] + 5, window)
-            host.on_message(window, {"type": "choose", "node": t3, "entry": "menu.button.move", "option": option,
+            self._click(host, now, now[0] + 5, self._in_menu(host, window, t3))
+            host.on_message(host.menu_window, {"type": "choose", "node": t3, "entry": "menu.button.move", "option": option,
                                      "pointer": True, "x": 100, "y": 50})
             return entry
 
@@ -1281,10 +1281,22 @@ console.log(draws);
     def _choose(self, host, now, window, node, entry, real=True, **extra):
         """the owner's real click (or, real False, a page message with no real click) on a menu entry of node."""
         window.model = host.model_for(window)
+        menu = self._in_menu(host, window, node)
         if real:
-            self._click(host, now, now[0] + 5, window)
-        host.on_message(window, {"type": "choose", "node": node, "entry": entry, "pointer": True, "x": 100, "y": 50,
-                                 **extra})
+            self._click(host, now, now[0] + 5, menu)
+        host.on_message(menu, {"type": "choose", "node": node, "entry": entry, "pointer": True, "x": 100, "y": 50,
+                               **extra})
+
+    def _in_menu(self, host, dock, node):
+        """The menu window (host.py MENU_DOCK) showing dock's menu of node, as after dock's page said it is open: a
+        menu's entries are chosen there."""
+        from synapse_hud.host.host import MENU_DOCK
+        if host.menu_window is None:
+            host.menu_window = self._window(ask=False, menu=True, node_id=MENU_DOCK, visible=True, seq=0, drawn=None)
+        if not hasattr(dock, "visible"):
+            dock.visible = True
+        host.menu_on = (dock, node, getattr(dock, "frame", None))
+        return host.menu_window
 
     @staticmethod
     def _entries(model, node):
@@ -1315,9 +1327,8 @@ console.log(draws);
     def test_the_page_says_a_sliders_value_when_it_is_let_go_and_keeps_the_menu_open(self):
         """fix/dock-controls item 2, the page's half: on release the slider sends its value with where the mouse came
         up (the host matches that to the owner's real release); the click that follows is not a choice and leaves the
-        menu open, as Synapse_Overlay's menu stays open; the value shows as it moves."""
-        out = self._page("""
-openMenu();
+        menu open, as Synapse_Overlay's menu stays open; the value shows as it moves. (In the menu window: menu.js.)"""
+        out = self._menu_page("""
 const row = {dataset: {entry: "menu.dock.opacity", type: "slider"}}, shown = {textContent: ""};
 const range = {value: "0.55", dataset: {scale: "100", unit: "%"}, parentNode: {querySelector: () => shown},
                matches: (s) => s === "input[type=range]", closest: (s) => s === "[data-entry]" ? row : null};
@@ -1326,9 +1337,9 @@ docHandlers.pointerup({isTrusted: true, pointerType: "mouse", clientX: 40, clien
 handlers.change({target: range, isTrusted: true, timeStamp: 1010});
 handlers.click({target: range, isTrusted: true, detail: 1, clientX: 40, clientY: 60});
 console.log(JSON.stringify({shown: shown.textContent, chose: posts.filter((p) => p.type === "choose"),
-                            menu: draws[draws.length - 1].menu}));
+                            shut: posts.filter((p) => p.type === "menu_state").length}));
 """)
-        self.assertEqual(out, {"shown": "55%", "menu": "hud.programs",
+        self.assertEqual(out, {"shown": "55%", "shut": 0,
                                "chose": [{"type": "choose", "node": "hud.programs", "entry": "menu.dock.opacity",
                                           "value": 0.55, "pointer": True, "x": 40, "y": 60}]})
 
@@ -1337,13 +1348,15 @@ console.log(JSON.stringify({shown: shown.textContent, chose: posts.filter((p) =>
         acts only on lock and close). As Synapse_Overlay's ⋯ (host.py popup), it opens the dock's menu, and shuts it
         when pressed again; opening a menu acts for no one, as a right-click does."""
         out = self._page("""
+window.synapseHud.draw({view: {edit: true, frame: FRAME}, styles: {}, menus: {"hud.programs": {sections: []}}}, 2);
 const bar = target({"[data-control]": {dataset: {control: "menu"}}, "[data-node]": {dataset: {node: "hud.programs"}}});
 const click = () => handlers.click({target: bar, isTrusted: true, detail: 1, clientX: 5, clientY: 5});
-click(); const opened = draws[draws.length - 1].menu;
-click(); const shut = draws[draws.length - 1].menu || null;
+click(); const opened = menuShown();
+click(); const shut = menuShown();
 console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter((t) => t !== "drawn")}));
 """)
-        self.assertEqual(out, {"opened": "hud.programs", "shut": None, "sent": ["ready", "menu"]})
+        self.assertEqual(out, {"opened": "hud.programs", "shut": None,
+                               "sent": ["ready", "menu_view", "menu", "menu_view"]})
 
     def test_a_key_pressed_again_shuts_the_menu_it_opened(self):
         """Comparison report, 16 November 2026 (seen in a VM with Theme): pressing Theme or Docks again left its menu
@@ -1351,10 +1364,11 @@ console.log(JSON.stringify({opened, shut, sent: posts.map((p) => p.type).filter(
         opening of the menu already showing shuts it; the next press opens it again."""
         out = self._page("""
 const menus = {"hud.control.theme": {sections: []}};
-const press = (n) => window.synapseHud.draw({view: {open: {node: "hud.control.theme", n: n}}, styles: {}, menus}, n + 10);
-press(1); const first = draws[draws.length - 1].menu || null;
-press(2); const second = draws[draws.length - 1].menu || null;
-press(3); const third = draws[draws.length - 1].menu || null;
+const press = (n) => window.synapseHud.draw({view: {open: {node: "hud.control.theme", n: n}, frame: FRAME}, styles: {},
+                                            menus}, n + 10);
+press(1); const first = menuShown();
+press(2); const second = menuShown();
+press(3); const third = menuShown();
 console.log(JSON.stringify([first, second, third]));
 """)
         self.assertEqual(out, ["hud.control.theme", None, "hud.control.theme"])
@@ -1650,30 +1664,163 @@ console.log(JSON.stringify([shown, same, tips()]));
         out = self._page("""
 SynapseDraw.warningOf = (menu, id) => (menu && id === "s.menu.close") ? {id} : null;
 const menus = {"s": {sections: []}};
-window.synapseHud.draw({view: {open: {node: "s", n: 1, confirm: "s.menu.close"}}, styles: {}, menus}, 11);
-const warned = draws[draws.length - 1];
-console.log(JSON.stringify([warned.menu, warned.confirm]));
+window.synapseHud.draw({view: {open: {node: "s", n: 1, confirm: "s.menu.close"}, frame: FRAME}, styles: {}, menus}, 11);
+const warned = posts.filter((p) => p.type === "menu_view").pop();
+console.log(JSON.stringify([warned.node, warned.confirm]));
 """)
         self.assertEqual(out, ["s", "s.menu.close"])
 
     def test_a_confirm_line_acts_on_the_second_click(self):
         """Comparison report, 16 November 2026: a menu entry whose confirm is words only styled the line, so it acted on
         the first click. As Synapse_Overlay's (panel.html dockUi.confirm, "Click again to remove it"), the first click
-        arms it and draws its words, and only a second click is chosen."""
-        out = self._page("""
-SynapseDraw.warningOf = () => null;  // No warning form on this line.
-const menu = {sections: [{entries: [{id: "menu.dock.remove", entry_type: "action", label: "Remove this dock",
-                                      confirm: "Click again to remove it"}]}]};
-window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": menu}}, 2);
-openMenu();
+        arms it and draws its words, and only a second click is chosen. (In the menu window, menu.js: the first click
+        asks the dock's page to arm the line, and the host hands the menu back armed.)"""
+        out = self._menu_page("""
+const menus = {"hud.programs": {sections: [{entries: [{id: "menu.dock.remove", entry_type: "action",
+                                                       label: "Remove this dock", confirm: "Click again to remove it"}]}]}};
+show({}, menus);
 const line = target({"[data-entry]": {dataset: {entry: "menu.dock.remove"}}});
 const click = () => handlers.click({target: line, isTrusted: true, detail: 1, clientX: 5, clientY: 5});
-posts.length = 0;
-click(); const armed = draws[draws.length - 1].armed, first = posts.filter((p) => p.type === "choose").length;
-click(); const second = posts.filter((p) => p.type === "choose").map((p) => p.entry);
-console.log(JSON.stringify({armed, first, second}));
+click(); const first = posts.splice(0);
+show({armed: "menu.dock.remove"}, menus);  // The dock's page armed it.
+click(); const second = posts.splice(0);
+console.log(JSON.stringify({first, second}));
 """)
-        self.assertEqual(out, {"armed": "menu.dock.remove", "first": 0, "second": ["menu.dock.remove"]})
+        self.assertEqual(out, {"first": [{"type": "menu_state", "node": "hud.programs", "armed": "menu.dock.remove"}],
+                               "second": [{"type": "choose", "node": "hud.programs", "entry": "menu.dock.remove",
+                                           "pointer": True, "x": 5, "y": 5},
+                                          {"type": "menu_state", "node": "hud.programs", "close": True}]})
+
+    def test_a_menu_opening_never_draws_its_dock_again_or_changes_its_box(self):
+        """docs/evidence/menu-window: a menu that opened above its dock (a Programs key's) grew the dock's window
+        upward; the page shifted the dock in its window at once and the host moved the window only after, so a second
+        click pressed just after the menu opened landed on nothing and did nothing (10 of 10 lost at 90 ms on main).
+        The page now draws nothing for a menu and reports no new box: it says which menu is open, its state and where
+        its key and dock are in the frame, for the menu window; it takes what the menu window asks (only for the menu
+        open now) and says none when the menu shuts."""
+        out = self._page("""
+const box = (left, top, width, height) => () => ({left, top, width, height, right: left + width, bottom: top + height});
+const dock = {getBoundingClientRect: box(30, 4, 300, 44)};
+const key = {dataset: {node: "hud.programs.paint"}, getBoundingClientRect: box(40, 8, 36, 36),
+             closest: (s) => s === ".dock" ? dock : null};
+hud.querySelector = (s) => s === '[data-node="hud.programs.paint"]' ? key : null;
+hud.getBoundingClientRect = box(-20, 0, 853, 506);
+const frame = {width: 853, height: 506, x: 50, y: 4};
+SynapseDraw.pickerOf = undefined;
+const menu = {sections: [{entries: [{id: "menu.button.close", entry_type: "action", confirm: "Click again"}]}]};
+window.synapseHud.draw({view: {frame}, nodes: {}, styles: {}, menus: {"hud.programs.paint": menu}}, 2);
+const drawn = () => posts.filter((p) => p.type === "drawn").length, before = [draws.length, drawn()];
+handlers.contextmenu({preventDefault() {}, target: target({"[data-node]": key})});
+const opened = posts.filter((p) => p.type === "menu_view").pop();
+const ignored = window.synapseHud.menuState({node: "hud.programs.other", armed: "menu.button.close"});
+window.synapseHud.menuState({node: "hud.programs.paint", armed: "menu.button.close"});
+const armed = posts.filter((p) => p.type === "menu_view").pop().armed;
+window.synapseHud.menuState({node: "hud.programs.paint", close: true});
+const gone = posts.filter((p) => p.type === "menu_view").pop();
+console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], opened, ignored, armed, gone]));
+""")
+        frame = {"width": 853, "height": 506, "x": 50, "y": 4}
+        self.assertEqual(out, [0, 0, {"type": "menu_view", "node": "hud.programs.paint", "pick": None, "confirm": None,
+                                      "armed": None, "motion": None, "key": [60, 8, 36, 36], "dock": [50, 4, 300, 44],
+                                      "bar": None, "frame": frame},
+                               False, "menu.button.close", {"type": "menu_view", "node": None}])
+
+    def test_a_menu_shows_in_its_own_window_and_only_owner_real_click_there_chooses(self):
+        """docs/evidence/menu-window: a menu drawn in its dock's window moved the window's origin when it opened above
+        the dock, and a click pressed as it opened did nothing. The host draws the menu in the menu window from the
+        dock's model and puts that window where the page placed the menu in the dock's frame; the dock's window is
+        never placed for it. An entry acts as the owner only on his real press and release in the menu window: an
+        injected click there, or a choose from the dock's own page, does nothing. What only changes the menu goes to
+        the dock's page; the dock saying none puts the menu away."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        frame = {"width": 853, "height": 506, "x": 400, "y": 0}
+        told = []
+        dock = self._window(ask=False, node_id="hud.programs", frame=frame, model=None, dock=[600, 0, 450, 66],
+                            visible=True, jobs=SimpleNamespace(put=told.append))
+        dock.model = host.model_for(dock)
+        handed = []
+
+        def draw(m):
+            handed.append(m)
+            menu.seq += 1
+            return True
+        menu = self._window(ask=False, menu=True, node_id=host_module.MENU_DOCK, seq=0, drawn=None, visible=False,
+                            follow_scale=lambda s: None, draw=draw)
+        menu.hwnd, host.menu_window = 9, menu
+        through = lambda: host.settings("hud.programs")["frame"].get("click_through")  # noqa: E731
+        was = through()
+        choose = {"type": "choose", "node": "hud.programs", "entry": "menu.dock.click_through", "pointer": True,
+                  "x": 100, "y": 50}
+        calls = []
+        with mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: calls.append(("place", h))), \
+                mock.patch.object(host_module.win32, "bring_back", side_effect=lambda h, r: calls.append(("back", h, r))), \
+                mock.patch.object(host_module.win32, "to_front", side_effect=lambda h, r=None: calls.append(("front", h))), \
+                mock.patch.object(host_module.win32, "put_away", side_effect=lambda h: calls.append(("away", h))), \
+                mock.patch.object(host_module.win32, "show", side_effect=lambda h: calls.append(("show", h))):
+            host.on_message(dock, {"type": "menu_view", "node": "hud.programs", "pick": None, "confirm": None,
+                                   "armed": None, "motion": "enter", "key": [440, 4, 36, 36], "dock": [400, 0, 300, 44],
+                                   "bar": None, "frame": frame})
+            self.assertEqual(handed[-1]["menus"], dock.model["menus"])
+            self.assertEqual({k: handed[-1]["view"][k] for k in ("menu", "menu_at", "menu_motion", "frame")}, {
+                "menu": "hud.programs", "menu_at": {"key": [440, 4, 36, 36], "dock": [400, 0, 300, 44], "bar": None},
+                "menu_motion": "enter", "frame": frame})
+            host.on_message(menu, {"type": "drawn", "node": "hud.programs", "x": 350, "y": 50, "width": 200,
+                                   "height": 60, "frame": frame, "seq": 1})
+            self.assertEqual(calls, [("back", 9, [550, 50, 200, 60]), ("show", 9), ("front", 9)])
+            self._click(host, now, 105.0, menu, injected=True, hit=9)  # Another program's made-up click.
+            host.on_message(menu, choose)
+            self._click(host, now, 106.0, dock)  # His real click, but on the dock's own page: no entry is there.
+            host.on_message(dock, choose)
+            self.assertEqual(through(), was, logged)
+            self._click(host, now, 107.0, menu, hit=9)
+            host.on_message(menu, choose)
+            self.assertEqual(through(), not was, logged)
+            host.on_message(menu, {"type": "menu_state", "node": "hud.programs", "close": True})
+            self.assertEqual(told, [("js", 'window.synapseHud && window.synapseHud.menuState({"close": true, '
+                                           '"node": "hud.programs"})')])
+            host.on_message(dock, {"type": "menu_view", "node": None})
+            self.assertEqual(calls[-1], ("away", 9))
+            self.assertNotIn(("place", dock.hwnd), calls)
+        self.assertEqual(len([line for line in logged if "choose ignored" in line]), 2, logged)
+
+    def _menu_page(self, body):
+        """Runs menu.js (the menu window's page) under Node with a stand-in DOM, then body; show(view, menus) hands it
+        hud.programs' menu with that view, as the host does; returns what body printed, as JSON."""
+        import json
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "menu.js"
+        script = """
+const handlers = {}, docHandlers = {}, posts = [];
+const el = () => ({style: {setProperty() {}, removeProperty() {}},
+  getBoundingClientRect: () => ({left: 0, top: 0, right: 10, bottom: 10, width: 10, height: 10})});
+const hud = Object.assign(el(), {addEventListener: (t, f) => { handlers[t] = f; }});
+globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { docHandlers[t] = f; }};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1, pywebview: {api: {page_message: (m) => posts.push(m)}}};
+const pickerOf = (m, id) => null;
+const warningOf = (m, id) => null;
+globalThis.SynapseDraw = {menu: () => Object.assign(el(), {scrollTop: 0}), pickerOf, warningOf};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+const target = (map) => ({closest: (s) => map[s] || null, matches: () => false});
+const show = (view, menus) => {
+  window.synapseHud.draw({full: {view: Object.assign({frame: {width: 800, height: 600, x: 10, y: 10},
+    menu: "hud.programs"}, view), menus: menus || {"hud.programs": {sections: []}}}}, 1);
+  posts.splice(0);
+};
+show({});
+""" + body
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return json.loads(out.stdout.strip().splitlines()[-1])
 
     def _page(self, body):
         """Runs hud.js under Node with a stand-in DOM, then body; returns what body printed, as JSON."""
@@ -1693,8 +1840,12 @@ globalThis.document = {getElementById: () => hud, addEventListener: (t, f) => { 
 globalThis.window = {addEventListener() {}, pywebview: {api: {page_message: (m) => posts.push(m)}}};
 globalThis.setTimeout = () => 0; globalThis.clearTimeout = () => {};
 globalThis.SynapseDraw = {draw: (c, m) => { draws.push(m.view); return {root: el()}; }, motionMs: () => 0};
+globalThis.CSS = {escape: (s) => s};
+hud.firstChild = Object.assign(el(), {closest: () => null, querySelector: () => null});  // The dock drawn.
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const target = (map) => ({closest: (s) => map[s] || null, matches: () => false});
+const FRAME = {width: 800, height: 600, x: 10, y: 10};
+const menuShown = () => (posts.filter((p) => p.type === "menu_view").pop() || {}).node || null;
 window.synapseHud.draw({view: {edit: true}, styles: {}, menus: {"hud.programs": {sections: []}}}, 1);
 const openMenu = () => handlers.contextmenu({preventDefault() {},
   target: target({"[data-node]": {dataset: {node: "hud.programs"}}})});
@@ -1760,13 +1911,13 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                       if e["id"] == "hud.control.docks.menu.list")
         self.assertEqual([(o["id"], o["state"]) for o in listed["options"]],
                          [("hud.notifications", "Close"), ("hud.programs", "Open")])
-        self._click(host, now, 120.0, control)
-        host.on_message(control, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
+        self._click(host, now, 120.0, self._in_menu(host, control, "hud.control.docks"))
+        host.on_message(host.menu_window, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
                                   "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
         self.assertIn("hud.programs", host.wanted(), logged)
         self.assertIn("hud.programs", restarted().wanted())
-        self._click(host, now, 125.0, control)  # The same line, still drawn as Open: does what it said (nothing).
-        host.on_message(control, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
+        self._click(host, now, 125.0, host.menu_window)  # The same line, still drawn as Open: does what it said (nothing).
+        host.on_message(host.menu_window, {"type": "choose", "node": "hud.control.docks", "entry": "hud.control.docks.menu.list",
                                   "option": "hud.programs", "pointer": True, "x": 100, "y": 50})
         self.assertIn("hud.programs", host.wanted(), logged)
         self.assertIn("refused, the line said 'Open'", logged[-1])
@@ -1793,8 +1944,8 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
         self.assertEqual(self._entries(model, "hud.programs"),
                          ["menu.dock.show_as", "menu.dock.opacity", "menu.dock.click_through"])  # No Reset.
-        self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.remove",
+        self._click(host, now, 105.0, self._in_menu(host, window, t3))
+        host.on_message(host.menu_window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.remove",
                                  "pointer": True, "x": 100, "y": 50})
         self.assertIsNotNone(self.store.get(t3), logged)
         for node, to in ((t3, "hud.control"), ("hud.control.theme", "hud.programs")):  # Emptied, added to.
