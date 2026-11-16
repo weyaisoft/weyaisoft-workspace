@@ -1,6 +1,14 @@
 {
   "name": "@evo-auth/react",
   "version": "0.1.0",
+  "keywords": [
+    "auth",
+    "authentication",
+    "evo-auth"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "exports": {
     ".": {
