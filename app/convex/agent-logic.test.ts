@@ -346,6 +346,9 @@ test('an agent joins a branch step\'s then exit to another step, replaces that l
   expect(await revision(t)).toBe(before + 1)
   expect(await lines()).toEqual([{ from: added.trigger, exit: 'next', to: check }, { from: check, exit: 'else', to: one },
     { from: one, exit: 'next', to: two }, { from: check, exit: 'then', to: two }])
+  // Both ways out of the branch now reach the second open, so a run may take 3 effects by the compiler's count, and the
+  // script's max_effects rises to it in the same change.
+  expect((await world(t)).capsules.get(s).logic.op.max_effects).toBe(3)
   // Again from the same exit: the line already leaving it is replaced, not joined by a second.
   await ok('order', { script: s, from: { step: check, exit: 'then' }, to: one })
   expect((await lines()).filter((f: { from: string; exit: string }) => f.from === check && f.exit === 'then')).toEqual([{ from: check, exit: 'then', to: one }])

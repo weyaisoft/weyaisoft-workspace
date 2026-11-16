@@ -571,7 +571,8 @@ a request.
 
 Core 30 (REQ-0008, IMP-0011) adds `order`, the running-order line the Map page draws thick: its inputs are `script`,
 `from` (an object of `step` and `exit`, the step the line leaves and the exit it leaves by) and `to` (a step of the
-same script), and it joins that exit to that step, replacing the line already leaving the exit. The compiler judges the
+same script), and it joins that exit to that step, replacing the line already leaving the exit, raising the script's
+`max_effects` to what a run may then take (both ways out of a branch count). The compiler judges the
 script's flow as for any change: the step must have the exit, every step must still be reached and the order must not
 loop. [agent-order-to-text.json](examples/invalid/agent-order-to-text.json) is refused for wiring a text into its `to`.
 

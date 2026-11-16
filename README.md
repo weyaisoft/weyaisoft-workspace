@@ -178,7 +178,8 @@ The operations, in `tools.ts`, `logic.ts` and `sight.ts`:
   `records_put`, `format`...), with its inputs bound to variables or wired from rules and triggers in the script, and its
   ports declared when the op takes a type variable; `wire` joins two ports there. `order` joins one exit of a step
   (`next`, or a branch's `then` or `else`) to another step of the same script, replacing the line already leaving that
-  exit; the compiler refuses an exit the step hasn't got, a step left unreached and a loop. A set step takes `from`, the output it
+  exit, and raises the script's `max_effects` when both ways out of a branch now reach an effect; the compiler refuses an
+  exit the step hasn't got, a step left unreached and a loop. A set step takes `from`, the output it
   sets, in place of a fixed value; a script may start with no steps, so its rules come first. Only one script sets a
   variable, so two buttons that change the same values start the same script.
 - Programs (`logic.ts`): words or numbers that follow the state, such as a greeting by the time of day or a count left
