@@ -20,6 +20,7 @@ export const CONFIG: PublicConfig = Object.freeze({
   emailAuth: Object.freeze({ password: false, code: false, link: false, signUp: false }),
   emailDelivery: false,
   appName: null,
+  passkeySignUp: false,
 });
 
 export const START = new Date("2026-11-12T12:00:00.000Z").getTime();

@@ -1,12 +1,15 @@
 // TST-0127, passkeys in React (REQ-0135, REQ-0136, ARC-0079): SignIn's passkey button with passkeys on and off and with
 // and without PublicKeyCredential; the sign-in ceremony; the profile's Passkeys section with its list, add, rename and
 // remove through a fake navigator.credentials; the confirm-identity choices with and without a passkey; the three
-// browser outcomes; base64url converted by hand, with the browser's JSON helpers never called; and usePasskeys.
+// browser outcomes; base64url converted by hand, with the browser's JSON helpers never called; and usePasskeys. TST-0202:
+// passkey sign-up's card, S1 to S4 with every string and refusal, and SignIn's landing for its emailed link.
 
-import { createElement } from "react";
+import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import { SignIn, UserProfile } from "../../src/components/index.js";
+import { SignIn, SignUp, UserProfile } from "../../src/components/index.js";
+import { rememberAddress } from "../../src/email/address.js";
+import { defaultLocalization as en } from "../../src/localization/index.js";
 import { usePasskeys } from "../../src/hooks/index.js";
 import { base64urlToBytes, bytesToBase64url } from "../../src/passkeys/webauthn.js";
 import { PROFILE_PENDING_KEY } from "../../src/components/reverify.js";
@@ -19,6 +22,7 @@ import {
   SIGN_IN_OPTIONS,
   assertion,
   fake,
+  held,
   list,
   registration,
   removePasskeys,
@@ -567,5 +571,262 @@ describe("base64url by hand", () => {
     expect(base64urlToBytes("a+b/")).toBeNull();
     expect(base64urlToBytes("abcde")).toBeNull();
     expect(base64urlToBytes("YQ==")).toBeNull();
+  });
+});
+
+// ---- passkey sign-up (TST-0202) -------------------------------------------------------------------------------------
+
+const ADA = "ada@example.test";
+const SIGN_UP_TOKEN = "T".repeat(43);
+const SIGN_UP_OPTIONS = { ...REGISTER_OPTIONS, user: { id: "QUJDREVGR0hJSktMTU5PUFFSU1RVVg", name: ADA, displayName: "ada" }, excludeCredentials: [] };
+const signUpReason = (value: string) => ({ status: 400, body: { error: "invalid_request", reason: value } });
+const SIGNED_UP = ok({ accessToken: "a.b.c", expiresAt: NOW });
+
+/** A public config with sign-up on, passkey sign-up as given, and passwords as given. */
+function signUpConfig(passkeySignUp: boolean | undefined, password = false, extra: Record<string, unknown> = {}) {
+  const base = { ...CONFIG, passkeys: true, emailAuth: { password, code: true, link: true, signUp: true }, ...extra };
+  if (passkeySignUp === undefined) {
+    const { passkeySignUp: _absent, ...without } = base as typeof base & { passkeySignUp?: boolean };
+    return without as typeof CONFIG;
+  }
+  return { ...base, passkeySignUp } as typeof CONFIG;
+}
+
+async function signUpCard(config: typeof CONFIG): Promise<HTMLElement> {
+  const tab = await mountWith(makeContext({ isSignedIn: false, userId: null, sessionId: null, user: null, publicConfig: config }).value, () => createElement(SignUp));
+  return tab.container;
+}
+
+async function typeInto(element: Element | null, value: string): Promise<void> {
+  if (!(element instanceof HTMLInputElement)) throw new Error("typeInto: not an input");
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  await act(async () => {
+    setter?.call(element, value);
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await settle();
+}
+
+/** S1 to S2: the address typed and "Continue with a passkey" pressed, with start answering `reply`. */
+async function toCode(root: HTMLElement, reply = ok({ sent: true })): Promise<void> {
+  api.current.on("POST", "/passkeys/sign-up/start", reply);
+  await typeInto(root.querySelector("input[type=email]"), ADA);
+  await click(buttonIn(root, "Continue with a passkey"));
+}
+
+/** S2 to S3: the code typed and Continue pressed, with options answering `reply`. */
+async function toName(root: HTMLElement, reply = ok(SIGN_UP_OPTIONS)): Promise<void> {
+  api.current.on("POST", "/passkeys/sign-up/options", reply);
+  await typeInto(root.querySelector("input[autocomplete=one-time-code]"), "482913");
+  await click(root.querySelector("[data-evo-code-form] button[type=submit]"));
+}
+
+const refusalLine = (root: HTMLElement): string => text(root.querySelector("[data-evo-refusal]"));
+const title = (root: HTMLElement): string => text(root.querySelector("h2"));
+
+describe("Passkey sign-up's card (S1 to S4)", () => {
+  it("shows while (password || passkeySignUp) && signUp, with passkeySignUp true, false and absent, and SignIn's Create an account with it", async () => {
+    supportPasskeys();
+    for (const [passkeySignUp, password, shown] of [
+      [true, false, true],
+      [false, false, false],
+      [undefined, false, false],
+      [true, true, true],
+      [false, true, true],
+    ] as const) {
+      const root = await signUpCard(signUpConfig(passkeySignUp, password));
+      expect(root.innerHTML === "", `${passkeySignUp} ${password}`).toBe(!shown);
+      const signInRoot = await signIn(signUpConfig(passkeySignUp, password));
+      expect(text(signInRoot).includes("Create an account"), `${passkeySignUp} ${password}`).toBe(shown);
+    }
+    expect((await signUpCard(signUpConfig(true, false, { emailAuth: { password: false, code: true, link: true, signUp: false } }))).innerHTML).toBe("");
+  });
+
+  it("S1: the passkey-only and the with-password ledes, with and without an app name, the hint, and start posted with { email }", async () => {
+    supportPasskeys();
+    expect(text(await signUpCard(signUpConfig(true)))).toContain("Sign up with your email address and a passkey.");
+    expect(text(await signUpCard(signUpConfig(true, false, { appName: "Notes" })))).toContain("Sign up for Notes with your email address and a passkey.");
+    expect(text(await signUpCard(signUpConfig(true, true)))).toContain("Sign up with your email address.");
+    const root = await signUpCard(signUpConfig(true, true, { appName: "Notes" }));
+    expect(title(root)).toBe("Create an account");
+    expect(text(root)).toContain("Sign up for Notes with your email address.");
+    expect(text(root.querySelector("[data-evo-hint]"))).toBe("A passkey lets you sign in with your fingerprint, face or screen lock. There's no password to remember.");
+    expect(text(root.querySelector("label"))).toBe("Email address");
+    await toCode(root);
+    expect(posts()).toEqual([{ path: "/passkeys/sign-up/start", body: { email: ADA } }]);
+  });
+
+  it("S1's address refusal, and a rate limit with the wait in whole minutes", async () => {
+    supportPasskeys();
+    const root = await signUpCard(signUpConfig(true));
+    await toCode(root, signUpReason("email_address"));
+    expect(text(root)).toContain(en.emailInvalid);
+    await toCode(root, { status: 429, body: { error: "rate_limited" }, headers: { "Retry-After": "150" } });
+    expect(refusalLine(root)).toBe("Too many requests. Wait 3 minutes, then try again.");
+  });
+
+  it("S2: the sent line with the address, the link line only while emailAuth.link is on, and each refusal", async () => {
+    supportPasskeys();
+    const root = await signUpCard(signUpConfig(true));
+    await toCode(root);
+    expect(title(root)).toBe("Check your email");
+    expect(text(root.querySelector("[data-evo-lede]"))).toBe(`We sent a code to ${ADA}. Enter it to continue creating your account. It works for 10 minutes.`);
+    expect(text(root.querySelector("[data-evo-hint]"))).toBe("The email also holds a link. Opening it in this browser works too.");
+    expect(text(root.querySelector("[data-evo-code-form] button[type=submit]"))).toBe("Continue");
+    expect(text(root)).toContain("Send a new code");
+    expect(text(root)).toContain("Use a different address");
+    await toName(root, signUpReason("wrong_code"));
+    expect(text(root.querySelector("[data-evo-error]"))).toBe("That code isn't right. Check it and try again.");
+    await toName(root, signUpReason("too_many_attempts"));
+    expect(refusalLine(root)).toBe(en.emailCodeVoid);
+    expect(posts().at(-1)).toEqual({ path: "/passkeys/sign-up/options", body: { code: "482913" } });
+
+    const noLink = await signUpCard(signUpConfig(true, false, { emailAuth: { password: false, code: true, link: false, signUp: true } }));
+    await toCode(noLink);
+    expect(noLink.querySelector("[data-evo-hint]")).toBeNull();
+    api.current.on("POST", "/passkeys/sign-up/start", { status: 429, body: { error: "rate_limited" }, headers: { "Retry-After": "60" } });
+    await click(buttonIn(noLink, "Send a new code"));
+    expect(refusalLine(noLink)).toBe("Too many requests. Wait 1 minutes, then try again.");
+    await toName(noLink, signUpReason("challenge_expired"));
+    expect(refusalLine(noLink)).toBe(en.emailCodeExpired);
+  });
+
+  it("S3 and S4: the title, body, default name, hint; the name checked before options; fresh options with {} before create(); then the redirect", async () => {
+    supportPasskeys();
+    useAgent(WINDOWS);
+    const root = await signUpCard(signUpConfig(true));
+    await toCode(root);
+    await toName(root);
+    expect(title(root)).toBe("Create your passkey");
+    expect(text(root)).toContain("Your address is confirmed. Name your passkey, then your browser asks you to create it.");
+    const field = root.querySelector<HTMLInputElement>("[data-evo-passkey-form] input");
+    expect([text(root.querySelector("[data-evo-passkey-form] label")), field?.value]).toEqual(["Name your new passkey", "Passkey on Windows"]);
+    expect(text(root)).toContain("Only you see this name.");
+
+    const before = api.current.calls.length;
+    await typeInto(field as HTMLInputElement, "bad\u0007name");
+    await click(buttonIn(root, "Create passkey"));
+    expect(refusalLine(root)).toBe(en.passkeyNameRefused);
+    expect(api.current.calls.length).toBe(before);
+
+    await typeInto(field as HTMLInputElement, "Laptop");
+    const pending = held();
+    fake.creates.push(pending.promise);
+    api.current.on("POST", "/passkeys/sign-up/options", ok(SIGN_UP_OPTIONS));
+    api.current.on("POST", "/passkeys/sign-up/verify", SIGNED_UP);
+    await click(buttonIn(root, "Create passkey"));
+    // S4 while the browser asks.
+    expect(text(root)).toContain("Waiting for your passkey…");
+    expect(text(root)).toContain("Your browser is asking for your passkey. Use your fingerprint, face or screen lock to continue.");
+    expect(posts().at(-1)).toEqual({ path: "/passkeys/sign-up/options", body: {} });
+    expect(list(fake.createOptions.at(-1)?.user.id)).toEqual([..."ABCDEFGHIJKLMNOPQRSTUV"].map((character) => character.charCodeAt(0)));
+    pending.resolve(registration());
+    await settle();
+    expect(posts().at(-1)).toMatchObject({ path: "/passkeys/sign-up/verify", body: { name: "Laptop", credential: { rawId: CREDENTIAL_ID_TEXT } } });
+    expect(assign).toHaveBeenCalled();
+    expect(fake.calls).toEqual([]);
+  });
+
+  it("a cancelled prompt goes back to S3 quietly, and the next press fetches fresh options", async () => {
+    supportPasskeys();
+    const root = await signUpCard(signUpConfig(true));
+    await toCode(root);
+    await toName(root);
+    api.current.on("POST", "/passkeys/sign-up/options", ok(SIGN_UP_OPTIONS), ok(SIGN_UP_OPTIONS));
+    fake.creates.push(throws("NotAllowedError"));
+    await click(buttonIn(root, "Create passkey"));
+    expect([title(root), root.querySelector("[data-evo-refusal]")]).toEqual(["Create your passkey", null]);
+    fake.creates.push(registration());
+    api.current.on("POST", "/passkeys/sign-up/verify", SIGNED_UP);
+    await click(buttonIn(root, "Create passkey"));
+    expect(posts().filter((call) => call.path === "/passkeys/sign-up/options").map((call) => call.body)).toEqual([{ code: "482913" }, {}, {}]);
+    expect(assign).toHaveBeenCalled();
+  });
+
+  it("after passkey_failed it fetches fresh options once more and tries again, then shows the generic refusal", async () => {
+    supportPasskeys();
+    const root = await signUpCard(signUpConfig(true));
+    await toCode(root);
+    await toName(root);
+    api.current.on("POST", "/passkeys/sign-up/options", ok(SIGN_UP_OPTIONS), ok(SIGN_UP_OPTIONS));
+    api.current.on("POST", "/passkeys/sign-up/verify", signUpReason("passkey_failed"), signUpReason("passkey_failed"));
+    fake.creates.push(registration(), registration());
+    await click(buttonIn(root, "Create passkey"));
+    expect(api.current.count("POST", "/passkeys/sign-up/verify")).toBe(2);
+    expect(refusalLine(root)).toBe("Couldn't create your passkey. Try again.");
+    // passkey_exists is S3's generic refusal too, with no second try.
+    api.current.on("POST", "/passkeys/sign-up/options", ok(SIGN_UP_OPTIONS));
+    api.current.on("POST", "/passkeys/sign-up/verify", signUpReason("passkey_exists"));
+    fake.creates.push(registration());
+    await click(buttonIn(root, "Create passkey"));
+    expect([api.current.count("POST", "/passkeys/sign-up/verify"), refusalLine(root)]).toEqual([3, "Couldn't create your passkey. Try again."]);
+  });
+
+  it("address_taken shows its line with Sign in instead; an expired sign-up shows its line with Start again, back to S1", async () => {
+    supportPasskeys();
+    const root = await signUpCard(signUpConfig(true));
+    await toCode(root);
+    await toName(root);
+    api.current.on("POST", "/passkeys/sign-up/options", ok(SIGN_UP_OPTIONS));
+    api.current.on("POST", "/passkeys/sign-up/verify", signUpReason("address_taken"));
+    fake.creates.push(registration());
+    await click(buttonIn(root, "Create passkey"));
+    expect(refusalLine(root)).toBe("This address already has an account.");
+    await click(buttonIn(root, "Sign in instead"));
+    expect(assign).toHaveBeenCalledWith("/sign-in");
+
+    const again = await signUpCard(signUpConfig(true));
+    await toCode(again);
+    await toName(again);
+    api.current.on("POST", "/passkeys/sign-up/options", signUpReason("challenge_expired"));
+    await click(buttonIn(again, "Create passkey"));
+    expect(refusalLine(again)).toBe("This sign-up has expired.");
+    await click(buttonIn(again, "Start again"));
+    expect(text(again)).toContain("Continue with a passkey");
+  });
+
+  it("Use a password instead and Use a passkey instead switch between the two, keeping the address", async () => {
+    supportPasskeys();
+    const root = await signUpCard(signUpConfig(true, true));
+    await typeInto(root.querySelector("input[type=email]"), ADA);
+    await click(buttonIn(root, "Use a password instead"));
+    expect(root.querySelector("input[autocomplete=new-password]")).not.toBeNull();
+    expect(root.querySelector<HTMLInputElement>("input[type=email]")?.value).toBe(ADA);
+    await click(buttonIn(root, "Use a passkey instead"));
+    expect(root.querySelector("input[autocomplete=new-password]")).toBeNull();
+    expect(root.querySelector<HTMLInputElement>("input[type=email]")?.value).toBe(ADA);
+  });
+});
+
+describe("Passkey sign-up's link landing", () => {
+  it("takes evo_passkey_sign_up out of the address bar, names the remembered address, posts { token } on Continue and opens S3", async () => {
+    supportPasskeys();
+    rememberAddress(ADA);
+    locate(`/sign-in?x=1&evo_passkey_sign_up=${SIGN_UP_TOKEN}`);
+    const root = await signIn(signUpConfig(true));
+    expect(window.location.search).toBe("?x=1");
+    expect(title(root)).toBe("Finish creating your account");
+    expect(text(root)).toContain(`Continue to confirm ${ADA} and create your passkey.`);
+    expect(api.current.calls).toEqual([]);
+    api.current.on("POST", "/passkeys/sign-up/options", ok(SIGN_UP_OPTIONS));
+    await click(buttonIn(root, "Continue"));
+    expect(posts()).toEqual([{ path: "/passkeys/sign-up/options", body: { token: SIGN_UP_TOKEN } }]);
+    expect(title(root)).toBe("Create your passkey");
+  });
+
+  it("without the address, in another browser, and for a dead link", async () => {
+    supportPasskeys();
+    locate(`/sign-in?evo_passkey_sign_up=${SIGN_UP_TOKEN}`);
+    const other = await signIn(signUpConfig(true));
+    expect(text(other)).toContain("Continue to confirm your address and create your passkey.");
+    api.current.on("POST", "/passkeys/sign-up/options", signUpReason("email_other_browser"));
+    await click(buttonIn(other, "Continue"));
+    expect(title(other)).toBe(en.emailLinkOtherTitle);
+
+    locate(`/sign-in?evo_passkey_sign_up=${SIGN_UP_TOKEN}`);
+    const dead = await signIn(signUpConfig(true));
+    api.current.on("POST", "/passkeys/sign-up/options", { status: 400, body: { error: "invalid_request" } });
+    await click(buttonIn(dead, "Continue"));
+    expect([title(dead), text(dead).includes(en.emailLinkDeadBody)]).toEqual([en.emailLinkDeadTitle, true]);
   });
 });
