@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   var hud = document.getElementById("hud");
-  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null}, hoverTimer = 0,
+  var model = null, seq = 0, local = {tooltip: null, menu: null, pick: null, menuMotion: null, motion: null, confirm: null}, hoverTimer = 0,
       waiting = [], opened = 0, closed = 0, shown = null, focused = 0, menuTimer = 0, motionTimer = 0;
   // The settings window's own page state (draw.js settings): the chosen group, Find's words, the cards open in the
   // narrow window, the list form open, the button asked once (sure), and what is typed but not yet saved (drafts).
@@ -55,9 +55,10 @@
     if (!model) return;
     watchRatio();
     if (local.pick && !(local.menu && pickerOf(local.menu, local.pick))) local.pick = null;  // Its menu closed or changed.
+    if (local.confirm && !(local.menu && warningOf(local.menu, local.confirm))) local.confirm = null;  // Its entry went.
     var view = Object.assign({}, model.view, {tooltip: local.tooltip || model.view.tooltip, menu: local.menu || model.view.menu,
                                               pick: local.pick, settings_ui: sui, menu_motion: local.menuMotion,
-                                              motion: local.motion});
+                                              motion: local.motion, confirm: local.confirm});
     var f = model.view.frame || null;
     frame(f);
     // A field typed in keeps its focus and caret when the page draws again (Find narrows the list as it is typed).
@@ -99,6 +100,9 @@
     return found;
   }
 
+  // The entry of a node's menu whose confirmation is a warning (Close's), or null.
+  function warningOf(node, id) { return SynapseDraw.warningOf(model && model.menus[node], id); }
+
   hud.addEventListener("pointerover", function (e) {
     var k = e.target.closest(".key");
     // Its tooltip already shows: drawing puts a new key under the still pointer, so drawing again for that would loop
@@ -122,7 +126,7 @@
   function openMenu(id) {
     clearTimeout(menuTimer);
     var ms = menuMs();
-    local.menu = id; local.pick = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
+    local.menu = id; local.pick = null; local.confirm = null; local.tooltip = null; local.menuMotion = ms ? "enter" : null; redraw();
     if (ms) menuTimer = setTimeout(function () { local.menuMotion = null; }, ms);  // Played: later draws do not replay it.
     post({type: "menu", node: id});
   }
@@ -130,9 +134,9 @@
     if (!local.menu) return;
     clearTimeout(menuTimer);
     var ms = menuMs();
-    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.menuMotion = null; redraw(); return; }
+    if (!ms || local.menuMotion === "leave") { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); return; }
     local.menuMotion = "leave"; redraw();
-    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
+    menuTimer = setTimeout(function () { local.menu = null; local.pick = null; local.confirm = null; local.menuMotion = null; redraw(); }, Math.round(ms * 0.7));
   }
   hud.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -144,15 +148,19 @@
   // only on a click its raw mouse input saw as his real one there; ask: the ask this page drew (the trusted surface).
   function how(e, msg) { return Object.assign(msg, {pointer: e.isTrusted && e.detail > 0, x: e.clientX, y: e.clientY}); }
   hud.addEventListener("click", function (e) {
+    if (e.target.closest("[data-cancel]")) { local.confirm = null; closeMenu(); return; }  // Runs nothing.
     var entry = e.target.closest("[data-entry]");
     if (entry && entry.dataset.type === "slider") return;  // Its range says what changed, on release (change).
+    if (entry && !entry.dataset.confirmed && warningOf(local.menu, entry.dataset.entry)) {
+      local.confirm = entry.dataset.entry; redraw(); return;  // Its warning first; the warning's first button runs it.
+    }
     if (entry && entry.dataset.option === undefined && pickerOf(local.menu, entry.dataset.entry)) {
       local.pick = entry.dataset.entry; redraw(); return;  // Opens its list; a row of the list is what is chosen.
     }
     if (entry) {
       var chose = {type: "choose", node: local.menu, entry: entry.dataset.entry};
       if (entry.dataset.option !== undefined) chose.option = entry.dataset.option;
-      post(how(e, chose)); closeMenu(); return;
+      post(how(e, chose)); local.confirm = null; closeMenu(); return;
     }
     var control = e.target.closest("[data-control]");
     // The title bar's ⋯ opens the dock's menu, or shuts it, as a right-click does (Synapse_Overlay host.py's popup).

@@ -3,7 +3,7 @@
   "parent_id": "store.styles",
   "kind": "style",
   "label": "Dock look",
-  "description": "The dock kind's look from the approved REQ-0014 mockup: square keys of one size in a row, the edit-mode title bar and the resize corner.",
+  "description": "The dock kind's look from the approved REQ-0014 mockup: square keys of one size in a row, each icon 0.6 of its key as Synapse_Overlay draws them, the edit-mode title bar and the resize corner.",
   "order": 1,
   "owner": "synapse",
   "lifetime": null,
@@ -15,9 +15,7 @@
       "d-key": {
         "px": 34
       },
-      "d-icon": {
-        "px": 18
-      },
+      "d-icon-scale": 0.6,
       "d-gap": {
         "px": 4
       },

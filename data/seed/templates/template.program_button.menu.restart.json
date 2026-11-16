@@ -12,7 +12,10 @@
     "entry_type": "action",
     "label": "Restart",
     "icon": "icon.sync",
-    "behaviour": "template.program_button.restart"
+    "behaviour": "template.program_button.restart",
+    "states": [
+      "open"
+    ]
   },
   "settings": {},
   "permissions": []

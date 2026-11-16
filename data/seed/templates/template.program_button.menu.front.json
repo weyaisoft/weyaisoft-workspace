@@ -12,7 +12,10 @@
     "entry_type": "action",
     "label": "Bring to front",
     "icon": "icon.open",
-    "behaviour": "template.program_button.front"
+    "behaviour": "template.program_button.front",
+    "states": [
+      "open"
+    ]
   },
   "settings": {},
   "permissions": []

@@ -41,7 +41,7 @@ import time
 
 from .capabilities import CapabilityError
 from .permissions import STRICTNESS
-from .store import NotFound
+from .store import NotFound, StoreError
 from .tree import Tree
 
 TERMINAL = ("done", "failed", "cancelled")
@@ -95,25 +95,33 @@ class View:
         self.focus = {}  # the settings window's id -> {"group", "n"}: the group settings_open asked to show (cog.open_at)
         self.focus_n = 0
         self.edit = False
-        self.everything = None  # Hide everything: None while it is off, else {"keep": dock ids, "by_agent": bool}.
+        self.everything = None  # Hide everything: None while it is off, else {"keep": node ids, "by_agent": bool}.
         self.listeners = []
 
     def hide_everything(self, mode, keep=(), by_agent=False):
-        """Hide everything (hide, show or toggle), as Synapse_Overlay's host._hide does: every dock hides but those in
-        keep (the dock with the key that brings them back) and, while an agent hid them, docks kept above (its
-        set_hidden: an ask or a standing warning stays). Live state only, never stored, so a restart shows
-        everything, as the overlay's STATE does. Returns whether everything is hidden now."""
+        """Hide everything (hide, show or toggle), as Synapse_Overlay's host._hide does: every dock and key hides but
+        what keep names (a dock in keep stays whole; a key in keep stays alone in its dock: the key that brings them
+        back) and, while an agent hid them, docks kept above (its set_hidden: an ask or a standing warning stays).
+        Live state only, never stored, so a restart shows everything, as the overlay's STATE does. Returns whether
+        everything is hidden now."""
         with self.lock:
             hide = (self.everything is None) if mode == "toggle" else mode == "hide"
             self.everything = {"keep": list(keep), "by_agent": bool(by_agent)} if hide else None
         self._changed()
         return hide
 
-    def hidden_by_everything(self, dock_id, keep_above=False):
-        """Whether Hide everything hides this dock now."""
+    def hidden_by_everything(self, node_id, keep_above=False, path=None):
+        """Whether Hide everything hides this dock or key now: it stays when keep names it or a node it sits in, or
+        when it holds a node keep names (the dock of a kept key). path: node id -> the ids from the top down to it
+        (Tree.path); without it only the node itself is looked at."""
         with self.lock:
             e = self.everything
-        return e is not None and dock_id not in e["keep"] and not (e["by_agent"] and keep_above)
+        if e is None or (e["by_agent"] and keep_above):
+            return False
+        path = path or (lambda n: [n])
+        if any(i in e["keep"] for i in path(node_id)):
+            return False
+        return not any(node_id in path(k) for k in e["keep"])
 
     def show(self, targets, mode):
         with self.lock:
@@ -438,6 +446,28 @@ class Behaviours:
         except Exception as e:  # noqa: BLE001 - whatever stops a run is its failed state, said to the owner.
             return self.runs.report(run_id, "failed", error=str(e)[:2000])
         return self.runs.get(run_id)
+
+    def states(self, node_ids):
+        """{node id: state} for each of node_ids whose behaviour's capability says a state (a program button: open or
+        idle, Capability.states), from one look per capability. A node whose behaviour cannot be read or bound is left
+        out (it shows no state)."""
+        asked = {}  # capability name -> (capability, [(node id, inputs)])
+        for node_id in node_ids:
+            try:
+                element, behaviour = self.target(node_id)
+                cap = self._capability(behaviour, element)
+            except (NotFound, CapabilityError, StoreError, KeyError):
+                continue
+            if cap.states is None:
+                continue
+            inputs, unresolved, problems = self.bind(element, behaviour["fields"].get("inputs"))
+            if unresolved or problems or cap.problems(inputs):
+                continue
+            asked.setdefault(cap.name, (cap, []))[1].append((node_id, inputs))
+        out = {}
+        for cap, rows in asked.values():
+            out.update(zip([n for n, _ in rows], cap.states([i for _, i in rows])))
+        return out
 
     def run_at_start(self, caller, wait_s=None):
         """Run each behaviour marked at_start "once" (on an element) for caller, in order; once its run is done the

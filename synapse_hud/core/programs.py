@@ -16,14 +16,19 @@ started twice. Otherwise it starts, in the background or brought to the front (i
 dock's `program.start` setting so the dock decides), and the run reports running with the pid, then done with the
 exit code when it ends.
 
-program.close: the program's own windows are asked to close as their own close button would (WM_CLOSE): it is never
-killed, so unsaved work still asks, and what it started (a launcher's games) is left alone. A script has no window: a
+program.close: the windows of the program's processes and of every process they started (a launcher stub's child's
+too, as Synapse_Overlay's close does) are asked to close as their own close button would (WM_CLOSE): it is never
+killed, so unsaved work still asks. A script has no window: a
 script's processes are its interpreter running that file (not an editor that has it open); its process tree is asked
 to end (taskkill), and only what is still there after `program.end_wait_s` is ended. A script's processes are those
 whose command line runs it: cmd's /c or /k command starts with it, PowerShell's -File names it (or it is the first
 argument), Python's script argument is it (not a -m or -c run such as IDLE editing it). The tree is taken once, each
 process bound to its start time, so a pid Windows has since given to another process is never ended. The close warning
 before it is the menu entry's confirmation line (REQ-0006), not code.
+
+A program button shows its program's state (states(), read by the window host every `program.scan_s`): open while
+one of the program's own processes has a window the owner sees, however it was started, or while program.start is still
+running one it started; idle once that ends.
 
 program.restart: a running program is closed as program.close closes it, and once none of its processes is left (within
 `program.restart_wait_s`) started again as program.start starts it; one that does not close in time (it asked to save
@@ -66,16 +71,16 @@ GWL_EXSTYLE, WS_EX_TOOLWINDOW, WS_EX_APPWINDOW, DWMWA_CLOAKED = -20, 0x80, 0x400
 FRAME_HOST = "applicationframehost.exe"
 
 PROGRAM = {"type": "string", "minLength": 4, "maxLength": PATH_CHARS}
-IDENTITY = {"program": PROGRAM, "app_id": {"type": "string", "pattern": APP_ID}}
+IDENTITY = {"program": PROGRAM, "app_id": {"type": "string", "pattern": APP_ID},
+            "args": {"type": "array", "maxItems": ARGS_MAX, "items": {"type": "string", "maxLength": ARG_CHARS}},
+            "folder": {"type": "string", "minLength": 3, "maxLength": PATH_CHARS}}
 START_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {**IDENTITY,
-                   "args": {"type": "array", "maxItems": ARGS_MAX,
-                            "items": {"type": "string", "maxLength": ARG_CHARS}},
-                   "folder": {"type": "string", "minLength": 3, "maxLength": PATH_CHARS},
-                   "start": {"enum": ["background", "front"]}},
+    "properties": {**IDENTITY, "start": {"enum": ["background", "front"]}},
     "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}],
 }
+# Close names the program as its start does (a dock fill writes the same program, arguments and folder into each of
+# a button's behaviours); its processes are found by program or app id alone.
 CLOSE_SCHEMA = {"type": "object", "additionalProperties": False, "properties": IDENTITY,
                 "oneOf": [{"required": ["program"]}, {"required": ["app_id"]}]}
 
@@ -234,9 +239,10 @@ class System:
         return bool(hwnd) and _to_front(hwnd)
 
     def close_windows(self, pids):
-        """WM_CLOSE to each window of pids (not of what they started); returns how many were asked. Never ends a
-        process."""
+        """WM_CLOSE to each window of pids and of every process they started (a launcher stub's child's windows too,
+        as Synapse_Overlay's foreground.close_windows asks); returns how many were asked. Never ends a process."""
         user32 = _user32()
+        pids = set().union(*(self.family(pid) for pid in pids)) if pids else set()
         asked = 0
         for hwnd, pid in self.windows():
             if pid in pids:
@@ -298,18 +304,22 @@ class Programs:
     def identity(self, inputs):
         return ("app", inputs["app_id"]) if "app_id" in inputs else ("path", _norm(inputs["program"]))
 
-    def pids_of(self, inputs):
-        """Every running process of the program or script, however it was started."""
+    def pids_of(self, inputs, procs=None, families=None):
+        """Every running process of the program or script, however it was started. procs: a snapshot of
+        System.processes() to read instead of a new one; families: pid -> package family, filled as it is read."""
+        procs = self.system.processes() if procs is None else procs
         if "app_id" in inputs:  # A packaged app's processes carry its package family, wherever it is installed.
-            family = inputs["app_id"].split("!", 1)[0].lower()
-            return {pid for pid, _, _ in self.system.processes()
-                    if (self.system.package_family(pid) or "").lower() == family}
+            family, families = inputs["app_id"].split("!", 1)[0].lower(), {} if families is None else families
+            for pid, _, _ in procs:
+                if pid not in families:
+                    families[pid] = (self.system.package_family(pid) or "").lower()
+            return {pid for pid, _, _ in procs if families[pid] == family}
         target = _norm(inputs["program"])
         if is_script(inputs):
             runner, names = INTERPRETERS[Path(target).suffix]
-            return {pid for pid, exe, cmdline in self.system.processes()
+            return {pid for pid, exe, cmdline in procs
                     if Path(exe).name.lower().startswith(names) and _runs(runner, cmdline, target)}
-        return {pid for pid, exe, _ in self.system.processes() if exe and _norm(exe) == target}
+        return {pid for pid, exe, _ in procs if exe and _norm(exe) == target}
 
     def open_pids(self, inputs):
         """The program's own processes that have a window the owner sees ([] for a script, which has none). What it
@@ -318,6 +328,21 @@ class Programs:
         if not pids or is_script(inputs):
             return set()
         return pids & {pid for _, pid in self.system.windows()}
+
+    def states(self, inputs_list):
+        """Each program's state for its button, from one look at the processes and windows: "open" while one of its
+        own processes has a window the owner sees, however it was started, or while this capability is still running
+        one it started (starting, or a script, which has no window); else "idle". Synapse_Overlay's docks.py scan
+        (open while alive with a window, never idle while it is still running one it started)."""
+        procs, families = self.system.processes(), {}
+        shown = {pid for _, pid in self.system.windows()}
+        out = []
+        for inputs in inputs_list:
+            with self.lock:
+                started = self.identity(inputs) in self.running
+            seen = set() if started or is_script(inputs) else self.pids_of(inputs, procs, families) & shown
+            out.append("open" if started or seen else "idle")
+        return out
 
     def prepare(self, ctx):
         why = problem(ctx.inputs)
@@ -405,7 +430,7 @@ def capabilities(programs=None):
     return [
         Capability("program.start", "Starts a program or script hidden with no shell, in the background or brought "
                    "to the front; an open program is brought to the front instead.", START_SCHEMA, programs.start,
-                   prepare=programs.prepare),
+                   prepare=programs.prepare, states=programs.states),
         Capability("program.restart", "Closes a running program as program.close does and, once none of its "
                    "processes is left, starts it again as program.start does.", START_SCHEMA, programs.restart,
                    prepare=programs.prepare),

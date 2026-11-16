@@ -731,6 +731,42 @@ console.log(draws);
                                  "entry": "hud.control.theme.menu.paper", "pointer": True, "x": 100, "y": 50})
         self.assertEqual(theme_in_use(self.store)["id"], "theme.midnight")
 
+    def test_program_buttons_show_open_while_their_program_has_a_window_and_offer_its_lines(self):
+        """the owner: the HUD's program buttons never showed as open. Synapse_Overlay's docks scan (docks.py scan): a
+        slot is open while a process runs its program with a window he sees, however it was started, and idle once it
+        ends. The host looks every program.scan_s; the button is drawn in its open state and its menu offers Bring to
+        front, Close and Restart, not Start. A Close chosen from a menu drawn while open is refused once it is idle."""
+        from unittest import mock
+        now, logged = [100.0], []
+        host = self._host(now, [500, 300, 386, 120])
+        host.log = logged.append
+        t3 = "hud.programs.t3code"
+        exe = self.store.get("hud.programs.t3code.press")["fields"]["inputs"]["program"]
+        system = self.hud.registry.get("program.start").states.__self__.system
+        seen = {"procs": [(41, exe, [])], "windows": [(9, 41)]}
+        with mock.patch.object(system, "processes", lambda: seen["procs"]), \
+                mock.patch.object(system, "windows", lambda: seen["windows"]):
+            self.assertEqual(host.scan_programs(), 2)  # The behaviour kind's program.scan_s.
+            self.assertEqual(host.program_states[t3], "open")
+            self.assertTrue(host.dirty.is_set())
+            window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
+            window.model = host.model_for(window)
+            self.assertEqual(window.model["view"]["states"][t3], "open")
+            self.assertEqual([e for e in self._entries(window.model, t3) if e.startswith(t3)],
+                             ["hud.programs.t3code.menu.front", "hud.programs.t3code.menu.close",
+                              "hud.programs.t3code.menu.restart"])
+            seen["windows"] = []  # Still running, its window shut: not open.
+            host.dirty.clear()
+            host.scan_programs()
+            self.assertEqual((host.program_states[t3], host.dirty.is_set()), ("idle", True))
+            closes = []
+            with mock.patch.object(system, "close_windows", lambda pids: closes.append(pids) or 1):
+                self._click(host, now, 105.0, window)
+                host.on_message(window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.close",
+                                         "pointer": True, "x": 100, "y": 50})
+            self.assertEqual(closes, [])
+            self.assertIn("not offered now", logged[-1])
+
     def test_a_toggle_over_a_named_setting_sets_its_on_and_off_values(self):
         """the owner's PC: choosing Start in the background on T3 Code's menu crashed (False is not one of background,
         front). A toggle entry with values sets the setting to its on or off value; the menu shows it on or off."""
@@ -739,6 +775,7 @@ console.log(draws);
         host.log = logged.append
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
         entry = "hud.programs.t3code.menu.start"
+        self.hud.view.set_edit("on")  # The overlay offers the start setting in edit mode.
 
         def shown():
             window.model = host.model_for(window)
@@ -970,19 +1007,20 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         host.log = logged.append
         window = self._window(ask=False, node_id="hud.programs", frame=None, model=None)
         t3 = "hud.programs.t3code"
+        self.hud.view.set_edit("on")  # The overlay's slot menu shows its moves, Remove and settings in edit mode.
+        host.program_states = {t3: "idle"}
         before = self._entries(host.model_for(window), t3)
         window.model = host.model_for(window)  # Drawn unlocked.
         host.set_setting("hud.programs", "frame.locked", True)
         model = host.model_for(window)
-        self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),
-                         ["hud.programs.t3code.menu.left", "hud.programs.t3code.menu.right",
-                          "hud.programs.t3code.menu.start", "menu.button.move", "menu.button.remove"])
+        self.assertEqual(sorted(set(before) - set(self._entries(model, t3))),  # Alone on its dock: no moves.
+                         ["hud.programs.t3code.menu.remove", "hud.programs.t3code.menu.start", "menu.button.move"])
         self.assertIn("hud.programs.t3code.menu.run", self._entries(model, t3))
         self.assertEqual(self._entries(model, "hud.programs"),
                          ["menu.dock.show_as", "menu.dock.opacity", "menu.dock.click_through"])  # No Reset.
         self._click(host, now, 105.0, window)
-        host.on_message(window, {"type": "choose", "node": t3, "entry": "menu.button.remove", "pointer": True,
-                                 "x": 100, "y": 50})
+        host.on_message(window, {"type": "choose", "node": t3, "entry": "hud.programs.t3code.menu.remove",
+                                 "pointer": True, "x": 100, "y": 50})
         self.assertIsNotNone(self.store.get(t3), logged)
         for node, to in ((t3, "hud.control"), ("hud.control.theme", "hud.programs")):  # Emptied, added to.
             run = self.hud.run(OWNER, "menu.button.move", subject=node, choice=to)
@@ -1116,11 +1154,18 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                                 "tooltip": "Shows every dock again."}))
         self.assertIn("icon.show", model["assets"])  # Drawn, not its first letter.
         self.assertEqual(model["problems"], [])
+        # the owner's ask (fix/hide-collapse-icons): the voice key and the bell go too; only the Hide key stays, as the
+        # hide behaviour's keep says (data), and the dock is drawn with that one key so it fits to it.
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"], [hide])
+        self.assertEqual(sorted(model["nodes"]), ["hud.notifications", hide])
         self.assertEqual(sorted(Host(self.store, self.perms, Behaviours(self.store, self.perms, self.hud.registry),
                                      self.answers).wanted()), sorted(everything))  # A restart shows everything.
         model = press(110.0)
         self.assertEqual(sorted(host.wanted()), sorted(everything), logged)
         self.assertEqual(model["view"]["states"][hide], "off")
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"],
+                         [hide, "hud.notifications.voice", "hud.notifications.bell"])  # Every key back.
+        self.assertNotIn("omit", model["view"])
         self.assertEqual(writes, [])  # Nothing stored either way.
 
         # An agent's hide (the overlay's set_hidden): Notifications stays, and so does a dock kept above; the trusted
@@ -1182,10 +1227,14 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
 
         self.assertEqual(hide(True), {"hidden": True})
         self.assertEqual(host.wanted(), ["hud.notifications"])
+        notifications = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
+        drawn = host.model_for(notifications)["nodes"]["hud.notifications"]["children"]
+        self.assertEqual(drawn, ["hud.notifications.hide"])  # An agent's hide leaves only the Hide key too.
         self.assertEqual(hide(True), {"hidden": True})  # Asked again: still hidden, not flipped.
         self.assertEqual(host.wanted(), ["hud.notifications"])
         self.assertEqual(hide(False), {"hidden": False})
         self.assertEqual(sorted(host.wanted()), everything)
+        self.assertEqual(len(host.model_for(notifications)["nodes"]["hud.notifications"]["children"]), 3)
         self.assertEqual(hide(False), {"hidden": False})
         self.assertEqual(sorted(host.wanted()), everything)
 

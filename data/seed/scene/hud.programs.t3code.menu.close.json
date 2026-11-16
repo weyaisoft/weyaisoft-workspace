@@ -2,18 +2,26 @@
   "id": "hud.programs.t3code.menu.close",
   "parent_id": "hud.programs.t3code.menu",
   "kind": "menu_entry",
-  "label": "Close {label}",
-  "description": "The T3 Code menu's Close {label} entry.",
+  "label": "Close",
+  "description": "The T3 Code menu's Close entry.",
   "order": 2,
   "owner": "synapse",
   "lifetime": null,
   "fields": {
     "section": "program",
     "entry_type": "action",
-    "label": "Close {label}",
+    "label": "Close",
     "icon": "icon.close",
     "behaviour": "hud.programs.t3code.close",
-    "confirm": "Close {label}? Unsaved work still asks first."
+    "confirm": {
+      "title": "Close {label}?",
+      "text": "Unsaved work will still ask before it closes.",
+      "yes": "Close",
+      "no": "Cancel"
+    },
+    "states": [
+      "open"
+    ]
   },
   "settings": {},
   "permissions": []

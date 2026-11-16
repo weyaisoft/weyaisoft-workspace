@@ -43,14 +43,15 @@
   padding: 0; border: var(--d-hair) solid var(--k-edge); border-radius: calc(var(--t-radius) * var(--b-radius-scale));
   background: linear-gradient(var(--k-tint), var(--k-tint)), var(--k-fill);
   color: var(--k-icon); box-shadow: inset 0 0 0 var(--b-ring) var(--k-ring);
-  font: var(--b-letter-weight) var(--d-icon)/1 var(--t-font); cursor: pointer;
+  font: var(--b-letter-weight) calc(var(--d-key) * var(--d-icon-scale))/1 var(--t-font); cursor: pointer;
   transition: transform var(--b-motion) var(--b-ease), border-color var(--b-motion), background var(--b-motion); }
 .key[data-show=icons] { width: var(--d-key); }
 .key[data-show=labels], .key[data-show=both] { display: inline-flex; gap: var(--b-label-gap); padding: 0 var(--b-label-pad);
   font: var(--b-label-weight) var(--b-label-size)/1 var(--t-font); }
-.key .ic { font-size: var(--d-icon); line-height: 1; }
-.key .letter { font-size: calc(var(--d-icon) * var(--b-letter-scale)); line-height: 1; }
-.key .lb { white-space: nowrap; }
+/* The icon is a share of the key (Synapse_Overlay: calc(var(--cog) * .6)), in the look's icon colour; a label stays ink. */
+.key .ic { font-size: calc(var(--d-key) * var(--d-icon-scale)); line-height: 1; }
+.key .letter { font-size: calc(var(--d-key) * var(--d-icon-scale) * var(--b-letter-scale)); line-height: 1; }
+.key .lb { white-space: nowrap; color: var(--b-label-ink); }
 /* The theme's key style (controls.button): ghost, soft and outline are the fill and edge tokens; bevel and neu draw
    here, before hover and pressed so those still show. */
 [data-t-key=bevel] .key { border-width: var(--t-bevel-key-edge);
@@ -104,6 +105,13 @@
 .mi .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mi .val { display: inline-flex; align-items: center; gap: var(--m-val-gap); color: var(--t-muted); font-size: var(--m-val-text); white-space: nowrap; }
 .mi .val .ic { font-size: var(--m-val-icon); }
+.menu .warn .wt { margin: 0; padding: var(--m-entry-pad); color: var(--t-muted); }
+.menu .warn .acts { display: flex; justify-content: flex-end; gap: var(--m-gap); padding: var(--m-entry-pad); }
+.mb { min-height: var(--m-entry-height); padding: var(--m-entry-pad); border: var(--d-hair) solid var(--k-fill, var(--t-line));
+  border-radius: calc(var(--t-radius) * var(--m-entry-radius)); background: var(--k-fill, none); color: var(--k-fg, var(--t-ink));
+  font: inherit; cursor: pointer; }
+.mb:hover, .mb:focus-visible { filter: brightness(1.08); outline: none; }
+.mb[data-look=normal]:hover, .mb[data-look=normal]:focus-visible { background: var(--t-soft); filter: none; }
 
 /* Shared control parts: toggle, options, slider, field */
 .tg { position: relative; display: inline-block; flex: none; width: var(--c-toggle-w); height: var(--c-toggle-h); border-radius: calc(var(--c-toggle-h) / 2);

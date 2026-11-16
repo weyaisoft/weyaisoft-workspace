@@ -59,6 +59,39 @@
             {
               "type": "string",
               "maxLength": 500
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "text",
+                "yes",
+                "no"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "yes": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "no": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "description": "A warning the menu shows in place of its entries before the entry runs (Synapse_Overlay's close warning): its title, its words and its two buttons; the first runs the entry, the second runs nothing. {label} and {dock} are filled."
             }
           ]
         },
@@ -188,6 +221,26 @@
         "unlocked_only": {
           "type": "boolean",
           "description": "Offered and allowed only while the dock it is used in is unlocked: Synapse_Overlay's lock, under which a dock is not moved, resized, reset, added to, reordered or emptied."
+        },
+        "edit_only": {
+          "type": "boolean",
+          "description": "Offered only in edit mode (Synapse_Overlay's slot menu: out of edit mode a program offers only what runs it)."
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/name"
+          },
+          "description": "Offered only while the menu's node is in one of these states (a program button's open or idle); a node with no state offers none of these entries."
+        },
+        "not_at": {
+          "enum": [
+            "first",
+            "last"
+          ],
+          "description": "Not offered while the menu's node is first (or last) among its parent's nodes of its kind (Move left, Move right)."
         },
         "inline": {
           "type": "boolean",

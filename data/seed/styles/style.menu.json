@@ -98,6 +98,14 @@
         "fg": {
           "token": "alert_fg"
         }
+      },
+      "primary": {
+        "fill": {
+          "token": "accent"
+        },
+        "fg": {
+          "token": "on_accent"
+        }
       }
     },
     "options": {
@@ -111,7 +119,9 @@
       "edge": 4,
       "gap": {
         "look": "menu_gap"
-      }
+      },
+      "warn_yes_look": "primary",
+      "warn_no_look": "normal"
     }
   },
   "settings": {},

@@ -12,7 +12,10 @@
     "entry_type": "action",
     "label": "Start",
     "icon": "icon.chev",
-    "behaviour": "template.program_button.press"
+    "behaviour": "template.program_button.press",
+    "states": [
+      "idle"
+    ]
   },
   "settings": {},
   "permissions": []

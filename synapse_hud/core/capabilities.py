@@ -43,6 +43,7 @@ class Capability:
     run: Callable
     prepare: Callable = lambda ctx: []
     targets: Callable = lambda inputs, element: []
+    states: Callable | None = None  # [inputs] -> [state name]: the state an element running it shows (programs.py)
     validator: Draft202012Validator = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
@@ -153,11 +154,12 @@ def _show(ctx):
 
 
 def _hide_everything(ctx):
-    """Synapse_Overlay's Hide everything (host.py _hide): from the owner's key (toggle_all with bell_stays) the docks in
-    keep stay; from an agent (set_hidden) they stay too, and so do docks kept above."""
-    for dock_id in ctx.inputs.get("keep", []):
-        if ctx.store.get(dock_id) is None:
-            raise CapabilityError(f"no node {dock_id!r}")
+    """Synapse_Overlay's Hide everything (host.py _hide): from the owner's key (toggle_all with bell_stays) what keep
+    names stays (a dock whole, a key alone in its dock); from an agent (set_hidden) that stays too, and so do docks
+    kept above."""
+    for node_id in ctx.inputs.get("keep", []):
+        if ctx.store.get(node_id) is None:
+            raise CapabilityError(f"no node {node_id!r}")
     hidden = ctx.view.hide_everything(ctx.inputs["mode"], ctx.inputs.get("keep", []), by_agent=ctx.caller != OWNER)
     ctx.report("done", result={"hidden": hidden})
 
@@ -359,8 +361,8 @@ SHOW = Capability(
     _show, targets=lambda inputs, element: list(inputs["targets"]))
 
 HIDE_EVERYTHING = Capability(
-    "hide_everything", "Hides every dock but those in keep, or shows them again (hide, show or toggle). While an agent "
-    "hid them, docks kept above stay too. Nothing is stored: a restart shows everything.",
+    "hide_everything", "Hides every dock and key but what keep names (a dock stays whole, a key stays alone in its "
+    "dock), or shows them again (hide, show or toggle). While an agent hid them, docks kept above stay too. Nothing is stored: a restart shows everything.",
     {"type": "object", "additionalProperties": False, "required": ["mode"],
      "properties": {"mode": {"enum": ["hide", "show", "toggle"]},
                     "keep": {"type": "array", "maxItems": 200, "uniqueItems": True, "items": NODE_ID}}},
