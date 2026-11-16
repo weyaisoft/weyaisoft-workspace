@@ -6,7 +6,7 @@
 
 import { WebhookError, verifyWebhook } from "@evo-auth/core";
 
-import type { UsersTable } from "./users-table.js";
+import type { UsersTable } from "./users-table";
 
 export interface WebhookReceiverOptions {
   /** The endpoint's secret, `whsec_` and the base64 of the key: EVO_AUTH_WEBHOOK_APP_SECRET. */

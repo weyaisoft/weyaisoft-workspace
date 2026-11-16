@@ -13,9 +13,9 @@ import type { AddressInfo } from "node:net";
 import { createEvoAuth } from "@evo-auth/nextjs";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { clientAddress } from "../lib/client-address.js";
+import { clientAddress } from "../lib/client-address";
 import { startAppServer, withSocketAddress } from "../server/app-server.mjs";
-import { authConfig } from "../shared/auth-config.js";
+import { authConfig } from "../shared/auth-config";
 
 const FORGED = ["203.0.113.9", "203.0.113.9, 198.51.100.7"];
 

@@ -5,7 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { listMessages, receiveMessage } from "../lib/dev-mailbox.js";
+import { listMessages, receiveMessage } from "../lib/dev-mailbox";
 
 const at = (headers: Record<string, string>): Headers => new Headers(headers);
 

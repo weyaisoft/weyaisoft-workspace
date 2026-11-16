@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { openUsersTable, type UsersTable } from "../lib/users-table.js";
-import { createWebhookReceiver } from "../lib/webhook-receiver.js";
+import { openUsersTable, type UsersTable } from "../lib/users-table";
+import { createWebhookReceiver } from "../lib/webhook-receiver";
 
 const NOW = 1_794_000_000_000;
 

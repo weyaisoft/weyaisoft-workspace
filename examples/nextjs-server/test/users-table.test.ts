@@ -8,7 +8,7 @@ import { join } from "node:path";
 import type { AuthApiUser, UserChangeEvent } from "@evo-auth/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { openUsersTable, type UsersTable } from "../lib/users-table.js";
+import { openUsersTable, type UsersTable } from "../lib/users-table";
 
 const T = 1_794_000_000_000;
 

@@ -3,7 +3,7 @@
 // listens and the app's webhook endpoint. evo-auth.server.mjs, the options file evo-auth-server reads, exports them.
 // Secrets are never here: the server reads them from its environment (see .env.example).
 
-import { authConfig } from "../shared/auth-config.js";
+import { authConfig } from "../shared/auth-config";
 
 /** The auth config, the same object the app's proxy and getAuth use. */
 export const config = authConfig;

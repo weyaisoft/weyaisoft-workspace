@@ -6,7 +6,7 @@
 // A delivery that arrived within the last minute is shown as fresh: the feed line is highlighted and so is the row it
 // added or changed, noted "Just added" or "Just updated". Refresh reads the table again; nothing updates by itself.
 
-import type { LastDelivery, UsersTable } from "./users-table.js";
+import type { LastDelivery, UsersTable } from "./users-table";
 
 /** How long a delivery counts as just arrived. */
 const FRESH_MS = 60_000;

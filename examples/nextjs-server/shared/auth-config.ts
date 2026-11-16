@@ -5,8 +5,8 @@
 // only for http://localhost. It reads no environment variable.
 
 import { validateConfig } from "@evo-auth/core";
-import { devMailboxSender } from "./dev-mailbox.js";
-import { passwordBreachCheck, providers } from "./providers.js";
+import { devMailboxSender } from "./dev-mailbox";
+import { passwordBreachCheck, providers } from "./providers";
 
 export const authConfig = validateConfig({
   publicUrl: "http://localhost:3010/auth",
