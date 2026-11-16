@@ -204,9 +204,13 @@ export default validateConfig({
 It is the one sender that may log a code, so it is held to local development twice:
 
 - `validateConfig` refuses it unless `cookies.devMode` is on.
-- Each send refuses unless the auth side is local. On Convex that is a local backend: the deployment's own address, `CONVEX_CLOUD_URL`, on a loopback host, so the code shows in the `npx convex dev` terminal. A cloud deployment made by `npx convex dev` runs the same config with devMode on, and there it refuses. It never judges from anything a request carries.
+- Each send refuses unless the host says the auth side is local. Core never decides this itself and never judges from anything a request carries:
+  - On the Node server (`evo-auth-server start`, which the TanStack and Next.js server stacks run), the auth side is local once `listen()` has bound a loopback address such as `127.0.0.1`, so the code shows in that server's terminal. An app that mounts the server's `handler` in its own Node server and calls only `start()` is never counted as local, because the configured host is not where a mounted handler is served: every send there is refused.
+  - On Convex, the auth side is local when the deployment's own address, `CONVEX_CLOUD_URL`, is on a loopback host: a local backend, so the code shows in the `npx convex dev` terminal. A cloud deployment made by `npx convex dev` runs the same config with devMode on, and there it refuses. On a self-hosted backend, set `CONVEX_CLOUD_ORIGIN` before anyone reaches it from elsewhere, because left at its loopback default it counts as local.
 
-A refused send writes nothing; Evo Auth logs `email.send_failed`, with no code, and the person's answer does not change. On the standalone Node server (`evo-auth-server`) every send is refused until the server tells core its listen host, which is how a server is shown to be local; the server does not do that yet. Replace it with a sender that calls your mail service before you deploy.
+A refused send writes nothing; Evo Auth logs `email.send_failed`, with no code, and the person's answer does not change. Replace it with a sender that calls your mail service before you deploy.
+
+A host you write yourself says the auth side is local through the optional `localAuthSide` member of `auth.handler`'s and `auth.sendEmailChallenge`'s context; a sender reads it from its second argument.
 
 ## What stays out
 

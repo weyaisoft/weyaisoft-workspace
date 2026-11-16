@@ -8,7 +8,8 @@
 // normalised to LF. It fails, naming each file that is missing or differs and the first differing line, and exits 0
 // only when both pages match. It needs the built core and refuses to run on a missing or stale build.
 //
-// It also reads every guide under docs/ and refuses a line that runs a bare `npx evo-auth` or `npx evo-auth-server`
+// It also reads every guide under docs/, the root README.md and each package's and example's README.md (not .design/ or
+// PRD/, which quote the form on purpose) and refuses a line that runs a bare `npx evo-auth` or `npx evo-auth-server`
 // (review 21 Q1): run where the package is not installed, npx looks the unscoped name up on npm and runs whoever owns it,
 // with the developer's env file and Convex access. A guide writes `pnpm exec evo-auth …` or `npx @evo-auth/core …`.
 //
@@ -76,20 +77,39 @@ export function bareNpxProblems(path, text) {
   return problems;
 }
 
-/** Every Markdown guide under docs/, as paths from the repository root with / between folders. */
-function guidePaths(folder = "docs") {
+/** Every Markdown file under `folder` of `root`, as paths from `root` with / between folders; none when it is missing. */
+function markdownUnder(root, folder) {
+  if (!existsSync(join(root, folder))) return [];
   const paths = [];
-  for (const entry of readdirSync(join(repositoryRoot, folder), { withFileTypes: true })) {
+  for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     const path = `${folder}/${entry.name}`;
-    if (entry.isDirectory()) paths.push(...guidePaths(path));
+    if (entry.isDirectory()) paths.push(...markdownUnder(root, path));
     else if (entry.isFile() && entry.name.endsWith(".md")) paths.push(path);
+  }
+  return paths;
+}
+
+/**
+ * The files the npx rule reads (review 21, "devConsoleSender's local rule, by host" W9): every Markdown file under
+ * docs/, the root README.md, and each packages/*\/README.md and examples/*\/README.md. .design/ and PRD/ are left out:
+ * they quote the forbidden form on purpose.
+ */
+export function scannedPaths(root = repositoryRoot) {
+  const paths = markdownUnder(root, "docs");
+  if (existsSync(join(root, "README.md"))) paths.push("README.md");
+  for (const folder of ["packages", "examples"]) {
+    if (!existsSync(join(root, folder))) continue;
+    for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
+      const readme = `${folder}/${entry.name}/README.md`;
+      if (entry.isDirectory() && existsSync(join(root, readme))) paths.push(readme);
+    }
   }
   return paths.sort();
 }
 
-/** The npx rule over every guide under docs/. */
+/** The npx rule over every file scannedPaths lists. */
 export function checkGuides(read = readCommitted) {
-  return guidePaths().flatMap((path) => bareNpxProblems(path, read(path) ?? ""));
+  return scannedPaths().flatMap((path) => bareNpxProblems(path, read(path) ?? ""));
 }
 
 // ---- --self-test ----
@@ -243,8 +263,28 @@ async function selfTest(tables, read) {
     }
   }
 
+  // The files the rule reads, over a scratch tree laid out like the repository: the guides, the root README.md and each
+  // package's and example's README.md, never .design/ or PRD/.
+  const tree = mkdtempSync(join(tmpdir(), "evo-docs-scan-"));
+  try {
+    for (const path of ["docs/guide.md", "docs/reference/page.md", "README.md", "packages/core/README.md", "packages/server/src/notes.md", "examples/tanstack-server/README.md", ".design/review.md", "PRD/README.md"]) {
+      const file = join(tree, ...path.split("/"));
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, "");
+    }
+    const listed = scannedPaths(tree);
+    const want = ["README.md", "docs/guide.md", "docs/reference/page.md", "examples/tanstack-server/README.md", "packages/core/README.md"];
+    if (JSON.stringify(listed) === JSON.stringify(want)) console.log("  ok   the npx rule reads docs/, README.md and packages/core/README.md and the other READMEs, never .design/ or PRD/");
+    else {
+      console.log(`  FAIL the npx rule's files: expected ${JSON.stringify(want)}, got ${JSON.stringify(listed)}`);
+      failed = true;
+    }
+  } finally {
+    rmSync(tree, { recursive: true, force: true });
+  }
+
   const guides = checkGuides();
-  if (guides.length === 0) console.log("  ok   no guide under docs/ runs a bare npx evo-auth or npx evo-auth-server");
+  if (guides.length === 0) console.log("  ok   no guide or README the rule reads runs a bare npx evo-auth or npx evo-auth-server");
   else {
     for (const problem of guides) console.log(`  FAIL ${problem}`);
     failed = true;
