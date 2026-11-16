@@ -1514,6 +1514,11 @@
   "path": ".put[0].capsule.machine",
   "message": "machine has a cycle of unguarded transitions"
  },
+ "machine-depth.json": {
+  "code": "L_MACHINE_DEPTH",
+  "path": ".put[0].capsule.machine.states[10].parent",
+  "message": "machine state deep5 is nested deeper than 8 states"
+ },
  "machine-effect.json": {
   "code": "R_UNKNOWN_NAME",
   "path": ".put[0].capsule.logic.op.action",

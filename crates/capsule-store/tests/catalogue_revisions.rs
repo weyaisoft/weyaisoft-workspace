@@ -27,15 +27,30 @@ fn load(sources: Vec<(String, String)>, ships: Option<u64>) -> MemoryStore {
 /// settings since version 2 and the ledger without their ids or any version record, and without the examples that use
 /// them. It holds the migration from 1 to 2.
 fn old(ships: Option<u64>) -> MemoryStore { old_without(ships, &[]) }
+/// Issue 638: whether an old store whose catalogue lacks the settings `later` never held the source named `n` with text
+/// `t`. That is a valid example naming one of them, found from the shipped catalogue so an example added with a later
+/// setting needs no list here, or one of the platform's own capsules (PR 755), which a store gains through a refresh set
+/// of their own only once no catalogue step is due, as they may use what it adds (scripts/dev_store.py platform_capsules).
+fn never_held(later: &[Value]) -> impl Fn(&str, &str) -> bool {
+    let quoted: Vec<String> = later.iter().map(|id| format!("\"{}\"", id.as_str().unwrap())).collect();
+    move |n, t| {
+        let n = n.replace('\\', "/");
+        n.contains("/platform/") || (n.contains("examples/valid/") && quoted.iter().any(|id| t.contains(id.as_str())))
+    }
+}
+/// The themes #629 (goal 28f) added after owner's store, which held only dark (ticket 2697).
+const LATER_THEMES: [&str; 2] = ["themes/market.json", "themes/steeped.json"];
 /// The old store, less any source whose name ends with one of `without`: owner's lacks themes/light.json (ticket 2697).
 fn old_without(ships: Option<u64>, without: &[&str]) -> MemoryStore {
-    // The examples that use them, the corpus change set that steps from version 2, and the example theme owner's store
-    // never held (goal 22b).
-    const USERS: [&str; 6] = ["examples/valid/layout-lock.json", "examples/valid/collapse-order.json", "examples/valid/layout-weight.json",
-        "examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json", "examples/valid/theme-blueprint.json"];
+    // The corpus change set that steps from version 2, and the example themes owner's store never held (goal 22b).
+    const NEVER_HELD: [&str; 3] = ["examples/valid/change-set-catalogue-revision.json", "examples/valid/theme-follow-and-rules.json",
+        "examples/valid/theme-blueprint.json"];
     let added: Vec<Value> = since_2().iter().map(|s| s["id"].clone()).collect();
     assert!(!added.is_empty(), "the shipped catalogue has settings since version 2");
-    let sources = embedded::WITH_EXAMPLES.iter().filter(|(n, _)| !USERS.iter().chain(without).any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
+    let unheld = never_held(&added);
+    let sources = embedded::WITH_EXAMPLES.iter().filter(|(n, t)| {
+        !unheld(n, t) && !NEVER_HELD.iter().chain(without).any(|u| n.replace('\\', "/").ends_with(u))
+    }).map(|(n, t)| {
         let mut doc: Value = serde_json::from_str(t).unwrap();
         if doc["schema"] == "capsuleer/setting-catalogue@1" {
             doc["version"] = json!(1);
@@ -322,7 +337,8 @@ fn image(store: &MemoryStore) -> Value { serde_json::from_str(&store.image.as_re
 /// themes, and a restarted store holds light.
 #[test]
 fn a_theme_the_world_lacks_saves_as_a_row_of_its_own_and_the_next_emit_carries_it() {
-    let mut store = loaded(&["themes/light.json", "examples/valid/theme-follow-and-rules.json", "examples/valid/theme-blueprint.json"], None);
+    let mut store = loaded(&["themes/light.json", LATER_THEMES[0], LATER_THEMES[1], "examples/valid/theme-follow-and-rules.json",
+        "examples/valid/theme-blueprint.json"], None);
     emit_app_image(&mut store).unwrap();
     assert_eq!(image(&store)["themes"].as_object().unwrap().keys().collect::<Vec<_>>(), ["dark"]);
     let values = store.settings.clone();
@@ -390,7 +406,7 @@ fn a_change_sets_theme_failing_a_frame_pair_writes_nothing() {
 /// at emit on the sign-off's store copy; since goal 1 (appearance.theme refers to a held theme) it emits dark alone.
 #[test]
 fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
-    let mut store = old_without(Some(2), &["themes/light.json"]);
+    let mut store = old_without(Some(2), &["themes/light.json", LATER_THEMES[0], LATER_THEMES[1]]);
     let values = store.settings.clone();
     let mut step = themes_set(0, json!([]));
     step["catalogues"] = json!([{"catalogue":"setting_catalogue","replaces_version":1,"version":2,"add":added_at(2),"revise":[]}]);
@@ -414,7 +430,7 @@ fn an_old_store_without_light_takes_it_with_the_catalogue_step_and_emits() {
 /// shipped themes in the same set - passes the release check with no test hook, and the store then emits both themes.
 #[test]
 fn an_old_stores_first_refresh_step_with_the_shipped_themes_passes_the_release_check() {
-    let mut store = old_without(None, &["themes/light.json"]);
+    let mut store = old_without(None, &["themes/light.json", LATER_THEMES[0], LATER_THEMES[1]]);
     let mut step = refresh_step(&store);
     step["themes"] = json!([shipped("themes/light.json")]);
     apply(&mut store, &step).unwrap_or_else(|e| panic!("the refresh's first step with light: {e}"));
@@ -732,7 +748,10 @@ fn the_refreshs_released_steps_are_accepted_one_after_another() {
     let early_ids: Vec<Value> = release_file(2)["settings"].as_array().unwrap().iter().map(|s| s["id"].clone()).collect();
     // Left out: the corpus change set, and goal 22's example, which uses settings released after 2.
     const LATER: [&str; 2] = [UNHELD[0], "examples/valid/theme-follow-and-rules.json"];
-    let sources = embedded::WITH_EXAMPLES.iter().filter(|(n, _)| !LATER.iter().any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
+    let after_2: Vec<Value> = shipped("catalogue/settings.json")["settings"].as_array().unwrap().iter()
+        .map(|s| s["id"].clone()).filter(|id| !early_ids.contains(id)).collect();
+    let unheld = never_held(&after_2);
+    let sources = embedded::WITH_EXAMPLES.iter().filter(|(n, t)| !unheld(n, t) && !LATER.iter().any(|u| n.replace('\\', "/").ends_with(u))).map(|(n, t)| {
         let mut doc: Value = serde_json::from_str(t).unwrap();
         if doc["schema"] == "capsuleer/setting-catalogue@1" {
             doc = release_file(2);

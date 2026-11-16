@@ -142,7 +142,8 @@ fn every_op_form_the_checker_feeds_an_event_receives_it() {
     let machines: Vec<Value> = docs.iter().flat_map(|(_, d)| list(&d["capsules"]).iter().chain(Some(d).filter(|d| d["schema"] == "capsuleer/capsule@1"))).filter(|c| effective_op(&docs, c)["name"] == "state_machine").cloned().collect();
     assert!(!machines.is_empty(), "the examples include state machines");
     for m in &machines {
-        let mut named: Vec<String> = list(&m["machine"]["transitions"]).iter().map(|t| t["event"].as_str().unwrap().to_string()).collect();
+        // A timed transition (after_ms, core 27) names no event; the host wakes the machine for it.
+        let mut named: Vec<String> = list(&m["machine"]["transitions"]).iter().filter_map(|t| t["event"].as_str()).map(str::to_string).collect();
         named.sort();
         named.dedup();
         let mut heard: Vec<String> = receivers.as_object().unwrap().iter().filter(|(_, r)| has(r, m["id"].as_str().unwrap())).map(|(e, _)| e.clone()).collect();
@@ -156,8 +157,10 @@ fn every_op_form_the_checker_feeds_an_event_receives_it() {
     for id in ["gesture.drag", "menu.pop_out", "menu.dock"] {
         assert!(!without.contains(&&json!(id)), "{id} is no longer a gap");
     }
-    assert!(!has(&receivers["gesture.long_press"], "casmachines.popout") && without.contains(&&json!("gesture.long_press")),
-        "no machine pops out on a long press");
+    assert!(!has(&receivers["gesture.long_press"], "casmachines.popout"), "no machine pops out on a long press");
+    // Core 27 (PR 777): the work machine resumes its task with deep history on a long press, so it is no longer a gap.
+    assert!(has(&receivers["gesture.long_press"], "casmachines.work") && !without.contains(&&json!("gesture.long_press")),
+        "the work machine receives gesture.long_press");
     assert_eq!(receivers["gesture.resize"], json!([]), "no machine or script listens for gesture.resize");
     assert!(without.contains(&&json!("gesture.resize")), "an event nothing receives stays a gap");
 }

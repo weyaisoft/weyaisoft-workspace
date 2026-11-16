@@ -24,9 +24,11 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   const [gaps, events, ops, effects, values] = sections
   // Each dead end in the report is a row; an event's says what it is and which capsule types raise it.
   expect(gaps.rows.map(row => row.id)).toEqual(report.discovery_gaps.map(gap => gap.id))
-  expect(gaps.rows.find(row => row.id === 'gesture.long_press')!.lines).toEqual([
+  // gesture.resize: nothing receives it (crates/capsule-compiler/tests/matrix_views.rs keeps it a gap); core 27's work
+  // machine took gesture.long_press, the event this used to read.
+  expect(gaps.rows.find(row => row.id === 'gesture.resize')!.lines).toEqual([
     ['cas.map.drive_gap', [words['cas.map.drive_gap_event_without_receiver'].text]],
-    ['cas.map.drive_producers', matrix.events.find(each => each.id === 'gesture.long_press')!.producer_types]])
+    ['cas.map.drive_producers', matrix.events.find(each => each.id === 'gesture.resize')!.producer_types]])
   const planted = driveSections({ ...matrix, discovery_gaps: [{ kind: 'action_without_trigger', id: 'pay' }, { kind: 'loop', id: 'x' }] }, say)[0]
   expect(planted.rows).toEqual([{ id: 'pay', lines: [['cas.map.drive_gap', [words['cas.map.drive_gap_action_without_trigger'].text]]] },
     { id: 'x', lines: [['cas.map.drive_gap', [words['cas.map.drive_gap_unknown'].text]]] }])
@@ -63,7 +65,7 @@ test('every event, op, effect and port group in the matrix is one row, in the ma
   // The real matrix has an op taking any number of wires, a stateful op, and an event that starts nothing.
   expect(Object.fromEntries(ops.rows.find(row => row.id === 'all')!.lines)['cas.map.drive_takes']).toEqual(['in (bool, any number)'])
   expect(Object.fromEntries(ops.rows.find(row => row.id === 'cache')!.lines)['cas.map.drive_stateful']).toEqual(['yes'])
-  expect(events.rows.find(row => row.id === 'gesture.long_press')!.lines[2]).toEqual(['cas.map.drive_receivers', []])
+  expect(events.rows.find(row => row.id === 'gesture.resize')!.lines[2]).toEqual(['cas.map.drive_receivers', []])
   // An op's type variable names its kinds, other ports come from a source, and exits are listed or named by a setting.
   const op = (name: string) => Object.fromEntries(ops.rows.find(row => row.id === name)!.lines)
   expect(op('clamp')['cas.map.drive_takes'][0]).toMatch(/\(T, one of int, decimal, duration, timestamp\)$/)
