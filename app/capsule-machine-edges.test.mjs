@@ -9,9 +9,17 @@ import { RuntimeRefusal } from './src/runtime'
 import * as runtimeModule from './src/runtime'
 import { useBarRuntime } from './src/bar-runtime'
 import { setFixed } from './src/fixtures/compiled'
+import { setting } from './src/image'
 
 const cas = JSON.parse(readFileSync('cas-image.json', 'utf8'))
 const BAR = 'cas.bar.bottom', TEXT = 'cas.pages.home.text'
+const MACHINE_SETTINGS = ['behaviour.show_machine', 'behaviour.pop_out_machine', 'behaviour.drag_machine', 'behaviour.layout_machine']
+// BRN-0130: a machine that lives in the app and that no capsule's machine setting names is the app's own. It starts with
+// the session, as its default instance (no id), whether or not a capsule is drawn.
+function appRun(image) {
+  const named = new Set(Object.values(image.capsules).flatMap(capsule => MACHINE_SETTINGS.map(name => setting(capsule, name))))
+  return Object.keys(image.machines).filter(id => image.capsules[id]?.home !== undefined && !named.has(id))
+}
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 // A recording host double for wiring/error probes; the spec tests exercise the real WASM engine separately.
@@ -87,8 +95,10 @@ test('CAS starts only drawn capsules once, retains instances on redraw, and insp
     .map(element => element.dataset.capsuleId ?? element.dataset.zoneFor))]
   const bindings = machineBindings(cas)
   const expected = drawn.flatMap(id => [bindings.show[id], bindings.popOut[id]].filter(Boolean).map(machine => [machine, id]))
+  for (const id of appRun(cas)) expected.push([id, undefined])
+  expect(expected.some(([, instance]) => instance === undefined), 'the CAS image has an app-run machine').toBe(true)
   expect([...probe.starts].sort()).toEqual(expected.sort())
-  expect(probe.starts.every(([, id]) => !['logic_node', 'logic_graph'].includes(cas.capsules[id].renderer))).toBe(true)
+  expect(probe.starts.filter(([, id]) => id !== undefined).every(([, id]) => !['logic_node', 'logic_graph'].includes(cas.capsules[id].renderer))).toBe(true)
   const count = probe.starts.length
   probe.inspect.mockClear()
   // Ticket 2529: the pop-out machine's event comes from the capsule menu's Pop out entry, not a click.
@@ -128,7 +138,9 @@ test('wiring uses one app session and capsule ids, including a renamed machine a
     for (const id of [BAR, TEXT]) machines.draw(id)
     expect(probe.open).toHaveBeenCalledTimes(1)
     expect(probe.starts).toContainEqual([renamed, BAR])
-    expect(probe.starts.every(([, instance]) => typeof instance === 'string')).toBe(true)
+    // A capsule's machine runs as an instance named by its capsule id; only the app's own machines have none.
+    const own = appRun(image)
+    expect(probe.starts.filter(([machine]) => !own.includes(machine)).every(([, instance]) => typeof instance === 'string')).toBe(true)
     machines.press(BAR, 'show')
     expect(probe.events.at(-1)).toEqual({ machine: renamed, instance: BAR, event: 'gesture.press', inputs: { [context]: { out: true } } })
     // Ticket 2529: the menu's Pop out is the pop-out machine's event, not a long press.
