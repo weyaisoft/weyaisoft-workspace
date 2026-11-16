@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 65,
+  "revision": 69,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -608,11 +608,11 @@
     },
     {
       "id": "IMP-0011",
-      "revision": 2,
+      "revision": 5,
       "kind": "task",
       "title": "Running-order lines: the order operation (core 30) and its agent tool",
       "description": "Core 30 adds the effect order on the change handler, with inputs script, from (a step and one of its exits) and to (a step). Its operation in scripts/agent-tool/logic.ts joins that exit to that step in the script's flow, replacing the line already leaving the exit, as one checked change set. packages/agent gains the order tool script. scripts/dev_store.py takes each addition to packages/agent into a store that already took the package in, as a seed set of its own name, once, so an existing world's agent gets the order tool and keeps its own changes to its other tools.\nDone when: an agent-tool test shows order joining a branch step's yes exit to another step and accepted by the compiler, and an order naming a step outside the script refused with its reason; and a dev_store test shows a store that took packages/agent in before getting the order tool once, with an edited description of another tool kept.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -647,9 +647,32 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0011 done check, agent-tool part"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0011 done check, dev_store part"
+        },
+        {
+          "revision": 5,
+          "summary": "Done check holds: evidence from PR 887"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-logic.test.ts",
+          "check": "vitest run --bail 1 convex/agent-logic.test.ts convex/agent-tool.test.ts src/no-id-keys.test.ts (wasm built first): 3 files, 22 tests passed, among them 'an agent joins a branch step's then exit to another step, replaces that line, and is refused a step outside the script': the order tool joins a branch step's then exit to another step and the compiler in the store accepts it (max_effects raised to 3), a second order replaces the line, History lists agent.order, a step outside the script is refused with its reason in the agent's words and the catalogue's, nothing written (on feat/imp-0011-order-operation 8d2611f9)",
+          "result": "pass"
+        },
+        {
+          "path": "scripts/tests/test_dev_store_refresh.py",
+          "check": "python -B -m unittest -f scripts.tests.test_dev_store_refresh.CasRefreshTests.test_imp_0011_a_store_that_took_the_agent_package_in_before_the_order_tool_gets_it_once_and_keeps_the_agents_edits (with test_req_0007 and test_2244_unchanged_world): 3 tests OK: a store that took packages/agent in before the order tool gets it once, as the set packages/agent/order, with the agent's edited description of the rename tool kept, and nothing on the next start even after the agent deleted part of the tool (on feat/imp-0011-order-operation 8d2611f9)",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0012",
@@ -796,8 +819,8 @@
         {
           "id": "IMP-0011",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0011 gained evidence and is implemented; what IMP-0014 builds on (the order operation) is as planned"
         },
         {
           "id": "IMP-0012",
