@@ -13,6 +13,16 @@
 // marker never skips a snippet silently. A block without that word is not a mount snippet and is not read. A fenced
 // block inside a blockquote (every line starting with >) is read like any other.
 //
+// The app marker. A guide whose snippets are the files of one app (docs/nextjs.md: the auth module, the proxy, the route
+// handlers, the layout) marks each file's block with
+//     ts mount=next-app file=<path>        or        tsx mount=next-app file=<path>
+// where <path> is the file's path in the app, relative, with no . or .. segment and no backslash, ending in .ts for ts
+// and .tsx for tsx. All the next-app blocks of one Markdown file are compiled together, each at its path, as one Next.js
+// App Router app: the compiler settings a Next.js app has (module esnext, moduleResolution bundler, jsx react-jsx) and
+// the next-env.d.ts it has, against the installed next and the built @evo-auth packages, so a file may import another by
+// its relative path. A next-app block without file=, with a path that breaks those rules, or with a path another block
+// of the same file already uses, fails the check.
+//
 // The type check. Each snippet is compiled on its own, in a program of its own, by the installed TypeScript compiler,
 // under the repository's strict settings (tsconfig.base.json) against the built package types: @evo-auth/core,
 // @evo-auth/convex and @evo-auth/react resolve through their package.json exports into packages/*/dist, so run
@@ -77,7 +87,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixtureRoot = join(root, "scripts", "fixtures", "snippets");
 const stubRoot = join(fixtureRoot, "stubs");
 const TSC = join(root, "node_modules", "typescript", "lib", "tsc.js");
-const WORKSPACE_PACKAGES = ["core", "convex", "react", "server"];
+const WORKSPACE_PACKAGES = ["core", "convex", "react", "server", "nextjs"];
 const FOLDER_PREFIX = "evo-snippets-";
 const SCRATCH_PREFIX = "evo-snippets-selftest-";
 const FOLDER_NAME = /^evo-snippets-(?:selftest-)?(\d+)-[A-Za-z0-9]{6}$/;
@@ -95,8 +105,15 @@ const MOUNTS = new Map([
   ["bun", []],
   ["deno", []],
   ["node", ["node"]],
+  ["next-app", ["node"]],
 ]);
 const MARKER = /^ts mount=(\S+)$/;
+const APP = "next-app";
+const APP_MARKER = /^(ts|tsx) mount=next-app file=(\S+)$/;
+// One segment of an app file's path: letters, digits and . _ - @ ( ) [ ]; never . or .. on its own.
+const APP_SEGMENT = /^(?!\.{1,2}$)[A-Za-z0-9._@()[\]-]+$/;
+// What a fresh Next.js app's next-env.d.ts holds: the types of next, its CSS and image module declarations among them.
+const NEXT_ENV = '/// <reference types="next" />\n/// <reference types="next/image-types/global" />\n';
 
 // Each fixture: file under scripts/fixtures/snippets, and the text every failure must contain (null: it must compile).
 // A good fixture is named for the mount its one snippet marks.
@@ -107,12 +124,15 @@ const FIXTURES = [
   ["good/bun.md", null],
   ["good/deno.md", null],
   ["good/node.md", null],
+  ["good/next-app.md", null],
   ["bad/wrong-arguments.md", "TS2554 Expected 2 arguments, but got 1"],
   ["bad/missing-storage.md", "TS2741 Property 'storage' is missing"],
   ["bad/unknown-module.md", 'the module "left-pad" is neither installed nor stubbed'],
   ["bad/marker-spacing.md", "looks like a mount marker"],
   ["bad/marker-unknown-name.md", "looks like a mount marker"],
   ["bad/blockquote-broken.md", "TS2554 Expected 2 arguments, but got 1"],
+  ["bad/next-app-no-file.md", "mount=next-app needs file=<path>"],
+  ["bad/next-app-wrong-import.md", "has no exported member 'evo'"],
 ];
 
 // A failure the check expects and explains; main() prints its message, without a stack, and exits 1.
@@ -159,18 +179,33 @@ function fencedBlocks(text) {
   return blocks;
 }
 
-// The mount snippets of a file as { mount, line, source, number }, and the near misses as problems.
+// The mount snippets of a file as { mount, line, source, number, file? }, and the near misses as problems. A next-app
+// snippet carries the path it is compiled at.
 function readSnippets(path, label) {
   const snippets = [];
   const problems = [];
+  const appFiles = new Set();
   for (const block of fencedBlocks(readFileSync(path, "utf8"))) {
+    const app = APP_MARKER.exec(block.info);
     const marked = MARKER.exec(block.info);
-    if (marked !== null && MOUNTS.has(marked[1])) {
+    if (app !== null) {
+      const [, language, file] = app;
+      if (!file.split("/").every((segment) => APP_SEGMENT.test(segment)) || !file.endsWith(`.${language}`)) {
+        problems.push(`${label}:${block.line}: the file "${file}" of a ${language} mount=next-app block must be a relative path with no . or .. segment, ending in .${language}`);
+      } else if (appFiles.has(file)) {
+        problems.push(`${label}:${block.line}: the file "${file}" is already another mount=next-app block's file`);
+      } else {
+        appFiles.add(file);
+        snippets.push({ mount: APP, file, line: block.line, source: `${block.body.join("\n")}\n`, number: snippets.length + 1 });
+      }
+    } else if (marked !== null && marked[1] === APP) {
+      problems.push(`${label}:${block.line}: mount=next-app needs file=<path>: "ts mount=next-app file=<path>" or "tsx mount=next-app file=<path>"`);
+    } else if (marked !== null && MOUNTS.has(marked[1])) {
       snippets.push({ mount: marked[1], line: block.line, source: `${block.body.join("\n")}\n`, number: snippets.length + 1 });
     } else if (/mount/i.test(block.info)) {
       problems.push(
         `${label}:${block.line}: the info string "${block.info}" looks like a mount marker but is not exactly "ts mount=<name>" ` +
-          `with <name> one of ${[...MOUNTS.keys()].join(", ")}`,
+          `with <name> one of ${[...MOUNTS.keys()].filter((name) => name !== APP).join(", ")}, nor "ts mount=next-app file=<path>" or "tsx mount=next-app file=<path>"`,
       );
     }
   }
@@ -291,7 +326,12 @@ function makeWorkspace({ withLinks = true } = {}) {
     symlinkSync(realpathSync(target), at, "junction");
     live.links.push(at);
   };
-  for (const modules of [join(root, "node_modules"), join(root, "examples", "tanstack-convex", "node_modules"), join(root, "packages", "react", "node_modules")]) {
+  for (const modules of [
+    join(root, "node_modules"),
+    join(root, "examples", "tanstack-convex", "node_modules"),
+    join(root, "examples", "nextjs-server", "node_modules"),
+    join(root, "packages", "react", "node_modules"),
+  ]) {
     if (!existsSync(modules)) continue;
     for (const entry of readdirSync(modules)) {
       if (entry.startsWith(".")) continue;
@@ -408,6 +448,43 @@ async function compile(snippet, label, index) {
   return problems;
 }
 
+// Compiles the next-app snippets of one file together, each at its path, as one Next.js app; returns the problems.
+async function compileApp(snippets, label, index) {
+  const directory = join(live.workspace, `app-${index}`);
+  mkdirSync(directory);
+  writeFileSync(join(directory, "next-env.d.ts"), NEXT_ENV);
+  for (const snippet of snippets) {
+    mkdirSync(dirname(join(directory, snippet.file)), { recursive: true });
+    writeFileSync(join(directory, snippet.file), snippet.source);
+  }
+  const configPath = join(directory, "tsconfig.json");
+  writeFileSync(
+    configPath,
+    JSON.stringify({
+      extends: join(root, "tsconfig.base.json").replaceAll("\\", "/"),
+      compilerOptions: { composite: false, declaration: false, incremental: false, noEmit: true, types: MOUNTS.get(APP), module: "esnext", moduleResolution: "bundler", jsx: "react-jsx" },
+      files: ["next-env.d.ts", ...snippets.map((snippet) => snippet.file)],
+    }),
+  );
+  const { status, output } = await runCompiler(configPath);
+  if (status === 0) return [];
+  const problems = [];
+  for (const line of output.split(/\r?\n/)) {
+    const diagnostic = /^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line);
+    if (diagnostic === null) continue;
+    const [, file, row, code, message] = diagnostic;
+    const inApp = relative(directory, resolve(root, file)).replaceAll("\\", "/");
+    const snippet = snippets.find((each) => each.file === inApp);
+    const missing = /^Cannot find module '([^']+)'/.exec(message);
+    const at = snippet === undefined ? `${inApp}:${row}` : `${label}:${snippet.line + Number(row)}`;
+    const what = snippet === undefined ? "the app" : `snippet ${snippet.number} (mount=next-app file=${snippet.file})`;
+    const text = missing === null ? message : `${message} (the module "${missing[1]}" is neither installed nor another next-app block's file)`;
+    problems.push(`${at}: ${what}: ${code} ${text}`);
+  }
+  if (problems.length === 0) problems.push(`${label}: the mount=next-app files: the compiler failed: ${output.trim().split(/\r?\n/)[0]}`);
+  return problems;
+}
+
 // ---- running ----
 
 function report(problems) {
@@ -418,9 +495,14 @@ function report(problems) {
 // Checks every snippet of one file; returns { problems, snippets }.
 async function checkFile(path, label, counter) {
   const { snippets, problems } = readSnippets(path, label);
-  for (const snippet of snippets) {
+  for (const snippet of snippets.filter((each) => each.mount !== APP)) {
     counter.next += 1;
     problems.push(...(await compile(snippet, label, counter.next)));
+  }
+  const app = snippets.filter((each) => each.mount === APP);
+  if (app.length > 0) {
+    counter.next += 1;
+    problems.push(...(await compileApp(app, label, counter.next)));
   }
   return { problems, snippets };
 }
@@ -456,8 +538,11 @@ async function checkFixtures(counter) {
     const { problems, snippets } = await checkFile(join(fixtureRoot, name), name, counter);
     if (expected === null) {
       const mount = name.replace(/^good\/|\.md$/g, "");
-      if (snippets.length !== 1 || snippets[0].mount !== mount) {
-        return report([`fixture ${name} must hold exactly one snippet marked mount=${mount}, and holds ${snippets.map((snippet) => snippet.mount).join(", ") || "none"}`]);
+      // A next-app fixture is the files of one app; any other good fixture holds one snippet.
+      const shaped = mount === APP ? snippets.length >= 2 && snippets.every((snippet) => snippet.mount === APP) : snippets.length === 1 && snippets[0].mount === mount;
+      if (!shaped) {
+        const wanted = mount === APP ? "two or more snippets" : "exactly one snippet";
+        return report([`fixture ${name} must hold ${wanted} marked mount=${mount}, and holds ${snippets.map((snippet) => snippet.mount).join(", ") || "none"}`]);
       }
       if (!report(problems)) return false;
       console.log(`  ok   fixture ${name} compiles (mount=${mount})`);
