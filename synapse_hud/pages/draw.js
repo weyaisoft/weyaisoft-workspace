@@ -1227,11 +1227,15 @@
     }
     var i, a, gone = [];
     for (i = 0; i < old.attributes.length; i++) if (!now.hasAttribute(old.attributes[i].name)) gone.push(old.attributes[i].name);
-    gone.forEach(function (name) { old.removeAttribute(name); });
+    gone.forEach(function (name) { if (name !== "style") old.removeAttribute(name); });
     for (i = 0; i < now.attributes.length; i++) {
       a = now.attributes[i];
-      if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+      if (a.name !== "style" && old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
     }
+    // Inline style goes through the element's style object: set as an attribute, WebView2 kept the old declaration,
+    // and hud.js's next style.setProperty wrote the old width back (in the VM the Settings window drew 1100 px wide in
+    // an 853 px frame and covered the screen).
+    if (old.style.cssText !== now.style.cssText) old.style.cssText = now.style.cssText;
     if ((old.nodeName === "INPUT" || old.nodeName === "TEXTAREA") && old !== keep) {
       // Every field but the one typed in shows the drawing's value, so a slider moved to a refused value goes back.
       if (old.value !== now.value) old.value = now.value;

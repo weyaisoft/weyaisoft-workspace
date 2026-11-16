@@ -1333,8 +1333,10 @@ console.log(JSON.stringify([first, second, third]));
         window = host_module.Window(host, "hud.control")
         self.addCleanup(window.close)
         window.hwnd = 1
-        self._click(host, now, 105.0, window)  # His press at 105.0.
-        window.draw(host.model_for(window))
+        window.draw(host.model_for(window))  # Drawn before his click: not timed.
+        self._click(host, now, 105.0, window)  # His press at 105.0, its click at 105.2.
+        host.on_message(window, {"type": "press", "node": "hud.control.edit", "pointer": True, "x": 100, "y": 50})
+        window.draw(host.model_for(window))  # Edit mode on: drawn again for his click.
         window.hwnd = 0  # No window to place: only the drawn message's own work.
         drawn = {"type": "drawn", "x": 0, "y": 0, "width": 1, "height": 1, "dock_width": 1, "dock_height": 1}
         now[0] = 105.25
@@ -1350,7 +1352,9 @@ console.log(JSON.stringify([first, second, third]));
         only the key a change is for. draw.js lays the new drawing over the one shown: unchanged elements stay the
         same elements (so scroll, focus and hover stay), a key that moved is moved, a changed attribute or text is
         changed in place, a new key comes in, a gone one goes, the field typed in keeps what it holds while another
-        field takes the drawing's value, and an image showing another address is put in afresh."""
+        field takes the drawing's value, and an image showing another address is put in afresh. Inline style goes
+        through the element's style object: set as an attribute in the VM, WebView2 kept the old declaration and the
+        Settings window drew 1100 px wide in an 853 px frame (the stand-in keeps style apart from attributes, so)."""
         import json
         import subprocess
         node = shutil.which("node")
@@ -1360,7 +1364,7 @@ console.log(JSON.stringify([first, second, third]));
         script = r"""
 class N {
   constructor(type, name) { Object.assign(this, {nodeType: type, nodeName: name, childNodes: [], parentNode: null,
-    attrs: new Map(), nodeValue: null, value: "", checked: false}); }
+    attrs: new Map(), nodeValue: null, value: "", checked: false, style: {cssText: ""}}); }
   get attributes() { return [...this.attrs].map(([name, value]) => ({name, value})); }
   getAttribute(n) { return this.attrs.has(n) ? this.attrs.get(n) : null; }
   setAttribute(n, v) { this.attrs.set(n, String(v)); }
@@ -1378,7 +1382,8 @@ class N {
 }
 const T = (t) => { const n = new N(3, "#text"); n.nodeValue = t; return n; };
 const E = (name, attrs, kids, value) => {
-  const e = new N(1, name); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v));
+  const e = new N(1, name);
+  Object.entries(attrs || {}).forEach(([k, v]) => { if (k === "style") e.style.cssText = v; else e.setAttribute(k, v); });
   (kids || []).forEach((k) => e.appendChild(typeof k === "string" ? T(k) : k));
   if (value !== undefined) e.value = value;
   return e;
@@ -1386,7 +1391,7 @@ const E = (name, attrs, kids, value) => {
 globalThis.window = {}; globalThis.document = {};
 eval(require("fs").readFileSync(process.argv[1], "utf8"));
 const key = (id, state, label) => E("BUTTON", {class: "key", "data-node": id, "data-state": state}, [label]);
-const draw = (a, b, c, field, other, src) => E("SECTION", {class: "dock", "data-node": "dock"}, [
+const draw = (a, b, c, field, other, src) => E("SECTION", {class: "dock", "data-node": "dock", style: "width: " + (c ? 829 : 1100) + "px;"}, [
   E("DIV", {class: "row"}, [a, b, c].filter(Boolean)),
   E("INPUT", {"data-fid": "find"}, [], field), E("INPUT", {"data-fid": "name"}, [], other), E("IMG", {src: src})]);
 const host = E("DIV", {id: "hud"});
@@ -1397,7 +1402,7 @@ window.SynapseDraw.morph(host, [draw(key("c", "idle", "C"), key("a", "open", "A2
                                      "server", "new", "y.png")], find);
 const now = host.firstChild, kids = now.firstChild.childNodes;
 console.log(JSON.stringify({
-  dock: now === was, row: now.firstChild === row, order: kids.map((k) => k.getAttribute("data-node")),
+  dock: now === was, width: now.style.cssText, row: now.firstChild === row, order: kids.map((k) => k.getAttribute("data-node")),
   a: kids[1] === a, b: kids[2] === b, aState: a.getAttribute("data-state"), aText: a.firstChild.nodeValue,
   find: [now.childNodes[1] === find, find.value], name: [now.childNodes[2] === name, name.value],
   img: [now.childNodes[3] === img, now.childNodes[3].getAttribute("src")]}));
@@ -1409,7 +1414,7 @@ console.log(JSON.stringify({gone: host.firstChild.firstChild.childNodes.map((k) 
                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.assertEqual(out.returncode, 0, out.stderr)
         first, last = (json.loads(line) for line in out.stdout.strip().splitlines()[-2:])
-        self.assertEqual(first, {"dock": True, "row": True, "order": ["c", "a", "b"], "a": True, "b": True,
+        self.assertEqual(first, {"dock": True, "width": "width: 829px;", "row": True, "order": ["c", "a", "b"], "a": True, "b": True,
                                  "aState": "open", "aText": "A2", "find": [True, "typ"], "name": [True, "new"],
                                  "img": [False, "y.png"]})
         self.assertEqual(last, {"gone": ["a"], "kept": True})

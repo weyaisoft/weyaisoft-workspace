@@ -517,7 +517,7 @@ class Host:
         self.models = drawing.Models(store)  # Each dock's model, built again only when what it is built from changed.
         self.epoch = 0  # Counts changes the models read that are not in the store (a secret saved in Settings).
         self.cause = None  # (n, when, what): the owner's last press, or a program scan's change; each dock drawn for it
-        self.causes = 0  # logs how long that took (Window.press_drawn).
+        self.causes, self.cause_open = 0, False  # logs how long that took (Window.press_drawn).
         self.dock_ids = {}  # dock id -> (store generation, the ids of the nodes in it)
         self.tree = Tree(store)
         self.registry = Registry(store)
@@ -673,8 +673,8 @@ class Host:
         if changed:
             moved = [b for b, st in states.items() if st != before.get(b)]
             if before:  # Not the first look, at start.
-                self.note_cause(self.clock(), "the program scan found " + ", ".join(f"{b} {states[b]}"
-                                                                                    for b in moved[:3]))
+                self.note_cause(self.clock(), "the program scan found " + ", ".join(f"{b} {states[b]}" for b in moved),
+                                done=True)
             self.dirty.set()
             for button, state in states.items():  # A program started or ended: its layout, as layout_for says.
                 was = before.get(button)
@@ -733,15 +733,18 @@ class Host:
                                    CATCH_UP_S)
         window.press = got[0] if got else None
         window.mark = got[0][7] if got else self.clicks.ticks()
-        if got:
-            self.note_cause(got[0][2], f"the owner's press on {window.node_id}")
 
-    def note_cause(self, at, what):
-        """A press or a program scan's change at `at` (the host clock): each dock drawn again for it logs how long
-        that took (Window.press_drawn), so speed can be read on the owner's PC."""
+    def note_cause(self, at, what, done=False):
+        """the owner's click (timed from his raw press) or a program scan's change at `at` (the host clock): each dock
+        drawn again for it logs how long that took (Window.press_drawn), so speed can be read on the owner's PC. It is the
+        cause of the models handed while what it runs runs and in the first sync after (done_cause), never later."""
         with self.lock:
             self.causes += 1
-            self.cause = (self.causes, at, what)
+            self.cause, self.cause_open = (self.causes, at, what), not done
+
+    def done_cause(self):
+        with self.lock:
+            self.cause_open = False
 
     def by_owner(self, window, message, armed_at=float("-inf"), press=False):
         """Whether the page's message came from the owner's own mouse click on this window: the real press bound to its
@@ -756,12 +759,12 @@ class Host:
         if press:
             return not any(e[0] > bound[0] and e[1] == "up" for e in self.clicks.seen())
         rect, scale = win32.rect(window.hwnd), win32.scale(window.hwnd)
-        began = self.clock()
+        began, there = self.clock(), real_release(self.clicks.seen(), bound[0], rect, self.clock(), at, scale)
         got = bool(self.clicks.take(lambda events: real_release(events, bound[0], rect, self.clock(), at, scale),
                                     CATCH_UP_S))
-        waited = round((self.clock() - began) * 1000)
-        if waited >= 20:  # Its raw input came after the page's message, so the click waited for it (CATCH_UP_S).
-            self.log(f"{window.node_id}: the click waited {waited} ms for its raw input")
+        if not there:  # Its raw input came after the page's message, so the click waited for it (CATCH_UP_S).
+            self.log(f"{window.node_id}: the click waited {round((self.clock() - began) * 1000)} ms for its raw input"
+                     + ("" if got else ", and none came"))
         return got
 
     def _prepare(self, browser):
@@ -1247,6 +1250,8 @@ class Host:
 
     def sync(self):
         """Windows for the docks wanted now; each drawn from its records and the view."""
+        with self.lock:
+            closing = None if self.cause_open else self.cause  # This sync draws what it did; later ones are not its.
         self.sync_opened()
         self.update_bell()
         wanted = self.wanted()
@@ -1297,6 +1302,10 @@ class Host:
             window = self.windows.get(dock_id)
             if window is not None and window.visible:
                 self.raise_(window)  # An agent's raise (a show or open of the dock).
+        if closing is not None:
+            with self.lock:
+                if self.cause is closing:
+                    self.cause = None
 
     def _opened_dock(self, dock_id):
         try:
@@ -1482,8 +1491,11 @@ class Host:
                 if kind == "press":
                     self.answer(window, message, turn.late)
             elif kind in CLICKS:
+                pressed = window.press[2] if window.press else None  # When Raw Input saw the press.
                 real = not turn.late and self.by_owner(window, message, press=kind == "drag")
                 turn.done()  # Matched or not: what it runs need not hold up the page's next message.
+                if real and pressed is not None:
+                    self.note_cause(pressed, f"the owner's {kind} on {window.node_id}")
                 if not real:
                     self.log(f"{window.node_id}: {kind} ignored: not the owner's own mouse click on this dock")
                 elif kind == "press":
@@ -1517,6 +1529,8 @@ class Host:
                     self.layout_act(window, message)
                 elif message.get("what") in ("move", "resize"):
                     threading.Thread(target=self.drag, args=(window, message["what"]), daemon=True).start()
+                if real:
+                    self.done_cause()
         except Exception:  # noqa: BLE001 - logged; the page carries on.
             self.log(f"{window.node_id}: {kind}: {traceback.format_exc(limit=4)}")
 

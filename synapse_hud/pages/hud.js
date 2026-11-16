@@ -139,14 +139,13 @@
     if (tb) { msg.bar = bar; msg.row_width = rowWidth; }
     // Drawn by the page itself straight after the owner pressed on it (a right-click menu, a confirm line): how long from
     // that press, for the host's log. A draw the host asked for is timed by the host from his raw press.
-    if (downAt !== null && !hostDrawing) {
-      var since = performance.now() - downAt;
-      if (since >= 0 && since < 1000) msg.local_ms = Math.round(since);
-      downAt = null;
-    }
+    if (downAt !== null && !hostDrawing) { msg.local_ms = Math.round(performance.now() - downAt); downAt = null; }
     post(msg);
   }
-  var downAt = null, hostDrawing = false;  // When the owner last pressed on the page (its event time); the host is drawing.
+  // When the owner last pressed on the page (its event time), until that press's click or right-click has been handled:
+  // only a drawing the page makes for that press is timed from it. hostDrawing: the host is drawing.
+  var downAt = null, hostDrawing = false;
+  ["click", "contextmenu"].forEach(function (t) { document.addEventListener(t, function () { downAt = null; }); });
   // A change the host sends is the parts of the model that differ from the one the page holds (host.py payload):
   // laid over a copy of it. Sent against a model the page does not hold, it asks for the whole model (resync).
   function applied(p) {
