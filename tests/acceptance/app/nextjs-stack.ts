@@ -358,11 +358,12 @@ export async function startNextStack(): Promise<NextStack> {
       sessionEvents(sessionId) {
         const database = new DatabaseSync(join(variables.copy, "data", "evo-auth.sqlite"), { readOnly: true });
         try {
-          const rows = database.prepare('SELECT * FROM "authEvents"').all() as Record<string, unknown>[];
+          // Each row holds its fields as JSON in the doc column; only indexed fields have columns of their own.
+          const rows = database.prepare('SELECT "doc" FROM "authEvents" ORDER BY "seq"').all() as { doc: string }[];
           return rows
-            .filter((row) => row["sessionId"] === sessionId)
-            .sort((a, b) => Number(a["at"]) - Number(b["at"]))
-            .map((row) => String(row["type"]));
+            .map((row) => JSON.parse(row.doc) as { sessionId?: unknown; type?: unknown })
+            .filter((doc) => doc.sessionId === sessionId)
+            .map((doc) => String(doc.type));
         } finally {
           database.close();
         }

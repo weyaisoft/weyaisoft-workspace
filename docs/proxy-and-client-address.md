@@ -199,31 +199,13 @@ app.all("/auth/*", (context) => proxy(context.req.raw, context));
 export default app;
 ```
 
-### Next: proxy mount only
+### Next.js: its own guide
 
-Next documents no connection address for a route handler. This page does not invent one, because in a security path a guessed source either trusts a header the client sets or puts all users in one bucket. Next is therefore documented as a proxy mount only, with no handler snippet. Write `clientAddress` so that it returns the address your platform vouches for: read a header that your platform's edge sets itself and overwrites whatever the client sent, and follow your host's documentation for its name. Never read a forwarded-for header that a client can set. This block is checked for its types only; its `clientAddress` is yours to write.
-
-```ts mount=next
-import { createAuthProxy, fromEnv, github, validateConfig } from "@evo-auth/core";
-
-// It must return the address your platform vouches for, never a forwarded header a client can set.
-declare function clientAddress(request: Request): string;
-
-const proxy = createAuthProxy(
-  validateConfig({ publicUrl: "https://app.example.com/auth", providers: [github()] }),
-  { target: "https://auth.example.com", clientAddress },
-  fromEnv(process.env, "proxy"),
-);
-
-export const GET = proxy;
-export const POST = proxy;
-```
-
-Put this in `app/auth/[...path]/route.ts`. Next's route handlers take the request as their first argument, so the mounted function is used as it stands. Export it for each method the auth endpoints answer, and for the others too if you want the auth endpoints' own 405 with an `Allow` header.
+Next.js has a package of its own, `@evo-auth/nextjs`, which mounts this proxy for you, and its client-address recipes are in the [Next.js guide](nextjs.md#the-client-address): a header your edge overwrites, or the example's custom server. Bare `next start` gives no trustworthy address.
 
 ## Checks that exist
 
-The example app's tests prove, for the TanStack Start recipe, that the address the auth side sees is the socket address and that a forged `X-Forwarded-For` does not change it. The other recipes have no such test.
+The example apps' tests prove, for the TanStack Start recipe and for the Next.js custom server (`examples/nextjs-server/test/client-address.test.ts`), that the address the auth side sees is the socket address and that a forged `X-Forwarded-For` does not change it. The other recipes have no such test.
 
 ## See also
 
