@@ -1153,11 +1153,18 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
                                 "tooltip": "Shows every dock again."}))
         self.assertIn("icon.show", model["assets"])  # Drawn, not its first letter.
         self.assertEqual(model["problems"], [])
+        # the owner's ask (fix/hide-collapse-icons): the voice key and the bell go too; only the Hide key stays, as the
+        # hide behaviour's keep says (data), and the dock is drawn with that one key so it fits to it.
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"], [hide])
+        self.assertEqual(sorted(model["nodes"]), ["hud.notifications", hide])
         self.assertEqual(sorted(Host(self.store, self.perms, Behaviours(self.store, self.perms, self.hud.registry),
                                      self.answers).wanted()), sorted(everything))  # A restart shows everything.
         model = press(110.0)
         self.assertEqual(sorted(host.wanted()), sorted(everything), logged)
         self.assertEqual(model["view"]["states"][hide], "off")
+        self.assertEqual(model["nodes"]["hud.notifications"]["children"],
+                         [hide, "hud.notifications.voice", "hud.notifications.bell"])  # Every key back.
+        self.assertNotIn("omit", model["view"])
         self.assertEqual(writes, [])  # Nothing stored either way.
 
         # An agent's hide (the overlay's set_hidden): Notifications stays, and so does a dock kept above; the trusted
@@ -1219,10 +1226,14 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
 
         self.assertEqual(hide(True), {"hidden": True})
         self.assertEqual(host.wanted(), ["hud.notifications"])
+        notifications = self._window(ask=False, node_id="hud.notifications", frame=None, model=None)
+        drawn = host.model_for(notifications)["nodes"]["hud.notifications"]["children"]
+        self.assertEqual(drawn, ["hud.notifications.hide"])  # An agent's hide leaves only the Hide key too.
         self.assertEqual(hide(True), {"hidden": True})  # Asked again: still hidden, not flipped.
         self.assertEqual(host.wanted(), ["hud.notifications"])
         self.assertEqual(hide(False), {"hidden": False})
         self.assertEqual(sorted(host.wanted()), everything)
+        self.assertEqual(len(host.model_for(notifications)["nodes"]["hud.notifications"]["children"]), 3)
         self.assertEqual(hide(False), {"hidden": False})
         self.assertEqual(sorted(host.wanted()), everything)
 
