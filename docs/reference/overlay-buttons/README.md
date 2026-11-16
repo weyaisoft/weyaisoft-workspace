@@ -23,6 +23,7 @@ Control dock (the part keyed `settings-cog`), left to right as `synapse_overlay/
 | Screens | [screens.md](screens.md) | Opens the Screens menu: what each phone or tablet shows, and Full screen |
 | Lights | [lights.md](lights.md) | Opens the Lights menu: follow the theme, lights off, brightness |
 | Settings (cog) | [settings.md](settings.md) | Opens or shuts the Settings window |
+| Settings, Services group | [settings-services.md](settings-services.md) | Adds, edits and removes a service; its token sealed |
 
 Notifications dock (the part keyed `attention-bell`), left to right as `dock_keys.json:17-20` orders them:
 
