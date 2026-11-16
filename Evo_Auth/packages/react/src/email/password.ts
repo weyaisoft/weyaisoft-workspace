@@ -49,16 +49,22 @@ export function passwordRefusalOf(answer: Answer | null): PasswordRefusal | null
   return PASSWORD_REFUSALS.includes(reason) ? (reason as PasswordRefusal) : null;
 }
 
-export type SignUpResult = EmailRequestResult | { readonly ok: false; readonly error: PasswordRefusal };
+/** Why the server refused a chosen username at sign-up: the rule, or the reserved list (review 18 section 5). */
+export type SignUpUsernameRefusal = "username_invalid" | "username_reserved";
+
+export type SignUpResult = EmailRequestResult | { readonly ok: false; readonly error: PasswordRefusal | SignUpUsernameRefusal };
 
 /**
- * POST /email/sign-up with { email, password }. The server answers the same for every address it takes, and the email
- * job sends either the code or, to an address that already has an account, a notice instead.
+ * POST /email/sign-up with { email, password }, and the chosen username when one is given (only while usernames are on).
+ * The server answers the same for every address and every name it takes, and the email job sends either the code or, to
+ * an address that already has an account, a notice instead. No answer says whether a name is taken.
  */
-export async function signUpWithPassword(basePath: string, email: string, password: string): Promise<SignUpResult> {
-  const answer = await post(`${basePath}/email/sign-up`, { email, password });
+export async function signUpWithPassword(basePath: string, email: string, password: string, username?: string): Promise<SignUpResult> {
+  const answer = await post(`${basePath}/email/sign-up`, username === undefined ? { email, password } : { email, password, username });
   if (answer !== null && answer.status === 200 && isRecord(answer.body) && answer.body.sent === true) return { ok: true };
-  if (reasonOf(answer) === "email_address") return { ok: false, error: "email_address" };
+  const reason = reasonOf(answer);
+  if (reason === "email_address") return { ok: false, error: "email_address" };
+  if (reason === "username_invalid" || reason === "username_reserved") return { ok: false, error: reason };
   const refusal = passwordRefusalOf(answer);
   if (refusal !== null) return { ok: false, error: refusal };
   if (answer !== null && answer.status === 429) return { ok: false, error: "rate_limited" };

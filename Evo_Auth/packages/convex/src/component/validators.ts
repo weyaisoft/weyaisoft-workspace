@@ -191,6 +191,9 @@ export const tableFields = {
     attempts: v.number(),
     binding: v.string(),
     pendingPasswordHash: v.optional(v.string()),
+    // A password sign-up's chosen username until its code or link is verified (review 18 section 4, ARC-0135): optional
+    // and not indexed, so rows written before it need no backfill.
+    pendingUsername: v.optional(v.string()),
     expiresAt: v.number(),
     codesLeft: v.optional(v.number()),
     // Passkey sign-up's row (ARC-0126): when the address was proved, the new person's handle, and when the notice was sent
@@ -412,12 +415,13 @@ export const replacedSession = v.object({ sessionId: v.string(), candidates: v.a
 
 /**
  * startEmailChallenge's input (ARC-0095, ARC-0099): the purpose, the normalised address and the binding, and for sign-up
- * the hash of the chosen password, made in the HTTP action. No code or link hash: the email job sets them. The code, the
- * token, the link and the password are never arguments of a component function.
+ * the hash of the chosen password, made in the HTTP action, and the chosen username in its stored form when one was given
+ * (ARC-0137). No code or link hash: the email job sets them. The code, the token, the link and the password are never
+ * arguments of a component function.
  */
 export const emailChallengeInput = v.union(
   v.object({ purpose: v.union(v.literal("sign_in"), v.literal("reset_password"), v.literal("sign_up_passkey")), emailLower: v.string(), binding: v.string() }),
-  v.object({ purpose: v.literal("sign_up"), emailLower: v.string(), binding: v.string(), pendingPasswordHash: v.string() }),
+  v.object({ purpose: v.literal("sign_up"), emailLower: v.string(), binding: v.string(), pendingPasswordHash: v.string(), pendingUsername: v.optional(v.string()) }),
 );
 
 /**

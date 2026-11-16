@@ -1036,7 +1036,8 @@ export interface UsernameSectionProps {
   readonly onReturnSeen: () => void;
 }
 
-function usernameRefusal(error: UsernameFailure, text: ResolvedLocalization): string {
+/** The line a refused username shows, in the profile and in state U1 after sign-up (review 18 section 7). */
+export function usernameRefusal(error: UsernameFailure, text: ResolvedLocalization): string {
   switch (error) {
     case "username_invalid":
       return text.usernameInvalid;
@@ -1378,7 +1379,7 @@ export function UsernameSection({ shared, username, account, returned, onReturnS
           <div data-evo-passkey-card="">
             <OutlineTile name="user" />
             <div>
-              <b>{username}</b>
+              <b data-evo-username="">{username}</b>
             </div>
           </div>
           {removal.returned && !removal.choose && problem === null && shared.providerLabel !== null ? (

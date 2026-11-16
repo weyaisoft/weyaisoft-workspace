@@ -170,3 +170,63 @@ describe("TST-0210: sign-in by username on the Convex component", () => {
     expectNothingSecretSent(world, [PASSWORD]);
   });
 });
+
+describe("TST-0216: sign-up with a username on the Convex component", () => {
+  async function usernameWorld(enabled = true): Promise<{ world: World; mail: MemorySender }> {
+    const mail = memorySender();
+    const config: Partial<AuthConfigInput> = {
+      email: { sender: mail },
+      emailAuth: { password: true, signUp: true },
+      password: { breachCheck: false },
+      usernames: { enabled },
+    };
+    return { world: await createWorld({ config }), mail };
+  }
+
+  it("a taken name and a free one start alike, with the same component calls; at the code the free one is set and the taken one answers usernameTaken", async () => {
+    const { world, mail } = await usernameWorld();
+    const holder = new Browser(world);
+    await postAndSend(holder, "/email/sign-up", { email: "holder@example.test", password: PASSWORD, username: "taken.name" });
+    expect((await post(holder, "/email/verify", { code: mail.lastTo("holder@example.test")?.code })).status).toBe(200);
+    expect((await componentRows(world, "users"))[0]?.username).toBe("taken.name");
+
+    const start = async (address: string, username: string) => {
+      const browser = new Browser(world);
+      const before = world.sent.length;
+      const answer = await postAndSend(browser, "/email/sign-up", { email: address, password: PASSWORD, username });
+      return { browser, kinds: world.sent.slice(before).map((call) => call.kind), status: answer.status, text: await answer.text() };
+    };
+    const taken = await start("bob@example.test", "Taken.Name");
+    const free = await start("cy@example.test", "free.name");
+    expect([taken.status, taken.text]).toEqual([200, JSON.stringify({ sent: true })]);
+    expect(free.text).toBe(taken.text);
+    expect(free.kinds).toEqual(taken.kinds);
+    const pending = (await componentRows(world, "emailChallenges")).map((row) => row.pendingUsername).sort();
+    expect(pending).toEqual(["free.name", "taken.name"]);
+
+    const takenDone = await post(taken.browser, "/email/verify", { code: mail.lastTo("bob@example.test")?.code });
+    expect(takenDone.status).toBe(200);
+    expect(Object.keys((await takenDone.json()) as object).sort()).toEqual(["accessToken", "expiresAt", "usernameTaken"]);
+    const freeDone = await post(free.browser, "/email/verify", { code: mail.lastTo("cy@example.test")?.code });
+    expect(Object.keys((await freeDone.json()) as object).sort()).toEqual(["accessToken", "expiresAt"]);
+    const names = (await componentRows(world, "users")).map((row) => row.username ?? null).sort();
+    expect(names).toEqual(["free.name", "taken.name", null].sort());
+    expect(await componentRows(world, "emailChallenges")).toHaveLength(0);
+    expectNothingSecretSent(world, [PASSWORD]);
+  });
+
+  it("refuses the early refusals before any component call, and a username while usernames are off", async () => {
+    const { world } = await usernameWorld();
+    const before = world.sent.length;
+    const invalid = await post(new Browser(world), "/email/sign-up", { email: ADA, password: PASSWORD, username: "ab" });
+    expect(await invalid.json()).toEqual({ error: "invalid_request", reason: "username_invalid" });
+    const reserved = await post(new Browser(world), "/email/sign-up", { email: ADA, password: PASSWORD, username: "admin" });
+    expect(await reserved.json()).toEqual({ error: "invalid_request", reason: "username_reserved" });
+    expect(world.sent.slice(before)).toEqual([]);
+
+    const off = await usernameWorld(false);
+    const refused = await post(new Browser(off.world), "/email/sign-up", { email: ADA, password: PASSWORD, username: "ada" });
+    expect([refused.status, await refused.json()]).toEqual([400, { error: "invalid_request" }]);
+    expect(off.world.sent).toEqual([]);
+  });
+});

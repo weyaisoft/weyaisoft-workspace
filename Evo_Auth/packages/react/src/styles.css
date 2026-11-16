@@ -5490,6 +5490,22 @@
   margin-block-start: var(--evo-space-1);
 }
 
+/* State U1's form, another username after sign-up (review 18 section 7), is spaced as the password form is. */
+:where(.evo-card > [data-evo-username-form]) {
+  display: grid;
+  gap: var(--evo-space-4);
+}
+
+:where(.evo-card > [data-evo-username-form] > .evo-button) {
+  margin-block-start: var(--evo-space-1);
+}
+
+/* A username named in running text (U1's body, the profile's remove dialog) never breaks at its dots or dashes; the rule
+   caps it at 30 characters, which fits the card. Addresses may wrap (review 18 section 15 P4). */
+:where(.evo-root [data-evo-username]) {
+  white-space: nowrap;
+}
+
 /* A field's label with one compact control on its row: "Forgot password?" on the password's label row. */
 :where(.evo-root [data-evo-label-row]) {
   display: flex;
