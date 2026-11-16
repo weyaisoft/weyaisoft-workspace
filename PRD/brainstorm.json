@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 52,
+  "revision": 53,
   "document": "brainstorm",
   "status": "accepted",
   "title": "Brainstorm",
@@ -5942,6 +5942,59 @@
         {
           "revision": 1,
           "summary": "Added in records pass 39 from .design/evo-auth-spec-review-18.md sections 1 to 12 (main a8195b5a). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 18 (DEC-0001)."
+        }
+      ]
+    },
+    {
+      "id": "BRN-0108",
+      "revision": 1,
+      "kind": "decision",
+      "title": "Review 20: the author's design of rotating EVO_AUTH_SECOND_FACTOR_KEY, the order it is built in, and the author's rulings on the design attack (records pass 40)",
+      "description": "Source: .design/evo-auth-spec-review-20.md (main 9622e409), the spec author's design of 16 November 2026 for replacing EVO_AUTH_SECOND_FACTOR_KEY without locking anyone out. The gap was found by the agent that made docs/rotating-secrets.md true of the code (branch t3/loose-ends-1, merged at d64b85c4): after an operator changes the key every authenticator code answers 503 until an admin removes the person's factor, so an operator who suspects a leak has no good move. The lead asked the author, who ruled that two-step sign-in needs a rotation before it is called finished (ruling 1, 90%), with one correction to the lead's premise: EVO_AUTH_SECRET and the password pepper have no rotation either, and the difference is how people recover, since after a pepper change each person fixes it alone with \"Forgot password?\" while after a second-factor key change a person without a passkey is locked out until an admin removes their factor; that lock-out is why this key needs one. The author designed it and the lead accepted it (DEC-0001), on the owner's direction of 14 November 2026 (BRN-0103) that Evo Auth competes with the established sign-in products. A reviewer agent read the design as an attacker, as an operator running the rotation and as the builder, on paper against main d64b85c4 on 16 November 2026, before anything was built, and raised eleven points: one security hole (Q1: the leak advice kept the old backup codes, which someone with an old database copy and the old key could search offline), two breaks (Q2: a reseal between a route's read and its write made a correct code count as wrong; Q3: the Convex function could not be built as written), three wrong facts (Q4: two new storage operations, not one; Q5: the logger cannot carry a user id; Q6: evo-auth check proves nothing about a Convex deployment) and five gaps (Q7: which values decide a 503; Q8: acceptance and the reseal need separate conditions; Q9: a first set-up begun before the key change; Q10: the previous key's rules; Q11: guides and records that become untrue). The lead checked Q2, Q4, Q5 and Q10 against the code and added two questions (A: one task; B: the file it shares with username step 2); the author checked Q2, Q3 and B against main d64b85c4 and ruled all of them in section 10, which wins over sections 1 to 9. The records state the corrected fact only, naming the ruling. Each section has the author's confidence, and the records state each in the item that owns it. Rulings. (1) Ruling 1 (90%): rotation is needed (REQ-0210). (2) Ruling 2 (75%): authenticator secrets are AES-GCM sealed and can be opened with the previous key and sealed again under the current one without anyone's input; backup codes were HMAC hashes under deriveBackupCodeKey, which cannot be recomputed under a new key without the code, so a reseal step would never finish for them (it would need a per-row key id or a final step that wipes old codes); instead each backup code is stored as an AES-GCM seal of the SHA-256 of the normalised code under the same key as the secrets, so a leak without the key still reveals nothing and a leak with it needs the same offline guessing as before (REQ-0182, ARC-0114, ARC-0115); this replaces review 16 section 13 point 9's keyed hashing and leaves its normalising. (3) Ruling 3 (85%, its event corrected by Q5): the 503 stays for a value that opens under neither key, for a backup code as well, the wrong-code refusal is no longer used for it and a 503 never counts as one of the five wrong attempts (REQ-0211, ARC-0144). (4) Ruling 4 (85%): its own task after username step 1, at security review, landing before 0.1.0 is published because it changes how backup codes are stored (REQ-0215, IMP-0122). Sections, each in the items that own it. Section 1 (85%; Q10 90%): the previous key's setting, refusals and checks' warning (REQ-0210, ARC-0111, ARC-0031, ARC-0023, ARC-0067). Section 2 (75%; Q4 80%): storage (REQ-0182, ARC-0114, ARC-0115, ARC-0112). Section 3 (80%; Q2, Q7, Q8 and Q9 85%): what each route does with an old-key value (REQ-0211, ARC-0144, ARC-0117, ARC-0119, ARC-0120, REQ-0180, REQ-0184, REQ-0186, REQ-0188, ARC-0122). Section 4 (70%; Q3 80%; Q6 90%): the reseal, in core, on the server and on Convex (REQ-0212, ARC-0145, ARC-0067, ARC-0015). Section 5 (Q1 95%): the operator's four steps and the advice after a leak (REQ-0210, REQ-0084). Section 6 (80%): the state-change walk and its three added states (REQ-0213). Section 7: tests and docs (ARC-0146, TST-0224 to TST-0228, REQ-0210). Section 8: what stays out (REQ-0214, REQ-0191). Section 9, A and B: one task, built beside username steps 2 and 3 once step 1 has merged; overall confidence 78%, held down by the signature changes through every second-step proof and the Convex validators, and by the Convex reseal action's time budget, which is not measured (REQ-0215, IMP-0122). Not checked by the reviewer, and the build must: whether a Convex deployment applies the two env set calls cleanly per request, and whether crypto.getRandomValues is seeded in a Convex mutation, which Q3's ruling avoids by sealing only in the action (ARC-0146). Where review 20 meets an accepted sentence: REQ-0179 and ARC-0111 said the guides tell everyone to set up again after the key is replaced, and REQ-0181's check said a replaced key makes a stored secret unreadable, so they are revised; REQ-0182 and ARC-0114 stated review 16 section 13 point 9's HMAC hashing under a label of its own, which review 20 replaces, and say so; ARC-0115 stated confirm, acceptTotpStep and consumeBackupCode as refusing a replaced text, which becomes changed; ARC-0112's two second-factor labels become one. Records pass 40 also writes what was ruled or merged since pass 39, in the items that own it. Review 17 section 16 (cancel answers 200 { done: true } with or without a pending step; signin/options throws on an unnamed answer of the pending-row read; the pick-and-button point stays triage): REQ-0180, ARC-0117, REQ-0195, ARC-0128, ARC-0131, IMP-0118, IMP-0112, TST-0187 and TST-0206. The loose ends merged at d64b85c4 (the token manager reads a refused refresh's body and a sign-out's to their end, and keeps the later-expiring token of the held session; its triage lines, with the reviewer's judgement that the organisation switch's missing expiry comparison stays triage; the rotating-secrets guide saying the second-factor key cannot be rotated until review 20's task is built): ARC-0017, IMP-0018 and REQ-0084. No item states a count of admin routes (IMP-0061's \"nine routes of ARC-0046\" is true of what it built), so the guide's count of 20 changed no record. Pitfall 5 (a route a screen calls blind answers 2xx when there is nothing to do) is stated for the cancel route in REQ-0180, ARC-0117 and IMP-0118; no other item states the rule, so nothing else changed. Readings the records took where review 20 is silent or unclear, each named in the item that carries it and each for the spec's author to correct (DEC-0001): (1) changed replaces refused only where the exact text a route sends is no longer stored, and refused stays for a replayed or earlier step, a missing or unconfirmed factor, a banned or deleted user and a pending secret more than an hour old, so the contract cases that expect refused for a replaced secret expect changed (ARC-0115, TST-0225); (2) a backup code that matches none of the opened codes is sent to storage as no match, as text that is not a backup code is today, and counted as a wrong attempt, since storage has nothing to compare (REQ-0211, ARC-0144); (3) the set_up proof carries the matched stored text and the secret sealed under the current key, as confirmSecondFactor takes them, because Q9 has both branches write currentSealed (ARC-0144); (4) both checks' warning is a WARNING: line that leaves the exit code as it was, like the existing warnings, and a previous key equal to the current key is covered by the same warning (ARC-0111); (5) resealSecondFactors' io has only readPage and reseal, so its retry on changed reads the page again from the same cursor, opens the row again and calls reseal once more, and a second changed leaves the row in stillPrevious (ARC-0145); (6) createSecondFactorReseal takes options as createEmailJob does, and the action takes the previous run's next as its argument; the refusal without the previous key is core's, so the action refuses the same way (ARC-0145, REQ-0212); (7) the names review 20 leaves open (the previous-key field of the route contexts, the page read, the component query and mutation, the page size) are the builder's, following the existing naming, while matchedSealed, matchedSealedCode, currentSealed and reseal.expected and reseal.next are as review 20 gives them (ARC-0144, ARC-0145, ARC-0115); (8) the Convex example exports the action beside its email job so that the guide's snippet is checked, while the browser case runs only on examples/tanstack-server as section 7 says (IMP-0122); (9) the task's one browser spec is tests/acceptance/app/server-second-factor-rotation.spec.ts and the existing second-factor spec files are not rerun (IMP-0122, TST-0228); (10) the line numbers of section 10's docs list are those of main d64b85c4, and the builder finds each line by its content (REQ-0210); (11) section 7's \"records revised in the same task\" (ARC-0111, ARC-0114, ARC-0115) is met by this records pass, so the task builds what they now say (IMP-0122). Records pass 40 writes these into the four planning records and builds nothing.",
+      "status": "accepted",
+      "origin_ids": [
+        "BRN-0002",
+        "BRN-0003",
+        "BRN-0005",
+        "BRN-0007",
+        "BRN-0008",
+        "BRN-0009",
+        "BRN-0011",
+        "BRN-0012",
+        "BRN-0014",
+        "BRN-0017",
+        "BRN-0067",
+        "BRN-0068",
+        "BRN-0069",
+        "BRN-0070",
+        "BRN-0071",
+        "BRN-0072",
+        "BRN-0073",
+        "BRN-0074",
+        "BRN-0075",
+        "BRN-0076",
+        "BRN-0077",
+        "BRN-0082",
+        "BRN-0083",
+        "BRN-0094",
+        "BRN-0095",
+        "BRN-0097",
+        "BRN-0103",
+        "BRN-0108"
+      ],
+      "links": [
+        {
+          "id": "BRN-0103",
+          "relation": "derives_from",
+          "reviewed_revision": 2,
+          "review_note": "Read BRN-0103 r2: the owner's direction of 14 November 2026 that Evo Auth competes with the established sign-in products; this rotation is part of finishing two-step sign-in for it."
+        }
+      ],
+      "evidence": [],
+      "history": [
+        {
+          "revision": 1,
+          "summary": "Added in records pass 40 from .design/evo-auth-spec-review-20.md the whole review, sections 1 to 10 (main 9622e409). The lead accepted it on the owner's direction of 14 November 2026 (BRN-0103) and the author's ruling in review 20 (DEC-0001)."
         }
       ]
     }
