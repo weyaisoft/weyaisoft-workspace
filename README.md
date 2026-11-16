@@ -29,6 +29,8 @@ All branch work happens in a worktree of its own, one per task:
   `<worktrees>/<project folder>/<branch>`): it writes that project's session files at the worktree's top (`CLAUDE.md`,
   `.claude/settings.json`, `.claude/skills`), generated from the project's own and ignored by `.gitignore`, because a
   session there starts one folder above the project.
+  It also starts that project's `worktree_setup` steps (its dependency install, from `.fleet/project.json`) in the
+  background through the project's `scripts/fleet_hook.sh`; a project without that launcher is skipped.
 
 ## Models
 
