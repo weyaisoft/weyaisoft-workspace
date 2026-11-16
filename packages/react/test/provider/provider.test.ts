@@ -1071,6 +1071,38 @@ describe("getToken", () => {
     expect(channelLog).toEqual([{ type: "token", accessToken: fresh }]);
   });
 
+  it("signed out, a forced refresh for a new session that is refused leaves the tab signed out, and a second forced call makes no request", async () => {
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    setUat(UAT_A);
+    server.reply({ status: 401, body: { error: "invalid_refresh" } });
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(server.calls).toHaveLength(1);
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false });
+    // The refusal recorded the session uat names, so it no longer counts as new (section 15 "P5 as built").
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(server.calls).toHaveLength(1);
+  });
+
+  it.each([
+    ["a lost response", "network-error" as const],
+    ["rate_limited", { status: 429, headers: { "Retry-After": "60" }, body: { error: "rate_limited" } }],
+  ])("signed out, after %s on a forced refresh for a new session, each later forced call makes exactly one request and none comes without a call", async (_label, failure) => {
+    const tab = await mount({ initialState: { state: "signed-out" } });
+    setUat(UAT_A);
+    server.reply(failure, failure, failure);
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(server.calls).toHaveLength(1);
+    await advance(3_600_000);
+    expect(server.calls).toHaveLength(1);
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(server.calls).toHaveLength(2);
+    expect(await inAct(() => tab.value().getToken({ force: true }))).toBeNull();
+    expect(server.calls).toHaveLength(3);
+    await advance(3_600_000);
+    expect(server.calls).toHaveLength(3);
+    expect(tab.value()).toMatchObject({ isLoaded: true, isSignedIn: false });
+  });
+
   it("called before a page with no initialState has settled, waits for the start-up refresh", async () => {
     setUat(UAT_A);
     const held = server.hold();

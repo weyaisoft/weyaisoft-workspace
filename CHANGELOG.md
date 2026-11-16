@@ -19,6 +19,7 @@ The first release has four packages, all at 0.1.0 and all under the MIT licence.
 ### Changed
 
 - `UserProfile`'s return markers: a delete, Connect or Disconnect that needs a fresh confirmation with the provider now comes back with `evo_reverified=profile-{nonce}`, matched against the pending action stored in the tab's `sessionStorage` under `evo-auth:profile-pending`, instead of `evo_reverified=delete`, `link.{provider}` or `unlink.{provider}`. The old values open nothing and are removed from the address. The "Connected" line after a link names the account `GET /me` lists as the most recently linked, whatever `evo_connect` names.
+- `getToken({ force: true })` in `@evo-auth/react` while signed out: it refreshes only when `uat` names a session other than the one it named when the tab became signed out, the rule a broadcast token is adopted by, such as a sign-in finished on this page without a page load (state U1 after sign-up). Otherwise it is null with no request, as before, and never after an identity discard.
 
 ### Upgrade notes
 
