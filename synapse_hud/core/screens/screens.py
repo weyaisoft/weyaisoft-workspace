@@ -32,9 +32,10 @@ service finds nothing, says so once in the log, and looks for it again each minu
 
 Synapse Screen (app.py): a screen with no browser shows its page in Synapse_Overlay's app, installed when the screen
 first needs it, under the same opening rules. Overlay panels (overlay() and overlay_off(): the camera on a TV) are drawn
-only by the app at the corner the screen's row names (else bottom right), drawn again when that corner changes, the
-screen comes back, the app's process changes or its overlay permission went; one no longer wanted is removed, as is
-every panel when the service stops; panels an earlier run left are removed when the screen is first seen in a run.
+only by the app at the corner the screen's row names (else its schema's default, bottom right), drawn again when that
+corner changes, the screen comes back, the app's process changes or its overlay permission went; one no longer wanted is
+removed, as is every panel when the service stops; panels an earlier run left are removed when the screen is first seen
+in a run.
 
 Full screen: a phone's or tablet's row has a Full screen switch; a TV has none, since its page is always full screen.
 The switch puts the page in Synapse Screen, which hides the status and navigation bars when told, and keeps what it was
@@ -60,21 +61,15 @@ from ..store import StaleRevision
 from ..themes import theme_in_use, use_theme
 from ..tree import Tree
 from . import adb as adbm
-from .app import CORNER, CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
+from .app import CORNERS, PANEL, SIZE_DP, ScreenApp, page_url
 from .discovery import Discovery
 
 TABS = ("deck", "capture", "theme", "approvals", "feed")  # The parts a screen can show, in tab order.
 SHOW = tuple(f"show_{t}" for t in (*TABS, "camera"))  # A screen's six show switches.
-DECK_GRID = "3x4"
-TEXT_SIZES = (50, 300, 25)  # Lowest, highest and step, as the screens setting's text_size.
-POLLING_S = 4  # A page that asked for its state this recently is showing.
-AWAKE_EVERY_S = 10  # How often a screen waiting for its first page is checked for being awake.
 KEY_SECRET = "screen-pages/key"
 SERIAL = re.compile(r"[A-Za-z0-9._-]{1,64}")
 TOKEN = re.compile(r"[0-9a-f]{64}")
-STEP_S = 1
-PID_CHECK_S = 10  # How often the app's process id is read on a screen with panels drawn.
-ADB_LOOK_S = 60
+STEP_S = 1  # The loop's step: screens_timing's least interval.
 ROWS_MAX = 10  # The screens setting's maxItems.
 
 
@@ -163,7 +158,7 @@ class Screens:
     def _ready(self, adb):
         self.adb = adb
         self.discovery = Discovery(adb, self.port, self.clock, self.local_ips, self.probe, self.emit,
-                                   ids=KnownIds(self))
+                                   ids=KnownIds(self), timing=self.timing)
         self.app = ScreenApp(adb, self.tools, self.port, self.clock, self.emit)
 
     def start(self):
@@ -202,7 +197,7 @@ class Screens:
             return False
         exe = adbm.adb_exe(self.tools)
         if not exe.is_file():
-            self.look_after = self.clock() + ADB_LOOK_S
+            self.look_after = self.clock() + self.timing()["adb_look_s"]
             if not self.missing:
                 self.missing = True
                 self.emit({"screens": "off: platform-tools is not in runtime/tools",
@@ -241,6 +236,20 @@ class Screens:
         """The screen list node that keeps the screens list and the screens known (the first, by id), or None."""
         nodes = sorted(self.store.nodes("screen_list"), key=lambda n: n["id"])
         return nodes[0] if nodes else None
+
+    def timing(self):
+        """screens_timing as the screen list has it, else as its kind ships it (polling_s, awake_every_s,
+        pid_check_s, adb_look_s and discovery's intervals)."""
+        node = self.holder()
+        if node is not None:
+            return self.tree.settings(node["id"])["values"]["screens_timing"]
+        return self.store.kinds.by_name["screen_list"]["fields"]["default_settings"]["screens_timing"]
+
+    def row_schema(self):
+        """The schema of a screens row's fields, as the screen_list kind declares it: deck_grid's and overlay_corner's
+        defaults and text_size's range come from here."""
+        declared = self.store.kinds.by_name["screen_list"]["fields"]["declares_settings"]
+        return declared["screens"]["items"]["properties"]
 
     def _values(self):
         node = self.holder()
@@ -429,8 +438,8 @@ class Screens:
             if not self._in_app(serial, uses):
                 done.add(serial)  # Off in its browser: nothing to undo.
                 continue
-            if now - self.asleep.get(serial, now - AWAKE_EVERY_S) < AWAKE_EVERY_S \
-                    or not self.app.ready(serial, d["transport"]):
+            every = self.timing()["awake_every_s"]
+            if now - self.asleep.get(serial, now - every) < every or not self.app.ready(serial, d["transport"]):
                 continue
             if not adbm.awake(self.adb.shell(d["transport"], "dumpsys", "power")):
                 self.asleep[serial] = now  # Never woken: sent once it is awake.
@@ -442,7 +451,7 @@ class Screens:
 
     def polling(self, serial):
         last = self.polls.get(serial)
-        return last is not None and self.clock() - last < POLLING_S
+        return last is not None and self.clock() - last < self.timing()["polling_s"]
 
     def _page_shown(self, serial):
         return bool((self.known().get(serial) or {}).get("page_shown"))
@@ -450,14 +459,14 @@ class Screens:
     def _open_due(self):
         with self.lock:
             placed, self.placed = self.placed, set()
-        now = self.clock()
+        now, every = self.clock(), self.timing()["awake_every_s"]
         for serial, d in sorted(self.discovery.devices.items()):
             if not self._tabs(self._row(serial)[1]) or self.polling(serial):
                 continue
             first = serial not in self.opened and not self._page_shown(serial)
             if not (first or serial in placed):
                 continue
-            if serial not in placed and now - self.asleep.get(serial, now - AWAKE_EVERY_S) < AWAKE_EVERY_S:
+            if serial not in placed and now - self.asleep.get(serial, now - every) < every:
                 continue
             uses = self.app.kind(serial, d["transport"])
             if uses is None or self._in_app(serial, uses) and not self.app.ready(serial, d["transport"]):
@@ -518,7 +527,8 @@ class Screens:
 
     def _overlays_due(self):
         """Draw each wanted panel where it is not drawn as wanted, and remove each drawn panel no longer wanted."""
-        devices = self.discovery.devices
+        devices, pid_check_s = self.discovery.devices, self.timing()["pid_check_s"]
+        default_corner = self.row_schema()["overlay_corner"]["default"]
         with self.overlay_lock:
             for serial in set(self.drawn) - set(devices):  # Gone: drawn again when it comes back.
                 del self.drawn[serial]
@@ -531,10 +541,10 @@ class Screens:
                 continue
             transport = d["transport"]
             corner = (self._row(serial)[1] or {}).get("overlay_corner")
-            corner = corner if corner in CORNERS else CORNER
+            corner = corner if corner in CORNERS else default_corner
             drawn = self.drawn.setdefault(serial, {})
             if drawn and self.clock() >= self.pid_due.get(serial, 0):
-                self.pid_due[serial] = self.clock() + PID_CHECK_S
+                self.pid_due[serial] = self.clock() + pid_check_s
                 pid, was = self.app.running(transport), self.pids.get(serial, "")
                 if not pid or was and pid != was:  # Killed or restarted (panels drawn keep it running): they went.
                     drawn.clear()
@@ -565,7 +575,7 @@ class Screens:
                 self.emit({"screens": "panel removed", "serial": serial, "panel": panel})
             if due or gone:
                 self.pids[serial] = self.app.running(transport)
-                self.pid_due[serial] = self.clock() + PID_CHECK_S
+                self.pid_due[serial] = self.clock() + pid_check_s
             if not drawn:
                 del self.drawn[serial]
                 self.pids.pop(serial, None)
@@ -636,7 +646,7 @@ class Screens:
                "kind": device["kind"] if device else None, "tabs": tabs,
                "text_size": (row or {}).get("text_size") or (150 if device and device["kind"] == "tablet" else 100),
                "tilt": (row or {}).get("tilt") or 0,
-               "deck_grid": (row or {}).get("deck_grid") or DECK_GRID,
+               "deck_grid": (row or {}).get("deck_grid") or self.row_schema()["deck_grid"]["default"],
                # In the app the PC sets full screen (the page's own key cannot); in a browser, None: its key does.
                "full_screen": self.full(serial) if self.app is not None and self.app.uses.get(serial) == "app"
                else None,
@@ -669,7 +679,8 @@ class Screens:
                     raise Refused(400, "step is -1 or 1")
                 if row is None:
                     raise Refused(409, "this screen is not in the screens list")
-                low, high, by = TEXT_SIZES
+                size_schema = self.row_schema()["text_size"]
+                low, high, by = size_schema["minimum"], size_schema["maximum"], size_schema["multipleOf"]
                 size = min(high, max(low, (row.get("text_size") or 100) + step * by))
                 if size != row.get("text_size"):
                     def change(old, size=size):

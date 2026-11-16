@@ -487,7 +487,8 @@
                 "bottom_left",
                 "bottom_right"
               ],
-              "description": "Where panels such as the camera sit over what a TV shows. None picked: bottom right."
+              "description": "Where panels such as the camera sit over what a TV shows. None picked: bottom right.",
+              "default": "bottom_right"
             },
             "io_layout": {
               "title": "Screen layout",
@@ -534,11 +535,83 @@
           }
         },
         "description": "Every screen adb has found, kept across restarts (Synapse_Overlay's store tables screens and screen_ids): a screen listed has had its row and is never given one again (the owner removed it), its android_id refuses another device giving its serial, and page_shown says its browser was given the page (a restart never opens a second tab). Written only by Synapse's screens."
+      },
+      "screens_timing": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "polling_s": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 3600,
+            "description": "A page that asked for its state this recently is showing (the overlay's screens.py POLLING_S). 2: more than the page's own poll, every 1 s (screen.js)."
+          },
+          "awake_every_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "How often a screen waiting for its page is checked for being awake (AWAKE_EVERY_S)."
+          },
+          "pid_check_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "How often Synapse Screen's process id is read on a screen with panels drawn (PID_CHECK_S)."
+          },
+          "adb_look_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "With no platform-tools, how often runtime/tools is looked at again (ADB_LOOK_S)."
+          },
+          "devices_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Between two adb devices passes (discovery.py DEVICES_S)."
+          },
+          "wireless_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Between two wireless debugging passes (WIRELESS_S)."
+          },
+          "slow_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "Between two looks at this PC's /24 for adb on port 5555 (SLOW_S)."
+          },
+          "ask_again_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "A device waiting for this PC to be allowed is asked again this long after it was last asked (ASK_AGAIN_S)."
+          },
+          "connect_backoff_s": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 3600,
+            "description": "A network host on 5555 that did not connect is left alone this long (CONNECT_BACKOFF_S)."
+          }
+        },
+        "description": "How often the screens service looks and checks (Synapse_Overlay screens/screens.py and discovery.py). Seconds run from the service's own step (1 s) to an hour, the longest wait any HUD record allows (config.linked_hosts retry_s)."
       }
     },
     "default_settings": {
       "screens": [],
-      "screens_known": []
+      "screens_known": [],
+      "screens_timing": {
+        "polling_s": 4,
+        "awake_every_s": 10,
+        "pid_check_s": 10,
+        "adb_look_s": 60,
+        "devices_s": 3,
+        "wireless_s": 5,
+        "slow_s": 60,
+        "ask_again_s": 60,
+        "connect_backoff_s": 600
+      }
     },
     "sits_under": [
       "dock"
