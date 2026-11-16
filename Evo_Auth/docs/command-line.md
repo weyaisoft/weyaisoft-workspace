@@ -1,7 +1,7 @@
 <!-- trace: BRN-0001 BRN-0002 BRN-0003 BRN-0004 BRN-0005 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 BRN-0042 BRN-0043 BRN-0044 BRN-0045 BRN-0046 BRN-0047 BRN-0048 BRN-0049 BRN-0050 BRN-0051 BRN-0052 BRN-0053 BRN-0054 BRN-0055 REQ-0011 REQ-0032 REQ-0079 REQ-0006 REQ-0074 REQ-0057 REQ-0045 ARC-0007 ARC-0016 ARC-0028 ARC-0010 ARC-0012 REQ-0082 REQ-0083 REQ-0084 REQ-0089 ARC-0038 IMP-0025 -->
 # The `evo-auth` command line
 
-This page is for the developer or operator who sets up, checks and rotates keys. The command is the `bin` entry of `@evo-auth/core`: after you install the package, run it with `npx evo-auth`. It uses only Node's own modules and needs Node `^22.18.0 || >=23.6.0`.
+This page is for the developer or operator who sets up, checks and rotates keys. The command is the `bin` entry of `@evo-auth/core`: after you install the package, run it with `pnpm exec evo-auth`, or with npm `npx @evo-auth/core`. Never give npx the bare name `evo-auth`: where the package is not installed, npx fetches whoever owns that unscoped name on npm and runs it with your env file. It uses only Node's own modules and needs Node `^22.18.0 || >=23.6.0`.
 
 ```
 evo-auth <command> [options]
@@ -196,7 +196,7 @@ evo-auth-server <command> [--options <file>]
 evo-auth-server --help
 ```
 
-`evo-auth-server` is the `bin` entry of `@evo-auth/server`, the sign-in server that keeps its data in one SQLite file. Run it with `npx evo-auth-server` in your project folder.
+`evo-auth-server` is the `bin` entry of `@evo-auth/server`, the sign-in server that keeps its data in one SQLite file. Run it with `pnpm exec evo-auth-server` in your project folder, or with npm `npx @evo-auth/server`; never give npx the bare name `evo-auth-server`, for the same reason.
 
 **The options file.** Every command reads `evo-auth.server.mjs` in the folder you run it from; `--options <file>` names another. `evo-auth init --server` writes one. It is a JavaScript module whose default export holds `config` (what `validateConfig` returns), `database.path` (relative to the options file's folder), `listen` (`{ host?, port, public? }`) and, if you use them, `trustedProxies`, `webhooks` (a list of `{ id, url }`) and `hooks`. Secrets are never in it: they are `EVO_AUTH_*` environment variables, including `EVO_AUTH_WEBHOOK_<ID>_SECRET` for each webhook endpoint.
 
