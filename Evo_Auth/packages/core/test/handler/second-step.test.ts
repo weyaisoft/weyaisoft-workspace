@@ -14,7 +14,7 @@ import { bucketKey } from "../../src/ratelimit/index.js";
 import { computeTotp, stepAt } from "../../src/second-factor/index.js";
 import { type MemorySender, memorySender } from "../../src/testing/index.js";
 import { UP, UV, type Authenticator, authData, clientData, concat, newEs256Authenticator } from "../passkeys/authenticator.js";
-import { Browser, type World, cookieLine, createWorld, signInThrough } from "./support.js";
+import { Browser, type World, cookieLine, createWorld, operations, signInThrough } from "./support.js";
 
 const SECOND_FACTOR_KEY = base64urlEncode(new Uint8Array(32).fill(0x5f));
 const PEPPER = base64urlEncode(new Uint8Array(32).fill(0x3c));
@@ -301,11 +301,11 @@ describe("TST-0187: verify, cancel, the five attempts and the ten minutes", () =
     expect(await reasonOf(await verify(second.browser, { method: "backup_code", code: codes[0] }))).toBe("wrong_code");
   });
 
-  it("no cookie, a tampered cookie and a cancelled step are the generic 404; cancel deletes the challenge and clears the cookie", async () => {
+  it("no cookie, a tampered cookie and a cancelled step are the generic 404 to the read and verify; cancel deletes the challenge and clears the cookie", async () => {
     const t = await stepWorld();
     await adaWithAuthenticator(t);
     const stranger = new Browser(t.world);
-    for (const [path, method] of [["/signin/second-factor", "GET"], ["/signin/second-factor/verify", "POST"], ["/signin/second-factor/cancel", "POST"]] as const) {
+    for (const [path, method] of [["/signin/second-factor", "GET"], ["/signin/second-factor/verify", "POST"]] as const) {
       const response = await stranger.send(path, { method, ...(method === "POST" ? { body: JSON.stringify({ method: "authenticator", code: "000000" }) } : {}) });
       expect(response.status).toBe(404);
     }
@@ -325,6 +325,26 @@ describe("TST-0187: verify, cancel, the five attempts and the ten minutes", () =
     const replay = new Browser(t.world);
     replay.jar.set(name, sealed);
     expect((await replay.send("/signin/second-factor")).status).toBe(404);
+  });
+
+  it("cancel with no cookie, or one that does not open, is 200 { done: true }, clears the cookie and calls no storage", async () => {
+    const t = await stepWorld();
+    await adaWithAuthenticator(t);
+    const name = t.world.cookies.names.signin;
+    const { browser } = await pendingByPassword(t.world);
+    const sealed = browser.jar.get(name) as string;
+    const tampered = new Browser(t.world);
+    tampered.jar.set(name, `${sealed.slice(0, -2)}${sealed.endsWith("AA") ? "BB" : "AA"}`);
+    for (const someone of [new Browser(t.world), tampered]) {
+      const before = operations(t.world).length;
+      const answer = await send(someone, "/signin/second-factor/cancel");
+      expect(answer.status).toBe(200);
+      expect(await bodyOf(answer)).toEqual({ done: true });
+      expect(cookieLine(answer, name)?.maxAge).toBe(0);
+      expect(operations(t.world).slice(before)).toEqual([]);
+    }
+    expect(challenges(t.world)).toBe(1);
+    expect((await browser.send("/signin/second-factor")).status).toBe(200);
   });
 
   it("the fifth wrong code ends the step with too_many_attempts; a step past ten minutes is challenge_expired", async () => {
@@ -380,6 +400,128 @@ describe("TST-0188: the passkey as the second step", () => {
     const response = await send(new Browser(t.world), "/passkeys/signin/options");
     expect(response.status).toBe(200);
     expect((await bodyOf(response)).allowCredentials).toEqual([]);
+  });
+});
+
+describe("TST-0206: signin/options with { conditional: true }, {} and no body beside a pending second step", () => {
+  /** Ada with an authenticator and a passkey, a browser stopped at her second step, and the step's challenge row. */
+  async function pendingWithPasskey(t: StepWorld): Promise<{ readonly browser: Browser; readonly own: Authenticator; readonly userId: string; readonly rowId: string }> {
+    const { userId } = await adaWithAuthenticator(t);
+    const own = await newEs256Authenticator();
+    await withPasskey(t.world, userId, own);
+    const { browser } = await pendingByPassword(t.world);
+    const rows = t.world.adapter.dump("signInChallenges");
+    expect(rows).toHaveLength(1);
+    return { browser, own, userId, rowId: rows[0]?._id as string };
+  }
+
+  const options = (browser: Browser, body?: string): Promise<Response> =>
+    browser.send("/passkeys/signin/options", { method: "POST", ...(body === undefined ? {} : { body }) });
+
+  it("{ conditional: true } beside a live pending cookie: ordinary options, the cookie and its row untouched, and the step still completes", async () => {
+    const t = await stepWorld();
+    const { browser, own, userId } = await pendingWithPasskey(t);
+    const pendingCookie = browser.jar.get(t.world.cookies.names.signin);
+
+    const autofill = await options(browser, JSON.stringify({ conditional: true }));
+    expect(autofill.status).toBe(200);
+    expect((await bodyOf(autofill)).allowCredentials).toEqual([]);
+    expect(cookieLine(autofill, t.world.cookies.names.signin)).toBeUndefined();
+    expect(browser.jar.get(t.world.cookies.names.signin)).toBe(pendingCookie);
+    expect(challenges(t.world)).toBe(1);
+
+    // The step's own options, then its passkey, still finish the sign-in.
+    const step = await options(browser);
+    expect((await bodyOf(step)).allowCredentials).toEqual([{ type: "public-key", id: base64urlEncode(own.credentialId), transports: ["internal"] }]);
+    const credential = await assertion(own, base64urlDecode((await bodyOf(step)).challenge as string) as Uint8Array, userId);
+    await expectSignedInByStep(t.world, await verify(browser, { method: "passkey", credential }));
+  });
+
+  it("{ conditional: true } beside a stale pending cookie (its row gone, or expired): ordinary options and the cookie left alone", async () => {
+    const t = await stepWorld();
+    const { browser, rowId } = await pendingWithPasskey(t);
+    await t.world.adapter.transact((tx) => tx.delete("signInChallenges", rowId));
+    const gone = await options(browser, JSON.stringify({ conditional: true }));
+    expect(gone.status).toBe(200);
+    expect((await bodyOf(gone)).allowCredentials).toEqual([]);
+    expect(cookieLine(gone, t.world.cookies.names.signin)).toBeUndefined();
+
+    const late = await pendingByPassword(t.world);
+    t.world.clock.advance(TEN_MINUTES + 1);
+    const expired = await options(late.browser, JSON.stringify({ conditional: true }));
+    expect(expired.status).toBe(200);
+    expect((await bodyOf(expired)).allowCredentials).toEqual([]);
+    expect(cookieLine(expired, t.world.cookies.names.signin)).toBeUndefined();
+    expect(late.browser.jar.has(t.world.cookies.names.signin)).toBe(true);
+  });
+
+  it("{} and no body beside a live pending cookie: the second step's options for the challenge's user", async () => {
+    const t = await stepWorld();
+    const { browser, own } = await pendingWithPasskey(t);
+    for (const body of ["{}", " { } ", undefined, ""]) {
+      const response = await options(browser, body);
+      expect(response.status).toBe(200);
+      expect((await bodyOf(response)).allowCredentials).toEqual([{ type: "public-key", id: base64urlEncode(own.credentialId), transports: ["internal"] }]);
+      expect(cookieLine(response, t.world.cookies.names.signin)).toBeUndefined();
+    }
+    expect(challenges(t.world)).toBe(1);
+  });
+
+  it("{} when the pending row's read gives an outcome storage does not name: 503, and the cookie and its row are kept", async () => {
+    const t = await stepWorld();
+    const { browser } = await pendingWithPasskey(t);
+    const pendingCookie = browser.jar.get(t.world.cookies.names.signin);
+    Object.assign(t.world.storage, { readSignInChallenge: async () => ({ outcome: "unknown" }) });
+    const response = await options(browser, "{}");
+    expect(response.status).toBe(503);
+    expect(cookieLine(response, t.world.cookies.names.signin)).toBeUndefined();
+    expect(browser.jar.get(t.world.cookies.names.signin)).toBe(pendingCookie);
+    expect(challenges(t.world)).toBe(1);
+  });
+
+  it("{} beside a stale pending cookie (its row gone, or expired): the cookie cleared and the ordinary options", async () => {
+    const t = await stepWorld();
+    const { browser, rowId } = await pendingWithPasskey(t);
+    await t.world.adapter.transact((tx) => tx.delete("signInChallenges", rowId));
+    const gone = await options(browser, "{}");
+    expect(gone.status).toBe(200);
+    expect((await bodyOf(gone)).allowCredentials).toEqual([]);
+    expect(cookieLine(gone, t.world.cookies.names.signin)?.maxAge).toBe(0);
+    expect(browser.jar.has(t.world.cookies.names.signin)).toBe(false);
+
+    const late = await pendingByPassword(t.world);
+    t.world.clock.advance(TEN_MINUTES + 1);
+    const expired = await options(late.browser);
+    expect(expired.status).toBe(200);
+    expect((await bodyOf(expired)).allowCredentials).toEqual([]);
+    expect(cookieLine(expired, t.world.cookies.names.signin)?.maxAge).toBe(0);
+  });
+
+  it("any other body is the generic refusal, with no passkey cookie set and the pending cookie and its row untouched", async () => {
+    const t = await stepWorld();
+    const { browser } = await pendingWithPasskey(t);
+    const bodies = [
+      '{"conditional":false}',
+      '{"conditional":"true"}',
+      '{"conditional":1}',
+      '{"conditional":true,"email":"ada@example.test"}',
+      '{"other":true}',
+      '{"conditional":true,"conditional":true}',
+      "[]",
+      "true",
+      "null",
+      "not json",
+      `{"conditional":true${" ".repeat(300)}}`,
+    ];
+    for (const body of bodies) {
+      const response = await options(browser, body);
+      expect(response.status, body).toBe(400);
+      expect(await bodyOf(response)).toEqual({ error: "invalid_request" });
+      expect(cookieLine(response, t.world.cookies.names.passkey)).toBeUndefined();
+      expect(cookieLine(response, t.world.cookies.names.signin)).toBeUndefined();
+    }
+    expect(browser.jar.has(t.world.cookies.names.signin)).toBe(true);
+    expect(challenges(t.world)).toBe(1);
   });
 });
 

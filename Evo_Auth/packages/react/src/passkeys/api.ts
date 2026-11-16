@@ -7,7 +7,7 @@
 // call ends. A cancelled browser prompt sends nothing more; the challenge cookie simply expires.
 
 import { type GetToken, authedRequest, isRecord } from "../hooks/request.js";
-import { createCredential, getAssertion } from "./webauthn.js";
+import { type AssertionJSON, createCredential, getAssertion } from "./webauthn.js";
 
 /**
  * Why a passkey action did not happen. cancelled: the person closed the browser's prompt, or it timed out, and nothing
@@ -88,8 +88,23 @@ export async function signInWithPasskey(basePath: string): Promise<PasskeyAction
   if (options === null || options.status !== 200) return fail("refused");
   const ceremony = await getAssertion(options.body);
   if (ceremony.kind !== "ok") return fail(browserFailure(ceremony.kind));
-  const verified = await anonymous(`${basePath}/passkeys/signin/verify`, JSON.stringify({ credential: ceremony.credential }));
-  return verified !== null && verified.status === 200 && isRecord(verified.body) && typeof verified.body.accessToken === "string" ? DONE : fail("refused");
+  return (await verifyPasskeySignIn(basePath, ceremony.credential)) ? DONE : fail("refused");
+}
+
+/**
+ * Autofill's options (ARC-0128, review 17 section 12 point 5): POST /passkeys/signin/options with { conditional: true },
+ * which always answers the ordinary sign-in options and leaves a pending second step alone. The options, or null for
+ * any other answer or none.
+ */
+export async function autofillOptions(basePath: string): Promise<unknown> {
+  const answer = await anonymous(`${basePath}/passkeys/signin/options`, JSON.stringify({ conditional: true }));
+  return answer !== null && answer.status === 200 && answer.body !== undefined ? answer.body : null;
+}
+
+/** POST /passkeys/signin/verify with { credential }: true when the server signed the person in and set the session cookies. */
+export async function verifyPasskeySignIn(basePath: string, credential: AssertionJSON): Promise<boolean> {
+  const verified = await anonymous(`${basePath}/passkeys/signin/verify`, JSON.stringify({ credential }));
+  return verified !== null && verified.status === 200 && isRecord(verified.body) && typeof verified.body.accessToken === "string";
 }
 
 /**

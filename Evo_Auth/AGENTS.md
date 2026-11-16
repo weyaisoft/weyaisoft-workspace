@@ -16,14 +16,14 @@ These rules apply to both hosts. Talk: plain English, short, answer first. UK ti
 
 Load the `workflow` skill before briefing, starting a sub-agent or merging, `implementation` before building, `reviewing` before a review, `testing-evaluating` before writing or running tests or saying how work turned out, `debugging` when a cause is unknown, `unslop` for prose, and `prd-spec` to turn an idea into a spec.
 
-- The orchestrator (the main session) briefs; an implementor builds on a branch and hands over proof; review is sized to risk.
-- Trivial: the orchestrator's own review. Normal: reviewer A; B checks A's fixes only if they change behaviour.
-- Security, permissions, data loss, and tokens, sessions, cookies and keys: A and B alternate while fixes happen, at most 5 loops. A security finding is never dismissed as an edge case.
+- Work runs in three lanes (the owner, 16 November 2026). A build lane is: the orchestrator (the main session) briefs; an implementor builds on a branch and hands over proof; reviewer A reviews and fixes; reviewer B reviews and fixes; A and B alternate until one comes back clean, at most 5 loops; then the orchestrator merges. Lanes 1 and 2 are build lanes. Lane 3 is kept for VM work (browser runs, screenshots) and other support work (design attacks, records passes), and takes a third build when it is free.
+- A lane does not wait for another lane's merge: it builds from main, and its reviewer joins main in before the last round.
+- What the orchestrator does itself (records marks, design-document commits, a small review finding) is its own review. A security finding is never dismissed as an edge case.
 - Critical and security findings and ordinary bugs are fixed in the review. Edge cases are listed as triage, not fixed. Handle a case only if it has happened, or if a normal user doing a normal thing on a normal setup will plausibly hit it; whoever raises a case says how a real user gets there.
 - The orchestrator's final review looks at anything visible on screen, at desktop size, then merges through `scripts/workspace_sync.py` (the `workspace-sync` skill).
 - Tests are scoped to the change, the fewest that prove it. The full suite (`pnpm check:repo`, with the three-browser Playwright suite) runs only for wide impact (shared core, build or dependencies, schema or migrations, test infrastructure) or when the owner asks (DEC-0011). Say what ran and why the rest did not.
 - Done means the owner can see and use it.
-- Sub-agents run by this repository's `agents.json`: auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5, mechanical work to Haiku 5.5. At most 3 at once.
+- Sub-agents run by this repository's `agents.json`: auth logic and its review go to the Opus 5.5 high roles, well-specified work to Sonnet 5.5, mechanical work to Haiku 5.5. At most 3 at once: one per lane.
 
 ## What is particular to this repository
 
