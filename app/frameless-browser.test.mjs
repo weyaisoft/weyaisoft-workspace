@@ -153,6 +153,20 @@ for (const width of [1440]) test(`two floating bars on one edge retain their sep
   } finally { await page.close() }
 })
 
+for (const scope of ['shared', 'personal']) test(`stored ${scope} values control all four settings across stacking contexts`, async () => {
+  const image = overlapImage(false, 1, false, 99)
+  setFixed(image.capsules[PANEL], FRAMELESS, false); setFixed(image.capsules[PANEL], TITLE, true)
+  const values = [[FRAMELESS, true], [TITLE, false], [TOP, true], [LAYER, 2]].map(([key, value]) => stored(PANEL, key, scope, value))
+  const { page, errors } = await open(image, 1440, values)
+  try {
+    await hiddenTitle(page, image, PANEL)
+    expect(await capsule(page, PANEL).evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgba(0, 0, 0, 0)')
+    expect(await overlapWinner(page)).toBe(PANEL)
+    await tabsReach(page, [PANEL, BAR])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
 for (const width of [1440]) test(`frameless removes a floating bar's own shadow without hiding its text at ${width}px`, async () => {
   const image = overlapImage(false, 1, true, 99)
   setFixed(image.capsules[BAR], FRAMELESS, true); setFixed(image.capsules[BAR], TITLE, false)

@@ -123,6 +123,49 @@ for (const width of [1440]) test(`Done 1, 2 and 4 at ${width}px: child_gap, gap_
   } finally { await page.close() }
 }, 250000)
 
+// A side can itself cause a flex wrap. Removing its horizontal margin must not unwrap the child again and leave a
+// stale vertical axis. Recheck the final boxes after layout has settled, then widen and narrow the same host. The host
+// is narrowed here by its own width, in a 1440 px window.
+test('Kind filters: a gap-induced wrap settles and follows host resizing', async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    // The host is narrowed to the children's own drawn widths, so they have to stay content-sized for the 40 px side
+    // to force the wrap: since ticket 2250 the default weight 1 stretches them to fill a host with room left, which
+    // would hide the wrap this test is about.
+    for (const id of ['one', 'two']) { capsules[id].home.host = 'filters'; setFixed(capsules[id], PADDING, 40); setFixed(capsules[id], 'layout.weight', 0) }
+    setFixed(capsules.three, 'placement.shown', false)
+    setFixed(capsules.dest, CHILD_GAP, 24); setFixed(capsules.two, GAP_BEFORE, 40)
+  })
+  const { page, errors } = await open(1440)
+  try {
+    const narrow = await page.evaluate(() => {
+      const host = document.querySelector('.host-filters')
+      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      const width = a.width + b.width + 32
+      host.style.width = `${width}px`
+      return width
+    })
+    const distance = () => page.evaluate(() => {
+      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      return [Math.round(b.top - a.bottom), Math.round(b.left - a.left)]
+    })
+    await expect.poll(distance).toEqual([40, 0])
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    expect(await distance()).toEqual([40, 0])
+    await page.locator('.host-filters').evaluate(e => { e.style.width = '100%' })
+    await expect.poll(() => page.evaluate(() => {
+      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      return [Math.round(b.left - a.right), Math.round(b.top - a.top)]
+    })).toEqual([40, 0])
+    await page.locator('.host-filters').evaluate((e, width) => { e.style.width = `${width}px` }, narrow)
+    await expect.poll(distance).toEqual([40, 0])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
 // task-2169-finding-1: auto-fit grids keep their columns and choose the spacing axis from the rendered row.
 for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps'], ['dock', 'tabs']]) {
   test(`Responsive ${host}: gap overrides follow grid rows at 1440px`, async () => {
@@ -280,6 +323,24 @@ for (const width of [1440]) test(`Kind filters at ${width}px: a wrapping filters
     spaced(capsules, 'filters')
   })
   await expectSpacing(width, 'across')
+}, 250000)
+// Child size changes can wrap or unwrap the same host without a window resize. The host is held at 375 px wide here (its
+// own width, in a 1440 px window), where the children's 80 px padding puts each on a line of its own.
+test('Kind filters: child size changes reflow at the same host width', async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    spaced(capsules, 'filters')
+  })
+  const { page, errors } = await open(1440)
+  try {
+    await page.locator('.host-filters').evaluate(e => { e.style.width = '375px' })
+    await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
+    await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '0px' }))
+    await expect.poll(async () => { const at = await spacing(page); return [...at.across, at.line] }).toEqual([40, 8, 0])
+    await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '80px' }))
+    await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
 }, 250000)
 // task-2211-finding-1: layout positions have more precision than CSSOM serializes. A fractional host width must not
 // leave reserved trailing space behind when its children shrink, in any of the wrapping hosts or an inline run.

@@ -385,6 +385,22 @@ describe('floating placement in the browser', () => {
     } finally { await page.close() }
   })
 
+  test('a tall float escapes a transformed, clipped home and scrolls within the viewport', async () => {
+    const page = await open(1440)
+    try {
+      await page.addStyleTag({ content: `[data-capsule-id="${HOME}"] { transform: translate(30px,20px); overflow:hidden; height:100px; opacity:.8 }
+        [data-capsule-id="float.payload"] { height:1800px }` })
+      await page.waitForFunction(id => {
+        const e = document.querySelector(`[data-capsule-id="${id}"]`), r = e.getBoundingClientRect()
+        return e.scrollHeight > e.clientHeight && r.top >= 0 && r.bottom <= innerHeight
+      }, FLOAT)
+      const box = await rect(at(page))
+      inside(box,1440)
+      await hit(page,box,FLOAT)
+      expect(await at(page).evaluate(e => getComputedStyle(e).overflowY)).toBe('auto')
+    } finally { await page.close() }
+  })
+
   test.each([1440])('native float controls skip disabled buttons and keep reverse Tab order at %ipx', async width => {
     const page = await open(width)
     try {
