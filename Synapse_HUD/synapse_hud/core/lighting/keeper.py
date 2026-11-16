@@ -50,8 +50,7 @@ GENERIC_WRITE, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, TOKEN_QUERY, TOKEN_USER = 0x40
 INVALID_HANDLE = wt.HANDLE(-1).value
 REQUEST_MOST, REPLY_MOST, DEVICE_KEY_MOST = 4096, 1 << 20, 64
 TYPES_MOST, TYPE_NAME = 32, re.compile(r"[A-Za-z_]{1,40}")  # Input checks on a find's zone map (cuesdk has 14 types).
-LAUNCH_WAIT_S, GONE_WAIT_S, POLL_S = 15, 10, 0.2
-REPLY_S = 30  # A keeper that has not answered by then (iCUE's open waits 10 s) is taken as gone.
+GONE_WAIT_S, POLL_S = 10, 0.2  # The keeper's own wait for the HUD to let go; the HUD's poll while it waits on a keeper.
 OPS = {"hello": set(), "open": set(), "find": {"types", "other"}, "paint": {"key", "zones"}, "let_go": {"key"},
        "close": set()}
 # The keeper's code as each side imported it, so a keeper left running from before an update is told apart.
@@ -306,14 +305,15 @@ def launch(folder, popen=subprocess.Popen):
 class KeptIcue:
     """The iCUE route through the keeper: drivers.Icue's open, find, paint, let_go and close, and leave. folder:
     <runtime>/lighting; types, other: lighting_zones' icue map and other zone, sent with each find; launch(folder) -> a
-    process with poll(): a stand-in in tests."""
+    process with poll(): a stand-in in tests; timing() -> lighting_timing as the light list has it now
+    (keeper_launch_s, keeper_gone_s, keeper_reply_s), read at each use. The keeper process reads no store and is sent
+    nothing new, so a keeper started by an older HUD answers as before."""
     route = Icue.route
 
-    def __init__(self, folder, types, other, launch=launch, launch_wait_s=LAUNCH_WAIT_S, gone_wait_s=GONE_WAIT_S,
-                 reply_s=REPLY_S):
+    def __init__(self, folder, types, other, timing, launch=launch):
         self.folder, self.launch = Path(folder), launch
         self.types, self.other = dict(types), other
-        self.launch_wait_s, self.gone_wait_s, self.reply_s = launch_wait_s, gone_wait_s, reply_s
+        self.timing = timing
         self.conn = None
 
     def connect(self):
@@ -342,7 +342,7 @@ class KeptIcue:
         self._ask("open")
 
     def _wait_gone(self):
-        deadline = time.monotonic() + self.gone_wait_s
+        deadline = time.monotonic() + self.timing()["keeper_gone_s"]
         while True:
             try:
                 conn = self.connect()
@@ -358,7 +358,7 @@ class KeptIcue:
 
     def _start(self):
         proc = self.launch(self.folder)
-        deadline = time.monotonic() + self.launch_wait_s
+        deadline = time.monotonic() + self.timing()["keeper_launch_s"]
         while True:
             conn = self.connect()
             if conn is not None:
@@ -403,7 +403,7 @@ class KeptIcue:
     def _ask_on(self, conn, req):
         try:
             conn.send_bytes(json.dumps(req).encode("utf-8"))
-            if not conn.poll(self.reply_s):
+            if not conn.poll(self.timing()["keeper_reply_s"]):
                 raise TimeoutError
             reply = json.loads(conn.recv_bytes(REPLY_MOST))
         except (EOFError, OSError, ValueError):  # A late reply must not answer the next request: the connection ends.

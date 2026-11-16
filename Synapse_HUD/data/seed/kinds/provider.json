@@ -46,7 +46,7 @@
             {
               "type": "string",
               "minLength": 1,
-              "maxLength": 200
+              "maxLength": 400
             }
           ],
           "description": "A regular expression the whole target must match."
@@ -82,6 +82,32 @@
                     "maxLength": 400
                   },
                   "description": "The program (and leading arguments) otherwise; %VAR% is expanded."
+                },
+                "direct": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "marker",
+                    "env"
+                  ],
+                  "properties": {
+                    "marker": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "The comment line the host writes in its launcher; a launcher without it is refused."
+                    },
+                    "env": {
+                      "type": "array",
+                      "maxItems": 16,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Z][A-Z0-9_]{0,63}$"
+                      },
+                      "description": "The variables the launcher sets and the host's program needs; the launcher is read for their values, and one it sets that is not listed here, or one listed that it does not set, refuses it."
+                    }
+                  },
+                  "description": "Optional. When present the command is the host's launcher (a batch file) and the program and script it runs are read from it and started directly, with these variables, so an argument holding a character a batch file cannot take still reaches the host. A launcher that is moved, rewritten in another form or missing is a plain error, never a guessed path."
                 }
               },
               "required": [

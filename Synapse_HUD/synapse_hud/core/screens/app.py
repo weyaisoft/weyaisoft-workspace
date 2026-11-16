@@ -33,8 +33,6 @@ PATH = re.compile(r"/(?!/)[A-Za-z0-9._~/-]{0,200}(\?[A-Za-z0-9._~=&%-]{0,300})?"
 SIZE_DP = (80, 2000)  # The least and most a panel's width or height may ask for, in dp.
 RESOLVE = ("cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.VIEW", "-d",
            "http://localhost/")
-RETRY_S = 60
-INSTALL_S = 120
 
 
 class AppMissing(Exception):
@@ -90,10 +88,12 @@ def page_url(port, path):
 
 class ScreenApp:
     """Synapse Screen across the screens: adb (adb.Adb or a stand-in), tools (where the APK is), port (the service's),
-    clock (seconds) and emit (the log)."""
+    clock (seconds), timing() (screens_timing as the screen list has it now: app_retry_s, app_install_s) and emit
+    (the log)."""
 
-    def __init__(self, adb, tools, port, clock, emit=print):
-        self.adb, self.tools, self.port, self.clock, self.emit = adb, Path(tools), port, clock, emit
+    def __init__(self, adb, tools, port, clock, timing, emit=print):
+        self.adb, self.tools, self.port, self.clock = adb, Path(tools), port, clock
+        self.timing, self.emit = timing, emit
         self.uses = {}  # serial -> "app" or "browser", once known
         self.asked = {}  # serial -> when its unreadable browser check may be asked again
         self.installed = set()  # Serials with this build installed and the overlay permission, this run.
@@ -105,7 +105,7 @@ class ScreenApp:
         if serial not in self.uses and self.clock() >= self.asked.get(serial, 0):
             found = has_browser(self.adb.shell(transport, *RESOLVE))
             if found is None:
-                self.asked[serial] = self.clock() + RETRY_S
+                self.asked[serial] = self.clock() + self.timing()["app_retry_s"]
             elif found and installed_version(self.adb.shell(transport, "dumpsys", "package", APP)) is not None:
                 self.uses[serial] = "app"  # Put there for full screen: its page stays in the app.
             else:
@@ -120,13 +120,14 @@ class ScreenApp:
             return True
         if self.clock() < self.retry.get(serial, 0):
             return False
+        install_s = self.timing()["app_install_s"]
         try:
             path, version = apk(self.tools, self.port)
             if installed_version(self.adb.shell(transport, "dumpsys", "package", APP)) != version:
-                out = self.adb("-s", transport, "install", "-r", str(path), timeout=INSTALL_S, both=True)
+                out = self.adb("-s", transport, "install", "-r", str(path), timeout=install_s, both=True)
                 if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in out:  # Another key's copy: replaced.
-                    self.adb("-s", transport, "uninstall", APP, timeout=INSTALL_S, both=True)
-                    out = self.adb("-s", transport, "install", "-r", str(path), timeout=INSTALL_S, both=True)
+                    self.adb("-s", transport, "uninstall", APP, timeout=install_s, both=True)
+                    out = self.adb("-s", transport, "install", "-r", str(path), timeout=install_s, both=True)
                 if "Success" not in out:
                     last = (out.strip().splitlines() or ["no reply"])[-1]
                     raise AppMissing(f"Synapse Screen did not install on {serial}: {last[:120]}")
@@ -136,7 +137,7 @@ class ScreenApp:
                              self.adb.shell(transport, "appops", "get", APP, "SYSTEM_ALERT_WINDOW")):
                 raise AppMissing(f"Synapse Screen was not given the overlay permission on {serial}")
         except AppMissing as e:
-            self.retry[serial] = self.clock() + RETRY_S
+            self.retry[serial] = self.clock() + self.timing()["app_retry_s"]
             if str(e) != self.problem:
                 self.problem = str(e)
                 self.emit({"screens": "Synapse Screen not ready", "serial": serial, "reason": self.problem})
