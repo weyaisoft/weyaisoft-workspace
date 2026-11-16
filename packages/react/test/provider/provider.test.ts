@@ -409,6 +409,27 @@ describe("failures", () => {
     expect(server.calls).toHaveLength(1);
   });
 
+  it("reads a refused refresh's body to its end, a 503 and the 401 after it, so neither request stays open", async () => {
+    // A browser counts a fetch whose body nobody reads as still loading; on the Convex stack the relayed 401 then never
+    // finishes for the page.
+    const answered: Response[] = [];
+    const scripted = server.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await scripted(input, init);
+      answered.push(response);
+      return response;
+    });
+    setUat(UAT_A);
+    const tab = await mount({ initialState: signedIn(makeToken({ ttl: 300 })) });
+    server.reply({ status: 503, body: { error: "unavailable" } }, { status: 401, body: { error: "invalid_refresh" } });
+    await advance(272_000);
+    expect(tab.value().isSignedIn).toBe(false);
+    expect(answered.map((response) => [response.status, response.bodyUsed])).toEqual([
+      [503, true],
+      [401, true],
+    ]);
+  });
+
   it("429 and 503 retry with backoff 1, 2, 4, 8, 16, 30, 30 seconds while the current token still works", async () => {
     const token = makeToken({ ttl: 600 });
     const tab = await mount({ initialState: signedIn(token) });

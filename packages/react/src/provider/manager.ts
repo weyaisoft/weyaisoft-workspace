@@ -122,6 +122,14 @@ function retryAfterSeconds(header: string | null): number {
   return seconds >= 1 && seconds <= MAX_RETRY_AFTER ? seconds : 0;
 }
 
+/**
+ * Reads a body the tab has no use for to its end. A browser counts a fetch whose body nobody reads as still loading,
+ * so a refused refresh would otherwise stay open for the page (the relayed 401 on the Convex stack).
+ */
+function discardBody(response: Response): void {
+  void response.arrayBuffer().catch(() => undefined);
+}
+
 function clampDelay(ms: number): number {
   return Math.min(Math.max(ms, 0), MAX_DELAY_MS);
 }
@@ -297,6 +305,7 @@ export class TokenManager {
     } catch {
       throw new Error("signOut: the request did not reach the server, so nothing was signed out");
     }
+    discardBody(response);
     if (response.status !== 200) throw new Error(`signOut: the server answered ${response.status}, so nothing was signed out`);
     // The address an email sign-in kept for the link's page does not outlive the session on a shared computer.
     forgetAddress();
@@ -477,12 +486,19 @@ export class TokenManager {
     }
     // The token is timed from here: when this tab received the response.
     const receivedAt = Date.now();
-    if (epoch !== this.#epoch) return null;
+    if (epoch !== this.#epoch) {
+      discardBody(response);
+      return null;
+    }
     if (response.status === 401) {
+      discardBody(response);
       this.#signOutLocally(sessionId, true);
       return null;
     }
-    if (response.status !== 200) return { retryAfter: retryAfterSeconds(response.headers.get("retry-after")) };
+    if (response.status !== 200) {
+      discardBody(response);
+      return { retryAfter: retryAfterSeconds(response.headers.get("retry-after")) };
+    }
     let body: unknown;
     try {
       body = await response.json();
