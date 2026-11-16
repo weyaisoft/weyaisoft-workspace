@@ -37,7 +37,7 @@
           "description": "True when the value at path is one of in, equals is, or (present) exists."
         },
         "value": {
-          "description": "A value: a number, a plain string, a theme token, a token mixed with transparency, pixels, or (in a theme map) one worked out from the theme record.",
+          "description": "A value: a number, a plain string, a theme token, a token mixed with transparency, pixels, or (in a theme map) one worked out from the theme record. A look setting's value ({look}) and a text size scaled by the text_size setting ({text}).",
           "anyOf": [
             {
               "type": "number"
@@ -263,6 +263,35 @@
                 }
               },
               "description": "The first colour, moved toward the fourth in the fewest steps that give it the contrast ratio asked for against the second, as #rrggbb (the fourth when no step does)."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "look"
+              ],
+              "properties": {
+                "look": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                }
+              },
+              "description": "A HUD-wide look setting's value (REQ-0031, set in the settings window on store.settings)."
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                }
+              },
+              "description": "A text size in pixels at 100%, scaled by the text_size look setting (all HUD text)."
             }
           ]
         }

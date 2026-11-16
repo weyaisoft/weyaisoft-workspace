@@ -95,12 +95,22 @@ def on_grid(placement, grid):
             "offset_y": placement.get("offset_y", 0) + (-dy if corner.startswith("bottom") else dy)}
 
 
-def dock_rect(placement, where, dock_size, scale=1.0, beside=None, grid=None):
+def anchor_of(placement, grid=None):
+    """The anchor a dock is placed from: its own when it sits beside another, else the layout grid's (on_grid)."""
+    placement = placement or {}
+    return (placement if placement.get("beside") else on_grid(placement, grid)).get("anchor", "top_right")
+
+
+def dock_rect(placement, where, dock_size, scale=1.0, beside=None, grid=None, beside_anchor=None):
     """The dock's rect at its anchor in the area `where`, plus its offsets (page pixels, so times the scale). With
-    placement.beside and that dock's rect (beside, device px), it sits next to that dock instead: on its far side from
-    the anchor (right anchors to its left, left anchors to its right), lined up with its top, bottom or middle as the
-    anchor says, gap apart; the offsets then move it from there. On the layout grid (placement.grid and the grid
-    setting) its anchor and offsets are the grid's (on_grid)."""
+    placement.beside and that dock's rect (beside, device px), it sits next to that dock instead, gap apart, and the
+    offsets then move it from there. In a row (beside.direction row, the default): on that dock's far side from the
+    anchor (right anchors to its left, left anchors to its right), lined up with its top, bottom or middle as the anchor
+    says. In a column: below that dock, or above it when that dock's anchor (beside_anchor, anchor_of) is at the bottom
+    of the screen, lined up with its right edge, left edge or middle as that anchor says, as Synapse_Overlay places
+    Settings under the control dock (cog.py: below the dock, above it in a bottom corner; layouts/desk.json
+    settings-window in the cog group's corner, row 1). On the layout grid (placement.grid and the grid setting) its
+    anchor and offsets are the grid's (on_grid)."""
     placement = placement or {}
     if not (placement.get("beside") and beside):
         placement = on_grid(placement, grid)
@@ -110,8 +120,13 @@ def dock_rect(placement, where, dock_size, scale=1.0, beside=None, grid=None):
     if placement.get("beside") and beside:
         bx, by, bw, bh = beside
         gap = round((placement["beside"].get("gap") or 0) * scale)
-        x = bx + bw + gap if "left" in anchor else bx - gap - w
-        y = by if "top" in anchor else by + bh - h if "bottom" in anchor else by + (bh - h) // 2
+        if placement["beside"].get("direction") == "column":
+            v, s = SIDES.get(beside_anchor or "top_right", ("top", "right"))
+            x = bx + bw - w if s == "right" else bx if s == "left" else bx + (bw - w) // 2
+            y = by - gap - h if v == "bottom" else by + bh + gap
+        else:
+            x = bx + bw + gap if "left" in anchor else bx - gap - w
+            y = by if "top" in anchor else by + bh - h if "bottom" in anchor else by + (bh - h) // 2
     elif anchor == "full":
         x, y, w, h = ax, ay, aw, ah
     else:
@@ -186,10 +201,14 @@ def dropped(placement, dock, dx, dy, work, scale, parts):
     1/parts of the work area holds its centre (its gap to that edge), else from the middle (its centre's offset from
     the work area's), so it stays there at another size or resolution. The anchor names those edges and the offsets
     those gaps (page px); a dock on the layout grid or in a region leaves it, its place now its own. A dock placed
-    beside another keeps its anchor and its offsets carry the move; one filling its area keeps its anchor."""
+    beside another in a row keeps its anchor and its offsets carry the move; one in a column (Settings under the control
+    dock) leaves that dock, its place now its own, as Synapse_Overlay keeps a moved panel's place; one filling its
+    area keeps its anchor."""
     out = moved_offsets(placement, dx, dy, scale)
     anchor = out.get("anchor", "top_right")
-    if out.get("beside") or anchor not in SIDES:
+    if (out.get("beside") or {}).get("direction") == "column":
+        out["beside"] = None
+    elif out.get("beside") or anchor not in SIDES:
         return out
     x, y, w, h = inside([dock[0] + dx, dock[1] + dy, dock[2], dock[3]], work)
     wx, wy, ww, wh = work

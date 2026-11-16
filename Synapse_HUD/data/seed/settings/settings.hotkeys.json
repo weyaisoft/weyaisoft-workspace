@@ -1,0 +1,17 @@
+{
+  "id": "settings.hotkeys",
+  "parent_id": "store.settings",
+  "kind": "setting_group",
+  "label": "Hotkeys",
+  "description": "The settings window's Hotkeys group.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "title": "Hotkeys",
+    "icon": "icon.keyboard",
+    "description": "Shortcut keys for the HUD."
+  },
+  "settings": {},
+  "permissions": []
+}

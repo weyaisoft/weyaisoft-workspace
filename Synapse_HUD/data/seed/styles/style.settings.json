@@ -1,0 +1,143 @@
+{
+  "id": "style.settings",
+  "parent_id": "store.styles",
+  "kind": "style",
+  "label": "Settings window look",
+  "description": "How the settings window is drawn: Synapse_Overlay's settings window (panel.html CSS 272-290, 630-665) as values pointing at theme tokens and the look settings.",
+  "order": 8,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "applies_to": [
+      "settings_view"
+    ],
+    "vars": {
+      "s-sp1": {
+        "px": 4
+      },
+      "s-sp2": {
+        "px": 8
+      },
+      "s-sp3": {
+        "px": 12
+      },
+      "s-sp4": {
+        "px": 16
+      },
+      "s-pad": {
+        "px": {
+          "look": "panel_padding"
+        }
+      },
+      "s-row-pad": {
+        "px": {
+          "look": "row_padding"
+        }
+      },
+      "s-nav-min": {
+        "px": 176
+      },
+      "s-nav-max": {
+        "px": 208
+      },
+      "s-radius": {
+        "token": "cradius"
+      },
+      "s-body": {
+        "text": 12.5
+      },
+      "s-caption": {
+        "text": 11.5
+      },
+      "s-heading": {
+        "text": 15
+      },
+      "s-raised": {
+        "mix": [
+          "ink",
+          4
+        ]
+      },
+      "s-rule": {
+        "mix": [
+          "line",
+          55
+        ]
+      },
+      "s-edge": {
+        "mix": [
+          "line",
+          70
+        ]
+      },
+      "s-hover": {
+        "mix": [
+          "ink",
+          6
+        ]
+      },
+      "s-chosen": {
+        "mix": [
+          "accent",
+          16
+        ]
+      },
+      "s-chosen-edge": {
+        "mix": [
+          "accent",
+          45
+        ]
+      },
+      "s-chip": {
+        "mix": [
+          "ink",
+          7
+        ]
+      },
+      "s-sure": {
+        "mix": [
+          "alert",
+          16
+        ]
+      },
+      "s-icon": {
+        "px": 16
+      },
+      "s-ib": {
+        "px": 24
+      },
+      "s-field-w": {
+        "px": 220
+      },
+      "s-range-w": {
+        "px": 160
+      },
+      "s-dot": {
+        "px": 6
+      }
+    },
+    "looks": {},
+    "options": {
+      "window": {
+        "width": 1100,
+        "height": 800,
+        "wide_min": 720,
+        "inset": 12
+      },
+      "field_max": 2000,
+      "find_max": 120,
+      "icons": {
+        "edit": "icon.edit",
+        "remove": "icon.trash",
+        "add": "icon.add",
+        "save": "icon.check",
+        "cancel": "icon.close",
+        "clear": "icon.clear",
+        "reset": "icon.restart",
+        "fallback": "icon.cog"
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

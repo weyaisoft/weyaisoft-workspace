@@ -1,0 +1,61 @@
+19:01:04 at start: hud.programs.icons: done {'icons': 0}
+19:01:04 at start: hud.programs.fill: done {'added': ['Snipping Tool', 'Paint', 'Notepad']}
+19:01:05 hud.ask: window 0x10294 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:01:05 hud.notifications: window 0x102a4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:01:05 hud.control: window 0x102ac blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:01:05 hud.programs: window 0x102b4 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:01:05 hud.test: window 0x102bc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:01:05 hud.test.ct: window 0x102c4 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+19:01:08 hud.test: shown at [90, 270, 447, 72]; foreground 0x1021a
+19:01:08 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x1021a
+19:01:08 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1021a
+19:01:08 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1021a
+19:01:08 hud.control: shown at [494, 18, 768, 66]; foreground 0x1021a
+19:01:08 raw mouse input on
+19:01:33 hud.control: pressed hud.control.settings: done
+19:01:33 hud.settings: window 0x1032e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:01:34 hud.settings: shown at [12, 102, 1244, 620]; foreground 0x1021a
+19:01:56 hud.control: pressed hud.control.settings: done
+19:02:09 hud.control: pressed hud.control.settings: done
+19:02:09 hud.settings: shown again at [12, 102, 1244, 620]
+19:02:14 hud.settings: page focus without the foreground (0x1021a); blurred
+19:02:14 hud.settings: closed by its x
+19:02:29 hud.control: pressed hud.control.settings: done
+19:02:29 hud.settings: shown again at [12, 102, 1244, 620]
+19:02:34 hud.settings: resized to {'width': 569, 'height': 309}
+19:02:52 hud.settings: moved by -320,174; anchor bottom, offsets now -87,0
+19:04:01 ask ask-0360ff002d3eb6af on the surface: agent:alpha tool:create on store.permissions
+19:04:01 hud.ask: shown at [416, 261, 447, 218]; foreground 0x1021a
+19:04:20 ask ask-0360ff002d3eb6af: approved by the owner's click
+19:04:33 ask ask-7756a6583adae5f7 on the surface: agent:alpha tool:create on agent.alpha.dock
+19:04:33 hud.ask: shown again at [416, 261, 447, 218]
+19:04:33 hud.ask: shown at [416, 261, 447, 218]; foreground 0x1021a
+19:04:45 ask ask-7756a6583adae5f7: approved by the owner's click
+19:04:48 agent.alpha.dock: window 0x400c2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:04:49 agent.alpha.dock: shown at [930, 479, 207, 66]; foreground 0x1021a
+19:05:14 hud.settings: setting.dock_shows set: saved
+19:05:28 hud.settings: setting.overlay_on set: saved
+19:05:43 hud.settings: setting.overlay_on set: saved
+19:05:44 hud.notifications: shown again at [260, 18, 222, 66]
+19:05:44 hud.programs: shown again at [490, 638, 300, 66]
+19:05:44 hud.test: shown again at [90, 270, 447, 72]
+19:05:44 hud.test.ct: shown again at [90, 570, 447, 87]
+19:05:44 agent.alpha.dock: shown again at [930, 479, 66, 66]
+19:06:07 at start: hud.programs.icons: done {'icons': 0}
+19:06:08 hud.ask: window 0x202a2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:08 agent.alpha.dock: window 0x20294 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:08 hud.notifications: window 0x302fa blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:08 hud.control: window 0x202da blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:08 hud.programs: window 0x20300 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:08 hud.test: window 0x20308 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:08 hud.test.ct: window 0x30178 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+19:06:09 hud.test: shown at [90, 270, 447, 72]; foreground 0x1021a
+19:06:09 agent.alpha.dock: shown at [930, 479, 66, 66]; foreground 0x1021a
+19:06:09 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x1021a
+19:06:09 hud.notifications: shown at [260, 18, 222, 66]; foreground 0x1021a
+19:06:09 hud.programs: shown at [490, 638, 300, 66]; foreground 0x1021a
+19:06:09 hud.control: shown at [494, 18, 768, 66]; foreground 0x1021a
+19:06:09 raw mouse input on
+19:06:26 hud.control: pressed hud.control.settings: done
+19:06:26 hud.settings: window 0x2030e blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+19:06:26 hud.settings: shown at [83, 276, 854, 464]; foreground 0x1021a

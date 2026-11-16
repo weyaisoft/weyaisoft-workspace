@@ -1,0 +1,361 @@
+{
+  "id": "kind.setting",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "setting",
+  "description": "One entry of the settings registry (REQ-0030): which setting it shows (target node and dotted path; the value is checked by the schema of the kind that declares that setting), its title, one line of help and how its value is said (unit, the words for each choice, an object's fields). It declares the HUD-wide look settings of REQ-0031, set on store.settings.",
+  "order": 41,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "path",
+        "title"
+      ],
+      "properties": {
+        "target": {
+          "$ref": "urn:synapse-hud:node#/$defs/id"
+        },
+        "path": {
+          "$ref": "urn:synapse-hud:node#/$defs/name"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "help": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "labels": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,47}$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "help": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "labels": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
+              },
+              "placeholder": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "secret": {
+                "type": "boolean"
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "description": "Where the field's row comes among the others (the overlay schema's property order); without it, by name."
+              }
+            }
+          },
+          "description": "An object setting's fields (one row each), or a list's row fields."
+        },
+        "options_from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "under"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "urn:synapse-hud:node#/$defs/kind_name"
+            },
+            "under": {
+              "$ref": "urn:synapse-hud:node#/$defs/id"
+            }
+          },
+          "description": "A choice whose options are the nodes of a kind under a store."
+        },
+        "row_label": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$",
+          "description": "A list's field that names its rows."
+        },
+        "secret": {
+          "type": "boolean",
+          "description": "Sealed for this Windows user; shown only as set or not set."
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "keeps": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 20,
+          "items": {
+            "$ref": "urn:synapse-hud:node#/$defs/id"
+          },
+          "description": "Overlay on: the docks that stay while it is off (Synapse_Overlay layout.KEEP_ON)."
+        }
+      }
+    },
+    "declares_settings": {
+      "overlay_on": {
+        "type": "boolean"
+      },
+      "dock_opacity": {
+        "type": "integer",
+        "minimum": 20,
+        "maximum": 100,
+        "multipleOf": 5
+      },
+      "dock_shows": {
+        "enum": [
+          "both",
+          "icons",
+          "labels"
+        ]
+      },
+      "motion_reduce": {
+        "enum": [
+          "follow_windows",
+          "always",
+          "never"
+        ]
+      },
+      "motion_menus": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "direction",
+          "duration_ms",
+          "easing"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "glide",
+              "fade",
+              "slide",
+              "scale",
+              "none"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "auto",
+              "down",
+              "up",
+              "left",
+              "right"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600,
+            "multipleOf": 10
+          },
+          "easing": {
+            "enum": [
+              "smooth",
+              "spring",
+              "gentle",
+              "linear"
+            ]
+          }
+        }
+      },
+      "motion_panels": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "direction",
+          "duration_ms",
+          "easing"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "glide",
+              "fade",
+              "slide",
+              "scale",
+              "none"
+            ]
+          },
+          "direction": {
+            "enum": [
+              "auto",
+              "down",
+              "up",
+              "left",
+              "right"
+            ]
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600,
+            "multipleOf": 10
+          },
+          "easing": {
+            "enum": [
+              "smooth",
+              "spring",
+              "gentle",
+              "linear"
+            ]
+          }
+        }
+      },
+      "menu_gap": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 24,
+        "multipleOf": 1
+      },
+      "menu_padding": {
+        "type": "integer",
+        "minimum": 2,
+        "maximum": 16,
+        "multipleOf": 1
+      },
+      "panel_padding": {
+        "type": "integer",
+        "minimum": 6,
+        "maximum": 24,
+        "multipleOf": 1
+      },
+      "row_padding": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 14,
+        "multipleOf": 1
+      },
+      "tile_min_width": {
+        "type": "integer",
+        "minimum": 80,
+        "maximum": 220,
+        "multipleOf": 1
+      },
+      "menu_min_width": {
+        "type": "integer",
+        "minimum": 160,
+        "maximum": 320,
+        "multipleOf": 1
+      },
+      "text_size": {
+        "type": "integer",
+        "minimum": 75,
+        "maximum": 150,
+        "multipleOf": 5
+      }
+    },
+    "default_settings": {
+      "overlay_on": true,
+      "dock_opacity": 90,
+      "dock_shows": "both",
+      "motion_reduce": "follow_windows",
+      "motion_menus": {
+        "type": "glide",
+        "direction": "auto",
+        "duration_ms": 160,
+        "easing": "smooth"
+      },
+      "motion_panels": {
+        "type": "glide",
+        "direction": "auto",
+        "duration_ms": 200,
+        "easing": "smooth"
+      },
+      "menu_gap": 10,
+      "menu_padding": 6,
+      "panel_padding": 12,
+      "row_padding": 7,
+      "tile_min_width": 128,
+      "menu_min_width": 214,
+      "text_size": 100
+    },
+    "sits_under": [
+      "setting_group"
+    ],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe",
+      "find"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

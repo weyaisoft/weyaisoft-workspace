@@ -1,0 +1,19 @@
+{
+  "id": "setting.panel_padding",
+  "parent_id": "settings.spacing",
+  "kind": "setting",
+  "label": "Panel padding",
+  "description": "The Panel padding setting.",
+  "order": 3,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "panel_padding",
+    "title": "Panel padding",
+    "help": null,
+    "unit": "px"
+  },
+  "settings": {},
+  "permissions": []
+}

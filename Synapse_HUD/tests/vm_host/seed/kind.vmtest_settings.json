@@ -1,0 +1,68 @@
+{
+  "id": "kind.vmtest_settings",
+  "parent_id": "store.kinds",
+  "kind": "kind",
+  "label": "VM test settings",
+  "description": "VM proof only: declares a text value and a list, the row kinds no shipped setting has yet.",
+  "order": 90,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    },
+    "declares_settings": {
+      "vm_name": {
+        "type": "string",
+        "maxLength": 40,
+        "pattern": "^[A-Za-z0-9 ]*$"
+      },
+      "vm_routes": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "path"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "on": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "default_settings": {
+      "vm_name": "Desk",
+      "vm_routes": []
+    },
+    "sits_under": [],
+    "top_level": false,
+    "holds": [],
+    "default_menu": null,
+    "actions": [],
+    "inputs": [],
+    "outputs": [],
+    "tools": [
+      "describe"
+    ],
+    "capabilities": [],
+    "render": null
+  },
+  "settings": {},
+  "permissions": []
+}

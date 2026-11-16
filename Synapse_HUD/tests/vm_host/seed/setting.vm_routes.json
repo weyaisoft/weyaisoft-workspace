@@ -1,0 +1,32 @@
+{
+  "id": "setting.vm_routes",
+  "parent_id": "settings.vmtest",
+  "kind": "setting",
+  "label": "Routes",
+  "description": "VM proof only: a list.",
+  "order": 2,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "vm_routes",
+    "title": "Routes",
+    "row_label": "name",
+    "fields": {
+      "name": {
+        "title": "Name",
+        "order": 1
+      },
+      "path": {
+        "title": "Path",
+        "order": 2
+      },
+      "on": {
+        "title": "On",
+        "order": 3
+      }
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

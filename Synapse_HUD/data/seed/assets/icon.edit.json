@@ -1,0 +1,18 @@
+{
+  "id": "icon.edit",
+  "parent_id": "store.assets",
+  "kind": "asset",
+  "label": "Edit",
+  "description": "Edit icon: Synapse_Overlay's edit line drawing (panel.html ICONS), 24 units.",
+  "order": 67,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "asset_type": "icon",
+    "source": {
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 20h4L19 9l-4-4L4 16zM14 6l4 4'/></svg>"
+    }
+  },
+  "settings": {},
+  "permissions": []
+}

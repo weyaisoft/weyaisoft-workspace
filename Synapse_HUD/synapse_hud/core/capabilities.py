@@ -132,9 +132,15 @@ def _change_setting(ctx):
 
 
 def _open(ctx):
+    """Open a menu or dock beside the element; mode toggle closes a dock that is open already (the Settings button
+    opens the settings window and closes it on its second click, as Synapse_Overlay's cog.py click does)."""
     target = ctx.store.get(ctx.inputs["target"])
     if target is None or target["kind"] not in ("menu", "dock"):
         raise CapabilityError(f"{ctx.inputs['target']} is not a menu or dock")
+    if ctx.inputs.get("mode") == "toggle" and target["kind"] == "dock" and ctx.view.is_open(target["id"]):
+        ctx.view.close(target["id"])
+        ctx.report("done", result={"closed": target["id"]})
+        return
     ctx.view.open(target["id"], beside=ctx.element["id"])
     ctx.report("done", result={"opened": target["id"]})
 
@@ -341,8 +347,9 @@ CHANGE_SETTING = Capability(
     _change_setting, targets=_setting_target)
 
 OPEN = Capability(
-    "open", "Opens a menu or a dock beside the element.",
-    {"type": "object", "additionalProperties": False, "required": ["target"], "properties": {"target": NODE_ID}},
+    "open", "Opens a menu or a dock beside the element; with mode toggle, a dock open already is closed.",
+    {"type": "object", "additionalProperties": False, "required": ["target"],
+     "properties": {"target": NODE_ID, "mode": {"enum": ["open", "toggle"]}}},
     _open, targets=lambda inputs, element: [inputs["target"]])
 
 SHOW = Capability(

@@ -117,11 +117,17 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 200
+                  },
+                  "direction": {
+                    "enum": [
+                      "row",
+                      "column"
+                    ]
                   }
                 }
               }
             ],
-            "description": "The dock this one sits beside in a row, so it moves as that dock grows or shrinks: on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom, gap page pixels apart; the offsets then move it from there. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
+            "description": "The dock this one sits beside, so it moves as that dock moves, grows or shrinks, gap page pixels apart; the offsets then move it from there. direction row (the default): in a row, on that dock's far side from its own anchor (a right anchor puts it to the left), edges lined up at the anchor's top or bottom. direction column: below that dock, or above it when that dock is anchored at the bottom of the screen, lined up with that dock's anchored edge (right, left or middle), as Synapse_Overlay places Settings under the control dock (cog.py: below the dock, above it in a bottom corner); moved by the owner, it leaves that dock and keeps his place. It stays where that dock last was while that dock is hidden; its own anchor and offsets apply until that dock has been placed."
           },
           "grid": {
             "anyOf": [
@@ -314,6 +320,10 @@
             "minimum": 1,
             "maximum": 20000
           },
+          "moves_any_time": {
+            "type": "boolean",
+            "description": "Whether the owner may move the dock by its title bar and resize it by its corner out of edit mode too, as Synapse_Overlay's windows (the settings window) move and resize any time."
+          },
           "bar_min_width": {
             "type": "integer",
             "minimum": 1,
@@ -331,8 +341,10 @@
               "always",
               "hover",
               "hotkey",
-              "needs_owner"
-            ]
+              "needs_owner",
+              "opened"
+            ],
+            "description": "always; hover; hotkey; needs_owner; opened: only while the button that opens it has it open (the settings window, as Synapse_Overlay's cog.open), never kept across a restart"
           },
           "hotkey": {
             "anyOf": [

@@ -149,6 +149,13 @@
                 }
               },
               "description": "Each line shows on when the node's setting is true, else off (the docks list's Open or Close)."
+            },
+            "unless": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[a-z][a-z0-9_.]*(=[A-Za-z0-9_.-]+)?$",
+              "description": "A setting (dotted), or setting=value, that leaves a node out of the list when it holds (the settings window is no place to move a button to)."
             }
           },
           "description": "For a picker: its list is every node of this kind in the owner's docks (shown, hidden or empty) that the menu's node may move under, its own parent left out; the one picked is what the behaviour's {\"$choice\": \"id\"} reads; top_level, only and state make it a list of docks instead (the docks list)."

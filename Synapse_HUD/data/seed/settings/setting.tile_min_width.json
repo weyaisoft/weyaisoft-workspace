@@ -1,0 +1,19 @@
+{
+  "id": "setting.tile_min_width",
+  "parent_id": "settings.sizes",
+  "kind": "setting",
+  "label": "Minimum tile width",
+  "description": "The Minimum tile width setting.",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "target": "store.settings",
+    "path": "tile_min_width",
+    "title": "Minimum tile width",
+    "help": "For tiles with a label.",
+    "unit": "px"
+  },
+  "settings": {},
+  "permissions": []
+}
