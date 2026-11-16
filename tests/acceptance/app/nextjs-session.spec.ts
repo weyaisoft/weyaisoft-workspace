@@ -53,25 +53,36 @@ async function hide(page: Page): Promise<void> {
   });
 }
 
+const HEADINGS = "__evoHeadings";
+
 /**
- * Goes Back in the page and samples its h1 every 15 ms for `ms`, from the moment Back is pressed: the headings seen, in
- * order, without repeats. A signed-in page shown for one sample is in the list.
+ * Makes every page of the context sample its h1 every 15 ms, from the moment each document starts, into the tab's
+ * sessionStorage, which a navigation in the tab keeps: the headings the tab showed, in order, without repeats. Sampling in
+ * the page, as the spike did, sees a page shown for one sample even while a navigation commits.
  */
+async function sampleHeadings(context: BrowserContext): Promise<void> {
+  await context.addInitScript((key: string) => {
+    const sample = (): void => {
+      const heading = document.querySelector("h1")?.textContent ?? null;
+      if (heading === null) return;
+      try {
+        const seen = JSON.parse(sessionStorage.getItem(key) ?? "[]") as string[];
+        if (seen.at(-1) !== heading) sessionStorage.setItem(key, JSON.stringify([...seen, heading]));
+      } catch {
+        // A page whose storage is not readable records nothing.
+      }
+    };
+    setInterval(sample, 15);
+    document.addEventListener("DOMContentLoaded", sample);
+  }, HEADINGS);
+}
+
+/** Goes Back in the tab and gives the headings it showed over the next `ms`, sampled in the page (sampleHeadings). */
 async function backSampled(page: Page, ms = 3_000): Promise<string[]> {
-  const seen: string[] = [];
-  const back = page.goBack({ waitUntil: "commit" }).catch(() => null);
-  const until = Date.now() + ms;
-  while (Date.now() < until) {
-    const heading = await page
-      .locator("h1")
-      .first()
-      .textContent({ timeout: 15 })
-      .catch(() => null);
-    if (heading !== null && seen.at(-1) !== heading) seen.push(heading);
-    await page.waitForTimeout(15);
-  }
-  await back;
-  return seen;
+  await page.evaluate((key) => sessionStorage.removeItem(key), HEADINGS);
+  await page.goBack({ waitUntil: "commit" }).catch(() => null);
+  await page.waitForTimeout(ms);
+  return page.evaluate((key) => JSON.parse(sessionStorage.getItem(key) ?? "[]") as string[], HEADINGS);
 }
 
 test.describe("Next.js: the session, on the custom server", () => {
@@ -156,6 +167,7 @@ test.describe("Next.js: the session, on the custom server", () => {
 
   test("Next.js: a sign-out in another tab reloads a hidden tab to sign-in, and Back shows no signed-in page", async ({ page, context, next }) => {
     const user = fakeUser(9305);
+    await sampleHeadings(context);
     await signInWithGithub(page, next, user, "/protected");
     await expectProtected(page, user.name);
 
@@ -342,6 +354,7 @@ if (process.env["EVO_NEXT_HEADED"] === "1") {
 
     test("Next.js @headed: a sign-out in another tab reloads the really hidden tab, and Back from either tab shows no signed-in page", async ({ page, context, next, browserName }) => {
       const user = fakeUser(9330);
+      await sampleHeadings(context);
       await signInWithGithub(page, next, user, "/");
       const background = await context.newPage();
       await background.goto("/");
