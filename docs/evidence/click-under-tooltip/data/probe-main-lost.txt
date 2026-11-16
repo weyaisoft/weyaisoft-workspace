@@ -1,0 +1,10 @@
+2026-11-16 08:37:03 hud.control: pointerover t=19982 tgt=svg node=hud.control.edit c=70.66667175292969,21.33333396911621 s=363.6363525390625,30.303028106689453 btns=0 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: pointerdown t=20371 tgt=svg node=hud.control.edit c=72.66667175292969,21.33333396911621 s=365.45452880859375,30.303028106689453 btns=1 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: mousedown t=20371 tgt=svg node=hud.control.edit c=72,21 s=365,30 btns=1 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: drawn 74 ms after its own press (the page's own drawing)
+2026-11-16 08:37:03 hud.control: draw t=20446 translate(-262.667px, -12px) tip=true win=329,12 512x44
+2026-11-16 08:37:03 hud.control: pointerover t=20446 tgt=key node=hud.control.docks c=72.66667175292969,21.33333396911621 s=365.45452880859375,30.303028106689453 btns=1 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: pointerup t=20450 tgt=key node=hud.control.docks c=72.66667175292969,21.33333396911621 s=365.45452880859375,30.303028106689453 btns=0 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: mouseup t=20450 tgt=key node=hud.control.docks c=72,21 s=365,30 btns=0 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: click t=20450 tgt=row node=hud.control c=72,21 s=365,30 btns=0 win=329,12 512x44
+2026-11-16 08:37:03 hud.control: pointerover t=20460 tgt=svg node=hud.control.edit c=139.33334350585938,21.33333396911621 s=365.45452880859375,30.303028106689453 btns=0 win=263,12 579x118
