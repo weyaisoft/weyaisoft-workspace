@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0004",
-  "revision": 44,
+  "revision": 51,
   "document": "implementation_plan",
   "status": "draft",
   "title": "Implementation Plan",
@@ -540,11 +540,11 @@
     },
     {
       "id": "IMP-0010",
-      "revision": 2,
+      "revision": 5,
       "kind": "task",
       "title": "Agent operations made by a person as well as the agent; delete takes its links",
       "description": "The operations in scripts/agent-tool/tools.ts and logic.ts take their maker from the caller, a person or the agent, instead of always the agent; the agent tool still passes its agent. delete also deletes, in the same change set, every link (a capsule whose structure.link_from or structure.link_to names a capsule it deletes), and its History intent counts them. The canvas can then run create, move, set_setting, delete, wire, bind, add_script, add_variable, add_rule and add_step as the person. Settles whether the app's production build can import these from scripts/agent-tool (ARC-0005 point 3) and moves the shared code under app/src if not.\nDone when: app/convex/agent-tool.test.ts, against a real store, shows an operation run with a person as maker listed in history as that person's and undone by that person's undo_change_set, and a delete of an idea with a link removing both in one revision; and npm run build in app/ passes with the canvas module importing the operations.",
-      "status": "accepted",
+      "status": "implemented",
       "origin_ids": [
         "BRN-0112",
         "BRN-0117",
@@ -579,9 +579,32 @@
         {
           "revision": 2,
           "summary": "Build plan for REQ-0008, which the owner accepted with its mockup on 16 Nov; reviewed and accepted by the orchestrator as the engineering plan"
+        },
+        {
+          "revision": 3,
+          "summary": "IMP-0010's store tests pass"
+        },
+        {
+          "revision": 4,
+          "summary": "IMP-0010's build check passes"
+        },
+        {
+          "revision": 5,
+          "summary": "The operations take their maker from the caller and delete takes its links; its store tests and the app build pass"
         }
       ],
-      "evidence": []
+      "evidence": [
+        {
+          "path": "app/convex/agent-tool.test.ts",
+          "check": "npm test -- convex/agent-tool.test.ts convex/agent-logic.test.ts src/agent-sight.test.ts src/no-english.test.ts src/no-id-keys.test.ts: 5 files, 25 tests passed, among them a person's operation listed in History as theirs and undone by their undo_change_set, and a delete of an idea with its links in one revision (on feat/imp-0010-person-operations 47429aff)",
+          "result": "pass"
+        },
+        {
+          "path": "app/src/map-operations.ts",
+          "check": "npm run build in app/ (tsc -b and vite build): passed; a vite build with map-operations.ts as its entry bundled scripts/agent-tool/tools.ts, logic.ts and sight.ts (on feat/imp-0010-person-operations 47429aff)",
+          "result": "pass"
+        }
+      ]
     },
     {
       "id": "IMP-0011",
@@ -612,8 +635,8 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
         }
       ],
       "history": [
@@ -663,8 +686,8 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
         }
       ],
       "history": [
@@ -708,8 +731,8 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
         },
         {
           "id": "IMP-0012",
@@ -810,8 +833,8 @@
         {
           "id": "IMP-0010",
           "relation": "depends_on",
-          "reviewed_revision": 2,
-          "review_note": "Only the target's status changed, to accepted; its content is unchanged."
+          "reviewed_revision": 5,
+          "review_note": "IMP-0010 only gained evidence and the implemented status; its operations are as planned"
         },
         {
           "id": "IMP-0012",
