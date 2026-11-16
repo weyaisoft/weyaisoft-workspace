@@ -10,7 +10,8 @@ import { convexTest } from 'convex-test'
 import build from '../../crates/capsule-store/build.rs?raw'
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { loadRuntime, type Runtime } from '../src/runtime'
-import { callOperation, readWorld, StoreError, type Store } from '../../scripts/agent-tool/tools.ts'
+import { known, said, word } from '../src/words'
+import { callOperation, readWorld, StoreError, titleOf, type Options, type Store } from '../../scripts/agent-tool/tools.ts'
 import { callTool as runTool } from '../../scripts/agent-tool/capsules.ts'
 import { mcpServer } from '../../scripts/agent-tool/mcp.ts'
 import { httpStore } from '../../scripts/agent-tool/transport.ts'
@@ -465,4 +466,79 @@ test('a delete takes every link naming what it deletes in the same revision, and
   const whole = await asPerson(store, 'delete', { capsule: plan })
   expect(whole.intent).toBe('Delete Plan and the 6 capsules inside it, and the 1 link to them')
   expect([...whole.deleted].sort()).toEqual([a, b, c, ab, ca, bc, plan, outer].sort())
+})
+
+// IMP-0016: what a person reads from the operations, a change's History line and an operation's own refusal, is in
+// their words: the app passes the text catalogue's (src/map-operations.ts, words.ts word), so no English held in code
+// reaches them (BRN-0124). The agent, passing none, reads the operations' own words, as the tests above show.
+const WORDS = { ...PERSON, words: (key: string, values: Record<string, string | number>) => word(undefined, 'en-GB', key, values) }
+const OPERATION_SOURCES = import.meta.glob(['../../scripts/agent-tool/tools.ts', '../../scripts/agent-tool/logic.ts'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+
+test("a person's History lines and an operation's own refusals are the text catalogue's en-GB words", async () => {
+  const t = await loaded()
+  const store = storeOf(t)
+  const run = async (name: string, args: Record<string, unknown>) => {
+    const result = await callOperation(store, WORDS, name, args)
+    expect(result.isError, result.content[0].text).toBeFalsy()
+    return JSON.parse(result.content[0].text)
+  }
+  const plan = (await run('create', { type: 'group', parent: 'blank.app', name: 'Plan', intent: 'The ideas for the next release.',
+    description: 'A group holding the plan of linked ideas.' })).capsule
+  await run('set_setting', { capsule: plan, setting: 'placement.map_position', value: { x: 300, y: 40 } })
+  const idea = async (name: string) => (await run('create', { type: 'text', parent: plan, name, intent: `An idea in the plan: ${name}.`,
+    description: 'One idea of the plan, drawn as a box on the canvas.' })).capsule
+  const [a, b] = [await idea('Idea A'), await idea('Idea B')]
+  await run('create', { type: 'text', parent: plan, name: 'A needs B', intent: 'A link: A needs B.', description: 'Joins two ideas of the plan, drawn as a labelled curve.',
+    settings: { 'structure.link_from': a, 'structure.link_to': b, 'structure.link_relation': 'depends_on' } })
+  await run('delete', { capsule: a })
+  await run('delete', { capsule: plan })
+
+  const history = await t.query(api.store.history, { key: KEY, limit: 7, person: null }) as Entry[]
+  const made = { kind: 'person', id: 'owner' }
+  const create = (name: string, type: string, parent: string) => said('cas.operation.intent.create', { name, type: said(`type.${type}`), parent })
+  expect(history.map(e => [e.name, e.made_by, e.intent]).reverse()).toEqual([
+    ['person.create', made, create('Plan', 'group', 'New world')],
+    ['person.set_setting', made, said('cas.operation.intent.set', { setting: said('setting.placement.map_position.label'), capsule: 'Plan', value: '{"x":300,"y":40}' })],
+    ['person.create', made, create('Idea A', 'text', 'Plan')],
+    ['person.create', made, create('Idea B', 'text', 'Plan')],
+    ['person.create', made, create('A needs B', 'text', 'Plan')],
+    ['person.delete', made, said('cas.operation.intent.delete', { capsule: 'Idea A', inside: '', links: said('cas.operation.intent.delete.links.one') })],
+    ['person.delete', made, said('cas.operation.intent.delete', { capsule: 'Plan', inside: said('cas.operation.intent.delete.inside.one'), links: '' })],
+  ])
+  // As a person reads them, in full: the catalogue's en-GB words, not the agent's.
+  expect([history[6].intent, history[5].intent, history[1].intent, history[0].intent]).toEqual(['Create Plan (Group) in New world',
+    'Set Map position of Plan to {"x":300,"y":40}', 'Delete Idea A and the link to it', 'Delete Plan and the capsule inside it'])
+
+  // An operation's own refusal, in the catalogue's words; the agent's for the same call are its own.
+  const refused = async (name: string, args: Record<string, unknown>, options: Options = WORDS) => {
+    const [person, agent] = [await callOperation(store, options, name, args), await callOperation(store, OPTIONS, name, args)]
+    expect([person.isError, agent.isError]).toEqual([true, true])
+    return [person.content[0].text, agent.content[0].text]
+  }
+  const held = await readWorld(store), first = titleOf(held, held.capsules.get('blank.first')!)
+  const group = { type: 'group', name: 'Plan', intent: 'The ideas for the next release.', description: 'A group holding the plan of linked ideas.' }
+  expect(await refused('create', { ...group, parent: 'blank.nowhere' }))
+    .toEqual(['There is no capsule blank.nowhere in this world.', 'There is no capsule "blank.nowhere" in this world.'])
+  expect((await refused('create', { ...group, parent: 'blank.app', name: ' ' }))[0]).toBe(said('cas.operation.refused.empty', { field: 'name' }))
+  expect((await refused('create', { ...group, parent: 'blank.first' }))[0]).toBe(said('cas.operation.refused.no_host_for', { capsule: first, type: said('type.group') }))
+  expect((await refused('add_step', { script: 'blank.first', step: { do: 'open', capsule: 'blank.first' } }))[0])
+    .toBe(said('cas.operation.refused.not_a_script', { capsule: first }))
+  expect((await refused('undo', {}, { ...WORDS, person: 'nobody' }))[0]).toBe(said('cas.operation.refused.nothing_to_undo'))
+
+  // A refusal by the store or the compiler is the words the app already shows for it (store.ts call), led by the catalogue's.
+  const shown = said('cas.store.refused_change', { reasons: 'R_TEST: refused' })
+  const showing: Store = { query: store.query, mutation: async (name, args) => {
+    try { return await store.mutation(name, args) } catch (error) { throw error instanceof StoreError ? new StoreError(error.data, shown) : error }
+  } }
+  const kept = await callOperation(showing, WORDS, 'set_setting', { capsule: 'blank.first', setting: 'placement.map_position', value: { x: -5, y: 0 } })
+  expect([kept.isError, kept.content[0].text]).toEqual([true, said('cas.operation.refused.store', { reason: shown })])
+})
+
+test('every text key the operations name for a person is in the shipped catalogue', () => {
+  const named = Object.values(OPERATION_SOURCES).flatMap(source => [...source.matchAll(/'(cas\.operation\.[a-z_.]+)'/g)].map(m => m[1]))
+  // Keys made from parts: a step's do, and the parts of a delete's line.
+  const made = [...['open', 'set', 'show', 'hide'].map(d => `cas.operation.intent.add_step.${d}`),
+    ...['inside.one', 'inside.many', 'links.one', 'links.many', 'links.one.them', 'links.many.them'].map(p => `cas.operation.intent.delete.${p}`)]
+  expect(named.length).toBeGreaterThan(40)
+  expect([...named, ...made].filter(key => !known(key))).toEqual([])
 })
