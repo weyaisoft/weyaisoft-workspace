@@ -202,6 +202,14 @@
         "packages/core/src/providers/logos.ts",
         "TRADEMARKS.md"
       ]
+    },
+    {
+      "date": "2026-11-16",
+      "text": "Work runs in three lanes. A lane is: implement, then reviewer A reviews and fixes, then reviewer B reviews and fixes, looping until merge. Lane 3 is kept for VM work so the other lanes keep moving. The lead's reading of what follows: lanes 1 and 2 are build lanes; lane 3 also carries the other support work (design attacks, records passes) and takes a third build when it is free; the A and B loop ends when one comes back clean, with the existing ceiling of 5 loops; a lane builds from main without waiting for another lane's merge, and its reviewer joins main in before the last round; one agent per lane keeps the limit of 3 at once. This replaces review sized to risk for work a sub-agent builds. The owner also described a watcher that shadows the lanes, rewrites code where they overlap as they work, and drops the rewrite in at merge time; it is not set up here yet.",
+      "why": "The owner, 16 November 2026: 'were changing to a 3 lane system. lane 1 = implement - a revire/fix - b review/fix loop until merge. labe 2 same as lane 1. lane 3 same as other lanes', and, told that three build lanes leave no slot for design attacks, records passes and VM runs: 'borrow a lane or keep lane 3 for the vm stuff so we can keep moving'.",
+      "files": [
+        "AGENTS.md"
+      ]
     }
   ]
 }
