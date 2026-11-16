@@ -3,11 +3,15 @@
   "pitfalls": [
     {
       "date": "2026-11-16",
-      "text": "scripts/release.mjs refuses its tag-and-upload step only when no git remote named origin exists, and this clone always has origin: the shared monorepo weyaisoft/weyaisoft-workspace. Only the --go-ahead flag stops the step, and it would push a bare v<version> tag to the monorepo, where other projects' tags live.",
-      "fix": "Never run the tag-and-upload step as it stands. IMP-0129 removes it and builds the read-only pnpm run release --tag-check in its place: the owner makes and pushes the tag evo-auth/v<v> himself with the commands it prints, and no agent tags (the tag ruling of 2026-11-16 in .design/evo-auth-spec-review-21.md). This entry is removed when IMP-0129 merges.",
+      "text": "A package's root exports are pinned by tests that sit outside the folder a change to them touches: packages/core/test/handler/create-auth.test.ts pins core's, and packages/react/test/components/index.test.ts and packages/react/test/hooks/index.test.ts pin react's. IMP-0125 added exports with a test line that named test/server and test/hooks only, so two of the three pins failed on main from its merge until the lead ran a wider set. The same day packages/core/test/cli-check/fresh-clone.test.ts was found failing since the move to the monorepo, because no run since the move had included it.",
+      "fix": "A task that adds, removes or renames a root export of core or react names all of that package's pinned-export tests in its test line, and the lead reruns them on the merge. A change to the repository's layout, build or dependencies gets each package's whole unit suite once (pnpm test:core, test:react, test:nextjs, test:server, test:convex, each with --bail 1), which is the wide impact DEC-0011 names.",
       "files": [
-        "scripts/release.mjs",
-        "PRD/implementation.json"
+        "packages/core/src/index.ts",
+        "packages/react/src/index.ts",
+        "packages/core/test/handler/create-auth.test.ts",
+        "packages/react/test/components/index.test.ts",
+        "packages/react/test/hooks/index.test.ts",
+        "packages/core/test/cli-check/fresh-clone.test.ts"
       ]
     },
     {
