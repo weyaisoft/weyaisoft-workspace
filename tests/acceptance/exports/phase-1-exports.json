@@ -473,6 +473,10 @@
         "EvoAuthSecrets",
         "createEvoAuth"
       ],
+      "./admin": [
+        "AdminPanel",
+        "AdminPanelProps"
+      ],
       "./client": [
         "AcceptInvitation",
         "AcceptInvitationProps",
