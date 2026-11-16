@@ -1,6 +1,6 @@
 """The theme in use (REQ-0016, ARC-0013): a record, never code. The themes store's `theme` setting names the theme record
 in use; nothing is set until the owner picks one, so the theme kind's default applies. Switching is one write to that record
-and nothing else changes, but the theme a layout kept for the PC's lights (lights_theme, core/lighting) is let go. Drawing from a theme's tokens is the render layer's (IMP-0009), not here."""
+and nothing else changes. Drawing from a theme's tokens is the render layer's (IMP-0009), not here."""
 from __future__ import annotations
 
 from .store import NotFound, RecordInvalid
@@ -23,14 +23,11 @@ def theme_in_use(store):
 
 
 def use_theme(store, theme_id):
-    """Make theme_id the theme in use by changing the themes store's record; refused if it is not a theme record. The
-    PC's lights follow it: a theme a layout kept for them (lights_theme) is let go in the same write, as the old
-    overlay's set_skin does unless a layout keeps the lights' colours."""
+    """Make theme_id the theme in use by changing the themes store's record; refused if it is not a theme record."""
     node = store.get(theme_id)
     if node is None or node["kind"] != "theme":
         raise RecordInvalid([f"settings/theme: {theme_id!r} is not a theme record"])
     home = store.get(STORE_ID)
     if home is None:
         raise NotFound(f"no node {STORE_ID!r}")
-    settings = {k: v for k, v in home["settings"].items() if k != "lights_theme"}
-    return store.update(STORE_ID, {"settings": {**settings, "theme": theme_id}}, home["revision"])
+    return store.update(STORE_ID, {"settings": {**home["settings"], "theme": theme_id}}, home["revision"])

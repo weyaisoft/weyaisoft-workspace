@@ -45,7 +45,7 @@ DEFAULT = "layout.desk"
 SETTING, AUTO, FALLBACK, FOR = "layout", "layout_auto", "layout_fallback", "layout_for"
 STAY = "_stay"  # layout_fallback's "Stay on the last layout" (no layout id starts with "_").
 THEMES = "store.themes"
-LIGHTS_THEME = "lights_theme"  # The theme the PC's lights keep while another is in use (the overlay's lights_skin).
+LIGHTS_THEME = "lights_theme"  # {theme, while}: what the PC's lights keep while another is in use (lights_skin).
 PLACE_SETTINGS = ("placement", "sizing")  # A dock's place, whole (as dock.reset puts them back).
 PLACE_FRAME = ("opacity", "locked", "click_through", "auto_hide_s")  # And these keys of its frame.
 SETTLE_S = 0.5  # How long a program must be in front before its layout is used (REQ-0028).
@@ -283,8 +283,8 @@ def _theme_and_lights(store, layout, log):
     """A layout's theme coming into use, and the PC's lights with it (the overlay's LayoutSwitch._theme,
     program_layouts.py:102-114, and Styles.set_skin and follow_lights, style.py:307-322): a theme it names that is there
     and is not the one in use is used, and the lights follow it only when its lights switch is on, else they keep the
-    colours they show (lights_theme: the theme they kept already, else the one in use until now); with no other theme
-    to use, its lights switch on makes the lights follow the theme in use again."""
+    colours they show (lights_theme: the theme they kept already, else the one in use until now, kept while the new
+    one is in use); with no other theme to use, its lights switch on makes the lights follow the theme in use again."""
     theme, lights = layout["fields"].get("theme"), layout["fields"].get("lights") is True
     current = theme_in_use_id(store)
     if theme and theme != current:
@@ -292,9 +292,11 @@ def _theme_and_lights(store, layout, log):
         if found is None or found["kind"] != "theme":
             log(f"layout {layout['id']}: its theme {theme} is not there; the theme in use stays")
             return
-        kept = None if lights else (_setting_of(store, THEMES, LIGHTS_THEME) or current)
+        from .lighting.lights import kept_theme
+        held = kept_theme(store)
+        kept = None if lights else (held["id"] if held else current)
         _set_setting(store, THEMES, "theme", theme)
-        _set_setting(store, THEMES, LIGHTS_THEME, kept if kept and kept != theme else None)
+        _set_setting(store, THEMES, LIGHTS_THEME, {"theme": kept, "while": theme} if kept and kept != theme else None)
     elif lights:
         _set_setting(store, THEMES, LIGHTS_THEME, None)
 

@@ -40,9 +40,10 @@ class Layouts(unittest.TestCase):
 
     def test_shipped_layouts_place_every_shipped_dock_as_it_ships(self):
         """layouts/desk.json, gaming.json, quiet.json, wide.json: Desk in use; each gives every dock the HUD ships
-        (Control, Notifications, Programs, Settings and the Layout, Services, Cameras and Stack monitor panels) and every
-        camera window (hud.camera.*, the overlay's camera-window part) a usable place; Gaming and Quiet hide the panels
-        after 10 s (the overlay's settings-window and the menu panels' settings-panel region), not camera windows."""
+        (Control, Notifications, Programs, Settings and the Layout, Services, Cameras, Lights and Stack monitor panels)
+        and every camera window (hud.camera.*, the overlay's camera-window part) a usable place; Gaming and Quiet hide
+        the panels after 10 s (the overlay's settings-window and the menu panels' settings-panel region), not camera
+        windows."""
         self.assertEqual([n["id"] for n in layouts.records(self.store)],
                          ["layout.desk", "layout.gaming", "layout.quiet", "layout.wide"])
         self.assertEqual(self.in_use(), "layout.desk")
@@ -54,7 +55,7 @@ class Layouts(unittest.TestCase):
             for place in lay["fields"]["docks"].values():
                 self.assertEqual(layouts.place_problems(self.store, place), [])
             hides = {d for d, p in lay["fields"]["docks"].items() if (p.get("frame") or {}).get("auto_hide_s") == 10}
-            self.assertEqual(hides, {"hud.settings", "hud.layout", "hud.services", "hud.cameras", "hud.monitor"}
+            self.assertEqual(hides, {"hud.settings", "hud.layout", "hud.services", "hud.cameras", "hud.lights", "hud.monitor"}
                              if lay["label"] in ("Gaming", "Quiet") else set())
         desk = self.store.get("layout.desk")["fields"]["docks"]
         for dock_id, place in desk.items():  # Desk is each dock as shipped: using it first moves nothing.

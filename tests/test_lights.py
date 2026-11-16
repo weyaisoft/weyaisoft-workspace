@@ -270,6 +270,13 @@ class WorkerTests(Base):
         self.assertEqual(L.source(self.store, "panel")["theme"], "theme.nord")
         use_theme(self.store, "theme.aurora")  # The theme switched any other way: the lights follow it.
         self.assertEqual(L.source(self.store, "panel")["theme"], "theme.aurora")
+        layouts.use(self.store, "layout.desk")
+        layouts.use(self.store, mine)  # Gruvbox in use, the lights keep Aurora's.
+        self.assertEqual(L.source(self.store, "panel")["theme"], "theme.aurora")
+        home = self.store.get("store.themes")  # The Settings window's Theme writes the setting itself.
+        self.store.update("store.themes", {"settings": {**home["settings"], "theme": "theme.ember"}},
+                          home["revision"])
+        self.assertEqual(L.source(self.store, "panel")["theme"], "theme.ember")
 
     def test_the_lights_paint_the_kept_theme(self):
         mine = layouts.save_new(self.store)

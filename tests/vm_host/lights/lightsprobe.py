@@ -14,6 +14,7 @@ from pathlib import Path
 
 APP = Path("C:/hud/app")
 STATE = APP / "runtime/lighting/state.json"
+sys.path.insert(0, str(APP))
 
 
 def colours():
@@ -42,7 +43,6 @@ def state():
 
 
 def _store():
-    sys.path.insert(0, str(APP))
     from synapse_hud.core.store import Store
     return Store(APP / "runtime/hud.db", assets=APP / "runtime/assets")
 
@@ -90,6 +90,30 @@ def keeper():
             print(f"{p.info['name']} pid {p.info['pid']} visible window {p.info['pid'] in shown} | {cmd[:160]}")
 
 
+def diag():
+    """Each route opened by hand, outside the HUD (HUD stopped): OpenRGB.exe started as the driver starts it, and iCUE's
+    SDK connected directly, each failure printed whole."""
+    import subprocess
+    import time
+    import traceback
+    exe = APP / "runtime/tools/OpenRGB_1.1/OpenRGB.exe"
+    cfg = APP / "runtime/lighting/openrgb"
+    p = subprocess.Popen([str(exe), "--noautoconnect", "--server", "--server-port", "6744", "--config", str(cfg)],
+                         creationflags=0x08000000, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    time.sleep(15)
+    print("openrgb after 15 s: returncode", p.poll())
+    if p.poll() is not None:
+        print((p.stdout.read() or b"")[-1500:].decode("utf-8", "replace"))
+    else:
+        p.kill()
+    from synapse_hud.core.lighting import drivers
+    try:
+        drivers.Icue(wait_s=5).open()
+        print("icue: open")
+    except BaseException:
+        traceback.print_exc()
+
+
 if __name__ == "__main__":
-    {"colours": colours, "state": state, "settings": settings, "keeper": keeper,
+    {"colours": colours, "state": state, "settings": settings, "keeper": keeper, "diag": diag,
      "detectors": lambda: detectors(sys.argv[2])}[sys.argv[1]]()

@@ -85,7 +85,8 @@ class ServiceTests(unittest.TestCase):
                                         "render", "render_save", "render_label", "render_comment",  # IMP-0011.
                                         "hide",  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
                                         "settings_open",  # Settings opened at a group (REQ-0031).
-                                        "cameras_list", "camera_window"})  # The Cameras key's agent tools.
+                                        "cameras_list", "camera_window",  # The Cameras key's agent tools.
+                                        "lights_get", "lights_set"})  # The Lights key's agent tools.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

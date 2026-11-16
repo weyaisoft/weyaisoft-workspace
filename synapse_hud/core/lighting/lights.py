@@ -156,10 +156,14 @@ def values(store, node=None):
 
 
 def kept_theme(store):
-    """The theme the lights keep while another is in use (the themes store's lights_theme), or None."""
+    """The theme the lights keep while another is in use (the themes store's lights_theme), or None: it holds only
+    while the theme it was kept for is still the one in use, so the theme switched any other way (the Settings window,
+    say) has the lights follow it, as the overlay's set_skin lets lights_skin go."""
     home = store.get(THEMES)
-    named = (home or {}).get("settings", {}).get("lights_theme")
-    found = store.get(named) if isinstance(named, str) else None
+    kept = (home or {}).get("settings", {}).get("lights_theme")
+    if not isinstance(kept, dict) or kept.get("while") != theme_in_use(store)["id"]:
+        return None
+    found = store.get(kept.get("theme"))
     return found if found is not None and found["kind"] == "theme" else None
 
 

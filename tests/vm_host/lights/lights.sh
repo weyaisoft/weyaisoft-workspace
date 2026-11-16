@@ -7,6 +7,8 @@
 #            (C:/hud/app/runtime/tools/OpenRGB_1.1) and gives OpenRGB's config two debug devices (OpenRGB's own
 #            "Debug Controllers" detector: a GPU and a keyboard that keep the colours they are sent, no hardware).
 #            Run after fresh.sh with the HUD stopped; then `lightsprobe.py detectors "Debug Controllers"`.
+#   vcredist: Microsoft's Visual C++ x64 runtime (vcredist.ps1: signature checked), which OpenRGB.exe and cuesdk's DLL
+#            need and the Cua Windows image lacks.
 #   probe ARGS: runs lightsprobe.py in the guest with the HUD's Python.
 set -eu
 cd "$(dirname "$0")"
@@ -28,5 +30,8 @@ case "$1" in
     timeout 120 cua sb cp openrgb-debug.json "$VM:C:/hud/openrgb-debug.json" </dev/null
     timeout 120 cua sb cp lightsprobe.py "$VM:C:/hud/lightsprobe.py" </dev/null
     X "\$t='C:/hud/app/runtime/tools'; Remove-Item -Recurse -Force \$t/x,\$t/OpenRGB_1.1 -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force \$t | Out-Null; Expand-Archive -Force C:/hud/openrgb.zip -DestinationPath \$t/x; \$e=Get-ChildItem -Recurse \$t/x -Filter OpenRGB.exe | Select-Object -First 1; Move-Item \$e.Directory.FullName \$t/OpenRGB_1.1; Remove-Item -Recurse -Force \$t/x -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force C:/hud/app/runtime/lighting/openrgb | Out-Null; Copy-Item C:/hud/openrgb-debug.json C:/hud/app/runtime/lighting/openrgb/OpenRGB.json; (Get-FileHash \$t/OpenRGB_1.1/OpenRGB.exe).Hash" ;;
+  vcredist)
+    timeout 120 cua sb cp vcredist.ps1 "$VM:C:/hud/ps/vcredist.ps1" </dev/null
+    timeout 600 cua sb exec -i "$VM" -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:/hud/ps/vcredist.ps1 </dev/null ;;
   probe) shift; X "& C:/hud/app/.venv/Scripts/python.exe C:/hud/lightsprobe.py $* 2>&1" ;;
 esac
