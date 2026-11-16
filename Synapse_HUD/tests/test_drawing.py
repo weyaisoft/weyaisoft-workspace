@@ -278,6 +278,10 @@ class Drawing(unittest.TestCase):
             whole = drawing.model(self.store, "hud.programs", view)
             self.assertEqual(json.dumps({**got, "view": None}), json.dumps({**whole, "view": None}))
         self.assertEqual((models.built["hud.programs"], models.based["hud.programs"]), (4, 1))
+        from unittest import mock
+        with mock.patch.object(drawing, "menu", side_effect=AssertionError("built again")):
+            models.model("hud.programs", {"edit": True, "states": {}})  # Each node's menu kept per edit mode and state.
+        self.assertEqual(models.built["hud.programs"], 5)
 
     def test_a_settings_rows_status_from_outside_the_store_builds_the_window_again_when_it_changes(self):
         """The update path merged with main's Settings Services and Linked hosts rows: their status comes from the

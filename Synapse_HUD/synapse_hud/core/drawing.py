@@ -128,7 +128,8 @@ def base(store, root_id, view=None, theme=None):
            "theme": {"id": theme["id"], "label": theme["label"], "light": bool(theme["fields"].get("light")),
                      "skin": skin["id"] if skin else None, "flags": theme_flags(store, theme)},
            "late": [], "pages": {}, "drawables": {},  # late: the pages' icons, added after the rest in this order.
-           "tree": tree}  # Its cascades, read again by the menus (the store has not changed while the base is kept).
+           "tree": tree,  # Its cascades, read again by the menus (the store has not changed while the base is kept).
+           "menus": {}}  # (node id, edit mode, the node's state) -> its menu: all of the view a menu reads (menu()).
     views = [n for n in drawn.values() if n["kind"] == "settings_view"]
     if views:  # The settings window: every group and row from the registry (REQ-0031), its icons with the rest.
         page = registry.page((view.get("notice") or {}).get("text"))
@@ -167,11 +168,19 @@ def base(store, root_id, view=None, theme=None):
 def with_menus(store, kept, view=None):
     """The model: a base() with the menus of the nodes it draws in view (edit mode and the buttons' states decide which
     entries a menu offers), the menu style and the icons those menus bring, and view. Each icon is read once per base
-    (kept["drawables"]), and the cascades the base read are read from its tree (kept["tree"]), so building the menus
-    again reads only what was not read before."""
+    (kept["drawables"]), the cascades the base read are read from its tree (kept["tree"]), and a node's menu is built
+    once per edit mode and state of that node (kept["menus"]), so building the menus again reads only what was not
+    read before."""
     full_view = {**json.loads(json.dumps(VIEW)), **(view or {})}
-    tree = kept["tree"]
-    menus = {nid: m for nid, m in ((nid, menu(store, tree, nid, full_view)) for nid in kept["drawn"]) if m}
+    tree, kept_menus = kept["tree"], kept["menus"]
+    edit, states = bool(full_view.get("edit")), full_view.get("states") or {}
+    menus = {}
+    for nid in kept["drawn"]:
+        key = (nid, edit, json.dumps(states.get(nid), sort_keys=True))
+        if key not in kept_menus:
+            kept_menus[key] = menu(store, tree, nid, full_view)
+        if kept_menus[key]:
+            menus[nid] = kept_menus[key]
     out_styles = {name: kept["styles"][name]
                   for name in sorted(kept["names"] | ({"menu"} if menus else set())) if name in kept["styles"]}
     icons = set(kept["icons"])
