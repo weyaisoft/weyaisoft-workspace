@@ -6,13 +6,14 @@ HUD has no modes yet, so allowed() is always false and screens are sent nothing:
 A Feed holds its camera's newest frame and that frame's number. A reader (readers.py, ps3eye.py) runs on its own thread
 and hands each frame to its sink: JPEG bytes, or a callable that makes them. The JPEG is made once per frame, and only
 when a viewer asks for it, so frames nobody is sent cost no encoding. Feeds.view(camera_id, window) is one viewer: the
-first starts the camera's reader (a window's always, a screen's when the mode allows the camera); LINGER_S after the
+first starts the camera's reader (a window's always, a screen's when the mode allows the camera); linger_s after the
 last leaves with none back, tick() stops it (so a window drawn again, whose picture reconnects, does not turn the camera
 off and on). frames() yields JPEG frames no faster than the viewer's fps, skipping to the newest, until the viewer is no
 longer wanted (its still() is false), the mode stops allowing the camera (a screen's viewer only), or the feeds close. A
-reader that fails is started again RETRY_S later while it has viewers (a new viewer does not cut that short); its
+reader that fails is started again retry_s later while it has viewers (a new viewer does not cut that short); its
 reason is the feed's error until a frame arrives. A reader stopped or failed that is still cleaning up (a webcam letting
-go) is waited for before another starts on its camera, and close() waits for each up to its own cleanup time.
+go) is waited for before another starts on its camera, and close() waits for each up to its own cleanup time. retry_s
+and linger_s are the camera list's camera_timing, read at each use (timing()).
 
 Whether the mode allows the camera is read outside Feeds.lock (it may take the hub's lock) by tick() and by each new
 viewer; each reading is numbered before it is taken, and one that allows the camera counts only when it is newer than
@@ -20,7 +21,7 @@ the last kept, so a viewer that read the mode before a tick stopped the cameras 
 One that does not allow it always counts: the gate fails closed (a stale one is put right next tick).
 
 The gate is per viewer kind. While the mode does not allow the camera, a reader runs only for a camera with a window
-viewer (or one that left under LINGER_S ago, so a window drawn again keeps its camera), and a screen's viewer of that
+viewer (or one that left under linger_s ago, so a window drawn again keeps its camera), and a screen's viewer of that
 camera is sent nothing: its frames() ends, and stream.py refuses it before it starts.
 
 Lock order: Feeds.lock, then a Feed's cond. Nothing here calls back into the hub, so callers may hold the hub's lock.
@@ -33,8 +34,6 @@ import time
 
 from .readers import ReaderError
 
-RETRY_S = 5
-LINGER_S = 2  # A reader with no viewer this long is stopped at the next tick.
 JOIN_S = 5.0  # How long close() waits for a reader that names no cleanup_s of its own to finish cleaning up.
 WAIT_S = 1.0  # How long a viewer waits for a frame before checking it is still wanted.
 EARLY_S = 0.005  # A viewer at the source's own rate takes a frame that comes this much early.
@@ -93,8 +92,10 @@ class Feeds:
     its thread has ended), or raises with the reason the camera cannot be read. allowed() -> whether the active mode
     allows the camera; it may take the hub's lock, so it is never called with Feeds.lock held."""
 
-    def __init__(self, open_reader, allowed, clock=time.monotonic, emit=print):
+    def __init__(self, open_reader, allowed, timing, clock=time.monotonic, emit=print):
+        """timing() -> camera_timing ({retry_s, linger_s, ...}) as the camera list has it now."""
         self.open_reader, self.allowed, self.clock, self.emit = open_reader, allowed, clock, emit
+        self.timing = timing
         self.lock = threading.Lock()
         self.feeds = {}
         self.allowed_now = False
@@ -181,8 +182,8 @@ class Feeds:
     # Readers ----------------------------------------------------------------------------------------------------------
     def tick(self):
         """Called about once a second: read whether the mode allows the camera; when it does not, stop every reader
-        whose camera no window views (nor left under LINGER_S ago); stop each with no viewer for LINGER_S; start a
-        reader whose camera has viewers allowed to run it and none (once a failed one's RETRY_S has passed and a
+        whose camera no window views (nor left under linger_s ago); stop each with no viewer for linger_s; start a
+        reader whose camera has viewers allowed to run it and none (once a failed one's retry_s has passed and a
         stopped one has ended). Returns whether the mode allows the camera."""
         self._read_gate()
         with self.lock:
@@ -190,7 +191,7 @@ class Feeds:
             for feed in self.feeds.values():
                 if not (allowed or self._window_held(feed)) or (
                         not feed.viewers and feed.idle_since is not None
-                        and self.clock() - feed.idle_since >= LINGER_S):
+                        and self.clock() - feed.idle_since >= self.timing()["linger_s"]):
                     self._stop(feed)
                 elif (feed.windows or (allowed and feed.viewers)) and self._due(feed):
                     self._start(feed)
@@ -215,11 +216,12 @@ class Feeds:
             self.emit({"camera": "readers still cleaning up at close", "count": len(left)})
 
     def _window_held(self, feed):
-        """Whether a window views feed's camera, or the last left under LINGER_S ago (its picture reconnecting)."""
-        return bool(feed.windows) or (feed.window_left is not None and self.clock() - feed.window_left < LINGER_S)
+        """Whether a window views feed's camera, or the last left under linger_s ago (its picture reconnecting)."""
+        return bool(feed.windows) or (feed.window_left is not None
+                                      and self.clock() - feed.window_left < self.timing()["linger_s"])
 
     def _due(self, feed):
-        """Whether a reader may start on feed now: none runs, the last one has ended, and RETRY_S has passed since one
+        """Whether a reader may start on feed now: none runs, the last one has ended, and retry_s has passed since one
         failed."""
         if feed.reader is not None:
             return False
@@ -227,14 +229,14 @@ class Feeds:
             if not feed.ending.join(0):
                 return False
             feed.ending = None
-        return feed.failed_at is None or self.clock() - feed.failed_at >= RETRY_S
+        return feed.failed_at is None or self.clock() - feed.failed_at >= self.timing()["retry_s"]
 
     def _start(self, feed):
         sink = _Sink(self, feed)
         try:
             reader = sink.reader = self.open_reader(feed.camera_id, sink)
             reader.start()
-        except Exception as e:  # noqa: BLE001 - said on the camera's window; tried again RETRY_S later.
+        except Exception as e:  # noqa: BLE001 - said on the camera's window; tried again retry_s later.
             sink.live = False
             reason = f"{e}" if isinstance(e, ReaderError) else f"{type(e).__name__}: {e}"
             feed.error, feed.failed_at = reason[:300], self.clock()

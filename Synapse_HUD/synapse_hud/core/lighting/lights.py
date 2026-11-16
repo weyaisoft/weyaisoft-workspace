@@ -10,23 +10,26 @@ settings. Only the Lights panel (the owner's clicks) and lights_set change the f
 lighting_follow off (the default): no route is open; turning it off closes both, so iCUE has its devices back and
 Synapse's OpenRGB ends. The iCUE route runs through the lighting keeper (keeper.py), which outlives the HUD: at the HUD's
 stop that route is only left, so the Corsair devices keep their last colours through a restart. On: each route opens on
-its own thread (iCUE may take seconds to answer, OpenRGB longer), and every FIND_S seconds the open routes list their
+its own thread (iCUE may take seconds to answer, OpenRGB longer), and every find_s seconds the open routes list their
 devices into lighting_devices, kept as cameras are (a device already listed keeps its name and whether the owner has it
 on; one not found stays, marked gone; a new one is added on). A route that failed is opened again at the next finding.
-A route that opened under SETTLE_S ago and listed nothing or more than before is listed again SOON_S later, since
-OpenRGB answers before its detection has found every device.
+A route that opened under settle_s ago and listed nothing or more than before is listed again soon_s later, since
+OpenRGB answers before its detection has found every device. Those times, idle_s and fps are the light list's
+lighting_timing; the routes' zone map, OpenRGB's port, its ARGB headers' LED count and the devices that show one colour
+are its lighting_zones, lighting_openrgb_port, lighting_argb_leds and lighting_fixed_colours (a change to any of them
+opens the routes again).
 
 Each device that is on and here is painted with plan.frame's colours only when they change (sending the same colour
-again makes a second writer take turns with it, which flickers); IDLE_S or 1/FPS seconds later the frame is worked out
-again (FPS while the theme breathes). The colours are the theme in use's, or the theme a layout kept for the lights
-(the themes store's lights_theme, the overlay's lights_skin), its palette as the skin's part named by the light list's
-skin_part changes it. A device that refuses is left until the next finding, its status saying why; the others still
-paint. Switching a device off lets it go (iCUE takes it back).
+again makes a second writer take turns with it, which flickers); idle_s or 1/fps seconds later the frame is worked out
+again (fps while the theme breathes, as lighting_breathe sets it). The colours are the theme in use's, or the theme a
+layout kept for the lights (the themes store's lights_theme, the overlay's lights_skin), its palette as the skin's part
+named by the light list's skin_part changes it. A device that refuses is left until the next finding, its status saying
+why; the others still paint. Switching a device off lets it go (iCUE takes it back).
 
 Whenever what the lights do changes (not each animation frame), <runtime>/lighting/state.json says it (state.schema.json,
 the overlay's overlay-lighting-state.v1 with the HUD's theme): per device its colour, pattern, who controls it and its
 status; per route its state and why. A Corsair device Synapse is not painting is iCUE's while iCUE runs, else its own
-(the process list says, read at most every FIND_S; iCUE is never asked). When the worker stops, the file says every
+(the process list says, read at most every find_s; iCUE is never asked). When the worker stops, the file says every
 device is given back, but an iCUE device the keeper still lights, which it says keeps its last colour.
 
 What each status says is the light list's words (fields.words and fields.routes).
@@ -55,10 +58,6 @@ from .drivers import OpenRgb
 from .keeper import KeptIcue
 
 KIND = "light_list"
-FIND_S = 30
-SETTLE_S, SOON_S = 10, 2  # A route just opened is listed again soon while its list grows, for its first SETTLE_S.
-FPS = 20
-IDLE_S = 0.5
 DEVICES_MAX = 12  # The lighting_devices setting's maxItems.
 NAME_MOST = 24
 FIELDS = ("name", "id", "route", "zone", "on", "available")
@@ -304,7 +303,7 @@ class Lights:
         self.bundled_openrgb = bundled_openrgb
         self.routes = {}  # name -> _Route, while follow is on
         self.refused = {}  # device id -> why, until the next finding (not a soon listing)
-        self.retry_due = 0.0  # When the refused devices are tried again: at most every FIND_S.
+        self.retry_due = 0.0  # When the refused devices are tried again: at most every find_s.
         self.painted = {}  # device id -> the zones last painted
         self.kept = {}  # device id -> the zones the keeper still shows, once the worker stopped
         self.fixed = {}  # device id -> the one colour its LEDs show, in words, as its route listed it
@@ -319,7 +318,15 @@ class Lights:
         self.state_path, self.recorded, self.record_said = state_path, None, None
         self.written, self.check_due, self.record_due = None, 0.0, 0.0
         self.icue_running, self.icue_seen = icue_running, None  # (when to look again, whether iCUE ran)
+        self.timing = self._timing()  # lighting_timing as last read (each step reads it again).
         store.listeners.append(self.wake.set)  # Any write (a setting changed, the theme switched): look again now.
+
+    def _timing(self):
+        """lighting_timing as the light list has it, else as its kind ships it (no light list: nothing is driven)."""
+        node = holder(self.store)
+        if node is not None:
+            return values(self.store, node)["lighting_timing"]
+        return self.store.kinds.by_name[KIND]["fields"]["default_settings"]["lighting_timing"]
 
     def openrgb_exe(self, v):
         """The OpenRGB.exe to run: the owner's lighting_openrgb, else the bundled copy when it is there, else "" (OpenRGB
@@ -330,11 +337,15 @@ class Lights:
         return str(b) if b is not None and Path(b).is_file() else ""
 
     def _routes(self, v, stopping):
-        routes = {"icue": KeptIcue(self.folder)}
+        zones = v["lighting_zones"]
+        routes = {"icue": KeptIcue(self.folder, zones["icue"], zones["other"])}
         exe = self.openrgb_exe(v)
         if exe:
             names = [r["name"] for r in v["lighting_openrgb_detectors"]]
-            routes["openrgb"] = OpenRgb(exe, names, self.folder / "openrgb", stopping=stopping)
+            routes["openrgb"] = OpenRgb(exe, names, self.folder / "openrgb", v["lighting_openrgb_port"],
+                                        v["lighting_argb_leds"], zones["openrgb"], zones["other"],
+                                        {f["name"]: f["colour"] for f in v["lighting_fixed_colours"]},
+                                        stopping=stopping)
         return routes
 
     # Start and stop ---------------------------------------------------------------------------------------------------
@@ -368,7 +379,7 @@ class Lights:
                     if reason != self.said:
                         self.said = reason
                         self.emit({"lighting": "step failed", "reason": reason})
-                self.wake.wait(1 / FPS if moving else IDLE_S)
+                self.wake.wait(1 / self.timing["fps"] if moving else self.timing["idle_s"])
                 self.wake.clear()
         finally:
             self._close_routes()
@@ -381,6 +392,7 @@ class Lights:
         if node is None:
             return None, None, None
         v = dict(values(self.store, node))
+        self.timing = v["lighting_timing"]
         v["motion_reduce"] = Registry(self.store).look().get("motion_reduce")
         return node, v, {**node["fields"]["words"], "routes": node["fields"]["routes"]}
 
@@ -424,7 +436,7 @@ class Lights:
                            self.make_routes(v, lambda: self.stopping or self.closing).items()}
         found, soon = [], False
         if now >= self.retry_due:  # A soon listing keeps the refusals: each try of a refused device costs (iCUE).
-            self.refused, self.retry_due = {}, now + FIND_S
+            self.refused, self.retry_due = {}, now + self.timing["find_s"]
         for route in self.routes.values():
             if route.state in ("closed", "failed"):
                 route.state = "opening"
@@ -436,7 +448,7 @@ class Lights:
                     listed = route.driver.find()
                     found += [{**d, "route": route.driver.route} for d in listed]
                     self.fixed.update({d["id"]: d.get("fixed") for d in found})
-                    if route.opened is not None and now - route.opened < SETTLE_S and \
+                    if route.opened is not None and now - route.opened < self.timing["settle_s"] and \
                             (not listed or len(listed) > route.count):
                         soon = True
                     route.count = len(listed)
@@ -469,7 +481,9 @@ class Lights:
             self._say({})
             self._record(node, v, words, {}, reduce)
             return False
-        key = (self.openrgb_exe(v), tuple(d["name"] for d in v["lighting_openrgb_detectors"]))
+        key = json.dumps([self.openrgb_exe(v), v["lighting_openrgb_detectors"], v["lighting_zones"],
+                          v["lighting_openrgb_port"], v["lighting_argb_leds"], v["lighting_fixed_colours"]],
+                         sort_keys=True)
         if key != self.route_key:  # What opens the routes changed (or follow just came on): built again below.
             if self.routes:
                 self._close_routes()
@@ -480,14 +494,15 @@ class Lights:
                 r.thread.join()
                 r.thread, r.opened, r.count, self.find_due = None, now, 0, 0.0
         if now >= self.find_due:
-            self.find_due = now + FIND_S
+            self.find_due = now + self.timing["find_s"]
             if self._find(node, v, words, now):  # min: a setting changed meanwhile keeps its finding now.
-                self.find_due = min(self.find_due, now + SOON_S)
+                self.find_due = min(self.find_due, now + self.timing["soon_s"])
             node, v, words = self._now()
             if node is None:
                 return False
         src = source(self.store, node["fields"].get("skin_part"))
-        zones, moving = plan.frame(src, v["lighting_brightness"] / 100, v["lighting_off"], reduce, now)
+        zones, moving = plan.frame(src, v["lighting_brightness"] / 100, v["lighting_off"], reduce, now,
+                                   v["lighting_breathe"])
         routes_word = words["routes"]
         status = {}
         for row in v["lighting_devices"]:
@@ -593,7 +608,7 @@ class Lights:
                 "routes": routes, "devices": devices}
 
     def _icue_here(self, route_state):
-        """Whether iCUE runs: yes while its route is open, else the process list, looked at most every FIND_S."""
+        """Whether iCUE runs: yes while its route is open, else the process list, looked at most every find_s."""
         if route_state == "open":
             return True
         now = self.clock()
@@ -602,7 +617,7 @@ class Lights:
                 here = bool(self.icue_running())
             except Exception:  # noqa: BLE001 - psutil failing: said as iCUE's.
                 here = True
-            self.icue_seen = (now + FIND_S, here)
+            self.icue_seen = (now + self.timing["find_s"], here)
         return self.icue_seen[1]
 
     def _record_stopped(self):
@@ -617,9 +632,9 @@ class Lights:
             self.emit({"lighting": "state not written", "reason": f"{type(e).__name__}: {e}"[:300]})
 
     def _record(self, node, v, words, status, reduce, src=None, force=False):
-        """Write the state file when the state changed, and every FIND_S even when it has not, so checked says the
+        """Write the state file when the state changed, and every find_s even when it has not, so checked says the
         worker is still alive. One that cannot be built, fails its schema or cannot be written is said once per reason,
-        the old file is removed so nothing reads it as current, and it is tried again FIND_S later, not at each frame;
+        the old file is removed so nothing reads it as current, and it is tried again find_s later, not at each frame;
         force, at a stop, tries now."""
         if self.state_path is None or (not force and self.recorded is None and self.clock() < self.record_due):
             return
@@ -642,14 +657,14 @@ class Lights:
             if reason != self.record_said:
                 self.record_said = reason
                 self.emit({"lighting": "state not written", "reason": reason})
-            self.recorded, self.record_due = None, self.clock() + FIND_S
+            self.recorded, self.record_due = None, self.clock() + self.timing["find_s"]
             try:
                 self.state_path.unlink(missing_ok=True)
             except OSError:
                 pass  # A folder or a locked file in its place: the reader finds it stale by checked.
             return
         self.recorded, self.written, self.record_said = doc, written, None
-        self.check_due = self.clock() + FIND_S
+        self.check_due = self.clock() + self.timing["find_s"]
 
 
 _STATE_VALIDATOR = None

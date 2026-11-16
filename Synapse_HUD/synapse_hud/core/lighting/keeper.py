@@ -9,7 +9,8 @@ It listens on a named pipe named for that folder (SynapseHUD.LightingKeeper.<12 
 Windows gives the pipe's first instance to one process only, so one keeper runs per folder. It answers only a peer
 proving it holds the key in <folder>/keeper.key (random, its access list naming this Windows user alone, never logged),
 and proves the same to it. Each request is one JSON message: {"op": "hello"} (the keeper's code version), "open",
-"find", {"op": "paint", "key", "zones": {zone: [r, g, b]}}, {"op": "let_go", "key"} or "close" (iCUE takes every device
+{"op": "find", "types": {iCUE type: zone}, "other": zone} (the light list's lighting_zones), {"op": "paint", "key",
+"zones": {zone: [r, g, b]}}, {"op": "let_go", "key"} or "close" (iCUE takes every device
 back and the keeper ends). Anything else is refused. Each reply is {"ok": true, ...} or {"ok": false, "error": why}.
 
 KeptIcue is the HUD's side, with Icue's interface: open reaches the running keeper, or starts one hidden and out of any
@@ -26,6 +27,7 @@ import hashlib
 import json
 import msvcrt
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -47,9 +49,11 @@ ERROR_ACCESS_DENIED, ERROR_FILE_EXISTS = 5, 80
 GENERIC_WRITE, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, TOKEN_QUERY, TOKEN_USER = 0x40000000, 1, 0x80, 0x0008, 1
 INVALID_HANDLE = wt.HANDLE(-1).value
 REQUEST_MOST, REPLY_MOST, DEVICE_KEY_MOST = 4096, 1 << 20, 64
+TYPES_MOST, TYPE_NAME = 32, re.compile(r"[A-Za-z_]{1,40}")  # Input checks on a find's zone map (cuesdk has 14 types).
 LAUNCH_WAIT_S, GONE_WAIT_S, POLL_S = 15, 10, 0.2
 REPLY_S = 30  # A keeper that has not answered by then (iCUE's open waits 10 s) is taken as gone.
-OPS = {"hello": set(), "open": set(), "find": set(), "paint": {"key", "zones"}, "let_go": {"key"}, "close": set()}
+OPS = {"hello": set(), "open": set(), "find": {"types", "other"}, "paint": {"key", "zones"}, "let_go": {"key"},
+       "close": set()}
 # The keeper's code as each side imported it, so a keeper left running from before an update is told apart.
 VERSION = hashlib.sha256(b"".join(Path(m).read_bytes() for m in (__file__, drivers.__file__, plan.__file__)))
 VERSION = VERSION.hexdigest()[:16]
@@ -166,6 +170,12 @@ def parse(data):
             isinstance(c, list) and len(c) == 3 and all(type(x) is int and 0 <= x <= 255 for x in c)
             for c in zones.values())):
         raise ValueError("zones are not {zone: [r, g, b]}")
+    types = req.get("types")
+    if "types" in req and not (isinstance(types, dict) and len(types) <= TYPES_MOST and all(
+            isinstance(t, str) and TYPE_NAME.fullmatch(t) and z in ZONES for t, z in types.items())):
+        raise ValueError("types are not {iCUE type: zone}")
+    if "other" in req and req["other"] not in ZONES:
+        raise ValueError("other is not a zone")
     return req
 
 
@@ -210,7 +220,7 @@ class Keeper:
         elif not self.opened:
             raise DriverError("iCUE is not open in the lighting keeper")
         elif op == "find":
-            return {"devices": self.driver.find()}
+            return {"devices": self.driver.find(req["types"], req["other"])}
         else:
             self.driver.paint(req["key"], req["zones"])
         return {}
@@ -295,11 +305,14 @@ def launch(folder, popen=subprocess.Popen):
 
 class KeptIcue:
     """The iCUE route through the keeper: drivers.Icue's open, find, paint, let_go and close, and leave. folder:
-    <runtime>/lighting; launch(folder) -> a process with poll(): a stand-in in tests."""
+    <runtime>/lighting; types, other: lighting_zones' icue map and other zone, sent with each find; launch(folder) -> a
+    process with poll(): a stand-in in tests."""
     route = Icue.route
 
-    def __init__(self, folder, launch=launch, launch_wait_s=LAUNCH_WAIT_S, gone_wait_s=GONE_WAIT_S, reply_s=REPLY_S):
+    def __init__(self, folder, types, other, launch=launch, launch_wait_s=LAUNCH_WAIT_S, gone_wait_s=GONE_WAIT_S,
+                 reply_s=REPLY_S):
         self.folder, self.launch = Path(folder), launch
+        self.types, self.other = dict(types), other
         self.launch_wait_s, self.gone_wait_s, self.reply_s = launch_wait_s, gone_wait_s, reply_s
         self.conn = None
 
@@ -355,7 +368,7 @@ class KeptIcue:
             time.sleep(POLL_S)
 
     def find(self):
-        devices = self._ask("find").get("devices")
+        devices = self._ask("find", types=self.types, other=self.other).get("devices")
         if not isinstance(devices, list):
             raise DriverError("the lighting keeper's device list is not one")
         return devices
