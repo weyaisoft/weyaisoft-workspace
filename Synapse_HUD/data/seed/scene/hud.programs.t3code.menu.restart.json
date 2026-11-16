@@ -12,7 +12,10 @@
     "entry_type": "action",
     "label": "Restart",
     "icon": "icon.sync",
-    "behaviour": "hud.programs.t3code.restart"
+    "behaviour": "hud.programs.t3code.restart",
+    "states": [
+      "open"
+    ]
   },
   "settings": {},
   "permissions": []
