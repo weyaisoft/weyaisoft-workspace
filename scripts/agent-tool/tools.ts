@@ -1,8 +1,8 @@
 // trace: REQ-0004 ARC-0003 IMP-0003 BRN-0147 BRN-0149
 // The agent tool's operations (REQ-0004, ARC-0003): each reads the running world from the store, builds one complete
-// change set made by the agent and sends it through the store's apply_change_set, or undoes the agent's last change
-// through undo_change_set. The compiler, inside the store, is the only judge: a refused change comes back as its
-// reasons in plain words and nothing is written. This module holds no Node code, so the server (server.ts) and its
+// change set made by the caller (the agent, or a person from the app: Options) and sends it through the store's
+// apply_change_set, or undoes the caller's last change through undo_change_set. The compiler, inside the store, is the
+// only judge: a refused change comes back as its reasons in plain words and nothing is written. This module holds no Node code, so the server (server.ts) and its
 // test (app/convex/agent-tool.test.ts) run the same operations against a real store.
 //
 // Change operations are here. Sight operations (IMP-0004: the tree, positions, screenshots, in sight.ts) and logic
@@ -25,12 +25,20 @@ export class StoreError extends Error {
 /** A request the tool turns down before anything reaches the store, with why in plain words. */
 export class Refused extends Error {}
 
+// Who a change is made by: the agent tool passes its agent; the app passes the person (its profile, as its own change
+// sets are made, app/src/store.ts), so a person's change is listed in History as theirs and undone by their undo.
 export interface Options {
-  agent: string; now?: () => number
+  agent?: string; person?: string; now?: () => number
   // The world's compiled image (app_image), when the caller has read it already: a tool call reads it once (capsules.ts).
   image?: unknown
 }
 const LOCALE = 'en-GB'
+export interface Maker { kind: 'person' | 'agent'; id: string }
+export function makerOf(options: Options): Maker {
+  if (options.person !== undefined) return { kind: 'person', id: options.person }
+  if (options.agent !== undefined) return { kind: 'agent', id: options.agent }
+  throw new Error('An operation needs its maker: options.person or options.agent.')
+}
 
 export type Json = Record<string, any>
 export interface World {
@@ -124,17 +132,18 @@ export const text = (s: unknown, what: string, min = 1) => {
 }
 
 export interface Change { put?: Json[]; delete?: Json[]; text?: Record<string, string>; themes?: Json[] }
-// One complete change set made by the agent at the world's revision, sent through apply_change_set. A refusal is the
-// compiler's reasons in words; nothing is written.
+// One complete change set made by the caller (the agent or a person) at the world's revision, sent through
+// apply_change_set. A refusal is the compiler's reasons in words; nothing is written.
 export async function send(store: Store, world: World, options: Options, op: string, intent: string, change: Change) {
+  const made_by = makerOf(options)
   const set = {
-    schema: 'capsuleer/change-set@1', id: `agent.${op}`, made_by: { kind: 'agent', id: options.agent }, intent,
+    schema: 'capsuleer/change-set@1', id: `${made_by.kind}.${op}`, made_by, intent,
     base_world_revision: world.revision, check_only: false, put: change.put ?? [], delete: change.delete ?? [],
     text: change.text && Object.keys(change.text).length ? { [LOCALE]: change.text } : {},
     ...(change.themes?.length ? { themes: change.themes } : {}),
   }
   try {
-    await store.mutation('apply_change_set', { name: `agent.${op}`, change_set: JSON.stringify(set) })
+    await store.mutation('apply_change_set', { name: set.id, change_set: JSON.stringify(set) })
   } catch (error) {
     if (error instanceof StoreError) throw new Refused(`The store refused this change; nothing was written.\n${reasonWords(error.data)}`)
     throw error
@@ -159,7 +168,7 @@ async function create(store: Store, options: Options, a: Json) {
   const id = a.id === undefined ? newId(world, parent, name) : text(a.id, 'id')
   if (world.capsules.has(id)) throw new Refused(`A capsule ${id} already exists.`)
   const titleKey = newKey(world, id, 'title')
-  const made = { kind: 'agent', id: options.agent }
+  const made = makerOf(options)
   const body: Json = {
     schema: 'capsuleer/capsule@1', id, type: { id: type!.id, version: type!.version }, revision: 1, owner: made,
     origin: { made_by: made, created_ms: (options.now ?? Date.now)() },
@@ -258,17 +267,36 @@ async function setSetting(store: Store, options: Options, a: Json) {
   return { ...done, capsule: c.id }
 }
 
+// The settings by which a link (a text capsule drawn as a curve on the map) names the two capsules it joins.
+const LINK_ENDS = ['structure.link_from', 'structure.link_to']
 async function remove(store: Store, options: Options, a: Json) {
   const world = await readWorld(store)
   const c = capsule(world, a.capsule)
   // The capsule and everything homed inside it, deepest first, since nothing may be left in a host that is gone.
-  const gone: Json[] = []
-  const walk = (id: string) => {
-    for (const child of world.capsules.values()) if (child.home?.capsule === id) walk(child.id)
-    gone.push(world.capsules.get(id)!)
+  const walk = (id: string, into: Json[]) => {
+    for (const child of world.capsules.values()) if (child.home?.capsule === id) walk(child.id, into)
+    into.push(world.capsules.get(id)!)
+    return into
   }
-  walk(c.id)
-  const done = await send(store, world, options, 'delete', `Delete ${titleOf(world, c)}${gone.length > 1 ? ` and the ${gone.length - 1} capsule${gone.length > 2 ? 's' : ''} inside it` : ''}`,
+  const gone = walk(c.id, [])
+  const inside = gone.length - 1
+  // Every link naming a capsule that goes (its structure.link_from or structure.link_to) goes with it, in the same
+  // change, with anything it holds, since a link to nothing is refused (ARC-0005 point 2); so does a link naming such a link.
+  const ids = new Set(gone.map(g => g.id))
+  const links: Json[] = []
+  for (let more = true; more;) {
+    more = false
+    for (const link of world.capsules.values()) {
+      if (ids.has(link.id) || !LINK_ENDS.some(end => ids.has(link.values?.[end]))) continue
+      links.push(link)
+      const held = walk(link.id, [])
+      gone.unshift(...held)
+      for (const g of held) ids.add(g.id)
+      more = true
+    }
+  }
+  const linked = links.length ? `${inside ? ',' : ''} and the ${links.length} link${links.length > 1 ? 's' : ''} to ${inside ? 'them' : 'it'}` : ''
+  const done = await send(store, world, options, 'delete', `Delete ${titleOf(world, c)}${inside ? ` and the ${inside} capsule${inside > 1 ? 's' : ''} inside it` : ''}${linked}`,
     { delete: gone.map(g => ({ id: g.id, revision: g.revision })) })
   return { ...done, deleted: gone.map(g => g.id) }
 }
@@ -303,14 +331,16 @@ async function addTheme(store: Store, options: Options, a: Json) {
 
 interface Entry { revision: number; name: string; made_by: { kind: string; id: string }; intent: string }
 async function undo(store: Store, options: Options) {
+  const maker = makerOf(options)
   const entries = await store.query('history', { limit: 1000, person: null }) as Entry[]
-  const own = entries.filter(e => e.made_by.kind === 'agent' && e.made_by.id === options.agent)
-  // Undone already: each revision one of the agent's undos names. Repeated undos walk back through its changes.
+  const own = entries.filter(e => e.made_by.kind === maker.kind && e.made_by.id === maker.id)
+  // Undone already: each revision one of the maker's undos names. Repeated undos walk back through its changes.
   const undone = new Set(own.map(e => /^undo\.(\d+)$/.exec(e.name)?.[1]).filter(Boolean).map(Number))
   const last = own.find(e => !/^undo\.\d+$/.test(e.name) && !undone.has(e.revision))
-  if (!last) throw new Refused(`${options.agent} has no change of its own left to undo in this world.`)
+  if (!last) throw new Refused(`${maker.id} has no change of its own left to undo in this world.`)
   try {
-    await store.mutation('undo_change_set', { revision: last.revision, profile: options.agent, maker: 'agent' })
+    // A person's undo is the store's own (app/src/store.ts undoChangeSet); an agent's says it is the agent's.
+    await store.mutation('undo_change_set', { revision: last.revision, profile: maker.id, ...(maker.kind === 'agent' ? { maker: 'agent' } : {}) })
   } catch (error) {
     if (error instanceof StoreError) throw new Refused(`The store refused to undo revision ${last.revision} (${last.intent}); nothing was written.\n${reasonWords(error.data)}`)
     throw error

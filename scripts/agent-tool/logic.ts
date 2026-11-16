@@ -1,6 +1,6 @@
 // trace: REQ-0004 ARC-0003 IMP-0005 BRN-0124 BRN-0147
 // The agent tool's logic operations (IMP-0005): scripts made of step capsules, the triggers that start them, and the
-// steps they run, each change one checked change set made by the agent through the store's apply_change_set, as the
+// steps they run, each change one checked change set made by the caller through the store's apply_change_set, as the
 // change operations in tools.ts are. Nothing here is behaviour of its own: every script, step, trigger, constant and
 // variable is a capsule the compiler checks and the runtime runs (BRN-0124), and a refusal is the compiler's reason.
 //
@@ -11,7 +11,7 @@
 //           or (part shown) the variable that says whether a capsule is shown;
 //   show / hide - set with part shown, true or false.
 // A step's fixed input (the capsule to open, the value to set) is a const rule capsule wired into it.
-import { capsule, newKey, readWorld, Refused, reput, send, text, titleOf, type Change, type Json, type Options, type Store, type World } from './tools.ts'
+import { capsule, makerOf, newKey, readWorld, Refused, reput, send, text, titleOf, type Change, type Json, type Options, type Store, type World } from './tools.ts'
 
 const PRESS = 'gesture.press'
 const opOf = (c: Json | undefined): Json => c?.logic?.op ?? {}
@@ -62,11 +62,11 @@ class Draft {
     for (let n = 2; this.world.capsules.has(id) || this.put.has(id); n++) id = `${base}-${n}`
     return id
   }
-  // A new capsule of a type the world holds, made by the agent, with its title.
+  // A new capsule of a type the world holds, made by the caller (the agent or a person), with its title.
   add(id: string, typeId: string, home: Json, title: string, intent: string, description: string, body: Json = {}) {
     const type = this.world.types.get(typeId)
     if (!type) throw new Refused(`This world has no ${typeId} type.`)
-    const made = { kind: 'agent', id: this.options.agent }
+    const made = makerOf(this.options)
     const titleKey = newKey(this.world, id, 'title')
     const c: Json = { schema: 'capsuleer/capsule@1', id, type: { id: type.id, version: type.version }, revision: 1, owner: made,
       origin: { made_by: made, created_ms: (this.options.now ?? Date.now)() }, text: { title_key: titleKey, intent, description }, home, ...body }
