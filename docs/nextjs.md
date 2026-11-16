@@ -39,13 +39,13 @@ export const authConfig = validateConfig({
 
 ### The client address
 
-This is the first of the two recipes in [the client address](#the-client-address): a header the deployment's edge overwrites on every request. Use the second recipe instead when nothing stands in front of the app.
+For a first run on your own machine, use the custom-server recipe from [the client address](#the-client-address): copy its `server.mjs` and run the app with `node server.mjs --dev` instead of `next dev`. The server overwrites `X-Forwarded-For` with the socket's address on every request, and this module reads it. The other recipe, a header your edge overwrites, is for deployment: on a bare localhost nothing sets that header, so the address is empty and every `/auth` request is refused with `proxy_refused`.
 
 ```ts mount=next-app file=lib/client-address.ts
-// The address your edge vouches for: nginx's `proxy_set_header X-Real-IP $remote_addr;` overwrites X-Real-IP with the
-// peer's address on every request. On a hosting platform, read the header the host documents as overwritten.
+// The custom server overwrites X-Forwarded-For with the socket's address before Next.js sees the request: the whole
+// header, which holds exactly one address, read with no split.
 export function clientAddress(request: Request): string {
-  return request.headers.get("x-real-ip") ?? "";
+  return request.headers.get("x-forwarded-for") ?? "";
 }
 ```
 
@@ -244,8 +244,18 @@ Node runs the TypeScript itself, but the app's imports have no extension, as Nex
 
 The auth endpoints rate-limit sign-in, email codes and resets by the client's address, so `clientAddress` must return an address a client cannot choose. No recipe here reads a forwarded-for header a client can set, and none takes the leftmost `X-Forwarded-For` entry: that entry is whatever the client sent, and a new forged value per request would put every request in a fresh rate-limit bucket.
 
-1. **Behind a proxy or a hosting platform:** read a header the edge overwrites on every request, as `lib/client-address.ts` above does (for nginx, `proxy_set_header X-Real-IP $remote_addr;`), or the entry a proxy you run appended to `X-Forwarded-For`, counted from the right. Never derive it from a header a client can send unchanged through your edge.
-2. **With nothing in front of the app:** run Next.js behind a custom server that overwrites `X-Forwarded-For` with the socket's address before Next.js sees the request, and read the whole header with no split. This is what the example does, in production and in development:
+1. **Behind a proxy or a hosting platform:** read a header the edge overwrites on every request (for nginx, `proxy_set_header X-Real-IP $remote_addr;`), or the entry a proxy you run appended to `X-Forwarded-For`, counted from the right. Never derive it from a header a client can send unchanged through your edge. This is the recipe for a deployment:
+
+```ts
+// lib/client-address.ts behind an edge: the address your edge vouches for. nginx's `proxy_set_header X-Real-IP
+// $remote_addr;` overwrites X-Real-IP with the peer's address on every request. On a hosting platform, read the header
+// the host documents as overwritten.
+export function clientAddress(request: Request): string {
+  return request.headers.get("x-real-ip") ?? "";
+}
+```
+
+2. **With nothing in front of the app:** run Next.js behind a custom server that overwrites `X-Forwarded-For` with the socket's address before Next.js sees the request, and read the whole header with no split, as `lib/client-address.ts` above does. This is what the example does, in production and in development, and what a first run on your own machine uses:
 
 ```js
 // server.mjs: `node server.mjs` instead of `next start`, `node server.mjs --dev` instead of `next dev`.
@@ -262,13 +272,6 @@ createServer((req, res) => {
   req.headers["x-forwarded-for"] = req.socket.remoteAddress ?? "";
   return handle(req, res);
 }).listen(3000, "127.0.0.1");
-```
-
-```ts
-// lib/client-address.ts for the custom server: the whole header, which holds exactly one address.
-export function clientAddress(request: Request): string {
-  return request.headers.get("x-forwarded-for") ?? "";
-}
 ```
 
 Copied behind a real proxy, the second recipe puts every client in one bucket, which is too strict but cannot be got round.
@@ -289,6 +292,10 @@ The proxy gives every response a fresh nonce and a Content-Security-Policy that 
 
 - **The handshake may run twice under `next dev`.** The development server can send the handshake request twice for one expired page. Both are answered with fresh cookies: the second is a match within the refresh grace, recorded as `refresh_grace_reuse` in the auth events, not a reuse, and the page lands signed in. A production build sends it once.
 - **Next.js's telemetry.** Next.js sends anonymous usage data unless it is turned off. Either set `NEXT_TELEMETRY_DISABLED=1` in the environment of every `next` command, or run `next telemetry disable` once. The example's scripts set the variable; `@evo-auth/nextjs` never sets it for your app.
+
+## Troubleshooting
+
+- **Every `/auth` request is refused with `proxy_refused`:** the client address is empty. Check which [client-address recipe](#the-client-address) is in use: the edge recipe reads a header that nothing sets when no edge stands in front of the app, as on a bare localhost.
 
 ## What stays out
 
