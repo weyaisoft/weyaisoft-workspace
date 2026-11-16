@@ -407,7 +407,8 @@ class RouteTests(unittest.TestCase):
         with self.assertRaises(drivers.DriverError) as e:
             drivers.OpenRgb(str(exe), ["Debug Controllers"], tmp / "cfg", SHIPPED["lighting_openrgb_port"],
                             SHIPPED["lighting_argb_leds"], SHIPPED["lighting_zones"]["openrgb"],
-                            SHIPPED["lighting_zones"]["other"], {}).open()
+                            SHIPPED["lighting_zones"]["other"], {},
+                            lambda: SHIPPED["lighting_timing"]).open()
         self.assertIn("not OpenRGB 1.1", str(e.exception))
         path = drivers.write_config(tmp / "cfg", ["Debug Controllers"], known)
         on = [k for k, v in json.loads(path.read_text())["Detectors"]["detectors"].items() if v]
