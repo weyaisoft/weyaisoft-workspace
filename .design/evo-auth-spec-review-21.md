@@ -322,3 +322,227 @@ Sources the author gave:
 - [Pagefind releases](https://github.com/pagefind/pagefind/releases)
 - [Better Auth repository](https://github.com/better-auth/better-auth)
 - [Better Auth core changelog](https://github.com/better-auth/better-auth/blob/c50200bfc716cf43f5c29a2dd5766f6485c46aa1/packages/core/CHANGELOG.md)
+
+## Rulings on the design attack, before any build (2026-11-16)
+
+A reviewer attacked the design on paper against main `39c9484e` and the tools' own pages: as someone who wants to hurt the project through a release, as the owner doing Part B once from the page, as a developer following the quickstart cold, and as the builder. It raised 19 findings (Q1 to Q19): three that can hurt users or can't be undone, six that break a step a person follows, five wrong facts and five gaps. The lead checked Q1, Q5, Q8, Q10, Q11, Q12 and Q13 against the code and added three questions (A, B, C). The author checked Q3, Q4, Q7 and Q9 against main `05d57fb0`, npm's `npm stage` page and Convex's local-deployment pages before ruling. **Where this section and the sections above disagree, this section wins: it is what the builder builds and what the owner's page says.**
+
+### The rulings
+
+**Q1. Hole: the guides' bare `npx evo-auth …` lines.** Six lines in the guides (`docs/convex.md:247`, `:250`, `:251`; `docs/github-oauth-app.md:27`; `docs/rotating-secrets.md:34`; `docs/command-line.md:199`) tell people to run `npx evo-auth …` or `npx evo-auth-server`. Run from a folder where the package isn't installed, npx looks up `evo-auth` as an unscoped package on npm and runs whoever owns that name, with the developer's env file and Convex access. Ruled as proposed:
+
+- Every page uses `pnpm exec evo-auth …` or `npx @evo-auth/core …`, and never a bare command name.
+- `check:docs` refuses `npx evo-auth` and `npx evo-auth-server`.
+- The fix goes in step 3b, because two of the six affected pages are rewritten by review 20.
+- The owner's list asks whether the unscoped `evo-auth` and `evo-auth-server` names are taken; holding them is his call.
+
+**Q2. Hole and privacy: the VM registry's default uplink.** Verdaccio's default config proxies scoped packages to npm, so the harness would send the project's names to npmjs.org without the owner's yes, and a miss could serve someone else's package into the proof. Ruled as proposed: the harness config puts `'@evo-auth/*': { access: $all, publish: $anonymous }` with no proxy above the default `'@*/*'` rule, and the VM record must show Verdaccio's log with no uplink request for `@evo-auth/*`.
+
+**Q3. Irreversible: five publishes in a row with no way back.** A version that goes out can never be reused, and lockstep then forces a new version for every package. Ruled as proposed, with three additions. npm's own page says staged publishing "will allow you to create a new package if it does not exist", so it works for a first release; the page doesn't say `npm stage publish` takes a tarball path.
+
+- If it refuses the tarball path, the package is staged from the tarball's unpacked `package/` folder, and the comparison is by unpacked contents. The notes say which way was used.
+- If npm refuses the same version after a reject, every package moves to the next patch version.
+- If core has been approved and another package can't be, core's lone version gets `npm deprecate` pointing at the next version, and the rest are rejected.
+
+The replaced B2 below has the commands.
+
+**Q4. Security: `devConsoleSender()` on a cloud deployment.** `cookies.devMode` is not enough: a cloud deployment made by `npx convex dev` runs the same config with devMode on, and codes and sign-in links would sit in its logs (`examples/tanstack-convex/convex/devMailbox.ts:8-13` says why the dev mailbox has the same rule). Ruled as proposed: the sender uses the mailbox's rule at send time. The auth side must be local: a loopback listen host on the server, or a loopback `CONVEX_CLOUD_URL` on Convex. Anywhere else it refuses and logs `email.send_failed`. The sender contract (`config/definition.ts:606`) names it as the one sender that may log a code.
+
+**Q5. Break: the tag.** `origin` is the private shared monorepo, not a backup remote, and a plain `git push` of a tag would upload this checkout's history under a tag name every project there shares. Ruled as proposed: the tag is `evo-auth/v<v>`, made locally and recorded in the notes. Pushing it is a new `workspace_sync.py tag` command, run only with the owner's yes.
+
+**Q6. Break: B3's check proved nothing.** `npm access get status` reports public or private, not the two-factor setting. Ruled as proposed; the replaced B3 below has it.
+
+**Q7. Break: no release commit could pass step 4.** Recording a full-suite run makes a new commit, and step 7 makes another. Ruled as proposed, with one extra rule: the release refuses if any file outside the release records differs between run T and the release commit. The replaced A2 below has it.
+
+**Q8 and A. The quickstart as written reached no signed-in page; ruled as a full path per stack.**
+
+- `init --stack` makes the signing keys.
+- It places every secret where the process that reads it will find it, by having the files it generates call `process.loadEnvFile` on the env file. So `package.json` is never edited. If a first check shows that doesn't reach the TanStack dev server, `init` adds a new script and never rewrites an existing one.
+- It writes sign-in and sign-up routes.
+- On Convex, the page uses a local deployment without an account (`npx convex dev --once` provisions one), and `init` sets the deployment's variables itself.
+- The root file's three edits are counted as three pastes.
+- Git is stated as a prerequisite.
+- Step 3 splits into 3a (package readiness, normal review) and 3b (`init --stack`, security review).
+
+The replaced A4 below has each stack's steps.
+
+**Q9. Break: the docs site's build on VitePress 1.6.4.** Ruled as proposed:
+
+- The two README links (`docs/convex.md:8`, `docs/hub.md:12`) are rewritten to the site's own pages.
+- The changelog page is written by copying `CHANGELOG.md` with its links rewritten, not by an include.
+- `docs/spikes/` is excluded from the build (`srcExclude`): they're internal measurement notes. `docs/second-factor.md:198` keeps the sentence and drops the link.
+
+**Q10. `check:api` extends the check that exists.** As proposed; the replaced A1 below has it.
+
+**Q11, Q12, Q13, Q19. Wrong facts, corrected** in the replaced text below: `docs/tested-versions.json` holds 20 recorded runs and the table is empty only because no rows were ever written; the one-shared-version rule is `release.mjs:89-98`; core's tarball already carries `dist/TRADEMARKS.md`, and `description` and `sideEffects` already exist; provenance also works with `--provenance` on GitHub Actions or GitLab CI.
+
+**Q14. Settled by order.** The host and address are chosen before publishing, so 0.1.0's READMEs and `homepage` carry real links. The site's files are uploaded right after publishing, so it never shows install lines that answer 404.
+
+**Q15. The `site/` package's dependency.** As proposed: step 1 amends REQ-0048 to approve `vitepress` and adds `site/` to `check:deps`. The docs site is built beside Next.js step 1; whichever of the two merges second regenerates `pnpm-lock.yaml` and runs the full suite.
+
+**Q16. The timing measure.** As proposed; the replaced A4 below has it.
+
+**Q17. The scope lookup.** As proposed: a 404 from `npm view` proves nothing, so the owner looks at both the organisation's and the user's page, and creating the organisation is the deciding test.
+
+**Q18. Every listed surface gets a snapshot except one:**
+
+| Surface | Snapshot taken from |
+|---|---|
+| CSS custom properties and class names | `styles.css`, by pattern |
+| Admin strings | Joined to the localization keys |
+| Email template keys | `EMAIL_MESSAGE_TYPES` |
+| Required variables | `ENV_VARIABLES` |
+| Webhook event names | Their list. The payload types are exported, so the declaration-text comparison (Q10) covers the fields |
+| The `o` claim | Joins a claims list kept apart from `CLAIM_NAMES`, which is the signer's order |
+| Storage contract operations | Covered by the declaration-text comparison of `./storage` and `./testing` |
+
+CLI flags are checked only if the CLI parses them from a table. If it doesn't, `upgrading.md` names them as unchecked.
+
+### The owner's list, in order, with what each act sends outside (replaces Part B's order)
+
+| Step | Act | What it sends outside |
+|---|---|---|
+| 1 | Look at npmjs.com/org/evo-auth, npmjs.com/~evo-auth, npmjs.com/package/evo-auth and npmjs.com/package/evo-auth-server in a browser | The names, to npm (page visits) |
+| 2 | Create the npm account with two-factor for sign-in and writes, then the organisation `evo-auth`. If the organisation can't be created, stop: the agent runs the rename slice, and he starts again at 1 | His email and the organisation name, to npm (a sign-up) |
+| 3 | Optional, his call: hold the unscoped `evo-auth` and `evo-auth-server` names | A placeholder package for each, to npm |
+| 4 | Choose the docs host and address, and set them up. The agent then writes the docs address into the release settings and reruns the dry run, so the READMEs and `homepage` carry links | The site's name and domain, to the host (a sign-up, and a purchase for a domain) |
+| 5 | Stage every package (the replaced B2 below); the agent compares each staged download with the notes; he approves core first, then the rest | The tarballs, to npm. Not public until approved |
+| 6 | The agent runs `--verify-published`, which reads https://registry.npmjs.org | Package names, to npm (a read) |
+| 7 | `npm access set mfa=publish` on one package, checked on its Settings, Publishing access page; then the rest | Settings, to npm |
+| 8 | Upload the site; the agent runs `check:links` against the live address | The site files, to the host |
+| 9 | The local tag `evo-auth/v<v>`. Optional, with his yes: `workspace_sync.py tag` | Nothing, unless he says yes to the monorepo tag (the private GitHub repository) |
+
+### The build steps (replaces "Build steps")
+
+| Step | Review | When it starts |
+|---|---|---|
+| 1. Docs site | Normal; full suite at merge (lockfile) | In a build lane beside the other lanes' work. Its screenshots go to the owner as the mockup for the look. Its only edits to `docs/` are three one-line link fixes (`convex.md:8`, `hub.md:12`, `second-factor.md:198`) |
+| 2. Release gates | Security | After Next.js step 1 merges (shared `check-packed-manifest.mjs`, `check-dependencies.mjs`, `release.mjs`) |
+| 3a. Package readiness | Normal | After step 2 |
+| 3b. `init --stack`, the sender and Q1's doc fixes | Security | After review 20 merges (shared `cli/templates.ts`, `rotating-secrets.md` and `command-line.md`) |
+| 4. Quickstart pages and timed runs | Normal | After steps 1 and 3b. The Next.js page also waits for review 19 step 1 |
+| 5. First release dry run | Normal | Last |
+
+### The corrected text
+
+**A1 (replaces the fields, TRADEMARKS, the provenance paragraph and the exports paragraph).**
+
+- **Manifests:** `description` and `sideEffects` already exist in all four. A1 adds only `keywords` and `publishConfig: { access: "public" }`.
+- **TRADEMARKS:** core's tarball already carries `dist/TRADEMARKS.md` (`copy-assets.mjs:10`). `check:packed` checks that it's there.
+- **READMEs** carry absolute links to the docs site and the changelog page, taken from the docs address the release settings hold (the owner's list, step 4). The release refuses to pack a README with a link it can't resolve.
+- **Provenance:** npm's provenance attestations need a build on a supported CI provider. GitHub Actions and GitLab CI make them, with or without trusted publishing. Attestations are only made for a public package from a public repository. This repository is private and has no CI, so the reproduced build and the noted SHA-256 values stand in for it.
+- **`check:api`** extends `tests/acceptance/exports/check-exports.mjs` (Node built-ins, the built `.d.ts` files, 13 fixtures):
+  - it adds each export's kind and its full declaration text, against a release snapshot;
+  - every changed declaration must be named in the `CHANGELOG.md` entry, either under `### Breaking changes` with `Upgrade:` steps, or under `### Changed` marked "not breaking";
+  - `upgrading.md` says what the check can't see: behaviour behind an unchanged declaration.
+- **Wire and surface snapshots, beside `check:api`:** cookies, routes, error codes, setting names and defaults (from the generated reference), localization and admin string keys, CSS custom properties and class names, email template keys, `ENV_VARIABLES` with required flags, webhook event names, and the claims list including `o`. CLI flags are included only where the CLI parses them from a table; otherwise `upgrading.md` names them as unchecked.
+- **The VM registry** (Verdaccio) is set up with `'@evo-auth/*': { access: $all, publish: $anonymous }` and no proxy, above the default `'@*/*'` rule. The VM record includes Verdaccio's log, showing no uplink request for the scope.
+
+**A2 (replaces the version rule's reference and steps 4 and 7).**
+
+- **Shared version:** the one-shared-version rule is `release.mjs:89-98` (`sharedVersion()`).
+- **Step 4:** `docs/tested-versions.json` holds 20 recorded runs, and the supported-versions table is empty only because no rows were ever added. Step 4 accepts a recorded full-suite run on commit T when the diff from T to the release commit touches only the release records: `tested-versions.json`, `supported-versions.md`, `CHANGELOG.md` and the snapshots. It refuses if any other file differs. The release script writes the table's rows from the run it accepted. `run-gate.mjs` records a run only from a clean tree.
+- **Step 7** writes `CHANGELOG.md` and the snapshots into the release commit. The notes name the build commit (what was packed) and the tagged commit separately.
+
+**A3 (replaces the changelog page and adds the exclusions).**
+
+- **The changelog page** is generated by copying `CHANGELOG.md` into the site with its links rewritten to site paths, never by an include.
+- **Exclusions:** `docs/spikes/` is excluded (`srcExclude`), and `second-factor.md:198` keeps its sentence without the link. The two README links (`convex.md:8`, `hub.md:12`) point at the site's quickstart and TanStack pages.
+- **Dependencies:** `site/` is added to `check:deps`' list, and REQ-0048 is amended to approve `vitepress`.
+
+**A4 (replaces the path and the measure).**
+
+**Prerequisites stated on every page:** Node (26.3 or newer for the server stack), pnpm, and git. `init` refuses without git, or when the env file isn't git-ignored.
+
+**`init --stack <stack>`:**
+
+- writes only files that don't exist, and refuses any that do;
+- makes the signing keys;
+- writes every secret to `.env.local`;
+- has each process load it with `process.loadEnvFile` in the files `init` generates;
+- never edits `package.json`. If a first check shows `loadEnvFile` doesn't reach the TanStack dev server, `init` adds a new script and never rewrites an existing one.
+
+**TanStack Start on the server:**
+
+1. `pnpm create @tanstack/start@<pinned> my-app` with its no-questions flags, then `cd my-app`, then `git init` if the create command didn't.
+2. `pnpm add @evo-auth/core@<v> @evo-auth/react@<v> @evo-auth/server@<v>`
+3. `pnpm exec evo-auth init --stack tanstack-server`, which writes:
+   - `evo-auth.config.ts`;
+   - `.env.local`;
+   - `evo-auth.server.mjs` (loads `.env.local`, listens on `127.0.0.1`);
+   - `src/routes/auth/$.ts`;
+   - `src/lib/evo-auth.server.ts`;
+   - `src/components/evo-auth-root.tsx` (`AuthProvider` and the stylesheet);
+   - `src/routes/sign-in.tsx` and `src/routes/sign-up.tsx`;
+   - the request-middleware file if the app has none, or else it prints that as a paste.
+4. to 6. Three pastes into `src/routes/__root.tsx`: one import, the loader, the wrap.
+7. `pnpm exec evo-auth-server start`
+8. `pnpm dev`
+9. Sign up at `/sign-up`; the code shows in step 7's terminal.
+
+**TanStack Start on Convex (local, no account):**
+
+1. Create the app, as above.
+2. `pnpm add convex@<pinned> @evo-auth/core@<v> @evo-auth/react@<v> @evo-auth/convex@<v>`
+3. `npx convex dev --once`. If asked, choose to develop locally without an account; the page shows that prompt.
+4. `pnpm exec evo-auth init --stack tanstack-convex`, which writes:
+   - `convex/convex.config.ts`, `convex/auth.config.ts`, `convex/http.ts` and `convex/auth.ts`;
+   - the same `src/` files as the server stack, with `ConvexProviderWithEvoAuth` in the root component;
+   - and sets the deployment's variables through `npx convex env set` on the local deployment.
+5. to 7. Three pastes into `__root.tsx`.
+8. `npx convex dev`
+9. `pnpm dev`
+10. Sign up; the code shows in step 8's terminal.
+
+**Next.js:** its page follows the same shape after review 19 step 1, with `init` writing `lib/auth.ts`, `proxy.ts`, `app/auth/[...path]/route.ts`, the sign-in and sign-up pages and the custom server, and the page counting its layout pastes.
+
+**The measure:**
+
+- Each run uses a pseudo-terminal and logs every prompt it met. A prompt the page names isn't a guess. A guess is any command not on the page.
+- The target is all of: median command time of 3 minutes or less, downloads included; the step counts above (9, 10); each paste a single block; no guesses.
+
+**A5 (corrects one line).** The supported-versions table is empty because no rows were ever written, not because no run was recorded; A2's step 4 now writes them.
+
+**B2 (replaces it).**
+
+- **What the owner runs**, from `temp/release/<v>/`, for each package in the order the script prints (generated from the workspace; core first):
+  ```
+  npm stage publish ./<tarball>.tgz
+  npm stage download <stage-id>
+  ```
+  The agent compares each download with the notes' SHA-256, or by unpacked contents if the package had to be staged from its folder. Then he runs `npm stage approve <stage-id>` for core first, then for the others.
+- **If a step fails:**
+  - before any approval: `npm stage reject` every staged version, fix the cause, and stage again. If npm refuses the same version, every package moves to the next patch version;
+  - after core's approval: retry the others' approval. If one can't be approved, reject the rest, publish the next patch version of every package, and `npm deprecate @evo-auth/core@<v> "incomplete release, use <next>"`.
+- **Check:** `--verify-published <v>` reads https://registry.npmjs.org explicitly, never the npm config's registry.
+
+**B3 (replaces it).**
+
+- `npm access set mfa=publish @evo-auth/<name>`, once per package, after its first publish: one package first, checked on its Settings, Publishing access page, which must read "Require two-factor authentication and disallow tokens"; then the rest.
+- The tag is local: `git tag evo-auth/v<v> <tagged commit>`. A push only through `workspace_sync.py tag`, with the owner's yes.
+
+**The state-change walk (adds):** the surfaces in Q18, each with its snapshot, and the tag and commit rule from Q7.
+
+**Overall confidence: 70%.** What holds it down:
+
+- `process.loadEnvFile` in TanStack's dev server;
+- `npm stage publish` with a tarball path;
+- VitePress 1.6.4 with a `srcDir` outside its own package;
+- Verdaccio and `pnpm pack`'s reproducibility on Node 26;
+- the create commands' no-questions flags.
+
+### Not checked by the reviewer
+
+- Whether the scope or the unscoped `evo-auth` and `evo-auth-server` names are taken: checking sends the names to npm, which is the owner's act (step 1 of his list).
+- VitePress 1.6.4 on Node 26 and pnpm 10, with a `srcDir` outside the project root; how it treats the link to `tested-versions.json`.
+- Verdaccio on Node 26, and whether it asks npm about packages it already holds.
+- `pnpm pack`'s byte-reproducibility on 10.16; whether npm serves the uploaded tarball byte for byte.
+- Whether TanStack Start loads `.env.local` in development; whether `npm_config_user_agent` is set under `pnpm exec`; whether the TanStack CLI's `.gitignore` covers `.env.local`.
+
+Sources the author gave for these rulings:
+
+- [npm-stage command reference](https://docs.npmjs.com/cli/v11/commands/npm-stage/)
+- [InfoQ: npm staged publishing available](https://www.infoq.com/news/2026/08/npm-stage-available/)
+- [Convex local deployments](https://docs.convex.dev/cli/local-deployments)
+- [Convex agent mode](https://docs.convex.dev/cli/agent-mode)
+- [Convex anonymous development](https://stack.convex.dev/anonymous-development)
