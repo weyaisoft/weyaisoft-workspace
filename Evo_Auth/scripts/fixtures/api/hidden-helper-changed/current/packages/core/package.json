@@ -4,12 +4,12 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "types": "./types/index.d.ts",
+      "import": "./types/index.js"
     },
     "./extra": {
-      "types": "./dist/extra.d.ts",
-      "import": "./dist/extra.js"
+      "types": "./types/extra.d.ts",
+      "import": "./types/extra.js"
     }
   }
 }
