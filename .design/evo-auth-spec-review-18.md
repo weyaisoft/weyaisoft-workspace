@@ -401,3 +401,17 @@ Step 3 (IMP-0121) was built on branch `t3/username-step-3` at `7d4caded`. The bu
 **What the code changes:** A4's setting check in the hub's code-user construction, with its two unit cases, and B5's unit case.
 
 Confidence: 87% (the author's).
+
+### Rulings on the built screens of step 3, after the browser run (2026-11-16)
+
+A VM agent ran the three admin spec files and the screenshot spec in Chromium, Firefox and WebKit on `7d4caded` and took 38 images. The lead put five screen points to the author. S1 to S3 change: each is this task's own wording or layout. S4 and S5 stay: both are existing behaviour every admin screen shares.
+
+- **S1. Changed: with usernames on, the two lines mention usernames.** Subtitle: "Find a user by id, login, username or email, end their sessions, or ban or delete them." Search footer: "Login, username and email match from the start · a user id matches in full". Both are new keys, named after the existing ones with `WithUsername`. The existing strings stay for usernames off, so those apps see no change. 90%.
+- **S2. Changed: the username gets its own column.** While usernames are on, a "Username" column sits between User and Providers. It shows the name, or "—" when there is none, as the Email column does. The list line's second row goes back to the login alone, as before step 3. This replaces B4. 85%.
+- **S3. Changed: the dialog's title names the username being cleared, not the person.** `clearUsernameTitle`: "Clear the username {username}?", with the name in `data-evo-username` so it never breaks (section 15 P4's rule). The body ("They can choose a new one from their account page.") and the person card under it stay, so the dialog still says whose name it is. 90%.
+- **S4. Left as built, logged once.** Every admin confirm button resizes with its busy label ("Ban" to "Banning…", "Delete user" to "Deleting…", "Clear" to "Clearing…"), so Cancel moves in each dialog. The fix belongs once in the shared confirm button, which should hold the width of the wider of its two labels. Triage, not this task. 85%.
+- **S5. Left as built.** The toast's place is the admin page's existing one, and it covers a label only for a moment. 85%.
+
+Two faults the screenshots show in the server example need no ruling and go to the review as bugs: its `/admin` page is squeezed into a narrow column, because its stylesheet lacks the admin-width rule the Convex example has; and the admin's own row in its list shows no display name.
+
+After S1 to S3 are built, `A-list`, `A-search`, `A-clear` and `A-clearing` are taken again in light and dark.
