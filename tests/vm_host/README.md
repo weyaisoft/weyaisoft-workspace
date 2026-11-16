@@ -51,7 +51,10 @@ your own VM name (say `synhud-<task>`) and folder; the host scripts read the VM 
    database and starts it. `bash edges.sh PREFIX EX EY_OFF EY_ON bottom left right top` (push `rects.py` to
    `C:/hud/rects.py` first) turns edit mode on with a hardware click on Edit (EX, EY_OFF; EY_ON while on), drags
    Programs by its title bar past each edge, turns edit mode off and prints the HUD's window rects in device pixels
-   each time (`docs/evidence/hud-drag-toggle/`).
+   each time (`docs/evidence/hud-drag-toggle/`). `bash placement.sh PREFIX EX EY_OFF EY_ON NAME:CX:CY...` drags
+   Programs by its title bar so its centre lands near each point, turns edit mode off, restarts the HUD on the same
+   database and turns edit mode on and off again, with rects and screendumps each time
+   (`docs/evidence/dock-placement/`).
 5. `cua sb rm -f synhud-<task>` and remove `~/synhud-<task>`. Leave the `synhud-win150` checkpoint.
 
 Tokens are issued inside the guest into `C:/hud/tokens/` and never leave it; `agent.py` prints a grant as `<grant>`.

@@ -196,10 +196,12 @@ class StoreAndKinds(unittest.TestCase):
 
     def _moved_control(self, old_show, pre_fix=False):
         """A store loaded from a seed whose hud.control has show old_show, with Control moved by the owner (his offsets
-        and his held_hidden, as on his PC on 16 November). pre_fix: the row as a store from before seed_body has it."""
+        and his held_hidden, as on his PC on 16 November). pre_fix: the row as a store from before seed_body has it.
+        The old seed places Control as it shipped before the grid placement (top_right -16, 16), as his store has it."""
         def old(rec):
             if rec["id"] == "hud.control":
-                return {**rec, "settings": {**rec["settings"], "show": old_show}}
+                return {**rec, "settings": {**rec["settings"], "show": old_show,
+                                            "placement": {"anchor": "top_right", "offset_x": -16, "offset_y": 16}}}
         store = Store(self.tmp / "live.db", assets=self.tmp / "live-assets")
         self.addCleanup(store.close)
         store.load_seed(self._seed_copy("old", old))
@@ -222,6 +224,7 @@ class StoreAndKinds(unittest.TestCase):
         settings = store.get("hud.control")["settings"]
         self.assertEqual(settings["show"], {"closable": False, "held_hidden": False})
         self.assertEqual(settings["placement"], {"anchor": "top_right", "offset_x": -662, "offset_y": 0})
+        self.assertEqual(settings["sizing"], {"mode": "fit", "span": 10})  # Key spacing reaches his moved Control.
         self.assertEqual(store.check(), [])
         self.assertEqual(store.load_seed(self._seed_copy("same", lambda rec: None))["merged"], [])  # Nothing new.
 

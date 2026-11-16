@@ -79,6 +79,19 @@
     }
     if (f && f.size) { dock.style.setProperty("width", f.size.width + "px"); dock.style.setProperty("height", f.size.height + "px"); }
     if (f && f.min) { dock.style.setProperty("min-width", f.min.width + "px"); dock.style.setProperty("min-height", f.min.height + "px"); }
+    var dpr = window.devicePixelRatio || 1;
+    // A dock of buttons in edit mode (Synapse_Overlay's toolbar): the host puts its title bar above its row, so the row
+    // stays where it was; the bar is a whole number of device px tall, so the row is drawn on the same pixels, and the
+    // row keeps the side the host names (frame.side) when the bar makes the dock wider.
+    var bar = 0, rowWidth = null, tb = dock.classList && dock.classList.contains("tool") ? dock.querySelector(":scope > .tbar") : null;
+    if (tb) {
+      if (f && f.side === "right") dock.classList.add("at-right");
+      var th = tb.getBoundingClientRect().height, whole = Math.ceil(th * dpr - 1e-6) / dpr;
+      if (whole !== th) tb.style.setProperty("height", whole + "px");
+      bar = tb.getBoundingClientRect().height;
+      var cs = getComputedStyle(dock), row = dock.querySelector(":scope > .row").getBoundingClientRect();
+      rowWidth = Math.ceil(row.width + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth));
+    }
     var c = hud.getBoundingClientRect(), d = dock.getBoundingClientRect();
     var l = d.left, t = d.top, r = d.right, b = d.bottom;
     if (out.overlay) {
@@ -86,11 +99,12 @@
       l = Math.min(l, o.left); t = Math.min(t, o.top); r = Math.max(r, o.right); b = Math.max(b, o.bottom);
     }
     // Shifted by whole device pixels, so an image (an app icon) is not drawn across two of them and blurred.
-    var dpr = window.devicePixelRatio || 1;
     var x = Math.floor((l - c.left) * dpr + 1e-6) / dpr, y = Math.floor((t - c.top) * dpr + 1e-6) / dpr;
     if (f) hud.style.setProperty("transform", "translate(" + (-x) + "px, " + (-y) + "px)");
-    post({type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
-          dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio});
+    var msg = {type: "drawn", root: model.root, x: x, y: y, width: Math.ceil(r - l), height: Math.ceil(b - t),
+               dock_width: Math.ceil(d.width), dock_height: Math.ceil(d.height), frame: f, ask: model.ask || null, seq: seq, ratio: window.devicePixelRatio};
+    if (tb) { msg.bar = bar; msg.row_width = rowWidth; }
+    post(msg);
   }
   function nodeOf(e) { var k = e.target.closest("[data-node]"); return k ? k.dataset.node : null; }
   // A picker entry of a node's menu that carries a list to pick from (Move to dock's docks), or null.

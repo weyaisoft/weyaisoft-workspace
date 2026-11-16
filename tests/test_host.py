@@ -157,6 +157,115 @@ console.log(JSON.stringify({x: d.x, y: d.y, width: d.width, height: d.height, tr
         self.assertNotIn("size", frame)  # Not a kept size: the dock still grows with what it holds.
 
 
+class OverlayPlacement(unittest.TestCase):
+    """Dock placement as Synapse_Overlay's code does it (parity audit, four differences)."""
+    WORK = [0, 0, 1280, 760]
+
+    def test_a_move_is_bounded_by_the_screen_under_the_cursor(self):
+        """Synapse_Overlay host.py drag: each step is kept inside the work area of the monitor nearest the cursor
+        (MonitorFromPoint, nearest), so a dock can be dragged onto another screen; the HUD bounded it by the screen its
+        placement names."""
+        self.assertEqual(place.monitor_at(1500, 500, MONITORS)["name"], "\\\\.\\DISPLAY2")
+        self.assertEqual(place.monitor_at(100, 100, MONITORS)["name"], "\\\\.\\DISPLAY1")
+        self.assertEqual(place.monitor_at(1279, 900, MONITORS)["name"], "\\\\.\\DISPLAY2")  # Off both: the nearest.
+        self.assertEqual(place.monitor_at(-50, 100, MONITORS)["name"], "\\\\.\\DISPLAY1")
+        self.assertIsNone(place.monitor_at(0, 0, []))
+
+    def test_a_dock_let_go_is_kept_from_the_edge_whose_outer_third_holds_its_centre(self):
+        """Synapse_Overlay style.frame_region: on each axis from the edge whose outer third holds the dock's centre (its
+        gap to it), else from the middle (its centre's offset); it comes back there after a restart and at another
+        resolution. The HUD changed its anchor only when the dock was let go flush against an edge."""
+        start, size = [490, 320, 300, 120], [300, 120]
+        cases = {(-390, -270): ("top_left", 100, 50), (0, 0): ("centre", 0, 0), (410, 280): ("bottom_right", -80, -40),
+                 (-390, 280): ("bottom_left", 100, -40), (0, -270): ("top", 0, 50), (410, 0): ("right", -80, 0)}
+        for (dx, dy), (anchor, ox, oy) in cases.items():
+            kept = place.dropped({"anchor": "bottom", "offset_y": -24}, start, dx, dy, self.WORK, 1.0, 3)
+            self.assertEqual((kept["anchor"], kept["offset_x"], kept["offset_y"]), (anchor, ox, oy), (dx, dy))
+            back = place.inside(place.dock_rect(kept, self.WORK, size), self.WORK)  # Placed again from its record.
+            self.assertEqual(back, [start[0] + dx, start[1] + dy, *size], (dx, dy))
+        wide = place.dock_rect(place.dropped({}, start, 410, 280, self.WORK, 1.0, 3), [0, 0, 1920, 1040], size)
+        self.assertEqual(wide[:2], [1920 - 80 - 300, 1040 - 40 - 120])  # Its gaps to the edges kept at 1920 x 1040.
+        at150 = place.dropped({}, start, 410, 280, self.WORK, 1.5, 3)
+        self.assertEqual((at150["offset_x"], at150["offset_y"]), (-53, -27))  # Page px at 150%.
+        # Let go past its screen (onto another): kept at the nearest edge of its own screen, as the overlay keeps it.
+        off = place.dropped({}, [900, 320, 300, 120], 800, 0, self.WORK, 1.0, 3)
+        self.assertEqual((off["anchor"], off["offset_x"]), ("right", 0))
+        # Off the layout grid and out of any region: its place is its own now. A dock beside another keeps its anchor.
+        self.assertEqual({k: v for k, v in place.dropped({"grid": {"at": 0, "row": 0}, "region": {}}, start, 0, 0,
+                                                         self.WORK, 1.0, 3).items() if k in ("grid", "region")},
+                         {"grid": None, "region": None})
+        beside = place.dropped({"anchor": "top_right", "beside": {"dock": "x"}}, start, -10, 5, self.WORK, 1.0, 3)
+        self.assertEqual((beside["anchor"], beside["offset_x"], beside["offset_y"]), ("top_right", -10, 5))
+        # The share is data (keep.edge_parts): a centre at 400 of 1280 is in the outer third, not the outer quarter.
+        self.assertEqual(place.dropped({}, [250, 320, 300, 120], 0, 0, self.WORK, 1.0, 3)["anchor"], "left")
+        self.assertEqual(place.dropped({}, [250, 320, 300, 120], 0, 0, self.WORK, 1.0, 4)["anchor"], "centre")
+
+    def test_edit_mode_puts_the_title_bar_above_the_row_so_the_row_does_not_move(self):
+        """Synapse_Overlay host.py fit: a dock's window grows up by its toolbar, so its row stays where it is; with no
+        room above in the work area the row moves down by it; a toolbar wider than the row grows it away from its
+        anchored side. In the HUD the bar was part of the dock's size, so a top-anchored row dropped by its height."""
+        self.assertEqual(place.with_bar([500, 300, 300, 44], [300, 74], 30, self.WORK, "top"), [500, 270, 300, 74])
+        self.assertEqual(place.with_bar([500, 692, 300, 44], [300, 74], 30, self.WORK, "bottom"), [500, 662, 300, 74])
+        self.assertEqual(place.with_bar([500, 12, 300, 44], [300, 74], 30, self.WORK, "top_right"), [500, 12, 300, 74])
+        self.assertEqual(place.with_bar([1000, 300, 150, 44], [200, 74], 30, self.WORK, "right"), [950, 270, 200, 74])
+        self.assertEqual(place.with_bar([10, 300, 150, 44], [200, 74], 30, self.WORK, "left"), [10, 270, 200, 74])
+        frame = place.frame([950, 270, 200, 74], self.WORK, 1.0, {}, [200, 74], None, "right")
+        self.assertEqual(frame["side"], "right")  # The page keeps the row on that side under the wider bar.
+
+    def test_the_page_draws_the_title_bar_on_whole_device_pixels_and_reports_its_row(self):
+        import json
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not installed")
+        page = Path(__file__).resolve().parents[1] / "synapse_hud" / "pages" / "hud.js"
+        script = """
+const sent = [], added = [];
+const box = (l, t, w, h) => ({left: l, top: t, right: l + w, bottom: t + h, width: w, height: h});
+const hud = {style: {setProperty() {}, removeProperty() {}}, addEventListener() {}, getBoundingClientRect: () => box(0, 0, 853, 493)};
+globalThis.document = {getElementById: () => hud, addEventListener() {}};
+globalThis.window = {addEventListener() {}, devicePixelRatio: 1.5, pywebview: {api: {page_message: (m) => sent.push(m)}}};
+globalThis.getComputedStyle = () => ({borderLeftWidth: "1px", borderRightWidth: "1px"});
+let tall = 29.1;
+const tbar = {style: {setProperty: (k, v) => { if (k === "height") tall = parseFloat(v); }}, getBoundingClientRect: () => box(0, 0, 200, tall)};
+const row = {getBoundingClientRect: () => box(0, 0, 100.4, 44)};
+const dock = {style: {setProperty() {}}, classList: {contains: (c) => c === "tool", add: (c) => added.push(c)},
+  querySelector: (q) => q.indexOf("tbar") >= 0 ? tbar : row, getBoundingClientRect: () => box(500, 300, 202, 44 + tall)};
+globalThis.SynapseDraw = {draw: () => ({root: dock, overlay: null})};
+eval(require("fs").readFileSync(process.argv[1], "utf8"));
+window.synapseHud.draw({view: {frame: {width: 853, height: 493, x: 500, y: 300, side: "right"}}, styles: {}, menus: {}}, 1);
+const d = sent.filter((m) => m.type === "drawn").pop();
+console.log(JSON.stringify({bar: d.bar, row_width: d.row_width, added: added}));
+"""
+        out = subprocess.run([node, "-e", script, str(page)], capture_output=True, text=True, timeout=60,
+                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        drawn = json.loads(out.stdout)
+        self.assertEqual(round(drawn["bar"] * 1.5, 9), 44)  # 29.1 page px is 43.65 device px: drawn 44 tall.
+        self.assertEqual(drawn["row_width"], 103)  # The row and the dock's two 1 px edges, whole page px.
+        self.assertEqual(drawn["added"], ["at-right"])
+
+    def test_on_the_grid_a_dock_sits_where_the_overlays_layout_puts_its_part(self):
+        """Synapse_Overlay layouts/desk.json with layout.region and hub.region_rect: a group part's region is inset
+        plus at cells and gaps from the corner; a dock sits in its region's corner (its window fits its content there)."""
+        grid = {"cell": 32, "frame": 12, "gap": 8, "corner": "top_right", "inset": 12}
+
+        def overlay(at, span, area, s):  # hub.region_rect for a top_right group part, as the overlay computes it.
+            side, step = 32 + 12, 32 + 12 + 8
+            w, dx, dy = round((side + (span - 1) * step) * s), round((12 + at * step) * s), round(12 * s)
+            return [area[0] + area[2] - w - dx, area[1] + dy, w, round(side * s)]
+        for s in (1.0, 1.5, 1.75):
+            for at, span, size in ((0, 10, [386, 44]), (10, 3, [120, 44])):
+                region = overlay(at, span, self.WORK, s)
+                dock = place.dock_rect({"grid": {"at": at, "row": 0, "span": span}}, self.WORK, size, s, grid=grid)
+                self.assertEqual((dock[0] + dock[2], dock[1]), (region[0] + region[2], region[1]), (s, at))
+        low = place.on_grid({"grid": {"at": 2, "row": 1}, "offset_x": 5}, {**grid, "corner": "bottom_left"})
+        self.assertEqual((low["anchor"], low["offset_x"], low["offset_y"]), ("bottom_left", 12 + 104 + 5, -(12 + 52)))
+        self.assertNotIn("grid", low)
+        self.assertEqual(place.on_grid({"anchor": "top"}, grid), {"anchor": "top"})  # Not on the grid: as it is.
+
+
 class Patch(unittest.TestCase):
     def test_no_activation_patch_matches_the_installed_pywebview(self):
         import importlib.metadata
@@ -611,12 +720,13 @@ console.log(draws);
 
             written = []
             with mock.patch.object(host_module.win32, "primary_button_down", side_effect=button_down), \
-                    mock.patch.object(host_module.win32, "cursor", side_effect=lambda: tuple(cursor), create=True), \
+                    mock.patch.object(host_module.win32, "cursor", side_effect=lambda: tuple(cursor)), \
                     mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
                     mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
                     mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
                 host.drag(window, "move")
-            moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 30, 0, 1.0)
+            moved = place.dropped({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, [500, 300, 300, 120], 30, 0,
+                                  MONITORS[1]["work"], 1.0, 3)  # His 30 px only, kept as the overlay keeps a place.
             self.assertEqual(written[0][:2], ("hud.programs", "placement"))
             self.assertEqual(written[0][2]["offset_x"], moved["offset_x"], f"absolute={absolute}")
 
@@ -642,16 +752,19 @@ console.log(draws);
         with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
                                (steps.pop(0)() or True)), \
                 mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(600, 320)), \
                 mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
                 mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
             host.drag(window, "move")
-        moved = place.moved_offsets({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, 20, 0, 1.0)
+        moved = place.dropped({"anchor": "bottom", "offset_x": 0, "offset_y": -24}, [500, 300, 300, 120], 20, 0,
+                              MONITORS[1]["work"], 1.0, 3)
         self.assertEqual(written[0][2]["offset_x"], moved["offset_x"])
 
     def test_a_dock_let_go_flush_to_an_edge_stays_there_after_edit_mode(self):
         """the owner's PC: the Programs dock (bottom anchor) dragged flush to the top in edit mode sat 48 px lower once
         edit mode was off: the title bar had made it taller, and without it the dock kept its bottom edge. Let go flush
-        against any edge, it stays flush there with the title bar and without it."""
+        against any edge, it is kept from that edge (its outer third holds the dock's centre), so it stays flush there
+        whatever its size."""
         from types import SimpleNamespace
         from unittest import mock
 
@@ -675,6 +788,7 @@ console.log(draws);
             with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
                                    (steps.pop(0)() or len(steps) > 0)), \
                     mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                    mock.patch.object(host_module.win32, "cursor", return_value=(600, 600)), \
                     mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
                     mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
                 host.drag(window, "move")
@@ -683,6 +797,138 @@ console.log(draws);
                 rect = place.inside(place.dock_rect(moved, work, size), work)
                 at = 0 if move[edge] < 0 else work[2 + edge] - size[edge]
                 self.assertEqual(rect[edge], at, f"moved {move}, size {size}: {moved}")
+
+    def test_control_and_notifications_sit_on_the_layout_grid_from_settings(self):
+        """Synapse_Overlay layouts/desk.json: cell cog-size (32) plus frame 12, gap 8, the cog group at cog-corner
+        (top_right) inset cog-offset (12); the control dock at cell 0. Here the grid is the dock kind's grid setting and
+        Control's cell its placement.grid; the HUD had fixed seed numbers (-16, 16). The bell sits right beside Control,
+        the grid's gap apart, at any Control width (the HUD's Control fits only its shown buttons, so a grid cell of its
+        own left the bell 134 px away)."""
+        control, bell = (self.hud.tree.settings(d)["values"] for d in ("hud.control", "hud.notifications"))
+        self.assertEqual(control["grid"], {"cell": 32, "frame": 12, "gap": 8, "corner": "top_right", "inset": 12})
+        self.assertEqual(control["placement"]["grid"], {"at": 0, "row": 0})
+        self.assertEqual(control["sizing"]["span"], 10)  # Its size (key-spacing), not its place.
+        self.assertIsNone(bell["placement"]["grid"])
+        self.assertEqual(bell["placement"]["beside"], {"dock": "hud.control", "gap": bell["grid"]["gap"]})
+        self.assertEqual(control["keep"], {"edge_parts": 3})
+        work = MONITORS[1]["work"]
+        for s in (1.0, 1.5):  # A scaling change: the same page px insets, at the new scale.
+            for width in (386, 252):
+                c = place.dock_rect(control["placement"], work, [width, 44], s, grid=control["grid"])
+                b = place.dock_rect(bell["placement"], work, [120, 44], s, c, bell["grid"])
+                self.assertEqual((c[0] + c[2], c[1]), (work[2] - round(12 * s), round(12 * s)))
+                self.assertEqual((b[0] + b[2], b[1]), (c[0] - round(8 * s), c[1]))
+        # A changed grid setting moves them: data, not code.
+        moved = place.dock_rect(control["placement"], work, [386, 44], 1.0, grid={**control["grid"], "inset": 20})
+        self.assertEqual(moved[0] + moved[2], work[2] - 20)
+
+    def test_in_edit_mode_a_dock_of_buttons_keeps_its_row_where_it_was(self):
+        """Synapse_Overlay host.py fit: the window grows up by the toolbar, so the row stays; with no room above it in
+        the work area (Control 12 px from the top) the row moves down by it. The dock's own place (seen) is its row,
+        which docks beside it and a drop use."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        host = self._host([100.0], [0, 0, 1, 1])
+        self.hud.view.set_edit("on")
+        cases = (("hud.programs", {"dock_width": 300, "dock_height": 74, "bar": 30, "row_width": 200},
+                  [540, 692, 200, 44], [540, 662, 300, 74], "left"),
+                 ("hud.control", {"dock_width": 386, "dock_height": 74, "bar": 30, "row_width": 386},
+                  [882, 12, 386, 44], [882, 12, 386, 74], "right"))
+        for node_id, drawn, row, box, side in cases:
+            window = SimpleNamespace(hwnd=1, dragging=False, node_id=node_id, ratio_off=None, frame=None, dock=None,
+                                     seen=None, want=True, visible=True, shown_before=True,
+                                     follow_scale=lambda s: None)
+            rings = []
+            with mock.patch.object(host_module.win32, "monitors", return_value=MONITORS),                     mock.patch.object(host, "present"), mock.patch.object(host, "model_for"),                     mock.patch.object(host, "fit_beside", side_effect=lambda d, ring: rings.append(ring)):
+                host.fit(window, {"x": 0, "y": 0, "width": 1, "height": 1, "frame": None, **drawn})
+            self.assertEqual((window.seen, window.dock, window.frame["side"]), (row, box, side), node_id)
+            self.assertEqual(rings, [(node_id,)])  # Docks beside it placed again, the ring stopping at this one.
+
+    def test_a_dock_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
+        """Control 12 px from the top has no room for its title bar above it, so in edit mode its row is drawn under the
+        bar, 30 px lower than its own place. Dragged 200 px down and let go, its row is kept where it was let go (as
+        Synapse_Overlay's kept() keeps the row as drawn), not 30 px higher, so it does not jump up on let go."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work = MONITORS[1]["work"]
+        now = [100.0]
+        host = self._host(now, [882, 12, 386, 74])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.control", hwnd=1, dock=[882, 12, 386, 74],
+                                 seen=[882, 12, 386, 44], frame={"side": "right"}, closed=False, dragging=False,
+                                 drawn=None)
+        host.clicks.record(False, 1000, 20, ["down"])
+        steps = [lambda: host.clicks.record(False, 1000, 220), lambda: host.clicks.record(False, 1000, 220, ["up"])]
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(1000, 20)), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = {**self.hud.tree.settings("hud.control")["values"]["placement"], **written[0][2]}
+        self.assertEqual(place.inside(place.dock_rect(moved, work, [386, 44]), work), [882, 12 + 30 + 200, 386, 44])
+
+    def test_a_dock_beside_another_dragged_from_under_its_title_bar_is_kept_where_its_row_was_let_go(self):
+        """Notifications sits beside Control at the top, so in edit mode its row too is drawn under its title bar, 30 px
+        below its own place. Its offsets carry the move from the row as drawn, so let go 200 px lower it stays there."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        work, control = MONITORS[1]["work"], [882, 12, 386, 44]
+        now = [100.0]
+        host = self._host(now, [754, 12, 120, 74])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.notifications", hwnd=1, dock=[754, 12, 120, 74],
+                                 seen=[754, 12, 120, 44], frame={"side": "right"}, closed=False, dragging=False,
+                                 drawn=None)
+        host.clicks.record(False, 800, 20, ["down"])
+        steps = [lambda: host.clicks.record(False, 800, 220), lambda: host.clicks.record(False, 800, 220, ["up"])]
+        written = []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)), \
+                mock.patch.object(host_module.win32, "monitors", return_value=MONITORS), \
+                mock.patch.object(host_module.win32, "cursor", return_value=(800, 20)), \
+                mock.patch.object(host_module.win32, "place"), mock.patch.object(host_module, "DRAG_STEP_S", 0), \
+                mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        moved = {**self.hud.tree.settings("hud.notifications")["values"]["placement"], **written[0][2]}
+        self.assertEqual(place.dock_rect(moved, work, [120, 44], 1.0, control), [754, 12 + 30 + 200, 120, 44])
+
+    def test_a_drag_follows_the_cursor_onto_another_screen_and_is_kept_on_its_own(self):
+        """Synapse_Overlay host.py drag: the move is bounded by the screen under the cursor, so the dock follows it
+        onto the second monitor; let go there, its place is kept at the nearest edge of its own screen (style.frame_region
+        puts it on its own screen's work area), as the overlay keeps it."""
+        from types import SimpleNamespace
+        from unittest import mock
+
+        from synapse_hud.host import host as host_module
+        from synapse_hud.host import win32
+        now = [100.0]
+        host = self._host(now, [1000, 300, 200, 44])
+        self.hud.view.set_edit("on")
+        host.clicks = win32.Clicks(clock=lambda: now[0])
+        window = SimpleNamespace(ask=False, node_id="hud.programs", hwnd=1, dock=[1000, 300, 200, 44],
+                                 seen=[1000, 300, 200, 44], closed=False, dragging=False, drawn=None)
+        host.clicks.record(False, 1100, 320, ["down"])
+        steps = [lambda: host.clicks.record(False, 1500, 320), lambda: host.clicks.record(False, 1500, 320, ["up"])]
+        placed, written = [], []
+        with mock.patch.object(host_module.win32, "primary_button_down", side_effect=lambda: bool(steps) and
+                               (steps.pop(0)() or len(steps) > 0)),                 mock.patch.object(host_module.win32, "monitors", return_value=MONITORS),                 mock.patch.object(host_module.win32, "cursor", return_value=(1100, 320)),                 mock.patch.object(host_module.win32, "place", side_effect=lambda h, r: placed.append(r)),                 mock.patch.object(host_module, "DRAG_STEP_S", 0),                 mock.patch.object(host, "set_setting", side_effect=lambda *a: written.append(a)):
+            host.drag(window, "move")
+        self.assertEqual(placed[-1], [1400, 300, 200, 44])  # On DISPLAY2: the HUD stopped it at 1080, its own edge.
+        kept = written[0][2]
+        self.assertEqual((kept["anchor"], kept["offset_x"]), ("right", 0))  # Its own screen's right edge.
 
     def test_a_raw_mouse_report_with_no_device_is_injected(self):
         """SendInput and mouse_event reach Raw Input with no device handle; a mouse's own report names its device.
@@ -1056,7 +1302,7 @@ const openMenu = () => handlers.contextmenu({preventDefault() {},
         host.set_setting("hud.programs", "frame.locked", False)
         self._choose(host, now, window, "hud.programs", "menu.dock.reset")
         self.assertEqual(self.store.get("hud.programs")["settings"], shipped, logged)
-        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit"})
+        self.assertEqual(host.settings("hud.programs")["sizing"], {"resizable": False, "mode": "fit", "span": None})
         self.assertEqual(place.size(host.settings("hud.programs"), [300, 60], 1.5), [450, 90])  # Drawn size again.
 
     def test_a_button_whose_feature_is_not_built_says_so_never_done(self):

@@ -163,7 +163,8 @@ class Window:
         self.seq = 0  # Counts the models handed to the page; its drawn message names the one it drew.
         self.model = None  # The model last handed to the page.
         self.drawn = None  # The page's last drawn message.
-        self.dock = None  # The dock's rect at the last fit (device px).
+        self.dock = None  # The dock's rect at the last fit (device px), with its edit-mode title bar if it shows.
+        self.seen = None  # The dock's own place at the last fit: its rect without that title bar (place.with_bar).
         self.frame = None  # Where the page was told the dock sits on its monitor's work area (page px).
         self.ratio_off = None  # The page's device pixel ratio last logged as not the window's scale.
         self.form = self.controller = None  # pywebview's form and its WebView2 controller (pin_scale).
@@ -825,10 +826,23 @@ class Host:
         work = place.work(placement, monitors)
         bar = place.bar_shows(settings, self.view.edit)
         size = place.size(settings, [drawn["dock_width"], drawn["dock_height"]], scale, bar)
-        dock = place.inside(place.dock_rect(placement, place.area(placement, monitors), size, scale,
-                                            beside=self._beside(placement)), work)
-        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, place.limits(settings, bar)[:2])
-        moved, window.dock = dock != window.dock, dock
+        where, beside, grid = place.area(placement, monitors), self._beside(placement), settings.get("grid")
+        tall = drawn.get("bar")
+        if bar and not place.resizable(settings) and isinstance(tall, (int, float)) and 0 < tall < drawn["dock_height"]:
+            # A dock of buttons in edit mode: its row is placed as without the bar, and the bar goes above it.
+            high = min(size[1] - 1, round(tall * scale))
+            row = [min(size[0], max(1, round(drawn.get("row_width", drawn["dock_width"]) * scale))), size[1] - high]
+            own = place.inside(place.dock_rect(placement, where, row, scale, beside, grid), work)
+            anchor = (placement if placement.get("beside") and beside else place.on_grid(placement, grid)).get(
+                "anchor", "top_right")
+            dock = place.with_bar(own, size, high, work, anchor)
+            side = "right" if anchor in ("top_right", "right", "bottom_right") else "left"
+        else:
+            own = dock = place.inside(place.dock_rect(placement, where, size, scale, beside, grid), work)
+            side = None
+        frame = place.frame(dock, work, scale, (settings.get("sizing") or {}), size, place.limits(settings, bar)[:2],
+                            side)
+        moved, window.dock, window.seen = own != window.seen, dock, own
         if moved:
             self.fit_beside(window.node_id, (*seen, window.node_id))
         if frame != window.frame:
@@ -859,7 +873,7 @@ class Host:
         """The rect of the dock placement.beside names, where it was last placed (so hiding it moves nothing); None
         until it has been placed (its own anchor applies)."""
         other = self.windows.get((placement.get("beside") or {}).get("dock"))
-        return other.dock if other is not None and other.dock else None
+        return other.seen if other is not None and other.seen else None
 
     def fit_beside(self, dock_id, seen=()):
         """Place again every shown dock that sits beside dock_id (it moved, grew, shrank or was shown)."""
@@ -1059,9 +1073,14 @@ class Host:
             return  # A dock of buttons is as big as its buttons, as in Synapse_Overlay.
         sx, sy = self.clicks.moved()  # Only the owner's own movement (Raw Input) moves it, never a made-up cursor move.
         r0, d0 = win32.rect(window.hwnd), list(window.dock)
+        own = row = list(getattr(window, "seen", None) or d0)  # Its own place: kept without its edit-mode title bar.
+        if own != d0:  # Its row as drawn (Synapse_Overlay kept()): under the bar, on the side it keeps; with no room for
+            right = (getattr(window, "frame", None) or {}).get("side") == "right"  # the bar above, the row sat lower.
+            row = [d0[0] + d0[2] - own[2] if right else d0[0], d0[1] + d0[3] - own[3], own[2], own[3]]
         scale = win32.scale(window.hwnd)
         monitors = win32.monitors()
-        bounds = place.work(settings.get("placement") or {}, monitors)
+        work = place.work(settings.get("placement") or {}, monitors)
+        px, py = win32.cursor()  # Moved on by his own movement only; the screen under it bounds the move.
         dx = dy = 0
         nw, nh = d0[2], d0[3]
         lo_w, lo_h, hi_w, hi_h = (round(v * scale) for v in place.limits(settings, place.bar_shows(settings, True)))
@@ -1072,8 +1091,9 @@ class Host:
             nonlocal dx, dy, nw, nh
             cx, cy = self.clicks.moved()
             cx, cy = round(cx - sx), round(cy - sy)
-            if what == "move":
-                nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], bounds)
+            if what == "move":  # Never past the edge of the screen it is dragged on (Synapse_Overlay host.py drag).
+                under = place.monitor_at(px + cx, py + cy, monitors)
+                nx, ny, _, _ = place.inside([r0[0] + cx, r0[1] + cy, r0[2], r0[3]], under["work"] if under else work)
                 dx, dy = nx - r0[0], ny - r0[1]
                 win32.place(window.hwnd, [nx, ny, r0[2], r0[3]])
             else:
@@ -1091,10 +1111,14 @@ class Host:
             window.dragging = False
         node = self.store.get(window.node_id)
         if what == "move" and (dx, dy) != (0, 0):
-            own, placement = (node["settings"].get("placement") or {}), settings.get("placement") or {}
-            moved = place.dropped(placement, d0, dx, dy, place.area(placement, monitors), bounds, scale)
-            self.set_setting(window.node_id, "placement", {**own, **{k: moved[k] for k in
-                                                                    ("anchor", "offset_x", "offset_y") if k in moved}})
+            placement = settings.get("placement") or {}
+            # Moved from its own place by the drag plus the row's drawn shift, so a beside dock's offsets carry it too.
+            moved = place.dropped(placement, own, dx + row[0] - own[0], dy + row[1] - own[1], work, scale,
+                                  settings["keep"]["edge_parts"])
+            mine = node["settings"].get("placement") or {}
+            self.set_setting(window.node_id, "placement", {**mine, **{k: moved[k] for k in ("anchor", "offset_x",
+                                                                                          "offset_y", "grid", "region")
+                                                                     if k in moved}})
             self.log(f"{window.node_id}: moved by {dx},{dy}; anchor {moved.get('anchor')}, "
                      f"offsets now {moved['offset_x']},{moved['offset_y']}")
         elif what == "resize" and (nw, nh) != (d0[2], d0[3]):

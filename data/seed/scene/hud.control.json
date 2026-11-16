@@ -12,12 +12,17 @@
   },
   "settings": {
     "placement": {
-      "anchor": "top_right",
-      "offset_x": -16,
-      "offset_y": 16
+      "grid": {
+        "at": 0,
+        "row": 0
+      }
     },
     "show": {
       "closable": false
+    },
+    "sizing": {
+      "mode": "fit",
+      "span": 10
     }
   },
   "permissions": []

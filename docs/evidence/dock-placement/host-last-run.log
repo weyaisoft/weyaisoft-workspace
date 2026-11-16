@@ -1,0 +1,25 @@
+14:40:20 hud.ask: window 0x1902dc blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+14:40:20 hud.notifications: window 0x1a02ee blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+14:40:20 hud.control: window 0x1a030c blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+14:40:20 hud.programs: window 0x1b01d2 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+14:40:20 hud.test: window 0x170298 blended True capture-excluded True affinity 0x11 ex 0x8010080 topmost True
+14:40:20 hud.test.ct: window 0x200294 blended True capture-excluded True affinity 0x11 ex 0x80900a0 topmost True
+14:40:20 at start: hud.programs.icons: done {'icons': 0}
+14:40:20 at start: hud.programs.fill: done {'added': ['Notepad', 'Snipping Tool', 'Paint']}
+14:40:21 hud.test: shown at [90, 270, 447, 72]; foreground 0x2024a
+14:40:21 hud.test.ct: shown at [90, 570, 447, 87]; foreground 0x2024a
+14:40:21 hud.notifications: shown at [302, 18, 180, 66]; foreground 0x2024a
+14:40:21 hud.control: shown at [683, 18, 579, 66]; foreground 0x2024a
+14:40:21 raw mouse input on
+14:40:21 hud.programs: shown at [521, 638, 237, 66]; foreground 0x2024a
+14:40:36 hud.control: pressed hud.control.edit: done
+14:40:41 hud.programs: moved by 0,36; anchor bottom, offsets now 0,0
+14:41:07 hud.programs: chose menu.dock.reset for hud.programs: done
+14:41:11 hud.control: pressed hud.control.edit: done
+14:41:15 display changed (monitors); drawn again at the window's scale: hud.notifications 1.5 -> 1.5, hud.control 1.5 -> 1.25, hud.programs 1.5 -> 1.5, hud.test 1.5 -> 1.5, hud.test.ct 1.5 -> 1.5, hud.ask 1.5 -> 1.5
+14:41:16 hud.notifications: the page draws at 1.5 device px per page px, the window's scale is 1.25
+14:41:16 hud.programs: the page draws at 1.5 device px per page px, the window's scale is 1.25
+14:41:16 hud.test: the page draws at 1.5 device px per page px, the window's scale is 1.25
+14:41:16 hud.test.ct: the page draws at 1.5 device px per page px, the window's scale is 1.25
+14:41:16 display changed; drawn again at the window's scale: hud.notifications 1.5 -> 1.25, hud.programs 1.5 -> 1.25, hud.test 1.5 -> 1.25, hud.test.ct 1.5 -> 1.25
+14:41:25 display changed (monitors); drawn again at the window's scale: hud.notifications 1.25 -> 1.0, hud.control 1.25 -> 1.0, hud.programs 1.25 -> 1.0, hud.test 1.25 -> 1.0, hud.test.ct 1.25 -> 1.0, hud.ask 1.5 -> 1.5
