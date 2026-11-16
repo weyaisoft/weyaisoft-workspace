@@ -42,7 +42,7 @@
     {
       "date": "2026-11-16",
       "text": "A new worktree of the monorepo gets no dependency install for this project. The install that .fleet/project.json declares (worktree_setup) is started by this folder's .githooks/post-checkout, which looks for scripts/fleet_hook.sh at the repository's root; the root is now the monorepo, whose own .githooks/post-checkout (the one core.hooksPath names) writes the session files and starts no install.",
-      "fix": "A sub-agent's brief has it run pnpm install --frozen-lockfile --prefer-offline and pnpm build from its own Evo_Auth/ folder first (AGENTS.md says so). The proper fix is for the root post-checkout to start the project's own worktree setup. That hook is shared with Synapse_HUD, whose pull request 198 wrote it, so it is raised as an issue on the monorepo and not changed from this folder.",
+      "fix": "A sub-agent's brief has it run pnpm install --frozen-lockfile --prefer-offline and pnpm build from its own Evo_Auth/ folder first (AGENTS.md says so). It cannot be fixed from the root hook: scripts/fleet_worktree_setup.py (git_dir) and the gate in scripts/fleet_hook.sh look for .git in the project folder, and in the monorepo it is one level up, so the setup answers 'not a Git checkout' and starts nothing (the Synapse_HUD lead's test, 16 November 2026, on issue 202). Both are Fleet kit files and are not edited here: Fleet tracks the fix as item 2 of weyaisoft/fleet issue 265, which waits on the owner's decision about projects kept as sub-folders.",
       "files": [
         ".fleet/project.json",
         ".githooks/post-checkout",
