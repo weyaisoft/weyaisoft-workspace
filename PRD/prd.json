@@ -183,8 +183,8 @@
     {
      "id": "BRN-0124",
      "relation": "derives_from",
-     "reviewed_revision": 2,
-     "review_note": "No cheating: everything is a capsule."
+     "reviewed_revision": 3,
+     "review_note": "No cheating: everything is a capsule. Revision 3 adds evidence that the remaining hand-written dialogs became platform dialog capsules; gaps are still fixed in the platform, so no change needed."
     }
    ],
    "history": [
