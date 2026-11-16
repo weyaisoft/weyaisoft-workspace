@@ -1888,7 +1888,7 @@ class Host:
                 else:
                     if pressed is not None:
                         self.note_cause(pressed, f"the owner's choose on {on[0].node_id}'s menu")
-                    self.choose(on[0], message)
+                    self.choose(on[0], message, window.model)  # As the menu window drew it.
                     self.done_cause()
             elif kind == "menu_state":
                 with self.lock:
@@ -1949,9 +1949,14 @@ class Host:
             return None
         return self.store.get(node_id)
 
-    def choose(self, window, message):
-        node, entry_id = self._own_node(window, message.get("node")), message.get("entry")
-        menu = (window.model or {}).get("menus", {}).get(node["id"]) if node else None
+    def choose(self, window, message, drawn_model=None):
+        """An entry of a menu of window's dock, as drawn from drawn_model (the menu window's: what the owner saw), else
+        from the model last handed to the dock's page."""
+        model = window.model if drawn_model is None else drawn_model
+        node_id, entry_id = message.get("node"), message.get("entry")
+        node = self.store.get(node_id) if isinstance(node_id, str) and model and node_id in model["nodes"] \
+            and self._own_node(window, node_id) else None
+        menu = (model or {}).get("menus", {}).get(node["id"]) if node else None
         drawn = next((e for s in (menu or {}).get("sections", []) for e in s["entries"] if e["id"] == entry_id), None)
         if drawn is None:
             return

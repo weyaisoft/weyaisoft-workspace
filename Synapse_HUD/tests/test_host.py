@@ -1296,6 +1296,7 @@ console.log(draws);
         if not hasattr(dock, "visible"):
             dock.visible = True
         host.menu_on = (dock, node, getattr(dock, "frame", None))
+        host.menu_window.model = dock.model  # Drawn from the dock's model as it is now.
         return host.menu_window
 
     @staticmethod
@@ -1748,7 +1749,7 @@ console.log(JSON.stringify([draws.length - before[0], drawn() - before[1], opene
 
         def draw(m):
             handed.append(m)
-            menu.seq += 1
+            menu.seq, menu.model = menu.seq + 1, m
             return True
         menu = self._window(ask=False, menu=True, node_id=host_module.MENU_DOCK, seq=0, drawn=None, visible=False,
                             follow_scale=lambda s: None, draw=draw)
