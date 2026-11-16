@@ -104,3 +104,48 @@ kept are in `shots/`.
 | A press-to-drawn line per dock per press | holds | e.g. "hud.control: drawn 156 ms after the owner's press on hud.control" |
 
 The fork `synhud-upath` and its folder on linux-host were removed after the run.
+
+## Dock sizes and Hide everything, HUD after against the overlay
+
+Asked for after the timing run, from what the owner saw on his PC. A second fork `synhud-upath2` of `synhud-win150` (150%,
+text size 110). HUD after is `feat/update-path` at 57c29ab6 (product code as 43dbfdf5). The overlay is
+Synapse_Overlay at 4323ca0, fresh, with its defaults. One program ran at a time. `tests/vm_host/host/hiderows.sh` ran
+the same steps on each: at rest, then Hide everything, Show everything, Hide, Show by hardware click. After every step
+there is a QEMU screendump and every visible python window's rect in device px (a per-monitor-DPI-aware probe calling
+GetWindowRect), and after each press the pointer rests on the key for 2.5 s so its tooltip shows.
+`shots/hide-hud-vs-overlay.png` puts the two side by side, step by step.
+
+### Dock sizes, device px at 150%
+
+| Dock | HUD after | Overlay |
+|---|---|---|
+| Control | 494,18 768x66 | 494,18 768x66 |
+| Bell (Hide everything, Mute, bell) | 260,18 222x66 | 260,18 222x66 |
+| Programs (Paint, ...) | 490,638 300x66 | no such dock in a fresh overlay |
+| Readout strip (Windows, Agents, CPU, RAM, VRAM, Attention) | not in the HUD's seed | 537,662 731x66 |
+
+In this VM, fresh, the HUD's docks are the same size as the overlay's. The overlay's Control size comes from its
+region scaled by the monitor DPI (`synapse_overlay/host/host.py:298-306`, `dock_row`). The difference the owner saw came
+after a live change from 175% to 150%, and that was not reproduced here. The VM's 1280x800 screen offers at most 125%
+live, and its 150% is a system DPI that only applies after a reboot (`tests/vm_host/ps/run.ps1:139-145`), so a live
+175% to 150% change cannot be made in it.
+
+### Hide everything, each press
+
+| Press | HUD after | Overlay | Overlay source |
+|---|---|---|---|
+| At rest | bell dock 222x66: Hide everything, Mute, bell | the same | |
+| 1 Hide everything | every other dock goes; **only the key stays**, its dock shrunk to 66x66 and moved right to 416,18 so the dock's right edge (482) stays put | every other dock goes; **the whole bell dock stays** at 260,18 222x66, with Hide everything now Show everything, plus Mute and the bell | `host/host.py:1612-1613` (the key calls `toggle_all(bell_stays=True)`), `host/host.py:721` (the bell's dock is not hidden while `bell_stays`), `host/panel.html:4065-4070` (only the hide key changes, to Show everything with the show icon) |
+| 2 Show everything | every dock back, same places and sizes | the same | |
+| 3, 4 | the same as 1 and 2 | the same as 1 and 2 | |
+| The key's look | the eye icon, then the open-eye icon while hidden; an accent-coloured ring after a press | the same icons; a white ring after a press | no `.it:focus` rule in `host/panel.html` (`.it` is styled at 107 and 226), so it is WebView2's default focus ring |
+| Tooltip | the HUD's own: a title ("Hide everything" / "Show everything"), a key chip `Ctrl+Alt+H`, and a line ("Hides everything but this key; press again to show it all." / "Shows every dock again."), below the key (`shots/hide-hud-tooltips.png`) | the system tooltip, one line: "Hide everything (Ctrl+Alt+Backspace)" / "Show everything (Ctrl+Alt+Backspace)" | `host/panel.html:1247-1249` (`btn.title`), `dock_keys.py:74-77` (label plus its hotkey), `hotkeys.py:14` (hide is `Ctrl+Alt+Backspace`) |
+| How a hidden dock goes | cloaked and moved to -32000,-32000 (`synapse_hud/host/win32.py:180-186`, kept that way on purpose: SW_HIDE left a black box in captures) | `ShowWindow(SW_HIDE)` (`host/host.py:780`) | not visible either way |
+
+The HUD's "only this key stays" comes from its data. The key's behaviour record
+`data/seed/scene/hud.notifications.hide.press.json` keeps `["hud.notifications.hide"]`, and the button's own states
+and tooltip words are in `data/seed/scene/hud.notifications.hide.json`. Keeping the dock `hud.notifications` instead
+would keep the whole dock (`Behaviours.hide_everything`: "a dock in keep stays whole"). Not changed here: it is not
+part of the update path.
+
+Not exercised: the hotkey. In the overlay, Ctrl+Alt+Backspace hides the bell's dock too (`host/host.py:1506-1510`).
