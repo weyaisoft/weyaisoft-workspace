@@ -7,6 +7,7 @@ import { main } from "./main.js";
 
 process.exitCode = await main(process.argv.slice(2), {
   cwd: process.cwd(),
+  userAgent: process.env.npm_config_user_agent,
   out: (line) => process.stdout.write(`${line}\n`),
   err: (line) => process.stderr.write(`${line}\n`),
 });

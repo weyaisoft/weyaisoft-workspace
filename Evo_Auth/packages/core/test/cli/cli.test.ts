@@ -352,10 +352,10 @@ describe("evo-auth init", () => {
     expect(snapshot(plain)).toEqual({});
   });
 
-  it("prints the install command by file path in the working directory by default", async () => {
+  it("prints the registry install command by default, for npm when no package manager ran it", async () => {
     const result = await run(project(), "init");
     const line = result.out.split("\n").filter((l) => l.includes("npm install"));
-    expect(line).toEqual([`  npm install ${TARBALLS.map((name) => `./${name}`).join(" ")}`]);
+    expect(line).toEqual([`  npm install ${["core", "convex", "react"].map((name) => `@evo-auth/${name}@${VERSION}`).join(" ")}`]);
   });
 
   it("prints the install command by URL when --from is a URL prefix", async () => {
@@ -1516,9 +1516,14 @@ describe("the command line", () => {
 
   it("reads no environment variable and no deployment credential in its own code", () => {
     const folder = join(REPO_ROOT, "packages/core/src/cli");
+    // Two exceptions, each exact (review 21 A4): bin.ts reads npm_config_user_agent, the one variable the install line
+    // needs to name the package manager; and stack.ts holds the text of the files init --stack writes, whose own code
+    // loads .env.local, so only its string literals are set aside and its code is still checked.
+    const withoutStrings = (text: string): string => text.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`/g, '""');
     for (const name of readdirSync(folder)) {
-      const source = readFileSync(join(folder, name), "utf8");
-      expect(source).not.toMatch(/process\.env|CONVEX_DEPLOY|CONVEX_DEPLOYMENT|ADMIN_KEY|\benv:/);
+      const read = readFileSync(join(folder, name), "utf8");
+      const source = name === "bin.ts" ? read.replace("process.env.npm_config_user_agent", "") : name === "stack.ts" ? withoutStrings(read) : read;
+      expect(source, name).not.toMatch(/process\.env|CONVEX_DEPLOY|CONVEX_DEPLOYMENT|ADMIN_KEY|\benv:/);
     }
   });
 

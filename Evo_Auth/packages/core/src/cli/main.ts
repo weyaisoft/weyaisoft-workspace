@@ -6,12 +6,16 @@
 import { activate } from "./activate.js";
 import { check } from "./check.js";
 import { init } from "./init.js";
+import { initStack } from "./init-stack.js";
 import { Refusal } from "./key-file.js";
 import { keysGenerate, keysRotate } from "./keys.js";
+import { STACKS, isStack } from "./stack.js";
 
 /** Where a command runs and where its output goes. Every line written is free of secret values. */
 export interface CliIo {
   readonly cwd: string;
+  /** npm_config_user_agent, which names the package manager the command was run under; unset when node ran it directly. */
+  readonly userAgent?: string;
   out(line: string): void;
   err(line: string): void;
 }
@@ -24,8 +28,14 @@ export const USAGE = `Usage: evo-auth <command> [options]
 
 Commands:
   init                  Write evo-auth.config.ts and .env.example, write a new EVO_AUTH_SECRET to the env file,
-                        and print the command that installs the release tarballs.
-    --from <where>      Where the tarballs are: an http or https URL prefix, or a folder. Default: this folder.
+                        and print the command that installs the packages, for the package manager it was run under.
+    --stack <stack>     Write a working starting point for tanstack-server, tanstack-convex or nextjs-server: the
+                        config (email and password, the development sender, no provider), the auth route, the
+                        sign-in and sign-up pages and the server files, never over an existing file. Every secret
+                        and the signing keys go to .env.local, which git must ignore; for Convex they are also
+                        set on the deployment. The edits to existing files are printed, never made.
+    --from <where>      Install from the release tarballs instead of the registry: an http or https URL prefix, or
+                        a folder.
     --file <file>       The env file for the master secret. Default: .env.local
     --hub <url>         Sign in through the shared sign-in server at <url>, its publicUrl: the config lists
                         evoHub({ url }) instead of github(), and .env.example has no provider variable.
@@ -95,7 +105,17 @@ async function dispatch(io: CliIo, argv: readonly string[]): Promise<number> {
   }
   switch (command) {
     case "init": {
-      const options = parseOptions(rest, ["--from", "--file", "--hub"], ["--server", "--convex"]);
+      const options = parseOptions(rest, ["--from", "--file", "--hub", "--stack"], ["--server", "--convex"]);
+      const stack = options.values.get("--stack");
+      if (stack !== undefined) {
+        if (!isStack(stack)) throw new UsageError(`--stack must be one of ${STACKS.join(", ")}.`);
+        const others = ["--file", "--hub"].filter((name) => options.values.has(name)).concat(["--server", "--convex"].filter((name) => options.switches.has(name)));
+        if (others.length > 0) {
+          throw new Refusal(`${others.join(" and ")} cannot be given with --stack: a stack writes its own config and server files, and its secrets to .env.local. init changed nothing.`);
+        }
+        await initStack(io, { stack, from: options.values.get("--from") });
+        return EXIT_OK;
+      }
       const server = options.switches.has("--server");
       if (options.switches.has("--convex")) {
         // --convex belongs to the keys commands; a server project has no Convex deployment (ARC-0067).

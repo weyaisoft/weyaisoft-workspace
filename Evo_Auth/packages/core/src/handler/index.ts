@@ -72,6 +72,7 @@ import { SECOND_STEP_STORAGE_OPERATIONS, type SecondStepRouteName, handleSecondS
 import type { InvitationHook } from "../api/invitation.js";
 import type { EmailSender } from "../email/message.js";
 import { EMAIL_STORAGE_OPERATIONS, type EmailRouteName, handleEmail } from "../email/routes.js";
+import { readLocalAuthSide, withLocalAuthSide } from "../email/send.js";
 import {
   ADD_EMAIL_ROUTES,
   ADD_EMAIL_STORAGE_OPERATIONS,
@@ -107,6 +108,13 @@ export interface AuthHandlerContext {
    * and this member is not needed.
    */
   readonly sendEmail?: EmailSender;
+  /**
+   * True when the host says the auth side is reachable from this machine alone (review 21, "devConsoleSender's local
+   * rule, by host"): evo-auth-server once listen() has bound a loopback address, the Convex adapter when the
+   * deployment's CONVEX_CLOUD_URL is on a loopback host. The invitation routes give it to the sender in its second
+   * argument; devConsoleSender() prints only when it is true. Missing counts as false; it is never read from a request.
+   */
+  readonly localAuthSide?: boolean;
 }
 
 /** The one entry for the auth endpoints. */
@@ -182,7 +190,7 @@ function readWiring(
   context: unknown,
   operations: readonly (keyof Storage)[],
   needsSender: boolean,
-): { storage: Storage; context: AuthHandlerContext } {
+): { storage: Storage; context: AuthHandlerContext; localAuthSide: boolean } {
   if (!(request instanceof Request)) throw new TypeError("auth.handler: request must be a Request");
   if (context === null || typeof context !== "object") throw new TypeError("auth.handler: context must be an object holding storage");
   const storage: unknown = (context as { readonly storage?: unknown }).storage;
@@ -200,7 +208,8 @@ function readWiring(
   if (needsSender && sendEmail === undefined) {
     throw new TypeError("auth.handler: context.sendEmail must be given when email.sender is not a function (registerRoutes gives it on Convex)");
   }
-  return { storage: storage as Storage, context: context as AuthHandlerContext };
+  const localAuthSide = readLocalAuthSide(context, "auth.handler");
+  return { storage: storage as Storage, context: context as AuthHandlerContext, localAuthSide };
 }
 
 /** The response as it leaves: the same status, body and headers, with the cache headers and any extra headers set. */
@@ -512,7 +521,7 @@ export function createHandler(pieces: HandlerPieces): AuthHandler {
     try {
       // Read once, and only in connection-address mode: in proxy mode the member is ignored.
       const connectionAddress = pieces.proxySecret === null ? (wired.context.connectionAddress ?? null) : null;
-      response = await serve(request, wired.storage, connectionAddress, wired.context.onInvitationCreated, wired.context.sendEmail ?? configSender);
+      response = await serve(request, wired.storage, connectionAddress, wired.context.onInvitationCreated, withLocalAuthSide(wired.context.sendEmail ?? configSender, wired.localAuthSide));
     } catch {
       logger("handler.failed", "unavailable");
       response = json(new AuthError("unavailable"));
