@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "DOC-0001",
-  "revision": 15,
+  "revision": 17,
   "document": "brainstorm",
   "status": "draft",
   "title": "Brainstorm",
@@ -2195,12 +2195,13 @@
     },
     {
       "id": "BRN-0154",
-      "revision": 1,
+      "revision": 3,
       "kind": "idea",
       "title": "The 2D map as a planning tool: a project map the agent builds from",
-      "description": "owner, 16 Nov: ive just relised something profound. Once the 2d map is created it can be used as a planning tool and planned along with an AI. I create a capsule put an idea in it, create a second capsule and and a state linking to the first and so on and me and the agent build out the project in capsules creating a project Map. The agent/s then use this as the PRD/Spec to build out the actual app from the capsule graph we have created.",
+      "description": "owner, 16 Nov: ive just relised something profound. Once the 2d map is created it can be used as a planning tool and planned along with an AI. I create a capsule put an idea in it, create a second capsule and and a state linking to the first and so on and me and the agent build out the project in capsules creating a project Map. The agent/s then use this as the PRD/Spec to build out the actual app from the capsule graph we have created. owner, 16 Nov, on how two idea capsules are linked: could use capsules as links. i believe tyhats already in BRN. (It is: BRN-0112, connectors as capsules.)",
       "status": "draft",
       "origin_ids": [
+        "BRN-0112",
         "BRN-0117",
         "BRN-0153",
         "BRN-0154"
@@ -2211,12 +2212,26 @@
           "relation": "depends_on",
           "reviewed_revision": 1,
           "review_note": "Needs the 2D map to lay out and link the capsules."
+        },
+        {
+          "id": "BRN-0112",
+          "relation": "depends_on",
+          "reviewed_revision": 1,
+          "review_note": "Links between idea capsules are capsules, as connectors are."
         }
       ],
       "history": [
         {
           "revision": 1,
           "summary": "The owner's idea, in his words, raised while the 2D map read-back was open"
+        },
+        {
+          "revision": 2,
+          "summary": "The owner's answer on links in the planning map"
+        },
+        {
+          "revision": 3,
+          "summary": "The owner pointed to connectors as capsules for the planning map's links"
         }
       ],
       "evidence": []
