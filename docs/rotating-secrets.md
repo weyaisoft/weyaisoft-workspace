@@ -107,7 +107,7 @@ export const secondFactorReseal = createSecondFactorReseal(components.evoauth, {
 npx convex run auth:secondFactorReseal
 ```
 
-It answers `{ resealed, stillPrevious, neither, oldFormat, next }`. One run stops before Convex's time limit for an action; while `next` is not null, run it again from there with `npx convex run auth:secondFactorReseal '{"after": "<next>"}'`, adding up the counts. A pass that started with no `after` and ended with `next` null, with `stillPrevious` 0 and `neither` and `oldFormat` empty in every run, is the 0 and 0 of step 3; otherwise start another pass. The page size and the time a run allows were measured on a test harness, not on your deployment, so rerun with `next` whatever your timings are.
+It answers `{ resealed, stillPrevious, neither, oldFormat, next }`. One run starts no new page after 200 seconds, so it answers before `npx convex run` stops waiting at 5 minutes; while `next` is not null, run it again from there with `npx convex run auth:secondFactorReseal '{"after": "<next>"}'`, adding up the counts. A pass that started with no `after` and ended with `next` null, with `stillPrevious` 0 and `neither` and `oldFormat` empty in every run, is the 0 and 0 of step 3; otherwise start another pass. The page size and the time a run allows were measured on a local Convex backend, not on Convex's cloud or your deployment, and the time's margin is set against the 5 minutes `npx convex run` waits, so rerun with `next` whatever your timings are. If `npx convex run` prints 'Failed to run function … Error', run it again with `{}`.
 
 Both refuse to run without `EVO_AUTH_SECOND_FACTOR_KEY_PREVIOUS`, naming it.
 

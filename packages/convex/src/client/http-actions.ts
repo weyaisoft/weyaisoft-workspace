@@ -331,21 +331,21 @@ export function createEmailJob(component: EvoAuthComponent, options: EmailJobOpt
 const RESEAL_CALLER = "createSecondFactorReseal";
 
 /**
- * The rows one page read takes (review 20 section 11 R9). Measured on 16 November 2026 on the convex-test harness,
- * in-process, not the local backend: 10,000 rows, each with a confirmed secret and ten backup codes under the previous
- * key, gave pages of 1,180,071 bytes as JSON for 1,000 rows (1,179 a row). A page of 1,000 scans 1,001 documents. Both
- * stay under a tenth of a query's limits on https://docs.convex.dev/production/state/limits, read the same day: 16 MiB
- * data read and 32,000 documents scanned.
+ * The rows one page read takes (review 20 section 11 R9, section 14 M1). Measured on 16 November 2026 on the local
+ * Convex backend, not Convex's cloud: 10,000 rows, each with a confirmed secret and ten backup codes under the previous
+ * key. A page read of 1,000 rows read about 1.26 MB and about 1,004 documents, both under a tenth of a query's limits on
+ * https://docs.convex.dev/production/state/limits, read the same day: 16 MiB data read and 32,000 documents scanned.
  */
 export const SECOND_FACTOR_RESEAL_PAGE_SIZE = 1_000;
 
 /**
- * How long a run starts new pages for (R9). The same page lists an action's limit as 30 minutes in the Convex runtime
- * and 10 in the Node runtime; an app may export the action from a "use node" file, so the budget is 10 minutes less a
- * margin of 2. The same measurement took 59.3 s for all 10,000 rows (5.9 ms a row, open, seal and mutation), so a page
- * took about 6 s there; a deployment's own timings differ, and the operator runs it again with next whatever they are.
+ * How long a run starts new pages for (section 14 M2): no new page after 200 s. On the local backend the operator's
+ * `npx convex run` stopped waiting at 300 s (HTTP 408) while the action ran on, and its next reached nobody. A page took
+ * at most 77 s there (about 75 ms a row while resealing, about 0.8 ms a row already under the current key), so a run
+ * ends by about 277 s and its answer, with next, reaches the operator. The margin is set against that cutoff, from the
+ * local backend's timings; a deployment's own differ, and the operator runs it again with next whatever they are.
  */
-export const SECOND_FACTOR_RESEAL_BUDGET_MS = 8 * 60 * 1000;
+export const SECOND_FACTOR_RESEAL_BUDGET_MS = 200 * 1000;
 
 /** createSecondFactorReseal's second argument: the validated config, the same object registerRoutes is given. */
 export type SecondFactorResealOptions = Pick<EvoAuthOptions, "config">;

@@ -65,9 +65,11 @@ describe("TST-0227: createSecondFactorReseal on Convex", () => {
     const [later] = await seed(target, 1, await values(PREVIOUS));
     const [current] = await seed(target, 1, await values(CURRENT));
     const [lost] = await seed(target, 1, await values(PREVIOUS, THIRD));
-    // The clock passes the budget once the first page has been read, as a slow deployment's would.
+    // The budget is 200 s (review 20 section 14 M2): under the 300 s at which npx convex run stops waiting, less a page.
+    expect(SECOND_FACTOR_RESEAL_BUDGET_MS).toBe(200_000);
+    // The clock reaches the budget exactly once the first page has been read, as a slow deployment's would: no new page.
     const realNow = Date.now.bind(Date);
-    vi.spyOn(Date, "now").mockImplementation(() => realNow() + (control.resealCalls.some((call) => call.kind === "query") ? SECOND_FACTOR_RESEAL_BUDGET_MS + 60_000 : 0));
+    vi.spyOn(Date, "now").mockImplementation(() => realNow() + (control.resealCalls.some((call) => call.kind === "query") ? SECOND_FACTOR_RESEAL_BUDGET_MS : 0));
 
     const first = await reseal(target);
     expect([first.resealed, first.stillPrevious, first.neither, first.oldFormat, typeof first.next]).toEqual([SECOND_FACTOR_RESEAL_PAGE_SIZE, 0, [], [], "string"]);
