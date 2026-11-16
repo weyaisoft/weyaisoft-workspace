@@ -86,7 +86,8 @@ class ServiceTests(unittest.TestCase):
                                         "hide",  # Hide everything set to a state (Synapse_Overlay's overlay_hide).
                                         "settings_open",  # Settings opened at a group (REQ-0031).
                                         "cameras_list", "camera_window",  # The Cameras key's agent tools.
-                                        "screens_list", "screen_show_request"})  # The Screens key's agent tools.
+                                        "screens_list", "screen_show_request",  # The Screens key's agent tools.
+                                        "linked_host_set"})  # Linked hosts: a row and its Set up, asked first.
         for t in manual["tools"]:
             f = records[t["name"]]["fields"]
             self.assertEqual(t["inputs"]["properties"]["args"], f["input_schema"])

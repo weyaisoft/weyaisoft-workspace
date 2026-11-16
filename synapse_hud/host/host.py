@@ -403,7 +403,7 @@ class Window:
 
 class Host:
     def __init__(self, store, permissions, behaviours, answers, log=lambda line: None, clock=time.monotonic,
-                 runner=None, cameras=None, screens=None):
+                 runner=None, cameras=None, screens=None, linked=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
         self.runner = runner  # The services Synapse runs (services_run.Runner): the service lists' lines.
         self.cameras = cameras  # the owner's cameras (cameras.Cameras): the camera lists' lines, the camera windows.
@@ -437,7 +437,14 @@ class Host:
         self.layout_switch = layouts.Switch(store, log=self.log)  # Layouts per program (REQ-0028).
         self.foreground = None  # foreground.ForegroundWatch while the host runs.
         # The stack monitor's sources, read on a thread of its own only while its panel is open (REQ-0034).
-        self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner), on_change=self.dirty.set)
+        self.sampler = Sampler(store, readers.Context(store, permissions, runner=runner, linked=linked),
+                               on_change=self.dirty.set)
+        if linked is not None:  # Settings' Linked hosts rows: each one's status and Set up (core/linked.py).
+            setting = linked.setting_id()
+            if setting:
+                self.registry.extras[setting], self.registry.acts[setting] = linked.row_view, linked.act
+            linked.listeners.append(self.dirty.set)
+            linked.listeners.append(lambda: self.sampler.due("linked.hosts"))
         store.listeners.append(self.dirty.set)
         self.view.listeners.append(self._view_changed)
         if cameras is not None:
@@ -739,6 +746,7 @@ class Host:
             view["monitor"] = self.sampler.snapshot()
         if window.node_id in self._holding("settings_view"):  # Its display choice offers this PC's monitors now.
             view["displays"] = self.displays()
+            view["row_extras"] = dict(self.registry.extras)  # Each Linked hosts row's status and Set up.
         if self._opened_dock(window.node_id):  # The settings window counts its openings: its open motion plays once
             view["shown_n"] = window.shown_n  # for each (Synapse_Overlay panel.html motion on show).
             focus = self.view.focus_of(window.node_id)
@@ -1262,7 +1270,7 @@ class Host:
             except CapabilityError as e:
                 self.log(f"{window.node_id}: close refused: {e}")
 
-    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields")
+    SETTING_KEYS = ("op", "value", "field", "row", "label", "fields", "act")
 
     def setting(self, window, message):
         """the owner's change in the settings window (only after by_owner found his real click): the setting must be one

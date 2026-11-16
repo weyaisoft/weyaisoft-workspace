@@ -65,6 +65,7 @@ def model(store, root_id, view=None, theme=None):
     view = dict(view or {})
     snapshot = view.pop("monitor", None)  # The stack monitor's last values: made into its page below, not sent raw.
     registry = Registry(store, displays=view.pop("displays", None))
+    registry.extras = dict(view.pop("row_extras", None) or {})  # A list's rows' status and controls (core/linked.py).
     look = registry.look()
     styles = _styles(store, look)
     if theme is None:
@@ -141,7 +142,9 @@ def model(store, root_id, view=None, theme=None):
                 drawable = asset(store, g["icon"])
                 if drawable is not None:
                     out["assets"][g["icon"]] = drawable
-        for icon_id in SETTINGS_ICONS:
+        row_icons = {a.get("icon") for g in page["groups"] for r in g["rows"] if r["kind"] == "list"
+                     for row in r["rows"] for a in row.get("acts") or []}
+        for icon_id in [*SETTINGS_ICONS, *sorted(i for i in row_icons if isinstance(i, str))]:
             drawable = asset(store, icon_id) if icon_id not in out["assets"] else None
             if drawable is not None:
                 out["assets"][icon_id] = drawable

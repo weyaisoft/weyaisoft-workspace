@@ -48,6 +48,7 @@ from synapse_hud.core.kinds import rule
 from synapse_hud.core.permissions import BASE, OWNER, STRICTNESS, NotAllowed
 from synapse_hud.core.renders import NotOwner, Renders
 from synapse_hud.core.settings import Registry as SettingsRegistry
+from synapse_hud.core.settings import SettingsError, shown_label
 from synapse_hud.core.store import NotFound, RecordInvalid, StaleRevision, StoreError, normalise
 from synapse_hud.core.tree import Tree
 
@@ -93,9 +94,10 @@ class Call:
 
 
 class Tools:
-    def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None):
+    def __init__(self, store, permissions, behaviours, answers=None, renders=None, cameras=None, screens=None,
+                 linked=None):
         self.store, self.permissions, self.behaviours, self.answers = store, permissions, behaviours, answers
-        self.cameras, self.screens = cameras, screens
+        self.cameras, self.screens, self.linked = cameras, screens, linked
         self.renders = renders or Renders(store, behaviours)
         self.tree = Tree(store)
         self.capabilities = {"node.describe": self.describe, "node.find": self.find, "node.act": self.act,
@@ -105,7 +107,8 @@ class Tools:
                              "render.label": self.render_label, "render.comment": self.render_comment,
                              "view.hide": self.hide, "view.settings_open": self.settings_open,
                              "cameras.list": self.cameras_list, "cameras.window": self.camera_window,
-                             "screens.list": self.screens_list, "screens.show": self.screen_show_request}
+                             "screens.list": self.screens_list, "screens.show": self.screen_show_request,
+                             "linked.set": self.linked_host_set}
 
     # Records.
 
@@ -525,6 +528,43 @@ class Tools:
         except ScreenError as e:
             raise Refused(409, "refused", str(e)) from None
         return {"answer": "allow", "status": "done", "screen": screen, "field": field, "on": on}
+
+    def linked_host_set(self, call):
+        """Synapse_Overlay's linked_host_set (agent_tools.py:135-166): asks the owner to add or update his Linked hosts row
+        and run its Set up, checked as action:linked_host_set on config.linked_hosts, which the permission defaults
+        leave an ask for agents, in the record's words. With his grant the row is added, updated or left as it is (every
+        check the settings registry's), then its Set up runs as the row's own control. No token is taken or given."""
+        linked = self.linked
+        node = self.store.get("config.linked_hosts")
+        if linked is None or node is None or node["kind"] != "linked_hosts":
+            raise Refused(501, "no_capability", "linked hosts are not available in this service")
+        words, setting_id = node["fields"]["words"], node["fields"]["setting"]
+        fields = {k: call.args[k] for k in ("name", "ssh_target", "agent_port")}
+        old = next((r for r in linked.rows() if r.get("name") == fields["name"]), None)
+        key = "ask_link" if old is None else "ask_change" if any(old.get(k) != v for k, v in fields.items()) \
+            else "ask_again"
+        say = {"what": words["ask_title"], "where": fill_words(words[key], **fields)}
+        asked = self.permit(call, [node["id"]], [call.permission, "action:linked_host_set"], words=say)
+        if asked:
+            return asked
+        registry = SettingsRegistry(self.store)
+        rows = linked.rows()
+        index = next((n for n, r in enumerate(rows) if r.get("name") == fields["name"]), None)
+        try:
+            if index is None:
+                registry.apply(setting_id, {"op": "add", "fields": fields})
+                row = "added"
+            elif any(rows[index].get(k) != v for k, v in fields.items()):
+                registry.apply(setting_id, {"op": "edit", "row": index, "label": shown_label(fields["name"]),
+                                            "fields": fields})
+                row = "updated"
+            else:
+                row = "unchanged"
+            index = [r.get("name") for r in linked.rows()].index(fields["name"])
+            outcome = linked.act(index, shown_label(fields["name"]), "setup")
+        except (SettingsError, ValueError) as e:
+            raise Refused(409, "refused", str(e)[:600]) from None
+        return {"answer": "allow", "status": "done", "row": row, "outcome": outcome, "host": fields["name"]}
 
     def owner(self, caller):
         if caller == OWNER or caller.startswith(("agent:", "provider:")):

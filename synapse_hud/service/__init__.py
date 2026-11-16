@@ -15,7 +15,8 @@ def build(runtime, port=None, emit=lambda line: None):
     deleted (unsaved renders live only in the service's memory, so theirs end with it). parts also holds the cameras
     (core/cameras/cameras.py), whose finder the caller starts and closes before the server, and whose window pictures
     the tool server serves (core/cameras/stream.py), and the screens (core/screens/screens.py), whose loop the caller
-    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py)."""
+    starts and closes before the cameras, and whose pages the tool server serves (core/screens/pages.py), and the
+    linked hosts (core/linked.py), whose worker the caller starts and closes after the cameras."""
     from synapse_hud.core.answers import Answers
     from synapse_hud.core.behaviours import Behaviours, View
     from synapse_hud.core.cameras.cameras import Cameras
@@ -24,6 +25,7 @@ def build(runtime, port=None, emit=lambda line: None):
     from synapse_hud.core.screens.screens import Screens
     from synapse_hud.core.settings import Secrets
     from synapse_hud.core.capabilities import framework_registry
+    from synapse_hud.core.linked import LinkedHosts
     from synapse_hud.core.permissions import Permissions
     from synapse_hud.core.programs import System
     from synapse_hud.core.services import Services
@@ -44,13 +46,15 @@ def build(runtime, port=None, emit=lambda line: None):
         runner = Runner(store, services)  # Started by the caller (start_enabled), closed before the store.
         view = View()
         screens = Screens(store, permissions, runtime / "tools", Secrets(runtime / "secrets"), emit=emit)
-        cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens)
+        linked = LinkedHosts(store, emit=emit)  # Each linked host's tunnel, status and cameras (synapse-host there).
+        cameras = Cameras(store, view, emit=lambda line: emit({"cameras": line}), screens=screens, linked=linked)
         behaviours = Behaviours(store, permissions, framework_registry(System(), services, runner=runner,
                                                                        cameras=cameras, screens=screens), view=view)
         answers = Answers(permissions)
         providers = Providers(store, permissions, emit=emit)
         answers.listeners.append(providers.answered)
-        server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens),
+        server = ToolServer(store, Tools(store, permissions, behaviours, answers, cameras=cameras, screens=screens,
+                                         linked=linked),
                             port=port, emit=emit, providers=providers)
         cameras.port = screens.port = server.port
         server.pages = Routes(CameraPages(cameras, server.port, emit=emit, screens=screens),
@@ -60,4 +64,4 @@ def build(runtime, port=None, emit=lambda line: None):
         raise
     return store, services, server, {"permissions": permissions, "behaviours": behaviours, "answers": answers,
                                     "providers": providers, "runner": runner, "seed": seed, "cameras": cameras,
-                                    "screens": screens}
+                                    "screens": screens, "linked": linked}

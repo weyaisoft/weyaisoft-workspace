@@ -9,6 +9,8 @@ templates name (monitor_card records), never words of their own beyond what the 
 This PC: CPU, RAM, uptime and fixed drives from psutil; each graphics card's name and dedicated memory from DXGI and
 its use from Windows' GPU Adapter Memory counters (PDH), matched by adapter LUID; the integrated GPU is the UMA adapter
 (DXGI's non-local memory group has no budget). Nothing makes a device on any GPU: only counters are read.
+Linked hosts: each linked host's state and resources as the linked hosts' worker last read them (core/linked.py),
+or unknown with the reason.
 Synapse: its own agents (principal records of the types the options name, each live, revoked or waiting on the owner by
 its asks) and services, after Synapse's own row: a service Synapse runs (its record says how, run_exe) has the state
 the Services panel shows, from the same runner (services_run.Runner.health); any other answers on its manual URL's
@@ -386,6 +388,46 @@ def synapse_services(ctx, options):
             "down": sum(not r["up"] for r in items)}, None
 
 
+def _say(template, fields):
+    from .monitor import fill  # Here: monitor imports this module.
+    return fill(template, fields) or ""
+
+
+def host_text(status, words):
+    """A linked host's line but its name: its CPU, RAM, each disk, each GPU's memory and each part not read, in the
+    source's words (Synapse_Overlay monitor.py host_text)."""
+    res, parts = status.get("resources") or {}, []
+    if "cpu_pct" in res:
+        parts.append(_say(words["cpu"], {"cpu_pct": res["cpu_pct"]}))
+    if "ram" in res:
+        parts.append(_say(words["ram"], {"used_gb": res["ram"]["used_mb"] / 1024,
+                                         "total_gb": res["ram"]["total_mb"] / 1024}))
+    parts += [_say(words["disk"], d) for d in res.get("disks", [])]
+    for g in res.get("gpus", []):
+        if g.get("used_mb") is not None and g.get("total_mb"):
+            parts.append(_say(words["gpu"], {"name": g["name"], "used_gb": g["used_mb"] / 1024,
+                                             "total_gb": g["total_mb"] / 1024}))
+        else:
+            parts.append(_say(words["gpu_unknown"], {"name": g["name"]}))
+    parts += [_say(words["unknown"], {"part": k, "why": v}) for k, v in (res.get("why") or {}).items()]
+    return words["join"].join(p for p in parts if p)
+
+
+def linked_hosts(ctx, options):
+    """Each linked host, in the rows' order: name, state (its synapse-host's, or unknown) and sub (its resources in
+    the option's words, or why it is unknown), as Synapse_Overlay's Linked hosts card (monitor.py _hosts)."""
+    words = options.get("words") or {}
+    hosts = ctx.linked.hosts() if ctx.linked is not None else []
+    items = []
+    for name, status, why in hosts:
+        if status:
+            items.append({"name": one_line(name, 300), "state": one_line(status["state"], 60),
+                          "sub": one_line(host_text(status, words) or status["state"], 600)})
+        else:
+            items.append({"name": one_line(name, 300), "state": "unknown", "sub": one_line(str(why), 600)})
+    return {"items": items, "n": len(items)}, None
+
+
 READERS = {
     "pc.cpu": pc_cpu,
     "pc.ram": pc_ram,
@@ -394,17 +436,20 @@ READERS = {
     "pc.gpus": pc_gpus,
     "synapse.agents": synapse_agents,
     "synapse.services": synapse_services,
+    "linked.hosts": linked_hosts,
 }
 
 
 class Context:
     """What the readers read with: the store, the permissions (pending asks), when Synapse started, the clock, the
     environment, the connect check (tests give stand-ins for the clock and connect only) and the services runner
-    (services_run.Runner, or None): the state of each service Synapse runs."""
+    (services_run.Runner, or None): the state of each service Synapse runs, and the linked hosts (linked.LinkedHosts,
+    or None): what each linked host last answered."""
 
     def __init__(self, store, permissions=None, started=None, now=time.time, environ=None, connect=connects,
-                 runner=None):
+                 runner=None, linked=None):
         self.store, self.permissions, self.now, self.connect, self.runner = store, permissions, now, connect, runner
+        self.linked = linked
         self.environ = os.environ if environ is None else environ
         if started is None:
             try:

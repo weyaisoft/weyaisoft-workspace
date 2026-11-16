@@ -1,0 +1,96 @@
+{
+  "id": "tool.linked_host_set",
+  "parent_id": "store.tools",
+  "kind": "tool",
+  "label": "linked_host_set",
+  "description": "Asks the owner to link a machine (or change its link) and set it up, as his Linked hosts row and its Set up do: name, ssh_target (user@host, or a host name from his SSH config) and agent_port (synapse-host's loopback port there). With his Approve's grant, the row is added or updated and Set up installs synapse-host there over his SSH config (BatchMode) and starts it. Reply: row (added, updated, unchanged) and outcome (setting up, already setting up). No token is taken or given.",
+  "order": 17,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "name": "linked_host_set",
+    "input_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+        },
+        "ssh_target": {
+          "type": "string",
+          "maxLength": 318,
+          "pattern": "^([A-Za-z0-9_][A-Za-z0-9._-]{0,63}@)?[A-Za-z0-9][A-Za-z0-9.-]{0,252}$"
+        },
+        "agent_port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535
+        },
+        "grant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The single-use grant the owner's Approve gave for exactly this call."
+        }
+      },
+      "required": [
+        "name",
+        "ssh_target",
+        "agent_port"
+      ]
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "enum": [
+            "allow",
+            "ask"
+          ]
+        },
+        "ask_id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "node": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "done"
+          ]
+        },
+        "row": {
+          "enum": [
+            "added",
+            "updated",
+            "unchanged"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "setting up",
+            "already setting up"
+          ]
+        },
+        "host": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "answer"
+      ]
+    },
+    "works_on": [],
+    "permission": "tool:act",
+    "capability": "linked.set"
+  },
+  "settings": {},
+  "permissions": []
+}

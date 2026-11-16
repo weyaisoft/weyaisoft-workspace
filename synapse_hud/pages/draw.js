@@ -766,11 +766,20 @@
       var line = el("div", "lr"), tx = el("span", "tx", row.label);
       line.appendChild(tx);
       if (row.text) line.appendChild(el("span", "val", row.text));
+      (row.acts || []).forEach(function (a) {  // The row's own controls (a linked host's Set up, panel.html:2132).
+        var b = ib(ctx, a.icon, a.label + " " + row.label, {sact: a.id, srow: String(i), slabel: row.label});
+        op(b, r, "run"); line.appendChild(b);
+      });
       line.appendChild(ib(ctx, ic.edit, words(n, "edit", {row: row.label}), {sform: r.setting, srow: String(i)}));
       var rm = ib(ctx, ic.remove, words(n, "remove", {row: row.label}), {sure: "remove:" + r.setting + ":" + i});
       op(rm, r, "remove"); rm.dataset.srow = String(i); rm.dataset.slabel = row.label;
       line.appendChild(rm);
       box.appendChild(line);
+      if (row.status) {  // Its status under it (panel.html:2142-2147), looked as the state says.
+        var st = el("div", "rs", row.status.text); st.dataset.state = row.status.state; st.setAttribute("role", "status");
+        look(ctx, st, "settings_view", row.status.state);
+        box.appendChild(st);
+      }
       if (ui.form && ui.form.setting === r.setting && ui.form.row === i) box.appendChild(listForm(ctx, n, r, i));
     });
     if (!r.rows.length) box.appendChild(el("div", "help", words(n, "none")));
@@ -791,6 +800,15 @@
         line.appendChild(segEl(f.label, f.options, v, function (b, oid) { b.dataset.sdraft = id; b.dataset.value = JSON.stringify(oid); }));
       } else if (f.kind === "slider") {
         var rg = rangeEl(ctx, f, f.label, v === null || v === undefined ? f.min : v); rg.range.dataset.fid = id; line.appendChild(rg.line);
+      } else if (f.kind === "secret") {  // panel.html:2085-2097: typed to set, empty keeps it; cleared on its own.
+        var sx = el("input", "fld s-fld"); sx.type = "password"; sx.autocomplete = "off"; sx.dataset.fid = id;
+        sx.value = draft(ctx, id, ""); sx.placeholder = words(n, f.set ? "secret_kept" : "not_set");
+        sx.setAttribute("aria-label", f.label); line.appendChild(sx);
+        if (row && f.set) {
+          var cl = ib(ctx, ic.clear, words(n, "clear", {label: f.label}), {sure: "clear:" + r.setting + ":" + i + "." + f.name});
+          op(cl, r, "clear"); cl.dataset.field = f.name; cl.dataset.srow = String(i); cl.dataset.slabel = row.label;
+          line.appendChild(cl);
+        }
       } else {
         var x = el("input", "fld s-fld"); x.type = "text"; x.dataset.fid = id; x.value = v === null || v === undefined ? "" : v;
         x.setAttribute("aria-label", f.label); line.appendChild(x);

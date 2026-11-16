@@ -10,7 +10,8 @@ Every enabled service Synapse runs is started at start-up and stopped at a clean
 that cannot be taken, exits 2 with the reason in runtime/service.log; the window host logs to runtime/host.log, and the
 providers' answer-back worker (synapse_hud/service/providers.py) logs each outcome to runtime/providers.log, and the
 cameras (synapse_hud/core/cameras) log a finding or reader that failed to runtime/cameras.log, and the screens
-(synapse_hud/core/screens) log what they find and open to runtime/screens.log.
+(synapse_hud/core/screens) log what they find and open to runtime/screens.log, and the linked hosts
+(synapse_hud/core/linked.py) log each Set up and a failed round to runtime/linked.log.
 """
 from __future__ import annotations
 
@@ -49,6 +50,8 @@ def main(argv=None):
                 log.write(time.strftime("%H:%M:%S ") + f"seed upgrade: {node_id} kept as the owner had it; the shipped "
                           f"change merged into it breaks its kind: {'; '.join(why)[:2000]}\n")
         providers, runner, cameras, screens = parts["providers"], parts["runner"], parts["cameras"], parts["screens"]
+        linked = parts["linked"]
+        linked.emit = _line_log(Path(args.runtime) / "linked.log")
         providers.emit = _line_log(Path(args.runtime) / "providers.log")
         cameras.emit = cameras.feeds.emit = _line_log(Path(args.runtime) / "cameras.log")
         screens.emit = _line_log(Path(args.runtime) / "screens.log")
@@ -56,6 +59,7 @@ def main(argv=None):
             server.start()
             providers.start()
             screens.start()  # Finds phones, tablets and TVs over adb (once platform-tools is in runtime/tools).
+            linked.start()  # Keeps each linked host's SSH tunnel and reads its status and cameras.
             cameras.start()  # Finds this PC's cameras every few seconds; none is turned on until a window opens.
             threading.Thread(target=runner.start_enabled, daemon=True, name="services-start").start()
             lifecycle.write_state(args.runtime, state="running", port=server.port)
@@ -66,6 +70,7 @@ def main(argv=None):
         finally:
             runner.close()  # Each service Synapse started is stopped, before the store closes.
             cameras.close()  # Every camera stops and every picture's stream ends, before the server closes.
+            linked.close()  # After the cameras stop reading it: every tunnel's ssh ends.
             screens.close()  # The screens' panels and adb reverse tunnels are removed.
             providers.close()
             server.close()
@@ -97,7 +102,7 @@ def run_host(runtime, store, parts, claim):
             f.write(time.strftime("%H:%M:%S ") + line + "\n")
 
     host = Host(store, parts["permissions"], parts["behaviours"], parts["answers"], log=log, runner=parts["runner"],
-                cameras=parts["cameras"], screens=parts["screens"])
+                cameras=parts["cameras"], screens=parts["screens"], linked=parts["linked"])
 
     def at_start():  # Behaviours marked to run once at the first start (the Programs dock's fill), off this thread.
         from synapse_hud.core.permissions import OWNER

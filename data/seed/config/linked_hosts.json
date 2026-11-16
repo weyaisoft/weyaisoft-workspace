@@ -1,0 +1,43 @@
+{
+  "id": "config.linked_hosts",
+  "parent_id": "store.config",
+  "kind": "linked_hosts",
+  "label": "Linked hosts",
+  "description": "Linked hosts' times, words and Set up control (Synapse_Overlay host_agent/link.py, its row view and agent_tools.linked_host_set).",
+  "order": 1,
+  "owner": "synapse",
+  "lifetime": null,
+  "fields": {
+    "setting": "setting.linked_hosts",
+    "refresh_s": 10,
+    "retry_s": 30,
+    "up_s": 15,
+    "setup_s": 60,
+    "http_s": 5,
+    "read_s": 10,
+    "words": {
+      "not_connected": "Not connected",
+      "setting_up": "Setting up",
+      "connected": "Connected ({state})",
+      "setup_done": "Set up; synapse-host is running",
+      "setup_failed": "Setup failed: {reason}",
+      "no_token": "no token yet (Set up, or enter the host's token)",
+      "device": "{camera} on {host}",
+      "ask_title": "Link a machine",
+      "ask_link": "Link {name} ({ssh_target}, port {agent_port})? Set up installs synapse-host there over your SSH config and starts it as your user service.",
+      "ask_change": "Change and set up again {name} ({ssh_target}, port {agent_port})? Set up installs synapse-host there over your SSH config and starts it as your user service.",
+      "ask_again": "Set up again {name} ({ssh_target}, port {agent_port})? Set up installs synapse-host there over your SSH config and starts it as your user service.",
+      "not_offered": "{name}: {act} is not offered",
+      "unavailable": "linked hosts are not available in this service"
+    },
+    "acts": [
+      {
+        "id": "setup",
+        "label": "Set up",
+        "icon": "icon.setup"
+      }
+    ]
+  },
+  "settings": {},
+  "permissions": []
+}
